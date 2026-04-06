@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-nunito: "var(--font-nunito)", sans-serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-error: var(--error);
+}
+
+:root {
+  --background: #fcfaf5;
+  --surface: #f6f1e7;
+  --text: #1a1f2b;
+  --primary: #f3eee3;
+  --secondary: #e9e1d2;
+  --accent: #616ee0;
+  --success: #4fc272;
+  --error: #f05656;
+}
+
+.dark {
+  --background: #1a1f2b;
+  --surface: #23293a;
+  --text: #fcfaf5;
+  --primary: #2d3447;
+  --secondary: #3f475e;
+  --accent: #919cf8;
+  --success: #84d784;
+  --error: #e55d5d;
+}
+
+@layer base {
+  html,
+  body,
+  div,
+  aside,
+  header,
+  main,
+  nav,
+  section,
+  article,
+  a,
+  button,
+  span,
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  input,
+  textarea,
+  select {
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      fill 220ms ease,
+      stroke 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  body {
+    @apply bg-background font-nunito text-foreground antialiased;
+  }
+}
