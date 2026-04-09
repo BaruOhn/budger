@@ -2,28 +2,66 @@
 
 import React from "react";
 import Link from "next/link";
-import { LogOut, Wallet, Moon, Sun, SunMoon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Moon, Sun, SunMoon, Wallet } from "lucide-react";
 import { useTheme } from "next-themes";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/constants/navigation";
 import { NavAction, NavGroup, NavItem } from "@/types/navigation";
-import LogoutButton from "@/components/ui/buttons/LogoutButton";
+import LogoutButton from "@/components/shared/buttons/LogoutButton";
+import { cn } from "@/lib/utils";
 
 const itemBaseClassName =
   "group flex w-full items-center gap-3.5 rounded-xl px-4 text-left transition-all duration-200";
 
-const primaryItemClassName =
-  `${itemBaseClassName} py-3 text-foreground font-bold hover:bg-surface hover:text-accent`;
-
-const secondaryItemClassName =
-  `${itemBaseClassName} py-2.5 text-foreground/70 hover:bg-surface hover:text-foreground`;
-
-const iconClassName =
-  "transition-all duration-200 group-hover:scale-110 group-hover:text-accent";
-
 type SidebarItemVariant = "primary" | "secondary";
 
-function getItemClassName(variant: SidebarItemVariant) {
-  return variant === "primary" ? primaryItemClassName : secondaryItemClassName;
+function getItemClassName(variant: SidebarItemVariant, isActive: boolean) {
+  if (variant === "primary") {
+    return cn(
+      itemBaseClassName,
+      "py-3 font-bold",
+      isActive
+        ? "bg-accent text-white hover:bg-accent/90 hover:text-white"
+        : "text-foreground hover:bg-surface hover:text-accent"
+    );
+  }
+
+  return cn(
+    itemBaseClassName,
+    "py-2.5",
+    isActive
+      ? "bg-primary text-foreground"
+      : "text-foreground/70 hover:bg-surface hover:text-foreground"
+  );
+}
+
+function getLabelClassName(variant: SidebarItemVariant, isActive: boolean) {
+  if (variant === "primary") {
+    return cn(
+      "text-[16px] transition-all duration-200",
+      isActive ? "text-current" : "group-hover:text-accent"
+    );
+  }
+
+  return cn(
+    "text-[14px] font-semibold transition-all duration-200",
+    isActive ? "text-current" : "group-hover:text-accent"
+  );
+}
+
+function getIconClassName(isActive: boolean) {
+  return cn(
+    "transition-all duration-200 group-hover:scale-110",
+    isActive ? "text-current" : "group-hover:text-accent"
+  );
+}
+
+function isItemActive(href: string, pathname: string) {
+  if (href === "/") {
+    return pathname === "/";
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function SidebarBrand() {
@@ -46,23 +84,28 @@ function SidebarItem({
   onAction,
   actionLabel,
   actionIcon,
+  pathname,
 }: {
   item: NavItem;
   variant?: SidebarItemVariant;
   onAction?: (action: NavAction) => void;
   actionLabel?: string;
   actionIcon?: React.ReactNode;
+  pathname: string;
 }) {
-  const className = getItemClassName(variant);
+  const isActive = item.type === "link" ? isItemActive(item.href, pathname) : false;
+  const className = getItemClassName(variant, isActive);
+  const labelClassName = getLabelClassName(variant, isActive);
+  const iconClassName = getIconClassName(isActive);
   const iconSize = variant === "primary" ? 22 : 18;
-  const labelClassName =
-    variant === "primary"
-      ? "text-[16px] transition-all duration-200 group-hover:text-accent"
-      : "text-[14px] font-semibold transition-all duration-200 group-hover:text-accent";
 
   if (item.type === "link") {
     return (
-      <Link href={item.href} className={className}>
+      <Link
+        href={item.href}
+        className={className}
+        aria-current={isActive ? "page" : undefined}
+      >
         <item.icon size={iconSize} className={iconClassName} />
         <span className={labelClassName}>{item.name}</span>
       </Link>
@@ -76,7 +119,12 @@ function SidebarItem({
       className={className}
     >
       {actionIcon ? (
-        <span className="flex h-5.5 w-5.5 items-center justify-center">
+        <span
+          className={cn(
+            "flex h-5.5 w-5.5 items-center justify-center transition-all duration-200 group-hover:scale-110",
+            isActive ? "text-current" : "group-hover:text-accent"
+          )}
+        >
           {actionIcon}
         </span>
       ) : (
@@ -93,11 +141,13 @@ function SidebarSection({
   onAction,
   themeToggleLabel,
   themeToggleIcon,
+  pathname,
 }: {
   group: NavGroup;
   onAction: (action: NavAction) => void;
   themeToggleLabel: string;
   themeToggleIcon: React.ReactNode;
+  pathname: string;
 }) {
   return (
     <div className="space-y-2.5">
@@ -118,6 +168,7 @@ function SidebarSection({
                 onAction={onAction}
                 actionLabel={isThemeToggle ? themeToggleLabel : undefined}
                 actionIcon={isThemeToggle ? themeToggleIcon : undefined}
+                pathname={pathname}
               />
             </li>
           );
@@ -136,6 +187,7 @@ function SidebarLogoutButton() {
 }
 
 const Sidebar = () => {
+  const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -160,11 +212,11 @@ const Sidebar = () => {
       : "Tmavý režim";
 
   const themeToggleIcon = !mounted ? (
-    <SunMoon size={18} className={iconClassName} />
+    <SunMoon size={18} className="transition-all duration-200 group-hover:scale-110 group-hover:text-accent" />
   ) : isDark ? (
-    <Sun size={18} className={iconClassName} />
+    <Sun size={18} className="transition-all duration-200 group-hover:scale-110 group-hover:text-accent" />
   ) : (
-    <Moon size={18} className={iconClassName} />
+    <Moon size={18} className="transition-all duration-200 group-hover:scale-110 group-hover:text-accent" />
   );
 
   return (
@@ -176,7 +228,12 @@ const Sidebar = () => {
           <ul className="space-y-1">
             {PRIMARY_NAV.map((item) => (
               <li key={item.name}>
-                <SidebarItem item={item} variant="primary" onAction={handleAction} />
+                <SidebarItem
+                  item={item}
+                  variant="primary"
+                  onAction={handleAction}
+                  pathname={pathname}
+                />
               </li>
             ))}
           </ul>
@@ -192,6 +249,7 @@ const Sidebar = () => {
               onAction={handleAction}
               themeToggleLabel={themeToggleLabel}
               themeToggleIcon={themeToggleIcon}
+              pathname={pathname}
             />
           ))}
         </nav>

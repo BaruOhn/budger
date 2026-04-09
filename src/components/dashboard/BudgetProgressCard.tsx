@@ -1,5 +1,5 @@
-import Card from "@/components/ui/Card";
-import ProgressBar from "@/components/ui/ProgressBar";
+import Card from "@/components/shared/Card";
+import ProgressBar from "@/components/shared/ProgressBar";
 import { ProgressCardData } from "@/types/dashboard";
 import { calculatePercentage } from "@/lib/percentage";
 import { formatCurrency } from "@/lib/currency";

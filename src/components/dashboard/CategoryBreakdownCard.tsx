@@ -1,5 +1,5 @@
-import Card from "@/components/ui/Card";
-import SectionHeading from "@/components/ui/SectionHeading";
+import Card from "@/components/shared/Card";
+import SectionHeading from "@/components/shared/SectionHeading";
 import { CategoryItem } from "@/types/dashboard";
 import CategoryRow from "@/components/dashboard/CategoryRow";
 

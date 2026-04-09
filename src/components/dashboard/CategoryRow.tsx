@@ -1,4 +1,4 @@
-import ProgressBar from "@/components/ui/ProgressBar";
+import ProgressBar from "@/components/shared/ProgressBar";
 import { CategoryItem } from "@/types/dashboard";
 import { formatCurrency } from "@/lib/currency";
 

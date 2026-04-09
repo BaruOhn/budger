@@ -4,7 +4,7 @@ import { Bell, User, User2, User2Icon, UserCheck, UserCircle, UserCircle2 } from
 
 const Header = () => {
   return (
-    <header className="top-0 ml-4 z-40 h-20 rounded-bl-xl bg-surface">
+    <header className="top-0 ml-4 z-40 h-20 rounded-bl-4xl bg-surface">
       <div className="flex h-full items-center justify-between pl-6 pr-6 md:pl-8 md:pr-8">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">Dobrý den, Barbora.</p>

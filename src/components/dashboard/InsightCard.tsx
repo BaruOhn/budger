@@ -1,4 +1,4 @@
-import Card from "@/components/ui/Card";
+import Card from "@/components/shared/Card";
 import { DashboardInsight } from "@/types/dashboard";
 import { Lightbulb } from "lucide-react";
 

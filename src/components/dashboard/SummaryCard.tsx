@@ -1,4 +1,4 @@
-import Card from "@/components/ui/Card";
+import Card from "@/components/shared/Card";
 import { DashboardOverview } from "@/types/dashboard";
 import { formatCurrency } from "@/lib/currency";
 import { ChevronDown, WalletCards } from "lucide-react";

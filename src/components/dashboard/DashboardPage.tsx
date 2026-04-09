@@ -5,14 +5,15 @@ import InsightCard from "@/components/dashboard/InsightCard";
 import BudgetProgressCard from "@/components/dashboard/BudgetProgressCard";
 import SavingsGoalCard from "@/components/dashboard/SavingsGoalCard";
 import CategoryBreakdownCard from "@/components/dashboard/CategoryBreakdownCard";
-import FloatingActionButton from "@/components/ui/buttons/FloatingActionButton";
+import FloatingActionButton from "@/components/shared/buttons/FloatingActionButton";
+import { transactionFloatingActions } from "@/constants/floatingActions";
 import { DashboardData } from "@/types/dashboard";
 
 export default function DashboardPage({ data }: { data: DashboardData }) {
   const { overview, income, expenses, insight, budget, savings, categories } = data;
 
   return (
-    <div className="relative">
+    <div className="relative px-2 py-2 md:px-4 md:py-4">
       <DashboardLayout
         leftColumn={
           <>
@@ -49,7 +50,7 @@ export default function DashboardPage({ data }: { data: DashboardData }) {
         rightColumn={<CategoryBreakdownCard items={categories} />}
       />
 
-      <FloatingActionButton />
+      <FloatingActionButton actions={transactionFloatingActions} />
     </div>
   );
 }

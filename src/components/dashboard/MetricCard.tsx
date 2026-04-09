@@ -1,4 +1,4 @@
-import Card from "@/components/ui/Card";
+import Card from "@/components/shared/Card";
 import { formatCurrency } from "@/lib/currency";
 import { TrendingUp, TrendingDown } from "lucide-react";
 

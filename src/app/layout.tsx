@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
-import "../styles/globals.css";
+import "@/styles/globals.css";
 import Sidebar from "@/components/navigation/Sidebar";
 import Header from "@/components/navigation/Header";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -33,8 +33,8 @@ export default function RootLayout({
           <div className="ml-72 min-h-screen">
             <Header />
 
-            <main className="px-2 py-2 md:px-4 md:py-4">
-              <div>{children}</div>
+            <main>
+              {children}
             </main>
           </div>
         </ThemeProvider>
