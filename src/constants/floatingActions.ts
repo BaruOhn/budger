@@ -21,3 +21,11 @@ export const budgetFloatingActions: FloatingActionItem[] = [
     icon: "target",
   },
 ];
+
+export const savingsFloatingActions: FloatingActionItem[] = [
+  {
+    id: "create-saving-goal",
+    label: "Vytvořit nový cíl spoření",
+    icon: "plus",
+  },
+];

@@ -38,9 +38,9 @@ export default function BudgetPage({
   const totals = getBudgetTotals(data);
 
   return (
-    <div className="relative py-4">
+    <div>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <PageHeader label="Rozpočty" title="Vaše rozpočty">
+        <PageHeader label="Rozpočty" title="Únor 2026">
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <p className="text-sm font-bold text-foreground/50">Celkem</p>
