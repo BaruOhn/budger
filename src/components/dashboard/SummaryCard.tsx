@@ -30,7 +30,7 @@ export default function SummaryCard({
           <p className="text-xs font-bold uppercase tracking-widest text-foreground/40">
             Předpověď
           </p>
-          <p className="mt-2 text-4xl font-extrabold tracking-tighter text-foreground">
+          <p className="mt-2 text-3xl font-extrabold tracking-tighter text-foreground">
             {formatCurrency(data.forecastAmount)}
           </p>
         </div>
