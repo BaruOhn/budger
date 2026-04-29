@@ -2,17 +2,28 @@
 
 @theme {
   --font-nunito: "var(--font-nunito)", sans-serif;
+
+  /* Globální sémantické barvy */
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+
   --color-foreground: var(--text);
+  --color-foreground-muted: var(--text-muted);
+
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+
+  --color-border: var(--border);
+
   --color-success: var(--success);
   --color-error: var(--error);
 }
 
 :root {
+  /* Původní barvy */
   --background: #fcfaf5;
   --surface: #f6f1e7;
   --text: #4a5568;
@@ -21,9 +32,20 @@
   --accent: #616ee0;
   --success: #4fc272;
   --error: #f05656;
+
+  /* Doplněné odstíny pro Light Mode */
+  --surface-hover: #ede7db;
+  /* Jemně tmavší pro interakci */
+  --text-muted: #718096;
+  /* Světlejší šedá pro doplňkové info */
+  --accent-fg: #ffffff;
+  /* Kontrastní text na accent barvě */
+  --border: #e2e8f0;
+  /* Standardní barva oddělovačů */
 }
 
 .dark {
+  /* Původní barvy */
   --background: #1a1f2b;
   --surface: #23293a;
   --text: #fcfaf5;
@@ -32,38 +54,21 @@
   --accent: #919cf8;
   --success: #84d784;
   --error: #e55d5d;
+
+  /* Doplněné odstíny pro Dark Mode */
+  --surface-hover: #2c344a;
+  /* Jemně světlejší pro interakci v dark */
+  --text-muted: #a0aec0;
+  /* Tlumený text pro dark mode */
+  --accent-fg: #000000;
+  /* Kontrastní text na accent v dark */
+  --border: #333c51;
+  /* Barva oddělovačů pro dark */
 }
 
 @layer base {
-  html,
-  body,
-  div,
-  aside,
-  header,
-  main,
-  nav,
-  section,
-  article,
-  a,
-  button,
-  span,
-  p,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  input,
-  textarea,
-  select {
-    transition:
-      background-color 220ms ease,
-      border-color 220ms ease,
-      color 220ms ease,
-      fill 220ms ease,
-      stroke 220ms ease,
-      box-shadow 220ms ease;
+  * {
+    @apply border-border;
   }
 
   body {

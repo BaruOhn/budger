@@ -1,4 +1,4 @@
-import { FloatingActionItem } from "@/types/floatingAction";
+import { FloatingActionItem } from "@/shared/lib/floatingAction";
 
 export const transactionFloatingActions: FloatingActionItem[] = [
   {
