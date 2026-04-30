@@ -10,14 +10,16 @@ import {
   FileUp,
   Globe,
   SunMoon,
+  MessageSquareText
 } from "lucide-react";
-import { NavGroup, NavItem } from "./types"; 
+import { NavGroup, NavItem } from "./types";
 
 export const PRIMARY_NAV: NavItem[] = [
   { type: "link", name: "Přehled", icon: LayoutDashboard, href: "/" },
   { type: "link", name: "Transakce", icon: ArrowLeftRight, href: "/transakce" },
   { type: "link", name: "Rozpočty", icon: Target, href: "/rozpocty" },
   { type: "link", name: "Spoření", icon: PiggyBank, href: "/sporeni" },
+  { type: "link", name: "Asistent", icon: MessageSquareText, href: "/asistent" },
 ];
 
 export const SETTINGS_GROUPS: NavGroup[] = [
@@ -32,7 +34,7 @@ export const SETTINGS_GROUPS: NavGroup[] = [
   {
     title: "Transakce",
     items: [
-      { type: "link", name: "Pravidelné transakce", icon: Repeat, href: "/pravidelne" },
+      { type: "link", name: "Pravidelné platby", icon: Repeat, href: "/pravidelne" },
       { type: "link", name: "Nahrát soubor", icon: FileUp, href: "/import" },
     ],
   },

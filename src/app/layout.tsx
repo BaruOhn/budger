@@ -13,7 +13,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Badger | Správa osobních financí",
+  title: "Budger | Správa osobních financí",
   description: "Mějte své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
 };
 
@@ -24,18 +24,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
-      <body className="min-h-screen bg-background font-nunito text-foreground antialiased">
+      <body className="h-screen overflow-hidden bg-background font-nunito text-foreground antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <div className="flex min-h-screen">
-            <aside className="hidden w-72 shrink-0 lg:block border-r border-border/50">
-              <Sidebar />
-            </aside>
-
-            <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex h-full">
+            <Sidebar />
+            <div className="flex min-w-0 flex-1 flex-col h-full">
               <Header />
-              <main className="flex-1 overflow-y-auto px-4 pb-12 pt-4 md:px-6 lg:px-8">
+
+              <main className="flex-1 overflow-y-auto pl-4 pb-8 pt-4 md:pl-6 lg:pl-8">
                 <div className="mx-auto max-w-7xl">
-                  {children} {/* TADY SE VYKRESLUJÍ STRÁNKY */}
+                  {children}
                 </div>
               </main>
             </div>

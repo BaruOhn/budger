@@ -23,14 +23,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             outline: "border-2 border-border bg-transparent text-foreground-muted hover:-translate-y-0.5 hover:border-accent hover:bg-accent/5 hover:text-accent rounded-[22px] px-5 py-4 w-full",
             ghost: "bg-transparent text-foreground-muted hover:bg-surface-hover hover:text-foreground rounded-[22px] px-5 py-4 w-full",
             error: "border-2 border-error text-error hover:bg-error/5 rounded-2xl py-3.5 w-full",
-            icon: "rounded-full text-foreground-muted hover:bg-surface-hover hover:text-accent h-11 w-11",
+            icon: "rounded-full text-foreground-muted hover:bg-surface-hover hover:text-accent h-6 w-6 mx-2",
         };
 
         return (
             <Comp
                 ref={ref}
                 className={cn(baseStyles, variants[variant], className)}
-                {...props} // Teď už props neobsahují asChild, protože jsme ho vytáhli výše
+                {...props} 
             />
         );
     }

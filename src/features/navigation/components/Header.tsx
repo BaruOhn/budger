@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Bell, UserCircle } from "lucide-react";
+import { Bell, User } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 export const Header = () => {
@@ -15,16 +15,20 @@ export const Header = () => {
 
         <div className="flex items-center gap-2">
           {/* Notifikace */}
-          <Button variant="icon" aria-label="Notifikace" className="relative">
-            <Bell size={20} />
-            <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-error ring-2 ring-background" />
-          </Button>
+          <Link href="/notifikace" className="group">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-foreground-muted transition-all group-hover:bg-accent group-hover:text-accent-foreground">
+              <Bell size={20} />
+              <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-error text-xs text-white">
+                3
+              </span>
+            </div>
+          </Link>
 
           {/* Profil */}
-          <Link href="/profil">
-            <Button variant="icon" asChild aria-label="Profil uživatele">
-              <UserCircle size={22} />
-            </Button>
+          <Link href="/profil" className="group">
+            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center ml-2 text-foreground-muted transition-all group-hover:bg-accent group-hover:text-accent-foreground">
+              <User size={20} />
+            </div>
           </Link>
         </div>
       </div>

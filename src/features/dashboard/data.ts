@@ -16,7 +16,7 @@ export const dashboardData: DashboardData = {
     tone: "expense",
   },
   insight: {
-    title: "Tip od Badgera",
+    title: "Tip od Budgera",
     message:
       "Za kávu v kavárnách jste tento měsíc utratili o 15 % více než obvykle. Zkuste si zítra udělat kávu doma.",
   },

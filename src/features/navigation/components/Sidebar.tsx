@@ -20,20 +20,20 @@ export const Sidebar = () => {
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
 
   return (
-    <aside className="flex h-full flex-col bg-surface p-6">
+    <aside className="flex h-full w-80 flex-col bg-surface p-6">
       {/* Brand */}
       <div className="mb-10 flex items-center gap-3 px-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-lg shadow-accent/20">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-foreground shadow-lg shadow-accent/20">
           <Wallet size={24} strokeWidth={2.5} />
         </div>
         <h1 className="text-2xl font-black tracking-tight text-foreground">
-          Badger<span className="text-accent">.</span>
+          Budger<span className="text-accent">.</span>
         </h1>
       </div>
 
       <div className="flex flex-1 flex-col gap-8 overflow-y-auto">
         <nav aria-label="Hlavní navigace">
-          <ul className="space-y-1.5">
+          <ul className="space-y-0.5">
             {PRIMARY_NAV.map((item) => {
               if (item.type !== "link") return null;
 
@@ -87,13 +87,6 @@ export const Sidebar = () => {
           ))}
         </div>
       </div>
-
-      {/* Logout - využíváme náš sjednocený Button */}
-      <div className="mt-auto pt-6">
-        <Button variant="error" className="gap-2">
-          Odhlásit se
-        </Button>
-      </div>
     </aside>
   );
 };
@@ -119,7 +112,7 @@ function SidebarLink({
         "group flex items-center gap-3.5 rounded-xl px-4 transition-all duration-200",
         isPrimary ? "py-3 font-bold" : "py-2.5 text-sm font-semibold",
         isActive
-          ? (isPrimary ? "bg-accent text-accent-foreground shadow-md" : "bg-primary text-foreground")
+          ? (isPrimary ? "bg-accent text-foreground shadow-md" : "bg-primary text-foreground")
           : "text-foreground hover:bg-surface-hover"
       )}
     >

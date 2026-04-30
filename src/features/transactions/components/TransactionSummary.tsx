@@ -21,29 +21,29 @@ export default function TransactionSummary({
     <PageHeader
       label="Transakce"
       title={data.periodLabel}
-      rightContent={
-        <SummaryDonutChart
-          ariaLabel="Poměr příjmů a výdajů"
-          segments={[
-            { value: expenseRatio, color: "var(--color-secondary)" },
-            { value: incomeRatio, color: "var(--color-background)" },
-          ]}
-          legend={[
-            {
-              id: "expenses",
-              label: "Výdaje",
-              valueLabel: `${expenseRatio} %`,
-              colorClassName: "bg-secondary",
-            },
-            {
-              id: "rest",
-              label: "Zbytek",
-              valueLabel: `${incomeRatio} %`,
-              colorClassName: "bg-background",
-            },
-          ]}
-        />
-      }
+      // rightContent={
+      //   <SummaryDonutChart
+      //     ariaLabel="Poměr příjmů a výdajů"
+      //     segments={[
+      //       { value: expenseRatio, color: "var(--color-secondary)" },
+      //       { value: incomeRatio, color: "var(--color-background)" },
+      //     ]}
+      //     legend={[
+      //       {
+      //         id: "expenses",
+      //         label: "Výdaje",
+      //         valueLabel: `${expenseRatio} %`,
+      //         colorClassName: "bg-secondary",
+      //       },
+      //       {
+      //         id: "rest",
+      //         label: "Zbytek",
+      //         valueLabel: `${incomeRatio} %`,
+      //         colorClassName: "bg-background",
+      //       },
+      //     ]}
+      //   />
+      // }
     >
       <div className="grid gap-6 sm:grid-cols-3">
         <SummaryCard label="Příjmy" value={data.totalIncome} variant="success" />

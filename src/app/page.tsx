@@ -16,7 +16,7 @@ export default function HomePage() {
   const { overview, income, expenses, insight, budget, savings, categories } = data;
 
   return (
-    <div className="relative flex flex-col gap-6 animate-in fade-in duration-500">
+    <div className="relative flex flex-col gap-6 animate-in fade-in duration-500 mr-4 md:mr-6 lg:mr-8">
 
       {/* Hlavní layout mřížky */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_400px]">

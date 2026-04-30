@@ -39,7 +39,7 @@ export const SETTINGS_GROUPS: NavGroup[] = [
   {
     title: "Transakce",
     items: [
-      { type: "link", name: "Pravidelné transakce", icon: Repeat, href: "/pravidelne" },
+      { type: "link", name: "Pravidelné platby", icon: Repeat, href: "/pravidelne" },
       { type: "link", name: "Nahrát soubor", icon: FileUp, href: "/import" },
     ],
   },

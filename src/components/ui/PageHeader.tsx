@@ -10,7 +10,7 @@ export default function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="px-6 py-6 md:px-8 md:py-8">
+    <header className="px-0 py-6 md:px-2 md:py-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">

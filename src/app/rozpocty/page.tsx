@@ -23,15 +23,9 @@ export default function BudgetPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader label="Rozpočty" title="Únor 2026">
-        <div className="grid gap-6 sm:grid-cols-3">
-          <SummaryBlock label="Celkem" value={totals.total} />
-          <SummaryBlock label="Utraceno" value={totals.spent} />
-          <SummaryBlock label="Zbývá" value={totals.remaining} highlight />
-        </div>
-      </PageHeader>
+      <PageHeader label="Rozpočty" title="Únor 2026"></PageHeader>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 pl-4">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
         {data.budgets.map(budget => (
           <BudgetListItem key={budget.id} budget={budget} />
         ))}
@@ -47,17 +41,6 @@ export default function BudgetPage() {
         onClose={() => setIsCreateOpen(false)}
         categories={data.categories}
       />
-    </div>
-  );
-}
-
-function SummaryBlock({ label, value, highlight }: { label: string, value: number, highlight?: boolean }) {
-  return (
-    <div>
-      <p className="text-xs font-bold uppercase tracking-wider text-foreground-muted">{label}</p>
-      <p className={`mt-1 text-2xl font-black ${highlight ? 'text-accent' : 'text-foreground'}`}>
-        {formatCurrency(value)}
-      </p>
     </div>
   );
 }
