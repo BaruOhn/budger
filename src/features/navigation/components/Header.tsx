@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Bell, User } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { UserMenu } from "@/components/ui/UserMenu";
 
 export const Header = () => {
   return (
@@ -25,11 +26,7 @@ export const Header = () => {
           </Link>
 
           {/* Profil */}
-          <Link href="/profil" className="group">
-            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center ml-2 text-foreground-muted transition-all group-hover:bg-accent group-hover:text-accent-foreground">
-              <User size={20} />
-            </div>
-          </Link>
+          <UserMenu />
         </div>
       </div>
     </header>

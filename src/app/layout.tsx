@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import "@/styles/globals.css";
-
-import { Sidebar } from "@/features/navigation/components/Sidebar";
-import { Header } from "@/features/navigation/components/Header";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 const nunito = Nunito({
@@ -24,20 +21,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
-      <body className="h-screen overflow-hidden bg-background font-nunito text-foreground antialiased">
+      <body className="bg-background font-nunito text-foreground antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <div className="flex h-full">
-            <Sidebar />
-            <div className="flex min-w-0 flex-1 flex-col h-full">
-              <Header />
-
-              <main className="flex-1 overflow-y-auto pl-4 pb-8 pt-4 md:pl-6 lg:pl-8">
-                <div className="mx-auto max-w-7xl">
-                  {children}
-                </div>
-              </main>
-            </div>
-          </div>
+          {children}
         </ThemeProvider>
       </body>
     </html>

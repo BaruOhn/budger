@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Wallet } from "lucide-react";
+import { Moon, Sun, Wallet, ChevronLeft, LogOut } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/shared/lib/utils";
-import { Button } from "@/components/ui/Button";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
 
 export const Sidebar = () => {
@@ -20,10 +19,9 @@ export const Sidebar = () => {
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
 
   return (
-    <aside className="flex h-full w-80 flex-col bg-surface p-6">
-      {/* Brand */}
+    <aside className="flex h-full w-80 flex-col bg-surface p-6 border-r border-border/20">
       <div className="mb-10 flex items-center gap-3 px-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-foreground shadow-lg shadow-accent/20">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-white shadow-lg shadow-accent/20">
           <Wallet size={24} strokeWidth={2.5} />
         </div>
         <h1 className="text-2xl font-black tracking-tight text-foreground">
@@ -31,12 +29,21 @@ export const Sidebar = () => {
         </h1>
       </div>
 
+      <Link
+        href="/penezenky"
+        className="group mb-8 flex items-center gap-3 px-2 text-sm font-bold text-foreground-muted transition-colors hover:text-accent"
+      >
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary transition-colors group-hover:bg-accent group-hover:text-white">
+          <ChevronLeft size={18} />
+        </div>
+        Zpět na peněženky
+      </Link>
+
       <div className="flex flex-1 flex-col gap-8 overflow-y-auto">
         <nav aria-label="Hlavní navigace">
           <ul className="space-y-0.5">
             {PRIMARY_NAV.map((item) => {
               if (item.type !== "link") return null;
-
               return (
                 <li key={item.name}>
                   <SidebarLink
@@ -49,6 +56,7 @@ export const Sidebar = () => {
           </ul>
         </nav>
 
+        {/* Nastavení a Logout */}
         <div className="space-y-8">
           {SETTINGS_GROUPS.map((group) => (
             <div key={group.title} className="space-y-3">
@@ -58,20 +66,16 @@ export const Sidebar = () => {
               <ul className="space-y-1">
                 {group.items.map((item) => {
                   if (item.type === "action") {
-                    const currentIcon = !mounted ? Moon : (isDark ? Sun : Moon);
-                    const currentLabel = !mounted ? "Režim" : (isDark ? "Světlý režim" : "Tmavý režim");
-
                     return (
                       <li key={item.name}>
                         <SidebarActionButton
-                          icon={currentIcon}
-                          label={currentLabel}
+                          icon={!mounted ? Moon : (isDark ? Sun : Moon)}
+                          label={!mounted ? "Režim" : (isDark ? "Světlý režim" : "Tmavý režim")}
                           onClick={toggleTheme}
                         />
                       </li>
                     );
                   }
-
                   return (
                     <li key={item.name}>
                       <SidebarLink

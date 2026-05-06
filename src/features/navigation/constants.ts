@@ -28,7 +28,6 @@ export const SETTINGS_GROUPS: NavGroup[] = [
     items: [
       { type: "link", name: "Kategorie", icon: LayoutGrid, href: "/kategorie" },
       { type: "link", name: "Štítky", icon: Tag, href: "/stitky" },
-      { type: "link", name: "Peněženky", icon: Wallet, href: "/penezenky" },
     ],
   },
   {
@@ -36,13 +35,6 @@ export const SETTINGS_GROUPS: NavGroup[] = [
     items: [
       { type: "link", name: "Pravidelné platby", icon: Repeat, href: "/pravidelne" },
       { type: "link", name: "Nahrát soubor", icon: FileUp, href: "/import" },
-    ],
-  },
-  {
-    title: "Nastavení",
-    items: [
-      { type: "link", name: "Jazyk", icon: Globe, href: "/jazyk" },
-      { type: "action", name: "Přepnout režim", icon: SunMoon, action: "toggle-theme" },
     ],
   },
 ];
