@@ -1,118 +1,111 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import { Plus, FileUp, PenSquare, Target, LucideIcon } from "lucide-react";
+import React, { useState } from "react";
+import { Plus, X, LucideIcon, FileUp, Hash, Repeat, PlusCircle } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
-import { Button } from "./Button";
+import Link from "next/link";
 
-// 1. Definujeme přesné rozhraní pro akci
-export interface FloatingActionItem {
-  readonly id: string;
-  readonly label: string;
-  readonly icon: "upload" | "edit" | "target" | "plus"; // nebo string, pokud chceš volnost
-  readonly href?: string;
-}
-
-// 2. Upravíme props, aby přijímaly 'readonly' pole
-interface FloatingActionButtonProps {
-  actions?: readonly FloatingActionItem[]; 
-  onAction?: (id: string) => void;
-  className?: string;
-}
-
-// Pomocná funkce pro ikony (přesunuto z minula pro funkčnost)
-const ICON_MAP: Record<string, LucideIcon> = {
-  upload: FileUp,
-  edit: PenSquare,
-  target: Target,
+// Mapa ikon pro dynamické vykreslování, pokud v konstantách používáš stringy
+const IconMap: Record<string, LucideIcon> = {
   plus: Plus,
+  "file-up": FileUp,
+  hash: Hash,
+  repeat: Repeat,
+  "plus-circle": PlusCircle,
 };
 
-export default function FloatingActionButton({ 
-  actions = [], 
-  onAction,
-  className 
-}: FloatingActionButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setIsOpen(false);
-    };
-    if (isOpen) document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [isOpen]);
-
-  return (
-    <div 
-      ref={containerRef} 
-      className={cn("fixed bottom-8 right-8 z-50 flex flex-col items-end gap-3", className)}
-    >
-      {isOpen && actions.length > 0 && (
-        <div className="mb-2 min-w-60 animate-in fade-in slide-in-from-bottom-4 overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
-          <ul className="divide-y divide-border/50">
-            {actions.map((action) => (
-              <li key={action.id}>
-                <ActionItem 
-                  action={action} 
-                  onClick={() => {
-                    setIsOpen(false);
-                    onAction?.(action.id);
-                  }} 
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <Button
-        variant="icon"
-        className={cn(
-          "h-14 w-14 border border-accent bg-surface shadow-xl transition-transform duration-300", 
-          isOpen && "rotate-45"
-        )}
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? "Zavřít menu" : "Otevřít menu"}
-      >
-        <Plus size={28} />
-      </Button>
-    </div>
-  );
+export interface ActionItem {
+  id: string;
+  label: string;
+  icon: keyof typeof IconMap | LucideIcon;
+  href?: string;
 }
 
-function ActionItem({ 
-  action, 
-  onClick 
-}: { 
-  action: FloatingActionItem; 
-  onClick: () => void 
-}) {
-  const Icon = ICON_MAP[action.icon] || Plus;
-  
-  const content = (
-    <>
-      <span className="text-foreground-muted group-hover:text-accent transition-colors">
-        <Icon size={18} />
-      </span>
-      <span>{action.label}</span>
-    </>
+interface FloatingActionButtonProps {
+  actions: ActionItem[];
+  onAction?: (id: string) => void;
+}
+
+export default function FloatingActionButton({ actions, onAction }: FloatingActionButtonProps) {
+  const [isOpen, setIsOpen] = useState(false);
+ 
+  // Pokud není žádná akce, FAB nevykreslíme
+  if (actions.length === 0) return null;
+
+  const isSingleAction = actions.length === 1;
+  const mainAction = actions[0];
+
+  const handleMainClick = () => {
+    if (isSingleAction) {
+      // Jediná akce - pokud má href, navigujeme (řeší Link), jinak voláme onAction
+      if (!mainAction.href && onAction) {
+        onAction(mainAction.id);
+      }
+    } else {
+      // Více akcí - přepínáme menu
+      setIsOpen(!isOpen);
+    }
+  };
+
+  const renderIcon = (icon: keyof typeof IconMap | LucideIcon, className?: string) => {
+    const IconComponent = typeof icon === "string" ? IconMap[icon] : icon;
+    return IconComponent ? <IconComponent className={className} size={24} /> : null;
+  };
+
+  // Vnitřní obsah tlačítka
+  const ButtonContent = (
+    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl shadow-accent/40 transition-transform active:scale-90">
+      {isSingleAction ? (
+        renderIcon(mainAction.icon)
+      ) : (
+        <div className="relative h-6 w-6">
+          <Plus className={cn("absolute inset-0 transition-all duration-300", isOpen ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100")} />
+          <X className={cn("absolute inset-0 transition-all duration-300", isOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0")} />
+        </div>
+      )}
+    </div>
   );
 
-  const baseClassName = "group flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-bold text-foreground transition-colors hover:bg-primary hover:text-accent";
-
-  if (action.href) {
-    return (
-      <Link href={action.href} className={baseClassName} onClick={onClick}>
-        {content}
-      </Link>
-    );
-  }
-
   return (
-    <button type="button" className={baseClassName} onClick={onClick}>
-      {content}
-    </button>
+    <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-3">
+      {/* Menu s akcemi - zobrazí se jen pokud je akcí více a je otevřeno */}
+      {!isSingleAction && (
+        <div className={cn("flex flex-col items-end gap-3 transition-all duration-300", isOpen ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")}>
+          {actions.map((action) => (
+            <div key={action.id} className="flex items-center gap-3">
+              <span className="rounded-lg bg-surface px-3 py-1.5 text-sm font-bold text-foreground shadow-sm border border-border/40">
+                {action.label}
+              </span>
+              {action.href ? (
+                <Link href={action.href} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-foreground shadow-lg transition-transform hover:scale-110 active:scale-95">
+                  {renderIcon(action.icon, "w-5 h-5")}
+                </Link>
+              ) : (
+                <button
+                  onClick={() => {
+                    onAction?.(action.id);
+                    setIsOpen(false);
+                  }}
+                  className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-foreground shadow-lg transition-transform hover:scale-110 active:scale-95"
+                >
+                  {renderIcon(action.icon, "w-5 h-5")}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Hlavní tlačítko */}
+      {isSingleAction && mainAction.href ? (
+        <Link href={mainAction.href} aria-label={mainAction.label}>
+          {ButtonContent}
+        </Link>
+      ) : (
+        <button onClick={handleMainClick} aria-label={isSingleAction ? mainAction.label : "Otevřít menu akcí"}>
+          {ButtonContent}
+        </button>
+      )}
+    </div>
   );
 }

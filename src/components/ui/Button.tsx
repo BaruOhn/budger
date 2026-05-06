@@ -18,7 +18,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         const baseStyles = "inline-flex items-center justify-center font-bold transition-all active:scale-95 disabled:pointer-events-none disabled:opacity-50";
 
         const variants = {
-            primary: "bg-accent text-accent-foreground shadow-lg shadow-accent/25 hover:-translate-y-0.5 hover:shadow-accent/40 rounded-[22px] px-5 py-4 w-full",
+            primary: "bg-accent text-foreground shadow-lg shadow-accent/25 hover:-translate-y-0.5 hover:shadow-accent/40 rounded-[22px] px-5 py-4 w-full",
             secondary: "border border-accent/20 bg-accent/10 text-accent hover:-translate-y-0.5 hover:bg-accent/20 rounded-[22px] px-5 py-4 w-full",
             outline: "border-2 border-border bg-transparent text-foreground-muted hover:-translate-y-0.5 hover:border-accent hover:bg-accent/5 hover:text-accent rounded-[22px] px-5 py-4 w-full",
             ghost: "bg-transparent text-foreground-muted hover:bg-surface-hover hover:text-foreground rounded-[22px] px-5 py-4 w-full",
