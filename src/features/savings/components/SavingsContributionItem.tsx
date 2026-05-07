@@ -1,6 +1,6 @@
 import { PlusCircle } from "lucide-react";
-import { formatCurrency } from "@/shared/lib/formatters";
-import { cn } from "@/shared/lib/utils";
+import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { SavingsContributionItem as SavingsContributionItemType } from "../types";
 
 export default function SavingsContributionItem({

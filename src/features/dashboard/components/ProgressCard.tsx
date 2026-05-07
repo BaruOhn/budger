@@ -1,6 +1,6 @@
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { calculatePercentage, formatCurrency } from "@/shared/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import { ChevronRight } from "lucide-react";
 import { ProgressCardData } from "../types";
 

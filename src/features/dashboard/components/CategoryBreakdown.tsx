@@ -1,7 +1,7 @@
 import Card from "@/components/ui/Card";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { formatCurrency } from "@/shared/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { CategoryItem } from "../types";
 
 export function CategoryBreakdown({ items }: { items: CategoryItem[] }) {

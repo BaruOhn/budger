@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { CalendarDays, ChevronDown, Circle, CircleDot } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@/lib/utils";
 import { AddTransactionFormOptions, TransactionType } from "../types";
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";

@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, PiggyBank, WalletMinimal } from "lucide-reac
 import PageHeader from "@/components/ui/PageHeader";
 import SummaryDonutChart from "@/components/ui/SummaryDonutChart";
 import { Button } from "@/components/ui/Button";
-import { formatCurrency } from "@/shared/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { SavingsGoal } from "../types";
 
 export default function SavingsSummary({ goal }: { goal: SavingsGoal }) {

@@ -1,6 +1,6 @@
 import { MoreVertical, CalendarDays } from "lucide-react";
 import TransactionIcon from "@/features/transactions/components/TransactionIcon";
-import { formatCurrency } from "@/shared/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { RecurringTransaction } from "../types";
 
 const frequencyLabels: Record<string, string> = {

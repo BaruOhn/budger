@@ -1,7 +1,9 @@
+// src/app/layout.tsx
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import "@/styles/globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { SessionProvider } from "next-auth/react";
 
 const nunito = Nunito({
   subsets: ["latin-ext"],
@@ -22,9 +24,11 @@ export default function RootLayout({
   return (
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
       <body className="bg-background font-nunito text-foreground antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          {children}
-        </ThemeProvider>
+        <SessionProvider>
+          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+            {children}
+          </ThemeProvider>
+        </SessionProvider>
       </body>
     </html>
   );

@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
-import { Plus, X, LucideIcon, FileUp, Hash, Repeat, PlusCircle } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
+import React, { useState, useRef, useEffect } from "react";
+import { Plus, X, LucideIcon, FileUp, Hash, Repeat, PlusCircle, Target } from "lucide-react";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 
-// Mapa ikon pro dynamické vykreslování, pokud v konstantách používáš stringy
-const IconMap: Record<string, LucideIcon> = {
+const IconMap = {
   plus: Plus,
   "file-up": FileUp,
   hash: Hash,
   repeat: Repeat,
   "plus-circle": PlusCircle,
-};
+  target: Target,
+} satisfies Record<string, LucideIcon>;
 
 export interface ActionItem {
   id: string;
@@ -22,90 +22,106 @@ export interface ActionItem {
 }
 
 interface FloatingActionButtonProps {
-  actions: ActionItem[];
+  actions: readonly ActionItem[];
   onAction?: (id: string) => void;
 }
 
 export default function FloatingActionButton({ actions, onAction }: FloatingActionButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
  
-  // Pokud není žádná akce, FAB nevykreslíme
+  // Zavření při kliknutí mimo panel
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isOpen]);
+
   if (actions.length === 0) return null;
 
   const isSingleAction = actions.length === 1;
   const mainAction = actions[0];
 
-  const handleMainClick = () => {
-    if (isSingleAction) {
-      // Jediná akce - pokud má href, navigujeme (řeší Link), jinak voláme onAction
-      if (!mainAction.href && onAction) {
-        onAction(mainAction.id);
-      }
-    } else {
-      // Více akcí - přepínáme menu
-      setIsOpen(!isOpen);
-    }
-  };
-
   const renderIcon = (icon: keyof typeof IconMap | LucideIcon, className?: string) => {
     const IconComponent = typeof icon === "string" ? IconMap[icon] : icon;
-    return IconComponent ? <IconComponent className={className} size={24} /> : null;
+    return IconComponent ? <IconComponent className={className} size={20} /> : null;
   };
 
-  // Vnitřní obsah tlačítka
-  const ButtonContent = (
-    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl shadow-accent/40 transition-transform active:scale-90">
-      {isSingleAction ? (
-        renderIcon(mainAction.icon)
-      ) : (
-        <div className="relative h-6 w-6">
-          <Plus className={cn("absolute inset-0 transition-all duration-300", isOpen ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100")} />
-          <X className={cn("absolute inset-0 transition-all duration-300", isOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0")} />
-        </div>
-      )}
-    </div>
-  );
+  const handleActionClick = (id: string) => {
+    onAction?.(id);
+    setIsOpen(false);
+  };
 
   return (
-    <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-3">
-      {/* Menu s akcemi - zobrazí se jen pokud je akcí více a je otevřeno */}
+    <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end" ref={menuRef}>
+      {/* Panel s akcemi */}
       {!isSingleAction && (
-        <div className={cn("flex flex-col items-end gap-3 transition-all duration-300", isOpen ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")}>
-          {actions.map((action) => (
-            <div key={action.id} className="flex items-center gap-3">
-              <span className="rounded-lg bg-surface px-3 py-1.5 text-sm font-bold text-foreground shadow-sm border border-border/40">
-                {action.label}
-              </span>
-              {action.href ? (
-                <Link href={action.href} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-foreground shadow-lg transition-transform hover:scale-110 active:scale-95">
-                  {renderIcon(action.icon, "w-5 h-5")}
-                </Link>
-              ) : (
-                <button
-                  onClick={() => {
-                    onAction?.(action.id);
-                    setIsOpen(false);
-                  }}
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-foreground shadow-lg transition-transform hover:scale-110 active:scale-95"
-                >
-                  {renderIcon(action.icon, "w-5 h-5")}
-                </button>
-              )}
-            </div>
-          ))}
+        <div 
+          className={cn(
+            "mb-4 min-w-55 overflow-hidden rounded-2xl border border-border/40 bg-primary shadow-2xl transition-all duration-300 origin-bottom-right",
+            isOpen 
+              ? "scale-100 opacity-100 translate-y-0" 
+              : "scale-95 opacity-0 translate-y-4 pointer-events-none"
+          )}
+        >
+          <div className="flex flex-col p-1.5">
+            {actions.map((action, index) => {
+              const isLast = index === actions.length - 1;
+              const content = (
+                <>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/50 text-foreground transition-colors group-hover:bg-accent group-hover:text-white">
+                    {renderIcon(action.icon, "transition-transform group-hover:scale-110")}
+                  </div>
+                  <span className="flex-1 text-sm font-bold">{action.label}</span>
+                </>
+              );
+
+              const itemClassName = cn(
+                "group flex w-full items-center gap-3.5 rounded-xl px-3 py-2.5 text-foreground transition-all duration-200 hover:bg-surface-hover hover:text-accent"
+              );
+
+              return (
+                <React.Fragment key={action.id}>
+                  {action.href ? (
+                    <Link href={action.href} className={itemClassName} onClick={() => setIsOpen(false)}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <button onClick={() => handleActionClick(action.id)} className={itemClassName}>
+                      {content}
+                    </button>
+                  )}
+                  {!isLast && <div className="mx-3 border-t border-border/20" />}
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {/* Hlavní tlačítko */}
-      {isSingleAction && mainAction.href ? (
-        <Link href={mainAction.href} aria-label={mainAction.label}>
-          {ButtonContent}
-        </Link>
-      ) : (
-        <button onClick={handleMainClick} aria-label={isSingleAction ? mainAction.label : "Otevřít menu akcí"}>
-          {ButtonContent}
-        </button>
-      )}
+      {/* Hlavní spouštěcí tlačítko */}
+      <button
+        onClick={() => isSingleAction ? (mainAction.href ? null : handleActionClick(mainAction.id)) : setIsOpen(!isOpen)}
+        className={cn(
+          "flex h-16 w-16 items-center justify-center rounded-full bg-accent text-white shadow-2xl shadow-accent/40 transition-all active:scale-90 hover:scale-105",
+          isOpen && "rotate-0"
+        )}
+      >
+        {isSingleAction && mainAction.href ? (
+          <Link href={mainAction.href}>{renderIcon(mainAction.icon, "w-7 h-7")}</Link>
+        ) : (
+          <div className="relative h-7 w-7">
+            <Plus className={cn("absolute inset-0 transition-all duration-300", isOpen ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100")} size={28} />
+            <X className={cn("absolute inset-0 transition-all duration-300", isOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0")} size={28} />
+          </div>
+        )}
+      </button>
     </div>
   );
 }

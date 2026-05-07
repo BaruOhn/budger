@@ -1,5 +1,5 @@
 import SummaryDonutChart from "@/components/ui/SummaryDonutChart";
-import { formatCurrency, calculatePercentage } from "@/shared/lib/formatters";
+import { formatCurrency, calculatePercentage } from "@/lib/formatters";
 
 export default function BudgetSummaryChart({
   total,

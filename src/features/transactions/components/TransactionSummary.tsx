@@ -1,8 +1,8 @@
-import { formatCurrency } from "@/shared/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import PageHeader from "@/components/ui/PageHeader";
 import SummaryDonutChart from "@/components/ui/SummaryDonutChart";
 import { TransactionSummaryData } from "../types";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@/lib/utils";
 
 export default function TransactionSummary({
   data,

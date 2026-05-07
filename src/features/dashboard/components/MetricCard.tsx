@@ -1,7 +1,7 @@
 import Card from "@/components/ui/Card";
-import { formatCurrency } from "@/shared/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { TrendingUp, TrendingDown, WalletCards, LucideIcon } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface MetricCardProps {
   label: string;

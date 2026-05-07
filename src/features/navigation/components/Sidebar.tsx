@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, Wallet, ChevronLeft, LogOut } from "lucide-react";
 import { useTheme } from "next-themes";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@/lib/utils";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
 
 export const Sidebar = () => {

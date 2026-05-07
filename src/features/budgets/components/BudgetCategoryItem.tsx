@@ -1,6 +1,6 @@
 import TransactionIcon from "@/features/transactions/components/TransactionIcon";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { formatCurrency, calculatePercentage } from "@/shared/lib/formatters";
+import { formatCurrency, calculatePercentage } from "@/lib/formatters";
 import { BudgetCategoryDetail } from "../types";
 
 export default function BudgetCategoryItem({ category }: { category: BudgetCategoryDetail }) {

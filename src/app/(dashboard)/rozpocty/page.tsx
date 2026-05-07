@@ -1,26 +1,15 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { useState } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import BudgetListItem from "@/features/budgets/components/BudgetListItem";
 import { BUDGET_ACTIONS } from "@/features/budgets/constants";
-import { formatCurrency } from "@/shared/lib/formatters";
 import CreateBudgetModal from "@/features/budgets/components/CreateBudgetModal";
 import { budgetsPageData as data } from "@/features/budgets/data";
 
 export default function BudgetPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-
-  // Výpočty totalů obalené v useMemo pro čistotu a výkon
-  const totals = useMemo(() => {
-    return data.budgets.reduce((acc, b) => ({
-      total: acc.total + b.totalAmount,
-      spent: acc.spent + b.spentAmount,
-      remaining: acc.remaining + Math.max(b.totalAmount - b.spentAmount, 0)
-    }), { total: 0, spent: 0, remaining: 0 });
-  }, []);
-
   return (
     <div className="flex flex-col gap-6">
       <PageHeader label="Rozpočty" title="Únor 2026"></PageHeader>

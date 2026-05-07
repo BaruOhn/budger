@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Plus, Wallet, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@/lib/utils";
 
 // Mock data pro ukázku obou stavů
 const MOCK_WALLETS = [
@@ -12,7 +12,9 @@ const MOCK_WALLETS = [
 ];
 
 export default function WalletsPage() {
-  const [wallets] = useState(MOCK_WALLETS); // Pro prázdný stav změňte na []
+  const [wallets] = useState(MOCK_WALLETS
+    
+  ); 
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-16">

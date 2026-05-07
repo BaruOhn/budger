@@ -1,6 +1,6 @@
 import TransactionIcon from "./TransactionIcon";
-import { formatCurrency } from "@/shared/lib/formatters";
-import { cn } from "@/shared/lib/utils";
+import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { TransactionItem } from "../types";
 
 export default function TransactionListItem({

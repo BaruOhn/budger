@@ -5,7 +5,7 @@ import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Category, CategoryType } from "../types";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface CategoryModalProps {
   isOpen: boolean;

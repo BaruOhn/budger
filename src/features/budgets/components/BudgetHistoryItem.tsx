@@ -1,6 +1,6 @@
 import ProgressBar from "@/components/ui/ProgressBar";
 import Card from "@/components/ui/Card";
-import { formatCurrency, calculatePercentage } from "@/shared/lib/formatters";
+import { formatCurrency, calculatePercentage } from "@/lib/formatters";
 import { BudgetHistoryItem as Item } from "../types";
 
 export default function BudgetHistoryItem({ item }: { item: Item }) {

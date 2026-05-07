@@ -3,8 +3,8 @@
 import React, { useState, useMemo } from "react";
 import { Grid2x2, ChevronDown } from "lucide-react";
 import TransactionIcon from "@/features/transactions/components/TransactionIcon";
-import { formatCurrency } from "@/shared/lib/formatters";
-import { cn } from "@/shared/lib/utils";
+import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { BudgetCategoryOption } from "../types";
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";

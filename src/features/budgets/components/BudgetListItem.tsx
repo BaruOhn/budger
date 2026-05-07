@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { formatCurrency, calculatePercentage } from "@/shared/lib/formatters";
+import { formatCurrency, calculatePercentage } from "@/lib/formatters";
 import { BudgetItem } from "../types";
 
 export default function BudgetListItem({ budget }: { budget: BudgetItem }) {
