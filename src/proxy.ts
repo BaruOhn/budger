@@ -14,7 +14,11 @@ const authConfig = {
 const { auth } = NextAuth(authConfig);
 
 // Cesty, které jsou veřejné a nevyžadují přihlášení
-const publicRoutes = ["/login"];
+const publicRoutes = [
+  "/login", 
+  "/forgot-password",
+  "/reset-password"   
+];
 
 export default auth((req) => {
   const { nextUrl } = req;

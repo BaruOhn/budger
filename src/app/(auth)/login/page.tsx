@@ -1,3 +1,4 @@
+// src/app/(auth)/login/page.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { signIn } from "next-auth/react";
 import { registerUser } from "@/features/auth/actions/auth.actions";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -56,7 +58,7 @@ export default function LoginPage() {
       {/* LEVÁ STRANA: Branding */}
       <div className="hidden w-1/2 flex-col justify-between bg-surface p-12 lg:flex">
         <div className="flex items-center gap-2 text-foreground">
-          <Sparkles size={32} className="text-accent"/>
+          <Sparkles size={32} className="text-accent" />
           <span className="text-2xl font-bold tracking-tighter">Budger.</span>
         </div>
 
@@ -90,7 +92,16 @@ export default function LoginPage() {
             <Field label="Heslo" htmlFor="password">
               <input id="password" name="password" type="password" required minLength={6} className="bg-transparent font-bold outline-none w-full" />
             </Field>
-            
+
+            {/* Přidaný odkaz na zapomenuté heslo, který se zobrazí pouze při loginu */}
+            {isLogin && (
+              <div className="flex justify-end mt-1">
+                <Link href="/forgot-password" className="text-sm font-bold text-accent hover:underline">
+                  Zapomněli jste heslo?
+                </Link>
+              </div>
+            )}
+
             <Button
               variant="primary"
               type="submit"
@@ -103,9 +114,9 @@ export default function LoginPage() {
 
           <p className="text-center text-sm font-bold text-foreground-muted">
             {isLogin ? "Nemáte ještě účet?" : "Již máte účet?"}{" "}
-            <button 
+            <button
               type="button"
-              onClick={() => { setIsLogin(!isLogin); setError(null); }} 
+              onClick={() => { setIsLogin(!isLogin); setError(null); }}
               className="text-accent hover:underline"
             >
               {isLogin ? "Zaregistrujte se" : "Přihlaste se"}
