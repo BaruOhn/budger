@@ -14,9 +14,14 @@ export interface TransactionItem {
   id: string;
   title: string;
   amount: number;
+  rawAmount: number; 
   type: TransactionType;
   category: string;
+  categoryId: string; 
   icon: TransactionIconKey;
+  note: string; 
+  date: string; 
+  tagIds: string[]; 
 }
 
 export interface TransactionGroup {

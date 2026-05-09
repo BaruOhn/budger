@@ -4,7 +4,13 @@ import React, { useState } from "react";
 import { Upload, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-export default function FileDropzone({ bankName }: { bankName: string }) {
+export default function FileDropzone({ 
+  bankName,
+  walletId // PŘIDÁNO
+}: { 
+  bankName: string;
+  walletId: string; // PŘIDÁNO
+}) {
   const [file, setFile] = useState<File | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,10 +32,14 @@ export default function FileDropzone({ bankName }: { bankName: string }) {
         </div>
         
         {file ? (
-          <div className="flex items-center gap-3 rounded-xl bg-surface px-4 py-2 shadow-sm">
+          <div className="flex items-center gap-3 rounded-xl bg-surface px-4 py-2 shadow-sm z-10">
             <FileText size={18} className="text-accent" />
             <span className="font-bold text-foreground">{file.name}</span>
-            <button onClick={() => setFile(null)} className="text-error hover:scale-110 transition-transform">
+            <button 
+              type="button" 
+              onClick={(e) => { e.preventDefault(); setFile(null); }} 
+              className="text-error hover:scale-110 transition-transform ml-2"
+            >
               <X size={18} />
             </button>
           </div>

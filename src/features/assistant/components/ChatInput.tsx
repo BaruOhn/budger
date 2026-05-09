@@ -1,8 +1,9 @@
-// src/features/assistant/components/ChatInput.tsx
+"use client";
+
 import React, { useState, useRef, useEffect } from "react";
 import { SendHorizontal, Paperclip } from "lucide-react";
 
-export default function ChatInput() {
+export default function ChatInput({ walletId }: { walletId: string }) {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -13,6 +14,13 @@ export default function ChatInput() {
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
   }, [message]);
+
+  const handleSend = () => {
+    if (!message.trim()) return;
+    console.log(`Odesílám dotaz: "${message}" z peněženky: ${walletId}`);
+    // Zde bude budoucí logika odeslání na API...
+    setMessage(""); // Vyčištění po odeslání
+  };
 
   return (
     <div className="w-full bg-background/80 backdrop-blur-md pb-4 pt-2">
@@ -33,13 +41,14 @@ export default function ChatInput() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                // Odeslat...
+                handleSend();
               }
             }}
           />
 
           <button
             disabled={!message.trim()}
+            onClick={handleSend}
             className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground transition-all hover:opacity-90 disabled:bg-border disabled:text-foreground-muted active:scale-95"
           >
             <SendHorizontal size={20} />

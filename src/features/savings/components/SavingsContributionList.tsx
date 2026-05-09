@@ -1,10 +1,17 @@
 import SavingsContributionItem from "./SavingsContributionItem";
-import { SavingsContributionGroup as GroupType } from "../types";
+import { 
+  SavingsContributionGroup as GroupType, 
+  SavingsContributionItem as ItemType 
+} from "../types";
 
 export default function SavingsContributionList({
   groups,
+  onEditContribution,   
+  onDeleteContribution, 
 }: {
   groups: GroupType[];
+  onEditContribution: (item: ItemType) => void;
+  onDeleteContribution: (id: string) => void;
 }) {
   return (
     <section className="overflow-hidden pb-24">
@@ -22,6 +29,9 @@ export default function SavingsContributionList({
                 key={item.id}
                 item={item}
                 isLast={index === group.items.length - 1}
+                // PŘIDÁNO: Předáváme akce konkrétní položce
+                onEdit={() => onEditContribution(item)}
+                onDelete={() => onDeleteContribution(item.id)}
               />
             ))}
           </ul>

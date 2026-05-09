@@ -9,9 +9,15 @@ export interface RecurringTransaction {
   categoryId: string;
   categoryName: string;
   categoryIcon: string;
-  nextDate: string; // ISO string pro příští datum platby
+  nextDate: string; 
+}
+
+export interface CategorySelectOption {
+  id: string;
+  name: string;
 }
 
 export interface RecurringPageData {
   items: RecurringTransaction[];
+  categories: CategorySelectOption[];
 }

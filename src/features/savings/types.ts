@@ -10,6 +10,7 @@ export interface SavingsContributionItem {
   id: string;
   label: string;
   amount: number;
+  rawDate?: string; // PŘIDÁNO
 }
 
 export interface SavingsContributionGroup {

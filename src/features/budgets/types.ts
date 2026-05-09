@@ -1,11 +1,13 @@
 export type BudgetIconKey = "food" | "housing" | "transport" | "shopping" | "activity" | "other";
 
+// Upravený typ v features/budgets/types.ts
 export interface BudgetItem {
   id: string;
   name: string;
   spentAmount: number;
   totalAmount: number;
   note: string;
+  editData?: BudgetEditData; 
 }
 
 export interface BudgetCategoryOption {
@@ -42,4 +44,10 @@ export interface BudgetDetailData {
   showCategories: boolean;
   categories?: BudgetCategoryDetail[];
   history: BudgetHistoryItem[];
+}
+
+export interface BudgetEditData {
+  id: string;
+  totalAmount: number;
+  categoryLimits: Record<string, number>; // Např. { "cat-123": 5000, "cat-456": 1000 }
 }

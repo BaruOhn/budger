@@ -1,6 +1,5 @@
 import { formatCurrency } from "@/lib/formatters";
 import PageHeader from "@/components/ui/PageHeader";
-import SummaryDonutChart from "@/components/ui/SummaryDonutChart";
 import { TransactionSummaryData } from "../types";
 import { cn } from "@/lib/utils";
 
@@ -9,41 +8,10 @@ export default function TransactionSummary({
 }: {
   data: TransactionSummaryData;
 }) {
-  // Původní logika výpočtu poměru
-  const expenses = Math.abs(data.totalExpenses);
-  const income = Math.max(data.totalIncome, 0);
-  const total = income + expenses;
-  
-  const expenseRatio = total <= 0 ? 50 : Math.round((expenses / total) * 100);
-  const incomeRatio = 100 - expenseRatio;
-
   return (
     <PageHeader
       label="Transakce"
       title={data.periodLabel}
-      // rightContent={
-      //   <SummaryDonutChart
-      //     ariaLabel="Poměr příjmů a výdajů"
-      //     segments={[
-      //       { value: expenseRatio, color: "var(--color-secondary)" },
-      //       { value: incomeRatio, color: "var(--color-background)" },
-      //     ]}
-      //     legend={[
-      //       {
-      //         id: "expenses",
-      //         label: "Výdaje",
-      //         valueLabel: `${expenseRatio} %`,
-      //         colorClassName: "bg-secondary",
-      //       },
-      //       {
-      //         id: "rest",
-      //         label: "Zbytek",
-      //         valueLabel: `${incomeRatio} %`,
-      //         colorClassName: "bg-background",
-      //       },
-      //     ]}
-      //   />
-      // }
     >
       <div className="grid gap-6 sm:grid-cols-3">
         <SummaryCard label="Příjmy" value={data.totalIncome} variant="success" />
