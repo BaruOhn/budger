@@ -1,3 +1,4 @@
+// src/features/transactions/components/AddTransactionModal.tsx
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
@@ -14,15 +15,15 @@ export default function AddTransactionModal({
   onClose,
   options,
   walletId, 
-  transactionToEdit // PŘIDÁNO
+  transactionToEdit 
 }: {
   isOpen: boolean;
   onClose: () => void;
   options: AddTransactionFormOptions;
   walletId: string; 
-  transactionToEdit?: TransactionItem | null; // PŘIDÁNO
+  transactionToEdit?: TransactionItem | null; 
 }) {
-  const [transactionType, setTransactionType] = useState<TransactionType>("expense"); // Změněno na výdaj jako default (častější)
+  const [transactionType, setTransactionType] = useState<TransactionType>("expense"); 
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState("");

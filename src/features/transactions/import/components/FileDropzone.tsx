@@ -1,20 +1,24 @@
+// src/features/transactions/import/components/FileDropzone.tsx
+
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Upload, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-export default function FileDropzone({ 
+export default function FileDropzone({
   bankName,
-  walletId // PŘIDÁNO
-}: { 
+  file,
+  onFileChange,
+}: {
   bankName: string;
-  walletId: string; // PŘIDÁNO
+  file: File | null;
+  onFileChange: (file: File | null) => void;
 }) {
-  const [file, setFile] = useState<File | null>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) setFile(e.target.files[0]);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files?.[0]) {
+      onFileChange(event.target.files[0]);
+    }
   };
 
   return (
@@ -23,21 +27,25 @@ export default function FileDropzone({
         type="file"
         className="absolute inset-0 cursor-pointer opacity-0"
         onChange={handleFileChange}
-        accept=".csv,.xml,.gpc"
+        accept=".csv"
       />
-      
+
       <div className="flex flex-col items-center text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10 text-accent">
           <Upload size={32} />
         </div>
-        
+
         {file ? (
           <div className="flex items-center gap-3 rounded-xl bg-surface px-4 py-2 shadow-sm z-10">
             <FileText size={18} className="text-accent" />
             <span className="font-bold text-foreground">{file.name}</span>
-            <button 
-              type="button" 
-              onClick={(e) => { e.preventDefault(); setFile(null); }} 
+
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                onFileChange(null);
+              }}
               className="text-error hover:scale-110 transition-transform ml-2"
             >
               <X size={18} />
@@ -46,8 +54,12 @@ export default function FileDropzone({
         ) : (
           <>
             <p className="mb-6 font-medium text-foreground-muted">
-              Nahrajte soubor ve formátu <span className="text-foreground font-bold">{bankName || "vybrané banky"}</span>
+              Nahrajte CSV soubor ve formátu{" "}
+              <span className="text-foreground font-bold">
+                {bankName || "vybrané banky"}
+              </span>
             </p>
+
             <Button variant="outline" className="w-auto px-8 pointer-events-none">
               Vybrat soubor
             </Button>

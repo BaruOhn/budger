@@ -1,6 +1,7 @@
+// src/app/(dashboard)/[walletId]/import/page.tsx
 import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
-import ImportClientPage from "@/features/transactions/components/ImportClientPage";
+import ImportClientPage from "@/features/transactions/import/components/ImportClientPage";
 
 export default async function ImportPage({
   params,

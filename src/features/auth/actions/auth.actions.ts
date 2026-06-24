@@ -45,26 +45,23 @@ export const requestPasswordReset = async (formData: FormData) => {
     return { error: "E-mail je povinný." };
   }
 
-  // 1. Zkontrolujeme, zda uživatel existuje
   const user = await prisma.user.findUnique({ where: { email } });
   
   if (!user || !user.password) {
-    // Z bezpečnostních důvodů vracíme úspěch i když uživatel neexistuje, 
-    // aby nedocházelo k enumeraci e-mailů.
     return { success: "Pokud e-mail existuje, odeslali jsme na něj odkaz pro obnovu." };
   }
 
-  // 2. Generování tokenu (platnost 1 hodina)
+  // Generování tokenu (platnost 1 hodina)
   const token = randomUUID();
   const expires = new Date(new Date().getTime() + 3600 * 1000);
 
-  // 3. Uložení do DB (smažeme předchozí tokeny pro tento e-mail)
+  // Uložení do DB
   await prisma.passwordResetToken.deleteMany({ where: { email } });
   await prisma.passwordResetToken.create({
     data: { email, token, expires },
   });
 
-  // 4. Odeslání e-mailu
+  // Odeslání e-mailu
   await sendPasswordResetEmail(email, token);
 
   return { success: "Odkaz pro obnovu hesla byl odeslán." };
@@ -77,7 +74,6 @@ export const resetPassword = async (formData: FormData, token: string) => {
     return { error: "Heslo musí mít alespoň 6 znaků." };
   }
 
-  // 1. Ověření tokenu
   const existingToken = await prisma.passwordResetToken.findUnique({
     where: { token },
   });
@@ -90,7 +86,6 @@ export const resetPassword = async (formData: FormData, token: string) => {
     return { error: "Platnost tokenu vypršela." };
   }
 
-  // 2. Hashování nového hesla a uložení
   const hashedPassword = await bcrypt.hash(password, 10);
 
   await prisma.user.update({
@@ -98,7 +93,6 @@ export const resetPassword = async (formData: FormData, token: string) => {
     data: { password: hashedPassword },
   });
 
-  // 3. Smazání použitého tokenu
   await prisma.passwordResetToken.delete({
     where: { id: existingToken.id },
   });

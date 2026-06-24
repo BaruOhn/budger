@@ -11,10 +11,10 @@ import { NavItem } from "../types";
 
 type NavLinkItem = Extract<NavItem, { type: "link" }>;
 
-export const Sidebar = ({ 
-  walletId, 
-  walletName // PŘIDÁNO: Přijímáme název peněženky
-}: { 
+export const Sidebar = ({
+  walletId,
+  walletName
+}: {
   walletId: string;
   walletName: string;
 }) => {
@@ -26,7 +26,7 @@ export const Sidebar = ({
 
   const isDark = resolvedTheme === "dark";
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
-  
+
   const buildHref = (path: string) => {
     if (path === "/") return `/${walletId}`;
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -35,7 +35,7 @@ export const Sidebar = ({
 
   return (
     <aside className="flex h-full w-80 flex-col bg-surface p-6 border-r border-border/20">
-      
+
       {/* Decentní logo nahoře */}
       <div className="mb-6 flex items-center gap-2 px-2">
         <h1 className="text-xl font-black tracking-tight text-foreground">
@@ -51,6 +51,7 @@ export const Sidebar = ({
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-white shadow-md shadow-accent/20">
                 <Wallet size={20} strokeWidth={2.5} />
               </div>
+
               <div className="flex flex-col items-start min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-widest text-foreground-muted">
                   Aktuální peněženka
@@ -60,17 +61,31 @@ export const Sidebar = ({
                 </span>
               </div>
             </div>
-            <ChevronDown size={18} className="text-foreground-muted transition-transform group-hover:rotate-180" />
+
+            <ChevronDown
+              size={18}
+              className="text-foreground-muted transition-transform group-hover:rotate-180"
+            />
           </button>
-          
-          {/* Dropdown menu - Zobrazí se po najetí myší */}
-          <div className="absolute left-0 top-full mt-2 hidden w-full flex-col overflow-hidden rounded-2xl bg-surface border border-border/50 shadow-xl group-hover:flex">
-             <Link href="/penezenky" className="px-4 py-3 text-sm font-bold text-foreground hover:bg-surface-hover transition-colors">
-               Změnit peněženku
-             </Link>
-             <Link href="/penezenky" className="px-4 py-3 text-sm font-bold text-accent hover:bg-surface-hover border-t border-border/30 transition-colors">
-               Spravovat peněženky
-             </Link>
+
+          {/* Neviditelný hover most mezi tlačítkem a dropdownem */}
+          <div className="absolute left-0 top-full h-2 w-full" />
+
+          {/* Dropdown menu */}
+          <div className="absolute left-0 top-[calc(100%+0.5rem)] hidden w-full flex-col overflow-hidden rounded-2xl bg-surface border border-border/50 shadow-xl group-hover:flex">
+            <Link
+              href="/penezenky"
+              className="px-4 py-3 text-sm font-bold text-foreground hover:bg-surface-hover transition-colors"
+            >
+              Změnit peněženku
+            </Link>
+
+            <Link
+              href="/penezenky"
+              className="px-4 py-3 text-sm font-bold text-accent hover:bg-surface-hover border-t border-border/30 transition-colors"
+            >
+              Spravovat peněženky
+            </Link>
           </div>
         </div>
       </div>
@@ -82,7 +97,7 @@ export const Sidebar = ({
             {PRIMARY_NAV.map((item) => {
               if (item.type !== "link") return null;
               const fullHref = buildHref(item.href);
-              
+
               return (
                 <li key={item.name}>
                   <SidebarLink
@@ -116,9 +131,9 @@ export const Sidebar = ({
                       </li>
                     );
                   }
-                  
+
                   const fullHref = buildHref(item.href);
-                  
+
                   return (
                     <li key={item.name}>
                       <SidebarLink

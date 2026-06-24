@@ -1,3 +1,4 @@
+// src/features/transactions/types.ts
 export type TransactionType = "income" | "expense";
 
 export type TransactionIconKey =

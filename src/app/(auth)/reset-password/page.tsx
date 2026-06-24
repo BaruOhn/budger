@@ -12,7 +12,6 @@ export default function ResetPasswordPage({ searchParams }: { searchParams: Prom
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   
-  // Rozbalení Promise pomocí React.use() (Next.js 15+ specifikum)
   const resolvedParams = use(searchParams);
   const token = resolvedParams.token;
 
@@ -37,7 +36,6 @@ export default function ResetPasswordPage({ searchParams }: { searchParams: Prom
       setIsLoading(false);
     } else if (res?.success) {
       setMessage({ type: "success", text: res.success });
-      // Krátká pauza pro přečtení zprávy, pak přesměrování
       setTimeout(() => router.push("/login"), 3000);
     }
   };
