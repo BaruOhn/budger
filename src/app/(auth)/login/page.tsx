@@ -64,10 +64,10 @@ export default function LoginPage() {
 
         <div className="space-y-6 text-foreground">
           <h1 className="text-6xl font-black leading-tight">
-            Vaše finance,<br />vaše pravidla.
+            Začněte rozumět<br />svým penězům.
           </h1>
           <p className="max-w-md text-lg font-medium text-foreground">
-            Sledujte své útraty, plánujte rozpočty a dosahujte svých spořicích cílů s inteligentním asistentem.
+            Budger vám pomůže mít přehled o penězích, budovat lepší finanční návyky a posouvat se k cílům krok za krokem. Jednoduše, přehledně a s chytrým průvodcem po boku.
           </p>
         </div>
         <div className="text-white/50 text-sm font-bold uppercase tracking-widest">© 2026 Barbora Ohnoutková</div>
@@ -77,9 +77,13 @@ export default function LoginPage() {
       <div className="flex w-full items-center justify-center p-8 lg:w-1/2">
         <div className="w-full max-w-md space-y-10">
           <div className="text-center lg:text-left">
-            <h2 className="text-3xl font-black text-foreground">{isLogin ? "Vítejte zpět" : "Vytvořte si účet"}</h2>
+            <h2 className="text-3xl font-black text-foreground">
+              {isLogin ? "Vítejte zpět" : "Začněte s Budgerem"}
+            </h2>
             <p className="font-medium text-foreground-muted">
-              {isLogin ? "Přihlaste se ke svému účtu Budger" : "Začněte spravovat své finance ještě dnes"}
+              {isLogin
+                ? "Pokračujte tam, kde jste se svými financemi skončili."
+                : "Vytvořte si účet a proměňte správu peněz v jednoduchý návyk."}
             </p>
           </div>
 

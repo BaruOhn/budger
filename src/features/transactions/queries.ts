@@ -1,12 +1,13 @@
 // src/features/transactions/queries.ts
 import { prisma } from "@/lib/prisma";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { 
-  TransactionsPageData, 
-  TransactionGroup, 
+import {
+  TransactionsPageData,
+  TransactionGroup,
   TransactionItem,
   TransactionType,
-  TransactionIconKey
+  TransactionIconKey,
+  MonthlyCategoryExpenseItem,
 } from "./types";
 
 export async function getTransactionsPageData(walletId: string): Promise<TransactionsPageData> {
@@ -39,11 +40,11 @@ export async function getTransactionsPageData(walletId: string): Promise<Transac
   const groupsMap = new Map<string, TransactionGroup>();
 
   transactionsDb.forEach((t) => {
-    const dateString = t.date.toISOString().split("T")[0]; 
-    const dateLabel = new Intl.DateTimeFormat('cs-CZ', { 
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+    const dateString = t.date.toISOString().split("T")[0];
+    const dateLabel = new Intl.DateTimeFormat('cs-CZ', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(t.date);
-    
+
     const displayAmount = t.type === "expense" ? -Math.abs(t.amount) : Math.abs(t.amount);
 
     const item: TransactionItem = {
@@ -77,6 +78,59 @@ export async function getTransactionsPageData(walletId: string): Promise<Transac
     tags: tagsDb.map(t => ({ id: t.id, label: t.name })),
   };
 
+  const now = new Date();
+
+  const currentMonthStart = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    1
+  );
+
+  const nextMonthStart = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    1
+  );
+
+  const currentMonthLabel = new Intl.DateTimeFormat("cs-CZ", {
+    month: "long",
+    year: "numeric",
+  }).format(now);
+
+  const categoryExpensesMap = new Map<string, MonthlyCategoryExpenseItem>();
+
+  transactionsDb.forEach((transaction) => {
+    if (transaction.type !== "expense") return;
+    if (transaction.date < currentMonthStart) return;
+    if (transaction.date >= nextMonthStart) return;
+
+    const amount = Math.abs(transaction.amount);
+
+    const existing = categoryExpensesMap.get(transaction.categoryId);
+
+    if (existing) {
+      existing.amount += amount;
+      return;
+    }
+
+    categoryExpensesMap.set(transaction.categoryId, {
+      categoryId: transaction.categoryId,
+      categoryName: transaction.category.name,
+      categoryColor: transaction.category.color,
+      amount,
+    });
+  });
+
+  const categoryExpensesThisMonthItems = Array.from(
+    categoryExpensesMap.values()
+  ).sort((a, b) => b.amount - a.amount);
+
+  const categoryExpensesThisMonthTotal =
+    categoryExpensesThisMonthItems.reduce(
+      (sum, item) => sum + item.amount,
+      0
+    );
+
   return {
     summary: {
       totalIncome,
@@ -86,5 +140,10 @@ export async function getTransactionsPageData(walletId: string): Promise<Transac
     },
     groups: Array.from(groupsMap.values()),
     formOptions,
+    categoryExpensesThisMonth: {
+      periodLabel: currentMonthLabel,
+      total: categoryExpensesThisMonthTotal,
+      items: categoryExpensesThisMonthItems,
+    },
   };
 }

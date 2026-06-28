@@ -58,4 +58,18 @@ export interface TransactionsPageData {
   summary: TransactionSummaryData;
   groups: TransactionGroup[];
   formOptions: AddTransactionFormOptions;
+  categoryExpensesThisMonth: MonthlyCategoryExpensesData;
+}
+
+export interface MonthlyCategoryExpenseItem {
+  categoryId: string;
+  categoryName: string;
+  categoryColor: string;
+  amount: number;
+}
+
+export interface MonthlyCategoryExpensesData {
+  periodLabel: string;
+  total: number;
+  items: MonthlyCategoryExpenseItem[];
 }

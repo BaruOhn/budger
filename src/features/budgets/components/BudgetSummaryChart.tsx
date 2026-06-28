@@ -1,4 +1,4 @@
-import SummaryDonutChart from "@/components/ui/SummaryDonutChart";
+import BudgetUsageChart from "./BudgetUsageChart";
 import { formatCurrency, calculatePercentage } from "@/lib/formatters";
 
 export default function BudgetSummaryChart({
@@ -8,28 +8,31 @@ export default function BudgetSummaryChart({
   total: number;
   spent: number;
 }) {
+  const safeTotal = Math.max(total, 0);
   const safeSpent = Math.max(spent, 0);
-  const safeRemaining = Math.max(total - spent, 0);
-  const percent = calculatePercentage(safeSpent, total);
+  const percent = calculatePercentage(safeSpent, safeTotal);
+  const isOverBudget = safeTotal > 0 && safeSpent > safeTotal;
 
   return (
     <div className="flex flex-col items-center gap-8 py-6 md:py-10">
-      <SummaryDonutChart
-        ariaLabel="Přehled čerpání rozpočtu"
-        segments={[
-          { value: safeSpent, color: "var(--color-secondary)" },
-          { value: safeRemaining, color: "var(--color-background)" },
-        ]}
-        sizeClassName="h-64 w-64 md:h-72 md:w-72"
-        innerSizeClassName="h-40 w-40 md:h-48 md:w-48"
-      />
+      <BudgetUsageChart total={safeTotal} spent={safeSpent} />
 
-      <div className="text-center space-y-1">
+      <div className="space-y-1 text-center">
         <p className="text-2xl font-black text-foreground md:text-3xl">
-          {formatCurrency(spent)} <span className="text-foreground-muted font-bold text-lg">/ {formatCurrency(total)}</span>
+          {formatCurrency(safeSpent)}{" "}
+          <span className="text-lg font-bold text-foreground-muted">
+            / {formatCurrency(safeTotal)}
+          </span>
         </p>
-        <p className="text-sm font-bold uppercase tracking-widest text-foreground-muted">
-          {percent} % využito z limitu
+
+        <p
+          className={
+            isOverBudget
+              ? "text-sm font-bold uppercase tracking-widest text-error"
+              : "text-sm font-bold uppercase tracking-widest text-foreground-muted"
+          }
+        >
+          {percent} % využito {isOverBudget ? "– limit překročen" : "z limitu"}
         </p>
       </div>
     </div>
