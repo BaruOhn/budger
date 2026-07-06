@@ -29,7 +29,6 @@ export default function SavingsContributionList({
                 key={item.id}
                 item={item}
                 isLast={index === group.items.length - 1}
-                // PŘIDÁNO: Předáváme akce konkrétní položce
                 onEdit={() => onEditContribution(item)}
                 onDelete={() => onDeleteContribution(item.id)}
               />

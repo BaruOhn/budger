@@ -1,4 +1,5 @@
 // src/features/assistant/components/SuggestionButton.tsx
+
 export default function SuggestionButton({ 
   label, 
   onClick 

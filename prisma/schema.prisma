@@ -76,14 +76,15 @@ model Wallet {
 
   transactions          Transaction[]
   recurringTransactions RecurringTransaction[]
+  transactionImports TransactionImport[]
   categories            Category[]
   tags                  Tag[]
   budgets               Budget[]
   savingsGoals          SavingsGoal[]
+  assistantConversations AssistantConversation[]
 
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
-  transactionImports TransactionImport[]
 }
 
 model Category {
@@ -258,4 +259,34 @@ model SavingsContribution {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model AssistantConversation {
+  id       String @id @default(cuid())
+  title    String
+
+  walletId String
+  wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  messages AssistantMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([walletId])
+  @@index([walletId, updatedAt])
+}
+
+model AssistantMessage {
+  id      String @id @default(cuid())
+  role    String // "user" | "assistant"
+  content String @db.Text
+
+  conversationId String
+  conversation   AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId])
+  @@index([conversationId, createdAt])
 }

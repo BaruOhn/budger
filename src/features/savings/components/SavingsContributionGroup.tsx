@@ -1,27 +1,29 @@
 import SavingsContributionItem from "./SavingsContributionItem";
-import { SavingsContributionGroup as SavingsContributionGroupType } from "../types";
+import { SavingsContributionGroup as SavingsContributionGroupType, SavingsContributionItem as SavingsContributionItemType } from "../types";
 
 export default function SavingsContributionGroup({
   group,
+  onEditContribution,
+  onDeleteContribution,
 }: {
   group: SavingsContributionGroupType;
+  onEditContribution: (item: SavingsContributionItemType) => void;
+  onDeleteContribution: (contributionId: string) => void;
 }) {
   return (
-    <div className="space-y-1">
-      {/* Hlavička skupiny (Měsíc/Období) */}
-      <div className="bg-background px-4 py-3 md:px-6">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted/70">
-          {group.monthLabel}
-        </p>
-      </div>
+    <div>
+      <h3 className="mb-3 px-2 text-sm font-black uppercase tracking-widest text-foreground-muted">
+        {group.monthLabel}
+      </h3>
 
-      {/* Seznam položek v rámci měsíce */}
       <ul className="overflow-hidden rounded-l-4xl bg-surface shadow-sm">
         {group.items.map((item, index) => (
           <SavingsContributionItem
             key={item.id}
             item={item}
             isLast={index === group.items.length - 1}
+            onEdit={() => onEditContribution(item)}
+            onDelete={() => onDeleteContribution(item.id)}
           />
         ))}
       </ul>
