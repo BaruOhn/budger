@@ -8,94 +8,145 @@ export default function UniversalCsvGuide() {
   ].join("\n");
 
   return (
-    <div className="rounded-3xl border border-border/50 bg-surface/70 p-6">
+    <div
+      className="
+        rounded-3xl
+        border border-border
+        bg-surface
+        p-5
+        md:p-6
+      "
+    >
       <div className="space-y-2">
         <h2 className="text-base font-black text-foreground">
           Jak připravit univerzální CSV
         </h2>
 
         <p className="text-sm font-medium leading-relaxed text-foreground-muted">
-          Univerzální CSV použijte v případě, že vaše banka není v seznamu
-          podporovaných bank. Soubor musí obsahovat alespoň sloupce{" "}
-          <code className="font-bold text-foreground">date</code> a{" "}
-          <code className="font-bold text-foreground">amount</code>.
+          Univerzální CSV použijte v případě,
+          že vaše banka není v seznamu
+          podporovaných bank. Soubor musí
+          obsahovat alespoň sloupce{" "}
+          <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
+            date
+          </code>{" "}
+          a{" "}
+          <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
+            amount
+          </code>
+          .
         </p>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border/50">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-secondary/60 text-xs uppercase text-foreground-muted">
+      {/* Column documentation */}
+      <div className="mt-5 overflow-x-auto rounded-3xl border border-border">
+        <table className="min-w-180 w-full text-left text-sm">
+          <thead className="bg-surface-subtle text-xs uppercase text-foreground-muted">
             <tr>
-              <th className="px-4 py-3 font-black">Sloupec</th>
-              <th className="px-4 py-3 font-black">Povinný</th>
-              <th className="px-4 py-3 font-black">Popis</th>
+              <th className="px-4 py-3 font-black">
+                Sloupec
+              </th>
+
+              <th className="px-4 py-3 font-black">
+                Povinný
+              </th>
+
+              <th className="px-4 py-3 font-black">
+                Popis
+              </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-border/40">
-            <tr>
-              <td className="px-4 py-3 font-bold text-foreground">date</td>
-              <td className="px-4 py-3 text-foreground-muted">Ano</td>
-              <td className="px-4 py-3 text-foreground-muted">
-                Datum transakce, například 2026-06-24 nebo 24.06.2026.
-              </td>
-            </tr>
+          <tbody className="divide-y divide-border bg-surface">
+            <CsvRow
+              name="date"
+              required
+              description="Datum transakce, například 2026-06-24 nebo 24.06.2026."
+            />
 
-            <tr>
-              <td className="px-4 py-3 font-bold text-foreground">amount</td>
-              <td className="px-4 py-3 text-foreground-muted">Ano</td>
-              <td className="px-4 py-3 text-foreground-muted">
-                Částka transakce. Výdaj může být záporný, příjem kladný.
-              </td>
-            </tr>
+            <CsvRow
+              name="amount"
+              required
+              description="Částka transakce. Výdaj může být záporný, příjem kladný."
+            />
 
-            <tr>
-              <td className="px-4 py-3 font-bold text-foreground">type</td>
-              <td className="px-4 py-3 text-foreground-muted">Ne</td>
-              <td className="px-4 py-3 text-foreground-muted">
-                income pro příjem nebo expense pro výdaj. Když sloupec chybí,
-                typ se určí podle znaménka částky.
-              </td>
-            </tr>
+            <CsvRow
+              name="type"
+              description="income pro příjem nebo expense pro výdaj. Když sloupec chybí, typ se určí podle znaménka částky."
+            />
 
-            <tr>
-              <td className="px-4 py-3 font-bold text-foreground">note</td>
-              <td className="px-4 py-3 text-foreground-muted">Ne</td>
-              <td className="px-4 py-3 text-foreground-muted">
-                Poznámka nebo popis transakce.
-              </td>
-            </tr>
+            <CsvRow
+              name="note"
+              description="Poznámka nebo popis transakce."
+            />
 
-            <tr>
-              <td className="px-4 py-3 font-bold text-foreground">
-                counterparty
-              </td>
-              <td className="px-4 py-3 text-foreground-muted">Ne</td>
-              <td className="px-4 py-3 text-foreground-muted">
-                Protistrana, obchodník, plátce nebo příjemce.
-              </td>
-            </tr>
+            <CsvRow
+              name="counterparty"
+              description="Protistrana, obchodník, plátce nebo příjemce."
+            />
 
-            <tr>
-              <td className="px-4 py-3 font-bold text-foreground">
-                variableSymbol
-              </td>
-              <td className="px-4 py-3 text-foreground-muted">Ne</td>
-              <td className="px-4 py-3 text-foreground-muted">
-                Variabilní symbol.
-              </td>
-            </tr>
+            <CsvRow
+              name="variableSymbol"
+              description="Variabilní symbol."
+            />
           </tbody>
         </table>
       </div>
 
-      <div className="mt-4 space-y-2">
-        <p className="text-sm font-bold text-foreground">Příklad souboru:</p>
+      {/* Example */}
+      <div className="mt-5 space-y-2">
+        <p className="text-sm font-bold text-foreground">
+          Příklad souboru
+        </p>
 
-        <pre className="overflow-x-auto rounded-2xl bg-secondary/60 p-4 text-xs font-semibold leading-relaxed text-foreground">
+        <pre
+          className="
+            overflow-x-auto
+            rounded-3xl
+            bg-surface-subtle
+            p-4
+            text-xs font-semibold
+            leading-relaxed
+            text-foreground
+          "
+        >
           {exampleCsv}
         </pre>
       </div>
     </div>
+  );
+}
+
+function CsvRow({
+  name,
+  required = false,
+  description,
+}: {
+  name: string;
+  required?: boolean;
+  description: string;
+}) {
+  return (
+    <tr className="transition-colors hover:bg-surface-hover">
+      <td className="px-4 py-3 font-black text-foreground">
+        {name}
+      </td>
+
+      <td className="px-4 py-3">
+        {required ? (
+          <span className="font-bold text-primary">
+            Ano
+          </span>
+        ) : (
+          <span className="text-foreground-muted">
+            Ne
+          </span>
+        )}
+      </td>
+
+      <td className="px-4 py-3 leading-relaxed text-foreground-muted">
+        {description}
+      </td>
+    </tr>
   );
 }

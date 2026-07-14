@@ -15,9 +15,9 @@ const { auth } = NextAuth(authConfig);
 
 // Cesty, které jsou veřejné a nevyžadují přihlášení
 const publicRoutes = [
-  "/login", 
+  "/login",
   "/forgot-password",
-  "/reset-password"   
+  "/reset-password"
 ];
 
 export default auth((req) => {
@@ -42,6 +42,7 @@ export default auth((req) => {
 
 // Zde definujeme, na které cesty se má Middleware aplikovat
 export const config = {
-  // Tento regulární výraz ignoruje statické soubory (jako obrázky, CSS) a API routy
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|.*\\..*).*)",
+  ],
 };

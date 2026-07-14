@@ -1,40 +1,60 @@
-import { formatCurrency } from "@/lib/formatters";
+import {
+  TrendingUp,
+  TrendingDown,
+  Scale,
+} from "lucide-react";
+
 import PageHeader from "@/components/ui/PageHeader";
-import { TransactionSummaryData } from "../types";
-import { cn } from "@/lib/utils";
+
+import {
+  TransactionSummaryData,
+} from "../types";
+
+import SummaryCard from "./SummaryCard";
 
 export default function TransactionSummary({
   data,
+  hasTransactions,
 }: {
   data: TransactionSummaryData;
+  hasTransactions: boolean;
 }) {
+  const balanceTone =
+    data.balance > 0
+      ? "positive"
+      : data.balance < 0
+        ? "negative"
+        : "neutral";
+
   return (
     <PageHeader
       label="Transakce"
       title={data.periodLabel}
     >
-      <div className="grid gap-6 sm:grid-cols-3">
-        <SummaryCard label="Příjmy" value={data.totalIncome} variant="success" />
-        <SummaryCard label="Výdaje" value={data.totalExpenses} variant="default" />
-        <SummaryCard label="Bilance" value={data.balance} variant="accent" />
-      </div>
+      {hasTransactions && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <SummaryCard
+            label="Příjmy"
+            value={data.totalIncome}
+            icon={TrendingUp}
+            tone="income"
+          />
+
+          <SummaryCard
+            label="Výdaje"
+            value={data.totalExpenses}
+            icon={TrendingDown}
+            tone="expense"
+          />
+
+          <SummaryCard
+            label="Bilance"
+            value={data.balance}
+            icon={Scale}
+            tone={balanceTone}
+          />
+        </div>
+      )}
     </PageHeader>
-  );
-}
-
-function SummaryCard({ label, value, variant }: { label: string, value: number, variant: 'success' | 'default' | 'accent' }) {
-  const colorClass = {
-    success: "text-success",
-    default: "text-foreground",
-    accent: "text-accent",
-  }[variant];
-
-  return (
-    <div>
-      <p className="text-sm font-bold text-foreground-muted">{label}</p>
-      <p className={cn("mt-1 text-xl font-black md:text-2xl", colorClass)}>
-        {formatCurrency(value)}
-      </p>
-    </div>
   );
 }

@@ -1,28 +1,28 @@
 // src/features/transactions/types.ts
-export type TransactionType = "income" | "expense";
 
-export type TransactionIconKey =
-  | "food"
-  | "activity"
-  | "salary"
-  | "housing"
-  | "transport"
-  | "shopping"
-  | "health"
-  | "other";
+import type {
+  CategoryIconId,
+} from "@/features/categories/category-icon-preset";
+
+export type TransactionType =
+  | "income"
+  | "expense";
 
 export interface TransactionItem {
   id: string;
   title: string;
   amount: number;
-  rawAmount: number; 
+  rawAmount: number;
   type: TransactionType;
+
   category: string;
-  categoryId: string; 
-  icon: TransactionIconKey;
-  note: string; 
-  date: string; 
-  tagIds: string[]; 
+  categoryId: string;
+  categoryColor: string;
+  icon: CategoryIconId;
+
+  note: string;
+  date: string;
+  tagIds: string[];
 }
 
 export interface TransactionGroup {
@@ -43,13 +43,21 @@ export interface TransactionSelectOption {
   label: string;
 }
 
+export interface TransactionCategoryOption {
+  value: string;
+  label: string;
+  type: TransactionType;
+  icon: CategoryIconId;
+  color: string;
+}
+
 export interface TransactionTagOption {
   id: string;
   label: string;
 }
 
 export interface AddTransactionFormOptions {
-  categories: TransactionSelectOption[];
+  categories: TransactionCategoryOption[];
   repeats: TransactionSelectOption[];
   tags: TransactionTagOption[];
 }
@@ -65,6 +73,7 @@ export interface MonthlyCategoryExpenseItem {
   categoryId: string;
   categoryName: string;
   categoryColor: string;
+  categoryIcon: CategoryIconId;
   amount: number;
 }
 

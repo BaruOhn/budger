@@ -1,14 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
+import React, {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  Edit2,
+  PiggyBank,
+  Trash2,
+} from "lucide-react";
+
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
+
 import SavingsContributionList from "./SavingsContributionList";
 import SavingsSummary from "./SavingsSummary";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
-import ContributionModal from "./ContributionModal"; 
-import { SavingsPageData, SavingsContributionItem } from "../types";
-import { PiggyBank, Edit2, Trash2 } from "lucide-react";
-import { deleteSavingsGoal, deleteContribution } from "../actions";
+import ContributionModal from "./ContributionModal";
+
+import {
+  SavingsContributionItem,
+  SavingsPageData,
+} from "../types";
+
+import {
+  deleteContribution,
+  deleteSavingsGoal,
+} from "../actions";
+
+import { cn } from "@/lib/utils";
 
 export default function SavingsClientPage({
   data,
@@ -17,141 +38,318 @@ export default function SavingsClientPage({
   data: SavingsPageData[];
   walletId: string;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [
+    activeIndex,
+    setActiveIndex,
+  ] = useState(0);
 
-  // Stavy pro Cíle (Goal)
-  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
-  const [goalToEdit, setGoalToEdit] = useState<SavingsPageData["goal"] | null>(null);
+  const [
+    isGoalModalOpen,
+    setIsGoalModalOpen,
+  ] = useState(false);
 
-  // Stavy pro Vklady (Contribution)
-  const [isContributionModalOpen, setIsContributionModalOpen] = useState(false);
-  const [contributionToEdit, setContributionToEdit] = useState<SavingsContributionItem | null>(null);
+  const [
+    goalToEdit,
+    setGoalToEdit,
+  ] =
+    useState<
+      SavingsPageData["goal"] | null
+    >(null);
 
-  const handleFabAction = (actionId: string) => {
-    if (actionId === "create-saving-goal") {
+  const [
+    isContributionModalOpen,
+    setIsContributionModalOpen,
+  ] = useState(false);
+
+  const [
+    contributionToEdit,
+    setContributionToEdit,
+  ] =
+    useState<
+      SavingsContributionItem | null
+    >(null);
+
+  /*
+   * Keep the active index valid after deletion
+   * or after server data changes.
+   */
+  useEffect(() => {
+    if (data.length === 0) {
+      setActiveIndex(0);
+      return;
+    }
+
+    setActiveIndex((current) =>
+      Math.min(
+        current,
+        data.length - 1,
+      ),
+    );
+  }, [data.length]);
+
+  const handleFabAction = (
+    actionId: string,
+  ) => {
+    if (
+      actionId ===
+      "create-saving-goal"
+    ) {
       setGoalToEdit(null);
       setIsGoalModalOpen(true);
-    } else if (actionId === "add-contribution") {
+
+      return;
+    }
+
+    if (
+      actionId ===
+      "add-contribution"
+    ) {
       setContributionToEdit(null);
       setIsContributionModalOpen(true);
     }
   };
 
-  const handleNext = () => setActiveIndex((prev) => Math.min(prev + 1, data.length - 1));
-  const handlePrev = () => setActiveIndex((prev) => Math.max(prev - 1, 0));
+  const handleNext = () => {
+    setActiveIndex((current) =>
+      Math.min(
+        current + 1,
+        data.length - 1,
+      ),
+    );
+  };
 
-  const handleDeleteGoal = async (goalId: string) => {
-    if (confirm("Opravdu chcete smazat tento cíl a všechny jeho vklady?")) {
-      try {
-        await deleteSavingsGoal(walletId, goalId);
-        // Pokud smažeme cíl a nejsme na prvním, posuneme se zpět
-        if (activeIndex > 0) setActiveIndex(activeIndex - 1);
-      } catch (error) {
-        alert("Došlo k chybě při mazání cíle.");
-      }
+  const handlePrev = () => {
+    setActiveIndex((current) =>
+      Math.max(
+        current - 1,
+        0,
+      ),
+    );
+  };
+
+  const handleDeleteGoal = async (
+    goalId: string,
+  ) => {
+    const confirmed = confirm(
+      "Opravdu chcete smazat tento cíl a všechny jeho vklady?",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteSavingsGoal(
+        walletId,
+        goalId,
+      );
+    } catch {
+      alert(
+        "Došlo k chybě při mazání cíle.",
+      );
     }
   };
 
-  const handleDeleteContribution = async (contributionId: string) => {
-    if (confirm("Opravdu chcete tento vklad smazat?")) {
-      try {
-        await deleteContribution(walletId, contributionId);
-      } catch (error) {
-        alert("Došlo k chybě při mazání vkladu.");
+  const handleDeleteContribution =
+    async (
+      contributionId: string,
+    ) => {
+      const confirmed = confirm(
+        "Opravdu chcete tento vklad smazat?",
+      );
+
+      if (!confirmed) {
+        return;
       }
-    }
+
+      try {
+        await deleteContribution(
+          walletId,
+          contributionId,
+        );
+      } catch {
+        alert(
+          "Došlo k chybě při mazání vkladu.",
+        );
+      }
+    };
+
+  const closeGoalModal = () => {
+    setIsGoalModalOpen(false);
+    setGoalToEdit(null);
+  };
+
+  const closeContributionModal = () => {
+    setIsContributionModalOpen(false);
+    setContributionToEdit(null);
   };
 
   if (data.length === 0) {
     return (
       <>
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-          <div className="flex flex-col items-center justify-center rounded-[40px] border-2 border-dashed border-border/60 bg-surface/30 p-16 text-center mt-4">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary text-accent">
-              <PiggyBank size={40} />
-            </div>
-            <h2 className="text-2xl font-black text-foreground">Zatím nespoříte</h2>
-            <p className="mt-2 max-w-xs font-medium text-foreground-muted">
-              Vytvořte si svůj první spořicí cíl a začněte si odkládat peníze na své sny.
-            </p>
-          </div>
+        <div className="mx-auto flex w-full max-w-7xl flex-col">
+          <BudgerEmptyState
+            title="Zatím nespoříte"
+            description="Vytvoř si svůj první spořicí cíl a začni šetřit na co chceš."
+          />
         </div>
 
-        <FloatingActionButton 
-          actions={[{ id: "create-saving-goal", label: "Nový cíl spoření", icon: "target" }]} 
-          onAction={handleFabAction} 
+        <FloatingActionButton
+          actions={[
+            {
+              id: "create-saving-goal",
+              label: "Nový cíl spoření",
+              icon: "target",
+            },
+          ]}
+          onAction={handleFabAction}
         />
-        <CreateSavingsGoalModal isOpen={isGoalModalOpen} onClose={() => setIsGoalModalOpen(false)} walletId={walletId} />
+
+        <CreateSavingsGoalModal
+          isOpen={isGoalModalOpen}
+          onClose={closeGoalModal}
+          walletId={walletId}
+        />
       </>
     );
   }
 
-  const currentData = data[activeIndex];
+  const currentData =
+    data[activeIndex];
 
   return (
     <>
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-        
-        {/* Navigace a Akce nad grafem */}
-        <div className="flex justify-between items-center px-2">
-          <div className="flex items-center gap-2">
-             <button 
-               onClick={() => { setGoalToEdit(currentData.goal); setIsGoalModalOpen(true); }}
-               className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground-muted hover:text-accent border border-border/50 shadow-sm"
-               title="Upravit cíl"
-             >
-               <Edit2 size={16} />
-             </button>
-             <button 
-               onClick={() => handleDeleteGoal(currentData.goal.id)}
-               className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground-muted hover:text-error border border-border/50 shadow-sm"
-               title="Smazat cíl"
-             >
-               <Trash2 size={16} />
-             </button>
-          </div>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 mb-12">
+        {/* Goal controls */}
+        <div className="flex items-center justify-end gap-2 px-2">
+          <button
+            type="button"
+            onClick={() => {
+              setGoalToEdit(
+                currentData.goal,
+              );
+
+              setIsGoalModalOpen(true);
+            }}
+            className={cn(
+              "flex size-10 items-center justify-center",
+              "rounded-3xl",
+              "border border-border",
+              "bg-surface",
+              "text-foreground-muted",
+              "transition-colors",
+              "hover:bg-primary-subtle",
+              "hover:text-primary",
+            )}
+            aria-label={`Upravit cíl ${currentData.goal.name}`}
+            title="Upravit cíl"
+          >
+            <Edit2 size={16} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleDeleteGoal(
+                currentData.goal.id,
+              )
+            }
+            className={cn(
+              "flex size-10 items-center justify-center",
+              "rounded-3xl",
+              "border border-border",
+              "bg-surface",
+              "text-foreground-muted",
+              "transition-colors",
+              "hover:border-danger/20",
+              "hover:bg-danger-subtle",
+              "hover:text-danger",
+            )}
+            aria-label={`Smazat cíl ${currentData.goal.name}`}
+            title="Smazat cíl"
+          >
+            <Trash2 size={16} />
+          </button>
         </div>
 
-        <SavingsSummary 
-          goal={currentData.goal} 
+        <SavingsSummary
+          goal={currentData.goal}
           onNext={handleNext}
           onPrev={handlePrev}
-          hasNext={activeIndex < data.length - 1}
+          hasNext={
+            activeIndex <
+            data.length - 1
+          }
           hasPrev={activeIndex > 0}
         />
-        
+
         {currentData.groups.length > 0 ? (
-          <SavingsContributionList 
-            groups={currentData.groups} 
-            onEditContribution={(item) => { setContributionToEdit(item); setIsContributionModalOpen(true); }}
-            onDeleteContribution={handleDeleteContribution}
+          <SavingsContributionList
+            groups={currentData.groups}
+            onEditContribution={(item) => {
+              setContributionToEdit(item);
+
+              setIsContributionModalOpen(
+                true,
+              );
+            }}
+            onDeleteContribution={
+              handleDeleteContribution
+            }
           />
         ) : (
-          <p className="text-center font-bold text-foreground-muted mt-8">Zatím žádné vklady pro tento cíl.</p>
+          <div className="mt-4 rounded-3xl bg-surface-subtle px-6 py-8 text-center">
+            <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-3xl bg-success-subtle text-success">
+              <PiggyBank size={21} />
+            </div>
+
+            <p className="font-bold text-foreground">
+              Zatím žádné vklady
+            </p>
+
+            <p className="mt-1 text-sm font-medium text-foreground-muted">
+              Přidejte první vklad a začněte
+              sledovat svůj postup k cíli.
+            </p>
+          </div>
         )}
       </div>
 
-      <FloatingActionButton 
+      <FloatingActionButton
         actions={[
-          { id: "add-contribution", label: "Přidat vklad", icon: "plus" },
-          { id: "create-saving-goal", label: "Nový cíl spoření", icon: "target" }
-        ]} 
-        onAction={handleFabAction} 
+          {
+            id: "add-contribution",
+            label: "Přidat vklad",
+            icon: "plus",
+          },
+          {
+            id: "create-saving-goal",
+            label: "Nový cíl spoření",
+            icon: "target",
+          },
+        ]}
+        onAction={handleFabAction}
       />
-      
-      <CreateSavingsGoalModal 
-        isOpen={isGoalModalOpen} 
-        onClose={() => setIsGoalModalOpen(false)} 
-        walletId={walletId} 
+
+      <CreateSavingsGoalModal
+        isOpen={isGoalModalOpen}
+        onClose={closeGoalModal}
+        walletId={walletId}
         goalToEdit={goalToEdit}
       />
 
-      <ContributionModal 
-        isOpen={isContributionModalOpen}
-        onClose={() => setIsContributionModalOpen(false)}
+      <ContributionModal
+        isOpen={
+          isContributionModalOpen
+        }
+        onClose={
+          closeContributionModal
+        }
         walletId={walletId}
         goalId={currentData.goal.id}
-        contributionToEdit={contributionToEdit}
+        contributionToEdit={
+          contributionToEdit
+        }
       />
     </>
   );

@@ -14,74 +14,114 @@ export const csobParser: BankParser = {
   parse(input) {
     const rows = parseCsvToObjects(normalizeCsobInput(input));
 
-    return rows.map((row, index): ParsedImportTransaction => {
-      const rawDate = getRowValue(
-        row,
-        "due date",
-        "Datum zaúčtování",
-        "Datum provedení",
-        "Datum splatnosti",
-        "Datum",
-        "date"
-      );
+    return rows.map(
+      (row, index): ParsedImportTransaction => {
+        const rawNote = getRowValue(
+          row,
+          "personal note",
+          "note",
+          "Poznámka",
+          "Zpráva pro příjemce",
+          "Popis",
+        );
 
-      if (!rawDate) {
-        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
-      }
+        const transactionType = getRowValue(
+          row,
+          "transaction type",
+          "Typ transakce",
+        );
 
-      const rawAmountValue = getRowValue(
-        row,
-        "amount",
-        "Částka",
-        "Objem"
-      );
+        const rawDate = firstNonEmpty(
+          extractCsobCardTransactionDate(
+            rawNote,
+            transactionType,
+          ),
+          getRowValue(
+            row,
+            "due date",
+            "Datum zaúčtování",
+            "Datum provedení",
+            "Datum splatnosti",
+            "Datum",
+            "date",
+          ),
+        );
 
-      if (!rawAmountValue) {
-        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
-      }
+        if (!rawDate) {
+          throw new Error(
+            `Na řádku ${index + 2} chybí datum transakce.`,
+          );
+        }
 
-      const rawAmount = parseCzechAmount(rawAmountValue);
+        const rawAmountValue = getRowValue(
+          row,
+          "amount",
+          "Částka",
+          "Objem",
+        );
 
-      const rawNote = getRowValue(
-        row,
-        "personal note",
-        "note",
-        "Poznámka",
-        "Zpráva pro příjemce",
-        "Popis"
-      );
+        if (!rawAmountValue) {
+          throw new Error(
+            `Na řádku ${index + 2} chybí částka transakce.`,
+          );
+        }
 
-      const placeFromCardNote = extractCsobPlace(rawNote);
+        const rawAmount =
+          parseCzechAmount(rawAmountValue);
 
-      const counterparty = firstNonEmpty(
-        getRowValue(row, "counter account name", "Název protiúčtu"),
-        getRowValue(row, "original payer", "Původní plátce"),
-        getRowValue(row, "the final beneficiary", "Konečný příjemce"),
-        placeFromCardNote,
-        formatCounterAccount(row)
-      );
+        const placeFromCardNote =
+          extractCsobPlace(rawNote);
 
-      const note = firstNonEmpty(
-        getRowValue(row, "personal note"),
-        placeFromCardNote,
-        getRowValue(row, "note"),
-        getRowValue(row, "standing order name"),
-        getRowValue(row, "transaction type"),
-        counterparty
-      );
+        const counterparty = firstNonEmpty(
+          getRowValue(
+            row,
+            "counter account name",
+            "Název protiúčtu",
+          ),
+          getRowValue(
+            row,
+            "original payer",
+            "Původní plátce",
+          ),
+          getRowValue(
+            row,
+            "the final beneficiary",
+            "Konečný příjemce",
+          ),
+          placeFromCardNote,
+          formatCounterAccount(row),
+        );
 
-      return {
-        date: parseCzechDate(rawDate),
-        amount: Math.abs(rawAmount),
-        type: rawAmount < 0 ? "expense" : "income",
-        note: note || undefined,
-        counterparty: counterparty || undefined,
-        variableSymbol:
-          getRowValue(row, "variable symbol", "Variabilní symbol", "VS") ||
-          undefined,
-        rawData: row,
-      };
-    });
+        const note = firstNonEmpty(
+          getRowValue(row, "personal note"),
+          placeFromCardNote,
+          getRowValue(row, "note"),
+          getRowValue(row, "standing order name"),
+          transactionType,
+          counterparty,
+        );
+
+        return {
+          date: parseCzechDate(rawDate),
+          amount: Math.abs(rawAmount),
+          type:
+            rawAmount < 0
+              ? "expense"
+              : "income",
+          note: note || undefined,
+          counterparty:
+            counterparty || undefined,
+          variableSymbol:
+            getRowValue(
+              row,
+              "variable symbol",
+              "Variabilní symbol",
+              "VS",
+            ) || undefined,
+          rawData: row,
+        };
+      },
+    );
   },
 };
 
@@ -158,4 +198,22 @@ function extractCsobPlace(note: string): string {
   const placeMatch = note.match(/(?:Place|Místo):\s*(.+?)(?:\s+Částka:|$)/i);
 
   return placeMatch?.[1]?.trim() ?? "";
+}
+
+function extractCsobCardTransactionDate(
+  note: string,
+  transactionType: string,
+): string {
+  const isCardTransaction =
+    /card|kart/i.test(transactionType);
+
+  if (!isCardTransaction || !note) {
+    return "";
+  }
+
+  const match = note.match(
+    /\b(\d{1,2}[./]\d{1,2}[./]\d{4})\b/,
+  );
+
+  return match?.[1] ?? "";
 }

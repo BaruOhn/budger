@@ -1,97 +1,276 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
-import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import {
+  useState,
+  useTransition,
+} from "react";
+
+import { CheckCircle2 } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+
+import { cn } from "@/lib/utils";
+
 import { updateProfile } from "../actions";
 
-export default function ProfileForm({ initialData }: { initialData: any }) {
-  const [user, setUser] = useState(initialData);
-  const [isPending, startTransition] = useTransition();
+import type {
+  UpdateProfileInput,
+  UserProfileData,
+} from "../types";
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+type Feedback =
+  | {
+      type: "success";
+      message: string;
+    }
+  | {
+      type: "error";
+      message: string;
+    }
+  | null;
+
+export default function ProfileForm({
+  initialData,
+}: {
+  initialData: UserProfileData;
+}) {
+  const [form, setForm] =
+    useState<UpdateProfileInput>({
+      firstName:
+        initialData.firstName,
+      lastName:
+        initialData.lastName,
+      email: initialData.email,
+    });
+
+  const [
+    isPending,
+    startTransition,
+  ] = useTransition();
+
+  const [feedback, setFeedback] =
+    useState<Feedback>(null);
+
+  const updateField = <
+    TKey extends keyof UpdateProfileInput,
+  >(
+    key: TKey,
+    value: UpdateProfileInput[TKey],
+  ) => {
+    setForm((current) => ({
+      ...current,
+      [key]: value,
+    }));
+
+    setFeedback(null);
+  };
+
+  const handleSubmit = (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+
+    const firstName =
+      form.firstName.trim();
+
+    const lastName =
+      form.lastName.trim();
+
+    const email =
+      form.email
+        .trim()
+        .toLowerCase();
+
+    if (
+      !firstName ||
+      !lastName ||
+      !email
+    ) {
+      setFeedback({
+        type: "error",
+        message:
+          "Vyplňte všechna povinná pole.",
+      });
+
+      return;
+    }
+
     startTransition(async () => {
       try {
         await updateProfile({
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          currency: user.currency
+          firstName,
+          lastName,
+          email,
         });
-        alert("Změny byly úspěšně uloženy! 🚀");
-      } catch (error) {
-        alert("Došlo k chybě při ukládání profilu.");
+
+        setForm({
+          firstName,
+          lastName,
+          email,
+        });
+
+        setFeedback({
+          type: "success",
+          message:
+            "Profil byl úspěšně uložen.",
+        });
+      } catch {
+        setFeedback({
+          type: "error",
+          message:
+            "Profil se nepodařilo uložit.",
+        });
       }
     });
   };
 
   return (
-    <section className="space-y-4">
-      <div className="bg-background px-4 py-2">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted/70">
+    <section>
+      <div className="mb-3 px-1">
+        <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
           Osobní údaje
         </p>
       </div>
-      
-      <Card className="p-8 md:p-10 transition-shadow hover:shadow-md">
-        <form className="flex flex-col gap-10" onSubmit={handleSubmit}>
-          
-          <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
-            <Field label="Jméno" htmlFor="firstName">
-              <input 
-                id="firstName" 
-                value={user.firstName} 
-                onChange={(e) => setUser({...user, firstName: e.target.value})}
-                required
-                className="w-full bg-transparent font-bold text-foreground outline-none border-b border-transparent focus:border-accent/30 transition-colors pb-1"
-              />
-            </Field>
 
-            <Field label="Příjmení" htmlFor="lastName">
-              <input 
-                id="lastName" 
-                value={user.lastName} 
-                onChange={(e) => setUser({...user, lastName: e.target.value})}
-                required
-                className="w-full bg-transparent font-bold text-foreground outline-none border-b border-transparent focus:border-accent/30 transition-colors pb-1"
-              />
-            </Field>
+      <form
+        onSubmit={handleSubmit}
+        className="
+          rounded-3xl
+          bg-surface
+          p-5
+          md:p-7
+        "
+      >
+        <div className="grid gap-5 md:grid-cols-2">
+          <Field
+            label="Jméno"
+            htmlFor="firstName"
+          >
+            <input
+              id="firstName"
+              value={form.firstName}
+              onChange={(event) =>
+                updateField(
+                  "firstName",
+                  event.target.value,
+                )
+              }
+              required
+              maxLength={80}
+              autoComplete="given-name"
+              className="
+                w-full
+                bg-transparent
+                font-bold
+                text-foreground
+                outline-none
+                placeholder:text-foreground-disabled
+              "
+              placeholder="Jméno"
+            />
+          </Field>
 
-            <Field label="E-mailová adresa" htmlFor="email">
-              <input 
-                id="email" 
+          <Field
+            label="Příjmení"
+            htmlFor="lastName"
+          >
+            <input
+              id="lastName"
+              value={form.lastName}
+              onChange={(event) =>
+                updateField(
+                  "lastName",
+                  event.target.value,
+                )
+              }
+              required
+              maxLength={80}
+              autoComplete="family-name"
+              className="
+                w-full
+                bg-transparent
+                font-bold
+                text-foreground
+                outline-none
+                placeholder:text-foreground-disabled
+              "
+              placeholder="Příjmení"
+            />
+          </Field>
+
+          <div className="md:col-span-2">
+            <Field
+              label="E-mailová adresa"
+              htmlFor="email"
+            >
+              <input
+                id="email"
                 type="email"
-                value={user.email} 
-                onChange={(e) => setUser({...user, email: e.target.value})}
+                value={form.email}
+                onChange={(event) =>
+                  updateField(
+                    "email",
+                    event.target.value,
+                  )
+                }
                 required
-                className="w-full bg-transparent font-bold text-foreground outline-none border-b border-transparent focus:border-accent/30 transition-colors pb-1"
+                maxLength={254}
+                autoComplete="email"
+                className="
+                  w-full
+                  bg-transparent
+                  font-bold
+                  text-foreground
+                  outline-none
+                  placeholder:text-foreground-disabled
+                "
+                placeholder="uzivatel@example.cz"
               />
             </Field>
+          </div>
+        </div>
 
-            <Field label="Preferovaná měna" htmlFor="currency">
-              <select 
-                id="currency" 
-                className="w-full cursor-pointer bg-transparent font-bold text-foreground outline-none appearance-none border-b border-transparent focus:border-accent/30 transition-colors pb-1"
-                value={user.currency}
-                onChange={(e) => setUser({...user, currency: e.target.value})}
-              >
-                <option value="CZK">CZK (Kč) - Koruna česká</option>
-                <option value="EUR">EUR (€) - Euro</option>
-                <option value="USD">USD ($) - Americký dolar</option>
-              </select>
-            </Field>
+        <div className="mt-6 flex min-h-12 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            aria-live="polite"
+            className={cn(
+              "flex min-h-6 items-center gap-2",
+              "text-sm font-bold",
+
+              feedback?.type ===
+                "success" &&
+                "text-success",
+
+              feedback?.type ===
+                "error" &&
+                "text-danger",
+            )}
+          >
+            {feedback?.type ===
+              "success" && (
+              <CheckCircle2
+                size={17}
+                aria-hidden
+              />
+            )}
+
+            {feedback?.message}
           </div>
 
-          <div className="flex justify-center mt-4">
-            <Button variant="primary" type="submit" disabled={isPending} className="h-16 px-16 md:w-auto shadow-xl transition-all hover:scale-105 active:scale-95">
-              {isPending ? "Ukládám..." : "Uložit provedené změny"}
-            </Button>
-          </div>
-
-        </form>
-      </Card>
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            disabled={isPending}
+            className="h-12 w-full sm:w-auto"
+          >
+            {isPending
+              ? "Ukládám..."
+              : "Uložit změny"}
+          </Button>
+        </div>
+      </form>
     </section>
   );
 }

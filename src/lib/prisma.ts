@@ -1,19 +1,32 @@
+// src/lib/prisma.ts
+
 import { PrismaClient } from "@prisma/client";
-import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-// Adresa z tvého .env souboru
-const connectionString = `${process.env.DATABASE_URL}`;
+const databaseUrl = process.env.DATABASE_URL;
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
-
-// Vytvoříme instanci Prismy s adaptérem pouze pokud ještě neexistuje
-if (!globalForPrisma.prisma) {
-  const pool = new Pool({ connectionString });
-  const adapter = new PrismaPg(pool);
-  globalForPrisma.prisma = new PrismaClient({ adapter });
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is not defined");
 }
 
-export const prisma = globalForPrisma.prisma;
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+function createPrismaClient() {
+  const adapter = new PrismaPg({
+    connectionString: databaseUrl,
+  });
+
+  return new PrismaClient({
+    adapter,
+  });
+}
+
+export const prisma =
+  globalForPrisma.prisma ??
+  createPrismaClient();
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}

@@ -1,0 +1,280 @@
+import {
+  CalendarDays,
+  Check,
+  EyeOff,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import type {
+  EditableImportRow,
+  ImportReviewCategoryOption,
+  ImportReviewRepeatOption,
+  ImportReviewTagOption,
+  UpdateEditableImportRow,
+} from "../types";
+import { AmountEditor } from "./AmountEditor";
+import { CategoryPicker } from "./CategoryPicker";
+import { CompactTagPicker } from "./CompactTagPicker";
+import { RepeatPicker } from "./RepeatPicker";
+
+interface ImportTransactionCardProps {
+  row: EditableImportRow;
+  selected: boolean;
+  categories: ImportReviewCategoryOption[];
+  tags: ImportReviewTagOption[];
+  repeats: ImportReviewRepeatOption[];
+  updateRow: UpdateEditableImportRow;
+  toggleTag: (
+    rowId: string,
+    tagId: string,
+  ) => void;
+  onToggleSelected: () => void;
+  onToggleIncluded: () => void;
+}
+
+export function ImportTransactionCard({
+  row,
+  selected,
+  categories,
+  tags,
+  repeats,
+  updateRow,
+  toggleTag,
+  onToggleSelected,
+  onToggleIncluded,
+}: ImportTransactionCardProps) {
+  const visibleCategories = categories.filter(
+    (category) => category.type === row.type,
+  );
+
+  const isMissingCategory =
+    row.included && !row.categoryId;
+
+  const handleTypeChange = (
+    type: EditableImportRow["type"],
+  ) => {
+    updateRow(row.id, "type", type);
+
+    // Kategorie příjmu nemusí být platná pro výdaj
+    // a naopak, proto ji při změně typu zrušíme.
+    updateRow(row.id, "categoryId", "");
+  };
+
+  return (
+    <article
+      className={cn(
+        "group flex flex-col gap-4",
+        "rounded-l-3xl px-4 py-3",
+        "md:flex-row md:items-center",
+
+        row.included
+          ? [
+              "border-border",
+              "bg-surface",
+              "hover:bg-surface-hover",
+            ]
+          : [
+              "border-border",
+              "bg-surface-subtle",
+              "opacity-60",
+            ],
+
+        isMissingCategory &&
+          "border-warning/20 bg-warning-subtle",
+
+        selected &&
+          "border-primary/30 bg-primary-subtle",
+      )}
+    >
+      <div className="flex shrink-0 items-center gap-3">
+        <input
+          type="checkbox"
+          checked={selected}
+          disabled={!row.included}
+          onChange={onToggleSelected}
+          title="Vybrat pro hromadnou úpravu"
+          aria-label="Vybrat pro hromadnou úpravu"
+          className="
+            h-4 w-4
+            cursor-pointer
+            rounded
+            border-border
+            accent-primary
+            disabled:cursor-not-allowed
+            disabled:opacity-40
+          "
+        />
+
+        <button
+          type="button"
+          onClick={onToggleIncluded}
+          title={
+            row.included
+              ? "Vyřadit z importu"
+              : "Vrátit do importu"
+          }
+          aria-label={
+            row.included
+              ? "Vyřadit z importu"
+              : "Vrátit do importu"
+          }
+          className={cn(
+            "flex size-10 shrink-0",
+            "items-center justify-center",
+            "rounded-full transition-colors",
+
+            row.included
+              ? [
+                  "bg-primary-subtle",
+                  "text-primary",
+                  "hover:bg-primary",
+                  "hover:text-primary-foreground",
+                ]
+              : [
+                  "bg-surface-active",
+                  "text-foreground-disabled",
+                  "hover:bg-surface-hover",
+                  "hover:text-foreground",
+                ],
+          )}
+        >
+          {row.included ? (
+            <Check size={20} />
+          ) : (
+            <EyeOff size={20} />
+          )}
+        </button>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <input
+          value={row.note}
+          disabled={!row.included}
+          onChange={(event) =>
+            updateRow(
+              row.id,
+              "note",
+              event.target.value,
+            )
+          }
+          placeholder="Bez poznámky"
+          aria-label="Poznámka transakce"
+          className="
+            -ml-1
+            w-full truncate
+            rounded-3xl
+            bg-transparent
+            px-1 py-0.5
+            text-base font-bold
+            text-foreground
+            outline-none
+            transition-colors
+            placeholder:text-foreground/30
+            hover:bg-surface-hover
+            focus:bg-surface-hover
+            disabled:cursor-not-allowed
+          "
+        />
+
+        <div
+          className="
+            mt-1
+            flex items-center gap-3
+            px-1
+            text-xs
+            text-foreground-muted
+          "
+        >
+          <label
+            className="
+              flex cursor-pointer
+              items-center gap-1.5
+              transition-colors
+              hover:text-foreground
+            "
+          >
+            <CalendarDays size={13} />
+
+            <input
+              type="date"
+              value={row.date}
+              disabled={!row.included}
+              onChange={(event) =>
+                updateRow(
+                  row.id,
+                  "date",
+                  event.target.value,
+                )
+              }
+              aria-label="Datum transakce"
+              className="
+                cursor-pointer
+                bg-transparent
+                font-medium
+                outline-none
+                disabled:cursor-not-allowed
+              "
+            />
+          </label>
+
+          <RepeatPicker
+            value={row.repeat}
+            repeats={repeats}
+            disabled={!row.included}
+            onChange={(value) =>
+              updateRow(row.id, "repeat", value)
+            }
+          />
+        </div>
+      </div>
+
+      <div
+        className="
+          flex w-full shrink-0
+          flex-col justify-center gap-2
+          md:w-60
+        "
+      >
+        <CategoryPicker
+          value={row.categoryId}
+          categories={visibleCategories}
+          missing={isMissingCategory}
+          disabled={!row.included}
+          onChange={(value) =>
+            updateRow(
+              row.id,
+              "categoryId",
+              value,
+            )
+          }
+        />
+
+        <CompactTagPicker
+          selectedTagIds={row.tagIds}
+          tags={tags}
+          disabled={!row.included}
+          onToggle={(tagId) =>
+            toggleTag(row.id, tagId)
+          }
+        />
+      </div>
+
+      <div
+        className="
+          flex w-full shrink-0
+          flex-col justify-center
+          md:w-40 md:items-end
+        "
+      >
+        <AmountEditor
+          value={row.amount}
+          type={row.type}
+          disabled={!row.included}
+          onAmountChange={(value) =>
+            updateRow(row.id, "amount", value)
+          }
+          onTypeChange={handleTypeChange}
+        />
+      </div>
+    </article>
+  );
+}

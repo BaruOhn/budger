@@ -1,4 +1,5 @@
 // app/(dashboard)/[walletId]/layout.tsx
+
 import { Sidebar } from "@/features/navigation/components/Sidebar";
 import { Header } from "@/features/navigation/components/Header";
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -8,22 +9,46 @@ export default async function DashboardLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: Promise<{ walletId: string }>; 
+  params: Promise<{
+    walletId: string;
+  }>;
 }) {
-  const { walletId } = await params; 
-  
-  // Získáme peněženku přes naši bezpečnou funkci (ta rovnou vyřeší i případné přesměrování)
-  const { wallet } = await requireWalletAccess(walletId);
+  const { walletId } = await params;
+  const { wallet } =
+    await requireWalletAccess(walletId);
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      {/* Předáváme jméno do Sidebaru */}
-      <Sidebar walletId={walletId} walletName={wallet.name} />
-      
-      <div className="flex min-w-0 flex-1 flex-col h-full">
+    <div className="flex h-dvh overflow-hidden">
+      <Sidebar
+        walletId={walletId}
+        walletName={wallet.name}
+      />
+
+      <div
+        className="
+          flex min-h-0 min-w-0
+          flex-1 flex-col
+          overflow-hidden
+        "
+      >
         <Header walletId={walletId} />
-        <main className="flex-1 overflow-y-auto pl-4 pb-8 pt-4 md:pl-6 lg:pl-8">
-          <div className="mx-auto max-w-7xl">
+
+        <main
+          className="
+            min-h-0 flex-1
+            overflow-y-auto
+            pb-8 pl-4 pt-4
+            md:pl-6
+            lg:pl-8
+          "
+        >
+          <div
+            className="
+              mx-auto
+              h-full min-h-0
+              max-w-7xl
+            "
+          >
             {children}
           </div>
         </main>

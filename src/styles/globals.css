@@ -1,69 +1,175 @@
 @import "tailwindcss";
 
-@theme {
-  --font-nunito: "var(--font-nunito)", sans-serif;
+/* Class-based dark mode, e.g. <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Globální sémantické barvy */
+@theme inline {
+  /* Neutral surfaces */
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
   --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-overlay: var(--overlay);
 
-  --color-foreground: var(--text);
-  --color-foreground-muted: var(--text-muted);
+  /* Text */
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-disabled: var(--foreground-disabled);
+  --color-foreground-inverse: var(--foreground-inverse);
 
+  /* Brand and accents */
   --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-fg);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-foreground: var(--primary-foreground);
 
+  --color-secondary: var(--secondary);
+  --color-secondary-subtle: var(--secondary-subtle);
+
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Structure and focus */
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-focus-ring: var(--focus-ring);
+
+  /* Feedback states */
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
 
   --color-success: var(--success);
-  --color-error: var(--error);
+  --color-success-subtle: var(--success-subtle);
+
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+
+  /* Generic data-visualization series */
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-5: var(--data-5);
+  --color-data-6: var(--data-6);
 }
 
 :root {
-  /* Původní barvy */
-  --background: #fcfaf5;
-  --surface: #f6f1e7;
-  --text: #4a5568;
-  --primary: #f3eee3;
-  --secondary: #e9e1d2;
-  --accent: #616ee0;
-  --success: #4fc272;
-  --error: #f05656;
+  color-scheme: light;
 
-  /* Doplněné odstíny pro Light Mode */
-  --surface-hover: #ede7db;
-  /* Jemně tmavší pro interakci */
-  --text-muted: #718096;
-  /* Světlejší šedá pro doplňkové info */
-  --accent-fg: #ffffff;
-  /* Kontrastní text na accent barvě */
-  --border: #e2e8f0;
-  /* Standardní barva oddělovačů */
+  /* Neutral surfaces */
+  --background: #ffffff;
+  --surface: #f6f6fe;
+  --surface-subtle: #f1f1ff;
+  --surface-hover: #ebeaff;
+  --surface-active: #e3e5f0;
+  --overlay: rgb(31 31 37 / 0.32);
+
+  /* Text */
+  --foreground: #1f1f25;
+  --foreground-muted: #656565;
+  --foreground-disabled: #acb4c9;
+  --foreground-inverse: #ffffff;
+
+  /* Brand and accents */
+  --primary: #6965a8;
+  --primary-hover: #8d88c9;
+  --primary-subtle: #ebeaff;
+  --primary-foreground: #ffffff;
+
+  --secondary: #c0bdeb;
+  --secondary-subtle: #f1f1ff;
+
+  --accent: #77bfa3;
+  --accent-subtle: #d9f1da;
+  --accent-foreground: #1f1f25;
+
+  /* Structure and focus */
+  --border: #d9d9d9;
+  --border-strong: #acb4c9;
+  --focus-ring: #8d88c9;
+
+  /* Feedback states */
+  --info: #769edb;
+  --info-subtle: #e9f4ff;
+
+  --success: #a7d977;
+  --success-subtle: #e7f1dc;
+
+  --warning: #fcb965;
+  --warning-subtle: #ffe8cf;
+
+  --danger: #ff686b;
+  --danger-subtle: #ffe6e9;
+
+  /* Generic data-visualization series */
+  --data-1: #d26075;
+  --data-2: #fa80a3;
+  --data-3: #ff8b94;
+  --data-4: #ffaaa5;
+  --data-5: #ffd3b6;
+  --data-6: #77bfa3;
 }
 
 .dark {
-  /* Původní barvy */
-  --background: #1a1f2b;
-  --surface: #23293a;
-  --text: #fcfaf5;
-  --primary: #2d3447;
-  --secondary: #3f475e;
-  --accent: #919cf8;
-  --success: #84d784;
-  --error: #e55d5d;
+  color-scheme: dark;
 
-  /* Doplněné odstíny pro Dark Mode */
-  --surface-hover: #2c344a;
-  /* Jemně světlejší pro interakci v dark */
-  --text-muted: #a0aec0;
-  /* Tlumený text pro dark mode */
-  --accent-fg: #000000;
-  /* Kontrastní text na accent v dark */
-  --border: #333c51;
-  /* Barva oddělovačů pro dark */
+  /* Neutral surfaces */
+  --background: #2d2d2d;
+  --surface: #414141;
+  --surface-subtle: #292929;
+  --surface-hover: #3c3c3c;
+  --surface-active: #252525;
+  --overlay: rgb(0 0 0 / 0.56);
+
+  /* Text */
+  --foreground: #ffffff;
+  --foreground-muted: #acb4c9;
+  --foreground-disabled: #656565;
+  --foreground-inverse: #1f1f25;
+
+  /* Brand and accents */
+  --primary: #6965a8;
+  --primary-hover: #8d88c9;
+  --primary-subtle: #414141;
+  --primary-foreground: #ffffff;
+
+  --secondary: #8d88c9;
+  --secondary-subtle: #414141;
+
+  --accent: #84dcc6;
+  --accent-subtle: #373e31;
+  --accent-foreground: #1f1f25;
+
+  /* Structure and focus */
+  --border: #585858;
+  --border-strong: #656565;
+  --focus-ring: #c0bdeb;
+
+  /* Feedback states */
+  --info: #a2d2ff;
+  --info-subtle: #414141;
+
+  --success: #a7d977;
+  --success-subtle: #373e31;
+
+  --warning: #ffd07f;
+  --warning-subtle: #414141;
+
+  --danger: #ff686b;
+  --danger-subtle: #414141;
+
+  /* Generic data-visualization series */
+  --data-1: #d26075;
+  --data-2: #fa80a3;
+  --data-3: #ff8b94;
+  --data-4: #ffaaa5;
+  --data-5: #ffd3b6;
+  --data-6: #77bfa3;
 }
 
 @layer base {
@@ -72,6 +178,177 @@
   }
 
   body {
-    @apply bg-background font-nunito text-foreground antialiased;
+    @apply min-h-dvh bg-background text-foreground antialiased;
+    font-family: var(--font-nunito), sans-serif;
+  }
+}
+
+@keyframes budger-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.3deg);
+  }
+
+  50% {
+    transform: translateY(-9px) rotate(0.3deg);
+  }
+}
+
+@keyframes budger-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes budger-float-reverse {
+  0%,
+  100% {
+    transform: translateY(-5px);
+  }
+
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@layer utilities {
+  .budger-mascot {
+    animation:
+      budger-mascot-float
+      5.5s
+      ease-in-out
+      infinite;
+  }
+
+  .budger-float {
+    animation:
+      budger-float
+      4s
+      ease-in-out
+      infinite;
+  }
+
+  .budger-float-slow {
+    animation:
+      budger-float
+      5.5s
+      ease-in-out
+      infinite;
+  }
+
+  .budger-float-reverse {
+    animation:
+      budger-float-reverse
+      4.8s
+      ease-in-out
+      infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budger-mascot,
+  .budger-float,
+  .budger-float-slow,
+  .budger-float-reverse {
+    animation: none !important;
+  }
+}
+
+@keyframes budger-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes budger-scene-enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes auth-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer utilities {
+  .budger-hero-enter {
+    animation:
+      budger-hero-enter
+      650ms
+      cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+
+  .budger-scene-enter {
+    animation:
+      budger-scene-enter
+      800ms
+      120ms
+      cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+
+  .auth-backdrop-enter {
+    animation:
+      auth-backdrop-enter
+      280ms
+      ease-out
+      both;
+  }
+
+  .auth-modal-enter {
+    animation:
+      auth-modal-enter
+      420ms
+      cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budger-hero-enter,
+  .budger-scene-enter,
+  .auth-backdrop-enter,
+  .auth-modal-enter,
+  .budger-mascot,
+  .budger-float,
+  .budger-float-slow,
+  .budger-float-reverse {
+    animation: none !important;
   }
 }

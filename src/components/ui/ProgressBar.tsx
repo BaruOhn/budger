@@ -11,17 +11,29 @@ export default function ProgressBar({
   tone?: ProgressTone;
   className?: string;
 }) {
-  const tones = {
-    default: "bg-accent",
+  const tones: Record<ProgressTone, string> = {
+    default: "bg-primary",
     success: "bg-success",
-    danger: "bg-error",
+    danger: "bg-danger",
   };
 
+  const normalizedValue = Math.max(0, Math.min(value, 100));
+
   return (
-    <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-secondary/50", className)}>
+    <div
+      className={cn(
+        "h-2.5 w-full overflow-hidden rounded-full bg-surface-active",
+        className,
+      )}
+    >
       <div
-        className={cn("h-full rounded-full transition-all duration-500 ease-out", tones[tone])}
-        style={{ width: `${Math.max(0, Math.min(value, 100))}%` }}
+        className={cn(
+          "h-full rounded-full transition-[width] duration-500 ease-out",
+          tones[tone],
+        )}
+        style={{
+          width: `${normalizedValue}%`,
+        }}
       />
     </div>
   );

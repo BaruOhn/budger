@@ -90,7 +90,7 @@ model Wallet {
 model Category {
   id    String @id @default(cuid())
   name  String
-  icon  String
+  icon  String @default("other")
   type  String
   color String
 
@@ -104,7 +104,6 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Unikátní název a typ v rámci JEDNÉ peněženky
   @@unique([walletId, name, type])
 }
 

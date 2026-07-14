@@ -1,26 +1,48 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, {
+  useEffect,
+  useState,
+  useTransition,
+} from "react";
+
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { Category, CategoryType } from "../types";
+
+import {
+  Category,
+  CategoryType,
+} from "../types";
+
 import { cn } from "@/lib/utils";
-import { createCategory, updateCategory, deleteCategory } from "../actions";
 
+import {
+  createCategory,
+  deleteCategory,
+  updateCategory,
+} from "../actions";
+import {
+  getDefaultCategoryIconId,
+  type CategoryIconId,
+} from "../category-icon-preset";
+import CategoryIconPicker from "./CategoryIconPicker";
+
+/*
+ * These are persistent category colors rather than semantic UI tokens.
+ * The palette is aligned with the application's chart/data palette.
+ */
 const CATEGORY_COLORS = [
-  "#EF4444", "#F59E0B", "#10B981", "#3B82F6", "#8B5CF6", "#EC4899", "#06B6D4"
-];
-
-const ICONS = [
-  { value: "food", label: "Jídlo" },
-  { value: "housing", label: "Bydlení" },
-  { value: "transport", label: "Doprava" },
-  { value: "activity", label: "Zábava" },
-  { value: "shopping", label: "Nákupy" },
-  { value: "health", label: "Zdraví" },
-  { value: "salary", label: "Příjem/Výplata" },
-  { value: "other", label: "Ostatní" },
+  "#D26075",
+  "#FA80A3",
+  "#FF8B94",
+  "#FFAAA5",
+  "#FFD3B6",
+  "#77BFA3",
+  "#6965A8",
+  "#769EDB",
+  "#A7D977",
+  "#FCB965",
 ];
 
 interface CategoryModalProps {
@@ -30,133 +52,311 @@ interface CategoryModalProps {
   walletId: string;
 }
 
-export default function CategoryModal({ isOpen, onClose, category, walletId }: CategoryModalProps) {
-  const [type, setType] = useState<CategoryType>("expense");
-  const [name, setName] = useState("");
-  const [icon, setIcon] = useState(ICONS[0].value);
-  const [color, setColor] = useState(CATEGORY_COLORS[0]);
+export default function CategoryModal({
+  isOpen,
+  onClose,
+  category,
+  walletId,
+}: CategoryModalProps) {
+  const [type, setType] =
+    useState<CategoryType>("expense");
 
-  const [isPending, startTransition] = useTransition();
+  const [name, setName] =
+    useState("");
+
+  const [icon, setIcon] =
+    useState<CategoryIconId>(
+      getDefaultCategoryIconId(
+        "expense",
+      ),
+    );
+
+  const [color, setColor] =
+    useState(CATEGORY_COLORS[0]);
+
+  const [isPending, startTransition] =
+    useTransition();
+
+  const isEditing = Boolean(category);
 
   useEffect(() => {
     if (category && isOpen) {
       setType(category.type);
       setName(category.name);
-      setIcon(category.icon || ICONS[0].value);
-      setColor(category.color || CATEGORY_COLORS[0]);
-    } else if (isOpen) {
+      setIcon(category.icon);
+
+      setColor(
+        category.color ||
+        CATEGORY_COLORS[0],
+      );
+
+      return;
+    }
+
+    if (isOpen) {
       setType("expense");
       setName("");
-      setIcon(ICONS[0].value);
+
+      setIcon(
+        getDefaultCategoryIconId(
+          "expense",
+        ),
+      );
+
       setColor(CATEGORY_COLORS[0]);
     }
   }, [category, isOpen]);
 
-  const isEditing = !!category;
+  const handleSubmit = (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      return;
+    }
 
     startTransition(async () => {
       try {
-        if (isEditing && category) {
-          await updateCategory(walletId, category.id, { name, type, icon, color });
+        if (
+          isEditing &&
+          category
+        ) {
+          await updateCategory(
+            walletId,
+            category.id,
+            {
+              name: trimmedName,
+              type,
+              icon,
+              color,
+            },
+          );
         } else {
-          await createCategory(walletId, { name, type, icon, color });
+          await createCategory(
+            walletId,
+            {
+              name: trimmedName,
+              type,
+              icon,
+              color,
+            },
+          );
         }
+
         onClose();
-      } catch (error) {
-        alert("Při ukládání došlo k chybě.");
+      } catch {
+        alert(
+          "Při ukládání došlo k chybě.",
+        );
       }
     });
   };
 
-  const handleDelete = () => {
-    if (!category) return;
-    if (confirm(`Opravdu chcete smazat kategorii "${category.name}"? Pozor, pokud jsou k této kategorii připojeny transakce, smazání může selhat, pokud databáze požaduje zachování (Restrict).`)) {
-      startTransition(async () => {
-        try {
-          await deleteCategory(walletId, category.id);
-          onClose();
-        } catch (error) {
-          alert("Kategorii nelze smazat, pravděpodobně obsahuje transakce.");
-        }
-      });
+  const handleTypeChange = (
+    nextType: CategoryType,
+  ) => {
+    setType(nextType);
+
+    if (
+      !isEditing &&
+      (icon === "other-income" ||
+        icon === "other-expense")
+    ) {
+      setIcon(
+        getDefaultCategoryIconId(
+          nextType,
+        ),
+      );
     }
   };
 
+  const handleDelete = () => {
+    if (!category) {
+      return;
+    }
+
+    const confirmed = confirm(
+      `Opravdu chcete smazat kategorii "${category.name}"?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        await deleteCategory(
+          walletId,
+          category.id,
+        );
+
+        onClose();
+      } catch {
+        alert(
+          "Kategorii nelze smazat, pravděpodobně obsahuje transakce.",
+        );
+      }
+    });
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-8 w-full max-w-sm mx-auto">
-        <h2 className="text-2xl font-black text-foreground text-center">
-          {isEditing ? "Upravit kategorii" : "Nová kategorie"}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto flex w-full max-w-sm flex-col gap-8"
+      >
+        <h2 className="text-center text-2xl font-black tracking-tight text-foreground">
+          {isEditing
+            ? "Upravit kategorii"
+            : "Nová kategorie"}
         </h2>
 
-        <div className="flex p-1 bg-primary rounded-2xl">
-          {(["expense", "income"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setType(t)}
-              className={cn(
-                "flex-1 py-2.5 text-sm font-black rounded-xl transition-all",
-                type === t ? "bg-surface text-foreground shadow-sm" : "text-foreground-muted"
-              )}
-            >
-              {t === "expense" ? "Výdaj" : "Příjem"}
-            </button>
-          ))}
+        {/* Typ kategorie */}
+        <div
+          className={cn(
+            "flex rounded-3xl",
+            "bg-surface-subtle p-1",
+          )}
+        >
+          {(
+            [
+              "expense",
+              "income",
+            ] as const
+          ).map((itemType) => {
+            const isActive =
+              type === itemType;
+
+            return (
+              <button
+                key={itemType}
+                type="button"
+                onClick={() =>
+                  handleTypeChange(itemType)
+                }
+                className={cn(
+                  "flex-1 rounded-3xl py-2.5",
+                  "text-sm font-black",
+                  "transition-[background-color,color,box-shadow]",
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
+                )}
+              >
+                {itemType === "expense"
+                  ? "Výdaj"
+                  : "Příjem"}
+              </button>
+            );
+          })}
         </div>
 
-        <Field label="Název kategorie" htmlFor="cat-name">
+        <Field
+          label="Název kategorie"
+          htmlFor="cat-name"
+        >
           <input
             id="cat-name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(event) =>
+              setName(event.target.value)
+            }
             required
-            className="w-full bg-transparent font-bold text-foreground outline-none"
+            className={cn(
+              "w-full bg-transparent",
+              "font-bold text-foreground",
+              "outline-none",
+              "placeholder:text-foreground-disabled",
+            )}
             placeholder="Např. Fitness, Mazlíčci..."
           />
         </Field>
 
-        <Field label="Ikona" htmlFor="cat-icon">
-           <select 
-             id="cat-icon"
-             value={icon}
-             onChange={(e) => setIcon(e.target.value)}
-             className="w-full bg-transparent font-bold text-foreground outline-none appearance-none"
-           >
-             {ICONS.map(i => <option key={i.value} value={i.value}>{i.label}</option>)}
-           </select>
-        </Field>
+        <CategoryIconPicker
+          value={icon}
+          color={color}
+          onChange={setIcon}
+        />
 
-        <div className="space-y-3">
-          <span className="text-sm font-extrabold text-foreground-muted">Barva</span>
-          <div className="flex gap-3 flex-wrap">
-            {CATEGORY_COLORS.map(c => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setColor(c)}
-                style={{ backgroundColor: c }}
-                className={cn(
-                  "h-8 w-8 rounded-full transition-transform", 
-                  color === c ? "ring-2 ring-offset-2 ring-offset-surface ring-foreground scale-110" : "opacity-70 hover:scale-110"
-                )}
-              />
-            ))}
+        {/* Barva */}
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-extrabold text-foreground-muted">
+            Barva
+          </legend>
+
+          <div className="flex flex-wrap gap-3">
+            {CATEGORY_COLORS.map(
+              (itemColor) => {
+                const isSelected =
+                  color.toLowerCase() ===
+                  itemColor.toLowerCase();
+
+                return (
+                  <button
+                    key={itemColor}
+                    type="button"
+                    onClick={() =>
+                      setColor(itemColor)
+                    }
+                    style={{
+                      backgroundColor:
+                        itemColor,
+                    }}
+                    aria-label={`Vybrat barvu ${itemColor}`}
+                    aria-pressed={
+                      isSelected
+                    }
+                    className={cn(
+                      "size-9 rounded-full",
+                      "transition-[transform,box-shadow,opacity]",
+                      "focus-visible:outline-none",
+                      "focus-visible:ring-4",
+                      "focus-visible:ring-focus-ring/30",
+                      isSelected
+                        ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-surface"
+                        : "opacity-70 hover:scale-110 hover:opacity-100",
+                    )}
+                  />
+                );
+              },
+            )}
           </div>
-        </div>
+        </fieldset>
 
-        <div className="flex flex-col gap-3 mt-4">
-          <Button variant="primary" type="submit" disabled={isPending || !name.trim()} className="h-16">
-            {isPending ? "Ukládám..." : (isEditing ? "Uložit změny" : "Vytvořit kategorii")}
+        <div className="mt-4 flex flex-col gap-3">
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            disabled={
+              isPending ||
+              !name.trim()
+            }
+            className="h-16"
+          >
+            {isPending
+              ? "Ukládám..."
+              : isEditing
+                ? "Uložit změny"
+                : "Vytvořit kategorii"}
           </Button>
 
           {isEditing && (
-            <Button variant="secondary" type="button" onClick={handleDelete} disabled={isPending} className="text-error hover:bg-error/10 border-transparent">
-              {isPending ? "Mažu..." : "Smazat kategorii"}
+            <Button
+              variant="danger"
+              type="button"
+              onClick={handleDelete}
+              disabled={isPending}
+            >
+              {isPending
+                ? "Mažu..."
+                : "Smazat kategorii"}
             </Button>
           )}
         </div>

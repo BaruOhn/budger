@@ -1,6 +1,6 @@
 import BudgetHistoryItem from "./BudgetHistoryItem";
-import { BudgetHistoryItem as Item } from "../types";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { BudgetHistoryItem as Item } from "../types";
 
 export default function BudgetHistoryList({
   history,
@@ -13,7 +13,10 @@ export default function BudgetHistoryList({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {history.map((item) => (
-          <BudgetHistoryItem key={item.id} item={item} />
+          <BudgetHistoryItem
+            key={item.id}
+            item={item}
+          />
         ))}
       </div>
     </section>

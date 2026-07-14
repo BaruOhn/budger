@@ -5,8 +5,10 @@ import {
   ChevronRight,
   WalletMinimal,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
 import { formatCurrency } from "@/lib/formatters";
+
 import { SavingsGoal } from "../types";
 import SavingsGoalProgressChart from "./SavingsGoalProgressChart";
 
@@ -24,9 +26,12 @@ export default function SavingsSummary({
   hasPrev: boolean;
 }) {
   return (
-    <div className="flex w-full flex-col items-center rounded-[40px] border border-border/40 bg-surface py-6 shadow-sm">
-      <div className="mb-6 inline-flex items-center gap-2 rounded-xl border border-border/50 bg-background px-4 py-2 shadow-sm">
-        <WalletMinimal size={18} className="text-accent" />
+    <div className="flex w-full flex-col items-center rounded-3xl border border-border bg-surface py-6">
+      <div className="mb-6 inline-flex items-center gap-2 rounded-3xl bg-accent-subtle px-4 py-2">
+        <WalletMinimal
+          size={18}
+          className="text-accent"
+        />
 
         <span className="text-base font-black text-foreground">
           {goal.name}
@@ -41,7 +46,6 @@ export default function SavingsSummary({
           aria-label="Předchozí cíl"
           onClick={onPrev}
           disabled={!hasPrev}
-          className={!hasPrev ? "cursor-not-allowed opacity-30" : ""}
         >
           <ChevronLeft size={24} />
         </Button>
@@ -52,7 +56,8 @@ export default function SavingsSummary({
           </p>
 
           <p className="mt-1 text-sm font-bold uppercase tracking-widest text-foreground-muted">
-            z cílových {formatCurrency(goal.targetAmount)}
+            z cílových{" "}
+            {formatCurrency(goal.targetAmount)}
           </p>
         </div>
 
@@ -61,7 +66,6 @@ export default function SavingsSummary({
           aria-label="Další cíl"
           onClick={onNext}
           disabled={!hasNext}
-          className={!hasNext ? "cursor-not-allowed opacity-30" : ""}
         >
           <ChevronRight size={24} />
         </Button>

@@ -1,6 +1,9 @@
 // src/features/transactions/import/parsers/csas.ts
 
-import type { BankParser, ParsedImportTransaction } from "../types";
+import type {
+  BankParser,
+  ParsedImportTransaction,
+} from "../types";
 import {
   firstNonEmpty,
   parseCsvToObjects,
@@ -14,61 +17,118 @@ export const csasParser: BankParser = {
   parse(input) {
     const rows = parseCsvToObjects(input);
 
-    return rows.map((row, index): ParsedImportTransaction => {
-      const rawDate = firstNonEmpty(
-        row["Datum zaúčtování"],
-        row["Datum provedení"],
-        row["Datum splatnosti"],
-        row["Datum"],
-        row["date"]
-      );
+    return rows.map(
+      (row, index): ParsedImportTransaction => {
+        const rawDate = getRowValue(
+          row,
+          "Datum provedení",
+          "Datum transakce",
+          "Datum zaúčtování",
+          "Datum splatnosti",
+          "Datum",
+          "date",
+        );
 
-      if (!rawDate) {
-        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
-      }
+        if (!rawDate) {
+          throw new Error(
+            `Na řádku ${index + 2} chybí datum transakce.`,
+          );
+        }
 
-      const rawAmountValue = firstNonEmpty(
-        row["Částka"],
-        row["Objem"],
-        row["amount"]
-      );
+        const rawAmountValue = getRowValue(
+          row,
+          "Částka",
+          "Objem",
+          "amount",
+        );
 
-      if (!rawAmountValue) {
-        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
-      }
+        if (!rawAmountValue) {
+          throw new Error(
+            `Na řádku ${index + 2} chybí částka transakce.`,
+          );
+        }
 
-      const rawAmount = parseCzechAmount(rawAmountValue);
+        const rawAmount =
+          parseCzechAmount(rawAmountValue);
 
-      const counterparty = firstNonEmpty(
-        row["Název protiúčtu"],
-        row["Název protistrany"],
-        row["Název účtu protistrany"],
-        row["Protiúčet"],
-        row["IBAN"]
-      );
+        const counterparty = firstNonEmpty(
+          getRowValue(
+            row,
+            "Název protiúčtu",
+            "Název protistrany",
+            "Název účtu protistrany",
+          ),
+          getRowValue(row, "Protiúčet"),
+          getRowValue(row, "IBAN"),
+        );
 
-      const note = firstNonEmpty(
-        row["Zpráva pro příjemce"],
-        row["Poznámka"],
-        row["Popis"],
-        row["Název protiúčtu"],
-        row["Protiúčet"]
-      );
+        const note = firstNonEmpty(
+          getRowValue(
+            row,
+            "Zpráva pro příjemce",
+            "Poznámka",
+            "Popis",
+          ),
+          getRowValue(
+            row,
+            "Název protiúčtu",
+            "Název protistrany",
+          ),
+          getRowValue(row, "Protiúčet"),
+        );
 
-      return {
-        date: parseCzechDate(rawDate),
-        amount: Math.abs(rawAmount),
-        type: rawAmount < 0 ? "expense" : "income",
-        note: note || undefined,
-        counterparty: counterparty || undefined,
-        variableSymbol:
-          firstNonEmpty(
-            row["Variabilní symbol"],
-            row["VS"],
-            row["variableSymbol"]
-          ) || undefined,
-        rawData: row,
-      };
-    });
+        return {
+          date: parseCzechDate(rawDate),
+          amount: Math.abs(rawAmount),
+          type:
+            rawAmount < 0
+              ? "expense"
+              : "income",
+          note: note || undefined,
+          counterparty:
+            counterparty || undefined,
+          variableSymbol:
+            getRowValue(
+              row,
+              "Variabilní symbol",
+              "VS",
+              "variableSymbol",
+            ) || undefined,
+          rawData: row,
+        };
+      },
+    );
   },
 };
+
+function getRowValue(
+  row: Record<string, string>,
+  ...keys: string[]
+): string {
+  const normalizedKeys = new Set(
+    keys.map(normalizeHeaderKey),
+  );
+
+  const matchingEntry = Object.entries(row).find(
+    ([key, value]) =>
+      normalizedKeys.has(
+        normalizeHeaderKey(key),
+      ) &&
+      value != null &&
+      value.trim() !== "",
+  );
+
+  return matchingEntry?.[1]?.trim() ?? "";
+}
+
+function normalizeHeaderKey(
+  value: string,
+): string {
+  return value
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[\s_-]+/g, "");
+}

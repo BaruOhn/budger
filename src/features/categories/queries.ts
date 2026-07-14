@@ -1,20 +1,79 @@
-import { prisma } from "@/lib/prisma";
-import { requireWalletAccess } from "@/lib/auth-utils";
-import { CategoriesPageData } from "./types";
+// src/features/categories/queries.ts
 
-export async function getCategoriesPageData(walletId: string): Promise<CategoriesPageData> {
-  // Ověření přístupu k peněžence
+import { prisma } from "@/lib/prisma";
+import {
+  requireWalletAccess,
+} from "@/lib/auth-utils";
+
+import type {
+  CategoriesPageData,
+  Category,
+  CategoryType,
+} from "./types";
+
+import {
+  parseCategoryIconId,
+} from "./category-icon-preset";
+
+function parseCategoryType(
+  value: string,
+): CategoryType {
+  if (
+    value === "income" ||
+    value === "expense"
+  ) {
+    return value;
+  }
+
+  throw new Error(
+    `Neplatný typ kategorie: ${value}`,
+  );
+}
+
+export async function getCategoriesPageData(
+  walletId: string,
+): Promise<CategoriesPageData> {
   await requireWalletAccess(walletId);
 
-  // Načtení všech kategorií pro danou peněženku
-  const categories = await prisma.category.findMany({
-    where: { walletId },
-    orderBy: { name: 'asc' }, // Seřazeno abecedně
-  });
+  const records =
+    await prisma.category.findMany({
+      where: {
+        walletId,
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
 
-  // Rozdělení na příjmy a výdaje
+  const categories: Category[] =
+    records.map((record) => {
+      const type =
+        parseCategoryType(
+          record.type,
+        );
+
+      return {
+        id: record.id,
+        name: record.name,
+        type,
+        color: record.color,
+        icon: parseCategoryIconId(
+          record.icon,
+          type,
+        ),
+      };
+    });
+
   return {
-    expense: categories.filter(c => c.type === 'expense') as any, // as any řeší přetypování na tvůj přesný typ Category
-    income: categories.filter(c => c.type === 'income') as any,
+    expense: categories.filter(
+      (category) =>
+        category.type ===
+        "expense",
+    ),
+    income: categories.filter(
+      (category) =>
+        category.type ===
+        "income",
+    ),
   };
 }

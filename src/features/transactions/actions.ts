@@ -1,44 +1,103 @@
 // src/features/transactions/actions.ts
+
 "use server";
 
+import {
+  revalidatePath,
+} from "next/cache";
+
 import { prisma } from "@/lib/prisma";
-import { requireWalletAccess } from "@/lib/auth-utils";
-import { revalidatePath } from "next/cache";
+import {
+  requireWalletAccess,
+} from "@/lib/auth-utils";
+
+import type {
+  TransactionType,
+} from "./types";
+
+interface TransactionInput {
+  amount: number;
+  type: TransactionType;
+  categoryId: string;
+  date: Date;
+  note?: string;
+  tagIds?: string[];
+}
+
+async function requireValidCategory(
+  walletId: string,
+  categoryId: string,
+  type: TransactionType,
+) {
+  const category =
+    await prisma.category.findFirst({
+      where: {
+        id: categoryId,
+        walletId,
+        type,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+  if (!category) {
+    throw new Error(
+      "Vybraná kategorie neexistuje nebo neodpovídá typu transakce.",
+    );
+  }
+}
 
 export async function createTransaction(
-  walletId: string, 
-  data: {
-    amount: number;
-    type: "income" | "expense";
-    categoryId: string;
-    date: Date;
-    note?: string;
-    tagIds?: string[];
-  }
+  walletId: string,
+  data: TransactionInput,
 ) {
-  await requireWalletAccess(walletId);
+  await requireWalletAccess(
+    walletId,
+  );
 
-  const transaction = await prisma.transaction.create({
-    data: {
-      amount: data.amount,
-      type: data.type,
-      date: data.date,
-      note: data.note,
-      walletId, // Přiřazeno k peněžence
-      categoryId: data.categoryId,
-      tags: data.tagIds && data.tagIds.length > 0 ? {
-        connect: data.tagIds.map((id) => ({ id })),
-      } : undefined,
-    },
-  });
+  await requireValidCategory(
+    walletId,
+    data.categoryId,
+    data.type,
+  );
 
-  revalidatePath(`/${walletId}/transakce`);
+  const transaction =
+    await prisma.transaction.create({
+      data: {
+        amount: data.amount,
+        type: data.type,
+        date: data.date,
+        note:
+          data.note || null,
+        walletId,
+        categoryId:
+          data.categoryId,
+        tags:
+          data.tagIds &&
+            data.tagIds.length > 0
+            ? {
+              connect:
+                data.tagIds.map(
+                  (id) => ({
+                    id,
+                  }),
+                ),
+            }
+            : undefined,
+      },
+    });
+
+  revalidatePath(
+    `/${walletId}/transakce`,
+  );
+
   return transaction;
 }
 
 export async function updateTransaction(
   walletId: string,
-  transactionId: string, 
+  transactionId: string,
   data: {
     amount: number;
     type: "income" | "expense";

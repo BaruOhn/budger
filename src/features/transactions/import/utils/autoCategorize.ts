@@ -49,7 +49,8 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
     keywords: [
       "dpo", "dpmo", "pid", "ceske drahy", "regiojet", "leo express",
       "shell", "omv", "benzina", "mol", "orlen", "eurooil", "tank ono",
-      "taxi", "uber", "bolt", "liftago", "mhd", "parkovani",
+      "taxi", "uber", "bolt", "liftago", "mhd", "parkovani", "csad", 
+      "autobus", "vlak", "metro", "tramvaj", "bus", "tram"
     ],
   },
   {

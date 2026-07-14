@@ -1,11 +1,19 @@
-export type CategoryType = "income" | "expense";
+// src/features/categories/types.ts
+
+import type {
+  CategoryIconId,
+} from "./category-icon-preset";
+
+export type CategoryType =
+  | "income"
+  | "expense";
 
 export interface Category {
   id: string;
   name: string;
-  icon: string;
+  icon: CategoryIconId;
   type: CategoryType;
-  color?: string;
+  color: string;
 }
 
 export interface CategoriesPageData {

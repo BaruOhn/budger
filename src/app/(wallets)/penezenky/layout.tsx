@@ -1,5 +1,5 @@
 import React from "react";
-import { WalletHeader } from "@/components/ui/WalletHeader";
+import { WalletHeader } from "@/features/wallets/components/WalletsHeader";
 
 export default function WalletsLayout({
   children,

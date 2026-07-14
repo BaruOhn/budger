@@ -1,12 +1,19 @@
-import { PlusCircle, Edit2, Trash2 } from "lucide-react";
+import {
+  Edit2,
+  PlusCircle,
+  Trash2,
+} from "lucide-react";
+
 import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
+
 import { SavingsContributionItem as ItemType } from "../types";
 
 export default function SavingsContributionItem({
   item,
   isLast,
   onEdit,
-  onDelete
+  onDelete,
 }: {
   item: ItemType;
   isLast: boolean;
@@ -14,21 +21,84 @@ export default function SavingsContributionItem({
   onDelete: () => void;
 }) {
   return (
-    <li className="group relative bg-surface rounded-l-4xl transition-colors hover:bg-surface-hover/80">
-      
-      {/* Tlačítka zjevena on hover */}
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 bg-surface-hover/80 pl-4 z-10">
-        <button onClick={onEdit} className="flex h-10 w-10 items-center justify-center rounded-full text-foreground-muted hover:text-accent hover:bg-background/50">
+    <li
+      className={cn(
+        "group relative",
+        "bg-surface",
+        "transition-colors",
+        "hover:bg-surface-hover",
+      )}
+    >
+      {/* Quick actions */}
+      <div
+        className={cn(
+          "absolute right-4 top-1/2 z-10",
+          "flex -translate-y-1/2 items-center gap-1",
+          "rounded-3xl",
+          "bg-surface p-1",
+          "opacity-0",
+          "transition-opacity",
+          "group-hover:opacity-100",
+          "group-focus-within:opacity-100",
+        )}
+      >
+        <button
+          type="button"
+          onClick={onEdit}
+          className={cn(
+            "flex size-9 items-center justify-center",
+            "rounded-3xl",
+            "text-foreground-muted",
+            "transition-colors",
+            "hover:bg-primary-subtle",
+            "hover:text-primary",
+          )}
+          aria-label={`Upravit vklad ${item.label}`}
+        >
           <Edit2 size={16} />
         </button>
-        <button onClick={onDelete} className="flex h-10 w-10 items-center justify-center rounded-full text-foreground-muted hover:text-error hover:bg-background/50">
+
+        <button
+          type="button"
+          onClick={onDelete}
+          className={cn(
+            "flex size-9 items-center justify-center",
+            "rounded-3xl",
+            "text-foreground-muted",
+            "transition-colors",
+            "hover:bg-danger-subtle",
+            "hover:text-danger",
+          )}
+          aria-label={`Smazat vklad ${item.label}`}
+        >
           <Trash2 size={16} />
         </button>
       </div>
 
-      <div className="grid min-h-20 grid-cols-[auto_1fr_auto] items-center gap-4 px-4 py-4 md:px-6 group-hover:pr-28 transition-all">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full text-accent bg-accent/5">
-          <PlusCircle size={22} strokeWidth={2.5} />
+      <div
+        className={cn(
+          "grid min-h-20",
+          "grid-cols-[auto_minmax(0,1fr)_auto]",
+          "items-center gap-4",
+          "px-4 py-4 md:px-6",
+          "transition-[padding]",
+          "group-hover:pr-28",
+          "group-focus-within:pr-28",
+        )}
+      >
+        <div
+          className="
+            flex size-11
+            items-center justify-center
+            rounded-3xl
+            bg-success-subtle
+            text-success
+          "
+        >
+          <PlusCircle
+            size={22}
+            strokeWidth={2.5}
+          />
         </div>
 
         <div className="min-w-0">
@@ -37,15 +107,15 @@ export default function SavingsContributionItem({
           </p>
         </div>
 
-        <div className="text-right">
-          <p className="text-base font-black text-foreground md:text-lg">
-            {formatCurrency(item.amount)}
+        <div className="shrink-0 text-right">
+          <p className="text-base font-black text-success md:text-lg">
+            + {formatCurrency(item.amount)}
           </p>
         </div>
       </div>
 
       {!isLast && (
-        <div className="absolute bottom-0 left-4 right-0 h-px bg-border/50 md:left-6" />
+        <div className="absolute bottom-0 left-4 right-0 h-px bg-border md:left-6" />
       )}
     </li>
   );

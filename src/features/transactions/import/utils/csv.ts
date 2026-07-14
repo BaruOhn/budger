@@ -56,35 +56,80 @@ export function parseCzechAmount(value: string): number {
   return amount;
 }
 
-export function parseCzechDate(value: string): Date {
-  const trimmed = value.trim();
+import type { DateOnlyString } from "../types";
 
-  const dotMatch = trimmed.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+export function parseCzechDate(
+  rawValue: string,
+): DateOnlyString {
+  const value = rawValue.trim();
 
-  if (dotMatch) {
-    const [, day, month, year] = dotMatch;
-    return new Date(Number(year), Number(month) - 1, Number(day));
+  if (!value) {
+    throw new Error("Datum nesmí být prázdné.");
   }
 
-  const slashMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  let year: number;
+  let month: number;
+  let day: number;
 
-  if (slashMatch) {
-    const [, day, month, year] = slashMatch;
-    return new Date(Number(year), Number(month) - 1, Number(day));
+  // DD/MM/YYYY, DD.MM.YYYY nebo DD-MM-YYYY
+  const europeanMatch = value.match(
+    /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\s+.*)?$/,
+  );
+
+  // YYYY-MM-DD, případně ISO datum s časem
+  const isoMatch = value.match(
+    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/,
+  );
+
+  if (europeanMatch) {
+    day = Number(europeanMatch[1]);
+    month = Number(europeanMatch[2]);
+    year = Number(europeanMatch[3]);
+  } else if (isoMatch) {
+    year = Number(isoMatch[1]);
+    month = Number(isoMatch[2]);
+    day = Number(isoMatch[3]);
+  } else {
+    throw new Error(
+      `Neplatný formát data: "${rawValue}".`,
+    );
   }
 
-  const isoMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  validateDateParts(year, month, day, rawValue);
 
-  if (isoMatch) {
-    const [, year, month, day] = isoMatch;
-    return new Date(Number(year), Number(month) - 1, Number(day));
+  return [
+    String(year).padStart(4, "0"),
+    String(month).padStart(2, "0"),
+    String(day).padStart(2, "0"),
+  ].join("-");
+}
+
+function validateDateParts(
+  year: number,
+  month: number,
+  day: number,
+  originalValue: string,
+): void {
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    year < 1 ||
+    month < 1 ||
+    month > 12
+  ) {
+    throw new Error(
+      `Neplatné datum: "${originalValue}".`,
+    );
   }
 
-  const date = new Date(trimmed);
+  const daysInMonth = new Date(
+    Date.UTC(year, month, 0),
+  ).getUTCDate();
 
-  if (Number.isNaN(date.getTime())) {
-    throw new Error(`Neplatné datum: ${value}`);
+  if (day < 1 || day > daysInMonth) {
+    throw new Error(
+      `Neplatné datum: "${originalValue}".`,
+    );
   }
-
-  return date;
 }

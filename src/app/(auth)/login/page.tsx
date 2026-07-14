@@ -3,131 +3,150 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
 import { signIn } from "next-auth/react";
+
 import { registerUser } from "@/features/auth/actions/auth.actions";
-import Link from "next/link";
+import HeroCopy from "@/features/auth/components/HeroCopy";
+import AuthModal from "@/features/auth/components/AuthModal";
+import MascotScene from "@/features/auth/components/MascotScene";
+import Brand from "@/components/ui/Brand";
+
+type AuthMode = "login" | "register" | null;
 
 export default function LoginPage() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [authMode, setAuthMode] = useState<AuthMode>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
   const router = useRouter();
 
-  const handleAuth = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const isLogin = authMode === "login";
+
+  const openAuth = (mode: Exclude<AuthMode, null>) => {
+    setAuthMode(mode);
+    setError(null);
+  };
+
+  const closeAuth = () => {
+    if (isLoading) return;
+
+    setAuthMode(null);
+    setError(null);
+  };
+
+  const handleModeChange = () => {
+    setAuthMode(isLogin ? "register" : "login");
+    setError(null);
+  };
+
+  const handleAuth = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+
+    if (!authMode) return;
+
     setIsLoading(true);
     setError(null);
 
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(event.currentTarget);
+
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
 
     if (isLogin) {
-      // PŘIHLÁŠENÍ
-      const res = await signIn("credentials", {
+      const result = await signIn("credentials", {
         email,
         password,
         redirect: false,
       });
 
-      if (res?.error) {
-        setError("Špatný e-mail nebo heslo.");
-      } else {
-        router.push("/penezenky");
-        router.refresh();
+      if (result?.error) {
+        setError("E-mail nebo heslo nesedí. Zkus to ještě jednou.");
+        setIsLoading(false);
+        return;
       }
-    } else {
-      // REGISTRACE
-      const res = await registerUser(formData);
-      if (res?.error) {
-        setError(res.error);
-      } else if (res?.success) {
-        await signIn("credentials", { email, password, redirect: false });
-        router.push("/penezenky");
-        router.refresh();
-      }
+
+      router.push("/penezenky");
+      router.refresh();
+      return;
     }
+
+    const result = await registerUser(formData);
+
+    if (result?.error) {
+      setError(result.error);
+      setIsLoading(false);
+      return;
+    }
+
+    if (result?.success) {
+      const signInResult = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (signInResult?.error) {
+        setError(
+          "Účet je vytvořený, ale přihlášení se nepovedlo. Zkus se přihlásit.",
+        );
+        setAuthMode("login");
+        setIsLoading(false);
+        return;
+      }
+
+      router.push("/penezenky");
+      router.refresh();
+      return;
+    }
+
     setIsLoading(false);
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* LEVÁ STRANA: Branding */}
-      <div className="hidden w-1/2 flex-col justify-between bg-surface p-12 lg:flex">
-        <div className="flex items-center gap-2 text-foreground">
-          <Sparkles size={32} className="text-accent" />
-          <span className="text-2xl font-bold tracking-tighter">Budger.</span>
-        </div>
+    <main className="relative h-dvh overflow-hidden bg-background">
+      {/* Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute -left-32 -top-32 size-100 rounded-full bg-primary-subtle blur-3xl" />
 
-        <div className="space-y-6 text-foreground">
-          <h1 className="text-6xl font-black leading-tight">
-            Začněte rozumět<br />svým penězům.
-          </h1>
-          <p className="max-w-md text-lg font-medium text-foreground">
-            Budger vám pomůže mít přehled o penězích, budovat lepší finanční návyky a posouvat se k cílům krok za krokem. Jednoduše, přehledně a s chytrým průvodcem po boku.
-          </p>
-        </div>
-        <div className="text-white/50 text-sm font-bold uppercase tracking-widest">© 2026 Barbora Ohnoutková</div>
+        <div className="absolute -bottom-48 right-[-8%] size-140 rounded-full bg-accent-subtle opacity-70 blur-3xl" />
+
+        <div className="absolute left-[48%] top-[12%] size-24 rounded-full bg-warning-subtle blur-2xl" />
       </div>
 
-      {/* PRAVÁ STRANA: Formulář */}
-      <div className="flex w-full items-center justify-center p-8 lg:w-1/2">
-        <div className="w-full max-w-md space-y-10">
-          <div className="text-center lg:text-left">
-            <h2 className="text-3xl font-black text-foreground">
-              {isLogin ? "Vítejte zpět" : "Začněte s Budgerem"}
-            </h2>
-            <p className="font-medium text-foreground-muted">
-              {isLogin
-                ? "Pokračujte tam, kde jste se svými financemi skončili."
-                : "Vytvořte si účet a proměňte správu peněz v jednoduchý návyk."}
-            </p>
+      {/* Welcome content */}
+      <div
+        aria-hidden={authMode !== null}
+        className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col px-6 md:px-10"
+      >
+        <header className="flex h-20 shrink-0 items-center md:h-24">
+          <Brand />
+        </header>
+
+        <div className="grid min-h-0 flex-1 items-center gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)] lg:gap-12">
+          <HeroCopy onRegister={() => openAuth("register")} onLogin={() => openAuth("login")} />
+
+          <div className="relative hidden h-full min-h-140 lg:block">
+            <MascotScene />
           </div>
-
-          <form className="space-y-6" onSubmit={handleAuth}>
-            {error && <div className="text-red-500 text-sm font-bold text-center">{error}</div>}
-
-            <Field label="E-mailová adresa" htmlFor="email">
-              <input id="email" name="email" type="email" required className="bg-transparent font-bold outline-none w-full" />
-            </Field>
-            <Field label="Heslo" htmlFor="password">
-              <input id="password" name="password" type="password" required minLength={6} className="bg-transparent font-bold outline-none w-full" />
-            </Field>
-
-            {/* Přidaný odkaz na zapomenuté heslo, který se zobrazí pouze při loginu */}
-            {isLogin && (
-              <div className="flex justify-end mt-1">
-                <Link href="/forgot-password" className="text-sm font-bold text-accent hover:underline">
-                  Zapomněli jste heslo?
-                </Link>
-              </div>
-            )}
-
-            <Button
-              variant="primary"
-              type="submit"
-              disabled={isLoading}
-              className="h-16 w-full text-lg shadow-xl shadow-accent/20 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {isLoading ? "Zpracovávám..." : (isLogin ? "Přihlásit se" : "Zaregistrovat se")}
-            </Button>
-          </form>
-
-          <p className="text-center text-sm font-bold text-foreground-muted">
-            {isLogin ? "Nemáte ještě účet?" : "Již máte účet?"}{" "}
-            <button
-              type="button"
-              onClick={() => { setIsLogin(!isLogin); setError(null); }}
-              className="text-accent hover:underline"
-            >
-              {isLogin ? "Zaregistrujte se" : "Přihlaste se"}
-            </button>
-          </p>
         </div>
       </div>
-    </div>
+
+      {/* Full viewport modal */}
+      {authMode && (
+        <AuthModal
+          mode={authMode}
+          error={error}
+          isLoading={isLoading}
+          onSubmit={handleAuth}
+          onClose={closeAuth}
+          onModeChange={handleModeChange}
+        />
+      )}
+    </main>
   );
 }

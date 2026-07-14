@@ -10,6 +10,7 @@ import type { ImportBankId } from "../constants";
 import { revalidatePath } from "next/cache";
 import { decodeUploadedFile } from "./utils/decodeFile";
 import { autoCategorizeImportRow } from "./utils/autoCategorize";
+import { dateOnlyToUtcDate } from "./utils/dateOnly";
 
 export async function createTransactionImport(
     walletId: string,
@@ -54,15 +55,17 @@ export async function createTransactionImport(
             fileName: file.name,
             rows: {
                 create: parsedRows.map((row) => ({
-                    date: row.date,
+                    date: dateOnlyToUtcDate(row.date),
                     amount: row.amount,
                     type: row.type,
                     note: row.note,
                     counterparty: row.counterparty,
                     variableSymbol: row.variableSymbol,
                     bankRawData: row.rawData ?? {},
-
-                    categoryId: autoCategorizeImportRow(row, categories),
+                    categoryId: autoCategorizeImportRow(
+                        row,
+                        categories,
+                    ),
                 })),
             },
         },
@@ -104,18 +107,22 @@ export async function confirmTransactionImport(
 
     await prisma.$transaction(async (tx) => {
         for (const row of rows) {
+            const date = dateOnlyToUtcDate(row.date);
+
             await tx.transaction.create({
                 data: {
                     walletId,
                     amount: Math.abs(row.amount),
                     type: row.type,
-                    date: new Date(row.date),
+                    date,
                     note: row.note,
                     categoryId: row.categoryId,
                     tags:
                         row.tagIds.length > 0
                             ? {
-                                connect: row.tagIds.map((id) => ({ id })),
+                                connect: row.tagIds.map(
+                                    (id) => ({ id }),
+                                ),
                             }
                             : undefined,
                 },
@@ -125,11 +132,13 @@ export async function confirmTransactionImport(
                 await tx.recurringTransaction.create({
                     data: {
                         walletId,
-                        name: row.note || "Opakovaná transakce",
+                        name:
+                            row.note ||
+                            "Opakovaná transakce",
                         amount: Math.abs(row.amount),
                         type: row.type,
                         frequency: row.repeat,
-                        nextDate: new Date(row.date),
+                        nextDate: date,
                         categoryId: row.categoryId,
                     },
                 });

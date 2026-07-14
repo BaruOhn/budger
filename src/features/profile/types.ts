@@ -1,8 +1,13 @@
-export interface UserProfile {
+export interface UserProfileData {
   firstName: string;
   lastName: string;
   email: string;
-  currency: string;
+  avatarUrl: string | null;
   memberSince: string;
-  avatarUrl?: string;
+}
+
+export interface UpdateProfileInput {
+  firstName: string;
+  lastName: string;
+  email: string;
 }

@@ -1,94 +1,287 @@
 "use client";
 
-import React from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, AlertTriangle } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  Mail,
+  Trash2,
+} from "lucide-react";
+
+import { signOut } from "next-auth/react";
+
 import PageHeader from "@/components/ui/PageHeader";
-import UserCreditCard from "./UserCreditCard";
+import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
+import { Button } from "@/components/ui/Button";
+
 import ProfileForm from "./ProfileForm";
 import UserAvatar from "./UserAvatar";
-import Card from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+
 import { deleteAccount } from "../actions";
 
-export default function ProfileClientPage({ initialData }: { initialData: any }) {
-  const router = useRouter();
-  const fullName = `${initialData.firstName} ${initialData.lastName}`.trim() || "Budger Uživatel";
+import type {
+  UserProfileData,
+} from "../types";
 
-  const handleDeleteAccount = async () => {
-    if (confirm("Opravdu chcete trvale smazat svůj účet a VŠECHNA svá data? Tato akce je NEVRATNÁ!")) {
-      try {
-        await deleteAccount();
-        router.push("/login"); // Přesměrování po smazání
-      } catch (error) {
-        alert("Při mazání účtu došlo k chybě.");
-      }
-    }
-  };
+export default function ProfileClientPage({
+  initialData,
+}: {
+  initialData: UserProfileData;
+}) {
+  const router = useRouter();
+
+  const [
+    isDeleteModalOpen,
+    setIsDeleteModalOpen,
+  ] = useState(false);
+
+  const fullName = [
+    initialData.firstName,
+    initialData.lastName,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .trim() || "Budger uživatel";
+
+  const memberSince =
+    new Intl.DateTimeFormat(
+      "cs-CZ",
+      {
+        month: "long",
+        year: "numeric",
+      },
+    ).format(
+      new Date(
+        initialData.memberSince,
+      ),
+    );
+
+  const handleDeleteAccount =
+    async () => {
+      await deleteAccount();
+
+      await signOut({
+        redirectTo: "/login",
+      });
+    };
 
   return (
-    <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-24">
-      
-      {/* Intuitivní navigace zpět */}
-      <button 
+    <div className="flex flex-col gap-8 pb-24">
+      <button
+        type="button"
         onClick={() => router.back()}
-        className="group flex w-fit items-center gap-2 text-sm font-black uppercase tracking-widest text-foreground-muted transition-colors hover:text-accent mt-4"
+        className="
+          group
+          flex w-fit items-center gap-2
+          rounded-full
+          py-1 pr-3
+          text-sm font-extrabold
+          text-foreground-muted
+          transition-colors
+          hover:bg-surface-hover
+          hover:text-primary
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-focus-ring
+        "
+        aria-label="Zpět na předchozí stránku"
       >
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface border border-border/40 transition-all group-hover:border-accent/40 group-hover:bg-accent/10">
-          <ChevronLeft size={16} strokeWidth={3} />
-        </div>
-        <span>Zpět</span>
+        <span
+          className="
+            flex size-9
+            items-center justify-center
+            rounded-full
+            bg-surface-subtle
+            transition-colors
+            group-hover:bg-primary-subtle
+          "
+        >
+          <ChevronLeft
+            size={18}
+            strokeWidth={2.5}
+            aria-hidden
+          />
+        </span>
+
+        Zpět
       </button>
 
-      <PageHeader label="Nastavení" title="Můj Profil" />
+      <PageHeader
+        label="Nastavení"
+        title="Můj profil"
+      />
 
-      {/* Hravý Hero Section s Avatarem a Kartou */}
-      <div className="relative flex flex-col items-center gap-8 md:flex-row md:items-stretch lg:gap-12 mt-4 bg-surface/30 p-6 md:p-8 rounded-[40px] border border-border/40 shadow-sm">
-        
-        {/* Levá část: Avatar (Zcela nový hravý prvek) */}
-        <div className="flex flex-col items-center justify-center gap-4 min-w-50">
-          <UserAvatar 
-            imageUrl={initialData.avatarUrl} 
-            firstName={initialData.firstName} 
+      {/* Identita */}
+      <section
+        className="
+          relative
+          overflow-hidden
+          rounded-3xl
+          bg-surface
+          px-5 py-6
+          md:px-8 md:py-7
+        "
+      >
+        <div
+          aria-hidden
+          className="
+            absolute inset-y-0 left-0
+            w-1.5
+            bg-primary
+          "
+        />
+
+        <div
+          aria-hidden
+          className="
+            pointer-events-none
+            absolute -right-14 -top-20
+            size-52
+            rounded-full
+            bg-primary-subtle
+          "
+        />
+
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <UserAvatar
+            imageUrl={
+              initialData.avatarUrl
+            }
+            firstName={
+              initialData.firstName
+            }
           />
-          <div className="text-center">
-            <p className="text-xl font-black text-foreground">{fullName}</p>
-            <p className="text-sm font-bold text-foreground-muted mt-1">Členem od {new Date(initialData.memberSince).getFullYear()}</p>
-          </div>
-        </div>
 
-        {/* Pravá část: Karta */}
-        <div className="flex-1 flex justify-center md:justify-start w-full max-w-md">
-          <UserCreditCard name={fullName} />
-        </div>
-      </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-2xl font-black tracking-tight text-foreground md:text-3xl">
+              {fullName}
+            </h2>
 
-      {/* Formulář */}
-      <ProfileForm initialData={initialData} />
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-foreground-muted">
+              <span className="flex min-w-0 items-center gap-2">
+                <Mail
+                  size={16}
+                  aria-hidden
+                  className="shrink-0 text-primary"
+                />
 
-      {/* Danger Zone */}
-      <section className="mt-8">
-        <div className="bg-background px-4 py-3">
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-error/80">
-            <AlertTriangle size={14} /> Nebezpečná zóna
-          </p>
-        </div>
-        <Card className="border-error/20 bg-error/5 p-6 md:p-8 transition-colors hover:bg-error/10">
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <div className="space-y-1">
-              <h4 className="text-lg font-black text-error">Smazat uživatelský účet</h4>
-              <p className="text-sm font-medium text-error/80">Tato akce trvale odstraní všechna vaše data.</p>
+                <span className="truncate">
+                  {initialData.email}
+                </span>
+              </span>
+
+              <span className="flex items-center gap-2">
+                <CalendarDays
+                  size={16}
+                  aria-hidden
+                  className="shrink-0 text-primary"
+                />
+
+                Členem od{" "}
+                {memberSince}
+              </span>
             </div>
-            <Button 
-              onClick={handleDeleteAccount}
-              variant="outline" 
-              className="w-full border-error/30 text-error bg-transparent hover:bg-error hover:text-white md:w-auto px-8 transition-all active:scale-95"
-            >
-              Odstranit účet
-            </Button>
           </div>
-        </Card>
+
+          <div
+            className="
+              flex shrink-0
+              items-center gap-2
+              self-start
+              rounded-full
+              bg-primary-subtle
+              px-3 py-2
+              text-xs font-black
+              uppercase tracking-wider
+              text-primary
+              sm:self-center
+            "
+            title="Aplikace pracuje pouze s českými korunami"
+          >
+            Měna · CZK
+          </div>
+        </div>
       </section>
+
+      <ProfileForm
+        initialData={initialData}
+      />
+
+      {/* Nebezpečná zóna */}
+      <section
+        className="
+          rounded-3xl
+          border border-danger/20
+          bg-danger-subtle
+          p-5
+          md:p-6
+        "
+      >
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex max-w-xl gap-4">
+            <Trash2
+              size={22}
+              aria-hidden
+              className="mt-0.5 shrink-0 text-danger"
+            />
+
+            <div>
+              <h2 className="font-black text-foreground">
+                Odstranění účtu
+              </h2>
+
+              <p className="mt-1 text-sm font-medium leading-relaxed text-foreground-muted">
+                Účet včetně peněženek,
+                transakcí, rozpočtů a
+                ostatních dat bude trvale
+                odstraněn.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="danger"
+            onClick={() =>
+              setIsDeleteModalOpen(
+                true,
+              )
+            }
+            className="w-full md:w-auto"
+          >
+            Odstranit účet
+          </Button>
+        </div>
+      </section>
+
+      <DeleteConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={() =>
+          setIsDeleteModalOpen(
+            false,
+          )
+        }
+        onConfirm={
+          handleDeleteAccount
+        }
+        title="Smazat uživatelský účet?"
+        confirmLabel="Ano, trvale smazat účet"
+        pendingLabel="Mažu účet..."
+        errorMessage="Při mazání účtu došlo k chybě. Zkuste to prosím znovu."
+        description={
+          <>
+            Účet společně se všemi
+            peněženkami, transakcemi,
+            rozpočty a dalšími daty
+            bude trvale odstraněn.{" "}
+            <strong className="text-foreground">
+              Tuto akci nelze vrátit
+              zpět.
+            </strong>
+          </>
+        }
+      />
     </div>
   );
 }

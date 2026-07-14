@@ -16,11 +16,11 @@ export const airbankParser: BankParser = {
 
     return rows.map((row, index): ParsedImportTransaction => {
       const rawDate = firstNonEmpty(
-        row["Datum zaúčtování"],
         row["Datum provedení"],
+        row["Datum zaúčtování"],
         row["Datum splatnosti"],
         row["Datum"],
-        row["date"]
+        row["date"],
       );
 
       if (!rawDate) {

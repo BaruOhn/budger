@@ -1,11 +1,18 @@
 import { prisma } from "@/lib/prisma";
-import { requireWalletAccess } from "@/lib/auth-utils";
 import {
-    BudgetsPageData,
+    requireWalletAccess,
+} from "@/lib/auth-utils";
+
+import {
+    parseCategoryIconId,
+} from "@/features/categories/category-icon-preset";
+
+import type {
+    BudgetCategoryDetail,
+    BudgetCategoryOption,
     BudgetDetailData,
     BudgetItem,
-    BudgetCategoryOption,
-    BudgetCategoryDetail
+    BudgetsPageData,
 } from "./types";
 
 /**
@@ -64,11 +71,18 @@ export async function getBudgetsPageData(walletId: string): Promise<BudgetsPageD
         });
     }
 
-    const categories: BudgetCategoryOption[] = categoriesDb.map(c => ({
-        id: c.id,
-        name: c.name,
-        icon: c.icon as any,
-    }));
+    const categories: BudgetCategoryOption[] =
+        categoriesDb.map((category) => ({
+            id: category.id,
+            name: category.name,
+
+            icon: parseCategoryIconId(
+                category.icon,
+                "expense",
+            ),
+
+            color: category.color,
+        }));
 
     return { budgets: budgetsList, categories };
 }
@@ -131,7 +145,14 @@ export async function getBudgetDetailData(walletId: string, budgetId: string): P
                 spent,
                 total,
                 status,
-                icon: limit.category.icon as any,
+
+                icon: parseCategoryIconId(
+                    limit.category.icon,
+                    "expense",
+                ),
+
+                color:
+                    limit.category.color,
             });
         }
     }

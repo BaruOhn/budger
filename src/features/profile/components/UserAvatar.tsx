@@ -1,54 +1,143 @@
 "use client";
 
-import React, { useTransition } from "react";
-import { Camera, User } from "lucide-react";
+import {
+  useEffect,
+  useState,
+  useTransition,
+} from "react";
+
+import {
+  Camera,
+  User,
+} from "lucide-react";
+
 import { updateAvatar } from "../actions";
 
-export default function UserAvatar({ imageUrl, firstName }: { imageUrl?: string; firstName: string }) {
-  const [isPending, startTransition] = useTransition();
-  const initial = firstName ? firstName.charAt(0).toUpperCase() : "B";
+export default function UserAvatar({
+  imageUrl,
+  firstName,
+}: {
+  imageUrl?: string | null;
+  firstName: string;
+}) {
+  const [
+    currentImageUrl,
+    setCurrentImageUrl,
+  ] = useState(imageUrl ?? "");
+
+  const [
+    isPending,
+    startTransition,
+  ] = useTransition();
+
+  useEffect(() => {
+    setCurrentImageUrl(
+      imageUrl ?? "",
+    );
+  }, [imageUrl]);
+
+  const initial =
+    firstName
+      .trim()
+      .charAt(0)
+      .toUpperCase() || "B";
 
   const handleChangeAvatar = () => {
-    // Pro MVP aplikaci použijeme jednoduchý prompt pro zadání URL adresy obrázku.
-    // Později to lze nahradit Cloudinary nebo AWS S3 uploadem.
-    const newUrl = window.prompt("Zadejte URL adresu vašeho nového avataru (např. z internetu):", imageUrl || "");
-    if (newUrl !== null) {
-      startTransition(async () => {
-        try {
-          await updateAvatar(newUrl);
-        } catch (error) {
-          alert("Nepodařilo se aktualizovat avatar.");
-        }
-      });
+    const newUrl =
+      window.prompt(
+        "Zadejte URL profilového obrázku. Prázdná hodnota obrázek odstraní.",
+        currentImageUrl,
+      );
+
+    if (newUrl === null) {
+      return;
     }
+
+    const normalizedUrl =
+      newUrl.trim();
+
+    startTransition(async () => {
+      try {
+        await updateAvatar(
+          normalizedUrl,
+        );
+
+        setCurrentImageUrl(
+          normalizedUrl,
+        );
+      } catch {
+        alert(
+          "Profilový obrázek se nepodařilo aktualizovat.",
+        );
+      }
+    });
   };
 
   return (
-    <div className="relative group">
-      {/* Vlastní Avatar */}
-      <div className="relative h-32 w-32 overflow-hidden rounded-4xl bg-linear-to-br from-accent to-accent/50 shadow-2xl shadow-accent/30 transition-all duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-105 group-hover:shadow-accent/50 group-hover:rounded-full cursor-pointer" onClick={handleChangeAvatar}>
-        {imageUrl ? (
-          <img src={imageUrl} alt="Avatar" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-white">
-            {firstName ? (
-              <span className="text-5xl font-black">{initial}</span>
-            ) : (
-              <User size={48} strokeWidth={2.5} />
-            )}
-          </div>
-        )}
-        
-        {/* Overlay po najetí myší */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 backdrop-blur-sm transition-opacity duration-300 flex items-center justify-center group-hover:opacity-100">
-          <Camera className="text-white" size={32} />
-        </div>
-      </div>
+    <button
+      type="button"
+      onClick={handleChangeAvatar}
+      disabled={isPending}
+      aria-label="Změnit profilový obrázek"
+      className="
+        group relative
+        size-24 shrink-0
+        overflow-hidden
+        rounded-3xl
+        bg-primary-subtle
+        text-primary
+        ring-1 ring-border
+        transition-[opacity,transform,box-shadow]
+        hover:scale-[1.02]
+        hover:ring-primary/30
+        focus-visible:outline-none
+        focus-visible:ring-4
+        focus-visible:ring-focus-ring/30
+        disabled:pointer-events-none
+        disabled:opacity-60
+        md:size-28
+      "
+    >
+      {currentImageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={currentImageUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="size-full object-cover"
+        />
+      ) : (
+        <span className="flex size-full items-center justify-center">
+          {firstName ? (
+            <span className="text-4xl font-black md:text-5xl">
+              {initial}
+            </span>
+          ) : (
+            <User
+              size={40}
+              aria-hidden
+            />
+          )}
+        </span>
+      )}
 
-      {/* Dekorativní bublinky */}
-      <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-accent text-white flex items-center justify-center shadow-lg transition-transform duration-500 group-hover:scale-125 group-hover:rotate-12">
-         <span className="text-lg">✨</span>
-      </div>
-    </div>
+      <span
+        className="
+          absolute inset-0
+          flex items-center justify-center
+          bg-overlay
+          text-white
+          opacity-0
+          transition-opacity
+          group-hover:opacity-100
+          group-focus-visible:opacity-100
+        "
+      >
+        <Camera
+          size={24}
+          aria-hidden
+        />
+      </span>
+    </button>
   );
 }

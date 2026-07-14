@@ -11,4 +11,6 @@ export const SUPPORTED_IMPORT_BANKS = [
   { id: "universal", name: "Univerzální CSV" },
 ] as const;
 
+export const PAGE_SIZE = 25;
+
 export type ImportBankId = typeof SUPPORTED_IMPORT_BANKS[number]["id"];

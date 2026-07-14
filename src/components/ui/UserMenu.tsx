@@ -1,99 +1,206 @@
+// src/components/ui/UserMenu.tsx
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { User, Languages, Moon, Sun, LogOut, ChevronRight } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  User,
+  Languages,
+  Moon,
+  Sun,
+  LogOut,
+  ChevronRight,
+} from "lucide-react";
+
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
-// 1. Přidáme useSession k importům
 import { signOut, useSession } from "next-auth/react";
+
+import { cn } from "@/lib/utils";
 
 export function UserMenu() {
   const [isOpen, setIsOpen] = useState(false);
-  const { data: session } = useSession(); // 2. Získáme data o přihlášeném uživateli
+
+  const { data: session } = useSession();
   const { resolvedTheme, setTheme } = useTheme();
+
   const router = useRouter();
+
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Získání jména nebo e-mailu pro zobrazení
-  const userName = session?.user?.name || session?.user?.email || "Uživatel";
+  const userName =
+    session?.user?.name ||
+    session?.user?.email ||
+    "Uživatel";
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+    const handleClickOutside = (
+      event: MouseEvent,
+    ) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(
+          event.target as Node,
+        )
+      ) {
         setIsOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside,
+      );
+    };
   }, []);
 
   const isDark = resolvedTheme === "dark";
 
   const handleSignOut = async () => {
-    await signOut({ callbackUrl: "/login", redirect: true });
+    await signOut({
+      callbackUrl: "/login",
+      redirect: true,
+    });
   };
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div
+      ref={menuRef}
+      className="relative"
+    >
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        onClick={() => {
+          setIsOpen((current) => !current);
+        }}
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-xl transition-all active:scale-95",
-          isOpen ? "bg-primary text-accent shadow-inner" : "bg-surface hover:bg-primary/50 text-foreground"
+          "flex size-10 items-center justify-center",
+          "rounded-3xl",
+          "transition-[transform,background-color,color]",
+          "active:scale-95",
+          isOpen
+            ? "bg-primary-subtle text-primary"
+            : "bg-surface text-foreground hover:bg-surface-hover",
         )}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
       >
         <User size={20} />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-64 origin-top-right rounded-2xl border border-border bg-primary p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-200 z-50">
-          
+        <div
+          className={cn(
+            "absolute right-0 z-50 mt-3 w-64",
+            "origin-top-right",
+            "rounded-3xl border border-border",
+            "bg-surface p-2 shadow-2xl",
+            "animate-in fade-in zoom-in-95 duration-200",
+          )}
+        >
           <div className="px-2 py-2">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-foreground-muted/60">Uživatel</p>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-foreground-disabled">
+              Uživatel
+            </p>
+
             <button
-              onClick={() => { router.push("/profil"); setIsOpen(false); }}
-              className="flex w-full items-center justify-between rounded-xl px-1 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-primary/50"
+              type="button"
+              onClick={() => {
+                router.push("/profil");
+                setIsOpen(false);
+              }}
+              className={cn(
+                "flex w-full items-center justify-between",
+                "rounded-3xl px-1 py-2.5",
+                "text-sm font-bold text-foreground",
+                "transition-colors hover:bg-surface-hover",
+              )}
             >
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center text-accent">
-                   <User size={18} />
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex size-8 shrink-0 items-center justify-center text-primary">
+                  <User size={18} />
                 </div>
-                <div className="flex flex-col items-start leading-tight">
-                  <span className="block truncate max-w-35">{userName}</span>
-                  <span className="text-[10px] font-medium text-foreground-muted">Zobrazit profil</span>
+
+                <div className="flex min-w-0 flex-col items-start leading-tight">
+                  <span className="block max-w-35 truncate">
+                    {userName}
+                  </span>
+
+                  <span className="text-[10px] font-medium text-foreground-muted">
+                    Zobrazit profil
+                  </span>
                 </div>
               </div>
-              <ChevronRight size={14} className="text-foreground-muted" />
+
+              <ChevronRight
+                size={14}
+                className="shrink-0 text-foreground-muted"
+              />
             </button>
           </div>
 
-          <div className="my-1 border-t border-border/40" />
+          <div className="my-1 border-t border-border" />
 
           <div className="px-2 py-2">
-            <p className="mb-1 px-2 text-[10px] font-bold uppercase tracking-widest text-foreground-muted/60">Nastavení</p>
-            <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-primary/50">
-              <Languages size={18} className="text-foreground-muted" />
-              <div className="flex flex-1 items-center justify-between">
-                <span>Jazyk</span>
-                <span className="text-[10px] text-accent uppercase">CZ</span>
-              </div>
-            </button>
+            <p className="mb-1 px-2 text-[10px] font-bold uppercase tracking-widest text-foreground-disabled">
+              Nastavení
+            </p>
+
             <button
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-primary/50"
+              type="button"
+              onClick={() => {
+                setTheme(isDark ? "light" : "dark");
+              }}
+              className={cn(
+                "flex w-full items-center gap-3",
+                "rounded-3xl px-3 py-2.5",
+                "text-sm font-bold text-foreground",
+                "transition-colors hover:bg-surface-hover",
+              )}
             >
-              {isDark ? <Sun size={18} className="text-foreground-muted" /> : <Moon size={18} className="text-foreground-muted" />}
-              <span>{isDark ? "Světlý režim" : "Tmavý režim"}</span>
+              {isDark ? (
+                <Sun
+                  size={18}
+                  className="text-foreground-muted"
+                />
+              ) : (
+                <Moon
+                  size={18}
+                  className="text-foreground-muted"
+                />
+              )}
+
+              <span>
+                {isDark
+                  ? "Světlý režim"
+                  : "Tmavý režim"}
+              </span>
             </button>
           </div>
 
-          <div className="my-1 border-t border-border/40" />
+          <div className="my-1 border-t border-border" />
 
           <div className="px-2 py-2">
             <button
+              type="button"
               onClick={handleSignOut}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-error transition-colors hover:bg-error/5"
+              className={cn(
+                "flex w-full items-center gap-3",
+                "rounded-3xl px-3 py-2.5",
+                "text-sm font-bold text-danger",
+                "transition-colors",
+                "hover:bg-danger-subtle",
+              )}
             >
               <LogOut size={18} />
               <span>Odhlásit se</span>

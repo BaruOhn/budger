@@ -1,20 +1,46 @@
 // src/features/assistant/components/SuggestionButton.tsx
 
-export default function SuggestionButton({ 
-  label, 
-  onClick 
-}: { 
-  label: string; 
-  onClick: (label: string) => void; 
+import { ArrowUpRight } from "lucide-react";
+
+export default function SuggestionButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: (label: string) => void;
 }) {
   return (
     <button
+      type="button"
       onClick={() => onClick(label)}
-      className="flex h-full flex-col justify-between rounded-2xl border border-border/40 bg-surface p-5 text-left transition-all hover:border-accent/40 hover:bg-accent/5 active:scale-[0.98]"
+      className={`
+        group
+        flex h-full min-h-12
+        flex-col justify-between
+        rounded-3xl
+        bg-surface
+        p-5 text-left
+        hover:border-primary/20
+        hover:bg-primary-subtle
+        active:scale-[0.99]
+      `}
     >
-      <span className="text-sm font-bold leading-relaxed text-foreground/90">
-        {label}
-      </span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-bold leading-relaxed text-foreground">
+          {label}
+        </span>
+
+        <ArrowUpRight
+          size={18}
+          className={`
+          text-foreground-disabled
+          transition-[transform,color]
+          group-hover:translate-x-0.5
+          group-hover:-translate-y-0.5
+          group-hover:text-primary
+        `}
+        />
+      </div>
     </button>
   );
 }

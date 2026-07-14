@@ -34,7 +34,11 @@ export async function registerUser(formData: FormData) {
 
     return { success: true };
   } catch (error) {
-    return { error: "Něco se pokazilo při registraci" };
+    console.error("[REGISTER_USER]", error);
+
+    return {
+      error: "Něco se pokazilo při registraci.",
+    };
   }
 }
 
@@ -46,7 +50,7 @@ export const requestPasswordReset = async (formData: FormData) => {
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
-  
+
   if (!user || !user.password) {
     return { success: "Pokud e-mail existuje, odeslali jsme na něj odkaz pro obnovu." };
   }

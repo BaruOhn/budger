@@ -1,0 +1,448 @@
+// src/features/transactions/import/hooks/useImportReview.ts
+"use client";
+
+import {
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
+import { confirmTransactionImport } from "../actions";
+import type {
+  EditableImportRow,
+  ImportReviewCategoryOption,
+  ImportReviewData,
+  ImportReviewSummary,
+  ImportTransactionType,
+  ReviewFilter,
+  UpdateEditableImportRow,
+} from "../types";
+import {
+  createEditableImportRow,
+  parseAmount,
+} from "../utils/importReview";
+import { PAGE_SIZE } from "../../constants";
+
+interface UseImportReviewParams {
+  walletId: string;
+  data: ImportReviewData;
+}
+
+export function useImportReview({
+  walletId,
+  data,
+}: UseImportReviewParams) {
+  const [isPending, startTransition] = useTransition();
+
+  const [rows, setRows] = useState<EditableImportRow[]>(
+    () => data.importBatch.rows.map(createEditableImportRow),
+  );
+
+  const [activeFilter, setActiveFilter] =
+    useState<ReviewFilter>("all");
+
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+
+  const [visibleCount, setVisibleCount] = useState(
+    PAGE_SIZE,
+  );
+
+  const [selectedRowIds, setSelectedRowIds] =
+    useState<string[]>([]);
+
+  const categoryById = useMemo(
+    () =>
+      new Map(
+        data.options.categories.map((category) => [
+          category.value,
+          category,
+        ]),
+      ),
+    [data.options.categories],
+  );
+
+  const includedRows = useMemo(
+    () => rows.filter((row) => row.included),
+    [rows],
+  );
+
+  const summary = useMemo<ImportReviewSummary>(() => {
+    let income = 0;
+    let expenses = 0;
+    let missingCategories = 0;
+    let incomeRows = 0;
+    let expenseRows = 0;
+
+    for (const row of includedRows) {
+      const amount = parseAmount(row.amount);
+
+      if (row.type === "income") {
+        income += amount;
+        incomeRows += 1;
+      } else {
+        expenses += amount;
+        expenseRows += 1;
+      }
+
+      if (!row.categoryId) {
+        missingCategories += 1;
+      }
+    }
+
+    return {
+      totalRows: rows.length,
+      includedRows: includedRows.length,
+      skippedRows: rows.length - includedRows.length,
+      income,
+      expenses,
+      missingCategories,
+      incomeRows,
+      expenseRows,
+    };
+  }, [rows.length, includedRows]);
+
+  const filteredRows = useMemo(() => {
+    const normalizedSearch = search
+      .trim()
+      .toLowerCase();
+
+    return rows.filter((row) => {
+      const category = categoryById.get(row.categoryId);
+
+      const searchableText = [
+        row.note,
+        category?.label ?? "",
+        row.amount,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      if (
+        activeFilter === "missing-category" &&
+        (!row.included || row.categoryId)
+      ) {
+        return false;
+      }
+
+      if (
+        activeFilter === "income" &&
+        (!row.included || row.type !== "income")
+      ) {
+        return false;
+      }
+
+      if (
+        activeFilter === "expense" &&
+        (!row.included || row.type !== "expense")
+      ) {
+        return false;
+      }
+
+      if (
+        activeFilter === "excluded" &&
+        row.included
+      ) {
+        return false;
+      }
+
+      if (
+        categoryFilter &&
+        row.categoryId !== categoryFilter
+      ) {
+        return false;
+      }
+
+      if (
+        normalizedSearch &&
+        !searchableText.includes(normalizedSearch)
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [
+    rows,
+    activeFilter,
+    search,
+    categoryFilter,
+    categoryById,
+  ]);
+
+  const visibleRows = useMemo(
+    () => filteredRows.slice(0, visibleCount),
+    [filteredRows, visibleCount],
+  );
+
+  const hasMoreRows =
+    filteredRows.length > visibleRows.length;
+
+  const selectedRows = useMemo(
+    () =>
+      rows.filter(
+        (row) =>
+          row.included &&
+          selectedRowIds.includes(row.id),
+      ),
+    [rows, selectedRowIds],
+  );
+
+  const selectedType =
+    useMemo<ImportTransactionType | null>(() => {
+      const selectedTypes = Array.from(
+        new Set(selectedRows.map((row) => row.type)),
+      );
+
+      if (selectedTypes.length !== 1) {
+        return null;
+      }
+
+      return selectedTypes[0] ?? null;
+    }, [selectedRows]);
+
+  const bulkCategories =
+    useMemo<ImportReviewCategoryOption[]>(() => {
+      if (!selectedType) {
+        return [];
+      }
+
+      return data.options.categories.filter(
+        (category) => category.type === selectedType,
+      );
+    }, [data.options.categories, selectedType]);
+
+  const updateRow: UpdateEditableImportRow = (
+    rowId,
+    key,
+    value,
+  ) => {
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        row.id === rowId
+          ? { ...row, [key]: value }
+          : row,
+      ),
+    );
+  };
+
+  const toggleTag = (
+    rowId: string,
+    tagId: string,
+  ) => {
+    setRows((currentRows) =>
+      currentRows.map((row) => {
+        if (row.id !== rowId) {
+          return row;
+        }
+
+        const tagIds = row.tagIds.includes(tagId)
+          ? row.tagIds.filter(
+              (currentTagId) => currentTagId !== tagId,
+            )
+          : [...row.tagIds, tagId];
+
+        return {
+          ...row,
+          tagIds,
+        };
+      }),
+    );
+  };
+
+  const toggleRowSelection = (rowId: string) => {
+    const row = rows.find(
+      (currentRow) => currentRow.id === rowId,
+    );
+
+    if (!row?.included) {
+      return;
+    }
+
+    setSelectedRowIds((currentIds) =>
+      currentIds.includes(rowId)
+        ? currentIds.filter(
+            (currentId) => currentId !== rowId,
+          )
+        : [...currentIds, rowId],
+    );
+  };
+
+  const clearSelection = () => {
+    setSelectedRowIds([]);
+  };
+
+  const selectVisibleRows = () => {
+    setSelectedRowIds(
+      visibleRows
+        .filter((row) => row.included)
+        .map((row) => row.id),
+    );
+  };
+
+  const toggleIncluded = (rowId: string) => {
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        row.id === rowId
+          ? {
+              ...row,
+              included: !row.included,
+            }
+          : row,
+      ),
+    );
+
+    setSelectedRowIds((currentIds) =>
+      currentIds.filter(
+        (currentId) => currentId !== rowId,
+      ),
+    );
+  };
+
+  const applyCategoryToSelectedRows = (
+    categoryId: string,
+  ) => {
+    if (!categoryId || !selectedType) {
+      return;
+    }
+
+    const selectedCategory =
+      data.options.categories.find(
+        (category) => category.value === categoryId,
+      );
+
+    if (
+      !selectedCategory ||
+      selectedCategory.type !== selectedType
+    ) {
+      return;
+    }
+
+    setRows((currentRows) =>
+      currentRows.map((row) => {
+        const shouldUpdate =
+          selectedRowIds.includes(row.id) &&
+          row.included &&
+          row.type === selectedType;
+
+        return shouldUpdate
+          ? {
+              ...row,
+              categoryId,
+            }
+          : row;
+      }),
+    );
+
+    clearSelection();
+  };
+
+  const resetVisibleRows = () => {
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const changeFilter = (filter: ReviewFilter) => {
+    setActiveFilter(filter);
+    resetVisibleRows();
+  };
+
+  const changeSearch = (value: string) => {
+    setSearch(value);
+    resetVisibleRows();
+  };
+
+  const changeCategoryFilter = (value: string) => {
+    setCategoryFilter(value);
+    resetVisibleRows();
+  };
+
+  const resetFilters = () => {
+    setActiveFilter("all");
+    setSearch("");
+    setCategoryFilter("");
+    resetVisibleRows();
+  };
+
+  const loadMoreRows = () => {
+    setVisibleCount(
+      (currentCount) =>
+        currentCount + PAGE_SIZE,
+    );
+  };
+
+  const confirmImport = () => {
+    if (includedRows.length === 0) {
+      window.alert(
+        "Vyberte alespoň jednu transakci k uložení.",
+      );
+      return;
+    }
+
+    if (summary.missingCategories > 0) {
+      window.alert(
+        "Všechny ukládané transakce musí mít vybranou kategorii.",
+      );
+      return;
+    }
+
+    const payload = includedRows.map((row) => ({
+      id: row.id,
+      amount: parseAmount(row.amount),
+      type: row.type,
+      date: row.date,
+      note: row.note || undefined,
+      categoryId: row.categoryId,
+      tagIds: row.tagIds,
+      repeat: row.repeat,
+    }));
+
+    startTransition(async () => {
+      await confirmTransactionImport(
+        walletId,
+        data.importBatch.id,
+        payload,
+      );
+    });
+  };
+
+  return {
+    rows,
+    includedRows,
+    filteredRows,
+    visibleRows,
+
+    summary,
+    activeFilter,
+    search,
+    categoryFilter,
+
+    selectedRowIds,
+    selectedRows,
+    selectedType,
+    bulkCategories,
+
+    isPending,
+    hasMoreRows,
+
+    disableConfirm:
+      isPending ||
+      includedRows.length === 0 ||
+      summary.missingCategories > 0,
+
+    updateRow,
+    toggleTag,
+    toggleIncluded,
+    toggleRowSelection,
+
+    clearSelection,
+    selectVisibleRows,
+    applyCategoryToSelectedRows,
+
+    changeFilter,
+    changeSearch,
+    changeCategoryFilter,
+    resetFilters,
+
+    loadMoreRows,
+    confirmImport,
+  };
+}
