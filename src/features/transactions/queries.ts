@@ -22,7 +22,6 @@ import {
 } from "./transaction-type";
 
 import type {
-  AddTransactionFormOptions,
   MonthlyCategoryExpenseItem,
   TransactionGroup,
   TransactionItem,

@@ -7,31 +7,72 @@ import {
   Tag,
   Repeat,
   FileUp,
-  MessageSquareText
+  MessageSquareText,
 } from "lucide-react";
-import { NavGroup, NavItem } from "./types";
+
+import type { NavGroup, NavItem } from "./types";
 
 export const PRIMARY_NAV: NavItem[] = [
-  { type: "link", name: "Přehled", icon: LayoutDashboard, href: "/" },
-  { type: "link", name: "Transakce", icon: ArrowLeftRight, href: "/transakce" },
-  { type: "link", name: "Rozpočty", icon: Target, href: "/rozpocty" },
-  { type: "link", name: "Spoření", icon: PiggyBank, href: "/sporeni" },
-  { type: "link", name: "Asistent", icon: MessageSquareText, href: "/asistent" },
+  {
+    name: "Přehled",
+    icon: LayoutDashboard,
+    href: "/",
+    preserveMonth: true,
+  },
+  {
+    name: "Transakce",
+    icon: ArrowLeftRight,
+    href: "/transakce",
+    preserveMonth: true,
+  },
+  {
+    name: "Rozpočty",
+    icon: Target,
+    href: "/rozpocty",
+    preserveMonth: true,
+  },
+  {
+    name: "Spoření",
+    icon: PiggyBank,
+    href: "/sporeni",
+    preserveMonth: true,
+  },
+  {
+    name: "Asistent",
+    icon: MessageSquareText,
+    href: "/asistent",
+  },
 ];
 
 export const SETTINGS_GROUPS: NavGroup[] = [
   {
     title: "Organizace",
     items: [
-      { type: "link", name: "Kategorie", icon: LayoutGrid, href: "/kategorie" },
-      { type: "link", name: "Štítky", icon: Tag, href: "/stitky" },
+      {
+        name: "Kategorie",
+        icon: LayoutGrid,
+        href: "/kategorie",
+      },
+      {
+        name: "Štítky",
+        icon: Tag,
+        href: "/stitky",
+      },
     ],
   },
   {
     title: "Transakce",
     items: [
-      { type: "link", name: "Pravidelné platby", icon: Repeat, href: "/pravidelne" },
-      { type: "link", name: "Nahrát soubor", icon: FileUp, href: "/import" },
+      {
+        name: "Pravidelné platby",
+        icon: Repeat,
+        href: "/pravidelne",
+      },
+      {
+        name: "Nahrát soubor",
+        icon: FileUp,
+        href: "/import",
+      },
     ],
   },
 ];

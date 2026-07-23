@@ -1,6 +1,6 @@
 // src/styles/chartTheme.ts
 
-export const CHART_THEME_VARIABLES = {
+const CHART_THEME_VARIABLES = {
   background: "--background",
 
   surface: "--surface",

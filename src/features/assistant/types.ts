@@ -1,6 +1,6 @@
 // src/features/assistant/types.ts
 
-export type AssistantMessageRole = "user" | "assistant";
+type AssistantMessageRole = "user" | "assistant";
 
 export interface AssistantChatMessage {
   id?: string;
@@ -44,7 +44,7 @@ export interface AssistantBudgetContext {
   }[];
 }
 
-export interface AssistantSavingsGoalContext {
+interface AssistantSavingsGoalContext {
   id: string;
   name: string;
   targetAmount: number;

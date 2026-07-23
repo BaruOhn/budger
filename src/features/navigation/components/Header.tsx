@@ -1,6 +1,3 @@
-import Link from "next/link";
-import { Bell } from "lucide-react";
-
 import { UserMenu } from "@/components/ui/UserMenu";
 import { prisma } from "@/lib/prisma";
 import { requireWalletAccess } from "@/lib/auth-utils";

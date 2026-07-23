@@ -177,52 +177,6 @@ export async function updateProfile(
   revalidateProfile();
 }
 
-export async function updateAvatar(
-  imageUrl: string,
-) {
-  const userId =
-    await requireUserId();
-
-  const normalizedUrl =
-    imageUrl.trim();
-
-  if (normalizedUrl) {
-    let parsedUrl: URL;
-
-    try {
-      parsedUrl = new URL(
-        normalizedUrl,
-      );
-    } catch {
-      throw new Error(
-        "Zadejte platnou URL adresu obrázku.",
-      );
-    }
-
-    if (
-      parsedUrl.protocol !==
-        "https:" &&
-      parsedUrl.protocol !== "http:"
-    ) {
-      throw new Error(
-        "Profilový obrázek musí používat adresu HTTP nebo HTTPS.",
-      );
-    }
-  }
-
-  await prisma.user.update({
-    where: {
-      id: userId,
-    },
-    data: {
-      image:
-        normalizedUrl || null,
-    },
-  });
-
-  revalidateProfile();
-}
-
 export async function deleteAccount() {
   const userId =
     await requireUserId();

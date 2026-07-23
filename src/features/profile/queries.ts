@@ -21,7 +21,6 @@ export async function getUserProfile(): Promise<UserProfileData> {
       select: {
         name: true,
         email: true,
-        image: true,
         createdAt: true,
       },
     });
@@ -58,7 +57,6 @@ export async function getUserProfile(): Promise<UserProfileData> {
     firstName,
     lastName,
     email: user.email ?? "",
-    avatarUrl: user.image,
     memberSince:
       user.createdAt.toISOString(),
   };

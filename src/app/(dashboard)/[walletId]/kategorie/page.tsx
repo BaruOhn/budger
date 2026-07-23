@@ -17,7 +17,7 @@ export default async function CategoriesPage({
     <div className="flex flex-col gap-6">
       <PageHeader 
         label="Organizace" 
-        title="Moje kategorie" 
+        title="Kategorie"
       />
 
       {/* Předání dat a ID peněženky do klientské komponenty */}

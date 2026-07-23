@@ -54,7 +54,7 @@ export interface BudgetTransactionDetail {
   categoryColor: string;
 }
 
-export interface BudgetHistoryItem {
+interface BudgetHistoryItem {
   id: string;
   label: string;
   spent: number;

@@ -619,7 +619,7 @@ export default function AssistantClientPage({
        */}
       <div className="shrink-0">
         <PageHeader
-          label="AI asistent"
+          label="Asistent"
           title={
             activeConversationTitle
           }

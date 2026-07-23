@@ -1,8 +1,19 @@
 // src/features/transactions/constants.ts
-export const TRANSACTION_ACTIONS = [
-  { id: "manual", label: "Přidat transakci", icon: "edit" },
-  { id: "import", label: "Nahrát soubor", icon: "upload", href: "/import" },
-] as const;
+export function getTransactionActions(walletId: string) {
+  return [
+    {
+      id: "manual",
+      label: "Přidat transakci",
+      icon: "edit",
+    },
+    {
+      id: "import",
+      label: "Nahrát soubor",
+      icon: "upload",
+      href: `/${walletId}/import`,
+    },
+  ] as const;
+}
 
 export const SUPPORTED_IMPORT_BANKS = [
   { id: "airbank", name: "Air Bank" },
@@ -13,4 +24,4 @@ export const SUPPORTED_IMPORT_BANKS = [
 
 export const PAGE_SIZE = 25;
 
-export type ImportBankId = typeof SUPPORTED_IMPORT_BANKS[number]["id"];
+export type ImportBankId = (typeof SUPPORTED_IMPORT_BANKS)[number]["id"];

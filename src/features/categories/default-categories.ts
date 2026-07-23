@@ -24,7 +24,7 @@ export interface DefaultCategory {
   color: string;
 }
 
-export interface DefaultCategoryDefinition extends DefaultCategory {
+interface DefaultCategoryDefinition extends DefaultCategory {
   key: string;
 }
 
@@ -81,8 +81,6 @@ if (categoryIdentities.size !== definitions.length) {
     "Výchozí kategorie obsahují duplicitní název pro stejný typ.",
   );
 }
-
-export const DEFAULT_CATEGORY_DEFINITIONS = Object.freeze(definitions);
 
 export const DEFAULT_CATEGORIES = Object.freeze(
   definitions.map(

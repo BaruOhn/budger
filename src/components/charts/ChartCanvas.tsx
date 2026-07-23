@@ -22,7 +22,7 @@ import {
   type ChartThemeColors,
 } from "@/styles/chartTheme";
 
-export type ChartConfigFactory<
+type ChartConfigFactory<
   TType extends ChartType,
 > = (
   theme: ChartThemeColors,

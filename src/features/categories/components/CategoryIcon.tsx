@@ -2,13 +2,9 @@
 
 import { cn } from "@/lib/utils";
 
-import type {
-  CategoryIconId,
-} from "../category-icon-preset";
+import type { CategoryIconId } from "../category-icon-preset";
 
-import {
-  getCategoryIconComponent,
-} from "../category-icon-registry";
+import { CATEGORY_ICON_COMPONENTS } from "../category-icon-registry";
 
 interface CategoryIconProps {
   icon: CategoryIconId;
@@ -27,8 +23,7 @@ export default function CategoryIcon({
   iconClassName,
   label,
 }: CategoryIconProps) {
-  const Icon =
-    getCategoryIconComponent(icon);
+  const Icon = CATEGORY_ICON_COMPONENTS[icon];
 
   return (
     <span
@@ -46,14 +41,9 @@ export default function CategoryIcon({
         size={size}
         color={color}
         alt={label}
-        aria-hidden={
-          label ? undefined : true
-        }
+        aria-hidden={label ? undefined : true}
         focusable="false"
-        className={cn(
-          "block shrink-0",
-          iconClassName,
-        )}
+        className={cn("block shrink-0", iconClassName)}
       />
     </span>
   );

@@ -1,4 +1,4 @@
-export const HISTORY_MONTH_COUNT = 12;
+const HISTORY_MONTH_COUNT = 12;
 export const HISTORY_TIME_ZONE =
     "Europe/Prague";
 
@@ -50,36 +50,6 @@ export interface HistoryPeriod {
     newerMonthKey: MonthKey | null;
 
     availableMonths: HistoryMonthOption[];
-}
-
-export interface HistoryRange {
-    start: Date;
-    endExclusive: Date;
-}
-
-/**
- * Celkový databázový interval dostupné historie:
- * nejstarší povolený měsíc až konec aktuálního měsíce.
- */
-export function getHistoryRange(
-    now = new Date(),
-): HistoryRange {
-    const currentMonthStart =
-        getCurrentMonthStart(now);
-
-    return {
-        start:
-            addUtcMonths(
-                currentMonthStart,
-                -(HISTORY_MONTH_COUNT - 1),
-            ),
-
-        endExclusive:
-            addUtcMonths(
-                currentMonthStart,
-                1,
-            ),
-    };
 }
 
 /**
@@ -306,7 +276,7 @@ function isWithinHistoryRange(
     );
 }
 
-export function getHistoryMonthOptions(
+function getHistoryMonthOptions(
     now = new Date(),
 ): HistoryMonthOption[] {
     const currentMonthStart =

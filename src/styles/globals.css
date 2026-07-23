@@ -1,8 +1,11 @@
 /* src/styles/globals.css */
+
 @import "tailwindcss";
 
-/* Class-based dark mode, e.g. <html class="dark"> */
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Class-based dark mode:
+ * <html class="dark">
+ */
 
 @theme inline {
   /* Neutral surfaces */
@@ -19,15 +22,17 @@
   --color-foreground-disabled: var(--foreground-disabled);
   --color-foreground-inverse: var(--foreground-inverse);
 
-  /* Brand and accents */
+  /* Brand */
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-foreground: var(--primary-foreground);
 
+  /* Secondary */
   --color-secondary: var(--secondary);
   --color-secondary-subtle: var(--secondary-subtle);
 
+  /* Accent */
   --color-accent: var(--accent);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-foreground: var(--accent-foreground);
@@ -37,7 +42,7 @@
   --color-border-strong: var(--border-strong);
   --color-focus-ring: var(--focus-ring);
 
-  /* Feedback states */
+  /* Feedback */
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
 
@@ -50,7 +55,7 @@
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
 
-  /* Generic data-visualization series */
+  /* Data visualization */
   --color-data-1: var(--data-1);
   --color-data-2: var(--data-2);
   --color-data-3: var(--data-3);
@@ -59,118 +64,124 @@
   --color-data-6: var(--data-6);
 }
 
+/* Light theme */
 :root {
   color-scheme: light;
 
   /* Neutral surfaces */
   --background: #ffffff;
-  --surface: #f6f6fe;
-  --surface-subtle: #f1f1ff;
+  --surface: #f7f7fc;
+  --surface-subtle: #f1f1f8;
   --surface-hover: #ebeaff;
-  --surface-active: #e3e5f0;
-  --overlay: rgb(31 31 37 / 0.32);
+  --surface-active: #e2e1ed;
+  --overlay: rgb(31 31 37 / 0.36);
 
   /* Text */
   --foreground: #1f1f25;
-  --foreground-muted: #656565;
-  --foreground-disabled: #acb4c9;
+  --foreground-muted: #5f606b;
+  --foreground-disabled: #9a9cab;
   --foreground-inverse: #ffffff;
 
-  /* Brand and accents */
+  /* Brand */
   --primary: #6965a8;
-  --primary-hover: #8d88c9;
+  --primary-hover: #5b5798;
   --primary-subtle: #ebeaff;
   --primary-foreground: #ffffff;
 
-  --secondary: #c0bdeb;
-  --secondary-subtle: #f1f1ff;
+  /* Secondary */
+  --secondary: #8d88c9;
+  --secondary-subtle: #f1f0ff;
 
-  --accent: #77bfa3;
-  --accent-subtle: #d9f1da;
-  --accent-foreground: #1f1f25;
+  /* Accent */
+  --accent: #377e65;
+  --accent-subtle: #e2f2eb;
+  --accent-foreground: #ffffff;
 
   /* Structure and focus */
-  --border: #d9d9d9;
-  --border-strong: #acb4c9;
-  --focus-ring: #8d88c9;
+  --border: #d9d9e2;
+  --border-strong: #adafbd;
+  --focus-ring: #6965a8;
 
-  /* Feedback states */
-  --info: #769edb;
+  /* Feedback */
+  --info: #2f639d;
   --info-subtle: #e9f4ff;
 
-  --success: #a7d977;
+  --success: #397329;
   --success-subtle: #e7f1dc;
 
-  --warning: #fcb965;
+  --warning: #9a5b00;
   --warning-subtle: #ffe8cf;
 
-  --danger: #ff686b;
+  --danger: #b13a3f;
   --danger-subtle: #ffe6e9;
 
-  /* Generic data-visualization series */
-  --data-1: #d26075;
-  --data-2: #fa80a3;
-  --data-3: #ff8b94;
-  --data-4: #ffaaa5;
-  --data-5: #ffd3b6;
-  --data-6: #77bfa3;
+  /* Data visualization */
+  --data-1: #6965a8;
+  --data-2: #d26075;
+  --data-3: #377e65;
+  --data-4: #2f639d;
+  --data-5: #b56a1d;
+  --data-6: #8a5a9e;
 }
 
+/* Dark theme */
 .dark {
   color-scheme: dark;
 
   /* Neutral surfaces */
-  --background: #2d2d2d;
-  --surface: #414141;
-  --surface-subtle: #292929;
-  --surface-hover: #3c3c3c;
-  --surface-active: #252525;
-  --overlay: rgb(0 0 0 / 0.56);
+  --background: #242428;
+  --surface: #303036;
+  --surface-subtle: #29292f;
+  --surface-hover: #393940;
+  --surface-active: #43434c;
+  --overlay: rgb(0 0 0 / 0.64);
 
   /* Text */
-  --foreground: #ffffff;
-  --foreground-muted: #acb4c9;
-  --foreground-disabled: #656565;
+  --foreground: #f7f7fb;
+  --foreground-muted: #b5b7c3;
+  --foreground-disabled: #777985;
   --foreground-inverse: #1f1f25;
 
-  /* Brand and accents */
-  --primary: #6965a8;
-  --primary-hover: #8d88c9;
-  --primary-subtle: #414141;
+  /* Brand */
+  --primary: #736eb2;
+  --primary-hover: #6965a8;
+  --primary-subtle: #34324b;
   --primary-foreground: #ffffff;
 
-  --secondary: #8d88c9;
-  --secondary-subtle: #414141;
+  /* Secondary */
+  --secondary: #b5b1e3;
+  --secondary-subtle: #37354f;
 
+  /* Accent */
   --accent: #84dcc6;
-  --accent-subtle: #373e31;
+  --accent-subtle: #203b34;
   --accent-foreground: #1f1f25;
 
   /* Structure and focus */
-  --border: #585858;
-  --border-strong: #656565;
-  --focus-ring: #c0bdeb;
+  --border: #4b4b55;
+  --border-strong: #676876;
+  --focus-ring: #b8b4f0;
 
-  /* Feedback states */
-  --info: #a2d2ff;
-  --info-subtle: #414141;
+  /* Feedback */
+  --info: #8ec5ff;
+  --info-subtle: #24384d;
 
-  --success: #a7d977;
-  --success-subtle: #373e31;
+  --success: #9bd26d;
+  --success-subtle: #2c3d24;
 
   --warning: #ffd07f;
-  --warning-subtle: #414141;
+  --warning-subtle: #493821;
 
-  --danger: #ff686b;
-  --danger-subtle: #414141;
+  --danger: #ff8588;
+  --danger-subtle: #4b292c;
 
-  /* Generic data-visualization series */
-  --data-1: #d26075;
-  --data-2: #fa80a3;
-  --data-3: #ff8b94;
-  --data-4: #ffaaa5;
-  --data-5: #ffd3b6;
-  --data-6: #77bfa3;
+  /* Data visualization */
+  --data-1: #9b96d6;
+  --data-2: #f28ba0;
+  --data-3: #7fc9ad;
+  --data-4: #8ec5ff;
+  --data-5: #f4b36a;
+  --data-6: #c59ad9;
 }
 
 @layer base {
@@ -178,11 +189,20 @@
     @apply border-border;
   }
 
+  html {
+    background-color: var(--background);
+  }
+
   body {
     @apply min-h-dvh bg-background text-foreground antialiased;
-    font-family: var(--font-nunito), sans-serif;
+
+    font-family:
+      var(--font-nunito),
+      sans-serif;
   }
 }
+
+/* Mascot animations */
 
 @keyframes budger-mascot-float {
   0%,
@@ -217,48 +237,7 @@
   }
 }
 
-@layer utilities {
-  .budger-mascot {
-    animation:
-      budger-mascot-float
-      5.5s
-      ease-in-out
-      infinite;
-  }
-
-  .budger-float {
-    animation:
-      budger-float
-      4s
-      ease-in-out
-      infinite;
-  }
-
-  .budger-float-slow {
-    animation:
-      budger-float
-      5.5s
-      ease-in-out
-      infinite;
-  }
-
-  .budger-float-reverse {
-    animation:
-      budger-float-reverse
-      4.8s
-      ease-in-out
-      infinite;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .budger-mascot,
-  .budger-float,
-  .budger-float-slow,
-  .budger-float-reverse {
-    animation: none !important;
-  }
-}
+/* Authentication animations */
 
 @keyframes budger-hero-enter {
   from {
@@ -307,6 +286,38 @@
 }
 
 @layer utilities {
+  .budger-mascot {
+    animation:
+      budger-mascot-float
+      5.5s
+      ease-in-out
+      infinite;
+  }
+
+  .budger-float {
+    animation:
+      budger-float
+      4s
+      ease-in-out
+      infinite;
+  }
+
+  .budger-float-slow {
+    animation:
+      budger-float
+      5.5s
+      ease-in-out
+      infinite;
+  }
+
+  .budger-float-reverse {
+    animation:
+      budger-float-reverse
+      4.8s
+      ease-in-out
+      infinite;
+  }
+
   .budger-hero-enter {
     animation:
       budger-hero-enter
@@ -342,14 +353,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .budger-hero-enter,
-  .budger-scene-enter,
-  .auth-backdrop-enter,
-  .auth-modal-enter,
   .budger-mascot,
   .budger-float,
   .budger-float-slow,
-  .budger-float-reverse {
+  .budger-float-reverse,
+  .budger-hero-enter,
+  .budger-scene-enter,
+  .auth-backdrop-enter,
+  .auth-modal-enter {
     animation: none !important;
   }
 }

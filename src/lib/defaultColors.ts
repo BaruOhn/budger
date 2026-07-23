@@ -28,8 +28,6 @@ if (
   );
 }
 
-export const DEFAULT_COLOR_DEFINITIONS = Object.freeze(colorDefinitions);
-
 export const DEFAULT_COLORS = Object.freeze(
   colorDefinitions.map((color) => color.value),
 );

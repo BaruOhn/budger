@@ -12,7 +12,6 @@ import type {
     ImportTransactionType,
     ReviewFilter,
 } from "../types";
-import { formatCurrency } from "../utils/importReview";
 import { FilterChip } from "./FilterChip";
 
 interface ImportReviewToolbarProps {
@@ -78,9 +77,6 @@ export function ImportReviewToolbar({
     onSearchChange,
     onCategoryFilterChange,
 }: ImportReviewToolbarProps) {
-    const balance =
-        summary.income - summary.expenses;
-
     return (
         <section
             className="

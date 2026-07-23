@@ -7,7 +7,7 @@ import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import AddTransactionModal from "./AddTransactionModal";
 import TransactionList from "./TransactionList";
 
-import { TRANSACTION_ACTIONS } from "@/features/transactions/constants";
+import { getTransactionActions } from "@/features/transactions/constants";
 
 import {
   AddTransactionFormOptions,
@@ -32,6 +32,8 @@ export default function TransactionsInteractivity({
 
   const [transactionToEdit, setTransactionToEdit] =
     useState<TransactionItem | null>(null);
+
+  const transactionActions = getTransactionActions(walletId);
 
   const handleFabAction = (actionId: string) => {
     if (actionId === "manual") {
@@ -74,7 +76,7 @@ export default function TransactionsInteractivity({
       />
 
       <FloatingActionButton
-        actions={TRANSACTION_ACTIONS}
+        actions={transactionActions}
         onAction={handleFabAction}
       />
 

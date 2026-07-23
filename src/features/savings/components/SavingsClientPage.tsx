@@ -1,15 +1,8 @@
 "use client";
 
-import React, {
-  useEffect,
-  useState,
-} from "react";
+import { useState } from "react";
 
-import {
-  Edit2,
-  PiggyBank,
-  Trash2,
-} from "lucide-react";
+import { Edit2, PiggyBank, Trash2 } from "lucide-react";
 
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
@@ -19,19 +12,11 @@ import SavingsSummary from "./SavingsSummary";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
 import ContributionModal from "./ContributionModal";
 
-import {
-  SavingsContributionItem,
-  SavingsPageData,
-} from "../types";
+import { SavingsContributionItem, SavingsPageData } from "../types";
 
-import {
-  deleteContribution,
-  deleteSavingsGoal,
-} from "../actions";
+import { deleteContribution, deleteSavingsGoal } from "../actions";
 
-import type {
-  MonthKey,
-} from "@/lib/history/period";
+import type { MonthKey } from "@/lib/history/period";
 
 import { cn } from "@/lib/utils";
 
@@ -46,98 +31,45 @@ export default function SavingsClientPage({
   monthKey: MonthKey;
   monthLabel: string;
 }) {
-  const [
-    activeIndex,
-    setActiveIndex,
-  ] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const [
-    isGoalModalOpen,
-    setIsGoalModalOpen,
-  ] = useState(false);
+  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
 
-  const [
-    goalToEdit,
-    setGoalToEdit,
-  ] =
-    useState<
-      SavingsPageData["goal"] | null
-    >(null);
+  const [goalToEdit, setGoalToEdit] = useState<SavingsPageData["goal"] | null>(
+    null,
+  );
 
-  const [
-    isContributionModalOpen,
-    setIsContributionModalOpen,
-  ] = useState(false);
+  const [isContributionModalOpen, setIsContributionModalOpen] = useState(false);
 
-  const [
-    contributionToEdit,
-    setContributionToEdit,
-  ] =
-    useState<
-      SavingsContributionItem | null
-    >(null);
+  const [contributionToEdit, setContributionToEdit] =
+    useState<SavingsContributionItem | null>(null);
 
-  /*
-   * Keep the active index valid after deletion
-   * or after server data changes.
-   */
-  useEffect(() => {
-    if (data.length === 0) {
-      setActiveIndex(0);
-      return;
-    }
+  const resolvedActiveIndex =
+    data.length > 0 ? Math.min(activeIndex, data.length - 1) : 0;
 
-    setActiveIndex((current) =>
-      Math.min(
-        current,
-        data.length - 1,
-      ),
-    );
-  }, [data.length]);
-
-  const handleFabAction = (
-    actionId: string,
-  ) => {
-    if (
-      actionId ===
-      "create-saving-goal"
-    ) {
+  const handleFabAction = (actionId: string) => {
+    if (actionId === "create-saving-goal") {
       setGoalToEdit(null);
       setIsGoalModalOpen(true);
 
       return;
     }
 
-    if (
-      actionId ===
-      "add-contribution"
-    ) {
+    if (actionId === "add-contribution") {
       setContributionToEdit(null);
       setIsContributionModalOpen(true);
     }
   };
 
   const handleNext = () => {
-    setActiveIndex((current) =>
-      Math.min(
-        current + 1,
-        data.length - 1,
-      ),
-    );
+    setActiveIndex(Math.min(resolvedActiveIndex + 1, data.length - 1));
   };
 
   const handlePrev = () => {
-    setActiveIndex((current) =>
-      Math.max(
-        current - 1,
-        0,
-      ),
-    );
+    setActiveIndex(Math.max(resolvedActiveIndex - 1, 0));
   };
 
-  const handleDeleteGoal = async (
-    goalId: string,
-  ) => {
+  const handleDeleteGoal = async (goalId: string) => {
     const confirmed = confirm(
       "Opravdu chcete smazat tento cíl a všechny jeho vklady?",
     );
@@ -147,40 +79,31 @@ export default function SavingsClientPage({
     }
 
     try {
-      await deleteSavingsGoal(
-        walletId,
-        goalId,
+      await deleteSavingsGoal(walletId, goalId);
+
+      const nextDataLength = data.length - 1;
+
+      setActiveIndex(
+        Math.min(resolvedActiveIndex, Math.max(nextDataLength - 1, 0)),
       );
     } catch {
-      alert(
-        "Došlo k chybě při mazání cíle.",
-      );
+      alert("Došlo k chybě při mazání cíle.");
     }
   };
 
-  const handleDeleteContribution =
-    async (
-      contributionId: string,
-    ) => {
-      const confirmed = confirm(
-        "Opravdu chcete tento vklad smazat?",
-      );
+  const handleDeleteContribution = async (contributionId: string) => {
+    const confirmed = confirm("Opravdu chcete tento vklad smazat?");
 
-      if (!confirmed) {
-        return;
-      }
+    if (!confirmed) {
+      return;
+    }
 
-      try {
-        await deleteContribution(
-          walletId,
-          contributionId,
-        );
-      } catch {
-        alert(
-          "Došlo k chybě při mazání vkladu.",
-        );
-      }
-    };
+    try {
+      await deleteContribution(walletId, contributionId);
+    } catch {
+      alert("Došlo k chybě při mazání vkladu.");
+    }
+  };
 
   const closeGoalModal = () => {
     setIsGoalModalOpen(false);
@@ -223,8 +146,7 @@ export default function SavingsClientPage({
     );
   }
 
-  const currentData =
-    data[activeIndex];
+  const currentData = data[resolvedActiveIndex];
 
   return (
     <>
@@ -234,9 +156,7 @@ export default function SavingsClientPage({
           <button
             type="button"
             onClick={() => {
-              setGoalToEdit(
-                currentData.goal,
-              );
+              setGoalToEdit(currentData.goal);
 
               setIsGoalModalOpen(true);
             }}
@@ -258,11 +178,7 @@ export default function SavingsClientPage({
 
           <button
             type="button"
-            onClick={() =>
-              handleDeleteGoal(
-                currentData.goal.id,
-              )
-            }
+            onClick={() => handleDeleteGoal(currentData.goal.id)}
             className={cn(
               "flex size-10 items-center justify-center",
               "rounded-3xl",
@@ -285,11 +201,8 @@ export default function SavingsClientPage({
           goal={currentData.goal}
           onNext={handleNext}
           onPrev={handlePrev}
-          hasNext={
-            activeIndex <
-            data.length - 1
-          }
-          hasPrev={activeIndex > 0}
+          hasNext={resolvedActiveIndex < data.length - 1}
+          hasPrev={resolvedActiveIndex > 0}
         />
 
         {currentData.groups.length > 0 ? (
@@ -298,13 +211,9 @@ export default function SavingsClientPage({
             onEditContribution={(item) => {
               setContributionToEdit(item);
 
-              setIsContributionModalOpen(
-                true,
-              );
+              setIsContributionModalOpen(true);
             }}
-            onDeleteContribution={
-              handleDeleteContribution
-            }
+            onDeleteContribution={handleDeleteContribution}
           />
         ) : (
           <div className="mt-4 rounded-3xl bg-surface-subtle px-6 py-8 text-center">
@@ -348,20 +257,12 @@ export default function SavingsClientPage({
       />
 
       <ContributionModal
-        isOpen={
-          isContributionModalOpen
-        }
-        onClose={
-          closeContributionModal
-        }
+        isOpen={isContributionModalOpen}
+        onClose={closeContributionModal}
         walletId={walletId}
-        goalId={
-          currentData.goal.id
-        }
+        goalId={currentData.goal.id}
         monthKey={monthKey}
-        contributionToEdit={
-          contributionToEdit
-        }
+        contributionToEdit={contributionToEdit}
       />
     </>
   );

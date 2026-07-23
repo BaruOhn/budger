@@ -191,9 +191,3 @@ export const CATEGORY_ICON_COMPONENTS = {
   "other-income": AddCircle,
   "other-expense": BillCross,
 } as const satisfies Record<CategoryIconId, SolarCategoryIconComponent>;
-
-export function getCategoryIconComponent(
-  icon: CategoryIconId,
-): SolarCategoryIconComponent {
-  return CATEGORY_ICON_COMPONENTS[icon];
-}

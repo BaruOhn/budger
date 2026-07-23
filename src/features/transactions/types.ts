@@ -58,7 +58,7 @@ export interface TransactionSummaryData {
   periodLabel: string;
 }
 
-export interface TransactionSelectOption {
+interface TransactionSelectOption {
   value: string;
   label: string;
 }
@@ -71,14 +71,15 @@ export interface TransactionCategoryOption {
   color: string;
   archived?: boolean;
 }
-export interface TransactionTagOption {
+
+interface TransactionTagOption {
   id: string;
   label: string;
   color: string;
   archived: boolean;
 }
 
-export interface TransactionBudgetOption {
+interface TransactionBudgetOption {
   id: string;
   label: string;
   month: MonthKey;

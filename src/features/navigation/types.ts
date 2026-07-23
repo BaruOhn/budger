@@ -1,20 +1,18 @@
-import { LucideIcon } from "lucide-react";
+import type {
+  LucideIcon,
+} from "lucide-react";
 
-export type NavAction = "toggle-theme"; 
+export interface NavItem {
+  name: string;
+  icon: LucideIcon;
+  href: string;
 
-export type NavItem =
-  | {
-      type: "link";
-      name: string;
-      icon: LucideIcon;
-      href: string;
-    }
-  | {
-      type: "action";
-      name: string;
-      icon: LucideIcon;
-      action: NavAction;
-    };
+  /*
+   * Určuje, zda se při přechodu zachová
+   * právě vybraný historický měsíc.
+   */
+  preserveMonth?: boolean;
+}
 
 export interface NavGroup {
   title: string;

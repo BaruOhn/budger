@@ -20,7 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 
-export interface FloatingActionItem {
+interface FloatingActionItem {
   readonly id: string;
   readonly label: string;
   readonly icon: "upload" | "edit" | "target" | "plus";

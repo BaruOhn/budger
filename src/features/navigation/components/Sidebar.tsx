@@ -1,26 +1,17 @@
 // src/features/navigation/components/Sidebar.tsx
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  usePathname,
-  useSearchParams,
-} from "next/navigation";
-import { ArrowLeft, Moon, Sun, type LucideIcon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { usePathname, useSearchParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
 import Brand from "@/components/ui/Brand";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
 import { cn } from "@/lib/utils";
 
-import {
-  HISTORY_MONTH_QUERY_PARAM,
-} from "@/lib/history/period";
+import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
 
 import type { NavItem } from "../types";
-
-type NavLinkItem = Extract<NavItem, { type: "link" }>;
 
 type SidebarProps = {
   walletId: string;
@@ -29,55 +20,31 @@ type SidebarProps = {
 
 export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
   const pathname = usePathname();
-  const searchParams =
-    useSearchParams();
+  const searchParams = useSearchParams();
 
-  const selectedMonth =
-    searchParams.get(
-      HISTORY_MONTH_QUERY_PARAM,
-    );
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const selectedMonth = searchParams.get(HISTORY_MONTH_QUERY_PARAM);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isDark = resolvedTheme === "dark";
-
-  const toggleTheme = () => {
-    setTheme(isDark ? "light" : "dark");
-  };
-
-  const buildPath = (
-    path: string,
-  ) => {
+  const buildPath = (path: string) => {
     if (path === "/") {
       return `/${walletId}`;
     }
 
-    const normalizedPath =
-      path.startsWith("/")
-        ? path
-        : `/${path}`;
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 
     return `/${walletId}${normalizedPath}`;
   };
 
   const addSelectedMonth = (
     href: string,
+    preserveMonth: boolean | undefined,
   ) => {
-    if (!selectedMonth) {
+    if (!preserveMonth || !selectedMonth) {
       return href;
     }
 
-    const params =
-      new URLSearchParams();
+    const params = new URLSearchParams();
 
-    params.set(
-      HISTORY_MONTH_QUERY_PARAM,
-      selectedMonth,
-    );
+    params.set(HISTORY_MONTH_QUERY_PARAM, selectedMonth);
 
     return `${href}?${params.toString()}`;
   };
@@ -92,11 +59,17 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
             href="/penezenky"
             className="-ml-2 inline-flex h-9 items-center gap-2 rounded-3xl px-2 text-sm font-medium text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
           >
-            <ArrowLeft size={17} className="shrink-0 transition-transform group-hover:-translate-x-0.5" />
+            <ArrowLeft
+              size={17}
+              className="shrink-0 transition-transform group-hover:-translate-x-0.5"
+            />
             <span>Zpět na peněženky</span>
           </Link>
 
-          <h2 className="mt-2 truncate text-lg font-bold leading-tight text-foreground" title={walletName}>
+          <h2
+            className="mt-2 truncate text-lg font-bold leading-tight text-foreground"
+            title={walletName}
+          >
             {walletName}
           </h2>
         </div>
@@ -106,26 +79,16 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
         <nav aria-label="Hlavní navigace">
           <ul className="space-y-1">
             {PRIMARY_NAV.map((item) => {
-              if (item.type !== "link") return null;
+              const fullPath = buildPath(item.href);
 
-              const fullPath =
-                buildPath(item.href);
-
-              const fullHref =
-                addSelectedMonth(
-                  fullPath,
-                );
+              const fullHref = addSelectedMonth(fullPath, item.preserveMonth);
 
               return (
                 <li key={item.name}>
                   <SidebarLink
                     item={item}
                     fullHref={fullHref}
-                    isActive={isItemActive(
-                      fullPath,
-                      pathname,
-                      walletId,
-                    )}
+                    isActive={isItemActive(fullPath, pathname, walletId)}
                   />
                 </li>
               );
@@ -142,25 +105,12 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
 
               <ul className="space-y-1">
                 {group.items.map((item) => {
-                  if (item.type === "action") {
-                    return (
-                      <li key={item.name}>
-                        <SidebarActionButton
-                          icon={!mounted ? Moon : isDark ? Sun : Moon}
-                          label={!mounted ? "Režim" : isDark ? "Světlý režim" : "Tmavý režim"}
-                          onClick={toggleTheme}
-                        />
-                      </li>
-                    );
-                  }
+                  const fullPath = buildPath(item.href);
 
-                  const fullPath =
-                    buildPath(item.href);
-
-                  const fullHref =
-                    addSelectedMonth(
-                      fullPath,
-                    );
+                  const fullHref = addSelectedMonth(
+                    fullPath,
+                    item.preserveMonth,
+                  );
 
                   return (
                     <li key={item.name}>
@@ -168,11 +118,7 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
                         item={item}
                         fullHref={fullHref}
                         variant="secondary"
-                        isActive={isItemActive(
-                          fullPath,
-                          pathname,
-                          walletId,
-                        )}
+                        isActive={isItemActive(fullPath, pathname, walletId)}
                       />
                     </li>
                   );
@@ -192,7 +138,7 @@ function SidebarLink({
   variant = "primary",
   isActive,
 }: {
-  item: NavLinkItem;
+  item: NavItem;
   fullHref: string;
   variant?: "primary" | "secondary";
   isActive: boolean;
@@ -222,31 +168,6 @@ function SidebarLink({
 
       <span className="min-w-0 flex-1 truncate">{item.name}</span>
     </Link>
-  );
-}
-
-function SidebarActionButton({
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex h-10 w-full min-w-0 items-center gap-3 rounded-3xl px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
-    >
-      <Icon
-        size={18}
-        className="shrink-0 text-foreground-muted transition-[transform,color] duration-200 group-hover:scale-105 group-hover:text-primary"
-      />
-
-      <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-    </button>
   );
 }
 

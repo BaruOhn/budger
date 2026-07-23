@@ -41,15 +41,7 @@ export function parseAmount(value: string): number {
   return Math.abs(parsedValue);
 }
 
-export function formatCurrency(value: number): string {
-  return new Intl.NumberFormat("cs-CZ", {
-    style: "currency",
-    currency: "CZK",
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
-export function isRepeatValue(
+function isRepeatValue(
   value: string,
 ): value is RepeatValue {
   return (

@@ -1,11 +1,11 @@
 import { AddTransactionFormOptions } from "../transactions/types";
 
-export interface DashboardOverview {
+interface DashboardOverview {
   monthLabel: string;
   forecastAmount: number;
 }
 
-export interface DashboardMetric {
+interface DashboardMetric {
   label: string;
   amount: number;
   tone: "income" | "expense" | "neutral";

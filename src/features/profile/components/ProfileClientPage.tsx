@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CalendarDays,
-  ChevronLeft,
-  Mail,
-  Trash2,
-} from "lucide-react";
+import { CalendarDays, ChevronLeft, Mail, Trash2 } from "lucide-react";
 
 import { signOut } from "next-auth/react";
 
@@ -20,9 +15,7 @@ import UserAvatar from "./UserAvatar";
 
 import { deleteAccount } from "../actions";
 
-import type {
-  UserProfileData,
-} from "../types";
+import type { UserProfileData } from "../types";
 
 export default function ProfileClientPage({
   initialData,
@@ -31,40 +24,26 @@ export default function ProfileClientPage({
 }) {
   const router = useRouter();
 
-  const [
-    isDeleteModalOpen,
-    setIsDeleteModalOpen,
-  ] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const fullName = [
-    initialData.firstName,
-    initialData.lastName,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .trim() || "Budger uživatel";
+  const fullName =
+    [initialData.firstName, initialData.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim() || "Budger uživatel";
 
-  const memberSince =
-    new Intl.DateTimeFormat(
-      "cs-CZ",
-      {
-        month: "long",
-        year: "numeric",
-      },
-    ).format(
-      new Date(
-        initialData.memberSince,
-      ),
-    );
+  const memberSince = new Intl.DateTimeFormat("cs-CZ", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(initialData.memberSince));
 
-  const handleDeleteAccount =
-    async () => {
-      await deleteAccount();
+  const handleDeleteAccount = async () => {
+    await deleteAccount();
 
-      await signOut({
-        redirectTo: "/login",
-      });
-    };
+    await signOut({
+      redirectTo: "/login",
+    });
+  };
 
   return (
     <div className="flex flex-col gap-8 pb-24">
@@ -97,20 +76,12 @@ export default function ProfileClientPage({
             group-hover:bg-primary-subtle
           "
         >
-          <ChevronLeft
-            size={18}
-            strokeWidth={2.5}
-            aria-hidden
-          />
+          <ChevronLeft size={18} strokeWidth={2.5} aria-hidden />
         </span>
-
         Zpět
       </button>
 
-      <PageHeader
-        label="Nastavení"
-        title="Můj profil"
-      />
+      <PageHeader label="Nastavení" title="Můj profil" />
 
       {/* Identita */}
       <section
@@ -145,12 +116,8 @@ export default function ProfileClientPage({
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <UserAvatar
-            imageUrl={
-              initialData.avatarUrl
-            }
-            firstName={
-              initialData.firstName
-            }
+            firstName={initialData.firstName}
+            lastName={initialData.lastName}
           />
 
           <div className="min-w-0 flex-1">
@@ -160,15 +127,9 @@ export default function ProfileClientPage({
 
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-foreground-muted">
               <span className="flex min-w-0 items-center gap-2">
-                <Mail
-                  size={16}
-                  aria-hidden
-                  className="shrink-0 text-primary"
-                />
+                <Mail size={16} aria-hidden className="shrink-0 text-primary" />
 
-                <span className="truncate">
-                  {initialData.email}
-                </span>
+                <span className="truncate">{initialData.email}</span>
               </span>
 
               <span className="flex items-center gap-2">
@@ -177,9 +138,7 @@ export default function ProfileClientPage({
                   aria-hidden
                   className="shrink-0 text-primary"
                 />
-
-                Členem od{" "}
-                {memberSince}
+                Členem od {memberSince}
               </span>
             </div>
           </div>
@@ -204,9 +163,7 @@ export default function ProfileClientPage({
         </div>
       </section>
 
-      <ProfileForm
-        initialData={initialData}
-      />
+      <ProfileForm initialData={initialData} />
 
       {/* Nebezpečná zóna */}
       <section
@@ -227,15 +184,11 @@ export default function ProfileClientPage({
             />
 
             <div>
-              <h2 className="font-black text-foreground">
-                Odstranění účtu
-              </h2>
+              <h2 className="font-black text-foreground">Odstranění účtu</h2>
 
               <p className="mt-1 text-sm font-medium leading-relaxed text-foreground-muted">
-                Účet včetně peněženek,
-                transakcí, rozpočtů a
-                ostatních dat bude trvale
-                odstraněn.
+                Účet včetně peněženek, transakcí, rozpočtů a ostatních dat bude
+                trvale odstraněn.
               </p>
             </div>
           </div>
@@ -243,11 +196,7 @@ export default function ProfileClientPage({
           <Button
             type="button"
             variant="danger"
-            onClick={() =>
-              setIsDeleteModalOpen(
-                true,
-              )
-            }
+            onClick={() => setIsDeleteModalOpen(true)}
             className="w-full md:w-auto"
           >
             Odstranit účet
@@ -257,27 +206,18 @@ export default function ProfileClientPage({
 
       <DeleteConfirmationModal
         isOpen={isDeleteModalOpen}
-        onClose={() =>
-          setIsDeleteModalOpen(
-            false,
-          )
-        }
-        onConfirm={
-          handleDeleteAccount
-        }
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDeleteAccount}
         title="Smazat uživatelský účet?"
         confirmLabel="Ano, trvale smazat účet"
         pendingLabel="Mažu účet..."
         errorMessage="Při mazání účtu došlo k chybě. Zkus to prosím znovu."
         description={
           <>
-            Účet společně se všemi
-            peněženkami, transakcemi,
-            rozpočty a dalšími daty
-            bude trvale odstraněn.{" "}
+            Účet společně se všemi peněženkami, transakcemi, rozpočty a dalšími
+            daty bude trvale odstraněn.{" "}
             <strong className="text-foreground">
-              Tuto akci nelze vrátit
-              zpět.
+              Tuto akci nelze vrátit zpět.
             </strong>
           </>
         }
