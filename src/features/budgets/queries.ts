@@ -1,167 +1,356 @@
 import { prisma } from "@/lib/prisma";
-import {
-    requireWalletAccess,
-} from "@/lib/auth-utils";
 
-import {
-    parseCategoryIconId,
-} from "@/features/categories/category-icon-preset";
+import { requireWalletAccess } from "@/lib/auth-utils";
+
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+
+import { utcDateToMonthKey, type HistoryPeriod } from "@/lib/history/period";
+
+import { utcDateToDateOnly } from "@/lib/dateOnly";
 
 import type {
-    BudgetCategoryDetail,
-    BudgetCategoryOption,
-    BudgetDetailData,
-    BudgetItem,
-    BudgetsPageData,
+  BudgetCategoryDetail,
+  BudgetCategoryOption,
+  BudgetDetailData,
+  BudgetItem,
+  BudgetsPageData,
+  BudgetTransactionDetail,
 } from "./types";
 
-/**
- * Načte seznam rozpočtů a vypočítá jejich celkové čerpání
- */
-export async function getBudgetsPageData(walletId: string): Promise<BudgetsPageData> {
-    await requireWalletAccess(walletId);
+interface GetBudgetsPageDataInput {
+  walletId: string;
 
-    // Načteme všechny výdajové kategorie pro možnost vytvoření nového rozpočtu
-    const categoriesDb = await prisma.category.findMany({
-        where: { walletId, type: "expense" },
-        orderBy: { name: 'asc' }
-    });
-
-    // Část upravené funkce getBudgetsPageData v features/budgets/queries.ts
-
-    const budgetsDb = await prisma.budget.findMany({
-        where: { walletId },
-        orderBy: { startDate: 'desc' },
-        // Přidáno include, abychom znali i limity kategorií pro editaci
-        include: {
-            categoryLimits: true
-        }
-    });
-
-    const budgetsList: BudgetItem[] = [];
-
-    for (const budget of budgetsDb) {
-        const aggregate = await prisma.transaction.aggregate({
-            where: {
-                walletId,
-                type: "expense",
-                date: { gte: budget.startDate, lte: budget.endDate }
-            },
-            _sum: { amount: true }
-        });
-
-        // Převedení limitů do slovníku pro formulář (Record<string, number>)
-        const categoryLimitsMap: Record<string, number> = {};
-        budget.categoryLimits.forEach(limit => {
-            categoryLimitsMap[limit.categoryId] = limit.amount;
-        });
-
-        budgetsList.push({
-            id: budget.id,
-            name: budget.name,
-            totalAmount: budget.totalAmount,
-            spentAmount: aggregate._sum.amount || 0,
-            note: budget.note || "",
-            // PŘIDÁNO: Surová data pro modál
-            editData: {
-                id: budget.id,
-                totalAmount: budget.totalAmount,
-                categoryLimits: categoryLimitsMap
-            }
-        });
-    }
-
-    const categories: BudgetCategoryOption[] =
-        categoriesDb.map((category) => ({
-            id: category.id,
-            name: category.name,
-
-            icon: parseCategoryIconId(
-                category.icon,
-                "expense",
-            ),
-
-            color: category.color,
-        }));
-
-    return { budgets: budgetsList, categories };
+  period: Pick<HistoryPeriod, "start" | "endExclusive">;
 }
 
 /**
- * Načte detail konkrétního rozpočtu (pro dynamickou routu [budgetId])
+ * Načte všechny rozpočty vybraného měsíce.
+ *
+ * Výdaj se do konkrétního rozpočtu započítá,
+ * když:
+ * - spadá do období rozpočtu,
+ * - patří do kategorie nastavené v rozpočtu,
+ * - nemá pro tento rozpočet explicitní výjimku.
  */
-export async function getBudgetDetailData(walletId: string, budgetId: string): Promise<BudgetDetailData | null> {
-    await requireWalletAccess(walletId);
+export async function getBudgetsPageData({
+  walletId,
+  period,
+}: GetBudgetsPageDataInput): Promise<BudgetsPageData> {
+  await requireWalletAccess(walletId);
 
-    const budgetDb = await prisma.budget.findUnique({
-        where: { id: budgetId, walletId },
-        include: {
-            categoryLimits: {
-                include: { category: true }
-            }
-        }
-    });
+  const [categoriesDb, budgetsDb, transactionsDb] = await Promise.all([
+    prisma.category.findMany({
+      where: {
+        walletId,
+        type: "expense",
+      },
 
-    if (!budgetDb) return null;
+      orderBy: {
+        name: "asc",
+      },
+    }),
 
-    // 1. Výpočet celkové útraty
-    const totalSpentAggregate = await prisma.transaction.aggregate({
-        where: {
-            walletId,
-            type: "expense",
-            date: { gte: budgetDb.startDate, lte: budgetDb.endDate }
+    prisma.budget.findMany({
+      where: {
+        walletId,
+        startDate: period.start,
+        endDate: period.endExclusive,
+      },
+
+      include: {
+        categoryLimits: true,
+      },
+
+      orderBy: [
+        {
+          lastActivityAt: "desc",
         },
-        _sum: { amount: true }
+        {
+          createdAt: "desc",
+        },
+      ],
+    }),
+
+    /*
+     * Transakce načteme pouze jednou.
+     *
+     * Při sestavení každého rozpočtu je
+     * vyfiltrujeme podle jeho kategorií
+     * a jeho explicitních výjimek.
+     */
+    prisma.transaction.findMany({
+      where: {
+        walletId,
+        type: "expense",
+
+        date: {
+          gte: period.start,
+          lt: period.endExclusive,
+        },
+      },
+
+      select: {
+        amount: true,
+        categoryId: true,
+
+        budgetExclusions: {
+          select: {
+            budgetId: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const budgets: BudgetItem[] = budgetsDb.map((budget) => {
+    const categoryLimits: Record<string, number> = {};
+
+    budget.categoryLimits.forEach((limit) => {
+      categoryLimits[limit.categoryId] = limit.amount;
     });
 
-    const totalSpent = totalSpentAggregate._sum.amount || 0;
+    const budgetCategoryIds = new Set(
+      budget.categoryLimits.map((limit) => limit.categoryId),
+    );
 
-    // 2. Výpočet čerpání pro jednotlivé limitované kategorie
-    const categoryDetails: BudgetCategoryDetail[] = [];
+    /*
+     * Rozpočet bez kategorií automaticky
+     * nesleduje žádné transakce.
+     */
+    const spentAmount = transactionsDb.reduce((sum, transaction) => {
+      if (!budgetCategoryIds.has(transaction.categoryId)) {
+        return sum;
+      }
 
-    if (budgetDb.categoryLimits.length > 0) {
-        for (const limit of budgetDb.categoryLimits) {
-            const catSpentAggregate = await prisma.transaction.aggregate({
-                where: {
-                    walletId,
-                    categoryId: limit.categoryId,
-                    type: "expense",
-                    date: { gte: budgetDb.startDate, lte: budgetDb.endDate }
-                },
-                _sum: { amount: true }
-            });
+      const isExcluded = transaction.budgetExclusions.some(
+        (exclusion) => exclusion.budgetId === budget.id,
+      );
 
-            const spent = catSpentAggregate._sum.amount || 0;
-            const total = limit.amount;
-            const ratio = spent / total;
+      if (isExcluded) {
+        return sum;
+      }
 
-            let status: "safe" | "neutral" | "danger" = "safe";
-            if (ratio >= 1) status = "danger";
-            else if (ratio >= 0.8) status = "neutral";
-
-            categoryDetails.push({
-                id: limit.id,
-                name: limit.category.name,
-                spent,
-                total,
-                status,
-
-                icon: parseCategoryIconId(
-                    limit.category.icon,
-                    "expense",
-                ),
-
-                color:
-                    limit.category.color,
-            });
-        }
-    }
+      return sum + Math.abs(transaction.amount);
+    }, 0);
 
     return {
-        total: budgetDb.totalAmount,
-        spent: totalSpent,
-        showCategories: budgetDb.categoryLimits.length > 0,
-        categories: categoryDetails,
-        history: [] // Historii pro teď necháme prázdnou, pro její výpočet bychom museli porovnávat starší rozpočty
+      id: budget.id,
+      name: budget.name,
+
+      totalAmount: budget.totalAmount,
+
+      spentAmount,
+
+      note: budget.note ?? "",
+
+      editData: {
+        id: budget.id,
+        name: budget.name,
+
+        totalAmount: budget.totalAmount,
+
+        categoryLimits,
+      },
     };
+  });
+
+  const categories: BudgetCategoryOption[] = categoriesDb.map((category) => ({
+    id: category.id,
+    name: category.name,
+
+    icon: parseCategoryIconId(category.icon, "expense"),
+
+    color: category.color,
+
+    archived: category.archivedAt !== null,
+  }));
+
+  return {
+    budgets,
+    categories,
+  };
+}
+
+/**
+ * Načte detail konkrétního rozpočtu.
+ *
+ * Souhrn i kategoriální čerpání vycházejí
+ * ze stejné množiny zahrnutých transakcí.
+ */
+/**
+ * Načte detail konkrétního rozpočtu.
+ *
+ * Zahrnuté jsou pouze výdajové transakce:
+ * - ze stejné peněženky,
+ * - z období rozpočtu,
+ * - z kategorií nastavených v rozpočtu,
+ * - bez explicitního vyloučení.
+ */
+export async function getBudgetDetailData(
+  walletId: string,
+  budgetId: string,
+): Promise<BudgetDetailData | null> {
+  await requireWalletAccess(walletId);
+
+  const budgetDb = await prisma.budget.findFirst({
+    where: {
+      id: budgetId,
+      walletId,
+    },
+
+    include: {
+      categoryLimits: {
+        include: {
+          category: true,
+        },
+      },
+    },
+  });
+
+  if (!budgetDb) {
+    return null;
+  }
+
+  const categoryIds = budgetDb.categoryLimits.map((limit) => limit.categoryId);
+
+  /*
+   * Rozpočet bez nastavených kategorií
+   * automaticky nesleduje žádné transakce.
+   */
+  const transactionsDb =
+    categoryIds.length === 0
+      ? []
+      : await prisma.transaction.findMany({
+          where: {
+            walletId,
+            type: "expense",
+
+            categoryId: {
+              in: categoryIds,
+            },
+
+            date: {
+              gte: budgetDb.startDate,
+              lt: budgetDb.endDate,
+            },
+
+            /*
+             * Záznam transakce zůstává zachovaný.
+             * Výjimka ji odstraní pouze z tohoto
+             * konkrétního rozpočtu.
+             */
+            budgetExclusions: {
+              none: {
+                budgetId: budgetDb.id,
+              },
+            },
+          },
+
+          select: {
+            id: true,
+            amount: true,
+            date: true,
+            note: true,
+            categoryId: true,
+
+            category: {
+              select: {
+                name: true,
+                icon: true,
+                color: true,
+              },
+            },
+          },
+
+          orderBy: [
+            {
+              date: "desc",
+            },
+            {
+              createdAt: "desc",
+            },
+          ],
+        });
+
+  const spentByCategory = new Map<string, number>();
+
+  let totalSpent = 0;
+
+  transactionsDb.forEach((transaction) => {
+    const amount = Math.abs(transaction.amount);
+
+    totalSpent += amount;
+
+    const currentAmount = spentByCategory.get(transaction.categoryId) ?? 0;
+
+    spentByCategory.set(transaction.categoryId, currentAmount + amount);
+  });
+
+  const categoryDetails: BudgetCategoryDetail[] = budgetDb.categoryLimits.map(
+    (limit) => {
+      const spent = spentByCategory.get(limit.categoryId) ?? 0;
+
+      const total = limit.amount;
+
+      const ratio = total > 0 ? spent / total : 0;
+
+      let status: "safe" | "neutral" | "danger" = "safe";
+
+      if (ratio >= 1) {
+        status = "danger";
+      } else if (ratio >= 0.8) {
+        status = "neutral";
+      }
+
+      return {
+        id: limit.id,
+
+        name: limit.category.name,
+
+        spent,
+        total,
+        status,
+
+        icon: parseCategoryIconId(limit.category.icon, "expense"),
+
+        color: limit.category.color,
+      };
+    },
+  );
+
+  const transactions: BudgetTransactionDetail[] = transactionsDb.map(
+    (transaction) => ({
+      id: transaction.id,
+
+      title: transaction.note?.trim() || transaction.category.name,
+
+      amount: Math.abs(transaction.amount),
+
+      date: utcDateToDateOnly(transaction.date),
+
+      categoryName: transaction.category.name,
+
+      categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
+
+      categoryColor: transaction.category.color,
+    }),
+  );
+
+  return {
+    name: budgetDb.name,
+
+    monthKey: utcDateToMonthKey(budgetDb.startDate),
+
+    total: budgetDb.totalAmount,
+
+    spent: totalSpent,
+
+    showCategories: categoryDetails.length > 0,
+
+    categories: categoryDetails,
+
+    transactions,
+
+    history: [],
+  };
 }

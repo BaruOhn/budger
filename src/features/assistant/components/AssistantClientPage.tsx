@@ -590,7 +590,7 @@ export default function AssistantClientPage({
             id: `error-${Date.now()}`,
             role: "assistant",
             content:
-              "Omlouvám se, teď se mi nepodařilo odpovědět. Zkuste to prosím znovu.",
+              "Omlouvám se, teď se mi nepodařilo odpovědět. Zkus to prosím znovu.",
             createdAt:
               new Date().toISOString(),
           },
@@ -617,7 +617,7 @@ export default function AssistantClientPage({
        * takže není potřeba přidávat nový prop
        * actions.
        */}
-      <div className="shrink-0 px-5">
+      <div className="shrink-0">
         <PageHeader
           label="AI asistent"
           title={
@@ -709,7 +709,7 @@ export default function AssistantClientPage({
           "overflow-y-auto",
           "overscroll-contain",
           "bg-background",
-          "px-4 pb-10 pt-6",
+          "pr-4 pb-10 pt-6",
         )}
       >
         <div className="mx-auto max-w-3xl">

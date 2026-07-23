@@ -33,7 +33,7 @@ export const Header = async ({
       <div className="flex h-full items-center justify-between px-6 md:px-8">
         <div className="min-w-0">
           <h2 className="text-sm font-medium text-foreground-muted">
-            Dobrý den,{" "}
+            Zdravím,{" "}
             <span className="font-bold text-foreground">
               {firstName}!
             </span>

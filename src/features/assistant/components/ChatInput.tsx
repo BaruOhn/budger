@@ -40,7 +40,7 @@ export default function ChatInput({
 
   return (
     <div className="w-full bg-background pb-4 pt-2">
-      <div className="mx-auto max-w-3xl px-2">
+      <div className="mx-auto max-w-3xl pr-4">
         <div
           className={cn(
             "relative flex items-end gap-2",

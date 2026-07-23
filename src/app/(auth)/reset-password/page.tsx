@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
-import { resetPassword } from "@/features/auth/actions/auth.actions";
+import { resetPassword } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
 
 type FeedbackMessage = {

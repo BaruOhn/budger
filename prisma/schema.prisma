@@ -6,6 +6,35 @@ datasource db {
   provider = "postgresql"
 }
 
+enum RecurringTransactionStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum RecurringOccurrenceStatus {
+  GENERATED
+  SKIPPED
+}
+
+enum RecurringGenerationTrigger {
+  SCHEDULED
+  LOGIN
+  MANUAL
+}
+
+enum RecurringGenerationScope {
+  GLOBAL
+  USER
+}
+
+enum RecurringGenerationRunStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -17,6 +46,8 @@ model User {
   sessions      Session[]
 
   wallets Wallet[]
+
+  recurringGenerationRuns RecurringGenerationRun[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -74,17 +105,17 @@ model Wallet {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  transactions          Transaction[]
-  recurringTransactions RecurringTransaction[]
-  transactionImports TransactionImport[]
-  categories            Category[]
-  tags                  Tag[]
-  budgets               Budget[]
-  savingsGoals          SavingsGoal[]
+  transactions           Transaction[]
+  recurringTransactions  RecurringTransaction[]
+  transactionImports     TransactionImport[]
+  categories             Category[]
+  tags                   Tag[]
+  budgets                Budget[]
+  savingsGoals           SavingsGoal[]
   assistantConversations AssistantConversation[]
 
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Category {
@@ -93,6 +124,8 @@ model Category {
   icon  String @default("other")
   type  String
   color String
+
+  archivedAt DateTime?
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
@@ -105,12 +138,15 @@ model Category {
   updatedAt DateTime @updatedAt
 
   @@unique([walletId, name, type])
+  @@index([walletId, archivedAt, name])
 }
 
 model Tag {
   id    String @id @default(cuid())
   name  String
   color String
+
+  archivedAt DateTime?
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
@@ -120,8 +156,8 @@ model Tag {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Unikátní název v rámci JEDNÉ peněženky
   @@unique([walletId, name])
+  @@index([walletId, archivedAt, name])
 }
 
 model Transaction {
@@ -139,17 +175,42 @@ model Transaction {
 
   tags Tag[]
 
+  budgetExclusions BudgetTransactionExclusion[]
+
+  recurringOccurrence RecurringTransactionOccurrence?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([walletId, date])
+}
+
+model BudgetTransactionExclusion {
+  budgetId String
+  budget   Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([budgetId, transactionId])
+  @@index([transactionId])
+  @@map("BudgetTransactionAssignment")
 }
 
 model RecurringTransaction {
-  id        String   @id @default(cuid())
+  id        String @id @default(cuid())
   name      String
   amount    Float
-  type      String // "income" | "expense"
-  frequency String // "daily" | "weekly" | "monthly" | "yearly"
-  nextDate  DateTime // Datum příští platby
+  type      String
+  frequency String
+
+  anchorDate DateTime
+  nextDate   DateTime
+  endsAt     DateTime?
+
+  status RecurringTransactionStatus @default(ACTIVE)
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
@@ -157,8 +218,67 @@ model RecurringTransaction {
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
+  occurrences RecurringTransactionOccurrence[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([status, nextDate])
+  @@index([walletId, status, nextDate])
+}
+
+model RecurringTransactionOccurrence {
+  id String @id @default(cuid())
+
+  scheduledDate DateTime
+
+  status RecurringOccurrenceStatus @default(GENERATED)
+
+  recurringTransactionId String
+  recurringTransaction   RecurringTransaction @relation(fields: [recurringTransactionId], references: [id], onDelete: Cascade)
+
+  transactionId String?      @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Stejný plánovaný výskyt nesmí vzniknout dvakrát.
+  @@unique([recurringTransactionId, scheduledDate])
+  @@index([scheduledDate, status])
+}
+
+model RecurringGenerationRun {
+  id String @id @default(cuid())
+
+  trigger RecurringGenerationTrigger
+  scope   RecurringGenerationScope
+
+  status RecurringGenerationRunStatus @default(RUNNING)
+
+  targetDate DateTime
+
+  processedThrough DateTime?
+
+  previousDayCovered Boolean @default(false)
+
+  catchUpFrom DateTime?
+
+  generatedCount Int @default(0)
+  skippedCount   Int @default(0)
+  failedCount    Int @default(0)
+
+  errorMessage String? @db.Text
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([status, startedAt])
+  @@index([trigger, startedAt])
+  @@index([userId, startedAt])
 }
 
 model TransactionImport {
@@ -204,7 +324,6 @@ model Budget {
   totalAmount Float
   note        String? @db.Text
 
-  // Časové ukotvení rozpočtu (pro filtrování transakcí)
   startDate DateTime
   endDate   DateTime
 
@@ -213,8 +332,15 @@ model Budget {
 
   categoryLimits BudgetCategoryLimit[]
 
+  transactionExclusions BudgetTransactionExclusion[]
+
+  lastActivityAt DateTime @default(now())
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([walletId, startDate, endDate])
+  @@index([walletId, lastActivityAt])
 }
 
 model BudgetCategoryLimit {
@@ -261,8 +387,8 @@ model SavingsContribution {
 }
 
 model AssistantConversation {
-  id       String @id @default(cuid())
-  title    String
+  id    String @id @default(cuid())
+  title String
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)

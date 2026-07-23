@@ -64,9 +64,7 @@ export default function TransactionsChart({
           </h3>
 
           <p className="mt-2 max-w-sm text-sm font-medium text-foreground-muted">
-            Jakmile přidáte výdajovou transakci,
-            zobrazí se tady rozložení podle
-            kategorií.
+            Jakmile přidáš výdaj, zobrazí se tady rozložení podle kategorií.
           </p>
         </div>
       </section>
@@ -74,7 +72,7 @@ export default function TransactionsChart({
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-surface p-6 md:p-8">
+    <section className="rounded-3xl p-6 md:p-8">
       <div className="mb-8 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-sm font-bold uppercase tracking-widest text-foreground-muted">
@@ -84,16 +82,6 @@ export default function TransactionsChart({
           <h2 className="mt-1 text-2xl font-black text-foreground">
             {data.periodLabel}
           </h2>
-        </div>
-
-        <div className="rounded-3xl bg-surface-subtle px-4 py-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-            Celkem utraceno
-          </p>
-
-          <p className="mt-1 text-xl font-black text-foreground">
-            {formatCurrency(total)}
-          </p>
         </div>
       </div>
 

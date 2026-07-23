@@ -1,13 +1,25 @@
-// src/features/transactions/queries.ts
-
+//src/features/transactions/queries.ts
 import { prisma } from "@/lib/prisma";
+
 import {
   requireWalletAccess,
 } from "@/lib/auth-utils";
 
 import {
+  utcDateToDateOnly,
+} from "@/lib/dateOnly";
+
+import {
   parseCategoryIconId,
 } from "@/features/categories/category-icon-preset";
+
+import type {
+  HistoryPeriod,
+} from "@/lib/history/period";
+
+import {
+  parseTransactionType,
+} from "./transaction-type";
 
 import type {
   AddTransactionFormOptions,
@@ -15,69 +27,75 @@ import type {
   TransactionGroup,
   TransactionItem,
   TransactionsPageData,
-  TransactionType,
 } from "./types";
+import { getAddTransactionFormOptions } from "./getAddTransactionFormOptions";
 
-function parseTransactionType(
-  value: string,
-): TransactionType {
-  if (
-    value === "income" ||
-    value === "expense"
-  ) {
-    return value;
-  }
+interface GetTransactionsPageDataInput {
+  walletId: string;
 
-  throw new Error(
-    `Neplatný typ transakce: ${value}`,
-  );
+  /**
+   * Query potřebuje pouze databázové
+   * hranice a textový popisek.
+   *
+   * Nezávisí na hodnotách pickeru.
+   */
+  period: Pick<
+    HistoryPeriod,
+    | "start"
+    | "endExclusive"
+    | "label"
+  >;
 }
 
-export async function getTransactionsPageData(
-  walletId: string,
-): Promise<TransactionsPageData> {
-  await requireWalletAccess(walletId);
+export async function getTransactionsPageData({
+  walletId,
+  period,
+}: GetTransactionsPageDataInput): Promise<TransactionsPageData> {
+  await requireWalletAccess(
+    walletId,
+  );
 
   const [
     transactionsDb,
-    categoriesDb,
-    tagsDb,
+    formOptions,
   ] = await Promise.all([
     prisma.transaction.findMany({
       where: {
         walletId,
+
+        date: {
+          gte:
+            period.start,
+
+          lt:
+            period.endExclusive,
+        },
       },
-      orderBy: {
-        date: "desc",
-      },
+
+      orderBy: [
+        {
+          date: "desc",
+        },
+        {
+          createdAt: "desc",
+        },
+      ],
+
       include: {
         category: true,
         tags: true,
+
+        budgetExclusions: {
+          select: {
+            budgetId: true,
+          },
+        },
       },
     }),
 
-    prisma.category.findMany({
-      where: {
-        walletId,
-      },
-      orderBy: [
-        {
-          type: "asc",
-        },
-        {
-          name: "asc",
-        },
-      ],
-    }),
-
-    prisma.tag.findMany({
-      where: {
-        walletId,
-      },
-      orderBy: {
-        name: "asc",
-      },
-    }),
+    getAddTransactionFormOptions(
+      walletId,
+    ),
   ]);
 
   let totalIncome = 0;
@@ -86,13 +104,16 @@ export async function getTransactionsPageData(
   transactionsDb.forEach(
     (transaction) => {
       if (
-        transaction.type === "income"
+        transaction.type ===
+        "income"
       ) {
-        totalIncome += transaction.amount;
+        totalIncome +=
+          transaction.amount;
       }
 
       if (
-        transaction.type === "expense"
+        transaction.type ===
+        "expense"
       ) {
         totalExpenses +=
           transaction.amount;
@@ -113,9 +134,9 @@ export async function getTransactionsPageData(
         );
 
       const dateString =
-        transaction.date
-          .toISOString()
-          .split("T")[0];
+        utcDateToDateOnly(
+          transaction.date,
+        );
 
       const rawDateLabel =
         new Intl.DateTimeFormat(
@@ -125,13 +146,18 @@ export async function getTransactionsPageData(
             day: "numeric",
             month: "long",
             year: "numeric",
+            timeZone: "UTC",
           },
-        ).format(transaction.date);
+        ).format(
+          transaction.date,
+        );
 
       const dateLabel =
         rawDateLabel
           .charAt(0)
-          .toUpperCase() +
+          .toLocaleUpperCase(
+            "cs-CZ",
+          ) +
         rawDateLabel.slice(1);
 
       const displayAmount =
@@ -159,106 +185,50 @@ export async function getTransactionsPageData(
           transaction.categoryId,
         categoryColor:
           transaction.category.color,
-        icon: parseCategoryIconId(
-          transaction.category.icon,
-          type,
-        ),
+        icon:
+          parseCategoryIconId(
+            transaction.category.icon,
+            type,
+          ),
 
         note:
           transaction.note || "",
-        date:
-          transaction.date.toISOString(),
+        date: dateString,
         tagIds:
           transaction.tags.map(
             (tag) => tag.id,
           ),
+
+        excludedBudgetIds:
+          transaction.budgetExclusions.map(
+            (exclusion) =>
+              exclusion.budgetId,
+          ),
       };
 
       const existingGroup =
-        groupsMap.get(dateString);
+        groupsMap.get(
+          dateString,
+        );
 
       if (existingGroup) {
-        existingGroup.items.push(item);
-      } else {
-        groupsMap.set(dateString, {
+        existingGroup.items.push(
+          item,
+        );
+
+        return;
+      }
+
+      groupsMap.set(
+        dateString,
+        {
           id: dateString,
           dateLabel,
           items: [item],
-        });
-      }
+        },
+      );
     },
   );
-
-  const formOptions: AddTransactionFormOptions =
-  {
-    categories:
-      categoriesDb.map(
-        (category) => {
-          const type =
-            parseTransactionType(
-              category.type,
-            );
-
-          return {
-            value: category.id,
-            label: category.name,
-            type,
-            color: category.color,
-            icon: parseCategoryIconId(
-              category.icon,
-              type,
-            ),
-          };
-        },
-      ),
-
-    repeats: [
-      {
-        value: "none",
-        label: "Neopakovat",
-      },
-      {
-        value: "weekly",
-        label: "Každý týden",
-      },
-      {
-        value: "monthly",
-        label: "Každý měsíc",
-      },
-    ],
-
-    tags: tagsDb.map(
-      (tag) => ({
-        id: tag.id,
-        label: tag.name,
-      }),
-    ),
-  };
-
-  const now = new Date();
-
-  const currentMonthStart =
-    new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1,
-    );
-
-  const nextMonthStart =
-    new Date(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      1,
-    );
-
-  const currentMonthLabel =
-    new Intl.DateTimeFormat(
-      "cs-CZ",
-      {
-        month: "long",
-        year: "numeric",
-      },
-    ).format(now);
 
   const categoryExpensesMap =
     new Map<
@@ -266,6 +236,12 @@ export async function getTransactionsPageData(
       MonthlyCategoryExpenseItem
     >();
 
+  /*
+   * transactionsDb už obsahuje pouze
+   * transakce vybraného období.
+   *
+   * Další datumový filtr zde není potřeba.
+   */
   transactionsDb.forEach(
     (transaction) => {
       if (
@@ -275,23 +251,10 @@ export async function getTransactionsPageData(
         return;
       }
 
-      if (
-        transaction.date <
-        currentMonthStart
-      ) {
-        return;
-      }
-
-      if (
-        transaction.date >=
-        nextMonthStart
-      ) {
-        return;
-      }
-
-      const amount = Math.abs(
-        transaction.amount,
-      );
+      const amount =
+        Math.abs(
+          transaction.amount,
+        );
 
       const existing =
         categoryExpensesMap.get(
@@ -299,7 +262,9 @@ export async function getTransactionsPageData(
         );
 
       if (existing) {
-        existing.amount += amount;
+        existing.amount +=
+          amount;
+
         return;
       }
 
@@ -342,23 +307,33 @@ export async function getTransactionsPageData(
     summary: {
       totalIncome,
       totalExpenses:
-        -Math.abs(totalExpenses),
+        -Math.abs(
+          totalExpenses,
+        ),
       balance:
         totalIncome -
         totalExpenses,
       periodLabel:
-        "Aktuální přehled",
+        period.label,
     },
 
-    groups: Array.from(
-      groupsMap.values(),
-    ),
+    groups:
+      Array.from(
+        groupsMap.values(),
+      ),
 
     formOptions,
 
+    /*
+     * Název property zatím ponecháváme
+     * kvůli současnému veřejnému kontraktu.
+     *
+     * Data už ale odpovídají vybranému,
+     * nikoliv nutně aktuálnímu měsíci.
+     */
     categoryExpensesThisMonth: {
       periodLabel:
-        currentMonthLabel,
+        period.label,
       total:
         categoryExpenseTotal,
       items:

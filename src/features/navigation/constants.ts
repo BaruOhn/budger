@@ -5,11 +5,8 @@ import {
   PiggyBank,
   LayoutGrid,
   Tag,
-  Wallet,
   Repeat,
   FileUp,
-  Globe,
-  SunMoon,
   MessageSquareText
 } from "lucide-react";
 import { NavGroup, NavItem } from "./types";

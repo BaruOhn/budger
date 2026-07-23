@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
-import { requestPasswordReset } from "@/features/auth/actions/auth.actions";
+import { requestPasswordReset } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
 
 type FeedbackMessage = {

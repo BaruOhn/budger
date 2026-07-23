@@ -2,36 +2,54 @@
 
 import React, {
   useEffect,
+  useMemo,
   useState,
   useTransition,
 } from "react";
-
-import { PiggyBank } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
 import {
+  isDateOnlyString,
+} from "@/lib/dateOnly";
+
+import type {
+  MonthKey,
+} from "@/lib/history/period";
+
+import {
+  getContributionDateBounds,
+  getDefaultContributionDate,
+} from "../contribution-date";
+
+import {
   createSavingsGoal,
   updateSavingsGoal,
 } from "../actions";
 
-import { SavingsGoal } from "../types";
+import type {
+  SavingsGoal,
+} from "../types";
 
 export default function CreateSavingsGoalModal({
   isOpen,
   onClose,
   walletId,
+  monthKey,
   goalToEdit,
 }: {
   isOpen: boolean;
   onClose: () => void;
   walletId: string;
+  monthKey: MonthKey;
   goalToEdit?: SavingsGoal | null;
 }) {
-  const [name, setName] =
-    useState("");
+  const [
+    name,
+    setName,
+  ] = useState("");
 
   const [
     targetAmount,
@@ -43,21 +61,51 @@ export default function CreateSavingsGoalModal({
     setInitialDeposit,
   ] = useState("");
 
-  const [isPending, startTransition] =
-    useTransition();
+  const [
+    initialDepositDate,
+    setInitialDepositDate,
+  ] = useState(() =>
+    getDefaultContributionDate(
+      monthKey,
+    ),
+  );
+
+  const [
+    isPending,
+    startTransition,
+  ] = useTransition();
+
+  const dateBounds =
+    useMemo(
+      () =>
+        getContributionDateBounds(
+          monthKey,
+        ),
+      [
+        monthKey,
+      ],
+    );
 
   useEffect(() => {
     if (
       isOpen &&
       goalToEdit
     ) {
-      setName(goalToEdit.name);
+      setName(
+        goalToEdit.name,
+      );
 
       setTargetAmount(
         goalToEdit.targetAmount.toString(),
       );
 
       setInitialDeposit("");
+
+      setInitialDepositDate(
+        getDefaultContributionDate(
+          monthKey,
+        ),
+      );
 
       return;
     }
@@ -66,10 +114,17 @@ export default function CreateSavingsGoalModal({
       setName("");
       setTargetAmount("");
       setInitialDeposit("");
+
+      setInitialDepositDate(
+        getDefaultContributionDate(
+          monthKey,
+        ),
+      );
     }
   }, [
     isOpen,
     goalToEdit,
+    monthKey,
   ]);
 
   const handleSubmit = (
@@ -77,17 +132,26 @@ export default function CreateSavingsGoalModal({
   ) => {
     event.preventDefault();
 
+    const normalizedName =
+      name.trim();
+
     const numericTarget =
-      Number(targetAmount);
+      Number(
+        targetAmount,
+      );
 
     const numericInitialDeposit =
-      initialDeposit
-        ? Number(initialDeposit)
-        : undefined;
+      initialDeposit.trim()
+        ? Number(
+            initialDeposit,
+          )
+        : 0;
 
     if (
-      !name.trim() ||
-      !numericTarget ||
+      !normalizedName ||
+      !Number.isFinite(
+        numericTarget,
+      ) ||
       numericTarget <= 0
     ) {
       alert(
@@ -98,7 +162,9 @@ export default function CreateSavingsGoalModal({
     }
 
     if (
-      numericInitialDeposit !== undefined &&
+      !Number.isFinite(
+        numericInitialDeposit,
+      ) ||
       numericInitialDeposit < 0
     ) {
       alert(
@@ -108,38 +174,66 @@ export default function CreateSavingsGoalModal({
       return;
     }
 
-    startTransition(async () => {
-      try {
-        if (goalToEdit) {
-          await updateSavingsGoal(
-            walletId,
-            goalToEdit.id,
-            {
-              name: name.trim(),
-              targetAmount:
-                numericTarget,
-            },
-          );
-        } else {
-          await createSavingsGoal(
-            walletId,
-            {
-              name: name.trim(),
-              targetAmount:
-                numericTarget,
-              initialDeposit:
-                numericInitialDeposit,
-            },
+    if (
+      numericInitialDeposit > 0 &&
+      !isDateOnlyString(
+        initialDepositDate,
+      )
+    ) {
+      alert(
+        "Vyberte platné datum počátečního vkladu.",
+      );
+
+      return;
+    }
+
+    startTransition(
+      async () => {
+        try {
+          if (goalToEdit) {
+            await updateSavingsGoal(
+              walletId,
+              goalToEdit.id,
+              {
+                name:
+                  normalizedName,
+
+                targetAmount:
+                  numericTarget,
+              },
+            );
+          } else {
+            await createSavingsGoal(
+              walletId,
+              {
+                name:
+                  normalizedName,
+
+                targetAmount:
+                  numericTarget,
+
+                initialContribution:
+                  numericInitialDeposit > 0
+                    ? {
+                        amount:
+                          numericInitialDeposit,
+
+                        date:
+                          initialDepositDate,
+                      }
+                    : undefined,
+              },
+            );
+          }
+
+          onClose();
+        } catch {
+          alert(
+            "Při ukládání cíle došlo k chybě.",
           );
         }
-
-        onClose();
-      } catch {
-        alert(
-          "Při ukládání cíle došlo k chybě.",
-        );
-      }
-    });
+      },
+    );
   };
 
   return (
@@ -205,7 +299,9 @@ export default function CreateSavingsGoalModal({
             type="number"
             min="0"
             step="0.01"
-            value={targetAmount}
+            value={
+              targetAmount
+            }
             onChange={(event) =>
               setTargetAmount(
                 event.target.value,
@@ -226,37 +322,78 @@ export default function CreateSavingsGoalModal({
         </Field>
 
         {!goalToEdit && (
-          <Field
-            label="Počáteční vklad (volitelné)"
-            htmlFor="initial-deposit"
-          >
-            <span className="mr-3 text-xl font-black text-foreground-muted">
-              Kč
-            </span>
+          <>
+            <Field
+              label="Počáteční vklad (volitelné)"
+              htmlFor="initial-deposit"
+            >
+              <span className="mr-3 text-xl font-black text-foreground-muted">
+                Kč
+              </span>
 
-            <input
-              id="initial-deposit"
-              type="number"
-              min="0"
-              step="0.01"
-              value={initialDeposit}
-              onChange={(event) =>
-                setInitialDeposit(
-                  event.target.value,
-                )
-              }
-              placeholder="0"
-              className="
-                w-full
-                bg-transparent
-                text-right text-xl
-                font-black
-                text-foreground
-                outline-none
-                placeholder:text-foreground-disabled
-              "
-            />
-          </Field>
+              <input
+                id="initial-deposit"
+                type="number"
+                min="0"
+                step="0.01"
+                value={
+                  initialDeposit
+                }
+                onChange={(event) =>
+                  setInitialDeposit(
+                    event.target.value,
+                  )
+                }
+                placeholder="0"
+                className="
+                  w-full
+                  bg-transparent
+                  text-right text-xl
+                  font-black
+                  text-foreground
+                  outline-none
+                  placeholder:text-foreground-disabled
+                "
+              />
+            </Field>
+
+            {Number(
+              initialDeposit,
+            ) > 0 && (
+              <Field
+                label="Datum počátečního vkladu"
+                htmlFor="initial-deposit-date"
+              >
+                <input
+                  id="initial-deposit-date"
+                  type="date"
+                  value={
+                    initialDepositDate
+                  }
+                  min={
+                    dateBounds.min
+                  }
+                  max={
+                    dateBounds.max
+                  }
+                  onChange={(event) =>
+                    setInitialDepositDate(
+                      event.target.value,
+                    )
+                  }
+                  required
+                  className="
+                    w-full
+                    bg-transparent
+                    py-2
+                    font-semibold
+                    text-foreground
+                    outline-none
+                  "
+                />
+              </Field>
+            )}
+          </>
         )}
 
         <div className="pt-2">
@@ -264,7 +401,9 @@ export default function CreateSavingsGoalModal({
             variant="primary"
             size="lg"
             type="submit"
-            disabled={isPending}
+            disabled={
+              isPending
+            }
             className="h-16 w-full text-lg"
           >
             {isPending

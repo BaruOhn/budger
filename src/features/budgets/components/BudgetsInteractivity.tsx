@@ -1,42 +1,59 @@
 "use client";
 
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+
 import CreateBudgetModal from "./CreateBudgetModal";
+
 import { BUDGET_ACTIONS } from "../constants";
-import { BudgetCategoryOption, BudgetEditData } from "../types";
+
+import type { MonthKey } from "@/lib/history/period";
+
+import type { BudgetCategoryOption, BudgetEditData } from "../types";
+
+interface BudgetsInteractivityProps {
+  categories: BudgetCategoryOption[];
+  walletId: string;
+  monthKey: MonthKey;
+  monthLabel: string;
+  isModalOpen: boolean;
+  onCreate: () => void;
+  onClose: () => void;
+  budgetToEdit: BudgetEditData | null;
+}
 
 export default function BudgetsInteractivity({
   categories,
   walletId,
+  monthKey,
+  monthLabel,
   isModalOpen,
-  setIsModalOpen,
+  onCreate,
+  onClose,
   budgetToEdit,
-}: {
-  categories: BudgetCategoryOption[];
-  walletId: string;
-  isModalOpen: boolean;
-  setIsModalOpen: (open: boolean) => void;
-  budgetToEdit: BudgetEditData | null;
-}) {
-
+}: BudgetsInteractivityProps) {
   return (
     <>
       <FloatingActionButton
         actions={BUDGET_ACTIONS}
         onAction={(id) => {
-           if (id === "create") {
-             setIsModalOpen(true);
-           }
+          if (id === "create") {
+            onCreate();
+          }
         }}
       />
-      
-      <CreateBudgetModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        categories={categories}
-        walletId={walletId}
-        budgetToEdit={budgetToEdit} 
-      />
+
+      {isModalOpen && (
+        <CreateBudgetModal
+          key={budgetToEdit?.id ?? `new-budget-${monthKey}`}
+          isOpen
+          onClose={onClose}
+          categories={categories}
+          walletId={walletId}
+          monthKey={monthKey}
+          monthLabel={monthLabel}
+          budgetToEdit={budgetToEdit}
+        />
+      )}
     </>
   );
 }

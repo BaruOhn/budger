@@ -1,7 +1,10 @@
-import { ViewMode } from "@/components/ui/ViewModeToggle";
-import { Category } from "../types";
+import type { ReactNode } from "react";
+
+import type { ViewMode } from "@/components/ui/ViewModeToggle";
+
+import type { Category } from "../types";
+
 import CategoryCard from "./CategoryCard";
-import { ReactNode } from "react";
 import CategoryRow from "./CategoryRow";
 
 export default function CategorySection({
@@ -10,13 +13,27 @@ export default function CategorySection({
   categories,
   viewMode,
   onEdit,
+  onDelete,
+  onRestore,
+  pendingDeleteId,
+  pendingRestoreId,
   headerAction,
 }: {
   label: string;
   emptyMessage: string;
   categories: Category[];
   viewMode: ViewMode;
-  onEdit: (category: Category) => void;
+
+  onEdit?: (category: Category) => void;
+
+  onDelete?: (category: Category) => void;
+
+  onRestore?: (category: Category) => void;
+
+  pendingDeleteId?: string | null;
+
+  pendingRestoreId?: string | null;
+
   headerAction?: ReactNode;
 }) {
   return (
@@ -47,15 +64,17 @@ export default function CategorySection({
       ) : viewMode === "list" ? (
         <div className="overflow-hidden rounded-l-3xl bg-surface">
           <div className="divide-y divide-border">
-            {categories.map(
-              (category) => (
-                <CategoryRow
-                  key={category.id}
-                  category={category}
-                  onEdit={onEdit}
-                />
-              ),
-            )}
+            {categories.map((category) => (
+              <CategoryRow
+                key={category.id}
+                category={category}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onRestore={onRestore}
+                isDeletePending={pendingDeleteId === category.id}
+                isRestorePending={pendingRestoreId === category.id}
+              />
+            ))}
           </div>
         </div>
       ) : (
@@ -75,6 +94,10 @@ export default function CategorySection({
               key={category.id}
               category={category}
               onEdit={onEdit}
+              onDelete={onDelete}
+              onRestore={onRestore}
+              isDeletePending={pendingDeleteId === category.id}
+              isRestorePending={pendingRestoreId === category.id}
             />
           ))}
         </div>

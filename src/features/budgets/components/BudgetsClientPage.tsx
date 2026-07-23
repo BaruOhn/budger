@@ -1,37 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useState,
+} from "react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import BudgetListItem from "./BudgetListItem";
 import BudgetsInteractivity from "./BudgetsInteractivity";
 
-import {
+import type {
+  MonthKey,
+} from "@/lib/history/period";
+
+import type {
   BudgetEditData,
   BudgetsPageData,
 } from "../types";
 
-import { deleteBudget } from "../actions";
+import {
+  deleteBudget,
+} from "../actions";
+
+interface BudgetsClientPageProps {
+  data: BudgetsPageData;
+  walletId: string;
+  monthKey: MonthKey;
+  monthLabel: string;
+}
 
 export default function BudgetsClientPage({
   data,
   walletId,
-}: {
-  data: BudgetsPageData;
-  walletId: string;
-}) {
-  const [isModalOpen, setIsModalOpen] =
-    useState(false);
+  monthKey,
+  monthLabel,
+}: BudgetsClientPageProps) {
+  const [
+    isModalOpen,
+    setIsModalOpen,
+  ] = useState(false);
 
-  const [budgetToEdit, setBudgetToEdit] =
-    useState<BudgetEditData | null>(null);
+  const [
+    budgetToEdit,
+    setBudgetToEdit,
+  ] =
+    useState<
+      BudgetEditData | null
+    >(null);
+
+  const openCreate = () => {
+    /*
+     * Při vytváření musíme odstranit
+     * případný starý editační stav.
+     */
+    setBudgetToEdit(null);
+    setIsModalOpen(true);
+  };
 
   const openEdit = (
     budgetData: BudgetEditData,
   ) => {
-    setBudgetToEdit(budgetData);
+    setBudgetToEdit(
+      budgetData,
+    );
+
     setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setBudgetToEdit(null);
   };
 
   const handleDelete = async (
@@ -64,44 +102,58 @@ export default function BudgetsClientPage({
     <>
       {hasBudgets ? (
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
-          {data.budgets.map((budget) => (
-            <BudgetListItem
-              key={budget.id}
-              budget={budget}
-              walletId={walletId}
-              onEdit={
-                budget.editData
-                  ? () =>
-                      openEdit(
-                        budget.editData!,
-                      )
-                  : undefined
-              }
-              onDelete={() =>
-                handleDelete(
-                  budget.id,
-                )
-              }
-            />
-          ))}
+          {data.budgets.map(
+            (budget) => (
+              <BudgetListItem
+                key={budget.id}
+                budget={budget}
+                walletId={
+                  walletId
+                }
+                onEdit={() =>
+                  openEdit(
+                    budget.editData,
+                  )
+                }
+                onDelete={() =>
+                  handleDelete(
+                    budget.id,
+                  )
+                }
+              />
+            ),
+          )}
         </div>
       ) : (
         <div className="mx-auto w-full max-w-7xl">
           <BudgerEmptyState
-            title="Žádné rozpočty"
-            description="Vytvoř si svůj první rozpočet a začni mít své finance pod kontrolou."
+            title={`Žádné rozpočty pro ${monthLabel}`}
+            description="Vytvoř si rozpočet pro vybraný měsíc a začni mít své finance pod kontrolou."
           />
         </div>
       )}
 
       <BudgetsInteractivity
-        categories={data.categories}
-        walletId={walletId}
-        isModalOpen={isModalOpen}
-        setIsModalOpen={
-          setIsModalOpen
+        categories={
+          data.categories
         }
-        budgetToEdit={budgetToEdit}
+        walletId={walletId}
+        monthKey={monthKey}
+        monthLabel={
+          monthLabel
+        }
+        isModalOpen={
+          isModalOpen
+        }
+        onCreate={
+          openCreate
+        }
+        onClose={
+          closeModal
+        }
+        budgetToEdit={
+          budgetToEdit
+        }
       />
     </>
   );

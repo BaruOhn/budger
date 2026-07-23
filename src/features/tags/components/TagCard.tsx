@@ -1,23 +1,33 @@
-import {
-  MoreVertical,
-  Tag as TagIcon,
-} from "lucide-react";
+import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 
-import { Tag } from "../types";
+import { cn } from "@/lib/utils";
+
+import type { Tag } from "../types";
+import TagBadge from "./TagBadge";
 
 export default function TagCard({
   tag,
+  pending,
   onEdit,
+  onDelete,
+  onRestore,
 }: {
   tag: Tag;
-  onEdit: (tag: Tag) => void;
+  pending: boolean;
+
+  onEdit?: (tag: Tag) => void;
+
+  onDelete?: (tag: Tag) => void;
+
+  onRestore?: (tag: Tag) => void;
 }) {
   return (
     <article
       className="
-        group
+        group relative
         flex min-h-36
         flex-col justify-between
+        overflow-hidden
         rounded-3xl
         bg-surface
         p-4
@@ -26,67 +36,131 @@ export default function TagCard({
       "
     >
       <div className="flex items-start justify-between gap-3">
-        <div
-          className="
-            relative
-            flex size-11 shrink-0
-            items-center justify-center
-            rounded-3xl
-            bg-surface-subtle
-          "
-        >
-          <TagIcon
-            size={20}
-            style={{
-              color: tag.color,
-            }}
-          />
-
-          <span
-            className="
-              absolute -bottom-1 -right-1
-              size-3.5
-              rounded-full
-              border-2 border-surface
-            "
-            style={{
-              backgroundColor:
-                tag.color,
-            }}
+        <div className="min-w-0 flex-1">
+          <TagBadge
+            label={tag.name}
+            color={tag.color}
+            archived={tag.archived}
+            holeClassName="
+      bg-surface
+      group-hover:bg-surface-hover
+    "
           />
         </div>
 
-        <button
-          type="button"
-          onClick={() => onEdit(tag)}
-          className="
-            flex size-9 shrink-0
-            items-center justify-center
-            rounded-2xl
-            text-foreground-muted
-            transition-colors
-            hover:bg-primary-subtle
-            hover:text-primary
-            focus-visible:outline-none
-            focus-visible:ring-2
-            focus-visible:ring-primary/40
-          "
-          aria-label={`Upravit štítek ${tag.name}`}
+        <div
+          className={cn(
+            "flex items-center gap-1",
+            "rounded-3xl",
+            "bg-surface p-1",
+
+            "md:opacity-0",
+            "md:transition-opacity",
+            "md:group-hover:opacity-100",
+            "md:group-focus-within:opacity-100",
+          )}
+          aria-busy={pending}
         >
-          <MoreVertical size={18} />
-        </button>
+          {tag.archived ? (
+            <button
+              type="button"
+              onClick={() => onRestore?.(tag)}
+              disabled={pending}
+              className="
+                flex size-9
+                items-center justify-center
+                rounded-3xl
+                text-foreground-muted
+                transition-colors
+                hover:bg-success-subtle
+                hover:text-success
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-focus-ring
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+              "
+              aria-label={`Obnovit štítek ${tag.name}`}
+              title="Obnovit"
+            >
+              <RotateCcw size={16} aria-hidden />
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => onEdit?.(tag)}
+                disabled={pending}
+                className="
+                  flex size-9
+                  items-center justify-center
+                  rounded-3xl
+                  text-foreground-muted
+                  transition-colors
+                  hover:bg-primary-subtle
+                  hover:text-primary
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-focus-ring
+                  disabled:cursor-not-allowed
+                  disabled:opacity-50
+                "
+                aria-label={`Upravit štítek ${tag.name}`}
+                title="Upravit"
+              >
+                <Edit2 size={16} aria-hidden />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onDelete?.(tag)}
+                disabled={pending}
+                className="
+                  flex size-9
+                  items-center justify-center
+                  rounded-3xl
+                  text-foreground-muted
+                  transition-colors
+                  hover:bg-danger-subtle
+                  hover:text-danger
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-danger/40
+                  disabled:cursor-not-allowed
+                  disabled:opacity-50
+                "
+                aria-label={`Odstranit štítek ${tag.name}`}
+                title={tag.usage.total > 0 ? "Archivovat" : "Smazat"}
+              >
+                <Trash2 size={16} aria-hidden />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      <p
-        className="
-          mt-5
-          wrap-break-word
-          text-base font-bold
-          text-foreground
-        "
-      >
-        {tag.name}
-      </p>
+      <div className="mt-5">
+        <p className="text-xs font-bold text-foreground-muted">
+          Použití:{" "}
+          <span className="font-black text-foreground">{tag.usage.total}</span>
+        </p>
+
+        {tag.archived && (
+          <span
+            className="
+        mt-2 inline-flex
+        rounded-full
+        bg-surface-active
+        px-2 py-0.5
+        text-[10px] font-black
+        uppercase tracking-wider
+        text-foreground-muted
+      "
+          >
+            Archivováno
+          </span>
+        )}
+      </div>
     </article>
   );
 }

@@ -20,7 +20,7 @@ export default function PageHeader({
   return (
     <header
       className={cn(
-        "px-0 py-6 md:px-2 md:py-8",
+        "px-0 py-6 md:pl-2 md:pr-4 md:py-8",
         className,
       )}
     >

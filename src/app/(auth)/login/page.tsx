@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
-import { registerUser } from "@/features/auth/actions/auth.actions";
+import { registerUser } from "@/features/auth/actions";
 import HeroCopy from "@/features/auth/components/HeroCopy";
 import AuthModal from "@/features/auth/components/AuthModal";
 import MascotScene from "@/features/auth/components/MascotScene";

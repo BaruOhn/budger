@@ -1,11 +1,7 @@
 // src/features/transactions/import/hooks/useImportReview.ts
 "use client";
 
-import {
-  useMemo,
-  useState,
-  useTransition,
-} from "react";
+import { useMemo, useState, useTransition } from "react";
 import { confirmTransactionImport } from "../actions";
 import type {
   EditableImportRow,
@@ -16,47 +12,35 @@ import type {
   ReviewFilter,
   UpdateEditableImportRow,
 } from "../types";
-import {
-  createEditableImportRow,
-  parseAmount,
-} from "../utils/importReview";
+import { createEditableImportRow, parseAmount } from "../utils/importReview";
 import { PAGE_SIZE } from "../../constants";
+import { validateConfirmTransactionImportRows } from "../validation";
 
 interface UseImportReviewParams {
   walletId: string;
   data: ImportReviewData;
 }
 
-export function useImportReview({
-  walletId,
-  data,
-}: UseImportReviewParams) {
+export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const [isPending, startTransition] = useTransition();
 
-  const [rows, setRows] = useState<EditableImportRow[]>(
-    () => data.importBatch.rows.map(createEditableImportRow),
+  const [rows, setRows] = useState<EditableImportRow[]>(() =>
+    data.importBatch.rows.map(createEditableImportRow),
   );
 
-  const [activeFilter, setActiveFilter] =
-    useState<ReviewFilter>("all");
+  const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
 
-  const [visibleCount, setVisibleCount] = useState(
-    PAGE_SIZE,
-  );
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const [selectedRowIds, setSelectedRowIds] =
-    useState<string[]>([]);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
   const categoryById = useMemo(
     () =>
       new Map(
-        data.options.categories.map((category) => [
-          category.value,
-          category,
-        ]),
+        data.options.categories.map((category) => [category.value, category]),
       ),
     [data.options.categories],
   );
@@ -102,18 +86,12 @@ export function useImportReview({
   }, [rows.length, includedRows]);
 
   const filteredRows = useMemo(() => {
-    const normalizedSearch = search
-      .trim()
-      .toLowerCase();
+    const normalizedSearch = search.trim().toLowerCase();
 
     return rows.filter((row) => {
       const category = categoryById.get(row.categoryId);
 
-      const searchableText = [
-        row.note,
-        category?.label ?? "",
-        row.amount,
-      ]
+      const searchableText = [row.note, category?.label ?? "", row.amount]
         .join(" ")
         .toLowerCase();
 
@@ -138,97 +116,65 @@ export function useImportReview({
         return false;
       }
 
-      if (
-        activeFilter === "excluded" &&
-        row.included
-      ) {
+      if (activeFilter === "excluded" && row.included) {
         return false;
       }
 
-      if (
-        categoryFilter &&
-        row.categoryId !== categoryFilter
-      ) {
+      if (categoryFilter && row.categoryId !== categoryFilter) {
         return false;
       }
 
-      if (
-        normalizedSearch &&
-        !searchableText.includes(normalizedSearch)
-      ) {
+      if (normalizedSearch && !searchableText.includes(normalizedSearch)) {
         return false;
       }
 
       return true;
     });
-  }, [
-    rows,
-    activeFilter,
-    search,
-    categoryFilter,
-    categoryById,
-  ]);
+  }, [rows, activeFilter, search, categoryFilter, categoryById]);
 
   const visibleRows = useMemo(
     () => filteredRows.slice(0, visibleCount),
     [filteredRows, visibleCount],
   );
 
-  const hasMoreRows =
-    filteredRows.length > visibleRows.length;
+  const hasMoreRows = filteredRows.length > visibleRows.length;
 
   const selectedRows = useMemo(
-    () =>
-      rows.filter(
-        (row) =>
-          row.included &&
-          selectedRowIds.includes(row.id),
-      ),
+    () => rows.filter((row) => row.included && selectedRowIds.includes(row.id)),
     [rows, selectedRowIds],
   );
 
-  const selectedType =
-    useMemo<ImportTransactionType | null>(() => {
-      const selectedTypes = Array.from(
-        new Set(selectedRows.map((row) => row.type)),
-      );
+  const selectedType = useMemo<ImportTransactionType | null>(() => {
+    const selectedTypes = Array.from(
+      new Set(selectedRows.map((row) => row.type)),
+    );
 
-      if (selectedTypes.length !== 1) {
-        return null;
-      }
+    if (selectedTypes.length !== 1) {
+      return null;
+    }
 
-      return selectedTypes[0] ?? null;
-    }, [selectedRows]);
+    return selectedTypes[0] ?? null;
+  }, [selectedRows]);
 
-  const bulkCategories =
-    useMemo<ImportReviewCategoryOption[]>(() => {
-      if (!selectedType) {
-        return [];
-      }
+  const bulkCategories = useMemo<ImportReviewCategoryOption[]>(() => {
+    if (!selectedType) {
+      return [];
+    }
 
-      return data.options.categories.filter(
-        (category) => category.type === selectedType,
-      );
-    }, [data.options.categories, selectedType]);
+    return data.options.categories.filter(
+      (category) => category.type === selectedType,
+    );
+  }, [data.options.categories, selectedType]);
 
-  const updateRow: UpdateEditableImportRow = (
-    rowId,
-    key,
-    value,
-  ) => {
+  const updateRow: UpdateEditableImportRow = (rowId, key, value) => {
     setRows((currentRows) =>
       currentRows.map((row) =>
-        row.id === rowId
-          ? { ...row, [key]: value }
-          : row,
+        row.id === rowId ? { ...row, [key]: value } : row,
       ),
     );
   };
 
-  const toggleTag = (
-    rowId: string,
-    tagId: string,
-  ) => {
+  const toggleTag = (rowId: string, tagId: string) => {
     setRows((currentRows) =>
       currentRows.map((row) => {
         if (row.id !== rowId) {
@@ -236,9 +182,7 @@ export function useImportReview({
         }
 
         const tagIds = row.tagIds.includes(tagId)
-          ? row.tagIds.filter(
-              (currentTagId) => currentTagId !== tagId,
-            )
+          ? row.tagIds.filter((currentTagId) => currentTagId !== tagId)
           : [...row.tagIds, tagId];
 
         return {
@@ -250,9 +194,7 @@ export function useImportReview({
   };
 
   const toggleRowSelection = (rowId: string) => {
-    const row = rows.find(
-      (currentRow) => currentRow.id === rowId,
-    );
+    const row = rows.find((currentRow) => currentRow.id === rowId);
 
     if (!row?.included) {
       return;
@@ -260,9 +202,7 @@ export function useImportReview({
 
     setSelectedRowIds((currentIds) =>
       currentIds.includes(rowId)
-        ? currentIds.filter(
-            (currentId) => currentId !== rowId,
-          )
+        ? currentIds.filter((currentId) => currentId !== rowId)
         : [...currentIds, rowId],
     );
   };
@@ -273,9 +213,7 @@ export function useImportReview({
 
   const selectVisibleRows = () => {
     setSelectedRowIds(
-      visibleRows
-        .filter((row) => row.included)
-        .map((row) => row.id),
+      visibleRows.filter((row) => row.included).map((row) => row.id),
     );
   };
 
@@ -292,28 +230,20 @@ export function useImportReview({
     );
 
     setSelectedRowIds((currentIds) =>
-      currentIds.filter(
-        (currentId) => currentId !== rowId,
-      ),
+      currentIds.filter((currentId) => currentId !== rowId),
     );
   };
 
-  const applyCategoryToSelectedRows = (
-    categoryId: string,
-  ) => {
+  const applyCategoryToSelectedRows = (categoryId: string) => {
     if (!categoryId || !selectedType) {
       return;
     }
 
-    const selectedCategory =
-      data.options.categories.find(
-        (category) => category.value === categoryId,
-      );
+    const selectedCategory = data.options.categories.find(
+      (category) => category.value === categoryId,
+    );
 
-    if (
-      !selectedCategory ||
-      selectedCategory.type !== selectedType
-    ) {
+    if (!selectedCategory || selectedCategory.type !== selectedType) {
       return;
     }
 
@@ -363,44 +293,65 @@ export function useImportReview({
   };
 
   const loadMoreRows = () => {
-    setVisibleCount(
-      (currentCount) =>
-        currentCount + PAGE_SIZE,
-    );
+    setVisibleCount((currentCount) => currentCount + PAGE_SIZE);
   };
 
   const confirmImport = () => {
     if (includedRows.length === 0) {
-      window.alert(
-        "Vyberte alespoň jednu transakci k uložení.",
-      );
+      window.alert("Vyberte alespoň jednu transakci k uložení.");
+
       return;
     }
 
     if (summary.missingCategories > 0) {
-      window.alert(
-        "Všechny ukládané transakce musí mít vybranou kategorii.",
-      );
+      window.alert("Všechny ukládané transakce musí mít vybranou kategorii.");
+
       return;
     }
 
-    const payload = includedRows.map((row) => ({
+    /*
+     * Nejprve sestavíme hodnoty z editovatelného
+     * formuláře. Neplatná částka se zde převede
+     * na 0 a společná validace ji následně odmítne.
+     */
+    const rawPayload = includedRows.map((row) => ({
       id: row.id,
+
       amount: parseAmount(row.amount),
+
       type: row.type,
+
       date: row.date,
+
       note: row.note || undefined,
+
       categoryId: row.categoryId,
+
       tagIds: row.tagIds,
+
       repeat: row.repeat,
     }));
 
-    startTransition(async () => {
-      await confirmTransactionImport(
-        walletId,
-        data.importBatch.id,
-        payload,
+    let payload: ReturnType<typeof validateConfirmTransactionImportRows>;
+
+    try {
+      /*
+       * Klient i server používají stejná pravidla.
+       * Server validaci přesto vždy provede znovu.
+       */
+      payload = validateConfirmTransactionImportRows(rawPayload);
+    } catch (error) {
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : "Některá importovaná transakce obsahuje neplatné údaje.",
       );
+
+      return;
+    }
+
+    startTransition(() => {
+      confirmTransactionImport(walletId, data.importBatch.id, payload);
     });
   };
 
@@ -424,9 +375,7 @@ export function useImportReview({
     hasMoreRows,
 
     disableConfirm:
-      isPending ||
-      includedRows.length === 0 ||
-      summary.missingCategories > 0,
+      isPending || includedRows.length === 0 || summary.missingCategories > 0,
 
     updateRow,
     toggleTag,

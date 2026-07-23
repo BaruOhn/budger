@@ -26,6 +26,7 @@ CMD ["npx", "prisma", "migrate", "deploy"]
 FROM deps AS seed
 
 COPY prisma ./prisma
+COPY src/config ./src/config
 COPY prisma.config.ts ./prisma.config.ts
 COPY package.json ./package.json
 
@@ -60,3 +61,21 @@ COPY --from=builder /app/prisma ./prisma
 EXPOSE 3000
 
 CMD ["node", "server.js"]
+
+FROM alpine:3.22 AS scheduler
+
+RUN apk add --no-cache \
+  ca-certificates \
+  curl
+
+COPY docker/scheduler/run-recurring.sh \
+  /usr/local/bin/run-recurring
+
+COPY docker/scheduler/entrypoint.sh \
+  /usr/local/bin/scheduler-entrypoint
+
+RUN chmod 755 \
+  /usr/local/bin/run-recurring \
+  /usr/local/bin/scheduler-entrypoint
+
+ENTRYPOINT ["/usr/local/bin/scheduler-entrypoint"]

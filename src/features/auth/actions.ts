@@ -1,8 +1,8 @@
-// src/features/auth/actions/auth.actions.ts
+// src/features/auth/actions.ts
 "use server";
 
 import { randomUUID } from "crypto";
-import { sendPasswordResetEmail } from "../utils/mail";
+import { sendPasswordResetEmail } from "./utils/mail";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 

@@ -34,6 +34,7 @@ export function buildAssistantMessages({
                 "Částky piš v Kč.",
                 "Formátuj odpovědi v jednoduchém Markdownu: krátké odstavce, odrážky a tučné zvýraznění klíčových pojmů.",
                 "Nepoužívej tabulky, nadpisy H1/H2 ani složité formátování.",
+                "Uživateli tykej.",
             ].join("\n"),
         },
         {

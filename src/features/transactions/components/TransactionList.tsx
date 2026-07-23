@@ -106,9 +106,7 @@ export default function TransactionList({
         </h2>
 
         <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
-          Zaznamenejte svou první transakci
-          a získejte dokonalý přehled
-          o svých financích.
+          Zaznamenej svou první transakci a získej dokonalý přehled o svých financích.
         </p>
       </div>
     );

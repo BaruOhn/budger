@@ -21,7 +21,7 @@ export function ProgressCard({
   const isSavings = data.variant === "savings";
 
   return (
-    <Card className="p-6 transition-colors hover:bg-surface-hover">
+    <Card className="p-6 transition-colors hover:bg-surface-hover cursor-pointer">
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 className="text-xl font-black tracking-tight text-foreground">
           {data.title}

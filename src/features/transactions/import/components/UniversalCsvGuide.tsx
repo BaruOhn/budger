@@ -11,7 +11,6 @@ export default function UniversalCsvGuide() {
     <div
       className="
         rounded-3xl
-        border border-border
         bg-surface
         p-5
         md:p-6
@@ -39,9 +38,9 @@ export default function UniversalCsvGuide() {
       </div>
 
       {/* Column documentation */}
-      <div className="mt-5 overflow-x-auto rounded-3xl border border-border">
+      <div className="mt-5 overflow-x-auto rounded-t-3xl">
         <table className="min-w-180 w-full text-left text-sm">
-          <thead className="bg-surface-subtle text-xs uppercase text-foreground-muted">
+          <thead className="bg-primary text-xs uppercase text-foreground-muted">
             <tr>
               <th className="px-4 py-3 font-black">
                 Sloupec

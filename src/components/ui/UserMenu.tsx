@@ -9,7 +9,6 @@ import {
 
 import {
   User,
-  Languages,
   Moon,
   Sun,
   LogOut,
@@ -76,7 +75,7 @@ export function UserMenu() {
   return (
     <div
       ref={menuRef}
-      className="relative"
+      className="relative cursor-pointer"
     >
       <button
         type="button"

@@ -1,160 +1,99 @@
-// src/features/categories/default-categories.ts
+import rawDefaultCategories from "@/config/default-categories.json";
 
-import type {
-  CategoryIconId,
+import { getDefaultColor } from "@/lib/defaultColors";
+
+import {
+  parseCategoryIconId,
+  type CategoryIconId,
 } from "./category-icon-preset";
 
-import type {
-  CategoryType,
-} from "./types";
+import type { CategoryType } from "./types";
 
-interface DefaultCategory {
+interface RawDefaultCategory {
+  key: string;
+  name: string;
+  icon: string;
+  type: string;
+  colorId: string;
+}
+
+export interface DefaultCategory {
   name: string;
   icon: CategoryIconId;
   type: CategoryType;
   color: string;
 }
 
-export const DEFAULT_CATEGORIES = [
-  // Příjmy
-  {
-    name: "Výplata",
-    icon: "salary",
-    type: "income",
-    color: "#A7D977",
-  },
-  {
-    name: "Podnikání",
-    icon: "business",
-    type: "income",
-    color: "#77BFA3",
-  },
-  {
-    name: "Investice",
-    icon: "investments",
-    type: "income",
-    color: "#769EDB",
-  },
-  {
-    name: "Dárky",
-    icon: "gift",
-    type: "income",
-    color: "#FA80A3",
-  },
-  {
-    name: "Příspěvky",
-    icon: "donation",
-    type: "income",
-    color: "#84DCC6",
-  },
-  {
-    name: "Kapesné",
-    icon: "coins",
-    type: "income",
-    color: "#FCB965",
-  },
-  {
-    name: "Vráceno",
-    icon: "refund",
-    type: "income",
-    color: "#C0BDEB",
-  },
-  {
-    name: "Ostatní příjmy",
-    icon: "other-income",
-    type: "income",
-    color: "#ACB4C9",
-  },
+export interface DefaultCategoryDefinition extends DefaultCategory {
+  key: string;
+}
 
-  // Výdaje
-  {
-    name: "Bydlení",
-    icon: "housing",
-    type: "expense",
-    color: "#769EDB",
+function parseDefaultCategoryType(value: string): CategoryType {
+  if (value === "income" || value === "expense") {
+    return value;
+  }
+
+  throw new Error(`Neplatný typ výchozí kategorie "${value}".`);
+}
+
+const definitions = (rawDefaultCategories as RawDefaultCategory[]).map(
+  (definition): DefaultCategoryDefinition => {
+    const type = parseDefaultCategoryType(definition.type);
+
+    const icon = parseCategoryIconId(definition.icon, type);
+
+    /*
+     * parseCategoryIconId vrací fallback.
+     * Porovnáním ověříme, že hodnota
+     * v JSON skutečně představuje platnou ikonu.
+     */
+    if (icon !== definition.icon) {
+      throw new Error(
+        `Neplatná ikona "${definition.icon}" u výchozí kategorie "${definition.name}".`,
+      );
+    }
+
+    return {
+      key: definition.key,
+      name: definition.name,
+      icon,
+      type,
+      color: getDefaultColor(definition.colorId),
+    };
   },
-  {
-    name: "Energie a služby",
-    icon: "utilities",
-    type: "expense",
-    color: "#FCB965",
-  },
-  {
-    name: "Potraviny",
-    icon: "groceries",
-    type: "expense",
-    color: "#FF686B",
-  },
-  {
-    name: "Restaurace",
-    icon: "dining",
-    type: "expense",
-    color: "#FF8B94",
-  },
-  {
-    name: "Doprava",
-    icon: "transport",
-    type: "expense",
-    color: "#6965A8",
-  },
-  {
-    name: "Zdraví",
-    icon: "healthcare",
-    type: "expense",
-    color: "#77BFA3",
-  },
-  {
-    name: "Sport",
-    icon: "sport",
-    type: "expense",
-    color: "#A7D977",
-  },
-  {
-    name: "Drogerie",
-    icon: "drugstore",
-    type: "expense",
-    color: "#84DCC6",
-  },
-  {
-    name: "Zábava",
-    icon: "entertainment",
-    type: "expense",
-    color: "#8D88C9",
-  },
-  {
-    name: "Oblečení",
-    icon: "clothing",
-    type: "expense",
-    color: "#FA80A3",
-  },
-  {
-    name: "Cestování",
-    icon: "travel",
-    type: "expense",
-    color: "#769EDB",
-  },
-  {
-    name: "Pojištění",
-    icon: "insurance",
-    type: "expense",
-    color: "#6965A8",
-  },
-  {
-    name: "Dárky",
-    icon: "gift",
-    type: "expense",
-    color: "#D26075",
-  },
-  {
-    name: "Předplatné",
-    icon: "subscriptions",
-    type: "expense",
-    color: "#C0BDEB",
-  },
-  {
-    name: "Ostatní výdaje",
-    icon: "other-expense",
-    type: "expense",
-    color: "#ACB4C9",
-  },
-] as const satisfies readonly DefaultCategory[];
+);
+
+const keys = new Set(definitions.map((definition) => definition.key));
+
+const categoryIdentities = new Set(
+  definitions.map(
+    (definition) =>
+      `${definition.type}:${definition.name.toLocaleLowerCase("cs-CZ")}`,
+  ),
+);
+
+if (keys.size !== definitions.length) {
+  throw new Error("Výchozí kategorie obsahují duplicitní klíč.");
+}
+
+if (categoryIdentities.size !== definitions.length) {
+  throw new Error(
+    "Výchozí kategorie obsahují duplicitní název pro stejný typ.",
+  );
+}
+
+export const DEFAULT_CATEGORY_DEFINITIONS = Object.freeze(definitions);
+
+export const DEFAULT_CATEGORIES = Object.freeze(
+  definitions.map(
+    (definition): DefaultCategory => ({
+      name: definition.name,
+
+      icon: definition.icon,
+
+      type: definition.type,
+
+      color: definition.color,
+    }),
+  ),
+);

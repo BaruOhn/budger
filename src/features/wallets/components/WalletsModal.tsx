@@ -1,15 +1,7 @@
 "use client";
 
-import React, {
-  useEffect,
-  useState,
-  useTransition,
-} from "react";
-
-import {
-  Check,
-  Wallet,
-} from "lucide-react";
+import React, { useState, useTransition } from "react";
+import { Check, Copy, PackageOpen, Sparkles, Wallet } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -17,119 +9,138 @@ import { Field } from "@/components/ui/Field";
 
 import { cn } from "@/lib/utils";
 
-import {
-  createWallet,
-  updateWallet,
-} from "../actions";
+import { createWallet, updateWallet } from "../actions";
 
-import { WalletData } from "./WalletsClient";
+import type {
+  WalletCopySource,
+  WalletData,
+  WalletSetup,
+  WalletSetupMode,
+} from "../types";
 
-import {
-  DEFAULT_WALLET_COLOR,
-  resolveWalletColor,
-  WALLET_COLORS,
-} from "@/lib/walletColors";
+import { DEFAULT_COLOR, DEFAULT_COLORS } from "@/lib/defaultColors";
+
+interface WalletModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  wallet: WalletData | null;
+
+  sourceWallets: readonly WalletCopySource[];
+}
 
 export default function WalletModal({
   isOpen,
   onClose,
   wallet,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  wallet: WalletData | null;
-}) {
-  const [name, setName] =
-    useState("");
+  sourceWallets,
+}: WalletModalProps) {
+  if (!isOpen) {
+    return null;
+  }
 
-  const [color, setColor] =
-    useState<string>(
-      DEFAULT_WALLET_COLOR,
-    );
+  return (
+    <WalletModalContent
+      key={wallet?.id ?? "new-wallet"}
+      onClose={onClose}
+      wallet={wallet}
+      sourceWallets={sourceWallets}
+    />
+  );
+}
 
-  const [
-    useDefaults,
-    setUseDefaults,
-  ] = useState(true);
+function WalletModalContent({
+  onClose,
+  wallet,
+  sourceWallets,
+}: Omit<WalletModalProps, "isOpen">) {
+  const [name, setName] = useState(() => wallet?.name ?? "");
 
-  const [isPending, startTransition] =
-    useTransition();
+  const [color, setColor] = useState<string>(
+    () => wallet?.color || DEFAULT_COLOR,
+  );
+
+  const [setupMode, setSetupMode] = useState<WalletSetupMode>("defaults");
+
+  const [sourceWalletId, setSourceWalletId] = useState(
+    () => sourceWallets[0]?.id ?? "",
+  );
+
+  const [isPending, startTransition] = useTransition();
 
   const isEditing = Boolean(wallet);
 
-  useEffect(() => {
-    if (
-      wallet &&
-      isOpen
-    ) {
-      setName(wallet.name);
-
-      setColor(
-        resolveWalletColor(
-          wallet.color,
-        ),
-      );
-
+  const changeSetupMode = (mode: WalletSetupMode) => {
+    if (mode === "copy" && sourceWallets.length === 0) {
       return;
     }
 
-    if (isOpen) {
-      setName("");
-      setColor(
-        DEFAULT_WALLET_COLOR,
-      );
-      setUseDefaults(true);
-    }
-  }, [
-    wallet,
-    isOpen,
-  ]);
+    setSetupMode(mode);
 
-  const handleSubmit = (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+    if (mode === "copy" && !sourceWalletId) {
+      setSourceWalletId(sourceWallets[0]?.id ?? "");
+    }
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const trimmedName =
-      name.trim();
+    const trimmedName = name.trim();
 
     if (!trimmedName) {
+      return;
+    }
+
+    const setup: WalletSetup =
+      setupMode === "copy"
+        ? {
+            mode: "copy",
+
+            sourceWalletId,
+          }
+        : setupMode === "defaults"
+          ? {
+              mode: "defaults",
+            }
+          : {
+              mode: "empty",
+            };
+
+    if (!wallet && setup.mode === "copy" && !setup.sourceWalletId) {
+      alert("Vyberte zdrojovou peněženku.");
+
       return;
     }
 
     startTransition(async () => {
       try {
         if (wallet) {
-          await updateWallet(
-            wallet.id,
-            {
-              name: trimmedName,
-              color,
-            },
-          );
+          await updateWallet(wallet.id, {
+            name: trimmedName,
+            color,
+          });
         } else {
           await createWallet({
             name: trimmedName,
+
             color,
-            useDefaultCategories:
-              useDefaults,
+
+            setup,
           });
         }
 
         onClose();
-      } catch {
+      } catch (error) {
         alert(
-          "Peněženku se nepodařilo uložit.",
+          error instanceof Error && error.message
+            ? error.message
+            : "Peněženku se nepodařilo uložit.",
         );
       }
     });
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-    >
+    <Modal isOpen onClose={onClose}>
       <form
         onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-sm flex-col gap-7"
@@ -138,9 +149,7 @@ export default function WalletModal({
         <div className="flex flex-col items-center gap-3 text-center">
           <div>
             <h2 className="text-2xl font-black tracking-tight text-foreground">
-              {isEditing
-                ? "Upravit peněženku"
-                : "Nová peněženka"}
+              {isEditing ? "Upravit peněženku" : "Nová peněženka"}
             </h2>
 
             <p className="mt-2 text-sm font-medium text-foreground-muted">
@@ -151,19 +160,12 @@ export default function WalletModal({
           </div>
         </div>
 
-        <Field
-          label="Název"
-          htmlFor="walletName"
-        >
+        <Field label="Název" htmlFor="walletName">
           <input
             id="walletName"
             type="text"
             value={name}
-            onChange={(event) =>
-              setName(
-                event.target.value,
-              )
-            }
+            onChange={(event) => setName(event.target.value)}
             placeholder="Např. Osobní finance"
             required
             className="
@@ -179,9 +181,7 @@ export default function WalletModal({
 
         {/* Preview */}
         <div className="space-y-3">
-          <p className="text-sm font-extrabold text-foreground-muted">
-            Náhled
-          </p>
+          <p className="text-sm font-extrabold text-foreground-muted">Náhled</p>
 
           <div className="rounded-3xl bg-surface-subtle p-4">
             <div className="flex items-center gap-3">
@@ -194,8 +194,7 @@ export default function WalletModal({
                   text-white
                 "
                 style={{
-                  backgroundColor:
-                    color,
+                  backgroundColor: color,
                 }}
               >
                 <Wallet size={21} />
@@ -207,8 +206,7 @@ export default function WalletModal({
                 </p>
 
                 <p className="truncate font-black text-foreground">
-                  {name.trim() ||
-                    "Název peněženky"}
+                  {name.trim() || "Název peněženky"}
                 </p>
               </div>
             </div>
@@ -222,121 +220,118 @@ export default function WalletModal({
           </legend>
 
           <div className="flex flex-wrap gap-3">
-            {WALLET_COLORS.map(
-              (walletColor) => {
-                const isSelected =
-                  color ===
-                  walletColor;
+            {DEFAULT_COLORS.map((walletColor) => {
+              const isSelected = color === walletColor;
 
-                return (
-                  <button
-                    key={
-                      walletColor
-                    }
-                    type="button"
-                    onClick={() =>
-                      setColor(
-                        walletColor,
-                      )
-                    }
-                    style={{
-                      backgroundColor:
-                        walletColor,
-                    }}
-                    aria-label={`Vybrat barvu ${walletColor}`}
-                    aria-pressed={
-                      isSelected
-                    }
-                    className={cn(
-                      "relative size-10 rounded-full",
-                      "transition-[transform,box-shadow,opacity]",
-                      "focus-visible:outline-none",
-                      "focus-visible:ring-4",
-                      "focus-visible:ring-focus-ring/30",
+              return (
+                <button
+                  key={walletColor}
+                  type="button"
+                  onClick={() => setColor(walletColor)}
+                  style={{
+                    backgroundColor: walletColor,
+                  }}
+                  aria-label={`Vybrat barvu ${walletColor}`}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "relative size-10 rounded-full",
+                    "transition-[transform,box-shadow,opacity]",
+                    "focus-visible:outline-none",
+                    "focus-visible:ring-4",
+                    "focus-visible:ring-focus-ring/30",
 
-                      isSelected
-                        ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-surface"
-                        : "opacity-75 hover:scale-110 hover:opacity-100",
-                    )}
-                  >
-                    {isSelected && (
-                      <Check
-                        size={17}
-                        className="
+                    isSelected
+                      ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-surface"
+                      : "opacity-75 hover:scale-110 hover:opacity-100",
+                  )}
+                >
+                  {isSelected && (
+                    <Check
+                      size={17}
+                      className="
                           absolute inset-0
                           m-auto
                           text-white
                         "
-                      />
-                    )}
-                  </button>
-                );
-              },
-            )}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
 
-        {/* Default setup */}
+        {/* Initial setup */}
         {!wallet && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={
-              useDefaults
-            }
-            onClick={() =>
-              setUseDefaults(
-                (current) =>
-                  !current,
-              )
-            }
-            className={cn(
-              "flex w-full items-center justify-between gap-4",
-              "rounded-3xl border p-4",
-              "text-left",
-              "transition-[background-color,border-color]",
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-extrabold text-foreground-muted">
+              Počáteční nastavení
+            </legend>
 
-              useDefaults
-                ? "border-primary/20 bg-primary-subtle"
-                : "border-border bg-surface-subtle",
-            )}
-          >
-            <div>
-              <p className="text-sm font-black text-foreground">
-                Výchozí kategorie a štítky
-              </p>
+            <div
+              role="radiogroup"
+              aria-label="Počáteční nastavení peněženky"
+              className="grid gap-2"
+            >
+              <SetupOption
+                checked={setupMode === "defaults"}
+                title="Výchozí sada"
+                description="Vytvoří standardní kategorie a štítky Budgeru."
+                icon={<Sparkles size={18} aria-hidden />}
+                onClick={() => changeSetupMode("defaults")}
+              />
 
-              <p className="mt-1 text-xs font-medium leading-relaxed text-foreground-muted">
-                Budger ti vytvoří sadu kategorií a štítků, abys mohl/a začít hned.
-              </p>
+              <SetupOption
+                checked={setupMode === "copy"}
+                title="Zkopírovat z peněženky"
+                description={
+                  sourceWallets.length > 0
+                    ? "Přenese aktivní kategorie a štítky včetně názvů, ikon a barev."
+                    : "Nejdřív musí existovat jiná peněženka."
+                }
+                icon={<Copy size={18} aria-hidden />}
+                disabled={sourceWallets.length === 0}
+                onClick={() => changeSetupMode("copy")}
+              />
+
+              <SetupOption
+                checked={setupMode === "empty"}
+                title="Prázdná peněženka"
+                description="Kategorie a štítky si vytvoříte později ručně."
+                icon={<PackageOpen size={18} aria-hidden />}
+                onClick={() => changeSetupMode("empty")}
+              />
             </div>
 
-            <span
-              className={cn(
-                "relative h-8 w-14 shrink-0",
-                "rounded-full",
-                "transition-colors",
-
-                useDefaults
-                  ? "bg-primary"
-                  : "bg-surface-active",
-              )}
-            >
-              <span
-                className={cn(
-                  "absolute top-1 size-6",
-                  "rounded-full",
-                  "bg-primary-foreground",
-                  "shadow-sm",
-                  "transition-transform",
-
-                  useDefaults
-                    ? "translate-x-7"
-                    : "translate-x-1",
-                )}
-              />
-            </span>
-          </button>
+            {setupMode === "copy" && (
+              <Field label="Zdrojová peněženka" htmlFor="source-wallet">
+                <select
+                  id="source-wallet"
+                  value={sourceWalletId}
+                  onChange={(event) => setSourceWalletId(event.target.value)}
+                  disabled={isPending}
+                  required
+                  className="
+            w-full
+            cursor-pointer
+            bg-transparent
+            py-2
+            font-bold
+            text-foreground
+            outline-none
+            disabled:cursor-not-allowed
+            disabled:opacity-60
+          "
+                >
+                  {sourceWallets.map((sourceWallet) => (
+                    <option key={sourceWallet.id} value={sourceWallet.id}>
+                      {sourceWallet.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </fieldset>
         )}
 
         <Button
@@ -345,7 +340,8 @@ export default function WalletModal({
           type="submit"
           disabled={
             isPending ||
-            !name.trim()
+            !name.trim() ||
+            (!wallet && setupMode === "copy" && !sourceWalletId)
           }
           className="mt-2 h-16"
         >
@@ -358,4 +354,82 @@ export default function WalletModal({
       </form>
     </Modal>
   );
+  function SetupOption({
+    checked,
+    title,
+    description,
+    icon,
+    disabled = false,
+    onClick,
+  }: {
+    checked: boolean;
+    title: string;
+    description: string;
+    icon: React.ReactNode;
+    disabled?: boolean;
+    onClick: () => void;
+  }) {
+    return (
+      <button
+        type="button"
+        role="radio"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={onClick}
+        className={cn(
+          "flex w-full items-start gap-4",
+          "rounded-3xl border p-4",
+          "text-left",
+          "transition-colors",
+          "focus-visible:outline-none",
+          "focus-visible:ring-2",
+          "focus-visible:ring-focus-ring",
+          "disabled:cursor-not-allowed",
+          "disabled:opacity-50",
+
+          checked
+            ? "border-primary/20 bg-primary-subtle"
+            : "border-border bg-surface-subtle hover:bg-surface-hover",
+        )}
+      >
+        <span
+          className={cn(
+            "flex size-10 shrink-0",
+            "items-center justify-center",
+            "rounded-3xl",
+
+            checked
+              ? "bg-primary text-primary-foreground"
+              : "bg-surface-active text-foreground-muted",
+          )}
+        >
+          {icon}
+        </span>
+
+        <span className="min-w-0">
+          <span className="block text-sm font-black text-foreground">
+            {title}
+          </span>
+
+          <span className="mt-1 block text-xs font-medium leading-relaxed text-foreground-muted">
+            {description}
+          </span>
+        </span>
+
+        <span
+          aria-hidden
+          className={cn(
+            "ml-auto mt-1",
+            "flex size-5 shrink-0",
+            "items-center justify-center",
+            "rounded-full border-2",
+
+            checked ? "border-primary bg-primary" : "border-border-strong",
+          )}
+        >
+          {checked && <Check size={12} className="text-primary-foreground" />}
+        </span>
+      </button>
+    );
+  }
 }

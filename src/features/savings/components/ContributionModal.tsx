@@ -2,41 +2,81 @@
 
 import React, {
   useEffect,
+  useMemo,
   useState,
   useTransition,
 } from "react";
-
-import { PlusCircle } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
 import {
+  isDateOnlyString,
+} from "@/lib/dateOnly";
+
+import type {
+  MonthKey,
+} from "@/lib/history/period";
+
+import {
+  getContributionDateBounds,
+  getDefaultContributionDate,
+} from "../contribution-date";
+
+import {
   createContribution,
   updateContribution,
 } from "../actions";
 
-import { SavingsContributionItem } from "../types";
+import type {
+  SavingsContributionItem,
+} from "../types";
 
 export default function ContributionModal({
   isOpen,
   onClose,
   walletId,
   goalId,
+  monthKey,
   contributionToEdit,
 }: {
   isOpen: boolean;
   onClose: () => void;
   walletId: string;
   goalId: string;
+  monthKey: MonthKey;
   contributionToEdit?: SavingsContributionItem | null;
 }) {
-  const [amount, setAmount] =
-    useState("");
+  const [
+    amount,
+    setAmount,
+  ] = useState("");
 
-  const [isPending, startTransition] =
-    useTransition();
+  const [
+    contributionDate,
+    setContributionDate,
+  ] = useState(() =>
+    getDefaultContributionDate(
+      monthKey,
+    ),
+  );
+
+  const [
+    isPending,
+    startTransition,
+  ] = useTransition();
+
+  const dateBounds =
+    useMemo(
+      () =>
+        getContributionDateBounds(
+          monthKey,
+        ),
+      [
+        monthKey,
+      ],
+    );
 
   useEffect(() => {
     if (
@@ -47,15 +87,26 @@ export default function ContributionModal({
         contributionToEdit.amount.toString(),
       );
 
+      setContributionDate(
+        contributionToEdit.rawDate,
+      );
+
       return;
     }
 
     if (isOpen) {
       setAmount("");
+
+      setContributionDate(
+        getDefaultContributionDate(
+          monthKey,
+        ),
+      );
     }
   }, [
     isOpen,
     contributionToEdit,
+    monthKey,
   ]);
 
   const handleSubmit = (
@@ -67,7 +118,9 @@ export default function ContributionModal({
       Number(amount);
 
     if (
-      !numericAmount ||
+      !Number.isFinite(
+        numericAmount,
+      ) ||
       numericAmount <= 0
     ) {
       alert(
@@ -77,33 +130,53 @@ export default function ContributionModal({
       return;
     }
 
-    startTransition(async () => {
-      try {
-        if (contributionToEdit) {
-          await updateContribution(
-            walletId,
-            contributionToEdit.id,
-            {
-              amount: numericAmount,
-            },
-          );
-        } else {
-          await createContribution(
-            walletId,
-            goalId,
-            {
-              amount: numericAmount,
-            },
+    if (
+      !isDateOnlyString(
+        contributionDate,
+      )
+    ) {
+      alert(
+        "Vyberte platné datum vkladu.",
+      );
+
+      return;
+    }
+
+    startTransition(
+      async () => {
+        try {
+          const payload = {
+            amount:
+              numericAmount,
+
+            date:
+              contributionDate,
+          };
+
+          if (
+            contributionToEdit
+          ) {
+            await updateContribution(
+              walletId,
+              contributionToEdit.id,
+              payload,
+            );
+          } else {
+            await createContribution(
+              walletId,
+              goalId,
+              payload,
+            );
+          }
+
+          onClose();
+        } catch {
+          alert(
+            "Při ukládání vkladu došlo k chybě.",
           );
         }
-
-        onClose();
-      } catch {
-        alert(
-          "Při ukládání vkladu došlo k chybě.",
-        );
-      }
-    });
+      },
+    );
   };
 
   return (
@@ -125,7 +198,7 @@ export default function ContributionModal({
 
             <p className="mt-2 text-sm font-medium text-foreground-muted">
               {contributionToEdit
-                ? "Upravte částku uloženého vkladu."
+                ? "Upravte částku nebo datum uloženého vkladu."
                 : "Každý krok vás posouvá blíž k cíli."}
             </p>
           </div>
@@ -164,12 +237,47 @@ export default function ContributionModal({
           />
         </Field>
 
+        <Field
+          label="Datum vkladu"
+          htmlFor="contrib-date"
+        >
+          <input
+            id="contrib-date"
+            type="date"
+            value={
+              contributionDate
+            }
+            min={
+              dateBounds.min
+            }
+            max={
+              dateBounds.max
+            }
+            onChange={(event) =>
+              setContributionDate(
+                event.target.value,
+              )
+            }
+            required
+            className="
+              w-full
+              bg-transparent
+              py-2
+              font-semibold
+              text-foreground
+              outline-none
+            "
+          />
+        </Field>
+
         <div className="pt-2">
           <Button
             variant="primary"
             size="lg"
             type="submit"
-            disabled={isPending}
+            disabled={
+              isPending
+            }
             className="h-16 w-full text-lg"
           >
             {isPending

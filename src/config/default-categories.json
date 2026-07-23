@@ -1,0 +1,163 @@
+[
+  {
+    "key": "salary",
+    "name": "Výplata",
+    "icon": "salary",
+    "type": "income",
+    "colorId": "green"
+  },
+  {
+    "key": "business",
+    "name": "Podnikání",
+    "icon": "business",
+    "type": "income",
+    "colorId": "teal"
+  },
+  {
+    "key": "investments",
+    "name": "Investice",
+    "icon": "investments",
+    "type": "income",
+    "colorId": "blue"
+  },
+  {
+    "key": "giftsIncome",
+    "name": "Dárky",
+    "icon": "gift",
+    "type": "income",
+    "colorId": "pink"
+  },
+  {
+    "key": "donation",
+    "name": "Příspěvky",
+    "icon": "donation",
+    "type": "income",
+    "colorId": "mint"
+  },
+  {
+    "key": "allowance",
+    "name": "Kapesné",
+    "icon": "coins",
+    "type": "income",
+    "colorId": "amber"
+  },
+  {
+    "key": "refund",
+    "name": "Vráceno",
+    "icon": "refund",
+    "type": "income",
+    "colorId": "light-lavender"
+  },
+  {
+    "key": "otherIncome",
+    "name": "Ostatní příjmy",
+    "icon": "other-income",
+    "type": "income",
+    "colorId": "slate"
+  },
+  {
+    "key": "housing",
+    "name": "Bydlení",
+    "icon": "housing",
+    "type": "expense",
+    "colorId": "blue"
+  },
+  {
+    "key": "utilities",
+    "name": "Energie a služby",
+    "icon": "utilities",
+    "type": "expense",
+    "colorId": "amber"
+  },
+  {
+    "key": "groceries",
+    "name": "Potraviny",
+    "icon": "groceries",
+    "type": "expense",
+    "colorId": "red"
+  },
+  {
+    "key": "dining",
+    "name": "Restaurace",
+    "icon": "dining",
+    "type": "expense",
+    "colorId": "coral"
+  },
+  {
+    "key": "transport",
+    "name": "Doprava",
+    "icon": "transport",
+    "type": "expense",
+    "colorId": "violet"
+  },
+  {
+    "key": "healthcare",
+    "name": "Zdraví",
+    "icon": "healthcare",
+    "type": "expense",
+    "colorId": "teal"
+  },
+  {
+    "key": "sport",
+    "name": "Sport",
+    "icon": "sport",
+    "type": "expense",
+    "colorId": "green"
+  },
+  {
+    "key": "drugstore",
+    "name": "Drogerie",
+    "icon": "drugstore",
+    "type": "expense",
+    "colorId": "mint"
+  },
+  {
+    "key": "entertainment",
+    "name": "Zábava",
+    "icon": "entertainment",
+    "type": "expense",
+    "colorId": "lavender"
+  },
+  {
+    "key": "clothing",
+    "name": "Oblečení",
+    "icon": "clothing",
+    "type": "expense",
+    "colorId": "pink"
+  },
+  {
+    "key": "travel",
+    "name": "Cestování",
+    "icon": "travel",
+    "type": "expense",
+    "colorId": "blue"
+  },
+  {
+    "key": "insurance",
+    "name": "Pojištění",
+    "icon": "insurance",
+    "type": "expense",
+    "colorId": "violet"
+  },
+  {
+    "key": "giftsExpense",
+    "name": "Dárky",
+    "icon": "gift",
+    "type": "expense",
+    "colorId": "rose"
+  },
+  {
+    "key": "subscriptions",
+    "name": "Předplatné",
+    "icon": "subscriptions",
+    "type": "expense",
+    "colorId": "light-lavender"
+  },
+  {
+    "key": "otherExpense",
+    "name": "Ostatní výdaje",
+    "icon": "other-expense",
+    "type": "expense",
+    "colorId": "slate"
+  }
+]

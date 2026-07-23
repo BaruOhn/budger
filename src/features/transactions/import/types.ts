@@ -1,15 +1,33 @@
-import type { Prisma } from "@prisma/client";
-import type { ImportBankId } from "../constants";
+import type {
+  Prisma,
+} from "@prisma/client";
 
-/**
- * Kalendářní datum bez času a časového pásma.
- * Formát: YYYY-MM-DD
- */
-export type DateOnlyString = string;
+import type {
+  DateOnlyString,
+} from "@/lib/dateOnly";
+
+import type {
+  ImportBankId,
+} from "../constants";
+
+export type {
+  DateOnlyString,
+} from "@/lib/dateOnly";
 
 export type ImportTransactionType =
   | "income"
   | "expense";
+
+export type TransactionImportStatus =
+  | "pending"
+  | "confirmed"
+  | "cancelled";
+
+export type RepeatValue =
+  | "none"
+  | "weekly"
+  | "monthly"
+  | "yearly";
 
 export interface ParsedImportTransaction {
   date: DateOnlyString;
@@ -23,16 +41,11 @@ export interface ParsedImportTransaction {
 
 export interface BankParser {
   bankId: ImportBankId;
+
   parse: (
     input: string,
   ) => ParsedImportTransaction[];
 }
-
-export type RepeatValue =
-  | "none"
-  | "weekly"
-  | "monthly"
-  | "yearly";
 
 export type ReviewFilter =
   | "all"
@@ -44,16 +57,17 @@ export type ReviewFilter =
 export interface ImportReviewCategoryOption {
   value: string;
   label: string;
-  type: string;
+  type: ImportTransactionType;
 }
 
 export interface ImportReviewTagOption {
   id: string;
   label: string;
+  color: string;
 }
 
 export interface ImportReviewRepeatOption {
-  value: string;
+  value: RepeatValue;
   label: string;
 }
 
@@ -61,27 +75,33 @@ export interface ImportReviewRow {
   id: string;
   date: DateOnlyString;
   amount: number;
-  type: string;
+  type: ImportTransactionType;
   note: string | null;
   counterparty: string | null;
   variableSymbol: string | null;
   categoryId: string | null;
   tagIds: string[];
-  repeat: string;
+  repeat: RepeatValue;
 }
 
 export interface ImportReviewData {
   importBatch: {
     id: string;
-    bankId: string;
+    bankId: ImportBankId;
     fileName: string;
-    status: string;
+    status: TransactionImportStatus;
     rows: ImportReviewRow[];
   };
+
   options: {
-    categories: ImportReviewCategoryOption[];
-    tags: ImportReviewTagOption[];
-    repeats: ImportReviewRepeatOption[];
+    categories:
+      ImportReviewCategoryOption[];
+
+    tags:
+      ImportReviewTagOption[];
+
+    repeats:
+      ImportReviewRepeatOption[];
   };
 }
 
@@ -95,6 +115,23 @@ export interface EditableImportRow {
   tagIds: string[];
   repeat: RepeatValue;
   included: boolean;
+}
+
+/**
+ * Payload odeslaný z kontrolní stránky
+ * do serverové action.
+ *
+ * Server musí všechny hodnoty znovu ověřit.
+ */
+export interface ConfirmTransactionImportRowInput {
+  id: string;
+  amount: number;
+  type: ImportTransactionType;
+  date: DateOnlyString;
+  note?: string;
+  categoryId: string;
+  tagIds: string[];
+  repeat: RepeatValue;
 }
 
 export interface ImportReviewSummary {

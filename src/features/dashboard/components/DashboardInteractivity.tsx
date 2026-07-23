@@ -6,10 +6,10 @@ import AddTransactionModal from "@/features/transactions/components/AddTransacti
 import { TRANSACTION_ACTIONS } from "@/features/transactions/constants";
 import { AddTransactionFormOptions } from "@/features/transactions/types";
 
-export function DashboardInteractivity({ 
-  walletId, 
-  formOptions 
-}: { 
+export function DashboardInteractivity({
+  walletId,
+  formOptions,
+}: {
   walletId: string;
   formOptions: AddTransactionFormOptions;
 }) {
@@ -22,12 +22,15 @@ export function DashboardInteractivity({
         onAction={(id) => id === "manual" && setIsModalOpen(true)}
       />
 
-      <AddTransactionModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        options={formOptions}
-        walletId={walletId}
-      />
+      {isModalOpen && (
+        <AddTransactionModal
+          key="dashboard-new-transaction"
+          isOpen
+          onClose={() => setIsModalOpen(false)}
+          options={formOptions}
+          walletId={walletId}
+        />
+      )}
     </>
   );
 }

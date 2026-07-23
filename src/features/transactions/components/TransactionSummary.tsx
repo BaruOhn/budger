@@ -1,3 +1,7 @@
+import type {
+  ReactNode,
+} from "react";
+
 import {
   TrendingUp,
   TrendingDown,
@@ -6,7 +10,7 @@ import {
 
 import PageHeader from "@/components/ui/PageHeader";
 
-import {
+import type {
   TransactionSummaryData,
 } from "../types";
 
@@ -15,9 +19,11 @@ import SummaryCard from "./SummaryCard";
 export default function TransactionSummary({
   data,
   hasTransactions,
+  rightContent,
 }: {
   data: TransactionSummaryData;
   hasTransactions: boolean;
+  rightContent?: ReactNode;
 }) {
   const balanceTone =
     data.balance > 0
@@ -30,6 +36,7 @@ export default function TransactionSummary({
     <PageHeader
       label="Transakce"
       title={data.periodLabel}
+      rightContent={rightContent}
     >
       {hasTransactions && (
         <div className="grid gap-3 sm:grid-cols-3">

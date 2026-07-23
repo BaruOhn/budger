@@ -1,14 +1,22 @@
+// src/features/navigation/components/Sidebar.tsx
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import {
+  usePathname,
+  useSearchParams,
+} from "next/navigation";
 import { ArrowLeft, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import Brand from "@/components/ui/Brand";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
 import { cn } from "@/lib/utils";
+
+import {
+  HISTORY_MONTH_QUERY_PARAM,
+} from "@/lib/history/period";
 
 import type { NavItem } from "../types";
 
@@ -21,6 +29,13 @@ type SidebarProps = {
 
 export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
   const pathname = usePathname();
+  const searchParams =
+    useSearchParams();
+
+  const selectedMonth =
+    searchParams.get(
+      HISTORY_MONTH_QUERY_PARAM,
+    );
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -34,11 +49,37 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
     setTheme(isDark ? "light" : "dark");
   };
 
-  const buildHref = (path: string) => {
-    if (path === "/") return `/${walletId}`;
+  const buildPath = (
+    path: string,
+  ) => {
+    if (path === "/") {
+      return `/${walletId}`;
+    }
 
-    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    const normalizedPath =
+      path.startsWith("/")
+        ? path
+        : `/${path}`;
+
     return `/${walletId}${normalizedPath}`;
+  };
+
+  const addSelectedMonth = (
+    href: string,
+  ) => {
+    if (!selectedMonth) {
+      return href;
+    }
+
+    const params =
+      new URLSearchParams();
+
+    params.set(
+      HISTORY_MONTH_QUERY_PARAM,
+      selectedMonth,
+    );
+
+    return `${href}?${params.toString()}`;
   };
 
   return (
@@ -67,14 +108,24 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
             {PRIMARY_NAV.map((item) => {
               if (item.type !== "link") return null;
 
-              const fullHref = buildHref(item.href);
+              const fullPath =
+                buildPath(item.href);
+
+              const fullHref =
+                addSelectedMonth(
+                  fullPath,
+                );
 
               return (
                 <li key={item.name}>
                   <SidebarLink
                     item={item}
                     fullHref={fullHref}
-                    isActive={isItemActive(fullHref, pathname, walletId)}
+                    isActive={isItemActive(
+                      fullPath,
+                      pathname,
+                      walletId,
+                    )}
                   />
                 </li>
               );
@@ -103,7 +154,13 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
                     );
                   }
 
-                  const fullHref = buildHref(item.href);
+                  const fullPath =
+                    buildPath(item.href);
+
+                  const fullHref =
+                    addSelectedMonth(
+                      fullPath,
+                    );
 
                   return (
                     <li key={item.name}>
@@ -111,7 +168,11 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
                         item={item}
                         fullHref={fullHref}
                         variant="secondary"
-                        isActive={isItemActive(fullHref, pathname, walletId)}
+                        isActive={isItemActive(
+                          fullPath,
+                          pathname,
+                          walletId,
+                        )}
                       />
                     </li>
                   );

@@ -1,3 +1,4 @@
+// src/app/(dashboard)/[walletId]/pravidelne/page.tsx
 import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import RecurringClientPage from "@/features/recurring-transactions/components/RecurringClientPage";

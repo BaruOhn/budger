@@ -1,3 +1,7 @@
+import type {
+  DateOnlyString,
+} from "@/lib/dateOnly";
+
 export interface SavingsGoal {
   id: string;
   name: string;
@@ -10,7 +14,12 @@ export interface SavingsContributionItem {
   id: string;
   label: string;
   amount: number;
-  rawDate?: string; // PŘIDÁNO
+
+  /*
+   * Kalendářní datum bez časového pásma.
+   * Používá se při následné editaci.
+   */
+  rawDate: DateOnlyString;
 }
 
 export interface SavingsContributionGroup {
@@ -22,4 +31,24 @@ export interface SavingsContributionGroup {
 export interface SavingsPageData {
   goal: SavingsGoal;
   groups: SavingsContributionGroup[];
+}
+
+export interface SaveSavingsContributionInput {
+  amount: number;
+  date: DateOnlyString;
+}
+
+export interface CreateSavingsGoalInput {
+  name: string;
+  targetAmount: number;
+
+  initialContribution?: {
+    amount: number;
+    date: DateOnlyString;
+  };
+}
+
+export interface UpdateSavingsGoalInput {
+  name: string;
+  targetAmount: number;
 }

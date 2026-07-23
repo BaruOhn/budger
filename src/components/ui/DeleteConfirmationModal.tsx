@@ -36,7 +36,7 @@ export default function DeleteConfirmationModal({
   confirmLabel = "Trvale smazat",
   pendingLabel = "Mažu...",
   cancelLabel = "Zrušit",
-  errorMessage = "Mazání se nepodařilo dokončit. Zkuste to prosím znovu.",
+  errorMessage = "Mazání se nepodařilo dokončit. Zkus to prosím znovu.",
 }: DeleteConfirmationModalProps) {
   const titleId = useId();
   const descriptionId = useId();

@@ -1,136 +1,440 @@
 import { prisma } from "@/lib/prisma";
-import { requireWalletAccess } from "@/lib/auth-utils";
-import { DashboardData } from "./types";
-import { AddTransactionFormOptions } from "@/features/transactions/types";
 
-export async function getDashboardData(walletId: string): Promise<DashboardData & { formOptions: AddTransactionFormOptions }> {
-  await requireWalletAccess(walletId);
+import {
+  requireWalletAccess,
+} from "@/lib/auth-utils";
 
-  const now = new Date();
-  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-  
-  const monthNames = ["Leden", "Únor", "Březen", "Duben", "Květen", "Červen", "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"];
-  const monthLabel = monthNames[now.getMonth()];
+import {
+  getAddTransactionFormOptions,
+} from "@/features/transactions/getAddTransactionFormOptions";
 
-  // 1. Načtení transakcí pro aktuální měsíc
-  const transactions = await prisma.transaction.findMany({
-    where: { walletId, date: { gte: firstDay, lte: lastDay } },
-    include: { category: true }
-  });
+import type {
+  HistoryPeriod,
+} from "@/lib/history/period";
+
+import type {
+  DashboardData,
+} from "./types";
+
+interface GetDashboardDataInput {
+  walletId: string;
+
+  period: Pick<
+    HistoryPeriod,
+    | "start"
+    | "endExclusive"
+    | "label"
+  >;
+}
+
+export async function getDashboardData({
+  walletId,
+  period,
+}: GetDashboardDataInput): Promise<DashboardData> {
+  await requireWalletAccess(
+    walletId,
+  );
+
+  const [
+    transactions,
+    activeBudget,
+    latestGoal,
+    formOptions,
+  ] = await Promise.all([
+    /*
+     * Všechny transakce vybraného měsíce
+     * slouží pro příjmy, výdaje a bilanci.
+     *
+     * Výjimky potřebujeme pro samostatný
+     * výpočet aktivního rozpočtu.
+     */
+    prisma.transaction.findMany({
+      where: {
+        walletId,
+
+        date: {
+          gte: period.start,
+          lt: period.endExclusive,
+        },
+      },
+
+      select: {
+        amount: true,
+        type: true,
+        categoryId: true,
+
+        category: {
+          select: {
+            name: true,
+          },
+        },
+
+        budgetExclusions: {
+          select: {
+            budgetId: true,
+          },
+        },
+      },
+    }),
+
+    /*
+     * Aktivní rozpočet je poslední rozpočet,
+     * se kterým uživatel ve vybraném měsíci
+     * interagoval.
+     */
+    prisma.budget.findFirst({
+      where: {
+        walletId,
+        startDate: period.start,
+        endDate:
+          period.endExclusive,
+      },
+
+      include: {
+        categoryLimits: {
+          include: {
+            /*
+             * Název potřebujeme i pro kategorie,
+             * které zatím nemají žádnou útratu.
+             */
+            category: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+
+      orderBy: [
+        {
+          lastActivityAt:
+            "desc",
+        },
+        {
+          createdAt:
+            "desc",
+        },
+      ],
+    }),
+
+    /*
+     * Spořicí cíl je globální.
+     * Výběr měsíce jeho celkový stav neomezuje.
+     */
+    prisma.savingsGoal.findFirst({
+      where: {
+        walletId,
+      },
+
+      include: {
+        contributions: {
+          select: {
+            amount: true,
+          },
+        },
+      },
+
+      orderBy: [
+        {
+          updatedAt: "desc",
+        },
+        {
+          createdAt: "desc",
+        },
+      ],
+    }),
+
+    getAddTransactionFormOptions(
+      walletId,
+    ),
+  ]);
 
   let totalIncome = 0;
   let totalExpenses = 0;
-  const categorySpent: Record<string, { name: string, spent: number }> = {};
 
-  transactions.forEach(t => {
-    if (t.type === "income") {
-      totalIncome += t.amount;
-    } else if (t.type === "expense") {
-      totalExpenses += t.amount;
-      if (!categorySpent[t.categoryId]) {
-        categorySpent[t.categoryId] = { name: t.category.name, spent: 0 };
+  /*
+   * Kategorie aktivního rozpočtu jsou jedinými
+   * kategoriemi, jejichž výdaje se započítávají
+   * do rozpočtové karty.
+   */
+  const activeBudgetCategoryIds =
+    new Set(
+      activeBudget
+        ?.categoryLimits.map(
+          (limit) =>
+            limit.categoryId,
+        ) ?? [],
+    );
+
+  const budgetSpentByCategory =
+    new Map<string, number>();
+
+  let activeBudgetSpent = 0;
+
+  transactions.forEach(
+    (transaction) => {
+      const amount =
+        Math.abs(
+          transaction.amount,
+        );
+
+      if (
+        transaction.type ===
+        "income"
+      ) {
+        totalIncome += amount;
+        return;
       }
-      categorySpent[t.categoryId].spent += t.amount;
-    }
-  });
 
-  // 2. Načtení aktivního rozpočtu pro aktuální měsíc
-  const activeBudget = await prisma.budget.findFirst({
-    where: { walletId, startDate: { lte: now }, endDate: { gte: now } },
-    include: { categoryLimits: true }
-  });
+      if (
+        transaction.type !==
+        "expense"
+      ) {
+        return;
+      }
 
-  let budgetData = { 
-    title: "Měsíční rozpočet", 
-    currentAmount: totalExpenses, 
-    targetAmount: 0, 
-    note: "Nemáte nastavený rozpočet pro tento měsíc.", 
-    variant: "budget" as const 
+      /*
+       * Celkové výdaje dashboardu zahrnují
+       * všechny výdaje vybraného měsíce.
+       */
+      totalExpenses += amount;
+
+      if (!activeBudget) {
+        return;
+      }
+
+      if (
+        !activeBudgetCategoryIds.has(
+          transaction.categoryId,
+        )
+      ) {
+        return;
+      }
+
+      const isExcluded =
+        transaction.budgetExclusions.some(
+          (exclusion) =>
+            exclusion.budgetId ===
+            activeBudget.id,
+        );
+
+      if (isExcluded) {
+        return;
+      }
+
+      /*
+       * Tato transakce odpovídá pravidlům
+       * aktivního rozpočtu.
+       */
+      activeBudgetSpent += amount;
+
+      const currentCategorySpent =
+        budgetSpentByCategory.get(
+          transaction.categoryId,
+        ) ?? 0;
+
+      budgetSpentByCategory.set(
+        transaction.categoryId,
+        currentCategorySpent +
+          amount,
+      );
+    },
+  );
+
+  /*
+   * Karta nyní zobrazuje konkrétní aktivní
+   * rozpočet, nikoliv obecný měsíční součet.
+   */
+  const budgetData = {
+    title:
+      activeBudget?.name ??
+      "Měsíční rozpočet",
+
+    currentAmount:
+      activeBudget
+        ? activeBudgetSpent
+        : 0,
+
+    targetAmount:
+      activeBudget?.totalAmount ??
+      0,
+
+    note: activeBudget
+      ? activeBudget.note?.trim() ||
+        "Rozpočet je nastavený pro vybraný měsíc."
+      : "Nemáte nastavený rozpočet pro tento měsíc.",
+
+    variant: "budget" as const,
   };
 
-  if (activeBudget) {
-    budgetData.targetAmount = activeBudget.totalAmount;
-    budgetData.note = `Aktivní rozpočet: ${activeBudget.name}`;
-  }
-
-  // 3. Načtení hlavního cíle spoření (vezmeme ten s nejvyšším targetAmount nebo první)
-  const mainGoal = await prisma.savingsGoal.findFirst({
-    where: { walletId },
-    include: { contributions: true },
-    orderBy: { targetAmount: 'desc' }
-  });
-
-  let savingsData = { 
-    title: "Cíle spoření", 
-    currentAmount: 0, 
-    targetAmount: 0, 
-    note: "Zatím nemáte žádný cíl spoření.", 
-    variant: "savings" as const 
+  let savingsData = {
+    title: "Cíl spoření",
+    currentAmount: 0,
+    targetAmount: 0,
+    note: "Zatím nemáte žádný cíl spoření.",
+    variant: "savings" as const,
   };
 
-  if (mainGoal) {
-    const savedAmount = mainGoal.contributions.reduce((sum, c) => sum + c.amount, 0);
+  if (latestGoal) {
+    const savedAmount =
+      latestGoal.contributions.reduce(
+        (
+          sum,
+          contribution,
+        ) =>
+          sum +
+          contribution.amount,
+        0,
+      );
+
     savingsData = {
-      title: `Cíl: ${mainGoal.name}`,
-      currentAmount: savedAmount,
-      targetAmount: mainGoal.targetAmount,
-      note: savedAmount >= mainGoal.targetAmount ? "Skvělá práce! Cíl je splněn." : "Pokračujte ve spoření, blížíte se k cíli.",
-      variant: "savings" as const
+      title:
+        `Cíl: ${latestGoal.name}`,
+
+      currentAmount:
+        savedAmount,
+
+      targetAmount:
+        latestGoal.targetAmount,
+
+      note:
+        savedAmount >=
+        latestGoal.targetAmount
+          ? "Skvělá práce! Cíl je splněn."
+          : "Pokračujte ve spoření, blížíte se k cíli.",
+
+      variant: "savings" as const,
     };
   }
 
-  // 4. Výpočet breakdownu kategorií
-  const categories = Object.entries(categorySpent).map(([id, data]) => {
-    let limit = 0;
-    if (activeBudget) {
-      const catLimit = activeBudget.categoryLimits.find(c => c.categoryId === id);
-      if (catLimit) limit = catLimit.amount;
-    }
-    
-    let remaining = Math.max(limit - data.spent, 0);
-    let progress = limit > 0 ? (data.spent / limit) * 100 : (data.spent > 0 ? 100 : 0);
-    let status: "safe" | "warning" | "danger" | "neutral" = "neutral";
-    
-    if (limit > 0) {
-      if (progress >= 100) status = "danger";
-      else if (progress >= 80) status = "warning";
-      else status = "safe";
-    }
+  /*
+   * Kategoriální přehled vychází přímo
+   * z limitů aktivního rozpočtu.
+   *
+   * Díky tomu zobrazíme i kategorii s nulovým
+   * čerpáním a naopak nezobrazíme kategorie,
+   * které do rozpočtu nepatří.
+   */
+  const categories =
+    (
+      activeBudget
+        ?.categoryLimits.map(
+          (limit) => {
+            const spentAmount =
+              budgetSpentByCategory.get(
+                limit.categoryId,
+              ) ?? 0;
 
-    return {
-      id,
-      name: data.name,
-      spentAmount: data.spent,
-      remainingAmount: remaining,
-      progressPercent: Math.min(progress, 100),
-      status
-    };
-  }).sort((a, b) => b.spentAmount - a.spentAmount).slice(0, 5); // Zobrazíme top 5 největších výdajů
+            const remainingAmount =
+              Math.max(
+                limit.amount -
+                  spentAmount,
+                0,
+              );
 
-  // 5. Načtení dat pro formulář "Přidat transakci"
-  const [allCategories, allTags] = await Promise.all([
-    prisma.category.findMany({ where: { walletId }, orderBy: { name: 'asc' } }),
-    prisma.tag.findMany({ where: { walletId }, orderBy: { name: 'asc' } })
-  ]);
+            const rawProgress =
+              limit.amount > 0
+                ? (
+                    spentAmount /
+                    limit.amount
+                  ) * 100
+                : spentAmount > 0
+                  ? 100
+                  : 0;
 
-  const formOptions = {
-    categories: allCategories.map(c => ({ value: c.id, label: c.name })),
-    repeats: [],
-    tags: allTags.map(t => ({ id: t.id, label: t.name }))
-  };
+            let status:
+              | "safe"
+              | "warning"
+              | "danger"
+              | "neutral" =
+              "neutral";
+
+            if (
+              limit.amount > 0
+            ) {
+              if (
+                rawProgress >= 100
+              ) {
+                status = "danger";
+              } else if (
+                rawProgress >= 80
+              ) {
+                status = "warning";
+              } else {
+                status = "safe";
+              }
+            }
+
+            return {
+              id:
+                limit.categoryId,
+
+              name:
+                limit.category.name,
+
+              spentAmount,
+
+              remainingAmount,
+
+              progressPercent:
+                Math.min(
+                  rawProgress,
+                  100,
+                ),
+
+              status,
+            };
+          },
+        ) ?? []
+    )
+      .sort(
+        (a, b) =>
+          b.spentAmount -
+          a.spentAmount,
+      )
+      .slice(0, 5);
 
   return {
-    overview: { monthLabel, forecastAmount: totalIncome - totalExpenses },
-    income: { label: "Příjmy", amount: totalIncome, tone: "income" },
-    expenses: { label: "Výdaje", amount: -totalExpenses, tone: "expense" }, // Výdaje zobrazujeme jako záporné
-    insight: { 
-      title: "Tip od Budgera", 
-      message: "Prozatím statický tip: Nezapomínejte si pravidelně zaznamenávat své transakce pro co nejpřesnější přehled." 
+    overview: {
+      monthLabel:
+        period.label,
+
+      forecastAmount:
+        totalIncome -
+        totalExpenses,
     },
-    budget: budgetData,
-    savings: savingsData,
+
+    income: {
+      label: "Příjmy",
+      amount: totalIncome,
+      tone: "income",
+    },
+
+    expenses: {
+      label: "Výdaje",
+
+      amount:
+        -totalExpenses,
+
+      tone: "expense",
+    },
+
+    insight: {
+      title: "Tip od Budgera",
+
+      message:
+        "Nezapomínejte si pravidelně zaznamenávat své transakce pro co nejpřesnější přehled.",
+    },
+
+    budget:
+      budgetData,
+
+    savings:
+      savingsData,
+
     categories,
-    formOptions
+
+    formOptions,
   };
 }

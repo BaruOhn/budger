@@ -1,11 +1,6 @@
 "use client";
 
-import React, {
-  useEffect,
-  useMemo,
-  useState,
-  useTransition,
-} from "react";
+import React, { useMemo, useState, useTransition } from "react";
 
 import { Grid2x2 } from "lucide-react";
 
@@ -14,22 +9,16 @@ import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import {
-  BudgetCategoryOption,
-  BudgetEditData,
-} from "../types";
+import { BudgetCategoryOption, BudgetEditData } from "../types";
+
+import type { MonthKey } from "@/lib/history/period";
 
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 
-import {
-  createBudget,
-  updateBudget,
-} from "../actions";
+import { createBudget, updateBudget } from "../actions";
 
-const parseAmount = (
-  value: string,
-) => {
+const parseAmount = (value: string) => {
   const digits = value.replace(/[^\d]/g, "");
 
   return digits ? Number(digits) : 0;
@@ -40,68 +29,58 @@ export default function CreateBudgetModal({
   onClose,
   categories,
   walletId,
+  monthKey,
+  monthLabel,
   budgetToEdit,
 }: {
   isOpen: boolean;
   onClose: () => void;
   categories: BudgetCategoryOption[];
   walletId: string;
+  monthKey: MonthKey;
+  monthLabel: string;
   budgetToEdit?: BudgetEditData | null;
 }) {
-  const [totalAmount, setTotalAmount] =
-    useState("");
+  const [name, setName] = useState(() => budgetToEdit?.name ?? "");
 
-  const [useCategories, setUseCategories] =
-    useState(true);
+  const [totalAmount, setTotalAmount] = useState(() =>
+    budgetToEdit ? String(budgetToEdit.totalAmount) : "",
+  );
 
-  const [
-    categoryAmounts,
-    setCategoryAmounts,
-  ] = useState<Record<string, string>>({});
+  const [useCategories, setUseCategories] = useState(() =>
+    budgetToEdit ? Object.keys(budgetToEdit.categoryLimits).length > 0 : true,
+  );
 
-  const [isPending, startTransition] =
-    useTransition();
+  const [categoryAmounts, setCategoryAmounts] = useState<
+    Record<string, string>
+  >(() =>
+    Object.fromEntries(
+      Object.entries(budgetToEdit?.categoryLimits ?? {}).map(
+        ([categoryId, amount]) => [categoryId, String(amount)],
+      ),
+    ),
+  );
 
-  useEffect(() => {
-    if (isOpen && budgetToEdit) {
-      setTotalAmount(
-        budgetToEdit.totalAmount.toString(),
-      );
+  const [isPending, startTransition] = useTransition();
 
-      const limits: Record<string, string> =
-        {};
+  const visibleCategories = useMemo(() => {
+    const existingCategoryIds = new Set(
+      Object.keys(budgetToEdit?.categoryLimits ?? {}),
+    );
 
-      Object.entries(
-        budgetToEdit.categoryLimits,
-      ).forEach(([id, value]) => {
-        limits[id] = value.toString();
-      });
-
-      setCategoryAmounts(limits);
-
-      setUseCategories(
-        Object.keys(limits).length > 0,
-      );
-
-      return;
-    }
-
-    if (isOpen) {
-      setTotalAmount("");
-      setCategoryAmounts({});
-      setUseCategories(true);
-    }
-  }, [isOpen, budgetToEdit]);
+    return categories.filter(
+      (category) => !category.archived || existingCategoryIds.has(category.id),
+    );
+  }, [categories, budgetToEdit]);
 
   const stats = useMemo(() => {
     const total = parseAmount(totalAmount);
 
     const allocated = useCategories
       ? Object.values(categoryAmounts).reduce(
-        (sum, value) =>
-          sum + parseAmount(value),
-        0,
-      )
+          (sum, value) => sum + parseAmount(value),
+          0,
+        )
       : 0;
 
     const balance = total - allocated;
@@ -110,125 +89,67 @@ export default function CreateBudgetModal({
       total,
       allocated,
 
-      remaining: Math.max(
-        balance,
-        0,
-      ),
+      remaining: Math.max(balance, 0),
 
-      overAllocated: Math.max(
-        -balance,
-        0,
-      ),
+      overAllocated: Math.max(-balance, 0),
     };
-  }, [
-    totalAmount,
-    categoryAmounts,
-    useCategories,
-  ]);
+  }, [totalAmount, categoryAmounts, useCategories]);
 
-  const handleSubmit = (
-    event: React.FormEvent,
-  ) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
+    const normalizedName = name.trim();
+
+    if (!normalizedName) {
+      alert("Zadejte název rozpočtu.");
+
+      return;
+    }
+
     if (stats.total <= 0) {
-      alert(
-        "Zadejte platnou celkovou částku rozpočtu.",
-      );
+      alert("Zadejte platnou celkovou částku rozpočtu.");
 
       return;
     }
 
     if (stats.overAllocated > 0) {
-      alert(
-        "Součet limitů kategorií nesmí překročit celkový rozpočet.",
-      );
+      alert("Součet limitů kategorií nesmí překročit celkový rozpočet.");
 
       return;
     }
 
-    const now = new Date();
-
-    const startDate = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1,
-    );
-
-    const endDate = new Date(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      0,
-      23,
-      59,
-      59,
-    );
-
-    const monthNames = [
-      "Leden",
-      "Únor",
-      "Březen",
-      "Duben",
-      "Květen",
-      "Červen",
-      "Červenec",
-      "Srpen",
-      "Září",
-      "Říjen",
-      "Listopad",
-      "Prosinec",
-    ];
-
-    const budgetName =
-      `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
-
-    const finalCategoryLimits: Record<
-      string,
-      number
-    > = {};
+    const finalCategoryLimits: Record<string, number> = {};
 
     if (useCategories) {
-      Object.entries(categoryAmounts).forEach(
-        ([id, value]) => {
-          const amount =
-            parseAmount(value);
+      Object.entries(categoryAmounts).forEach(([id, value]) => {
+        const amount = parseAmount(value);
 
-          if (amount > 0) {
-            finalCategoryLimits[id] =
-              amount;
-          }
-        },
-      );
+        if (amount > 0) {
+          finalCategoryLimits[id] = amount;
+        }
+      });
     }
 
     startTransition(async () => {
       try {
         if (budgetToEdit) {
-          await updateBudget(
-            walletId,
-            budgetToEdit.id,
-            {
-              totalAmount: stats.total,
-              categoryLimits:
-                finalCategoryLimits,
-            },
-          );
+          await updateBudget(walletId, budgetToEdit.id, {
+            name: normalizedName,
+            totalAmount: stats.total,
+            categoryLimits: finalCategoryLimits,
+          });
         } else {
           await createBudget(walletId, {
-            name: budgetName,
+            name: normalizedName,
+            month: monthKey,
             totalAmount: stats.total,
-            startDate,
-            endDate,
-            categoryLimits:
-              finalCategoryLimits,
+            categoryLimits: finalCategoryLimits,
           });
         }
 
         onClose();
       } catch {
-        alert(
-          "Při ukládání rozpočtu došlo k chybě.",
-        );
+        alert("Při ukládání rozpočtu došlo k chybě.");
       }
     });
   };
@@ -243,13 +164,43 @@ export default function CreateBudgetModal({
         onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-2xl flex-col gap-8"
       >
+        <div className="space-y-3">
+          <label
+            htmlFor="budget-name"
+            className="text-sm font-extrabold uppercase tracking-wider text-foreground-muted"
+          >
+            Název rozpočtu
+          </label>
+
+          <input
+            id="budget-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Např. Rodinný rozpočet"
+            required
+            className={cn(
+              "h-14 w-full",
+              "rounded-3xl",
+              "border border-border",
+              "bg-surface-subtle px-5",
+              "font-bold text-foreground",
+              "outline-none",
+              "placeholder:text-foreground-disabled",
+              "focus:border-primary",
+              "focus:bg-surface",
+              "focus:ring-4",
+              "focus:ring-focus-ring/20",
+            )}
+          />
+        </div>
+
         {/* Celková částka */}
         <div className="space-y-3">
           <label
             htmlFor="budget-total"
             className="text-sm font-extrabold uppercase tracking-wider text-foreground-muted"
           >
-            Celkový rozpočet (aktuální měsíc)
+            Celkový rozpočet ({monthLabel})
           </label>
 
           <div
@@ -273,11 +224,7 @@ export default function CreateBudgetModal({
               id="budget-total"
               inputMode="numeric"
               value={totalAmount}
-              onChange={(event) =>
-                setTotalAmount(
-                  event.target.value,
-                )
-              }
+              onChange={(event) => setTotalAmount(event.target.value)}
               className={cn(
                 "h-20 flex-1",
                 "bg-transparent px-4",
@@ -318,8 +265,7 @@ export default function CreateBudgetModal({
               </p>
 
               <p className="text-balance text-sm font-bold text-foreground-muted">
-                Nastavit specifické limity pro
-                každou kategorii
+                Nastavit specifické limity pro každou kategorii
               </p>
             </div>
           </div>
@@ -328,11 +274,7 @@ export default function CreateBudgetModal({
             type="button"
             role="switch"
             aria-checked={useCategories}
-            onClick={() =>
-              setUseCategories(
-                (current) => !current,
-              )
-            }
+            onClick={() => setUseCategories((current) => !current)}
             className={cn(
               "relative h-9 w-16 shrink-0",
               "rounded-full border-2",
@@ -349,9 +291,7 @@ export default function CreateBudgetModal({
                 "bg-primary-foreground",
                 "shadow-md",
                 "transition-transform duration-300",
-                useCategories
-                  ? "translate-x-0"
-                  : "translate-x-1",
+                useCategories ? "translate-x-0" : "translate-x-1",
               )}
             />
           </button>
@@ -361,71 +301,79 @@ export default function CreateBudgetModal({
         {useCategories && (
           <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto pr-2">
-              {categories.map(
-                (category) => (
-                  <div
-                    key={category.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
-                  >
-                    <CategoryIcon
-                      icon={category.icon}
-                      color={category.color}
-                      size={40}
-                    />
+              {visibleCategories.map((category) => (
+                <div
+                  key={category.id}
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
+                >
+                  <CategoryIcon
+                    icon={category.icon}
+                    color={category.color}
+                    size={40}
+                  />
 
+                  <div className="min-w-0">
                     <p className="truncate text-base font-extrabold text-foreground">
                       {category.name}
                     </p>
 
-                    <div
-                      className={cn(
-                        "flex h-12 w-32 items-center",
-                        "rounded-3xl",
-                        "border border-border",
-                        "bg-surface-subtle px-3",
-                        "transition-[background-color,border-color,box-shadow]",
-                        "focus-within:border-primary",
-                        "focus-within:bg-surface",
-                        "focus-within:ring-4",
-                        "focus-within:ring-focus-ring/20",
-                        "md:w-48",
-                      )}
-                    >
-                      <span className="text-sm font-black text-foreground-muted">
-                        Kč
+                    {category.archived && (
+                      <span
+                        className="
+        mt-1 inline-flex
+        rounded-full
+        bg-surface-active
+        px-2 py-0.5
+        text-[10px] font-black
+        uppercase tracking-wider
+        text-foreground-muted
+      "
+                      >
+                        Archivováno
                       </span>
-
-                      <input
-                        inputMode="numeric"
-                        value={
-                          categoryAmounts[
-                          category.id
-                          ] ?? ""
-                        }
-                        onChange={(event) =>
-                          setCategoryAmounts(
-                            (current) => ({
-                              ...current,
-                              [category.id]:
-                                event.target
-                                  .value,
-                            }),
-                          )
-                        }
-                        className={cn(
-                          "h-full w-full",
-                          "bg-transparent px-2",
-                          "text-right text-base font-black",
-                          "text-foreground",
-                          "outline-none",
-                          "placeholder:text-foreground-disabled",
-                        )}
-                        placeholder="0"
-                      />
-                    </div>
+                    )}
                   </div>
-                ),
-              )}
+
+                  <div
+                    className={cn(
+                      "flex h-12 w-32 items-center",
+                      "rounded-3xl",
+                      "border border-border",
+                      "bg-surface-subtle px-3",
+                      "transition-[background-color,border-color,box-shadow]",
+                      "focus-within:border-primary",
+                      "focus-within:bg-surface",
+                      "focus-within:ring-4",
+                      "focus-within:ring-focus-ring/20",
+                      "md:w-48",
+                    )}
+                  >
+                    <span className="text-sm font-black text-foreground-muted">
+                      Kč
+                    </span>
+
+                    <input
+                      inputMode="numeric"
+                      value={categoryAmounts[category.id] ?? ""}
+                      onChange={(event) =>
+                        setCategoryAmounts((current) => ({
+                          ...current,
+                          [category.id]: event.target.value,
+                        }))
+                      }
+                      className={cn(
+                        "h-full w-full",
+                        "bg-transparent px-2",
+                        "text-right text-base font-black",
+                        "text-foreground",
+                        "outline-none",
+                        "placeholder:text-foreground-disabled",
+                      )}
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
 
             <div
@@ -443,9 +391,7 @@ export default function CreateBudgetModal({
                   <>
                     Limity překračují rozpočet o{" "}
                     <span className="font-black text-danger">
-                      {formatCurrency(
-                        stats.overAllocated,
-                      )}
+                      {formatCurrency(stats.overAllocated)}
                     </span>
                   </>
                 ) : (
@@ -454,19 +400,12 @@ export default function CreateBudgetModal({
                     <span
                       className={cn(
                         "font-black",
-                        stats.remaining === 0
-                          ? "text-success"
-                          : "text-primary",
+                        stats.remaining === 0 ? "text-success" : "text-primary",
                       )}
                     >
-                      {formatCurrency(
-                        stats.remaining,
-                      )}
+                      {formatCurrency(stats.remaining)}
                     </span>{" "}
-                    z{" "}
-                    {formatCurrency(
-                      stats.total,
-                    )}
+                    z {formatCurrency(stats.total)}
                   </>
                 )}
               </p>

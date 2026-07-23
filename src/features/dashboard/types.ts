@@ -1,3 +1,5 @@
+import { AddTransactionFormOptions } from "../transactions/types";
+
 export interface DashboardOverview {
   monthLabel: string;
   forecastAmount: number;
@@ -39,4 +41,5 @@ export interface DashboardData {
   budget: ProgressCardData;
   savings: ProgressCardData;
   categories: CategoryItem[];
+  formOptions: AddTransactionFormOptions;
 }

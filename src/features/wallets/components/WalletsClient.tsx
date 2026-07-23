@@ -1,18 +1,10 @@
 "use client";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  ArrowRight,
-  Edit2,
-  Plus,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, Edit2, Plus, Trash2, Wallet } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/formatters";
@@ -24,63 +16,34 @@ import WalletModal from "./WalletsModal";
 
 import { deleteWallet } from "../actions";
 
-import {
-  resolveWalletColor,
-} from "@/lib/walletColors";
+import { DEFAULT_COLOR } from "@/lib/defaultColors";
 
-export type WalletData = {
-  id: string;
-  name: string;
-  color: string;
-  balance: number;
-};
+import type { WalletData } from "../types";
 
 export default function WalletsClient({
   initialWallets,
 }: {
   initialWallets: WalletData[];
 }) {
-  const [
-    isWalletModalOpen,
-    setIsWalletModalOpen,
-  ] = useState(false);
+  const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
 
-  const [
-    walletToEdit,
-    setWalletToEdit,
-  ] =
-    useState<WalletData | null>(
-      null,
-    );
+  const [walletToEdit, setWalletToEdit] = useState<WalletData | null>(null);
 
-  const [
-    isDeleteModalOpen,
-    setIsDeleteModalOpen,
-  ] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const [
-    walletToDelete,
-    setWalletToDelete,
-  ] =
-    useState<WalletData | null>(
-      null,
-    );
+  const [walletToDelete, setWalletToDelete] = useState<WalletData | null>(null);
 
   const openCreate = () => {
     setWalletToEdit(null);
     setIsWalletModalOpen(true);
   };
 
-  const openEdit = (
-    wallet: WalletData,
-  ) => {
+  const openEdit = (wallet: WalletData) => {
     setWalletToEdit(wallet);
     setIsWalletModalOpen(true);
   };
 
-  const openDelete = (
-    wallet: WalletData,
-  ) => {
+  const openDelete = (wallet: WalletData) => {
     setWalletToDelete(wallet);
     setIsDeleteModalOpen(true);
   };
@@ -97,9 +60,7 @@ export default function WalletsClient({
 
   const handleDeleteWallet = async () => {
     if (!walletToDelete) {
-      throw new Error(
-        "Nebyla vybrána peněženka ke smazání.",
-      );
+      throw new Error("Nebyla vybrána peněženka ke smazání.");
     }
 
     await deleteWallet(walletToDelete.id);
@@ -162,8 +123,7 @@ export default function WalletsClient({
           </h2>
 
           <p className="mt-4 max-w-sm font-medium leading-relaxed text-foreground-muted">
-            Vytvoř si svou první peněženku
-            a začni mít své finance pod
+            Vytvoř si svou první peněženku a začni mít své finance pod
             kontrolou.
           </p>
 
@@ -174,93 +134,74 @@ export default function WalletsClient({
             onClick={openCreate}
             className="mt-8 w-fit"
           >
-            <Plus size={19} />
             Vytvořit peněženku
           </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {initialWallets.map(
-            (wallet) => {
-              const walletColor =
-                resolveWalletColor(
-                  wallet.color,
-                );
+          {initialWallets.map((wallet) => {
+            const walletColor = wallet.color || DEFAULT_COLOR;
 
-              return (
-                <article
-                  key={wallet.id}
+            return (
+              <article
+                key={wallet.id}
+                className={cn(
+                  "group relative overflow-hidden",
+                  "rounded-3xl",
+                  "bg-surface",
+                  "transition-[transform,background-color,border-color,box-shadow]",
+                  "hover:bg-surface-hover",
+                  "hover:shadow-lg",
+                )}
+              >
+                {/* Quick actions */}
+                <div
                   className={cn(
-                    "group relative overflow-hidden",
-                    "rounded-3xl",
-                    "border border-border",
-                    "bg-surface",
-                    "transition-[transform,background-color,border-color,box-shadow]",
-                    "hover:-translate-y-1",
-                    "hover:border-primary/20",
-                    "hover:bg-surface-hover",
-                    "hover:shadow-lg",
+                    "absolute right-4 top-4 z-20",
+                    "flex gap-1",
+                    "opacity-0 transition-opacity",
+                    "group-hover:opacity-100",
+                    "group-focus-within:opacity-100",
                   )}
                 >
-                  {/* Quick actions */}
-                  <div
+                  <button
+                    type="button"
+                    onClick={() => openEdit(wallet)}
                     className={cn(
-                      "absolute right-4 top-4 z-20",
-                      "flex gap-1",
-                      "opacity-0 transition-opacity",
-                      "group-hover:opacity-100",
-                      "group-focus-within:opacity-100",
+                      "flex size-10 items-center justify-center",
+                      "rounded-3xl",
+                      "bg-surface-subtle",
+                      "text-foreground-muted",
+                      "transition-colors",
+                      "hover:bg-primary-subtle",
+                      "hover:text-primary",
                     )}
+                    aria-label={`Upravit peněženku ${wallet.name}`}
                   >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openEdit(
-                          wallet,
-                        )
-                      }
-                      className={cn(
-                        "flex size-10 items-center justify-center",
-                        "rounded-3xl",
-                        "bg-surface-subtle",
-                        "text-foreground-muted",
-                        "transition-colors",
-                        "hover:bg-primary-subtle",
-                        "hover:text-primary",
-                      )}
-                      aria-label={`Upravit peněženku ${wallet.name}`}
-                    >
-                      <Edit2 size={16} />
-                    </button>
+                    <Edit2 size={16} />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openDelete(
-                          wallet,
-                        )
-                      }
-                      className={cn(
-                        "flex size-10 items-center justify-center",
-                        "rounded-3xl",
-                        "bg-surface-subtle",
-                        "text-foreground-muted",
-                        "transition-colors",
-                        "hover:bg-danger-subtle",
-                        "hover:text-danger",
-                      )}
-                      aria-label={`Smazat peněženku ${wallet.name}`}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-
-                  <Link
-                    href={`/${wallet.id}`}
-                    className="block h-full p-7"
+                  <button
+                    type="button"
+                    onClick={() => openDelete(wallet)}
+                    className={cn(
+                      "flex size-10 items-center justify-center",
+                      "rounded-3xl",
+                      "bg-surface-subtle",
+                      "text-foreground-muted",
+                      "transition-colors",
+                      "hover:bg-danger-subtle",
+                      "hover:text-danger",
+                    )}
+                    aria-label={`Smazat peněženku ${wallet.name}`}
                   >
-                    <div
-                      className="
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+
+                <Link href={`/${wallet.id}`} className="block h-full p-7">
+                  <div
+                    className="
                         mb-6
                         flex size-12
                         items-center justify-center
@@ -268,71 +209,63 @@ export default function WalletsClient({
                         text-white
                         shadow-md
                       "
-                      style={{
-                        backgroundColor:
-                          walletColor,
-                      }}
-                    >
-                      <Wallet size={24} />
-                    </div>
+                    style={{
+                      backgroundColor: walletColor,
+                    }}
+                  >
+                    <Wallet size={24} />
+                  </div>
 
-                    <h2 className="truncate pr-16 text-xl font-black text-foreground">
-                      {wallet.name}
-                    </h2>
+                  <h2 className="truncate pr-16 text-xl font-black text-foreground">
+                    {wallet.name}
+                  </h2>
 
-                    <p
-                      className={cn(
-                        "mt-2 text-2xl font-black tracking-tight",
+                  <p
+                    className={cn(
+                      "mt-2 text-2xl font-black tracking-tight",
 
-                        wallet.balance < 0
-                          ? "text-danger"
-                          : "text-foreground",
-                      )}
-                    >
-                      {formatCurrency(
-                        wallet.balance,
-                      )}
-                    </p>
+                      wallet.balance < 0 ? "text-danger" : "text-foreground",
+                    )}
+                  >
+                    {formatCurrency(wallet.balance)}
+                  </p>
 
-                    <div
-                      className="
+                  <div
+                    className="
                         mt-8
                         flex items-center gap-2
                         text-sm font-bold
                         text-foreground-muted
                         transition-colors
-                        group-hover:text-primary
+                        group-hover:text-foreground
                       "
-                    >
-                      Vstoupit
-
-                      <ArrowRight
-                        size={16}
-                        className="
+                  >
+                    Vstoupit
+                    <ArrowRight
+                      size={16}
+                      className="
                           transition-transform
                           group-hover:translate-x-1
                         "
-                      />
-                    </div>
-                  </Link>
+                    />
+                  </div>
+                </Link>
 
-                  {/* Decorative identity strip */}
-                  <div
-                    className="
+                {/* Decorative identity strip */}
+                <div
+                  className="
                       pointer-events-none
                       absolute bottom-0 left-0
                       h-1.5 w-full
                       opacity-70
                     "
-                    style={{
-                      backgroundColor:
-                        walletColor,
-                    }}
-                  />
-                </article>
-              );
-            },
-          )}
+                  style={{
+                    backgroundColor: walletColor,
+                  }}
+                />
+              </article>
+            );
+          })}
 
           {/* Add card */}
           <button
@@ -342,12 +275,9 @@ export default function WalletsClient({
               "group flex min-h-64",
               "flex-col items-center justify-center",
               "rounded-3xl",
-              "border-2 border-dashed border-border-strong",
               "bg-surface-subtle",
               "p-8",
               "transition-[transform,background-color,border-color]",
-              "hover:-translate-y-1",
-              "hover:border-primary/30",
               "hover:bg-primary-subtle",
             )}
           >
@@ -366,9 +296,7 @@ export default function WalletsClient({
               <Plus size={24} />
             </div>
 
-            <span className="font-black text-foreground">
-              Přidat další
-            </span>
+            <span className="font-black text-foreground">Přidat další</span>
 
             <span className="mt-1 text-sm font-medium text-foreground-muted">
               Vytvořit novou peněženku
@@ -378,35 +306,28 @@ export default function WalletsClient({
       )}
 
       <WalletModal
-        isOpen={
-          isWalletModalOpen
-        }
-        onClose={
-          closeWalletModal
-        }
+        isOpen={isWalletModalOpen}
+        onClose={closeWalletModal}
         wallet={walletToEdit}
+        sourceWallets={initialWallets}
       />
 
       <DeleteConfirmationModal
-        isOpen={
-          isDeleteModalOpen &&
-          walletToDelete !== null
-        }
+        isOpen={isDeleteModalOpen && walletToDelete !== null}
         onClose={closeDeleteModal}
         onConfirm={handleDeleteWallet}
         title="Smazat peněženku?"
         confirmLabel="Trvale smazat peněženku"
         pendingLabel="Mažu peněženku..."
-        errorMessage="Peněženku se nepodařilo smazat. Zkuste to prosím znovu."
+        errorMessage="Peněženku se nepodařilo smazat. Zkus to prosím znovu."
         description={
           <>
             Peněženka{" "}
             <strong className="font-black text-foreground">
               {walletToDelete?.name}
             </strong>{" "}
-            bude odstraněna společně s transakcemi,
-            kategoriemi, rozpočty, štítky a dalšími
-            souvisejícími daty.{" "}
+            bude odstraněna společně s transakcemi, kategoriemi, rozpočty,
+            štítky a dalšími souvisejícími daty.{" "}
             <strong className="text-foreground">
               Tuto akci nelze vrátit zpět.
             </strong>

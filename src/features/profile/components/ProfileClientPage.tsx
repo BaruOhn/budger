@@ -268,7 +268,7 @@ export default function ProfileClientPage({
         title="Smazat uživatelský účet?"
         confirmLabel="Ano, trvale smazat účet"
         pendingLabel="Mažu účet..."
-        errorMessage="Při mazání účtu došlo k chybě. Zkuste to prosím znovu."
+        errorMessage="Při mazání účtu došlo k chybě. Zkus to prosím znovu."
         description={
           <>
             Účet společně se všemi

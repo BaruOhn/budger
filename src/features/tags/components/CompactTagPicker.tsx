@@ -1,8 +1,8 @@
-import {
-  Plus,
-  X,
-} from "lucide-react";
-import type { ImportReviewTagOption } from "../types";
+//src/features/tags/components/CompactTagPicker.tsx
+import { Plus, X } from "lucide-react";
+import type { ImportReviewTagOption } from "../../transactions/import/types";
+
+import TagBadge from "@/features/tags/components/TagBadge";
 
 interface CompactTagPickerProps {
   selectedTagIds: string[];
@@ -21,13 +21,9 @@ export function CompactTagPicker({
     return null;
   }
 
-  const selectedTags = tags.filter((tag) =>
-    selectedTagIds.includes(tag.id),
-  );
+  const selectedTags = tags.filter((tag) => selectedTagIds.includes(tag.id));
 
-  const unselectedTags = tags.filter(
-    (tag) => !selectedTagIds.includes(tag.id),
-  );
+  const unselectedTags = tags.filter((tag) => !selectedTagIds.includes(tag.id));
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -37,30 +33,41 @@ export function CompactTagPicker({
           type="button"
           disabled={disabled}
           onClick={() => onToggle(tag.id)}
-          title="Odebrat štítek"
+          title={`Odebrat štítek ${tag.label}`}
+          aria-label={`Odebrat štítek ${tag.label}`}
           className="
-            group
-            flex h-6 items-center gap-1
-            rounded-3xl
-            bg-accent-subtle
-            pl-2 pr-1.5
-            text-[11px] font-bold
-            text-foreground
-            transition-colors
-            hover:text-accent
-            disabled:cursor-not-allowed
-            disabled:opacity-60
-          "
+      group relative
+      inline-flex max-w-full
+      rounded-xl
+      p-0.5
+      transition-[opacity,transform,box-shadow]
+      hover:scale-[1.02]
+      focus-visible:outline-none
+      focus-visible:ring-2
+      focus-visible:ring-focus-ring
+      disabled:cursor-not-allowed
+      disabled:opacity-60
+    "
         >
-          {tag.label}
+          <TagBadge label={tag.label} color={tag.color} />
 
-          <X
-            size={10}
+          <span
+            aria-hidden
             className="
-              opacity-50
-              group-hover:opacity-100
-            "
-          />
+        absolute -right-1 -top-1
+        flex size-4
+        items-center justify-center
+        rounded-full
+        bg-surface-active
+        text-foreground-muted
+        shadow-sm
+        transition-colors
+        group-hover:bg-danger-subtle
+        group-hover:text-danger
+      "
+          >
+            <X size={10} />
+          </span>
         </button>
       ))}
 
@@ -78,10 +85,7 @@ export function CompactTagPicker({
             hover:text-foreground
           "
         >
-          <Plus
-            size={10}
-            className="mr-1 shrink-0"
-          />
+          <Plus size={10} className="mr-1 shrink-0" />
 
           <select
             value=""
@@ -94,7 +98,7 @@ export function CompactTagPicker({
               }
             }}
             className="
-              w-12.5
+              w-14
               cursor-pointer
               appearance-none
               bg-transparent
@@ -103,15 +107,10 @@ export function CompactTagPicker({
               disabled:cursor-not-allowed
             "
           >
-            <option value="">
-              Štítek
-            </option>
+            <option value="">Přidat</option>
 
             {unselectedTags.map((tag) => (
-              <option
-                key={tag.id}
-                value={tag.id}
-              >
+              <option key={tag.id} value={tag.id}>
                 {tag.label}
               </option>
             ))}

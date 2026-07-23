@@ -71,7 +71,7 @@ export default function AssistantConversationList({
         </p>
 
         <p className="mt-1 text-xs font-medium leading-relaxed text-foreground-muted">
-          První konverzace vznikne po odeslání dotazu.
+          Vyber jeden z předpřipravených dotazů nebo napiš vlastní a nechej Budgera, aby ti poradil. 
         </p>
       </div>
     );

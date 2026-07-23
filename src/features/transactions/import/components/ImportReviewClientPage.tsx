@@ -88,8 +88,7 @@ export default function ImportReviewClientPage({
               text-foreground
             "
           >
-            Žádné transakce neodpovídají
-            filtrům.
+            Žádné transakce neodpovídají filtrům.
           </p>
 
           <p
@@ -99,7 +98,7 @@ export default function ImportReviewClientPage({
               text-foreground-muted
             "
           >
-            Zkuste zrušit hledání, změnit
+            Zkus zrušit hledání, změnit
             kategorii nebo resetovat filtry.
           </p>
 

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "violet",
+    "value": "#6965A8"
+  },
+  {
+    "id": "lavender",
+    "value": "#8D88C9"
+  },
+  {
+    "id": "light-lavender",
+    "value": "#C0BDEB"
+  },
+  {
+    "id": "blue",
+    "value": "#769EDB"
+  },
+  {
+    "id": "sky",
+    "value": "#5FA8D3"
+  },
+  {
+    "id": "teal",
+    "value": "#77BFA3"
+  },
+  {
+    "id": "mint",
+    "value": "#84DCC6"
+  },
+  {
+    "id": "green",
+    "value": "#A7D977"
+  },
+  {
+    "id": "amber",
+    "value": "#FCB965"
+  },
+  {
+    "id": "orange",
+    "value": "#E58A5F"
+  },
+  {
+    "id": "coral",
+    "value": "#FF8B94"
+  },
+  {
+    "id": "red",
+    "value": "#FF686B"
+  },
+  {
+    "id": "rose",
+    "value": "#D26075"
+  },
+  {
+    "id": "pink",
+    "value": "#FA80A3"
+  },
+  {
+    "id": "magenta",
+    "value": "#B86AAE"
+  },
+  {
+    "id": "slate",
+    "value": "#7B879D"
+  }
+]

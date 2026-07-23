@@ -1,287 +1,970 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+
 // prisma/seed.js
 
 const { PrismaClient } = require("@prisma/client");
+
 const { Pool } = require("pg");
+
 const { PrismaPg } = require("@prisma/adapter-pg");
+
 const bcrypt = require("bcryptjs");
+
+const defaultColorDefinitions = require("../src/config/default-colors.json");
+
+const rawDefaultTags = require("../src/config/default-tags.json");
+
+const rawDefaultCategories = require("../src/config/default-categories.json");
+
+const defaultColorMap = new Map(
+  defaultColorDefinitions.map((definition) => [
+    definition.id,
+    definition.value,
+  ]),
+);
+
+function getSeedColor(colorId) {
+  const color = defaultColorMap.get(colorId);
+
+  if (!color) {
+    throw new Error(
+      `Seed color "${colorId}" was not found in the default palette.`,
+    );
+  }
+
+  return color;
+}
+
+const DEFAULT_TAG_DEFINITIONS = rawDefaultTags.map((definition) => ({
+  key: definition.key,
+
+  name: definition.name,
+
+  color: getSeedColor(definition.colorId),
+}));
+
+const DEFAULT_CATEGORY_DEFINITIONS = rawDefaultCategories.map((definition) => ({
+  key: definition.key,
+
+  name: definition.name,
+
+  icon: definition.icon,
+
+  type: definition.type,
+
+  color: getSeedColor(definition.colorId),
+}));
 
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-    throw new Error("DATABASE_URL is not set.");
+  throw new Error("DATABASE_URL is not set.");
 }
 
-const pool = new Pool({ connectionString });
+const pool = new Pool({
+  connectionString,
+});
+
 const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
 
-function dateInCurrentMonth(day) {
-    const now = new Date();
+const prisma = new PrismaClient({
+  adapter,
+});
 
-    return new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        Math.min(day, 28),
-        12,
-        0,
-        0
-    );
+const APP_TIME_ZONE = "Europe/Prague";
+
+const DEMO_WALLET_NAME = "Demo peněženka";
+
+function isEnabled(value) {
+  return /^(1|true|yes)$/i.test(value ?? "");
+}
+
+function getDatePartsInTimeZone(value, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).formatToParts(value);
+
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+
+  const day = Number(parts.find((part) => part.type === "day")?.value);
+
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day)
+  ) {
+    throw new Error("Nepodařilo se určit aktuální kalendářní datum.");
+  }
+
+  return {
+    year,
+    month,
+    day,
+  };
+}
+
+const today = getDatePartsInTimeZone(new Date(), APP_TIME_ZONE);
+
+/**
+ * Vrátí půlnoc UTC pro kalendářní datum
+ * v měsíci relativním k aktuálnímu měsíci.
+ */
+function dateInMonth(monthOffset, requestedDay) {
+  const firstDay = new Date(
+    Date.UTC(today.year, today.month - 1 + monthOffset, 1),
+  );
+
+  const year = firstDay.getUTCFullYear();
+
+  const monthIndex = firstDay.getUTCMonth();
+
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+
+  const day = Math.min(Math.max(requestedDay, 1), lastDay);
+
+  return new Date(Date.UTC(year, monthIndex, day));
+}
+
+/**
+ * U aktuálního měsíce nevytvoří
+ * skutečnou transakci v budoucnosti.
+ */
+function dateInCurrentMonth(requestedDay) {
+  return dateInMonth(0, Math.min(requestedDay, today.day));
+}
+
+function timestampDaysAgo(days) {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
 
 async function main() {
-    const email = process.env.DEMO_USER_EMAIL || "test@budger.cz";
-    const rawPassword = process.env.DEMO_USER_PASSWORD || "Test123456";
+  const email = process.env.DEMO_USER_EMAIL || "test@budger.cz";
 
-    const existingUser = await prisma.user.findUnique({
-        where: { email },
-    });
+  const rawPassword = process.env.DEMO_USER_PASSWORD || "Test123456";
 
-    if (existingUser) {
-        console.log(`Demo user ${email} already exists. Seed skipped.`);
-        return;
-    }
+  const shouldResetDemo = isEnabled(process.env.DEMO_SEED_RESET);
 
-    const password = await bcrypt.hash(rawPassword, 10);
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email,
+    },
 
-    const user = await prisma.user.create({
+    select: {
+      id: true,
+    },
+  });
+
+  /*
+   * Standardní start aplikace nesmí
+   * přepisovat změny provedené testerem.
+   */
+  if (existingUser && !shouldResetDemo) {
+    console.log(`Demo user ${email} already exists. Seed skipped.`);
+
+    console.log("Use DEMO_SEED_RESET=true to recreate demo data.");
+
+    return;
+  }
+
+  const password = await bcrypt.hash(rawPassword, 10);
+
+  const summary = await prisma.$transaction(
+    async (tx) => {
+      /*
+       * Resetujeme pouze konkrétního
+       * demo uživatele definovaného e-mailem.
+       */
+      if (existingUser) {
+        await tx.user.delete({
+          where: {
+            id: existingUser.id,
+          },
+        });
+      }
+
+      const user = await tx.user.create({
         data: {
-            name: "Demo uživatel",
-            email,
-            password,
+          name: "Demo uživatel",
+
+          email,
+
+          password,
         },
-    });
+      });
 
-    const wallet = await prisma.wallet.create({
+      const wallet = await tx.wallet.create({
         data: {
-            name: "Demo peněženka",
-            color: "#22c55e",
-            userId: user.id,
+          name: DEMO_WALLET_NAME,
+
+          color: getSeedColor("violet"),
+
+          userId: user.id,
         },
-    });
+      });
 
-    const groceries = await prisma.category.create({
-        data: {
-            name: "Potraviny",
-            icon: "food",
-            type: "expense",
-            color: "#f97316",
+      const categories = {};
+
+      for (const definition of DEFAULT_CATEGORY_DEFINITIONS) {
+        categories[definition.key] = await tx.category.create({
+          data: {
+            name: definition.name,
+
+            icon: definition.icon,
+
+            type: definition.type,
+
+            color: definition.color,
+
             walletId: wallet.id,
-        },
-    });
+          },
+        });
+      }
 
-    const housing = await prisma.category.create({
-        data: {
-            name: "Bydlení",
-            icon: "housing",
-            type: "expense",
-            color: "#6366f1",
+      const tags = {};
+
+      for (const definition of DEFAULT_TAG_DEFINITIONS) {
+        tags[definition.key] = await tx.tag.create({
+          data: {
+            name: definition.name,
+
+            color: definition.color,
+
             walletId: wallet.id,
-        },
-    });
+          },
+        });
+      }
 
-    const transport = await prisma.category.create({
-        data: {
-            name: "Doprava",
-            icon: "transport",
-            type: "expense",
-            color: "#06b6d4",
+      async function createTransaction({
+        amount,
+        type,
+        date,
+        note,
+        categoryId,
+        tagIds = [],
+      }) {
+        return tx.transaction.create({
+          data: {
+            amount,
+            type,
+            date,
+            note,
             walletId: wallet.id,
-        },
-    });
+            categoryId,
 
-    const shopping = await prisma.category.create({
+            tags:
+              tagIds.length > 0
+                ? {
+                    connect: tagIds.map((id) => ({
+                      id,
+                    })),
+                  }
+                : undefined,
+          },
+        });
+      }
+
+      /*
+       * Pravidelné plány.
+       *
+       * Nájem a výplata mají již vytvořenou
+       * skutečnou historii.
+       *
+       * Internet je záměrně po splatnosti,
+       * aby tester mohl ověřit catch-up.
+       */
+      const rentPlan = await tx.recurringTransaction.create({
         data: {
-            name: "Nákupy",
-            icon: "shopping",
-            type: "expense",
-            color: "#ec4899",
-            walletId: wallet.id,
-        },
-    });
+          name: "Nájem",
 
-    const salary = await prisma.category.create({
+          amount: 14500,
+
+          type: "expense",
+
+          frequency: "monthly",
+
+          anchorDate: dateInMonth(-3, 1),
+
+          nextDate: dateInMonth(1, 1),
+
+          walletId: wallet.id,
+
+          categoryId: categories.housing.id,
+        },
+      });
+
+      const salaryIsDueThisMonth = today.day >= 15;
+
+      const salaryPlan = await tx.recurringTransaction.create({
         data: {
-            name: "Výplata",
-            icon: "salary",
-            type: "income",
-            color: "#22c55e",
-            walletId: wallet.id,
-        },
-    });
+          name: "Výplata",
 
-    const cardTag = await prisma.tag.create({
+          amount: 42000,
+
+          type: "income",
+
+          frequency: "monthly",
+
+          anchorDate: dateInMonth(-3, 15),
+
+          nextDate: salaryIsDueThisMonth
+            ? dateInMonth(1, 15)
+            : dateInMonth(0, 15),
+
+          walletId: wallet.id,
+
+          categoryId: categories.salary.id,
+        },
+      });
+
+      await tx.recurringTransaction.create({
         data: {
-            name: "Kartou",
-            color: "#3b82f6",
-            walletId: wallet.id,
-        },
-    });
+          name: "Internet",
 
-    await prisma.transaction.createMany({
+          amount: 599,
+
+          type: "expense",
+
+          frequency: "monthly",
+
+          anchorDate: dateInMonth(-3, 5),
+
+          /*
+           * Záměrně nezpracovaný výskyt
+           * z minulého měsíce.
+           */
+          nextDate: dateInMonth(-1, 5),
+
+          walletId: wallet.id,
+
+          categoryId: categories.subscriptions.id,
+        },
+      });
+
+      await tx.recurringTransaction.create({
+        data: {
+          name: "Streamovací služby",
+
+          amount: 329,
+
+          type: "expense",
+
+          frequency: "monthly",
+
+          anchorDate: dateInMonth(-2, 27),
+
+          nextDate: today.day >= 27 ? dateInMonth(1, 27) : dateInMonth(0, 27),
+
+          walletId: wallet.id,
+
+          categoryId: categories.subscriptions.id,
+        },
+      });
+
+      /*
+       * Historie nájmu včetně occurrence.
+       */
+      for (const monthOffset of [-2, -1, 0]) {
+        const scheduledDate = dateInMonth(monthOffset, 1);
+
+        const transaction = await createTransaction({
+          amount: 14500,
+
+          type: "expense",
+
+          date: scheduledDate,
+
+          note: "Nájem",
+
+          categoryId: categories.housing.id,
+
+          tagIds: [tags.essential.id],
+        });
+
+        await tx.recurringTransactionOccurrence.create({
+          data: {
+            recurringTransactionId: rentPlan.id,
+
+            scheduledDate,
+
+            status: "GENERATED",
+
+            transactionId: transaction.id,
+          },
+        });
+      }
+
+      /*
+       * Historie výplaty.
+       * Aktuální měsíc vznikne jen tehdy,
+       * když už jeho 15. den nastal.
+       */
+      const salaryOffsets = salaryIsDueThisMonth ? [-2, -1, 0] : [-2, -1];
+
+      for (const monthOffset of salaryOffsets) {
+        const scheduledDate = dateInMonth(monthOffset, 15);
+
+        const transaction = await createTransaction({
+          amount: 42000,
+
+          type: "income",
+
+          date: scheduledDate,
+
+          note: "Výplata",
+
+          categoryId: categories.salary.id,
+        });
+
+        await tx.recurringTransactionOccurrence.create({
+          data: {
+            recurringTransactionId: salaryPlan.id,
+
+            scheduledDate,
+
+            status: "GENERATED",
+
+            transactionId: transaction.id,
+          },
+        });
+      }
+
+      /*
+       * Starší historie pro grafy a
+       * dvanáctiměsíční přehled.
+       */
+      for (let monthOffset = -6; monthOffset <= -1; monthOffset += 1) {
+        await createTransaction({
+          amount: 900 + Math.abs(monthOffset) * 80,
+
+          type: "expense",
+
+          date: dateInMonth(monthOffset, 6),
+
+          note: "Týdenní nákup",
+
+          categoryId: categories.groceries.id,
+
+          tagIds: [tags.card.id],
+        });
+
+        await createTransaction({
+          amount: 520 + Math.abs(monthOffset) * 25,
+
+          type: "expense",
+
+          date: dateInMonth(monthOffset, 11),
+
+          note: "Městská doprava",
+
+          categoryId: categories.transport.id,
+        });
+
+        await createTransaction({
+          amount: 700 + Math.abs(monthOffset) * 60,
+
+          type: "expense",
+
+          date: dateInMonth(monthOffset, 19),
+
+          note: monthOffset % 2 === 0 ? "Kino a večeře" : "Nákup oblečení",
+
+          categoryId:
+            monthOffset % 2 === 0
+              ? categories.entertainment.id
+              : categories.clothing.id,
+
+          tagIds: [tags.leisure.id],
+        });
+      }
+
+      /*
+       * Aktuální měsíc.
+       */
+      await createTransaction({
+        amount: 6500,
+
+        type: "income",
+
+        date: dateInCurrentMonth(5),
+
+        note: "Mimořádná odměna",
+
+        categoryId: categories.otherIncome.id,
+      });
+
+      await createTransaction({
+        amount: 1280,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(4),
+
+        note: "Týdenní nákup",
+
+        categoryId: categories.groceries.id,
+
+        tagIds: [tags.card.id],
+      });
+
+      await createTransaction({
+        amount: 960,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(9),
+
+        note: "Potraviny",
+
+        categoryId: categories.groceries.id,
+
+        tagIds: [tags.card.id],
+      });
+
+      await createTransaction({
+        amount: 1850,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(17),
+
+        note: "Větší nákup potravin",
+
+        categoryId: categories.groceries.id,
+
+        tagIds: [tags.card.id, tags.essential.id],
+      });
+
+      /*
+       * Tato transakce bude explicitně
+       * vyloučená z aktivního rozpočtu.
+       */
+      const excludedTransaction = await createTransaction({
+        amount: 720,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(12),
+
+        note: "Nákup na oslavu",
+
+        categoryId: categories.groceries.id,
+
+        tagIds: [tags.card.id, tags.leisure.id],
+      });
+
+      await createTransaction({
+        amount: 690,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(6),
+
+        note: "MHD",
+
+        categoryId: categories.transport.id,
+      });
+
+      await createTransaction({
+        amount: 2450,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(8),
+
+        note: "Oblečení",
+
+        categoryId: categories.clothing.id,
+
+        tagIds: [tags.card.id],
+      });
+
+      /*
+       * Kategorie Zdraví není součástí
+       * aktivního rozpočtu. Částka se proto
+       * projeví v globálních výdajích,
+       * ale ne v rozpočtových kartách.
+       */
+      await createTransaction({
+        amount: 840,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(10),
+
+        note: "Lékárna",
+
+        categoryId: categories.healthcare.id,
+
+        tagIds: [tags.essential.id],
+      });
+
+      await createTransaction({
+        amount: 540,
+
+        type: "expense",
+
+        date: dateInCurrentMonth(14),
+
+        note: "Kino",
+
+        categoryId: categories.entertainment.id,
+
+        tagIds: [tags.leisure.id],
+      });
+
+      /*
+       * Rozpočty používají interval
+       * [startDate, endDate).
+       */
+      const previousBudget = await tx.budget.create({
+        data: {
+          name: "Rozpočet minulého měsíce",
+
+          totalAmount: 24500,
+
+          note: "Ukázka historického rozpočtu.",
+
+          startDate: dateInMonth(-1, 1),
+
+          endDate: dateInMonth(0, 1),
+
+          walletId: wallet.id,
+
+          lastActivityAt: timestampDaysAgo(35),
+        },
+      });
+
+      await tx.budgetCategoryLimit.createMany({
         data: [
-            {
-                amount: 42000,
-                type: "income",
-                date: dateInCurrentMonth(1),
-                note: "Výplata",
-                walletId: wallet.id,
-                categoryId: salary.id,
-            },
-            {
-                amount: 14500,
+          {
+            budgetId: previousBudget.id,
+            categoryId: categories.housing.id,
+            amount: 15000,
+          },
+          {
+            budgetId: previousBudget.id,
+            categoryId: categories.groceries.id,
+            amount: 6000,
+          },
+          {
+            budgetId: previousBudget.id,
+            categoryId: categories.transport.id,
+            amount: 2000,
+          },
+        ],
+      });
+
+      /*
+       * Starší rozpočet stejného měsíce.
+       * Dashboard ho nemá zvolit jako aktivní.
+       */
+      const olderCurrentBudget = await tx.budget.create({
+        data: {
+          name: "Úsporný plán",
+
+          totalAmount: 22000,
+
+          note: "Starší varianta rozpočtu pro tento měsíc.",
+
+          startDate: dateInMonth(0, 1),
+
+          endDate: dateInMonth(1, 1),
+
+          walletId: wallet.id,
+
+          lastActivityAt: timestampDaysAgo(8),
+        },
+      });
+
+      await tx.budgetCategoryLimit.createMany({
+        data: [
+          {
+            budgetId: olderCurrentBudget.id,
+            categoryId: categories.housing.id,
+            amount: 14500,
+          },
+          {
+            budgetId: olderCurrentBudget.id,
+            categoryId: categories.groceries.id,
+            amount: 5000,
+          },
+          {
+            budgetId: olderCurrentBudget.id,
+            categoryId: categories.entertainment.id,
+            amount: 1500,
+          },
+        ],
+      });
+
+      /*
+       * Nejnověji použitý rozpočet.
+       * Tento má dashboard vybrat.
+       */
+      const activeBudget = await tx.budget.create({
+        data: {
+          name: "Rodinný rozpočet",
+
+          totalAmount: 28000,
+
+          note: "Aktivní rozpočet vybraný podle poslední aktivity.",
+
+          startDate: dateInMonth(0, 1),
+
+          endDate: dateInMonth(1, 1),
+
+          walletId: wallet.id,
+
+          lastActivityAt: timestampDaysAgo(0),
+        },
+      });
+
+      await tx.budgetCategoryLimit.createMany({
+        data: [
+          {
+            budgetId: activeBudget.id,
+            categoryId: categories.housing.id,
+            amount: 15000,
+          },
+          {
+            budgetId: activeBudget.id,
+            categoryId: categories.groceries.id,
+            amount: 6500,
+          },
+          {
+            budgetId: activeBudget.id,
+            categoryId: categories.transport.id,
+            amount: 2000,
+          },
+          {
+            budgetId: activeBudget.id,
+            categoryId: categories.clothing.id,
+            amount: 3000,
+          },
+        ],
+      });
+
+      await tx.budgetTransactionExclusion.create({
+        data: {
+          budgetId: activeBudget.id,
+
+          transactionId: excludedTransaction.id,
+        },
+      });
+
+      /*
+       * Globální cíle spoření s příspěvky
+       * rozloženými přes několik měsíců.
+       */
+      const vacationGoal = await tx.savingsGoal.create({
+        data: {
+          name: "Dovolená",
+
+          targetAmount: 60000,
+
+          walletId: wallet.id,
+        },
+      });
+
+      await tx.savingsContribution.createMany({
+        data: [
+          {
+            amount: 5000,
+            date: dateInMonth(-5, 8),
+            savingsGoalId: vacationGoal.id,
+          },
+          {
+            amount: 4500,
+            date: dateInMonth(-3, 12),
+            savingsGoalId: vacationGoal.id,
+          },
+          {
+            amount: 6000,
+            date: dateInMonth(-1, 18),
+            savingsGoalId: vacationGoal.id,
+          },
+          {
+            amount: 3500,
+            date: dateInCurrentMonth(10),
+            savingsGoalId: vacationGoal.id,
+          },
+        ],
+      });
+
+      const reserveGoal = await tx.savingsGoal.create({
+        data: {
+          name: "Finanční rezerva",
+
+          targetAmount: 120000,
+
+          walletId: wallet.id,
+        },
+      });
+
+      await tx.savingsContribution.createMany({
+        data: [
+          {
+            amount: 10000,
+            date: dateInMonth(-4, 5),
+            savingsGoalId: reserveGoal.id,
+          },
+          {
+            amount: 8000,
+            date: dateInMonth(-2, 15),
+            savingsGoalId: reserveGoal.id,
+          },
+          {
+            amount: 7000,
+            date: dateInCurrentMonth(16),
+            savingsGoalId: reserveGoal.id,
+          },
+        ],
+      });
+
+      /*
+       * Rozpracovaný import pro otestování
+       * kategorizace a vytvoření pravidla.
+       */
+      await tx.transactionImport.create({
+        data: {
+          bankId: "demo-bank",
+
+          fileName: "demo-vypis.csv",
+
+          status: "pending",
+
+          walletId: wallet.id,
+
+          rows: {
+            create: [
+              {
+                date: dateInCurrentMonth(7),
+
+                amount: 165,
+
                 type: "expense",
-                date: dateInCurrentMonth(2),
-                note: "Nájem",
-                walletId: wallet.id,
-                categoryId: housing.id,
-            },
-            {
-                amount: 1280,
+
+                note: "Kavárna",
+
+                counterparty: "Kavárna Centrum",
+
+                variableSymbol: null,
+
+                categoryId: categories.entertainment.id,
+
+                tagIds: [tags.card.id],
+
+                repeat: "none",
+              },
+              {
+                date: dateInCurrentMonth(11),
+
+                amount: 749,
+
                 type: "expense",
-                date: dateInCurrentMonth(4),
-                note: "Týdenní nákup",
-                walletId: wallet.id,
-                categoryId: groceries.id,
-            },
-            {
-                amount: 690,
-                type: "expense",
-                date: dateInCurrentMonth(6),
-                note: "MHD",
-                walletId: wallet.id,
-                categoryId: transport.id,
-            },
-            {
-                amount: 2450,
-                type: "expense",
-                date: dateInCurrentMonth(8),
-                note: "Oblečení",
-                walletId: wallet.id,
-                categoryId: shopping.id,
-            },
-            {
-                amount: 960,
-                type: "expense",
+
+                note: "Mobilní tarif",
+
+                counterparty: "Mobilní operátor",
+
+                variableSymbol: "2026001",
+
+                categoryId: categories.subscriptions.id,
+
+                tagIds: [tags.online.id],
+
+                repeat: "monthly",
+              },
+              {
                 date: dateInCurrentMonth(13),
-                note: "Potraviny",
-                walletId: wallet.id,
-                categoryId: groceries.id,
-            },
-        ],
-    });
 
-    await prisma.transaction.create({
-        data: {
-            amount: 1850,
-            type: "expense",
-            date: dateInCurrentMonth(17),
-            note: "Větší nákup potravin",
-            walletId: wallet.id,
-            categoryId: groceries.id,
-            tags: {
-                connect: [{ id: cardTag.id }],
-            },
-        },
-    });
+                amount: 1200,
 
-    await prisma.recurringTransaction.createMany({
-        data: [
-            {
-                name: "Nájem",
-                amount: 14500,
-                type: "expense",
-                frequency: "monthly",
-                nextDate: dateInCurrentMonth(28),
-                walletId: wallet.id,
-                categoryId: housing.id,
-            },
-            {
-                name: "Výplata",
-                amount: 42000,
                 type: "income",
-                frequency: "monthly",
-                nextDate: dateInCurrentMonth(25),
-                walletId: wallet.id,
-                categoryId: salary.id,
-            },
-        ],
-    });
 
-    const budget = await prisma.budget.create({
-        data: {
-            name: "Měsíční rozpočet",
-            totalAmount: 25000,
-            note: "Ukázkový rozpočet pro oponenta.",
-            startDate: dateInCurrentMonth(1),
-            endDate: dateInCurrentMonth(28),
-            walletId: wallet.id,
+                note: "Vrácení přeplatku",
+
+                counterparty: "Dodavatel energií",
+
+                variableSymbol: "889900",
+
+                categoryId: categories.otherIncome.id,
+
+                tagIds: [],
+
+                repeat: "none",
+              },
+            ],
+          },
         },
-    });
+      });
 
-    await prisma.budgetCategoryLimit.createMany({
-        data: [
-            {
-                budgetId: budget.id,
-                categoryId: groceries.id,
-                amount: 6000,
-            },
-            {
-                budgetId: budget.id,
-                categoryId: housing.id,
-                amount: 15000,
-            },
-            {
-                budgetId: budget.id,
-                categoryId: transport.id,
-                amount: 1500,
-            },
-            {
-                budgetId: budget.id,
-                categoryId: shopping.id,
-                amount: 2500,
-            },
-        ],
-    });
-
-    const savingsGoal = await prisma.savingsGoal.create({
-        data: {
-            name: "Dovolená",
-            targetAmount: 30000,
-            walletId: wallet.id,
+      const transactionCount = await tx.transaction.count({
+        where: {
+          walletId: wallet.id,
         },
-    });
+      });
 
-    await prisma.savingsContribution.createMany({
-        data: [
-            {
-                amount: 3000,
-                date: dateInCurrentMonth(3),
-                savingsGoalId: savingsGoal.id,
-            },
-            {
-                amount: 2500,
-                date: dateInCurrentMonth(12),
-                savingsGoalId: savingsGoal.id,
-            },
-            {
-                amount: 1500,
-                date: dateInCurrentMonth(20),
-                savingsGoalId: savingsGoal.id,
-            },
-        ],
-    });
+      const budgetCount = await tx.budget.count({
+        where: {
+          walletId: wallet.id,
+        },
+      });
 
-    console.log("Demo seed completed.");
-    console.log(`Login email: ${email}`);
-    console.log(`Login password: ${rawPassword}`);
+      const savingsGoalCount = await tx.savingsGoal.count({
+        where: {
+          walletId: wallet.id,
+        },
+      });
+
+      const recurringCount = await tx.recurringTransaction.count({
+        where: {
+          walletId: wallet.id,
+        },
+      });
+
+      return {
+        userId: user.id,
+
+        walletId: wallet.id,
+
+        transactionCount,
+        budgetCount,
+        savingsGoalCount,
+        recurringCount,
+      };
+    },
+    {
+      timeout: 30_000,
+    },
+  );
+
+  console.log("Demo seed completed.");
+
+  console.log(`Login email: ${email}`);
+
+  console.log(`Login password: ${rawPassword}`);
+
+  console.log(`Transactions: ${summary.transactionCount}`);
+
+  console.log(`Budgets: ${summary.budgetCount}`);
+
+  console.log(`Savings goals: ${summary.savingsGoalCount}`);
+
+  console.log(`Recurring plans: ${summary.recurringCount}`);
 }
 
 main()
-    .catch((error) => {
-        console.error("Seed failed:", error);
-        process.exit(1);
-    })
-    .finally(async () => {
-        await prisma.$disconnect();
-        await pool.end();
-    });
+  .catch((error) => {
+    console.error("Seed failed:", error);
+
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+    await pool.end();
+  });

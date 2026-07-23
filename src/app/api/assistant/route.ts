@@ -179,7 +179,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Asistent momentálně nemůže odpovědět. Zkuste to prosím znovu později.",
+          "Budger momentálně nemůže odpovědět. Zkus to prosím znovu později.",
       },
       { status: 500 }
     );

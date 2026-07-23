@@ -13,7 +13,7 @@ import type {
 } from "../types";
 import { AmountEditor } from "./AmountEditor";
 import { CategoryPicker } from "./CategoryPicker";
-import { CompactTagPicker } from "./CompactTagPicker";
+import { CompactTagPicker } from "../../../tags/components/CompactTagPicker";
 import { RepeatPicker } from "./RepeatPicker";
 
 interface ImportTransactionCardProps {

@@ -1,41 +1,76 @@
-// lib/auth-utils.ts
-import { auth } from "@/auth"; // Uprav cestu podle tvého NextAuth exportu
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma"; // PŘIDÁNO: Import Prisma klienta
+import { auth } from "@/auth";
+
+import {
+  redirect,
+} from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+
+import {
+  ensureUserRecurringTransactionsCurrent,
+} from "@/features/recurring-transactions/ensureUserRecurringTransactionsCurrent";
 
 /**
  * Získá ID aktuálně přihlášeného uživatele.
- * Pokud uživatel není přihlášen, automaticky ho přesměruje na login.
+ * Pokud uživatel není přihlášen, přesměruje
+ * ho na přihlášení.
  */
-export async function requireUserId() {
-  const session = await auth();
-  
+export async function requireUserId():
+  Promise<string> {
+  const session =
+    await auth();
+
   if (!session?.user?.id) {
-    redirect("/login");
+    redirect(
+      "/login",
+    );
   }
-  
+
   return session.user.id;
 }
 
 /**
- * Ověří, zda má aktuálně přihlášený uživatel přístup k dané peněžence.
- * Pokud peněženka neexistuje nebo mu nepatří, přesměruje ho na výběr peněženek.
+ * Ověří vlastnictví peněženky a před návratem
+ * zajistí aktuální pravidelné transakce uživatele.
  */
-export async function requireWalletAccess(walletId: string) {
-  const userId = await requireUserId();
+export async function requireWalletAccess(
+  walletId: string,
+) {
+  const userId =
+    await requireUserId();
 
-  // Najde peněženku, která má dané ID a zároveň patří přihlášenému uživateli
-  const wallet = await prisma.wallet.findUnique({
-    where: { 
-      id: walletId,
-      userId: userId 
-    }
-  });
+  /*
+   * Nejprve ověříme vlastnictví.
+   * Cizí uživatel nesmí přes libovolné walletId
+   * spouštět synchronizaci jiné peněženky.
+   */
+  const wallet =
+    await prisma.wallet.findUnique({
+      where: {
+        id:
+          walletId,
+
+        userId,
+      },
+    });
 
   if (!wallet) {
-    // Peněženka buď neexistuje, nebo k ní uživatel nemá přístup -> pryč s ním
-    redirect("/penezenky"); 
+    redirect(
+      "/penezenky",
+    );
   }
 
-  return { userId, wallet };
+  /*
+   * Funkce se dokončí před pokračováním
+   * query nebo action, která si vyžádala
+   * přístup k peněžence.
+   */
+  await ensureUserRecurringTransactionsCurrent(
+    userId,
+  );
+
+  return {
+    userId,
+    wallet,
+  };
 }

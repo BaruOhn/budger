@@ -1,40 +1,31 @@
-// src/features/recurring/queries.ts
-
 import { prisma } from "@/lib/prisma";
-import {
-  requireWalletAccess,
-} from "@/lib/auth-utils";
 
-import {
-  parseCategoryIconId,
-} from "@/features/categories/category-icon-preset";
+import { requireWalletAccess } from "@/lib/auth-utils";
+
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+
+import { utcDateToDateOnly } from "@/lib/dateOnly";
 
 import type {
   CategorySelectOption,
   RecurrenceFrequency,
   RecurringPageData,
   RecurringTransaction,
+  RecurringTransactionStatus,
   RecurringTransactionType,
 } from "./types";
 
 function parseRecurringTransactionType(
   value: string,
 ): RecurringTransactionType {
-  if (
-    value === "income" ||
-    value === "expense"
-  ) {
+  if (value === "income" || value === "expense") {
     return value;
   }
 
-  throw new Error(
-    `Neplatný typ opakované transakce: ${value}`,
-  );
+  throw new Error(`Neplatný typ opakované transakce: ${value}`);
 }
 
-function parseRecurrenceFrequency(
-  value: string,
-): RecurrenceFrequency {
+function parseRecurrenceFrequency(value: string): RecurrenceFrequency {
   if (
     value === "daily" ||
     value === "weekly" ||
@@ -44,9 +35,17 @@ function parseRecurrenceFrequency(
     return value;
   }
 
-  throw new Error(
-    `Neplatná frekvence opakované transakce: ${value}`,
-  );
+  throw new Error(`Neplatná frekvence opakované transakce: ${value}`);
+}
+
+function parseRecurringTransactionStatus(
+  value: string,
+): RecurringTransactionStatus {
+  if (value === "ACTIVE" || value === "PAUSED" || value === "ENDED") {
+    return value;
+  }
+
+  throw new Error(`Neplatný stav opakované transakce: ${value}`);
 }
 
 export async function getRecurringPageData(
@@ -54,87 +53,123 @@ export async function getRecurringPageData(
 ): Promise<RecurringPageData> {
   await requireWalletAccess(walletId);
 
-  const [itemsDb, categoriesDb] =
-    await Promise.all([
-      prisma.recurringTransaction.findMany({
-        where: {
-          walletId,
+  const [itemsDb, categoriesDb] = await Promise.all([
+    prisma.recurringTransaction.findMany({
+      where: {
+        walletId,
+      },
+
+      orderBy: [
+        {
+          status: "asc",
         },
-        orderBy: {
+        {
           nextDate: "asc",
         },
-        include: {
-          category: true,
-        },
-      }),
-
-      prisma.category.findMany({
-        where: {
-          walletId,
-        },
-        orderBy: {
+        {
           name: "asc",
         },
-      }),
-    ]);
+      ],
 
-  const items: RecurringTransaction[] =
-    itemsDb.map((item) => {
-      const type =
-        parseRecurringTransactionType(
-          item.type,
-        );
+      select: {
+        id: true,
+        name: true,
+        amount: true,
+        type: true,
+        frequency: true,
+        status: true,
 
-      return {
-        id: item.id,
-        label: item.name,
-        amount: item.amount,
-        type,
+        anchorDate: true,
+        nextDate: true,
+        endsAt: true,
 
-        frequency:
-          parseRecurrenceFrequency(
-            item.frequency,
-          ),
+        categoryId: true,
 
-        categoryId: item.categoryId,
-        categoryName:
-          item.category.name,
+        category: {
+          select: {
+            name: true,
+            icon: true,
+            color: true,
+          },
+        },
 
-        categoryIcon:
-          parseCategoryIconId(
-            item.category.icon,
-            type,
-          ),
+        _count: {
+          select: {
+            occurrences: true,
+          },
+        },
+      },
+    }),
 
-        categoryColor:
-          item.category.color,
+    prisma.category.findMany({
+      where: {
+        walletId,
+        archivedAt: null,
+      },
 
-        nextDate:
-          item.nextDate.toISOString(),
-      };
-    });
+      orderBy: {
+        name: "asc",
+      },
 
-  const categories:
-    CategorySelectOption[] =
-    categoriesDb.map((category) => {
-      const type =
-        parseRecurringTransactionType(
-          category.type,
-        );
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        icon: true,
+        color: true,
+      },
+    }),
+  ]);
 
-      return {
-        id: category.id,
-        name: category.name,
-        type,
+  const items: RecurringTransaction[] = itemsDb.map((item) => {
+    const type = parseRecurringTransactionType(item.type);
 
-        icon: parseCategoryIconId(
-          category.icon,
-          type,
-        ),
+    return {
+      id: item.id,
 
-        color: category.color,
-      };
-    });
+      label: item.name,
+
+      amount: item.amount,
+
+      type,
+
+      frequency: parseRecurrenceFrequency(item.frequency),
+
+      status: parseRecurringTransactionStatus(item.status),
+
+      categoryId: item.categoryId,
+
+      categoryName: item.category.name,
+
+      categoryIcon: parseCategoryIconId(item.category.icon, type),
+
+      categoryColor: item.category.color,
+
+      anchorDate: utcDateToDateOnly(item.anchorDate),
+
+      nextDate: utcDateToDateOnly(item.nextDate),
+
+      endsAt: item.endsAt ? utcDateToDateOnly(item.endsAt) : null,
+
+      canDelete: item._count.occurrences === 0,
+    };
+  });
+
+  const categories: CategorySelectOption[] = categoriesDb.map((category) => {
+    const type = parseRecurringTransactionType(category.type);
+
+    return {
+      id: category.id,
+
+      name: category.name,
+
+      type,
+
+      icon: parseCategoryIconId(category.icon, type),
+
+      color: category.color,
+    };
+  });
 
   return {
     items,

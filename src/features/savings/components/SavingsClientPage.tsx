@@ -29,14 +29,22 @@ import {
   deleteSavingsGoal,
 } from "../actions";
 
+import type {
+  MonthKey,
+} from "@/lib/history/period";
+
 import { cn } from "@/lib/utils";
 
 export default function SavingsClientPage({
   data,
   walletId,
+  monthKey,
+  monthLabel,
 }: {
   data: SavingsPageData[];
   walletId: string;
+  monthKey: MonthKey;
+  monthLabel: string;
 }) {
   const [
     activeIndex,
@@ -209,6 +217,7 @@ export default function SavingsClientPage({
           isOpen={isGoalModalOpen}
           onClose={closeGoalModal}
           walletId={walletId}
+          monthKey={monthKey}
         />
       </>
     );
@@ -304,12 +313,11 @@ export default function SavingsClientPage({
             </div>
 
             <p className="font-bold text-foreground">
-              Zatím žádné vklady
+              Žádné vklady v tomto měsíci
             </p>
 
             <p className="mt-1 text-sm font-medium text-foreground-muted">
-              Přidejte první vklad a začněte
-              sledovat svůj postup k cíli.
+              Pro období {monthLabel} nebyl zaznamenán žádný vklad.
             </p>
           </div>
         )}
@@ -335,6 +343,7 @@ export default function SavingsClientPage({
         isOpen={isGoalModalOpen}
         onClose={closeGoalModal}
         walletId={walletId}
+        monthKey={monthKey}
         goalToEdit={goalToEdit}
       />
 
@@ -346,7 +355,10 @@ export default function SavingsClientPage({
           closeContributionModal
         }
         walletId={walletId}
-        goalId={currentData.goal.id}
+        goalId={
+          currentData.goal.id
+        }
+        monthKey={monthKey}
         contributionToEdit={
           contributionToEdit
         }
