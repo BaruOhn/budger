@@ -18,6 +18,7 @@ import CategorySection from "./CategorySection";
 import { deleteCategory, restoreCategory } from "../actions";
 
 import type { CategoriesPageData, Category } from "../types";
+import { useDialog } from "@/components/modals/DialogProvider";
 
 const CATEGORY_ACTIONS = [
   {
@@ -43,6 +44,8 @@ export default function CategoriesInteractivity({
   walletId: string;
 }) {
   const router = useRouter();
+
+  const dialog = useDialog();
 
   const [viewMode, setViewMode] = useState<ViewMode>("list");
 
@@ -106,23 +109,51 @@ export default function CategoriesInteractivity({
     const activeRecurringCount = category.usage.activeRecurringTransactions;
 
     if (activeRecurringCount > 0) {
-      alert(
-        activeRecurringCount === 1
-          ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdříve jí vyberte jinou kategorii nebo pravidelnou platbu ukončete."
-          : `Kategorie je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdříve jim vyberte jinou kategorii nebo pravidelné platby ukončete.`,
-      );
+      await dialog.alert({
+        title: "Kategorii nelze odstranit",
+        description:
+          activeRecurringCount === 1
+            ? `Kategorie „${category.name}“ je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdříve jí vyberte jinou kategorii nebo pravidelnou platbu ukončete.`
+            : `Kategorie „${category.name}“ je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdříve jim vyberte jinou kategorii nebo pravidelné platby ukončete.`,
+        tone: "warning",
+        confirmLabel: "Rozumím",
+      });
 
       return;
     }
 
     const willBeArchived = category.usage.total > 0;
 
-    const confirmationMessage = willBeArchived
-      ? `Opravdu chcete kategorii „${category.name}“ odstranit? ` +
-        "Kategorie zmizí z běžných výběrů, ale zůstane zachována v historii."
-      : `Opravdu chcete kategorii „${category.name}“ trvale smazat?`;
+    const confirmed = await dialog.confirm({
+      title: willBeArchived
+        ? "Archivovat kategorii?"
+        : "Trvale smazat kategorii?",
 
-    if (!window.confirm(confirmationMessage)) {
+      description: willBeArchived ? (
+        <>
+          Kategorie <strong className="text-foreground">{category.name}</strong>{" "}
+          zmizí z běžných výběrů, ale zůstane zachována u historických záznamů.
+        </>
+      ) : (
+        <>
+          Kategorie <strong className="text-foreground">{category.name}</strong>{" "}
+          bude trvale odstraněna.{" "}
+          <strong className="text-foreground">
+            Tuto akci nelze vrátit zpět.
+          </strong>
+        </>
+      ),
+
+      tone: willBeArchived ? "warning" : "danger",
+
+      confirmLabel: willBeArchived
+        ? "Archivovat kategorii"
+        : "Trvale smazat kategorii",
+
+      cancelLabel: "Ponechat kategorii",
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -133,11 +164,17 @@ export default function CategoriesInteractivity({
 
       router.refresh();
     } catch (error) {
-      window.alert(
-        error instanceof Error && error.message
-          ? error.message
-          : "Kategorii se nepodařilo odstranit.",
-      );
+      console.error("Chyba při odstraňování kategorie:", error);
+
+      await dialog.alert({
+        title: "Kategorii se nepodařilo odstranit",
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při odstraňování kategorie došlo k neočekávané chybě.",
+        tone: "danger",
+        confirmLabel: "Zavřít",
+      });
     } finally {
       setPendingDeleteId(null);
     }
@@ -148,9 +185,18 @@ export default function CategoriesInteractivity({
       return;
     }
 
-    const confirmed = confirm(
-      `Obnovit kategorii „${category.name}“? Kategorie se znovu objeví ve výběrech pro nové transakce.`,
-    );
+    const confirmed = await dialog.confirm({
+      title: "Obnovit kategorii?",
+      description: (
+        <>
+          Kategorie <strong className="text-foreground">{category.name}</strong>{" "}
+          se znovu objeví ve výběrech pro nové transakce a další záznamy.
+        </>
+      ),
+      tone: "primary",
+      confirmLabel: "Obnovit kategorii",
+      cancelLabel: "Ponechat archivovanou",
+    });
 
     if (!confirmed) {
       return;
@@ -163,11 +209,17 @@ export default function CategoriesInteractivity({
 
       router.refresh();
     } catch (error) {
-      alert(
-        error instanceof Error && error.message
-          ? error.message
-          : "Kategorii se nepodařilo obnovit.",
-      );
+      console.error("Chyba při obnovování kategorie:", error);
+
+      await dialog.alert({
+        title: "Kategorii se nepodařilo obnovit",
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při obnovování kategorie došlo k neočekávané chybě.",
+        tone: "danger",
+        confirmLabel: "Zavřít",
+      });
     } finally {
       setPendingRestoreId(null);
     }

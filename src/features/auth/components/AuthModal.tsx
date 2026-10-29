@@ -63,20 +63,18 @@ export default function AuthModal({
           <X size={18} />
         </button>
 
-        <div className="pr-12">
-          <h2
-            id="auth-title"
-            className="text-3xl font-black tracking-tight text-foreground"
-          >
-            {isLogin ? "Vítej zpátky." : "Pojďme na to."}
-          </h2>
+        <h2
+          id="auth-title"
+          className="text-3xl font-black tracking-tight text-foreground"
+        >
+          {isLogin ? "Vítej zpátky." : "Pojďme na to."}
+        </h2>
 
-          <p className="mt-2 font-medium leading-relaxed text-foreground-muted">
-            {isLogin
-              ? "Přihlas se a mrkni, co se ve tvých financích změnilo."
-              : "Vytvoř si účet a Budger tě provede prvními kroky."}
-          </p>
-        </div>
+        <p className="mt-2 font-medium leading-relaxed text-foreground-muted">
+          {isLogin
+            ? "Přihlas se a mrkni, co se ve tvých financích změnilo."
+            : "Vytvoř si účet a Budger tě provede prvními kroky."}
+        </p>
 
         <form className="mt-8 space-y-6" onSubmit={onSubmit}>
           {error && (

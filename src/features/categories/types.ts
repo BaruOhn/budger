@@ -1,10 +1,16 @@
-import type {
-  CategoryIconId,
-} from "./category-icon-preset";
+import type { CategoryIconId } from "./category-icon-preset";
 
-export type CategoryType =
-  | "income"
-  | "expense";
+export type CategoryType = "income" | "expense";
+
+export type DeleteCategoryResult =
+  | {
+      mode: "deleted";
+      usage: CategoryUsageSummary;
+    }
+  | {
+      mode: "archived";
+      usage: CategoryUsageSummary;
+    };
 
 export interface CategoryUsageSummary {
   transactions: number;
@@ -34,12 +40,13 @@ export interface CategoriesPageData {
   archivedExpense: Category[];
 }
 
-export type DeleteCategoryResult =
-  | {
-      mode: "deleted";
-      usage: CategoryUsageSummary;
-    }
-  | {
-      mode: "archived";
-      usage: CategoryUsageSummary;
-    };
+export interface CategoryPickerOption {
+  value: string;
+  label: string;
+  icon: CategoryIconId;
+  color: string;
+
+  archived?: boolean;
+  disabled?: boolean;
+  description?: string;
+}

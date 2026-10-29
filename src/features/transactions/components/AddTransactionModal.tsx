@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
-import {
-  dateOnlyToUtcDate,
-  isDateOnlyString,
-  localDateToDateOnly,
-} from "@/lib/dateOnly";
+import { ArrowLeft } from "lucide-react";
+
+import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
 
 import type {
   AddTransactionFormOptions,
@@ -17,14 +15,27 @@ import type {
   TransactionType,
 } from "../types";
 
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import TagBadge from "@/features/tags/components/TagBadge";
-
-import TransactionCategoryPicker from "./TransactionCategoryPicker";
 
 import { createTransaction, updateTransaction } from "../actions";
+
+import InlineAlert from "@/components/ui/InlineAlert";
+
+import TransactionClassificationTrigger from "./TransactionClassificationTrigger";
+import TransactionClassificationView from "./TransactionClassificationView";
+
+interface TransactionFormErrors {
+  amount?: string;
+  category?: string;
+  date?: string;
+  form?: string;
+}
+
+type TransactionField = Exclude<keyof TransactionFormErrors, "form">;
+
+type TransactionModalView = "form" | "classification";
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -41,6 +52,15 @@ export default function AddTransactionModal({
   walletId,
   transactionToEdit,
 }: AddTransactionModalProps) {
+  const formId = useId();
+  const titleId = useId();
+
+  const classificationTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const classificationBackRef = useRef<HTMLButtonElement>(null);
+
+  const [view, setView] = useState<TransactionModalView>("form");
+
   const [transactionType, setTransactionType] = useState<TransactionType>(
     () => transactionToEdit?.type ?? "expense",
   );
@@ -67,7 +87,23 @@ export default function AddTransactionModal({
     ...(transactionToEdit?.excludedBudgetIds ?? []),
   ]);
 
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
+
+  const [errors, setErrors] = useState<TransactionFormErrors>({});
+
+  const clearFieldError = (field: TransactionField) => {
+    setErrors((current) => {
+      if (!current[field] && !current.form) {
+        return current;
+      }
+
+      return {
+        ...current,
+        [field]: undefined,
+        form: undefined,
+      };
+    });
+  };
 
   const currentArchivedCategory =
     useMemo<TransactionCategoryOption | null>(() => {
@@ -127,12 +163,24 @@ export default function AddTransactionModal({
     categoryId,
   ]);
 
+  const selectedCategory = useMemo(
+    () =>
+      availableCategories.find((category) => category.value === categoryId) ??
+      null,
+    [availableCategories, categoryId],
+  );
+
   const visibleTags = useMemo(
     () =>
       options.tags.filter(
         (tag) => !tag.archived || selectedTags.includes(tag.id),
       ),
     [options.tags, selectedTags],
+  );
+
+  const selectedTagOptions = useMemo(
+    () => visibleTags.filter((tag) => selectedTags.includes(tag.id)),
+    [visibleTags, selectedTags],
   );
 
   const transactionMonth = isDateOnlyString(transactionDate)
@@ -155,23 +203,12 @@ export default function AddTransactionModal({
     );
   }, [options.budgets, transactionMonth, transactionType, categoryId]);
 
-  const transactionDateLabel = useMemo(() => {
-    if (!isDateOnlyString(transactionDate)) {
-      return "Vyberte datum";
-    }
-
-    return new Intl.DateTimeFormat("cs-CZ", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(dateOnlyToUtcDate(transactionDate));
-  }, [transactionDate]);
-
   const changeTransactionType = (type: TransactionType) => {
     if (type === transactionType) {
       return;
     }
+
+    setErrors({});
 
     setTransactionType(type);
 
@@ -189,6 +226,8 @@ export default function AddTransactionModal({
   };
 
   const changeTransactionDate = (value: string) => {
+    clearFieldError("date");
+
     setTransactionDate(value);
 
     if (
@@ -221,6 +260,8 @@ export default function AddTransactionModal({
   };
 
   const changeCategory = (value: string) => {
+    clearFieldError("category");
+
     setCategoryId(value);
 
     if (transactionType !== "expense" || !isDateOnlyString(transactionDate)) {
@@ -265,307 +306,204 @@ export default function AddTransactionModal({
     );
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const numericAmount = Number(amount);
-
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      alert("Zadejte prosím platnou částku.");
-
+  const openClassification = () => {
+    if (isPending) {
       return;
     }
 
-    if (!categoryId) {
-      alert("Vyberte prosím kategorii.");
+    setView("classification");
 
-      return;
-    }
-
-    if (!isDateOnlyString(transactionDate)) {
-      alert("Vyberte prosím platné datum.");
-
-      return;
-    }
-
-    /*
-     * Do server action posíláme pouze výjimky,
-     * které stále odpovídají aktuálnímu datu,
-     * kategorii a typu transakce.
-     */
-    const eligibleBudgetIdSet = new Set(
-      eligibleBudgets.map((budget) => budget.id),
-    );
-
-    const validExcludedBudgetIds =
-      transactionType === "expense"
-        ? excludedBudgetIds.filter((budgetId) =>
-            eligibleBudgetIdSet.has(budgetId),
-          )
-        : [];
-
-    startTransition(async () => {
-      try {
-        const payload = {
-          amount: numericAmount,
-
-          type: transactionType,
-
-          categoryId,
-
-          note: note.trim(),
-
-          date: transactionDate,
-
-          tagIds: selectedTags,
-
-          excludedBudgetIds: validExcludedBudgetIds,
-        };
-
-        if (transactionToEdit) {
-          await updateTransaction(walletId, transactionToEdit.id, payload);
-        } else {
-          await createTransaction(walletId, payload);
-        }
-
-        onClose();
-      } catch (error) {
-        console.error("Chyba při ukládání transakce:", error);
-
-        alert(
-          error instanceof Error && error.message
-            ? error.message
-            : "Při ukládání transakce došlo k chybě.",
-        );
-      }
+    window.requestAnimationFrame(() => {
+      classificationBackRef.current?.focus();
     });
   };
 
+  const returnToForm = () => {
+    setView("form");
+
+    window.requestAnimationFrame(() => {
+      classificationTriggerRef.current?.focus();
+    });
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (isPending) {
+      return;
+    }
+
+    const numericAmount = Number(amount);
+
+    const nextErrors: TransactionFormErrors = {};
+
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      nextErrors.amount = "Zadejte částku vyšší než nula.";
+    }
+
+    if (!categoryId) {
+      nextErrors.category = "Vyberte kategorii transakce.";
+    }
+
+    if (!isDateOnlyString(transactionDate)) {
+      nextErrors.date = "Vyberte platné datum.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+
+      const firstInvalidField = nextErrors.amount
+        ? "amount"
+        : nextErrors.date
+          ? "transaction-date"
+          : "transaction-classification";
+
+      window.requestAnimationFrame(() => {
+        document.getElementById(firstInvalidField)?.focus();
+      });
+
+      return;
+    }
+
+    setErrors({});
+    setIsPending(true);
+
+    try {
+      const eligibleBudgetIdSet = new Set(
+        eligibleBudgets.map((budget) => budget.id),
+      );
+
+      const validExcludedBudgetIds =
+        transactionType === "expense"
+          ? excludedBudgetIds.filter((budgetId) =>
+              eligibleBudgetIdSet.has(budgetId),
+            )
+          : [];
+
+      const payload = {
+        amount: numericAmount,
+        type: transactionType,
+        categoryId,
+        note: note.trim(),
+        date: transactionDate,
+        tagIds: selectedTags,
+        excludedBudgetIds: validExcludedBudgetIds,
+      };
+
+      if (transactionToEdit) {
+        await updateTransaction(walletId, transactionToEdit.id, payload);
+      } else {
+        await createTransaction(walletId, payload);
+      }
+
+      onClose();
+    } catch (error) {
+      console.error("Chyba při ukládání transakce:", error);
+
+      setErrors({
+        form:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při ukládání transakce došlo k chybě.",
+      });
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  const handleClose = () => {
+    if (isPending) {
+      return;
+    }
+
+    setView("form");
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <form
-        onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-lg flex-col gap-8"
-      >
-        <div className="flex flex-col items-center gap-5">
-          <div className="flex items-center gap-3">
-            <div>
-              <h2 className="text-2xl font-black tracking-tight text-foreground">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="md"
+      ariaLabelledBy={titleId}
+      closeOnEscape={!isPending}
+      closeOnBackdrop={!isPending}
+      closeButtonDisabled={isPending}
+      header={
+        view === "form" ? (
+          <div className="space-y-5">
+            <div className="pr-12 text-center">
+              <h2
+                id={titleId}
+                className="text-2xl font-black tracking-tight text-foreground"
+              >
                 {transactionToEdit ? "Upravit transakci" : "Nová transakce"}
               </h2>
+            </div>
 
-              <p className="mt-0.5 text-sm font-bold text-foreground-muted">
-                Datum · {transactionDateLabel}
-              </p>
+            <div className="flex w-full rounded-3xl bg-surface-subtle p-1">
+              <TypeButton
+                label="Výdaj"
+                type="expense"
+                active={transactionType === "expense"}
+                disabled={isPending}
+                onClick={() => changeTransactionType("expense")}
+              />
+
+              <TypeButton
+                label="Příjem"
+                type="income"
+                active={transactionType === "income"}
+                disabled={isPending}
+                onClick={() => changeTransactionType("income")}
+              />
             </div>
           </div>
+        ) : (
+          <div className="relative flex min-h-10 items-center justify-center px-12">
+            <button
+              ref={classificationBackRef}
+              type="button"
+              onClick={returnToForm}
+              aria-label="Zpět do formuláře transakce"
+              className="
+          absolute left-0
+          flex size-10
+          items-center justify-center
+          rounded-full
+          text-foreground-muted
+          transition-colors
+          hover:bg-surface-hover
+          hover:text-foreground
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-inset
+          focus-visible:ring-focus-ring
+        "
+            >
+              <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
+            </button>
 
-          <div className="flex w-full rounded-3xl bg-surface-subtle p-1">
-            <TypeButton
-              label="Výdaj"
-              type="expense"
-              active={transactionType === "expense"}
-              onClick={() => changeTransactionType("expense")}
-            />
-
-            <TypeButton
-              label="Příjem"
-              type="income"
-              active={transactionType === "income"}
-              onClick={() => changeTransactionType("income")}
-            />
+            <h2
+              id={titleId}
+              className="
+          text-xl font-black
+          tracking-tight
+          text-foreground
+        "
+            >
+              Kategorie a štítky
+            </h2>
           </div>
-        </div>
-
-        <Field label="Částka" htmlFor="amount">
-          <span className="mr-3 text-3xl font-black text-foreground-muted">
-            Kč
-          </span>
-
-          <input
-            id="amount"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            placeholder="0"
-            required
-            className="
-              w-full
-              bg-transparent
-              text-right text-3xl
-              font-black
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
-          />
-        </Field>
-
-        <Field label="Datum" htmlFor="transaction-date">
-          <input
-            id="transaction-date"
-            type="date"
-            value={transactionDate}
-            onChange={(event) => changeTransactionDate(event.target.value)}
-            required
-            className="
-              w-full
-              bg-transparent
-              py-2
-              font-semibold
-              text-foreground
-              outline-none
-            "
-          />
-        </Field>
-
-        <Field label="Kategorie" htmlFor="category">
-          <TransactionCategoryPicker
-            id="category"
-            value={categoryId}
-            options={availableCategories}
-            onChange={changeCategory}
-          />
-        </Field>
-
-        {currentArchivedCategory &&
-          categoryId === currentArchivedCategory.value && (
-            <p className="-mt-6 text-xs font-medium text-foreground-muted">
-              Tato kategorie je archivovaná. U historické transakce ji můžete
-              ponechat, ale nelze ji přiřadit nové transakci.
-            </p>
-          )}
-
-        {transactionType === "expense" && eligibleBudgets.length > 0 && (
-          <fieldset className="space-y-3">
-            <legend className="text-sm font-extrabold text-foreground-muted">
-              Zahrnutí do rozpočtů
-            </legend>
-
-            <p className="text-sm font-semibold text-foreground-muted">
-              Transakce se zahrnuje automaticky podle své kategorie.
-            </p>
-
-            <div className="flex flex-col gap-2">
-              {eligibleBudgets.map((budget) => {
-                const isIncluded = !excludedBudgetIds.includes(budget.id);
-
-                return (
-                  <button
-                    key={budget.id}
-                    type="button"
-                    role="switch"
-                    aria-checked={isIncluded}
-                    onClick={() => toggleBudgetVisibility(budget.id)}
-                    className={cn(
-                      "flex items-center justify-between",
-                      "rounded-3xl border px-4 py-3",
-                      "text-left text-sm font-bold",
-                      "transition-colors",
-
-                      isIncluded
-                        ? "border-primary/20 bg-primary-subtle text-primary"
-                        : "border-border bg-surface-subtle text-foreground-muted",
-                    )}
-                  >
-                    <span>{budget.label}</span>
-
-                    <span>{isIncluded ? "Zahrnuto" : "Nezahrnuto"}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        {visibleTags.length > 0 && (
-          <fieldset className="space-y-3">
-            <legend className="text-sm font-extrabold text-foreground-muted">
-              Štítky
-            </legend>
-
-            <div className="flex flex-wrap gap-2">
-              {visibleTags.map((tag) => {
-                const isSelected = selectedTags.includes(tag.id);
-
-                return (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => toggleTag(tag.id)}
-                    title={
-                      tag.archived
-                        ? "Archivovaný štítek – kliknutím jej odeberete"
-                        : undefined
-                    }
-                    className={cn(
-                      "flex flex-col items-start gap-1",
-                      "rounded-2xl p-1.5",
-                      "transition-[opacity,transform,box-shadow]",
-                      "focus-visible:outline-none",
-                      "focus-visible:ring-2",
-                      "focus-visible:ring-focus-ring",
-
-                      isSelected
-                        ? "ring-2 ring-primary ring-offset-2 ring-offset-surface"
-                        : "opacity-70 hover:opacity-100",
-
-                      tag.archived && "opacity-70",
-                    )}
-                  >
-                    <TagBadge
-                      label={tag.label}
-                      color={tag.color}
-                      archived={tag.archived}
-                    />
-                    
-                    {tag.archived && (
-                      <span
-                        className="
-            px-2
-            text-[9px] font-black
-            uppercase tracking-wider
-            text-foreground-muted
-          "
-                      >
-                        Archivováno
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        <Field label="Poznámka (volitelné)" htmlFor="note">
-          <textarea
-            id="note"
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            rows={2}
-            placeholder="Např. oběd s kolegy..."
-            className="
-              w-full resize-none
-              bg-transparent
-              py-2
-              font-semibold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
-          />
-        </Field>
-
-        <div className="pt-2">
+        )
+      }
+      footer={
+        view === "form" ? (
           <Button
             variant="primary"
             size="lg"
             type="submit"
+            form={formId}
             disabled={isPending}
             className="h-16 w-full text-lg"
           >
@@ -575,8 +513,197 @@ export default function AddTransactionModal({
                 ? "Uložit změny"
                 : "Uložit transakci"}
           </Button>
-        </div>
-      </form>
+        ) : (
+          <Button
+            variant="primary"
+            size="lg"
+            type="button"
+            disabled={!categoryId}
+            onClick={returnToForm}
+            className="h-16 w-full text-lg"
+          >
+            Hotovo
+          </Button>
+        )
+      }
+    >
+      {view === "form" ? (
+        <form
+          id={formId}
+          noValidate
+          onSubmit={handleSubmit}
+          className="
+      flex min-w-0 w-full
+      flex-col gap-6
+    "
+        >
+          {errors.form && (
+            <InlineAlert tone="danger" title="Transakci se nepodařilo uložit">
+              {errors.form}
+            </InlineAlert>
+          )}
+
+          <Field label="Částka" htmlFor="amount" required error={errors.amount}>
+            <span className="mr-3 text-3xl font-black text-foreground-muted">
+              Kč
+            </span>
+
+            <input
+              id="amount"
+              disabled={isPending}
+              data-autofocus
+              value={amount}
+              onChange={(event) => {
+                setAmount(event.target.value);
+                clearFieldError("amount");
+              }}
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              placeholder="0"
+              required
+              aria-invalid={Boolean(errors.amount)}
+              aria-describedby={errors.amount ? "amount-error" : undefined}
+              className="
+    w-full
+    bg-transparent
+    text-right text-3xl
+    font-black
+    text-foreground
+    outline-none
+    placeholder:text-foreground-disabled
+  "
+            />
+          </Field>
+
+          <Field
+            label="Datum"
+            htmlFor="transaction-date"
+            required
+            error={errors.date}
+          >
+            <input
+              id="transaction-date"
+              disabled={isPending}
+              type="date"
+              value={transactionDate}
+              onChange={(event) => changeTransactionDate(event.target.value)}
+              required
+              aria-invalid={Boolean(errors.date)}
+              aria-describedby={
+                errors.date ? "transaction-date-error" : undefined
+              }
+              className="
+              w-full
+              bg-transparent
+              py-2
+              font-semibold
+              text-foreground
+              outline-none
+            "
+            />
+          </Field>
+
+          <Field
+            label="Kategorie a štítky"
+            htmlFor="transaction-classification"
+            required
+            error={errors.category}
+          >
+            <TransactionClassificationTrigger
+              ref={classificationTriggerRef}
+              id="transaction-classification"
+              category={selectedCategory}
+              tags={selectedTagOptions}
+              disabled={isPending}
+              ariaDescribedBy={
+                errors.category ? "transaction-classification-error" : undefined
+              }
+              onOpen={openClassification}
+            />
+          </Field>
+
+          {currentArchivedCategory &&
+            categoryId === currentArchivedCategory.value && (
+              <p className="-mt-6 text-xs font-medium text-foreground-muted">
+                Tato kategorie je archivovaná. U historické transakce ji můžete
+                ponechat, ale nelze ji přiřadit nové transakci.
+              </p>
+            )}
+
+          {transactionType === "expense" && eligibleBudgets.length > 0 && (
+            <fieldset disabled={isPending} className="space-y-3">
+              <legend className="text-sm font-extrabold text-foreground-muted">
+                Zahrnutí do rozpočtů
+              </legend>
+
+              <p className="text-sm font-semibold text-foreground-muted">
+                Transakce se zahrnuje automaticky podle své kategorie.
+              </p>
+
+              <div className="flex flex-col gap-2">
+                {eligibleBudgets.map((budget) => {
+                  const isIncluded = !excludedBudgetIds.includes(budget.id);
+
+                  return (
+                    <button
+                      key={budget.id}
+                      type="button"
+                      role="switch"
+                      aria-checked={isIncluded}
+                      onClick={() => toggleBudgetVisibility(budget.id)}
+                      className={cn(
+                        "flex items-center justify-between",
+                        "rounded-3xl border px-4 py-3",
+                        "text-left text-sm font-bold",
+                        "transition-colors",
+
+                        isIncluded
+                          ? "border-primary/20 bg-primary-subtle text-primary"
+                          : "border-border bg-surface-subtle text-foreground-muted",
+                      )}
+                    >
+                      <span>{budget.label}</span>
+
+                      <span>{isIncluded ? "Zahrnuto" : "Nezahrnuto"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          <Field label="Poznámka (volitelné)" htmlFor="note">
+            <textarea
+              id="note"
+              disabled={isPending}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              rows={2}
+              placeholder="Např. oběd s kolegy..."
+              className="
+              w-full resize-none
+              bg-transparent
+              py-2
+              font-semibold
+              text-foreground
+              outline-none
+              placeholder:text-foreground-disabled
+            "
+            />
+          </Field>
+        </form>
+      ) : (
+        <TransactionClassificationView
+          categories={availableCategories}
+          categoryId={categoryId}
+          tags={visibleTags}
+          selectedTagIds={selectedTags}
+          onCategoryChange={changeCategory}
+          onTagToggle={toggleTag}
+        />
+      )}
     </Modal>
   );
 }
@@ -585,22 +712,27 @@ function TypeButton({
   label,
   type,
   active,
+  disabled,
   onClick,
 }: {
   label: string;
   type: TransactionType;
   active: boolean;
+  disabled: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
       className={cn(
         "flex-1 rounded-3xl",
         "py-2.5",
         "text-sm font-black",
         "transition-[background-color,color,box-shadow]",
+        "disabled:cursor-not-allowed",
+        "disabled:opacity-60",
 
         !active &&
           "text-foreground-muted hover:bg-surface-hover hover:text-foreground",

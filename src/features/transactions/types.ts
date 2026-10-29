@@ -1,20 +1,14 @@
 // src/features/transactions/types.ts
 
-import type {
-  DateOnlyString,
-} from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  CategoryIconId,
-} from "@/features/categories/category-icon-preset";
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-import type {
-  MonthKey,
-} from "@/lib/history/period";
+import type { CategoryPickerOption } from "@/features/categories/types";
 
-export type TransactionType =
-  | "income"
-  | "expense";
+import type { MonthKey } from "@/lib/history/period";
+
+export type TransactionType = "income" | "expense";
 
 export interface SaveTransactionInput {
   amount: number;
@@ -63,16 +57,11 @@ interface TransactionSelectOption {
   label: string;
 }
 
-export interface TransactionCategoryOption {
-  value: string;
-  label: string;
+export interface TransactionCategoryOption extends CategoryPickerOption {
   type: TransactionType;
-  icon: CategoryIconId;
-  color: string;
-  archived?: boolean;
 }
 
-interface TransactionTagOption {
+export interface TransactionTagOption {
   id: string;
   label: string;
   color: string;

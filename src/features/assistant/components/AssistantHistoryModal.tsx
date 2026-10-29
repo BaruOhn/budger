@@ -4,7 +4,7 @@
 
 import { X } from "lucide-react";
 
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/modals/Modal";
 import { cn } from "@/lib/utils";
 
 import type {

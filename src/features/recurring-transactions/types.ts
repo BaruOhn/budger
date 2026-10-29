@@ -81,10 +81,11 @@ export interface SaveRecurringTransactionInput {
 
 export type UpdateRecurringTransactionInput = Pick<
   SaveRecurringTransactionInput,
-  "name" | "amount" | "type" | "categoryId" | "endsAt"
+  | "name"
+  | "amount"
+  | "type"
+  | "frequency"
+  | "categoryId"
+  | "nextDate"
+  | "endsAt"
 >;
-
-export interface RescheduleRecurringTransactionInput {
-  frequency: RecurrenceFrequency;
-  nextDate: DateOnlyString;
-}

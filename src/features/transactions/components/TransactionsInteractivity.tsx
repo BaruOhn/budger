@@ -9,6 +9,8 @@ import TransactionList from "./TransactionList";
 
 import { getTransactionActions } from "@/features/transactions/constants";
 
+import { useDialog } from "@/components/modals/DialogProvider";
+
 import {
   AddTransactionFormOptions,
   TransactionGroup,
@@ -53,8 +55,17 @@ export default function TransactionsInteractivity({
     setTransactionToEdit(null);
   };
 
+  const dialog = useDialog();
+
   const handleDelete = async (transactionId: string) => {
-    const confirmed = confirm("Opravdu chcete tuto transakci smazat?");
+    const confirmed = await dialog.confirm({
+      title: "Smazat transakci?",
+      description:
+        "Transakce bude trvale odstraněna. Tuto akci nelze vrátit zpět.",
+      tone: "danger",
+      confirmLabel: "Trvale smazat transakci",
+      cancelLabel: "Ponechat transakci",
+    });
 
     if (!confirmed) {
       return;
@@ -62,8 +73,18 @@ export default function TransactionsInteractivity({
 
     try {
       await deleteTransaction(walletId, transactionId);
-    } catch {
-      alert("Při mazání došlo k chybě.");
+    } catch (error) {
+      console.error("Chyba při mazání transakce:", error);
+
+      await dialog.alert({
+        title: "Transakci se nepodařilo smazat",
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při mazání došlo k neočekávané chybě.",
+        tone: "danger",
+        confirmLabel: "Zavřít",
+      });
     }
   };
 

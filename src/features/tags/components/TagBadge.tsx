@@ -28,17 +28,14 @@ export default function TagBadge({
   return (
     <span
       className={cn(
-        "relative inline-flex",
-        "max-w-full items-center",
-        "[clip-path:polygon(14px_0,100%_0,100%_100%,14px_100%,0_50%)]",
+        "inline-flex max-w-full",
+        "items-center rounded-full",
+        "font-extrabold",
+        "text-primary-foreground",
 
-        size === "sm" && ["min-h-7", "py-1 pl-7 pr-3"],
+        size === "sm" && ["min-h-7 gap-2", "py-1 pl-2.5 pr-3", "text-xs"],
 
-        size === "md" && [
-          "min-h-9",
-          "py-2 pl-9 pr-4",
-          "[clip-path:polygon(18px_0,100%_0,100%_100%,18px_100%,0_50%)]",
-        ],
+        size === "md" && ["min-h-9 gap-2.5", "py-2 pl-3 pr-4", "text-sm"],
 
         archived && "opacity-70",
 
@@ -49,33 +46,19 @@ export default function TagBadge({
       }}
     >
       <span
-        aria-hidden
+        aria-hidden="true"
         className={cn(
-          "absolute top-1/2",
-          "-translate-y-1/2",
-          "rounded-full",
+          "shrink-0 rounded-full",
           "bg-surface",
 
-          size === "sm" && "left-2.5 size-1.5",
-
-          size === "md" && "left-3 size-2",
+          size === "sm" && "size-1.5",
+          size === "md" && "size-2",
 
           holeClassName,
         )}
       />
 
-      <span
-        className={cn(
-          "truncate font-extrabold",
-          "text-primary-foreground",
-
-          size === "sm" && "text-xs",
-
-          size === "md" && "text-sm",
-        )}
-      >
-        {label}
-      </span>
+      <span className="truncate">{label}</span>
     </span>
   );
 }

@@ -5,12 +5,9 @@ import {
   type DateOnlyString,
 } from "@/lib/dateOnly";
 
-import type {
-  RecurrenceFrequency,
-} from "./types";
+import type { RecurrenceFrequency } from "./types";
 
-const DEFAULT_MAX_OCCURRENCES =
-  10_000;
+const DEFAULT_MAX_OCCURRENCES = 10_000;
 
 interface GetNextOccurrenceDateInput {
   anchorDate: Date;
@@ -68,36 +65,20 @@ export interface DueOccurrenceSchedule {
   hasEnded: boolean;
 }
 
-function normalizeUtcDateOnly(
-  value: Date,
-): Date {
-  if (
-    Number.isNaN(
-      value.getTime(),
-    )
-  ) {
-    throw new Error(
-      "Nelze pracovat s neplatným datem.",
-    );
+function normalizeUtcDateOnly(value: Date): Date {
+  if (Number.isNaN(value.getTime())) {
+    throw new Error("Nelze pracovat s neplatným datem.");
   }
 
-  return dateOnlyToUtcDate(
-    utcDateToDateOnly(
-      value,
-    ),
-  );
+  return dateOnlyToUtcDate(utcDateToDateOnly(value));
 }
 
-function addUtcDays(
-  value: Date,
-  numberOfDays: number,
-): Date {
+function addUtcDays(value: Date, numberOfDays: number): Date {
   return new Date(
     Date.UTC(
       value.getUTCFullYear(),
       value.getUTCMonth(),
-      value.getUTCDate() +
-        numberOfDays,
+      value.getUTCDate() + numberOfDays,
     ),
   );
 }
@@ -118,45 +99,19 @@ function createClampedUtcDate(
    * monthIndex může být například 12,
    * což znamená leden následujícího roku.
    */
-  const firstDayOfTargetMonth =
-    new Date(
-      Date.UTC(
-        year,
-        monthIndex,
-        1,
-      ),
-    );
+  const firstDayOfTargetMonth = new Date(Date.UTC(year, monthIndex, 1));
 
-  const targetYear =
-    firstDayOfTargetMonth
-      .getUTCFullYear();
+  const targetYear = firstDayOfTargetMonth.getUTCFullYear();
 
-  const targetMonth =
-    firstDayOfTargetMonth
-      .getUTCMonth();
+  const targetMonth = firstDayOfTargetMonth.getUTCMonth();
 
-  const lastDayOfTargetMonth =
-    new Date(
-      Date.UTC(
-        targetYear,
-        targetMonth + 1,
-        0,
-      ),
-    ).getUTCDate();
+  const lastDayOfTargetMonth = new Date(
+    Date.UTC(targetYear, targetMonth + 1, 0),
+  ).getUTCDate();
 
-  const day =
-    Math.min(
-      requestedDay,
-      lastDayOfTargetMonth,
-    );
+  const day = Math.min(requestedDay, lastDayOfTargetMonth);
 
-  return new Date(
-    Date.UTC(
-      targetYear,
-      targetMonth,
-      day,
-    ),
-  );
+  return new Date(Date.UTC(targetYear, targetMonth, day));
 }
 
 /**
@@ -170,99 +125,62 @@ export function getNextOccurrenceDate({
   currentDate,
   frequency,
 }: GetNextOccurrenceDateInput): Date {
-  const normalizedAnchorDate =
-    normalizeUtcDateOnly(
-      anchorDate,
-    );
+  const normalizedAnchorDate = normalizeUtcDateOnly(anchorDate);
 
-  const normalizedCurrentDate =
-    normalizeUtcDateOnly(
-      currentDate,
-    );
+  const normalizedCurrentDate = normalizeUtcDateOnly(currentDate);
 
-  if (
-    normalizedCurrentDate <
-    normalizedAnchorDate
-  ) {
-    throw new Error(
-      "Aktuální výskyt nemůže být před počátečním datem plánu.",
-    );
+  if (normalizedCurrentDate < normalizedAnchorDate) {
+    throw new Error("Aktuální výskyt nemůže být před počátečním datem plánu.");
   }
 
   let nextDate: Date;
 
   switch (frequency) {
     case "daily": {
-      nextDate =
-        addUtcDays(
-          normalizedCurrentDate,
-          1,
-        );
+      nextDate = addUtcDays(normalizedCurrentDate, 1);
 
       break;
     }
 
     case "weekly": {
-      nextDate =
-        addUtcDays(
-          normalizedCurrentDate,
-          7,
-        );
+      nextDate = addUtcDays(normalizedCurrentDate, 7);
 
       break;
     }
 
     case "monthly": {
-      nextDate =
-        createClampedUtcDate(
-          normalizedCurrentDate
-            .getUTCFullYear(),
+      nextDate = createClampedUtcDate(
+        normalizedCurrentDate.getUTCFullYear(),
 
-          normalizedCurrentDate
-            .getUTCMonth() + 1,
+        normalizedCurrentDate.getUTCMonth() + 1,
 
-          normalizedAnchorDate
-            .getUTCDate(),
-        );
+        normalizedAnchorDate.getUTCDate(),
+      );
 
       break;
     }
 
     case "yearly": {
-      nextDate =
-        createClampedUtcDate(
-          normalizedCurrentDate
-            .getUTCFullYear() + 1,
+      nextDate = createClampedUtcDate(
+        normalizedCurrentDate.getUTCFullYear() + 1,
 
-          normalizedAnchorDate
-            .getUTCMonth(),
+        normalizedAnchorDate.getUTCMonth(),
 
-          normalizedAnchorDate
-            .getUTCDate(),
-        );
+        normalizedAnchorDate.getUTCDate(),
+      );
 
       break;
     }
 
     default: {
-      const unreachable:
-        never = frequency;
+      const unreachable: never = frequency;
 
-      throw new Error(
-        `Nepodporovaná frekvence: ${String(
-          unreachable,
-        )}`,
-      );
+      throw new Error(`Nepodporovaná frekvence: ${String(unreachable)}`);
     }
   }
 
-  if (
-    nextDate <=
-    normalizedCurrentDate
-  ) {
-    throw new Error(
-      "Další výskyt musí být později než aktuální výskyt.",
-    );
+  if (nextDate <= normalizedCurrentDate) {
+    throw new Error("Další výskyt musí být později než aktuální výskyt.");
   }
 
   return nextDate;
@@ -279,15 +197,9 @@ export function getNextOccurrenceDateOnly({
 }: GetNextOccurrenceDateOnlyInput): DateOnlyString {
   return utcDateToDateOnly(
     getNextOccurrenceDate({
-      anchorDate:
-        dateOnlyToUtcDate(
-          anchorDate,
-        ),
+      anchorDate: dateOnlyToUtcDate(anchorDate),
 
-      currentDate:
-        dateOnlyToUtcDate(
-          currentDate,
-        ),
+      currentDate: dateOnlyToUtcDate(currentDate),
 
       frequency,
     }),
@@ -307,109 +219,58 @@ export function getDueOccurrenceSchedule({
   frequency,
   throughDate,
   endsAt = null,
-  maxOccurrences =
-    DEFAULT_MAX_OCCURRENCES,
+  maxOccurrences = DEFAULT_MAX_OCCURRENCES,
 }: GetDueOccurrenceScheduleInput): DueOccurrenceSchedule {
-  if (
-    !Number.isInteger(
-      maxOccurrences,
-    ) ||
-    maxOccurrences <= 0
-  ) {
-    throw new Error(
-      "Maximální počet výskytů musí být kladné celé číslo.",
-    );
+  if (!Number.isInteger(maxOccurrences) || maxOccurrences <= 0) {
+    throw new Error("Maximální počet výskytů musí být kladné celé číslo.");
   }
 
-  const normalizedAnchorDate =
-    normalizeUtcDateOnly(
-      anchorDate,
-    );
+  const normalizedAnchorDate = normalizeUtcDateOnly(anchorDate);
 
-  let cursor =
-    normalizeUtcDateOnly(
-      nextDate,
-    );
+  let cursor = normalizeUtcDateOnly(nextDate);
 
-  const normalizedThroughDate =
-    normalizeUtcDateOnly(
-      throughDate,
-    );
+  const normalizedThroughDate = normalizeUtcDateOnly(throughDate);
 
-  const normalizedEndsAt =
-    endsAt
-      ? normalizeUtcDateOnly(
-          endsAt,
-        )
-      : null;
+  const normalizedEndsAt = endsAt ? normalizeUtcDateOnly(endsAt) : null;
 
-  if (
-    cursor <
-    normalizedAnchorDate
-  ) {
-    throw new Error(
-      "Příští výskyt nemůže být před počátečním datem plánu.",
-    );
+  if (cursor < normalizedAnchorDate) {
+    throw new Error("Příští výskyt nemůže být před počátečním datem plánu.");
   }
 
-  if (
-    normalizedEndsAt &&
-    normalizedEndsAt <
-      normalizedAnchorDate
-  ) {
-    throw new Error(
-      "Datum ukončení nemůže být před počátečním datem plánu.",
-    );
+  if (normalizedEndsAt && normalizedEndsAt < normalizedAnchorDate) {
+    throw new Error("Datum ukončení nemůže být před počátečním datem plánu.");
   }
 
   const effectiveEndDate =
-    normalizedEndsAt &&
-    normalizedEndsAt <
-      normalizedThroughDate
+    normalizedEndsAt && normalizedEndsAt < normalizedThroughDate
       ? normalizedEndsAt
       : normalizedThroughDate;
 
   const dueDates: Date[] = [];
 
-  while (
-    cursor <=
-    effectiveEndDate
-  ) {
-    if (
-      dueDates.length >=
-      maxOccurrences
-    ) {
+  while (cursor <= effectiveEndDate) {
+    if (dueDates.length >= maxOccurrences) {
       throw new Error(
         `Plán překročil maximální počet ${maxOccurrences} výskytů v jednom běhu.`,
       );
     }
 
-    dueDates.push(
-      cursor,
-    );
+    dueDates.push(cursor);
 
-    cursor =
-      getNextOccurrenceDate({
-        anchorDate:
-          normalizedAnchorDate,
+    cursor = getNextOccurrenceDate({
+      anchorDate: normalizedAnchorDate,
 
-        currentDate:
-          cursor,
+      currentDate: cursor,
 
-        frequency,
-      });
+      frequency,
+    });
   }
 
   return {
     dueDates,
 
-    nextDate:
-      cursor,
+    nextDate: cursor,
 
-    hasEnded:
-      normalizedEndsAt !==
-        null &&
-      cursor >
-        normalizedEndsAt,
+    hasEnded: normalizedEndsAt !== null && cursor > normalizedEndsAt,
   };
 }

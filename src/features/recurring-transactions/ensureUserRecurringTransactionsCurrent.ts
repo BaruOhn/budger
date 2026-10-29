@@ -13,9 +13,7 @@ import {
   type DateOnlyString,
 } from "@/lib/dateOnly";
 
-import {
-  HISTORY_TIME_ZONE,
-} from "@/lib/history/period";
+import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 import {
   generateDueRecurringTransactions,
@@ -31,9 +29,7 @@ export interface EnsureUserRecurringTransactionsResult {
    */
   didRun: boolean;
 
-  generationResult:
-    | GenerateDueRecurringTransactionsResult
-    | null;
+  generationResult: GenerateDueRecurringTransactionsResult | null;
 }
 
 /**
@@ -43,25 +39,18 @@ export interface EnsureUserRecurringTransactionsResult {
  * Databázová idempotence zůstává hlavní
  * ochranou mezi více kontejnery nebo instancemi.
  */
-const inFlightEnsures =
-  new Map<
-    string,
-    Promise<EnsureUserRecurringTransactionsResult>
-  >();
+const inFlightEnsures = new Map<
+  string,
+  Promise<EnsureUserRecurringTransactionsResult>
+>();
 
 async function ensureUserRecurringTransactionsCurrentInternal(
   userId: string,
   targetDate: DateOnlyString,
 ): Promise<EnsureUserRecurringTransactionsResult> {
-  const targetDateUtc =
-    dateOnlyToUtcDate(
-      targetDate,
-    );
+  const targetDateUtc = dateOnlyToUtcDate(targetDate);
 
-  const [
-    successfulCoverage,
-    duePlan,
-  ] = await Promise.all([
+  const [successfulCoverage, duePlan] = await Promise.all([
     /*
      * Globální úspěšný běh pokrývá všechny
      * uživatele. Uživatelský běh pokrývá
@@ -69,26 +58,22 @@ async function ensureUserRecurringTransactionsCurrentInternal(
      */
     prisma.recurringGenerationRun.findFirst({
       where: {
-        status:
-          RecurringGenerationRunStatus.SUCCESS,
+        status: RecurringGenerationRunStatus.SUCCESS,
 
         finishedAt: {
           not: null,
         },
 
         processedThrough: {
-          gte:
-            targetDateUtc,
+          gte: targetDateUtc,
         },
 
         OR: [
           {
-            scope:
-              RecurringGenerationScope.GLOBAL,
+            scope: RecurringGenerationScope.GLOBAL,
           },
           {
-            scope:
-              RecurringGenerationScope.USER,
+            scope: RecurringGenerationScope.USER,
 
             userId,
           },
@@ -97,12 +82,10 @@ async function ensureUserRecurringTransactionsCurrentInternal(
 
       orderBy: [
         {
-          processedThrough:
-            "desc",
+          processedThrough: "desc",
         },
         {
-          finishedAt:
-            "desc",
+          finishedAt: "desc",
         },
       ],
 
@@ -120,12 +103,10 @@ async function ensureUserRecurringTransactionsCurrentInternal(
      */
     prisma.recurringTransaction.findFirst({
       where: {
-        status:
-          RecurringTransactionStatus.ACTIVE,
+        status: RecurringTransactionStatus.ACTIVE,
 
         nextDate: {
-          lte:
-            targetDateUtc,
+          lte: targetDateUtc,
         },
 
         wallet: {
@@ -143,27 +124,20 @@ async function ensureUserRecurringTransactionsCurrentInternal(
    * Dnešek je pokrytý a databáze neobsahuje
    * žádný dosud splatný plán uživatele.
    */
-  if (
-    successfulCoverage &&
-    !duePlan
-  ) {
+  if (successfulCoverage && !duePlan) {
     return {
       targetDate,
-      didRun:
-        false,
-      generationResult:
-        null,
+      didRun: false,
+      generationResult: null,
     };
   }
 
-  const generationResult =
-    await generateDueRecurringTransactions({
-      trigger:
-        RecurringGenerationTrigger.LOGIN,
+  const generationResult = await generateDueRecurringTransactions({
+    trigger: RecurringGenerationTrigger.LOGIN,
 
-      userId,
-      targetDate,
-    });
+    userId,
+    targetDate,
+  });
 
   /*
    * Finanční stránku nevykreslíme s vědomě
@@ -171,8 +145,7 @@ async function ensureUserRecurringTransactionsCurrentInternal(
    * nebo další request se o catch-up pokusí znovu.
    */
   if (
-    generationResult.status !==
-      RecurringGenerationRunStatus.SUCCESS ||
+    generationResult.status !== RecurringGenerationRunStatus.SUCCESS ||
     generationResult.remainingDueCount > 0
   ) {
     throw new Error(
@@ -182,8 +155,7 @@ async function ensureUserRecurringTransactionsCurrentInternal(
 
   return {
     targetDate,
-    didRun:
-      true,
+    didRun: true,
     generationResult,
   };
 }
@@ -195,43 +167,28 @@ async function ensureUserRecurringTransactionsCurrentInternal(
 export async function ensureUserRecurringTransactionsCurrent(
   userId: string,
 ): Promise<EnsureUserRecurringTransactionsResult> {
-  const normalizedUserId =
-    userId.trim();
+  const normalizedUserId = userId.trim();
 
   if (!normalizedUserId) {
-    throw new Error(
-      "Pro synchronizaci chybí ID uživatele.",
-    );
+    throw new Error("Pro synchronizaci chybí ID uživatele.");
   }
 
-  const targetDate =
-    dateToDateOnlyInTimeZone(
-      new Date(),
-      HISTORY_TIME_ZONE,
-    );
+  const targetDate = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
 
-  const inFlightKey =
-    `${normalizedUserId}:${targetDate}`;
+  const inFlightKey = `${normalizedUserId}:${targetDate}`;
 
-  const existingPromise =
-    inFlightEnsures.get(
-      inFlightKey,
-    );
+  const existingPromise = inFlightEnsures.get(inFlightKey);
 
   if (existingPromise) {
     return existingPromise;
   }
 
-  const ensurePromise =
-    ensureUserRecurringTransactionsCurrentInternal(
-      normalizedUserId,
-      targetDate,
-    );
-
-  inFlightEnsures.set(
-    inFlightKey,
-    ensurePromise,
+  const ensurePromise = ensureUserRecurringTransactionsCurrentInternal(
+    normalizedUserId,
+    targetDate,
   );
+
+  inFlightEnsures.set(inFlightKey, ensurePromise);
 
   try {
     return await ensurePromise;
@@ -241,14 +198,8 @@ export async function ensureUserRecurringTransactionsCurrent(
      * dokončený běh nesmazal případný nový běh
      * vložený pod stejným klíčem.
      */
-    if (
-      inFlightEnsures.get(
-        inFlightKey,
-      ) === ensurePromise
-    ) {
-      inFlightEnsures.delete(
-        inFlightKey,
-      );
+    if (inFlightEnsures.get(inFlightKey) === ensurePromise) {
+      inFlightEnsures.delete(inFlightKey);
     }
   }
 }

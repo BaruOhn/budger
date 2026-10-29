@@ -10,6 +10,10 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import type { DeleteTagResult, TagUsageSummary } from "./types";
 
+import { MAX_TAG_NAME_LENGTH } from "./constants";
+
+import { DEFAULT_COLORS } from "@/lib/defaultColors";
+
 interface TagInput {
   name: string;
   color: string;
@@ -17,22 +21,36 @@ interface TagInput {
 
 const MAX_TRANSACTION_ATTEMPTS = 3;
 
+function normalizeTagColor(value: string): string {
+  const color = value.trim();
+
+  const presetColor = DEFAULT_COLORS.find(
+    (itemColor) => itemColor.toLowerCase() === color.toLowerCase(),
+  );
+
+  if (!presetColor) {
+    throw new Error("Vyberte barvu z nabízené palety.");
+  }
+
+  return presetColor;
+}
+
 function normalizeTagInput(data: TagInput): TagInput {
   const name = data.name.trim();
-
-  const color = data.color.trim();
 
   if (!name) {
     throw new Error("Název štítku je povinný.");
   }
 
-  if (!color) {
-    throw new Error("Barva štítku je povinná.");
+  if (name.length > MAX_TAG_NAME_LENGTH) {
+    throw new Error(
+      `Název štítku může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`,
+    );
   }
 
   return {
     name,
-    color,
+    color: normalizeTagColor(data.color),
   };
 }
 

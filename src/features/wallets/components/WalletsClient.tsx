@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/formatters";
 
 import { Button } from "@/components/ui/Button";
-import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
+import ConfirmationModal from "@/components/modals/ConfirmationModal";
 
 import WalletModal from "./WalletsModal";
 
@@ -312,11 +312,12 @@ export default function WalletsClient({
         sourceWallets={initialWallets}
       />
 
-      <DeleteConfirmationModal
+      <ConfirmationModal
         isOpen={isDeleteModalOpen && walletToDelete !== null}
         onClose={closeDeleteModal}
         onConfirm={handleDeleteWallet}
         title="Smazat peněženku?"
+        confirmVariant="danger"
         confirmLabel="Trvale smazat peněženku"
         pendingLabel="Mažu peněženku..."
         errorMessage="Peněženku se nepodařilo smazat. Zkus to prosím znovu."

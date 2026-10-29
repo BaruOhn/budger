@@ -13,7 +13,7 @@ import { BudgetCategoryOption, BudgetEditData } from "../types";
 
 import type { MonthKey } from "@/lib/history/period";
 
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 
 import { createBudget, updateBudget } from "../actions";

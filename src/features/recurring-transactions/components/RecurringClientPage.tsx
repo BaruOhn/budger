@@ -1,29 +1,22 @@
 "use client";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import {
-  useRouter,
-} from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 
-import RecurringRow, {
-  type RecurringRowAction,
-} from "./RecurringRow";
+import RecurringRow, { type RecurringRowAction } from "./RecurringRow";
 
 import RecurringModal from "./RecurringModal";
 
-import RescheduleRecurringModal from "./RescheduleRecurringModal";
+import type { RecurringPageData, RecurringTransaction } from "../types";
 
-import type {
-  RecurringPageData,
-  RecurringTransaction,
-} from "../types";
+import { useDialog } from "@/components/modals/DialogProvider";
+
+import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 
 import {
   deleteRecurringTransaction,
@@ -34,58 +27,41 @@ import {
 
 const ACTIONS = [
   {
-    id:
-      "add-recurring",
+    id: "add-recurring",
 
-    label:
-      "Nová pravidelná platba",
+    label: "Nová pravidelná platba",
 
-    icon:
-      "plus" as const,
+    icon: "plus" as const,
   },
 ];
 
 const STATUS_GROUPS = [
   {
-    status:
-      "ACTIVE" as const,
+    status: "ACTIVE" as const,
 
-    title:
-      "Aktivní trvalé příkazy a vklady",
+    title: "Aktivní trvalé příkazy a vklady",
   },
   {
-    status:
-      "PAUSED" as const,
+    status: "PAUSED" as const,
 
-    title:
-      "Pozastavené pravidelné platby",
+    title: "Pozastavené pravidelné platby",
   },
 ];
 
-const actionErrorMessages:
-  Record<
-    RecurringRowAction,
-    string
-  > = {
-    pause:
-      "Pravidelnou platbu se nepodařilo pozastavit.",
+const actionErrorMessages: Record<RecurringRowAction, string> = {
+  pause: "Pravidelnou platbu se nepodařilo pozastavit.",
 
-    resume:
-      "Pravidelnou platbu se nepodařilo obnovit.",
+  resume: "Pravidelnou platbu se nepodařilo obnovit.",
 
-    end:
-      "Pravidelnou platbu se nepodařilo ukončit.",
+  end: "Pravidelnou platbu se nepodařilo ukončit.",
 
-    delete:
-      "Pravidelnou platbu se nepodařilo smazat.",
-  };
+  delete: "Pravidelnou platbu se nepodařilo smazat.",
+};
 
 interface ModalState {
   isOpen: boolean;
 
-  item:
-    | RecurringTransaction
-    | null;
+  item: RecurringTransaction | null;
 }
 
 interface PendingAction {
@@ -93,32 +69,46 @@ interface PendingAction {
   action: RecurringRowAction;
 }
 
-function getConfirmationMessage(
+function getActionConfirmation(
   item: RecurringTransaction,
   action: RecurringRowAction,
-):
-  | string
-  | null {
+): ConfirmDialogOptions | null {
   switch (action) {
     case "pause":
       return null;
 
     case "resume":
-      return (
-        `Obnovit platbu „${item.label}“? ` +
-        "Termíny, které nastaly během pozastavení, budou označeny jako přeskočené."
-      );
+      return {
+        title: "Obnovit pravidelnou platbu?",
+        description:
+          `Platba „${item.label}“ bude znovu aktivní. ` +
+          "Termíny, které nastaly během pozastavení, budou označeny jako přeskočené.",
+        tone: "primary",
+        confirmLabel: "Obnovit platbu",
+        cancelLabel: "Ponechat pozastavenou",
+      };
 
     case "end":
-      return (
-        `Opravdu chcete ukončit platbu „${item.label}“? ` +
-        "Dosavadní historie zůstane zachována."
-      );
+      return {
+        title: "Ukončit pravidelnou platbu?",
+        description:
+          `Platba „${item.label}“ už nebude vytvářet další transakce. ` +
+          "Dosavadní historie zůstane zachována.",
+        tone: "warning",
+        confirmLabel: "Ukončit platbu",
+        cancelLabel: "Ponechat aktivní",
+      };
 
     case "delete":
-      return (
-        `Opravdu chcete platbu „${item.label}“ smazat?`
-      );
+      return {
+        title: "Trvale smazat pravidelnou platbu?",
+        description:
+          `Platba „${item.label}“ bude trvale odstraněna. ` +
+          "Tuto akci nelze vrátit zpět.",
+        tone: "danger",
+        confirmLabel: "Trvale smazat",
+        cancelLabel: "Ponechat platbu",
+      };
   }
 }
 
@@ -133,83 +123,39 @@ export default function RecurringClientPage({
   data: RecurringPageData;
   walletId: string;
 }) {
-  const router =
-    useRouter();
+  const router = useRouter();
 
-  const [
-    showEnded,
-    setShowEnded,
-  ] =
-    useState(
-      false,
-    );
+  const dialog = useDialog();
 
-  const [
-    modalState,
-    setModalState,
-  ] =
-    useState<ModalState>({
-      isOpen:
-        false,
+  const [showEnded, setShowEnded] = useState(false);
 
-      item:
-        null,
-    });
+  const [modalState, setModalState] = useState<ModalState>({
+    isOpen: false,
 
-  const [
-    rescheduleItem,
-    setRescheduleItem,
-  ] =
-    useState<
-      RecurringTransaction | null
-    >(
-      null,
-    );
+    item: null,
+  });
 
-  const [
-    pendingAction,
-    setPendingAction,
-  ] =
-    useState<
-      PendingAction | null
-    >(
-      null,
-    );
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(
+    null,
+  );
 
-  const currentItems =
-    data.items.filter(
-      (item) =>
-        item.status !==
-        "ENDED",
-    );
+  const currentItems = data.items.filter((item) => item.status !== "ENDED");
 
-  const endedItems =
-    data.items.filter(
-      (item) =>
-        item.status ===
-        "ENDED",
-    );
+  const endedItems = data.items.filter((item) => item.status === "ENDED");
 
-  const hasCurrentItems =
-    currentItems.length >
-    0;
+  const hasCurrentItems = currentItems.length > 0;
 
   const openAdd = () => {
     setModalState({
-      isOpen:
-        true,
+      isOpen: true,
 
-      item:
-        null,
+      item: null,
     });
   };
 
-  const openEdit = (
-    item: RecurringTransaction,
-  ) => {
+  const openEdit = (item: RecurringTransaction) => {
     setModalState({
-      isOpen:
-        true,
+      isOpen: true,
 
       item,
     });
@@ -217,32 +163,10 @@ export default function RecurringClientPage({
 
   const closeModal = () => {
     setModalState({
-      isOpen:
-        false,
+      isOpen: false,
 
-      item:
-        null,
+      item: null,
     });
-  };
-
-  const openReschedule = (
-    item: RecurringTransaction,
-  ) => {
-    /*
-     * Běžný editační modal nejprve odpojíme.
-     * Oba modaly tak nebudou otevřené současně.
-     */
-    closeModal();
-
-    setRescheduleItem(
-      item,
-    );
-  };
-
-  const closeReschedule = () => {
-    setRescheduleItem(
-      null,
-    );
   };
 
   const handleAction = async (
@@ -257,24 +181,14 @@ export default function RecurringClientPage({
       return;
     }
 
-    const confirmationMessage =
-      getConfirmationMessage(
-        item,
-        action,
-      );
+    const confirmation = getActionConfirmation(item, action);
 
-    if (
-      confirmationMessage &&
-      !confirm(
-        confirmationMessage,
-      )
-    ) {
+    if (confirmation && !(await dialog.confirm(confirmation))) {
       return;
     }
 
     setPendingAction({
-      itemId:
-        item.id,
+      itemId: item.id,
 
       action,
     });
@@ -282,37 +196,25 @@ export default function RecurringClientPage({
     try {
       switch (action) {
         case "pause": {
-          await pauseRecurringTransaction(
-            walletId,
-            item.id,
-          );
+          await pauseRecurringTransaction(walletId, item.id);
 
           break;
         }
 
         case "resume": {
-          await resumeRecurringTransaction(
-            walletId,
-            item.id,
-          );
+          await resumeRecurringTransaction(walletId, item.id);
 
           break;
         }
 
         case "end": {
-          await endRecurringTransaction(
-            walletId,
-            item.id,
-          );
+          await endRecurringTransaction(walletId, item.id);
 
           break;
         }
 
         case "delete": {
-          await deleteRecurringTransaction(
-            walletId,
-            item.id,
-          );
+          await deleteRecurringTransaction(walletId, item.id);
 
           break;
         }
@@ -320,18 +222,19 @@ export default function RecurringClientPage({
 
       router.refresh();
     } catch (error) {
-      alert(
-        error instanceof Error &&
-          error.message
-          ? error.message
-          : actionErrorMessages[
-              action
-            ],
-      );
+      console.error("Chyba při změně pravidelné platby:", error);
+
+      await dialog.alert({
+        title: actionErrorMessages[action],
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při provádění akce došlo k neočekávané chybě.",
+        tone: "danger",
+        confirmLabel: "Zavřít",
+      });
     } finally {
-      setPendingAction(
-        null,
-      );
+      setPendingAction(null);
     }
   };
 
@@ -339,100 +242,52 @@ export default function RecurringClientPage({
     <div className="pb-24">
       {hasCurrentItems ? (
         <div className="space-y-8">
-          {STATUS_GROUPS.map(
-            (
-              group,
-            ) => {
-              const groupItems =
-                currentItems.filter(
-                  (item) =>
-                    item.status ===
-                    group.status,
-                );
+          {STATUS_GROUPS.map((group) => {
+            const groupItems = currentItems.filter(
+              (item) => item.status === group.status,
+            );
 
-              if (
-                groupItems.length ===
-                0
-              ) {
-                return null;
-              }
+            if (groupItems.length === 0) {
+              return null;
+            }
 
-              return (
-                <section
-                  key={
-                    group.status
-                  }
-                >
-                  <div className="px-4 py-3 md:px-6">
-                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-                      {
-                        group.title
-                      }
-                    </p>
-                  </div>
+            return (
+              <section key={group.status}>
+                <div className="px-4 py-3 md:px-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
+                    {group.title}
+                  </p>
+                </div>
 
-                  <div
-                    className="
+                <div
+                  className="
                       overflow-hidden
                       rounded-l-3xl
                       bg-surface
                     "
-                  >
-                    <div className="divide-y divide-border">
-                      {groupItems.map(
-                        (item) => (
-                          <RecurringRow
-                            key={
-                              item.id
-                            }
-                            item={
-                              item
-                            }
-                            pendingAction={
-                              pendingAction
-                                ?.itemId ===
-                              item.id
-                                ? pendingAction.action
-                                : null
-                            }
-                            onEdit={() =>
-                              openEdit(
-                                item,
-                              )
-                            }
-                            onPause={() =>
-                              handleAction(
-                                item,
-                                "pause",
-                              )
-                            }
-                            onResume={() =>
-                              handleAction(
-                                item,
-                                "resume",
-                              )
-                            }
-                            onEnd={() =>
-                              handleAction(
-                                item,
-                                "end",
-                              )
-                            }
-                            onDelete={() =>
-                              handleAction(
-                                item,
-                                "delete",
-                              )
-                            }
-                          />
-                        ),
-                      )}
-                    </div>
+                >
+                  <div className="divide-y divide-border">
+                    {groupItems.map((item) => (
+                      <RecurringRow
+                        key={item.id}
+                        item={item}
+                        pendingAction={
+                          pendingAction?.itemId === item.id
+                            ? pendingAction.action
+                            : null
+                        }
+                        onEdit={() => openEdit(item)}
+                        onPause={() => handleAction(item, "pause")}
+                        onResume={() => handleAction(item, "resume")}
+                        onEnd={() => handleAction(item, "end")}
+                        onDelete={() => handleAction(item, "delete")}
+                      />
+                    ))}
                   </div>
-                </section>
-              );
-            },
-          )}
+                </div>
+              </section>
+            );
+          })}
         </div>
       ) : (
         <BudgerEmptyState
@@ -441,17 +296,11 @@ export default function RecurringClientPage({
         />
       )}
 
-      {endedItems.length >
-        0 && (
+      {endedItems.length > 0 && (
         <section className="mt-8">
           <button
             type="button"
-            onClick={() =>
-              setShowEnded(
-                (current) =>
-                  !current,
-              )
-            }
+            onClick={() => setShowEnded((current) => !current)}
             className="
               px-4 py-3
               text-sm font-black
@@ -463,9 +312,7 @@ export default function RecurringClientPage({
               focus-visible:ring-focus-ring
               md:px-6
             "
-            aria-expanded={
-              showEnded
-            }
+            aria-expanded={showEnded}
           >
             {showEnded
               ? "Skrýt ukončené platby"
@@ -481,36 +328,18 @@ export default function RecurringClientPage({
               "
             >
               <div className="divide-y divide-border">
-                {endedItems.map(
-                  (item) => (
-                    <RecurringRow
-                      key={
-                        item.id
-                      }
-                      item={
-                        item
-                      }
-                      pendingAction={
-                        null
-                      }
-                      onEdit={
-                        noop
-                      }
-                      onPause={
-                        noop
-                      }
-                      onResume={
-                        noop
-                      }
-                      onEnd={
-                        noop
-                      }
-                      onDelete={
-                        noop
-                      }
-                    />
-                  ),
-                )}
+                {endedItems.map((item) => (
+                  <RecurringRow
+                    key={item.id}
+                    item={item}
+                    pendingAction={null}
+                    onEdit={noop}
+                    onPause={noop}
+                    onResume={noop}
+                    onEnd={noop}
+                    onDelete={noop}
+                  />
+                ))}
               </div>
             </div>
           )}
@@ -518,16 +347,9 @@ export default function RecurringClientPage({
       )}
 
       <FloatingActionButton
-        actions={
-          ACTIONS
-        }
-        onAction={(
-          id,
-        ) => {
-          if (
-            id ===
-            "add-recurring"
-          ) {
+        actions={ACTIONS}
+        onAction={(id) => {
+          if (id === "add-recurring") {
             openAdd();
           }
         }}
@@ -535,48 +357,12 @@ export default function RecurringClientPage({
 
       {modalState.isOpen && (
         <RecurringModal
-          key={
-            modalState.item
-              ?.id ??
-            "new"
-          }
+          key={modalState.item?.id ?? "new"}
           isOpen
-          onClose={
-            closeModal
-          }
-          onReschedule={
-            openReschedule
-          }
-          item={
-            modalState.item
-          }
-          walletId={
-            walletId
-          }
-          categories={
-            data.categories
-          }
-        />
-      )}
-
-      {rescheduleItem && (
-        <RescheduleRecurringModal
-          key={
-            rescheduleItem.id
-          }
-          item={
-            rescheduleItem
-          }
-          walletId={
-            walletId
-          }
-          onClose={
-            closeReschedule
-          }
-          onSaved={() => {
-            closeReschedule();
-            router.refresh();
-          }}
+          onClose={closeModal}
+          item={modalState.item}
+          walletId={walletId}
+          categories={data.categories}
         />
       )}
     </div>

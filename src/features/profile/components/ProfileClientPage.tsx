@@ -7,7 +7,7 @@ import { CalendarDays, ChevronLeft, Mail, Trash2 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 import PageHeader from "@/components/ui/PageHeader";
-import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
+import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 
 import ProfileForm from "./ProfileForm";
@@ -204,11 +204,12 @@ export default function ProfileClientPage({
         </div>
       </section>
 
-      <DeleteConfirmationModal
+      <ConfirmationModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleDeleteAccount}
         title="Smazat uživatelský účet?"
+        confirmVariant="danger"
         confirmLabel="Ano, trvale smazat účet"
         pendingLabel="Mažu účet..."
         errorMessage="Při mazání účtu došlo k chybě. Zkus to prosím znovu."

@@ -4,6 +4,7 @@ import { Nunito } from "next/font/google";
 import "@/styles/globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { SessionProvider } from "next-auth/react";
+import { DialogProvider } from "@/components/modals/DialogProvider";
 
 const nunito = Nunito({
   subsets: ["latin-ext"],
@@ -13,7 +14,8 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "Budger | Správa osobních financí",
-  description: "Mějte své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
+  description:
+    "Mějte své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
 };
 
 export default function RootLayout({
@@ -25,8 +27,12 @@ export default function RootLayout({
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
       <body className="bg-background font-nunito text-foreground antialiased">
         <SessionProvider>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-            {children}
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem={false}
+          >
+            <DialogProvider>{children}</DialogProvider>
           </ThemeProvider>
         </SessionProvider>
       </body>

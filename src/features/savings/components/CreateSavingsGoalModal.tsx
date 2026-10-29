@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 
 import { useMemo, useState, useTransition } from "react";
 
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 

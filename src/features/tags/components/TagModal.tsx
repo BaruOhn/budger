@@ -1,228 +1,265 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
+import { DEFAULT_COLOR } from "@/lib/defaultColors";
 
 import { createTag, updateTag } from "../actions";
 
-import { Tag } from "../types";
-import TagBadge from "./TagBadge";
+import { MAX_TAG_NAME_LENGTH } from "../constants";
 
-import { DEFAULT_COLOR, DEFAULT_COLORS } from "@/lib/defaultColors";
+import type { Tag } from "../types";
 
 interface TagModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSaved: () => void;
+
   tag?: Tag | null;
   walletId: string;
+}
+
+interface TagFormErrors {
+  name?: string;
+  form?: string;
 }
 
 export default function TagModal({
   isOpen,
   onClose,
+  onSaved,
   tag,
   walletId,
 }: TagModalProps) {
+  const formId = useId();
+  const titleId = useId();
+
+  const isEditing = Boolean(tag);
+
   const [name, setName] = useState(() => tag?.name ?? "");
 
   const [color, setColor] = useState(() => tag?.color || DEFAULT_COLOR);
 
+  const [errors, setErrors] = useState<TagFormErrors>({});
+
   const [isPending, startTransition] = useTransition();
 
-  const isEditing = Boolean(tag);
-
-  /*
-   * Keep a previously saved custom color visible
-   * even if it is not part of the preset palette.
-   */
-  const availableColors = useMemo(() => {
-    const existsInPalette = DEFAULT_COLORS.some(
-      (item) => item.toLowerCase() === color.toLowerCase(),
-    );
-
-    if (color && !existsInPalette) {
-      return [color, ...DEFAULT_COLORS];
+  const handleClose = () => {
+    if (isPending) {
+      return;
     }
 
-    return DEFAULT_COLORS;
-  }, [color]);
+    setErrors({});
+    onClose();
+  };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleNameChange = (value: string) => {
+    setName(value);
+
+    setErrors((current) => {
+      if (!current.name && !current.form) {
+        return current;
+      }
+
+      return {
+        ...current,
+        name: undefined,
+        form: undefined,
+      };
+    });
+  };
+
+  const handleColorChange = (nextColor: string) => {
+    setColor(nextColor);
+
+    setErrors((current) => {
+      if (!current.form) {
+        return current;
+      }
+
+      return {
+        ...current,
+        form: undefined,
+      };
+    });
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isPending) {
+      return;
+    }
 
     const trimmedName = name.trim();
 
     if (!trimmedName) {
+      setErrors({
+        name: "Zadejte název štítku.",
+      });
+
+      window.requestAnimationFrame(() => {
+        document.getElementById("tag-name")?.focus();
+      });
+
       return;
     }
 
+    if (trimmedName.length > MAX_TAG_NAME_LENGTH) {
+      setErrors({
+        name: `Název může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`,
+      });
+
+      window.requestAnimationFrame(() => {
+        document.getElementById("tag-name")?.focus();
+      });
+
+      return;
+    }
+
+    setErrors({});
+
     startTransition(async () => {
       try {
+        const payload = {
+          name: trimmedName,
+          color,
+        };
+
         if (isEditing && tag) {
-          await updateTag(walletId, tag.id, {
-            name: trimmedName,
-            color,
-          });
+          await updateTag(walletId, tag.id, payload);
         } else {
-          await createTag(walletId, {
-            name: trimmedName,
-            color,
-          });
+          await createTag(walletId, payload);
         }
 
-        onClose();
-      } catch {
-        alert("Při ukládání došlo k chybě.");
+        onSaved();
+      } catch (error) {
+        console.error("Chyba při ukládání štítku:", error);
+
+        setErrors({
+          form:
+            error instanceof Error && error.message
+              ? error.message
+              : "Při ukládání štítku došlo k neočekávané chybě.",
+        });
       }
     });
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <form
-        onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-sm flex-col gap-8"
-      >
-        {/* Header */}
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div>
-            <h2 className="text-2xl font-black tracking-tight text-foreground">
-              {isEditing ? "Upravit štítek" : "Nový štítek"}
-            </h2>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="sm"
+      ariaLabelledBy={titleId}
+      closeOnEscape={!isPending}
+      closeOnBackdrop={!isPending}
+      closeButtonDisabled={isPending}
+      className="
+        max-lg:h-auto
+        max-lg:max-h-[calc(100dvh-1rem)]
+      "
+      header={
+        <div className="text-center">
+          <h2
+            id={titleId}
+            className="
+              text-2xl font-black
+              tracking-tight
+              text-foreground
+            "
+          >
+            {isEditing ? "Upravit štítek" : "Nový štítek"}
+          </h2>
 
-            <p className="mt-2 text-sm font-medium text-foreground-muted">
-              Organizujte transakce pomocí vlastních barevných štítků.
-            </p>
-          </div>
+          <p
+            className="
+              mt-2
+              text-sm font-medium
+              leading-relaxed
+              text-foreground-muted
+            "
+          >
+            Štítky pomáhají seskupovat související transakce.
+          </p>
         </div>
+      }
+      footer={
+        <Button
+          variant="primary"
+          size="lg"
+          type="submit"
+          form={formId}
+          disabled={isPending}
+          className="h-16 w-full text-lg"
+        >
+          {isPending
+            ? "Ukládám..."
+            : isEditing
+              ? "Uložit změny"
+              : "Vytvořit štítek"}
+        </Button>
+      }
+    >
+      <form
+        id={formId}
+        noValidate
+        onSubmit={handleSubmit}
+        className="
+          flex min-w-0 w-full
+          flex-col gap-6
+        "
+      >
+        {errors.form && (
+          <InlineAlert tone="danger" title="Štítek se nepodařilo uložit">
+            {errors.form}
+          </InlineAlert>
+        )}
 
-        <Field label="Název štítku" htmlFor="tag-name">
+        <Field
+          label="Název štítku"
+          htmlFor="tag-name"
+          required
+          error={errors.name}
+          description={`${name.length}/${MAX_TAG_NAME_LENGTH} znaků`}
+        >
           <input
             id="tag-name"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => handleNameChange(event.target.value)}
+            disabled={isPending}
+            maxLength={MAX_TAG_NAME_LENGTH}
+            data-autofocus
             required
-            className="
-              w-full
-              bg-transparent
-              font-bold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={
+              errors.name ? "tag-name-error" : "tag-name-description"
+            }
+            className={cn(
+              "w-full bg-transparent",
+              "font-bold text-foreground",
+              "outline-none",
+              "placeholder:text-foreground-disabled",
+              "disabled:cursor-not-allowed",
+              "disabled:opacity-60",
+            )}
             placeholder="Např. Dovolená, Vedlejšák..."
           />
         </Field>
 
-        {/* Tag preview */}
-        <div className="space-y-3">
-          <p className="text-sm font-extrabold text-foreground-muted">Náhled</p>
-
-          <div>
-            <TagBadge
-              label={name.trim() || "Název štítku"}
-              color={color}
-              size="md"
-            />
-          </div>
-        </div>
-
-        {/* Color picker */}
-        <fieldset className="space-y-4">
-          <legend className="text-sm font-extrabold text-foreground-muted">
-            Barva štítku
-          </legend>
-
-          <div className="flex flex-wrap gap-3">
-            {availableColors.map((itemColor) => {
-              const isSelected =
-                color.toLowerCase() === itemColor.toLowerCase();
-
-              return (
-                <button
-                  key={itemColor}
-                  type="button"
-                  onClick={() => setColor(itemColor)}
-                  style={{
-                    backgroundColor: itemColor,
-                  }}
-                  aria-label={`Vybrat barvu ${itemColor}`}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    "size-9 rounded-full",
-                    "transition-[transform,box-shadow,opacity]",
-                    "focus-visible:outline-none",
-                    "focus-visible:ring-4",
-                    "focus-visible:ring-focus-ring/30",
-
-                    isSelected
-                      ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-surface"
-                      : "opacity-70 hover:scale-110 hover:opacity-100",
-                  )}
-                />
-              );
-            })}
-          </div>
-
-          {/* Custom color */}
-          <label
-            htmlFor="tag-color"
-            className="
-              flex cursor-pointer
-              items-center gap-4
-              rounded-3xl
-              bg-surface-subtle
-              p-3
-              transition-colors
-              hover:bg-surface-hover
-            "
-          >
-            <input
-              id="tag-color"
-              type="color"
-              value={color}
-              onChange={(event) => setColor(event.target.value)}
-              className="
-                size-10
-                cursor-pointer
-                rounded-3xl
-                border-0
-                bg-transparent
-                p-0
-              "
-            />
-
-            <div>
-              <p className="text-sm font-bold text-foreground">Vlastní barva</p>
-
-              <p className="mt-0.5 font-mono text-xs text-foreground-muted">
-                {color.toUpperCase()}
-              </p>
-            </div>
-          </label>
-        </fieldset>
-
-        {/* Actions */}
-        <div className="mt-2">
-          <Button
-            variant="primary"
-            size="lg"
-            type="submit"
-            disabled={isPending || !name.trim()}
-            className="h-16 w-full"
-          >
-            {isPending
-              ? "Ukládám..."
-              : isEditing
-                ? "Uložit změny"
-                : "Vytvořit štítek"}
-          </Button>
-        </div>
+        <ColorPicker
+          value={color}
+          onChange={handleColorChange}
+          label="Barva štítku"
+          disabled={isPending}
+        />
       </form>
     </Modal>
   );

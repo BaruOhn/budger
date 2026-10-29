@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { Check, Copy, PackageOpen, Sparkles, Wallet } from "lucide-react";
 
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 

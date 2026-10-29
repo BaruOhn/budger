@@ -16,10 +16,11 @@ import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
+import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "./constants";
+
 import type {
   RecurrenceFrequency,
   RecurringTransactionType,
-  RescheduleRecurringTransactionInput,
   SaveRecurringTransactionInput,
   UpdateRecurringTransactionInput,
 } from "./types";
@@ -74,20 +75,6 @@ interface ValidatedRecurringInput {
   frequency: RecurrenceFrequency;
   categoryId: string;
   nextDate: Date;
-
-  /**
-   * undefined znamená, že vstup hodnotu
-   * vůbec neposlal.
-   */
-  endsAt: Date | null | undefined;
-}
-
-interface ValidatedEditableRecurringInput {
-  name: string;
-  amount: number;
-  type: RecurringTransactionType;
-  categoryId: string;
-
   endsAt: Date | null | undefined;
 }
 
@@ -96,6 +83,12 @@ function normalizeName(name: string): string {
 
   if (!normalized) {
     throw new Error("Název pravidelné platby je povinný.");
+  }
+
+  if (normalized.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
+    throw new Error(
+      `Název pravidelné platby může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`,
+    );
   }
 
   return normalized;
@@ -177,45 +170,23 @@ async function requireValidCategory(
   }
 }
 
-function validateEditableInput(
-  data: UpdateRecurringTransactionInput,
-): ValidatedEditableRecurringInput {
+function validateInput(
+  data: SaveRecurringTransactionInput | UpdateRecurringTransactionInput,
+): ValidatedRecurringInput {
   const name = normalizeName(data.name);
 
   validateAmount(data.amount);
-
   validateType(data.type);
-
-  const endsAt = parseOptionalEndDate(data.endsAt);
+  validateFrequency(data.frequency);
 
   return {
     name,
-
     amount: data.amount,
-
     type: data.type,
-
-    categoryId: data.categoryId,
-
-    endsAt,
-  };
-}
-
-function validateInput(
-  data: SaveRecurringTransactionInput,
-): ValidatedRecurringInput {
-  const editable = validateEditableInput(data);
-
-  validateFrequency(data.frequency);
-
-  const nextDate = dateOnlyToUtcDate(data.nextDate);
-
-  return {
-    ...editable,
-
     frequency: data.frequency,
-
-    nextDate,
+    categoryId: data.categoryId,
+    nextDate: dateOnlyToUtcDate(data.nextDate),
+    endsAt: parseOptionalEndDate(data.endsAt),
   };
 }
 
@@ -284,7 +255,11 @@ export async function updateRecurringTransaction(
 ) {
   await requireWalletAccess(walletId);
 
-  const validated = validateEditableInput(data);
+  const validated = validateInput(data);
+
+  const today = dateOnlyToUtcDate(
+    dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
+  );
 
   const recurringTransaction = await runSerializableWithRetry(async (tx) => {
     const existing = await tx.recurringTransaction.findFirst({
@@ -295,13 +270,10 @@ export async function updateRecurringTransaction(
 
       select: {
         id: true,
-
         status: true,
-
+        frequency: true,
         anchorDate: true,
-
         nextDate: true,
-
         endsAt: true,
       },
     });
@@ -314,6 +286,8 @@ export async function updateRecurringTransaction(
       throw new Error("Ukončenou pravidelnou transakci nelze upravit.");
     }
 
+    validateFrequency(existing.frequency);
+
     await requireValidCategory(
       tx,
       walletId,
@@ -321,17 +295,59 @@ export async function updateRecurringTransaction(
       validated.type,
     );
 
-    /*
-     * undefined zachová současné endsAt.
-     * null ho explicitně odstraní.
-     */
+    const scheduleChanged =
+      existing.frequency !== validated.frequency ||
+      existing.nextDate.getTime() !== validated.nextDate.getTime();
+
     const nextEndsAt =
       validated.endsAt === undefined ? existing.endsAt : validated.endsAt;
 
-    assertEndDateNotBefore(nextEndsAt, existing.anchorDate);
+    if (scheduleChanged) {
+      if (validated.nextDate.getTime() < today.getTime()) {
+        throw new Error("Nový harmonogram nemůže začínat v minulosti.");
+      }
+
+      const latestOccurrence =
+        await tx.recurringTransactionOccurrence.findFirst({
+          where: {
+            recurringTransactionId: existing.id,
+          },
+
+          orderBy: {
+            scheduledDate: "desc",
+          },
+
+          select: {
+            scheduledDate: true,
+          },
+        });
+
+      if (
+        latestOccurrence &&
+        validated.nextDate.getTime() <= latestOccurrence.scheduledDate.getTime()
+      ) {
+        throw new Error(
+          "Nový další výskyt musí následovat až po posledním zpracovaném termínu.",
+        );
+      }
+
+      assertEndDateNotBefore(nextEndsAt, validated.nextDate);
+    } else {
+      /*
+       * Bez změny harmonogramu zachováme
+       * původní kotvu. To je důležité
+       * například pro měsíční platbu
+       * vytvořenou 31. dne.
+       */
+      assertEndDateNotBefore(nextEndsAt, existing.anchorDate);
+    }
+
+    const effectiveNextDate = scheduleChanged
+      ? validated.nextDate
+      : existing.nextDate;
 
     const hasNoRemainingOccurrence =
-      nextEndsAt !== null && nextEndsAt.getTime() < existing.nextDate.getTime();
+      nextEndsAt !== null && nextEndsAt.getTime() < effectiveNextDate.getTime();
 
     return tx.recurringTransaction.update({
       where: {
@@ -340,12 +356,24 @@ export async function updateRecurringTransaction(
 
       data: {
         name: validated.name,
-
         amount: validated.amount,
-
         type: validated.type,
-
         categoryId: validated.categoryId,
+
+        ...(scheduleChanged
+          ? {
+              /*
+               * Změněný další výskyt se
+               * stává novou kotvou pouze
+               * pro budoucí harmonogram.
+               */
+              frequency: validated.frequency,
+
+              anchorDate: validated.nextDate,
+
+              nextDate: validated.nextDate,
+            }
+          : {}),
 
         ...(validated.endsAt !== undefined
           ? {
@@ -592,169 +620,6 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
    * nebo vyhodí poslední chybu.
    */
   throw lastError ?? new Error("Pravidelnou transakci se nepodařilo obnovit.");
-}
-
-export async function rescheduleRecurringTransaction(
-  walletId: string,
-  id: string,
-  data: RescheduleRecurringTransactionInput,
-) {
-  await requireWalletAccess(walletId);
-
-  validateFrequency(data.frequency);
-
-  const nextDate = dateOnlyToUtcDate(data.nextDate);
-
-  const today = dateOnlyToUtcDate(
-    dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
-  );
-
-  /*
-   * Minulé datum by catch-up okamžitě
-   * interpretoval jako chybějící výskyt.
-   */
-  if (nextDate.getTime() < today.getTime()) {
-    throw new Error("Nový harmonogram nemůže začínat v minulosti.");
-  }
-
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-    try {
-      const result = await prisma.$transaction(
-        async (tx) => {
-          const existing = await tx.recurringTransaction.findFirst({
-            where: {
-              id,
-              walletId,
-            },
-
-            select: {
-              id: true,
-              status: true,
-              frequency: true,
-              anchorDate: true,
-              nextDate: true,
-              endsAt: true,
-            },
-          });
-
-          if (!existing) {
-            throw new Error("Pravidelná transakce nebyla nalezena.");
-          }
-
-          if (existing.status === RecurringTransactionStatus.ENDED) {
-            throw new Error(
-              "Ukončenou pravidelnou transakci nelze přeplánovat.",
-            );
-          }
-
-          /*
-           * Historické occurrences zůstávají
-           * zdrojem pravdy pro staré termíny.
-           */
-          const latestOccurrence =
-            await tx.recurringTransactionOccurrence.findFirst({
-              where: {
-                recurringTransactionId: existing.id,
-              },
-
-              orderBy: {
-                scheduledDate: "desc",
-              },
-
-              select: {
-                scheduledDate: true,
-              },
-            });
-
-          if (
-            latestOccurrence &&
-            nextDate.getTime() <= latestOccurrence.scheduledDate.getTime()
-          ) {
-            throw new Error(
-              "Nový první výskyt musí následovat až po posledním zpracovaném termínu.",
-            );
-          }
-
-          if (
-            existing.endsAt &&
-            nextDate.getTime() > existing.endsAt.getTime()
-          ) {
-            throw new Error(
-              "Nový první výskyt nemůže být později než datum ukončení plánu.",
-            );
-          }
-
-          /*
-           * Podmínky na původní hodnoty chrání
-           * před souběžným přeplánováním.
-           */
-          const updateResult = await tx.recurringTransaction.updateMany({
-            where: {
-              id: existing.id,
-
-              walletId,
-
-              status: existing.status,
-
-              frequency: existing.frequency,
-
-              nextDate: existing.nextDate,
-            },
-
-            data: {
-              /*
-               * Nový první budoucí výskyt
-               * se stává novou kotvou.
-               */
-              anchorDate: nextDate,
-
-              nextDate,
-
-              frequency: data.frequency,
-            },
-          });
-
-          if (updateResult.count !== 1) {
-            throw new Error("Pravidelná transakce byla mezitím změněna.");
-          }
-
-          return {
-            id: existing.id,
-
-            status: existing.status,
-
-            frequency: data.frequency,
-
-            anchorDate: nextDate,
-
-            nextDate,
-          };
-        },
-        {
-          isolationLevel: "Serializable",
-        },
-      );
-
-      revalidateRecurringViews(walletId);
-
-      return result;
-    } catch (error) {
-      lastError = error;
-
-      if (
-        !isPrismaWriteConflict(error) ||
-        attempt === MAX_TRANSACTION_ATTEMPTS
-      ) {
-        throw error;
-      }
-    }
-  }
-
-  throw (
-    lastError ?? new Error("Pravidelnou transakci se nepodařilo přeplánovat.")
-  );
 }
 
 export async function endRecurringTransaction(walletId: string, id: string) {

@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { useDialog } from "@/components/modals/DialogProvider";
+
 import { Archive, ChevronDown } from "lucide-react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
@@ -45,6 +47,7 @@ export default function TagsInteractivity({
   walletId: string;
 }) {
   const router = useRouter();
+  const dialog = useDialog();
 
   const [viewMode, setViewMode] = useState<ViewMode>("list");
 
@@ -84,6 +87,11 @@ export default function TagsInteractivity({
     });
   };
 
+  const handleSaved = () => {
+    closeModal();
+    router.refresh();
+  };
+
   const handleDelete = async (tag: Tag) => {
     if (pendingDeleteId || pendingRestoreId) {
       return;
@@ -91,11 +99,31 @@ export default function TagsInteractivity({
 
     const willArchive = tag.usage.total > 0;
 
-    const confirmed = confirm(
-      willArchive
-        ? `Opravdu chcete archivovat štítek "${tag.name}"? Historické transakce jej zachovají, ale nebude možné jej nově přiřazovat.`
-        : `Opravdu chcete trvale smazat štítek "${tag.name}"?`,
-    );
+    const confirmed = await dialog.confirm({
+      title: willArchive ? "Archivovat štítek?" : "Trvale smazat štítek?",
+
+      description: willArchive ? (
+        <>
+          Štítek <strong className="text-foreground">{tag.name}</strong> zůstane
+          zachovaný u historických transakcí, ale nebude možné jej nově
+          přiřazovat.
+        </>
+      ) : (
+        <>
+          Štítek <strong className="text-foreground">{tag.name}</strong> bude
+          trvale odstraněn.{" "}
+          <strong className="text-foreground">
+            Tuto akci nelze vrátit zpět.
+          </strong>
+        </>
+      ),
+
+      tone: willArchive ? "warning" : "danger",
+
+      confirmLabel: willArchive ? "Archivovat štítek" : "Trvale smazat štítek",
+
+      cancelLabel: "Ponechat štítek",
+    });
 
     if (!confirmed) {
       return;
@@ -108,11 +136,17 @@ export default function TagsInteractivity({
 
       router.refresh();
     } catch (error) {
-      alert(
-        error instanceof Error && error.message
-          ? error.message
-          : "Štítek se nepodařilo odstranit.",
-      );
+      console.error("Chyba při odstraňování štítku:", error);
+
+      await dialog.alert({
+        title: "Štítek se nepodařilo odstranit",
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při odstraňování štítku došlo k neočekávané chybě.",
+        tone: "danger",
+        confirmLabel: "Zavřít",
+      });
     } finally {
       setPendingDeleteId(null);
     }
@@ -123,6 +157,23 @@ export default function TagsInteractivity({
       return;
     }
 
+    const confirmed = await dialog.confirm({
+      title: "Obnovit štítek?",
+      description: (
+        <>
+          Štítek <strong className="text-foreground">{tag.name}</strong> bude
+          znovu dostupný pro přiřazení k novým transakcím.
+        </>
+      ),
+      tone: "primary",
+      confirmLabel: "Obnovit štítek",
+      cancelLabel: "Ponechat archivovaný",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
     setPendingRestoreId(tag.id);
 
     try {
@@ -130,11 +181,17 @@ export default function TagsInteractivity({
 
       router.refresh();
     } catch (error) {
-      alert(
-        error instanceof Error && error.message
-          ? error.message
-          : "Štítek se nepodařilo obnovit.",
-      );
+      console.error("Chyba při obnovování štítku:", error);
+
+      await dialog.alert({
+        title: "Štítek se nepodařilo obnovit",
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Při obnovování štítku došlo k neočekávané chybě.",
+        tone: "danger",
+        confirmLabel: "Zavřít",
+      });
     } finally {
       setPendingRestoreId(null);
     }
@@ -260,6 +317,7 @@ export default function TagsInteractivity({
           isOpen
           tag={modalState.tag}
           onClose={closeModal}
+          onSaved={handleSaved}
           walletId={walletId}
         />
       )}

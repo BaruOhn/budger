@@ -15,7 +15,7 @@ import {
   resolveChartColor,
   type ChartThemeColorName,
   type ChartThemeColors,
-} from "@/styles/chartTheme";
+} from "@/styles/chart-theme";
 
 export interface DoughnutChartSegment {
   label: string;

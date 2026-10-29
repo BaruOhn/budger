@@ -20,7 +20,7 @@ import {
 import {
   readChartThemeColors,
   type ChartThemeColors,
-} from "@/styles/chartTheme";
+} from "@/styles/chart-theme";
 
 type ChartConfigFactory<
   TType extends ChartType,
