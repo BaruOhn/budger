@@ -1,5 +1,3 @@
-// src/app/api/assistant/conversations/route.ts
-
 import { NextResponse } from "next/server";
 import { getAssistantConversations } from "@/features/assistant/queries";
 

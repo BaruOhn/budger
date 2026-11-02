@@ -1,5 +1,3 @@
-// src/features/transactions/import/components/FileDropzone.tsx
-
 "use client";
 
 import React from "react";

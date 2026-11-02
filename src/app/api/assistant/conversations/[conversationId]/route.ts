@@ -1,5 +1,3 @@
-// src/app/api/assistant/conversations/[conversationId]/route.ts
-
 import { NextResponse } from "next/server";
 import {
   deleteAssistantConversation,

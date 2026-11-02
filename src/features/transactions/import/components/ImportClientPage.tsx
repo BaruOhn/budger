@@ -1,5 +1,3 @@
-// src/features/transactions/import/components/ImportClientPage.tsx
-
 "use client";
 
 import { useState, useTransition } from "react";

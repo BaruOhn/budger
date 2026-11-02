@@ -1,5 +1,3 @@
-// src/styles/chartTheme.ts
-
 const CHART_THEME_VARIABLES = {
   background: "--background",
 

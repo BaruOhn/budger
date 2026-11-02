@@ -1,9 +1,6 @@
-// src/middleware.ts
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
-// Middleware v Next.js běží na tzv. Edge runtime, který nepodporuje Node.js knihovny (jako bcrypt nebo pg).
-// Proto zde pro Middleware musíme vytvořit "osekanou" konfiguraci Auth.js, která neobsahuje Prisma adaptér.
 const authConfig = { providers: [], pages: { signIn: "/login" } };
 
 const { auth } = NextAuth(authConfig);

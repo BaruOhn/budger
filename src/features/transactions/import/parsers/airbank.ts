@@ -1,5 +1,3 @@
-// src/features/transactions/import/parsers/airbank.ts
-
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,

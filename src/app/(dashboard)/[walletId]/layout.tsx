@@ -1,5 +1,3 @@
-// app/(dashboard)/[walletId]/layout.tsx
-
 import { Sidebar } from "@/features/navigation/components/Sidebar";
 import { Header } from "@/features/navigation/components/Header";
 import { requireWalletAccess } from "@/lib/auth-utils";

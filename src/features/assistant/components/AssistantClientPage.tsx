@@ -1,5 +1,3 @@
-// src/features/assistant/components/AssistantClientPage.tsx
-
 "use client";
 
 import Image from "next/image";

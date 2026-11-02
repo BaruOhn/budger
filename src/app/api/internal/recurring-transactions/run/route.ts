@@ -1,4 +1,3 @@
-// src/app/api/recurring-transactions/route.ts
 import { timingSafeEqual } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";

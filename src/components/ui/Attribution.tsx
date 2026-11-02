@@ -1,5 +1,3 @@
-// src/components/ui/Attribution.tsx
-
 import { cn } from "@/lib/utils";
 
 interface AttributionProps {

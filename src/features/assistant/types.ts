@@ -1,5 +1,3 @@
-// src/features/assistant/types.ts
-
 type AssistantMessageRole = "user" | "assistant";
 
 export interface AssistantChatMessage {

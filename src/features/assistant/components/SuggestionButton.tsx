@@ -1,5 +1,3 @@
-// src/features/assistant/components/SuggestionButton.tsx
-
 import { ArrowUpRight } from "lucide-react";
 
 export default function SuggestionButton({

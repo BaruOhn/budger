@@ -1,5 +1,3 @@
-// src/features/profile/queries.ts
-
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
 

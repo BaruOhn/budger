@@ -1,4 +1,3 @@
-// src/features/transactions/getAddTransactionFormOptions.ts
 import { prisma } from "@/lib/prisma";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";

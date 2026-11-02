@@ -1,5 +1,3 @@
-// src/features/categories/category-icon-preset.ts
-
 import type { CategoryType } from "./types";
 
 export const CATEGORY_ICON_GROUP_LABELS = {

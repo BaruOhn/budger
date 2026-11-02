@@ -267,16 +267,10 @@ export function resolveHistoryPeriod(
 }
 
 /**
- * Přísná varianta pro zapisovací operace.
- *
- * Na rozdíl od resolveHistoryPeriod neplatnou
- * hodnotu nenahrazuje aktuálním měsícem.
- */
-/**
  * Přísná varianta určená pro zapisovací operace.
  *
- * Neplatnou nebo nepovolenou hodnotu nenahrazuje
- * aktuálním měsícem, ale vyhodí chybu.
+ * Na rozdíl od resolveHistoryPeriod neplatnou nebo nepovolenou
+ * hodnotu nenahrazuje aktuálním měsícem, ale vyhodí chybu.
  */
 export function requireHistoryPeriod(
   rawMonth: string,

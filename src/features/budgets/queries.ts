@@ -150,17 +150,14 @@ export async function getBudgetsPageData({
 /**
  * Načte detail konkrétního rozpočtu.
  *
- * Souhrn i kategoriální čerpání vycházejí
- * ze stejné množiny zahrnutých transakcí.
- */
-/**
- * Načte detail konkrétního rozpočtu.
- *
  * Zahrnuté jsou pouze výdajové transakce:
  * - ze stejné peněženky,
  * - z období rozpočtu,
  * - z kategorií nastavených v rozpočtu,
  * - bez explicitního vyloučení.
+ *
+ * Souhrn i kategoriální čerpání vycházejí
+ * ze stejné množiny zahrnutých transakcí.
  */
 export async function getBudgetDetailData(
   walletId: string,

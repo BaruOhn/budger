@@ -1,5 +1,3 @@
-// src/features/transactions/import/utils/decodeFile.ts
-
 import * as XLSX from "xlsx";
 
 export async function decodeUploadedFile(file: File): Promise<string> {

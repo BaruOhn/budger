@@ -1,4 +1,3 @@
-//src/features/tags/components/CompactTagPicker.tsx
 import { Plus, X } from "lucide-react";
 import type { ImportReviewTagOption } from "../../transactions/import/types";
 

@@ -1,5 +1,3 @@
-// src/features/assistant/utils.ts
-
 export function createConversationTitle(message: string) {
   const trimmed = message.trim().replace(/\s+/g, " ");
 

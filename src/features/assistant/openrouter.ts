@@ -1,5 +1,3 @@
-// src/features/assistant/openrouter.ts
-
 interface OpenRouterMessage {
   role: "system" | "user" | "assistant";
   content: string;

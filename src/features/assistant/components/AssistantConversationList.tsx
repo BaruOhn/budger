@@ -1,5 +1,3 @@
-// src/features/assistant/components/AssistantConversationList.tsx
-
 "use client";
 
 import { Edit2, MessageSquare, Trash2 } from "lucide-react";

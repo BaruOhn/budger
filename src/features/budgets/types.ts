@@ -1,5 +1,3 @@
-// src/features/budgets/types.ts
-
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
 import type { DateOnlyString } from "@/lib/dateOnly";

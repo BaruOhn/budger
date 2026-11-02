@@ -1,5 +1,3 @@
-// src/features/categories/components/CategoryIconPicker.tsx
-
 "use client";
 
 import { forwardRef } from "react";

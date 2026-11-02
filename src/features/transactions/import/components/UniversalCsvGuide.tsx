@@ -1,5 +1,3 @@
-// src/features/transactions/import/components/UniversalCsvGuide.tsx
-
 export default function UniversalCsvGuide() {
   const exampleCsv = [
     "date;amount;type;note;counterparty;variableSymbol",

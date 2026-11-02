@@ -1,4 +1,3 @@
-//src/features/transactions/queries.ts
 import { prisma } from "@/lib/prisma";
 
 import { requireWalletAccess } from "@/lib/auth-utils";

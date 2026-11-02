@@ -1,5 +1,3 @@
-// src/features/assistant/components/AssistantThinkingIndicator.tsx
-
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";

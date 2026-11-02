@@ -1,5 +1,3 @@
-// src/features/transactions/import/parsers/index.ts
-
 import type { ImportBankId } from "../../constants";
 import type { BankParser } from "../types";
 import { airbankParser } from "./airbank";

@@ -1,5 +1,3 @@
-// src/features/profile/actions.ts
-
 "use server";
 
 import { Prisma } from "@prisma/client";

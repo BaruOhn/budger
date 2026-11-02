@@ -1,5 +1,3 @@
-// src/features/transactions/types.ts
-
 import type { DateOnlyString } from "@/lib/dateOnly";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";

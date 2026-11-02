@@ -1,5 +1,3 @@
-// src/features/categories/components/CategoryIcon.tsx
-
 import { cn } from "@/lib/utils";
 
 import type { CategoryIconId } from "../category-icon-preset";

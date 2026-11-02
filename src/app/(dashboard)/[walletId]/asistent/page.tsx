@@ -1,5 +1,3 @@
-// src/app/(dashboard)/[walletId]/asistent/page.tsx
-
 import AssistantClientPage from "@/features/assistant/components/AssistantClientPage";
 
 export default async function AssistantPage({

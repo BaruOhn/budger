@@ -1,5 +1,3 @@
-// src/app/(dashboard)/[walletId]/import/[importId]/page.tsx
-
 import PageHeader from "@/components/ui/PageHeader";
 import ImportReviewClientPage from "@/features/transactions/import/components/ImportReviewClientPage";
 import { getTransactionImportReviewData } from "@/features/transactions/import/queries";

@@ -1,5 +1,3 @@
-// src/features/assistant/prompts.ts
-
 import { AssistantChatMessage, AssistantWalletContext } from "./types";
 
 interface OpenRouterMessage {

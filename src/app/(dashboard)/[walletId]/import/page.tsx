@@ -1,4 +1,3 @@
-// src/app/(dashboard)/[walletId]/import/page.tsx
 import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import ImportClientPage from "@/features/transactions/import/components/ImportClientPage";

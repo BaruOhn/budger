@@ -1,4 +1,3 @@
-// src/lib/charts/registerChartJs.ts
 "use client";
 
 import {

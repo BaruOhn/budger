@@ -1,5 +1,3 @@
-// src/app/api/assistant/route.ts
-
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireWalletAccess } from "@/lib/auth-utils";

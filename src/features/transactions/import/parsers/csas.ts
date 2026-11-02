@@ -1,5 +1,3 @@
-// src/features/transactions/import/parsers/csas.ts
-
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,

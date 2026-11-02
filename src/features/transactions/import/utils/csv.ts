@@ -1,5 +1,3 @@
-// src/features/transactions/import/utils/csv.ts
-
 import Papa from "papaparse";
 
 export function parseCsvToObjects(input: string): Record<string, string>[] {
