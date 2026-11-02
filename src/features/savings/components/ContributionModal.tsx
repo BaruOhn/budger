@@ -107,23 +107,19 @@ function ContributionForm({
     }
 
     startTransition(async () => {
-      try {
-        const payload = {
-          amount: numericAmount,
+      const payload = { amount: numericAmount, date: contributionDate };
 
-          date: contributionDate,
-        };
+      const result = contributionToEdit
+        ? await updateContribution(walletId, contributionToEdit.id, payload)
+        : await createContribution(walletId, goalId, payload);
 
-        if (contributionToEdit) {
-          await updateContribution(walletId, contributionToEdit.id, payload);
-        } else {
-          await createContribution(walletId, goalId, payload);
-        }
+      if (!result.ok) {
+        alert(result.error);
 
-        onClose();
-      } catch {
-        alert("Při ukládání vkladu došlo k chybě.");
+        return;
       }
+
+      onClose();
     });
   };
 

@@ -71,34 +71,29 @@ export default function LoginPage() {
 
     const result = await registerUser(formData);
 
-    if (result?.error) {
+    if (!result.ok) {
       setError(result.error);
       setIsLoading(false);
       return;
     }
 
-    if (result?.success) {
-      const signInResult = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
+    const signInResult = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
 
-      if (signInResult?.error) {
-        setError(
-          "Účet je vytvořený, ale přihlášení se nepovedlo. Zkus se přihlásit.",
-        );
-        setAuthMode("login");
-        setIsLoading(false);
-        return;
-      }
-
-      router.push("/penezenky");
-      router.refresh();
+    if (signInResult?.error) {
+      setError(
+        "Účet je vytvořený, ale přihlášení se nepovedlo. Zkus se přihlásit.",
+      );
+      setAuthMode("login");
+      setIsLoading(false);
       return;
     }
 
-    setIsLoading(false);
+    router.push("/penezenky");
+    router.refresh();
   };
 
   return (

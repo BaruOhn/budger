@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-result";
 import { isDateOnlyString } from "@/lib/dateOnly";
 
 import type { ImportBankId } from "../constants";
@@ -21,7 +22,7 @@ function parseRequiredString(
   if (typeof value !== "string" || !value.trim()) {
     const rowLabel = rowNumber === undefined ? "" : ` na řádku ${rowNumber}`;
 
-    throw new Error(`Pole „${fieldName}“${rowLabel} nesmí být prázdné.`);
+    throw new ActionError(`Pole „${fieldName}“${rowLabel} nesmí být prázdné.`);
   }
 
   return value.trim();
@@ -37,7 +38,7 @@ export function parseImportBankId(value: unknown): ImportBankId {
     return value;
   }
 
-  throw new Error(`Neplatný identifikátor banky: ${String(value)}.`);
+  throw new ActionError(`Neplatný identifikátor banky: ${String(value)}.`);
 }
 
 export function parseImportTransactionType(
@@ -47,7 +48,9 @@ export function parseImportTransactionType(
     return value;
   }
 
-  throw new Error(`Neplatný typ importované transakce: ${String(value)}.`);
+  throw new ActionError(
+    `Neplatný typ importované transakce: ${String(value)}.`,
+  );
 }
 
 export function parseRepeatValue(value: unknown): RepeatValue {
@@ -60,7 +63,7 @@ export function parseRepeatValue(value: unknown): RepeatValue {
     return value;
   }
 
-  throw new Error(
+  throw new ActionError(
     `Neplatná frekvence importované transakce: ${String(value)}.`,
   );
 }
@@ -72,14 +75,14 @@ export function parseTransactionImportStatus(
     return value;
   }
 
-  throw new Error(`Neplatný stav importu: ${String(value)}.`);
+  throw new ActionError(`Neplatný stav importu: ${String(value)}.`);
 }
 
 export function validateConfirmTransactionImportRows(
   value: unknown,
 ): ConfirmTransactionImportRowInput[] {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new Error("Import musí obsahovat alespoň jednu transakci.");
+    throw new ActionError("Import musí obsahovat alespoň jednu transakci.");
   }
 
   const seenRowIds = new Set<string>();
@@ -88,13 +91,15 @@ export function validateConfirmTransactionImportRows(
     const rowNumber = index + 1;
 
     if (!isRecord(rawRow)) {
-      throw new Error(`Importovaný řádek ${rowNumber} nemá platný formát.`);
+      throw new ActionError(
+        `Importovaný řádek ${rowNumber} nemá platný formát.`,
+      );
     }
 
     const id = parseRequiredString(rawRow.id, "id", rowNumber);
 
     if (seenRowIds.has(id)) {
-      throw new Error(`Řádek importu ${id} byl odeslán vícekrát.`);
+      throw new ActionError(`Řádek importu ${id} byl odeslán vícekrát.`);
     }
 
     seenRowIds.add(id);
@@ -104,11 +109,13 @@ export function validateConfirmTransactionImportRows(
       !Number.isFinite(rawRow.amount) ||
       rawRow.amount <= 0
     ) {
-      throw new Error(`Částka na řádku ${rowNumber} musí být kladné číslo.`);
+      throw new ActionError(
+        `Částka na řádku ${rowNumber} musí být kladné číslo.`,
+      );
     }
 
     if (typeof rawRow.date !== "string" || !isDateOnlyString(rawRow.date)) {
-      throw new Error(
+      throw new ActionError(
         `Datum na řádku ${rowNumber} není platné kalendářní datum.`,
       );
     }
@@ -120,7 +127,9 @@ export function validateConfirmTransactionImportRows(
     );
 
     if (!Array.isArray(rawRow.tagIds)) {
-      throw new Error(`Štítky na řádku ${rowNumber} nemají platný formát.`);
+      throw new ActionError(
+        `Štítky na řádku ${rowNumber} nemají platný formát.`,
+      );
     }
 
     const tagIds = Array.from(
@@ -132,7 +141,9 @@ export function validateConfirmTransactionImportRows(
     );
 
     if (rawRow.note !== undefined && typeof rawRow.note !== "string") {
-      throw new Error(`Poznámka na řádku ${rowNumber} nemá platný formát.`);
+      throw new ActionError(
+        `Poznámka na řádku ${rowNumber} nemá platný formát.`,
+      );
     }
 
     const normalizedNote =

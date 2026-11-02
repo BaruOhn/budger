@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-result";
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
@@ -22,7 +23,7 @@ export const airbankParser: BankParser = {
       );
 
       if (!rawDate) {
-        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
+        throw new ActionError(`Na řádku ${index + 2} chybí datum transakce.`);
       }
 
       const rawAmountValue = firstNonEmpty(
@@ -33,7 +34,7 @@ export const airbankParser: BankParser = {
       );
 
       if (!rawAmountValue) {
-        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
+        throw new ActionError(`Na řádku ${index + 2} chybí částka transakce.`);
       }
 
       const rawAmount = parseCzechAmount(rawAmountValue);

@@ -59,10 +59,10 @@ export default function BudgetsClientPage({
       return;
     }
 
-    try {
-      await deleteBudget(walletId, budgetId);
-    } catch {
-      alert("Došlo k chybě při mazání rozpočtu.");
+    const result = await deleteBudget(walletId, budgetId);
+
+    if (!result.ok) {
+      alert(result.error);
     }
   };
 

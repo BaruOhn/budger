@@ -48,6 +48,13 @@ const STATUS_GROUPS = [
   },
 ];
 
+const recurringActions = {
+  pause: pauseRecurringTransaction,
+  resume: resumeRecurringTransaction,
+  end: endRecurringTransaction,
+  delete: deleteRecurringTransaction,
+} satisfies Record<RecurringRowAction, unknown>;
+
 const actionErrorMessages: Record<RecurringRowAction, string> = {
   pause: "Pravidelnou platbu se nepodařilo pozastavit.",
 
@@ -193,49 +200,22 @@ export default function RecurringClientPage({
       action,
     });
 
-    try {
-      switch (action) {
-        case "pause": {
-          await pauseRecurringTransaction(walletId, item.id);
+    const result = await recurringActions[action](walletId, item.id);
 
-          break;
-        }
+    setPendingAction(null);
 
-        case "resume": {
-          await resumeRecurringTransaction(walletId, item.id);
-
-          break;
-        }
-
-        case "end": {
-          await endRecurringTransaction(walletId, item.id);
-
-          break;
-        }
-
-        case "delete": {
-          await deleteRecurringTransaction(walletId, item.id);
-
-          break;
-        }
-      }
-
-      router.refresh();
-    } catch (error) {
-      console.error("Chyba při změně pravidelné platby:", error);
-
+    if (!result.ok) {
       await dialog.alert({
         title: actionErrorMessages[action],
-        description:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při provádění akce došlo k neočekávané chybě.",
+        description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",
       });
-    } finally {
-      setPendingAction(null);
+
+      return;
     }
+
+    router.refresh();
   };
 
   return (

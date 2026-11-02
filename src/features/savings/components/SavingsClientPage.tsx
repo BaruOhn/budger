@@ -78,17 +78,19 @@ export default function SavingsClientPage({
       return;
     }
 
-    try {
-      await deleteSavingsGoal(walletId, goalId);
+    const result = await deleteSavingsGoal(walletId, goalId);
 
-      const nextDataLength = data.length - 1;
+    if (!result.ok) {
+      alert(result.error);
 
-      setActiveIndex(
-        Math.min(resolvedActiveIndex, Math.max(nextDataLength - 1, 0)),
-      );
-    } catch {
-      alert("Došlo k chybě při mazání cíle.");
+      return;
     }
+
+    const nextDataLength = data.length - 1;
+
+    setActiveIndex(
+      Math.min(resolvedActiveIndex, Math.max(nextDataLength - 1, 0)),
+    );
   };
 
   const handleDeleteContribution = async (contributionId: string) => {
@@ -98,10 +100,10 @@ export default function SavingsClientPage({
       return;
     }
 
-    try {
-      await deleteContribution(walletId, contributionId);
-    } catch {
-      alert("Došlo k chybě při mazání vkladu.");
+    const result = await deleteContribution(walletId, contributionId);
+
+    if (!result.ok) {
+      alert(result.error);
     }
   };
 

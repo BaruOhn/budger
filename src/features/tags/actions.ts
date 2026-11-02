@@ -1,5 +1,7 @@
 "use server";
 
+import { ActionError, runAction, type ActionResult } from "@/lib/action-result";
+
 import type { Prisma } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
@@ -29,7 +31,7 @@ function normalizeTagColor(value: string): string {
   );
 
   if (!presetColor) {
-    throw new Error("Vyberte barvu z nabízené palety.");
+    throw new ActionError("Vyberte barvu z nabízené palety.");
   }
 
   return presetColor;
@@ -39,11 +41,11 @@ function normalizeTagInput(data: TagInput): TagInput {
   const name = data.name.trim();
 
   if (!name) {
-    throw new Error("Název štítku je povinný.");
+    throw new ActionError("Název štítku je povinný.");
   }
 
   if (name.length > MAX_TAG_NAME_LENGTH) {
-    throw new Error(
+    throw new ActionError(
       `Název štítku může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`,
     );
   }
@@ -139,7 +141,7 @@ async function getTagUsage(
   ]);
 
   if (!tag) {
-    throw new Error("Štítek nebyl nalezen.");
+    throw new ActionError("Štítek nebyl nalezen.");
   }
 
   const usage: TagUsageSummary = {
@@ -162,51 +164,53 @@ async function getTagUsage(
 }
 
 export async function createTag(walletId: string, data: TagInput) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const normalized = normalizeTagInput(data);
+    const normalized = normalizeTagInput(data);
 
-  const existing = await prisma.tag.findFirst({
-    where: {
-      walletId,
-
-      name: normalized.name,
-    },
-
-    select: { archivedAt: true },
-  });
-
-  if (existing) {
-    if (existing.archivedAt) {
-      throw new Error(
-        "Štítek s tímto názvem je archivovaný. Obnovte jej místo vytváření nového.",
-      );
-    }
-
-    throw new Error("Štítek s tímto názvem už existuje.");
-  }
-
-  try {
-    const tag = await prisma.tag.create({
-      data: {
-        name: normalized.name,
-
-        color: normalized.color,
-
+    const existing = await prisma.tag.findFirst({
+      where: {
         walletId,
+
+        name: normalized.name,
       },
+
+      select: { archivedAt: true },
     });
 
-    revalidateTagViews(walletId);
+    if (existing) {
+      if (existing.archivedAt) {
+        throw new ActionError(
+          "Štítek s tímto názvem je archivovaný. Obnovte jej místo vytváření nového.",
+        );
+      }
 
-    return tag;
-  } catch (error) {
-    if (hasPrismaCode(error, "P2002")) {
-      throw new Error("Štítek s tímto názvem už existuje.");
+      throw new ActionError("Štítek s tímto názvem už existuje.");
     }
 
-    throw error;
-  }
+    try {
+      const tag = await prisma.tag.create({
+        data: {
+          name: normalized.name,
+
+          color: normalized.color,
+
+          walletId,
+        },
+      });
+
+      revalidateTagViews(walletId);
+
+      return tag;
+    } catch (error) {
+      if (hasPrismaCode(error, "P2002")) {
+        throw new ActionError("Štítek s tímto názvem už existuje.");
+      }
+
+      throw error;
+    }
+  });
 }
 
 export async function updateTag(
@@ -214,158 +218,164 @@ export async function updateTag(
   tagId: string,
   data: TagInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const normalized = normalizeTagInput(data);
+    const normalized = normalizeTagInput(data);
 
-  const existing = await prisma.tag.findFirst({
-    where: {
-      id: tagId,
-
-      walletId,
-    },
-
-    select: {
-      id: true,
-
-      archivedAt: true,
-    },
-  });
-
-  if (!existing) {
-    throw new Error("Štítek nebyl nalezen.");
-  }
-
-  if (existing.archivedAt) {
-    throw new Error("Archivovaný štítek nejprve obnovte.");
-  }
-
-  try {
-    const tag = await prisma.tag.update({
-      where: { id: existing.id },
-
-      data: {
-        name: normalized.name,
-
-        color: normalized.color,
-      },
-    });
-
-    revalidateTagViews(walletId);
-
-    return tag;
-  } catch (error) {
-    if (hasPrismaCode(error, "P2002")) {
-      throw new Error("Štítek s tímto názvem už existuje.");
-    }
-
-    throw error;
-  }
-}
-
-export async function deleteTag(
-  walletId: string,
-  tagId: string,
-): Promise<DeleteTagResult> {
-  await requireWalletAccess(walletId);
-
-  const result = await runSerializableWithRetry(async (tx) => {
-    const { tag, usage, pendingImportRows } = await getTagUsage(
-      tx,
-      walletId,
-      tagId,
-    );
-
-    /*
-     * Opakovaný požadavek na archivaci
-     * není chyba.
-     */
-    if (tag.archivedAt) {
-      return {
-        mode: "archived" as const,
-
-        usage,
-      };
-    }
-
-    /*
-     * Nepoužitý štítek lze bezpečně
-     * fyzicky odstranit.
-     */
-    if (usage.total === 0) {
-      await tx.tag.delete({ where: { id: tag.id } });
-
-      return {
-        mode: "deleted" as const,
-
-        usage,
-      };
-    }
-
-    /*
-     * Rozpracovaný import nesmí po archivaci
-     * dál nabízet nebo odesílat daný štítek.
-     */
-    await Promise.all(
-      pendingImportRows.map((row) =>
-        tx.transactionImportRow.update({
-          where: { id: row.id },
-
-          data: { tagIds: row.tagIds.filter((id) => id !== tag.id) },
-        }),
-      ),
-    );
-
-    await tx.tag.update({
-      where: { id: tag.id },
-
-      data: { archivedAt: new Date() },
-    });
-
-    return {
-      mode: "archived" as const,
-
-      usage,
-    };
-  });
-
-  revalidateTagViews(walletId);
-
-  return result;
-}
-
-export async function restoreTag(walletId: string, tagId: string) {
-  await requireWalletAccess(walletId);
-
-  const tag = await runSerializableWithRetry(async (tx) => {
-    const existing = await tx.tag.findFirst({
+    const existing = await prisma.tag.findFirst({
       where: {
         id: tagId,
 
         walletId,
       },
+
+      select: {
+        id: true,
+
+        archivedAt: true,
+      },
     });
 
     if (!existing) {
-      throw new Error("Štítek nebyl nalezen.");
+      throw new ActionError("Štítek nebyl nalezen.");
     }
 
-    /*
-     * Obnovení aktivního štítku
-     * je idempotentní.
-     */
-    if (!existing.archivedAt) {
-      return existing;
+    if (existing.archivedAt) {
+      throw new ActionError("Archivovaný štítek nejprve obnovte.");
     }
 
-    return tx.tag.update({
-      where: { id: existing.id },
+    try {
+      const tag = await prisma.tag.update({
+        where: { id: existing.id },
 
-      data: { archivedAt: null },
-    });
+        data: {
+          name: normalized.name,
+
+          color: normalized.color,
+        },
+      });
+
+      revalidateTagViews(walletId);
+
+      return tag;
+    } catch (error) {
+      if (hasPrismaCode(error, "P2002")) {
+        throw new ActionError("Štítek s tímto názvem už existuje.");
+      }
+
+      throw error;
+    }
   });
+}
 
-  revalidateTagViews(walletId);
+export async function deleteTag(
+  walletId: string,
+  tagId: string,
+): Promise<ActionResult<DeleteTagResult>> {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  return tag;
+    const result = await runSerializableWithRetry(async (tx) => {
+      const { tag, usage, pendingImportRows } = await getTagUsage(
+        tx,
+        walletId,
+        tagId,
+      );
+
+      /*
+       * Opakovaný požadavek na archivaci
+       * není chyba.
+       */
+      if (tag.archivedAt) {
+        return {
+          mode: "archived" as const,
+
+          usage,
+        };
+      }
+
+      /*
+       * Nepoužitý štítek lze bezpečně
+       * fyzicky odstranit.
+       */
+      if (usage.total === 0) {
+        await tx.tag.delete({ where: { id: tag.id } });
+
+        return {
+          mode: "deleted" as const,
+
+          usage,
+        };
+      }
+
+      /*
+       * Rozpracovaný import nesmí po archivaci
+       * dál nabízet nebo odesílat daný štítek.
+       */
+      await Promise.all(
+        pendingImportRows.map((row) =>
+          tx.transactionImportRow.update({
+            where: { id: row.id },
+
+            data: { tagIds: row.tagIds.filter((id) => id !== tag.id) },
+          }),
+        ),
+      );
+
+      await tx.tag.update({
+        where: { id: tag.id },
+
+        data: { archivedAt: new Date() },
+      });
+
+      return {
+        mode: "archived" as const,
+
+        usage,
+      };
+    });
+
+    revalidateTagViews(walletId);
+
+    return result;
+  });
+}
+
+export async function restoreTag(walletId: string, tagId: string) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    const tag = await runSerializableWithRetry(async (tx) => {
+      const existing = await tx.tag.findFirst({
+        where: {
+          id: tagId,
+
+          walletId,
+        },
+      });
+
+      if (!existing) {
+        throw new ActionError("Štítek nebyl nalezen.");
+      }
+
+      /*
+       * Obnovení aktivního štítku
+       * je idempotentní.
+       */
+      if (!existing.archivedAt) {
+        return existing;
+      }
+
+      return tx.tag.update({
+        where: { id: existing.id },
+
+        data: { archivedAt: null },
+      });
+    });
+
+    revalidateTagViews(walletId);
+
+    return tag;
+  });
 }

@@ -131,26 +131,26 @@ export default function CreateBudgetModal({
     }
 
     startTransition(async () => {
-      try {
-        if (budgetToEdit) {
-          await updateBudget(walletId, budgetToEdit.id, {
+      const result = budgetToEdit
+        ? await updateBudget(walletId, budgetToEdit.id, {
             name: normalizedName,
             totalAmount: stats.total,
             categoryLimits: finalCategoryLimits,
-          });
-        } else {
-          await createBudget(walletId, {
+          })
+        : await createBudget(walletId, {
             name: normalizedName,
             month: monthKey,
             totalAmount: stats.total,
             categoryLimits: finalCategoryLimits,
           });
-        }
 
-        onClose();
-      } catch {
-        alert("Při ukládání rozpočtu došlo k chybě.");
+      if (!result.ok) {
+        alert(result.error);
+
+        return;
       }
+
+      onClose();
     });
   };
 

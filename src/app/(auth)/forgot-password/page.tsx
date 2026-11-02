@@ -26,13 +26,11 @@ export default function ForgotPasswordPage() {
 
     const result = await requestPasswordReset(formData);
 
-    if (result?.error) {
-      setMessage({ type: "error", text: result.error });
-    }
-
-    if (result?.success) {
-      setMessage({ type: "success", text: result.success });
-    }
+    setMessage(
+      result.ok
+        ? { type: "success", text: result.data }
+        : { type: "error", text: result.error },
+    );
 
     setIsLoading(false);
   };

@@ -1,16 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 
 import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
+import type { ActionResult } from "@/lib/action-result";
 
 interface ConfirmationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void | Promise<void>;
+  onConfirm: () => Promise<ActionResult<unknown>>;
 
   title: string;
   description: ReactNode;
@@ -20,7 +21,6 @@ interface ConfirmationModalProps {
   confirmLabel?: string;
   pendingLabel?: string;
   cancelLabel?: string;
-  errorMessage?: string;
 }
 
 export default function ConfirmationModal({
@@ -36,17 +36,10 @@ export default function ConfirmationModal({
   confirmLabel = "Potvrdit",
   pendingLabel = "Zpracovávám...",
   cancelLabel = "Zrušit",
-  errorMessage = "Akci se nepodařilo dokončit. Zkus to prosím znovu.",
 }: ConfirmationModalProps) {
   const [isPending, setIsPending] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setError(null);
-    }
-  }, [isOpen]);
 
   const handleClose = () => {
     if (isPending) {
@@ -65,12 +58,12 @@ export default function ConfirmationModal({
     setIsPending(true);
     setError(null);
 
-    try {
-      await onConfirm();
-    } catch {
-      setError(errorMessage);
-    } finally {
-      setIsPending(false);
+    const result = await onConfirm();
+
+    setIsPending(false);
+
+    if (!result.ok) {
+      setError(result.error);
     }
   };
 

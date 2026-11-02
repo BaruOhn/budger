@@ -1,3 +1,5 @@
+import { ActionError } from "@/lib/action-result";
+
 const HISTORY_MONTH_COUNT = 12;
 export const HISTORY_TIME_ZONE = "Europe/Prague";
 
@@ -281,7 +283,7 @@ export function requireHistoryPeriod(
   const parsedMonth = parseMonthKey(normalizedMonth);
 
   if (!parsedMonth) {
-    throw new Error("Neplatný formát měsíce. Očekáváno YYYY-MM.");
+    throw new ActionError("Neplatný formát měsíce. Očekáváno YYYY-MM.");
   }
 
   const currentMonthStart = getCurrentMonthStart(now);
@@ -294,7 +296,7 @@ export function requireHistoryPeriod(
   if (
     !isWithinHistoryRange(parsedMonth, earliestMonthStart, currentMonthStart)
   ) {
-    throw new Error("Vybraný měsíc není v povoleném rozsahu historie.");
+    throw new ActionError("Vybraný měsíc není v povoleném rozsahu historie.");
   }
 
   return resolveHistoryPeriod(normalizedMonth, now);

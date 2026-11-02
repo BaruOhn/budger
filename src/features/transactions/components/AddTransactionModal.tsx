@@ -364,47 +364,40 @@ export default function AddTransactionModal({
     setErrors({});
     setIsPending(true);
 
-    try {
-      const eligibleBudgetIdSet = new Set(
-        eligibleBudgets.map((budget) => budget.id),
-      );
+    const eligibleBudgetIdSet = new Set(
+      eligibleBudgets.map((budget) => budget.id),
+    );
 
-      const validExcludedBudgetIds =
-        transactionType === "expense"
-          ? excludedBudgetIds.filter((budgetId) =>
-              eligibleBudgetIdSet.has(budgetId),
-            )
-          : [];
+    const validExcludedBudgetIds =
+      transactionType === "expense"
+        ? excludedBudgetIds.filter((budgetId) =>
+            eligibleBudgetIdSet.has(budgetId),
+          )
+        : [];
 
-      const payload = {
-        amount: numericAmount,
-        type: transactionType,
-        categoryId,
-        note: note.trim(),
-        date: transactionDate,
-        tagIds: selectedTags,
-        excludedBudgetIds: validExcludedBudgetIds,
-      };
+    const payload = {
+      amount: numericAmount,
+      type: transactionType,
+      categoryId,
+      note: note.trim(),
+      date: transactionDate,
+      tagIds: selectedTags,
+      excludedBudgetIds: validExcludedBudgetIds,
+    };
 
-      if (transactionToEdit) {
-        await updateTransaction(walletId, transactionToEdit.id, payload);
-      } else {
-        await createTransaction(walletId, payload);
-      }
+    const result = transactionToEdit
+      ? await updateTransaction(walletId, transactionToEdit.id, payload)
+      : await createTransaction(walletId, payload);
 
-      onClose();
-    } catch (error) {
-      console.error("Chyba při ukládání transakce:", error);
+    setIsPending(false);
 
-      setErrors({
-        form:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při ukládání transakce došlo k chybě.",
-      });
-    } finally {
-      setIsPending(false);
+    if (!result.ok) {
+      setErrors({ form: result.error });
+
+      return;
     }
+
+    onClose();
   };
 
   const handleClose = () => {

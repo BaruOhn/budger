@@ -108,27 +108,17 @@ function WalletModalContent({
     }
 
     startTransition(async () => {
-      try {
-        if (wallet) {
-          await updateWallet(wallet.id, { name: trimmedName, color });
-        } else {
-          await createWallet({
-            name: trimmedName,
+      const result = wallet
+        ? await updateWallet(wallet.id, { name: trimmedName, color })
+        : await createWallet({ name: trimmedName, color, setup });
 
-            color,
+      if (!result.ok) {
+        alert(result.error);
 
-            setup,
-          });
-        }
-
-        onClose();
-      } catch (error) {
-        alert(
-          error instanceof Error && error.message
-            ? error.message
-            : "Peněženku se nepodařilo uložit.",
-        );
+        return;
       }
+
+      onClose();
     });
   };
 

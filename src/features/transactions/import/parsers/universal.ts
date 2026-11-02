@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-result";
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
@@ -18,7 +19,7 @@ export const universalParser: BankParser = {
       const rawDate = getRowValue(row, "date", "datum", "datum transakce");
 
       if (!rawDate) {
-        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
+        throw new ActionError(`Na řádku ${index + 2} chybí datum transakce.`);
       }
 
       const rawAmountValue = getRowValue(
@@ -30,7 +31,7 @@ export const universalParser: BankParser = {
       );
 
       if (!rawAmountValue) {
-        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
+        throw new ActionError(`Na řádku ${index + 2} chybí částka transakce.`);
       }
 
       const rawAmount = parseCzechAmount(rawAmountValue);
@@ -93,7 +94,7 @@ function resolveTransactionType(
     return "expense";
   }
 
-  throw new Error(
+  throw new ActionError(
     `Na řádku ${index + 2} má sloupec type neplatnou hodnotu. ` +
       "Použijte income nebo expense.",
   );

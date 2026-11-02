@@ -118,26 +118,20 @@ export default function TagModal({
     setErrors({});
 
     startTransition(async () => {
-      try {
-        const payload = { name: trimmedName, color };
+      const payload = { name: trimmedName, color };
 
-        if (isEditing && tag) {
-          await updateTag(walletId, tag.id, payload);
-        } else {
-          await createTag(walletId, payload);
-        }
+      const result =
+        isEditing && tag
+          ? await updateTag(walletId, tag.id, payload)
+          : await createTag(walletId, payload);
 
-        onSaved();
-      } catch (error) {
-        console.error("Chyba při ukládání štítku:", error);
+      if (!result.ok) {
+        setErrors({ form: result.error });
 
-        setErrors({
-          form:
-            error instanceof Error && error.message
-              ? error.message
-              : "Při ukládání štítku došlo k neočekávané chybě.",
-        });
+        return;
       }
+
+      onSaved();
     });
   };
 

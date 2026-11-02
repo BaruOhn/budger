@@ -38,9 +38,13 @@ export default function ProfileClientPage({
   }).format(new Date(initialData.memberSince));
 
   const handleDeleteAccount = async () => {
-    await deleteAccount();
+    const result = await deleteAccount();
 
-    await signOut({ redirectTo: "/login" });
+    if (result.ok) {
+      await signOut({ redirectTo: "/login" });
+    }
+
+    return result;
   };
 
   return (
@@ -210,7 +214,6 @@ export default function ProfileClientPage({
         confirmVariant="danger"
         confirmLabel="Ano, trvale smazat účet"
         pendingLabel="Mažu účet..."
-        errorMessage="Při mazání účtu došlo k chybě. Zkus to prosím znovu."
         description={
           <>
             Účet společně se všemi peněženkami, transakcemi, rozpočty a dalšími

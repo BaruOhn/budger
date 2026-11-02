@@ -41,8 +41,16 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
 
     formData.append("file", file);
 
-    startTransition(() => {
-      createTransactionImport(walletId, formData);
+    startTransition(async () => {
+      const result = await createTransactionImport(walletId, formData);
+
+      /*
+       * Úspěšná akce přesměruje na kontrolu importu,
+       * výsledek se tedy vrátí pouze při chybě.
+       */
+      if (!result.ok) {
+        alert(result.error);
+      }
     });
   };
 

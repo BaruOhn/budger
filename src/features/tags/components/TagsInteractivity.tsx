@@ -131,25 +131,22 @@ export default function TagsInteractivity({
 
     setPendingDeleteId(tag.id);
 
-    try {
-      await deleteTag(walletId, tag.id);
+    const result = await deleteTag(walletId, tag.id);
 
-      router.refresh();
-    } catch (error) {
-      console.error("Chyba při odstraňování štítku:", error);
+    setPendingDeleteId(null);
 
+    if (!result.ok) {
       await dialog.alert({
         title: "Štítek se nepodařilo odstranit",
-        description:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při odstraňování štítku došlo k neočekávané chybě.",
+        description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",
       });
-    } finally {
-      setPendingDeleteId(null);
+
+      return;
     }
+
+    router.refresh();
   };
 
   const handleRestore = async (tag: Tag) => {
@@ -176,25 +173,22 @@ export default function TagsInteractivity({
 
     setPendingRestoreId(tag.id);
 
-    try {
-      await restoreTag(walletId, tag.id);
+    const result = await restoreTag(walletId, tag.id);
 
-      router.refresh();
-    } catch (error) {
-      console.error("Chyba při obnovování štítku:", error);
+    setPendingRestoreId(null);
 
+    if (!result.ok) {
       await dialog.alert({
         title: "Štítek se nepodařilo obnovit",
-        description:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při obnovování štítku došlo k neočekávané chybě.",
+        description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",
       });
-    } finally {
-      setPendingRestoreId(null);
+
+      return;
     }
+
+    router.refresh();
   };
 
   return (

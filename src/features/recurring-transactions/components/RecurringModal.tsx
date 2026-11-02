@@ -294,36 +294,29 @@ export default function RecurringModal({
     setErrors({});
     setIsPending(true);
 
-    try {
-      const payload: SaveRecurringTransactionInput = {
-        name: normalizedName,
-        amount: numericAmount,
-        type,
-        frequency,
-        categoryId,
-        nextDate: normalizedNextDate,
-        endsAt: normalizedEndsAt,
-      };
+    const payload: SaveRecurringTransactionInput = {
+      name: normalizedName,
+      amount: numericAmount,
+      type,
+      frequency,
+      categoryId,
+      nextDate: normalizedNextDate,
+      endsAt: normalizedEndsAt,
+    };
 
-      if (item) {
-        await updateRecurringTransaction(walletId, item.id, payload);
-      } else {
-        await createRecurringTransaction(walletId, payload);
-      }
+    const result = item
+      ? await updateRecurringTransaction(walletId, item.id, payload)
+      : await createRecurringTransaction(walletId, payload);
 
-      onClose();
-    } catch (error) {
-      console.error("Chyba při ukládání pravidelné platby:", error);
+    setIsPending(false);
 
-      setErrors({
-        form:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při ukládání pravidelné platby došlo k neočekávané chybě.",
-      });
-    } finally {
-      setIsPending(false);
+    if (!result.ok) {
+      setErrors({ form: result.error });
+
+      return;
     }
+
+    onClose();
   };
 
   return (

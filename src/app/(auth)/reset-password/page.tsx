@@ -37,23 +37,19 @@ export default function ResetPasswordPage({
 
     const result = await resetPassword(formData, token!);
 
-    if (result?.error) {
-      setMessage({ type: "error", text: result.error });
+    setIsLoading(false);
 
-      setIsLoading(false);
+    if (!result.ok) {
+      setMessage({ type: "error", text: result.error });
 
       return;
     }
 
-    if (result?.success) {
-      setMessage({ type: "success", text: result.success });
+    setMessage({ type: "success", text: result.data });
 
-      setIsLoading(false);
-
-      setTimeout(() => {
-        router.push("/login");
-      }, 3000);
-    }
+    setTimeout(() => {
+      router.push("/login");
+    }, 3000);
   };
 
   if (!token) {

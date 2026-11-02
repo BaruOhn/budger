@@ -58,15 +58,17 @@ export default function ProfileForm({
     }
 
     startTransition(async () => {
-      try {
-        await updateProfile({ firstName, lastName, email });
+      const result = await updateProfile({ firstName, lastName, email });
 
-        setForm({ firstName, lastName, email });
+      if (!result.ok) {
+        setFeedback({ type: "error", message: result.error });
 
-        setFeedback({ type: "success", message: "Profil byl úspěšně uložen." });
-      } catch {
-        setFeedback({ type: "error", message: "Profil se nepodařilo uložit." });
+        return;
       }
+
+      setForm({ firstName, lastName, email });
+
+      setFeedback({ type: "success", message: "Profil byl úspěšně uložen." });
     });
   };
 

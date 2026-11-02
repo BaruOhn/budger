@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-result";
 import * as XLSX from "xlsx";
 
 export async function decodeUploadedFile(file: File): Promise<string> {
@@ -33,7 +34,7 @@ function decodeSpreadsheetAsCsvText(buffer: ArrayBuffer): string {
   const sheetName = workbook.SheetNames[0];
 
   if (!sheetName) {
-    throw new Error("Soubor neobsahuje žádný list.");
+    throw new ActionError("Soubor neobsahuje žádný list.");
   }
 
   const sheet = workbook.Sheets[sheetName];
@@ -50,7 +51,7 @@ function decodeSpreadsheetAsCsvText(buffer: ArrayBuffer): string {
     .filter((row) => row.some((cell) => cell !== ""));
 
   if (normalizedRows.length === 0) {
-    throw new Error("Soubor neobsahuje žádná data.");
+    throw new ActionError("Soubor neobsahuje žádná data.");
   }
 
   /**

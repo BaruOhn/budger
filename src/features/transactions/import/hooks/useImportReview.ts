@@ -336,8 +336,20 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       return;
     }
 
-    startTransition(() => {
-      confirmTransactionImport(walletId, data.importBatch.id, payload);
+    startTransition(async () => {
+      const result = await confirmTransactionImport(
+        walletId,
+        data.importBatch.id,
+        payload,
+      );
+
+      /*
+       * Úspěšná akce přesměruje na transakce,
+       * výsledek se tedy vrátí pouze při chybě.
+       */
+      if (!result.ok) {
+        window.alert(result.error);
+      }
     });
   };
 

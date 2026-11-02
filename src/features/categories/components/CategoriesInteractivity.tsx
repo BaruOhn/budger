@@ -159,25 +159,22 @@ export default function CategoriesInteractivity({
 
     setPendingDeleteId(category.id);
 
-    try {
-      await deleteCategory(walletId, category.id);
+    const result = await deleteCategory(walletId, category.id);
 
-      router.refresh();
-    } catch (error) {
-      console.error("Chyba při odstraňování kategorie:", error);
+    setPendingDeleteId(null);
 
+    if (!result.ok) {
       await dialog.alert({
         title: "Kategorii se nepodařilo odstranit",
-        description:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při odstraňování kategorie došlo k neočekávané chybě.",
+        description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",
       });
-    } finally {
-      setPendingDeleteId(null);
+
+      return;
     }
+
+    router.refresh();
   };
 
   const handleRestore = async (category: Category) => {
@@ -204,25 +201,22 @@ export default function CategoriesInteractivity({
 
     setPendingRestoreId(category.id);
 
-    try {
-      await restoreCategory(walletId, category.id);
+    const result = await restoreCategory(walletId, category.id);
 
-      router.refresh();
-    } catch (error) {
-      console.error("Chyba při obnovování kategorie:", error);
+    setPendingRestoreId(null);
 
+    if (!result.ok) {
       await dialog.alert({
         title: "Kategorii se nepodařilo obnovit",
-        description:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při obnovování kategorie došlo k neočekávané chybě.",
+        description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",
       });
-    } finally {
-      setPendingRestoreId(null);
+
+      return;
     }
+
+    router.refresh();
   };
 
   return (

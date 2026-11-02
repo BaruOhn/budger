@@ -60,27 +60,27 @@ export default function BudgetTransactionList({
     setPendingTransactionId(transactionId);
 
     startTransition(async () => {
-      try {
-        await setBudgetTransactionIncluded(
-          walletId,
-          budgetId,
-          transactionId,
-          false,
-        );
+      const result = await setBudgetTransactionIncluded(
+        walletId,
+        budgetId,
+        transactionId,
+        false,
+      );
 
-        /*
-         * Server action revaliduje cestu.
-         * Refresh načte nová serverová data
-         * a vyloučená transakce zmizí ze seznamu.
-         */
-        router.refresh();
-      } catch (error) {
-        console.error("Chyba při vyloučení transakce:", error);
+      setPendingTransactionId(null);
 
-        alert("Transakci se nepodařilo z rozpočtu odebrat.");
-      } finally {
-        setPendingTransactionId(null);
+      if (!result.ok) {
+        alert(result.error);
+
+        return;
       }
+
+      /*
+       * Server action revaliduje cestu.
+       * Refresh načte nová serverová data
+       * a vyloučená transakce zmizí ze seznamu.
+       */
+      router.refresh();
     });
   };
 

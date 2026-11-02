@@ -1,5 +1,7 @@
 "use server";
 
+import { ActionError, runAction } from "@/lib/action-result";
+
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
@@ -25,147 +27,157 @@ function revalidateProfile() {
 }
 
 export async function updateProfile(input: UpdateProfileInput) {
-  const userId = await requireUserId();
+  return runAction(async () => {
+    const userId = await requireUserId();
 
-  const firstName = normalizeNamePart(input.firstName);
+    const firstName = normalizeNamePart(input.firstName);
 
-  const lastName = normalizeNamePart(input.lastName);
+    const lastName = normalizeNamePart(input.lastName);
 
-  const email = input.email.trim().toLowerCase();
+    const email = input.email.trim().toLowerCase();
 
-  if (firstName.length === 0 || firstName.length > 80) {
-    throw new Error("Zadejte platné jméno.");
-  }
+    if (firstName.length === 0 || firstName.length > 80) {
+      throw new ActionError("Zadejte platné jméno.");
+    }
 
-  if (lastName.length === 0 || lastName.length > 80) {
-    throw new Error("Zadejte platné příjmení.");
-  }
+    if (lastName.length === 0 || lastName.length > 80) {
+      throw new ActionError("Zadejte platné příjmení.");
+    }
 
-  if (email.length === 0 || email.length > 254 || !EMAIL_PATTERN.test(email)) {
-    throw new Error("Zadejte platnou e-mailovou adresu.");
-  }
+    if (
+      email.length === 0 ||
+      email.length > 254 ||
+      !EMAIL_PATTERN.test(email)
+    ) {
+      throw new ActionError("Zadejte platnou e-mailovou adresu.");
+    }
 
-  const fullName = `${firstName} ${lastName}`;
+    const fullName = `${firstName} ${lastName}`;
 
-  try {
+    try {
+      await prisma.$transaction(async (tx) => {
+        const currentUser = await tx.user.findUnique({
+          where: { id: userId },
+          select: { email: true },
+        });
+
+        if (!currentUser) {
+          throw new ActionError("Uživatel nenalezen.");
+        }
+
+        const previousEmail = currentUser.email?.trim().toLowerCase() ?? null;
+
+        const emailChanged = previousEmail !== email;
+
+        await tx.user.update({
+          where: { id: userId },
+          data: {
+            name: fullName,
+            email,
+
+            /*
+             * Pokud aplikace používá ověřování e-mailu,
+             * musí být nová adresa znovu ověřena.
+             */
+            ...(emailChanged ? { emailVerified: null } : {}),
+          },
+        });
+
+        /*
+         * Staré tokeny nesmí zůstat platné
+         * po změně e-mailové adresy.
+         */
+        if (emailChanged && currentUser.email) {
+          await tx.passwordResetToken.deleteMany({
+            where: { email: currentUser.email },
+          });
+
+          await tx.verificationToken.deleteMany({
+            where: { identifier: currentUser.email },
+          });
+        }
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ActionError("Tuto e-mailovou adresu již používá jiný účet.");
+      }
+
+      throw error;
+    }
+
+    revalidateProfile();
+  });
+}
+
+export async function deleteAccount() {
+  return runAction(async () => {
+    const userId = await requireUserId();
+
     await prisma.$transaction(async (tx) => {
-      const currentUser = await tx.user.findUnique({
+      const user = await tx.user.findUnique({
         where: { id: userId },
         select: { email: true },
       });
 
-      if (!currentUser) {
-        throw new Error("Uživatel nenalezen.");
+      if (!user) {
+        throw new ActionError("Uživatel nenalezen.");
       }
 
-      const previousEmail = currentUser.email?.trim().toLowerCase() ?? null;
-
-      const emailChanged = previousEmail !== email;
-
-      await tx.user.update({
-        where: { id: userId },
-        data: {
-          name: fullName,
-          email,
-
-          /*
-           * Pokud aplikace používá ověřování e-mailu,
-           * musí být nová adresa znovu ověřena.
-           */
-          ...(emailChanged ? { emailVerified: null } : {}),
+      /*
+       * BudgetCategoryLimit blokuje odstranění Category,
+       * protože categoryId používá onDelete: Restrict.
+       */
+      await tx.budgetCategoryLimit.deleteMany({
+        where: {
+          OR: [
+            { budget: { wallet: { userId } } },
+            { category: { wallet: { userId } } },
+          ],
         },
       });
 
       /*
-       * Staré tokeny nesmí zůstat platné
-       * po změně e-mailové adresy.
+       * Transaction.category používá onDelete: Restrict.
        */
-      if (emailChanged && currentUser.email) {
+      await tx.transaction.deleteMany({
+        where: {
+          OR: [{ wallet: { userId } }, { category: { wallet: { userId } } }],
+        },
+      });
+
+      /*
+       * RecurringTransaction.category používá
+       * také onDelete: Restrict.
+       */
+      await tx.recurringTransaction.deleteMany({
+        where: {
+          OR: [{ wallet: { userId } }, { category: { wallet: { userId } } }],
+        },
+      });
+
+      /*
+       * Tokeny nemají v Prisma schématu relaci na User,
+       * proto je databázová kaskáda neodstraní.
+       */
+      if (user.email) {
         await tx.passwordResetToken.deleteMany({
-          where: { email: currentUser.email },
+          where: { email: user.email },
         });
 
         await tx.verificationToken.deleteMany({
-          where: { identifier: currentUser.email },
+          where: { identifier: user.email },
         });
       }
+
+      /*
+       * Ostatní navázaná data odstraní nastavené kaskády:
+       * účty, sessions, peněženky, rozpočty, cíle,
+       * importy, konverzace a další.
+       */
+      await tx.user.delete({ where: { id: userId } });
     });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      throw new Error("Tuto e-mailovou adresu již používá jiný účet.");
-    }
-
-    throw error;
-  }
-
-  revalidateProfile();
-}
-
-export async function deleteAccount() {
-  const userId = await requireUserId();
-
-  await prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({
-      where: { id: userId },
-      select: { email: true },
-    });
-
-    if (!user) {
-      throw new Error("Uživatel nenalezen.");
-    }
-
-    /*
-     * BudgetCategoryLimit blokuje odstranění Category,
-     * protože categoryId používá onDelete: Restrict.
-     */
-    await tx.budgetCategoryLimit.deleteMany({
-      where: {
-        OR: [
-          { budget: { wallet: { userId } } },
-          { category: { wallet: { userId } } },
-        ],
-      },
-    });
-
-    /*
-     * Transaction.category používá onDelete: Restrict.
-     */
-    await tx.transaction.deleteMany({
-      where: {
-        OR: [{ wallet: { userId } }, { category: { wallet: { userId } } }],
-      },
-    });
-
-    /*
-     * RecurringTransaction.category používá
-     * také onDelete: Restrict.
-     */
-    await tx.recurringTransaction.deleteMany({
-      where: {
-        OR: [{ wallet: { userId } }, { category: { wallet: { userId } } }],
-      },
-    });
-
-    /*
-     * Tokeny nemají v Prisma schématu relaci na User,
-     * proto je databázová kaskáda neodstraní.
-     */
-    if (user.email) {
-      await tx.passwordResetToken.deleteMany({ where: { email: user.email } });
-
-      await tx.verificationToken.deleteMany({
-        where: { identifier: user.email },
-      });
-    }
-
-    /*
-     * Ostatní navázaná data odstraní nastavené kaskády:
-     * účty, sessions, peněženky, rozpočty, cíle,
-     * importy, konverzace a další.
-     */
-    await tx.user.delete({ where: { id: userId } });
   });
 }

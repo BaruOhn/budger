@@ -150,26 +150,19 @@ export default function CategoryModal({
     setErrors({});
 
     startTransition(async () => {
-      try {
-        const payload = { name: trimmedName, type, icon, color };
+      const payload = { name: trimmedName, type, icon, color };
 
-        if (category) {
-          await updateCategory(walletId, category.id, payload);
-        } else {
-          await createCategory(walletId, payload);
-        }
+      const result = category
+        ? await updateCategory(walletId, category.id, payload)
+        : await createCategory(walletId, payload);
 
-        onSaved();
-      } catch (error) {
-        console.error("Chyba při ukládání kategorie:", error);
+      if (!result.ok) {
+        setErrors({ form: result.error });
 
-        setErrors({
-          form:
-            error instanceof Error && error.message
-              ? error.message
-              : "Při ukládání kategorie došlo k neočekávané chybě.",
-        });
+        return;
       }
+
+      onSaved();
     });
   };
 

@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-result";
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
@@ -42,13 +43,13 @@ export const csobParser: BankParser = {
       );
 
       if (!rawDate) {
-        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
+        throw new ActionError(`Na řádku ${index + 2} chybí datum transakce.`);
       }
 
       const rawAmountValue = getRowValue(row, "amount", "Částka", "Objem");
 
       if (!rawAmountValue) {
-        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
+        throw new ActionError(`Na řádku ${index + 2} chybí částka transakce.`);
       }
 
       const rawAmount = parseCzechAmount(rawAmountValue);
@@ -104,7 +105,9 @@ function normalizeCsobInput(input: string): string {
   });
 
   if (headerIndex === -1) {
-    throw new Error("Soubor ČSOB neobsahuje očekávanou hlavičku transakcí.");
+    throw new ActionError(
+      "Soubor ČSOB neobsahuje očekávanou hlavičku transakcí.",
+    );
   }
 
   return lines.slice(headerIndex).join("\n");

@@ -71,17 +71,12 @@ export default function TransactionsInteractivity({
       return;
     }
 
-    try {
-      await deleteTransaction(walletId, transactionId);
-    } catch (error) {
-      console.error("Chyba při mazání transakce:", error);
+    const result = await deleteTransaction(walletId, transactionId);
 
+    if (!result.ok) {
       await dialog.alert({
         title: "Transakci se nepodařilo smazat",
-        description:
-          error instanceof Error && error.message
-            ? error.message
-            : "Při mazání došlo k neočekávané chybě.",
+        description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",
       });

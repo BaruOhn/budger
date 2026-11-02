@@ -1,5 +1,7 @@
 "use server";
 
+import { ActionError, runAction } from "@/lib/action-result";
+
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -65,7 +67,7 @@ function normalizeBudgetName(name: string): string {
   const normalized = name.trim();
 
   if (!normalized) {
-    throw new Error("Název rozpočtu je povinný.");
+    throw new ActionError("Název rozpočtu je povinný.");
   }
 
   return normalized;
@@ -73,7 +75,7 @@ function normalizeBudgetName(name: string): string {
 
 function validateTotalAmount(amount: number): void {
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error("Celková částka rozpočtu musí být kladné číslo.");
+    throw new ActionError("Celková částka rozpočtu musí být kladné číslo.");
   }
 }
 
@@ -87,7 +89,7 @@ function normalizeCategoryLimits(
 
   Object.entries(limits ?? {}).forEach(([categoryId, amount]) => {
     if (!Number.isFinite(amount) || amount < 0) {
-      throw new Error("Limit kategorie musí být nezáporné číslo.");
+      throw new ActionError("Limit kategorie musí být nezáporné číslo.");
     }
 
     if (amount === 0) {
@@ -100,7 +102,7 @@ function normalizeCategoryLimits(
   });
 
   if (allocatedAmount > totalAmount) {
-    throw new Error(
+    throw new ActionError(
       "Součet limitů kategorií nesmí překročit celkový rozpočet.",
     );
   }
@@ -137,7 +139,7 @@ async function requireValidExpenseCategories(
   });
 
   if (categories.length !== categoryIds.length) {
-    throw new Error(
+    throw new ActionError(
       "Jedna nebo více kategorií neexistuje, není výdajová nebo nepatří do této peněženky.",
     );
   }
@@ -149,7 +151,9 @@ async function requireValidExpenseCategories(
   );
 
   if (containsInvalidArchivedCategory) {
-    throw new Error("Archivovanou kategorii nelze nově přidat do rozpočtu.");
+    throw new ActionError(
+      "Archivovanou kategorii nelze nově přidat do rozpočtu.",
+    );
   }
 }
 
@@ -164,44 +168,46 @@ function revalidateBudgetViews(walletId: string, budgetId?: string): void {
 }
 
 export async function createBudget(walletId: string, data: CreateBudgetInput) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const name = normalizeBudgetName(data.name);
+    const name = normalizeBudgetName(data.name);
 
-  validateTotalAmount(data.totalAmount);
+    validateTotalAmount(data.totalAmount);
 
-  const period = requireHistoryPeriod(data.month);
+    const period = requireHistoryPeriod(data.month);
 
-  const categoryLimits = normalizeCategoryLimits(
-    data.totalAmount,
-    data.categoryLimits,
-  );
+    const categoryLimits = normalizeCategoryLimits(
+      data.totalAmount,
+      data.categoryLimits,
+    );
 
-  const budget = await runSerializableWithRetry(async (tx) => {
-    await requireValidExpenseCategories(tx, walletId, categoryLimits);
+    const budget = await runSerializableWithRetry(async (tx) => {
+      await requireValidExpenseCategories(tx, walletId, categoryLimits);
 
-    return tx.budget.create({
-      data: {
-        walletId,
+      return tx.budget.create({
+        data: {
+          walletId,
 
-        name,
+          name,
 
-        totalAmount: data.totalAmount,
+          totalAmount: data.totalAmount,
 
-        note: data.note?.trim() || null,
+          note: data.note?.trim() || null,
 
-        startDate: period.start,
+          startDate: period.start,
 
-        endDate: period.endExclusive,
+          endDate: period.endExclusive,
 
-        categoryLimits: { create: categoryLimits },
-      },
+          categoryLimits: { create: categoryLimits },
+        },
+      });
     });
+
+    revalidateBudgetViews(walletId, budget.id);
+
+    return budget;
   });
-
-  revalidateBudgetViews(walletId, budget.id);
-
-  return budget;
 }
 
 export async function updateBudget(
@@ -209,67 +215,69 @@ export async function updateBudget(
   budgetId: string,
   data: BudgetAmountsInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const name = normalizeBudgetName(data.name);
+    const name = normalizeBudgetName(data.name);
 
-  validateTotalAmount(data.totalAmount);
+    validateTotalAmount(data.totalAmount);
 
-  const categoryLimits = normalizeCategoryLimits(
-    data.totalAmount,
-    data.categoryLimits,
-  );
+    const categoryLimits = normalizeCategoryLimits(
+      data.totalAmount,
+      data.categoryLimits,
+    );
 
-  const budget = await runSerializableWithRetry(async (tx) => {
-    const existingBudget = await tx.budget.findFirst({
-      where: {
-        id: budgetId,
+    const budget = await runSerializableWithRetry(async (tx) => {
+      const existingBudget = await tx.budget.findFirst({
+        where: {
+          id: budgetId,
 
+          walletId,
+        },
+
+        select: {
+          id: true,
+
+          categoryLimits: { select: { categoryId: true } },
+        },
+      });
+
+      if (!existingBudget) {
+        throw new ActionError("Rozpočet nebyl nalezen.");
+      }
+
+      const existingCategoryIds = new Set(
+        existingBudget.categoryLimits.map((limit) => limit.categoryId),
+      );
+
+      await requireValidExpenseCategories(
+        tx,
         walletId,
-      },
+        categoryLimits,
+        existingCategoryIds,
+      );
 
-      select: {
-        id: true,
+      await tx.budgetCategoryLimit.deleteMany({ where: { budgetId } });
 
-        categoryLimits: { select: { categoryId: true } },
-      },
+      return tx.budget.update({
+        where: { id: existingBudget.id },
+
+        data: {
+          name,
+
+          totalAmount: data.totalAmount,
+
+          lastActivityAt: new Date(),
+
+          categoryLimits: { create: categoryLimits },
+        },
+      });
     });
 
-    if (!existingBudget) {
-      throw new Error("Rozpočet nebyl nalezen.");
-    }
+    revalidateBudgetViews(walletId, budget.id);
 
-    const existingCategoryIds = new Set(
-      existingBudget.categoryLimits.map((limit) => limit.categoryId),
-    );
-
-    await requireValidExpenseCategories(
-      tx,
-      walletId,
-      categoryLimits,
-      existingCategoryIds,
-    );
-
-    await tx.budgetCategoryLimit.deleteMany({ where: { budgetId } });
-
-    return tx.budget.update({
-      where: { id: existingBudget.id },
-
-      data: {
-        name,
-
-        totalAmount: data.totalAmount,
-
-        lastActivityAt: new Date(),
-
-        categoryLimits: { create: categoryLimits },
-      },
-    });
+    return budget;
   });
-
-  revalidateBudgetViews(walletId, budget.id);
-
-  return budget;
 }
 
 export async function setBudgetTransactionIncluded(
@@ -278,82 +286,87 @@ export async function setBudgetTransactionIncluded(
   transactionId: string,
   included: boolean,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  await prisma.$transaction(async (tx) => {
-    const [budget, transaction] = await Promise.all([
-      tx.budget.findFirst({
-        where: { id: budgetId, walletId },
-        select: {
-          id: true,
-          startDate: true,
-          endDate: true,
+    await prisma.$transaction(async (tx) => {
+      const [budget, transaction] = await Promise.all([
+        tx.budget.findFirst({
+          where: { id: budgetId, walletId },
+          select: {
+            id: true,
+            startDate: true,
+            endDate: true,
 
-          categoryLimits: { select: { categoryId: true } },
-        },
-      }),
+            categoryLimits: { select: { categoryId: true } },
+          },
+        }),
 
-      tx.transaction.findFirst({
-        where: { id: transactionId, walletId },
-        select: { id: true, type: true, date: true, categoryId: true },
-      }),
-    ]);
+        tx.transaction.findFirst({
+          where: { id: transactionId, walletId },
+          select: { id: true, type: true, date: true, categoryId: true },
+        }),
+      ]);
 
-    if (!budget || !transaction) {
-      throw new Error("Rozpočet nebo transakce nebyly nalezeny.");
-    }
+      if (!budget || !transaction) {
+        throw new ActionError("Rozpočet nebo transakce nebyly nalezeny.");
+      }
 
-    const categoryIsIncluded = budget.categoryLimits.some(
-      (limit) => limit.categoryId === transaction.categoryId,
-    );
-
-    const dateIsIncluded =
-      transaction.date >= budget.startDate && transaction.date < budget.endDate;
-
-    if (
-      transaction.type !== "expense" ||
-      !categoryIsIncluded ||
-      !dateIsIncluded
-    ) {
-      throw new Error(
-        "Transakce podle aktuálních pravidel do rozpočtu nepatří.",
+      const categoryIsIncluded = budget.categoryLimits.some(
+        (limit) => limit.categoryId === transaction.categoryId,
       );
-    }
 
-    if (included) {
-      await tx.budgetTransactionExclusion.deleteMany({
-        where: { budgetId, transactionId },
+      const dateIsIncluded =
+        transaction.date >= budget.startDate &&
+        transaction.date < budget.endDate;
+
+      if (
+        transaction.type !== "expense" ||
+        !categoryIsIncluded ||
+        !dateIsIncluded
+      ) {
+        throw new ActionError(
+          "Transakce podle aktuálních pravidel do rozpočtu nepatří.",
+        );
+      }
+
+      if (included) {
+        await tx.budgetTransactionExclusion.deleteMany({
+          where: { budgetId, transactionId },
+        });
+      } else {
+        await tx.budgetTransactionExclusion.upsert({
+          where: { budgetId_transactionId: { budgetId, transactionId } },
+
+          update: {},
+
+          create: { budgetId, transactionId },
+        });
+      }
+
+      await tx.budget.update({
+        where: { id: budget.id },
+
+        data: { lastActivityAt: new Date() },
       });
-    } else {
-      await tx.budgetTransactionExclusion.upsert({
-        where: { budgetId_transactionId: { budgetId, transactionId } },
-
-        update: {},
-
-        create: { budgetId, transactionId },
-      });
-    }
-
-    await tx.budget.update({
-      where: { id: budget.id },
-
-      data: { lastActivityAt: new Date() },
     });
-  });
 
-  revalidateBudgetViews(walletId, budgetId);
+    revalidateBudgetViews(walletId, budgetId);
+  });
 }
 
 export async function deleteBudget(walletId: string, budgetId: string) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const result = await prisma.budget.deleteMany({
-    where: { id: budgetId, walletId },
+    const result = await prisma.budget.deleteMany({
+      where: { id: budgetId, walletId },
+    });
+
+    if (result.count === 0) {
+      throw new ActionError("Rozpočet nebyl nalezen.");
+    }
+
+    revalidateBudgetViews(walletId, budgetId);
   });
-
-  if (result.count === 0) {
-    throw new Error("Rozpočet nebyl nalezen.");
-  }
-
-  revalidateBudgetViews(walletId, budgetId);
 }

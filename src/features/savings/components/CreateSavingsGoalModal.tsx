@@ -122,34 +122,27 @@ function SavingsGoalForm({
     }
 
     startTransition(async () => {
-      try {
-        if (goalToEdit) {
-          await updateSavingsGoal(walletId, goalToEdit.id, {
+      const result = goalToEdit
+        ? await updateSavingsGoal(walletId, goalToEdit.id, {
             name: normalizedName,
-
             targetAmount: numericTarget,
-          });
-        } else {
-          await createSavingsGoal(walletId, {
+          })
+        : await createSavingsGoal(walletId, {
             name: normalizedName,
-
             targetAmount: numericTarget,
-
             initialContribution:
               numericInitialDeposit > 0
-                ? {
-                    amount: numericInitialDeposit,
-
-                    date: initialDepositDate,
-                  }
+                ? { amount: numericInitialDeposit, date: initialDepositDate }
                 : undefined,
           });
-        }
 
-        onClose();
-      } catch {
-        alert("Při ukládání cíle došlo k chybě.");
+      if (!result.ok) {
+        alert(result.error);
+
+        return;
       }
+
+      onClose();
     });
   };
 

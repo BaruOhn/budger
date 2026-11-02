@@ -8,6 +8,7 @@ import { ArrowRight, Edit2, Plus, Trash2, Wallet } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/formatters";
+import type { ActionResult } from "@/lib/action-result";
 
 import { Button } from "@/components/ui/Button";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
@@ -58,14 +59,18 @@ export default function WalletsClient({
     setWalletToDelete(null);
   };
 
-  const handleDeleteWallet = async () => {
+  const handleDeleteWallet = async (): Promise<ActionResult> => {
     if (!walletToDelete) {
-      throw new Error("Nebyla vybrána peněženka ke smazání.");
+      return { ok: false, error: "Nebyla vybrána peněženka ke smazání." };
     }
 
-    await deleteWallet(walletToDelete.id);
+    const result = await deleteWallet(walletToDelete.id);
 
-    closeDeleteModal();
+    if (result.ok) {
+      closeDeleteModal();
+    }
+
+    return result;
   };
 
   return (
@@ -316,7 +321,6 @@ export default function WalletsClient({
         confirmVariant="danger"
         confirmLabel="Trvale smazat peněženku"
         pendingLabel="Mažu peněženku..."
-        errorMessage="Peněženku se nepodařilo smazat. Zkus to prosím znovu."
         description={
           <>
             Peněženka{" "}

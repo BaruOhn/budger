@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
+import { ActionError } from "@/lib/action-result";
+
 interface TransactionSnapshot {
   id: string;
   walletId: string;
@@ -85,7 +87,7 @@ export async function syncTransactionBudgetExclusions(
   );
 
   if (invalidId) {
-    throw new Error(
+    throw new ActionError(
       "Transakci lze vyloučit pouze z odpovídajícího rozpočtu stejného měsíce a kategorie.",
     );
   }

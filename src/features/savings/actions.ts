@@ -1,5 +1,7 @@
 "use server";
 
+import { ActionError, runAction } from "@/lib/action-result";
+
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -20,7 +22,7 @@ function normalizeGoalName(name: string): string {
   const normalized = name.trim();
 
   if (!normalized) {
-    throw new Error("Název cíle je povinný.");
+    throw new ActionError("Název cíle je povinný.");
   }
 
   return normalized;
@@ -28,7 +30,7 @@ function normalizeGoalName(name: string): string {
 
 function validatePositiveAmount(amount: number, message: string): void {
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error(message);
+    throw new ActionError(message);
   }
 }
 
@@ -61,46 +63,48 @@ export async function createSavingsGoal(
   walletId: string,
   data: CreateSavingsGoalInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const name = normalizeGoalName(data.name);
+    const name = normalizeGoalName(data.name);
 
-  validatePositiveAmount(
-    data.targetAmount,
-    "Cílová částka musí být kladné číslo.",
-  );
-
-  let initialContribution: { amount: number; date: Date } | undefined;
-
-  if (data.initialContribution) {
     validatePositiveAmount(
-      data.initialContribution.amount,
-      "Počáteční vklad musí být kladné číslo.",
+      data.targetAmount,
+      "Cílová částka musí být kladné číslo.",
     );
 
-    initialContribution = {
-      amount: data.initialContribution.amount,
+    let initialContribution: { amount: number; date: Date } | undefined;
 
-      date: parseContributionDate(data.initialContribution.date),
-    };
-  }
+    if (data.initialContribution) {
+      validatePositiveAmount(
+        data.initialContribution.amount,
+        "Počáteční vklad musí být kladné číslo.",
+      );
 
-  const goal = await prisma.savingsGoal.create({
-    data: {
-      walletId,
-      name,
+      initialContribution = {
+        amount: data.initialContribution.amount,
 
-      targetAmount: data.targetAmount,
+        date: parseContributionDate(data.initialContribution.date),
+      };
+    }
 
-      contributions: initialContribution
-        ? { create: [initialContribution] }
-        : undefined,
-    },
+    const goal = await prisma.savingsGoal.create({
+      data: {
+        walletId,
+        name,
+
+        targetAmount: data.targetAmount,
+
+        contributions: initialContribution
+          ? { create: [initialContribution] }
+          : undefined,
+      },
+    });
+
+    revalidateSavingsViews(walletId);
+
+    return goal;
   });
-
-  revalidateSavingsViews(walletId);
-
-  return goal;
 }
 
 export async function updateSavingsGoal(
@@ -108,52 +112,56 @@ export async function updateSavingsGoal(
   goalId: string,
   data: UpdateSavingsGoalInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const name = normalizeGoalName(data.name);
+    const name = normalizeGoalName(data.name);
 
-  validatePositiveAmount(
-    data.targetAmount,
-    "Cílová částka musí být kladné číslo.",
-  );
+    validatePositiveAmount(
+      data.targetAmount,
+      "Cílová částka musí být kladné číslo.",
+    );
 
-  const existingGoal = await prisma.savingsGoal.findFirst({
-    where: { id: goalId, walletId },
+    const existingGoal = await prisma.savingsGoal.findFirst({
+      where: { id: goalId, walletId },
 
-    select: { id: true },
+      select: { id: true },
+    });
+
+    if (!existingGoal) {
+      throw new ActionError("Cíl spoření nebyl nalezen.");
+    }
+
+    const goal = await prisma.savingsGoal.update({
+      where: { id: existingGoal.id },
+
+      data: {
+        name,
+
+        targetAmount: data.targetAmount,
+      },
+    });
+
+    revalidateSavingsViews(walletId);
+
+    return goal;
   });
-
-  if (!existingGoal) {
-    throw new Error("Cíl spoření nebyl nalezen.");
-  }
-
-  const goal = await prisma.savingsGoal.update({
-    where: { id: existingGoal.id },
-
-    data: {
-      name,
-
-      targetAmount: data.targetAmount,
-    },
-  });
-
-  revalidateSavingsViews(walletId);
-
-  return goal;
 }
 
 export async function deleteSavingsGoal(walletId: string, goalId: string) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const result = await prisma.savingsGoal.deleteMany({
-    where: { id: goalId, walletId },
+    const result = await prisma.savingsGoal.deleteMany({
+      where: { id: goalId, walletId },
+    });
+
+    if (result.count === 0) {
+      throw new ActionError("Cíl spoření nebyl nalezen.");
+    }
+
+    revalidateSavingsViews(walletId);
   });
-
-  if (result.count === 0) {
-    throw new Error("Cíl spoření nebyl nalezen.");
-  }
-
-  revalidateSavingsViews(walletId);
 }
 
 export async function createContribution(
@@ -161,35 +169,37 @@ export async function createContribution(
   goalId: string,
   data: SaveSavingsContributionInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  validatePositiveAmount(data.amount, "Částka vkladu musí být kladné číslo.");
+    validatePositiveAmount(data.amount, "Částka vkladu musí být kladné číslo.");
 
-  const date = parseContributionDate(data.date);
+    const date = parseContributionDate(data.date);
 
-  const goal = await prisma.savingsGoal.findFirst({
-    where: { id: goalId, walletId },
+    const goal = await prisma.savingsGoal.findFirst({
+      where: { id: goalId, walletId },
 
-    select: { id: true },
+      select: { id: true },
+    });
+
+    if (!goal) {
+      throw new ActionError("Cíl nebyl nalezen.");
+    }
+
+    const contribution = await prisma.savingsContribution.create({
+      data: {
+        savingsGoalId: goal.id,
+
+        amount: data.amount,
+
+        date,
+      },
+    });
+
+    revalidateSavingsViews(walletId);
+
+    return contribution;
   });
-
-  if (!goal) {
-    throw new Error("Cíl nebyl nalezen.");
-  }
-
-  const contribution = await prisma.savingsContribution.create({
-    data: {
-      savingsGoalId: goal.id,
-
-      amount: data.amount,
-
-      date,
-    },
-  });
-
-  revalidateSavingsViews(walletId);
-
-  return contribution;
 }
 
 export async function updateContribution(
@@ -197,62 +207,66 @@ export async function updateContribution(
   contributionId: string,
   data: SaveSavingsContributionInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  validatePositiveAmount(data.amount, "Částka vkladu musí být kladné číslo.");
+    validatePositiveAmount(data.amount, "Částka vkladu musí být kladné číslo.");
 
-  const date = parseContributionDate(data.date);
+    const date = parseContributionDate(data.date);
 
-  const contribution = await prisma.savingsContribution.findFirst({
-    where: {
-      id: contributionId,
+    const contribution = await prisma.savingsContribution.findFirst({
+      where: {
+        id: contributionId,
 
-      savingsGoal: { walletId },
-    },
+        savingsGoal: { walletId },
+      },
 
-    select: { id: true },
+      select: { id: true },
+    });
+
+    if (!contribution) {
+      throw new ActionError("Vklad nebyl nalezen nebo k němu nemáte přístup.");
+    }
+
+    const updatedContribution = await prisma.savingsContribution.update({
+      where: { id: contribution.id },
+
+      data: {
+        amount: data.amount,
+
+        date,
+      },
+    });
+
+    revalidateSavingsViews(walletId);
+
+    return updatedContribution;
   });
-
-  if (!contribution) {
-    throw new Error("Vklad nebyl nalezen nebo k němu nemáte přístup.");
-  }
-
-  const updatedContribution = await prisma.savingsContribution.update({
-    where: { id: contribution.id },
-
-    data: {
-      amount: data.amount,
-
-      date,
-    },
-  });
-
-  revalidateSavingsViews(walletId);
-
-  return updatedContribution;
 }
 
 export async function deleteContribution(
   walletId: string,
   contributionId: string,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const contribution = await prisma.savingsContribution.findFirst({
-    where: {
-      id: contributionId,
+    const contribution = await prisma.savingsContribution.findFirst({
+      where: {
+        id: contributionId,
 
-      savingsGoal: { walletId },
-    },
+        savingsGoal: { walletId },
+      },
 
-    select: { id: true },
+      select: { id: true },
+    });
+
+    if (!contribution) {
+      throw new ActionError("Vklad nebyl nalezen nebo k němu nemáte přístup.");
+    }
+
+    await prisma.savingsContribution.delete({ where: { id: contribution.id } });
+
+    revalidateSavingsViews(walletId);
   });
-
-  if (!contribution) {
-    throw new Error("Vklad nebyl nalezen nebo k němu nemáte přístup.");
-  }
-
-  await prisma.savingsContribution.delete({ where: { id: contribution.id } });
-
-  revalidateSavingsViews(walletId);
 }

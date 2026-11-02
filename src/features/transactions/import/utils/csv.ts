@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-result";
 import Papa from "papaparse";
 
 export function parseCsvToObjects(input: string): Record<string, string>[] {
@@ -23,7 +24,7 @@ export function parseCsvToObjects(input: string): Record<string, string>[] {
   });
 
   if (result.errors.length > 0) {
-    throw new Error(
+    throw new ActionError(
       result.errors[0]?.message ?? "Soubor se nepodařilo zpracovat.",
     );
   }
@@ -50,7 +51,7 @@ export function parseCzechAmount(value: string): number {
   const amount = Number(normalized);
 
   if (Number.isNaN(amount)) {
-    throw new Error(`Neplatná částka: ${value}`);
+    throw new ActionError(`Neplatná částka: ${value}`);
   }
 
   return amount;
@@ -62,7 +63,7 @@ export function parseCzechDate(rawValue: string): DateOnlyString {
   const value = rawValue.trim();
 
   if (!value) {
-    throw new Error("Datum nesmí být prázdné.");
+    throw new ActionError("Datum nesmí být prázdné.");
   }
 
   let year: number;
@@ -86,7 +87,7 @@ export function parseCzechDate(rawValue: string): DateOnlyString {
     month = Number(isoMatch[2]);
     day = Number(isoMatch[3]);
   } else {
-    throw new Error(`Neplatný formát data: "${rawValue}".`);
+    throw new ActionError(`Neplatný formát data: "${rawValue}".`);
   }
 
   validateDateParts(year, month, day, rawValue);
@@ -112,12 +113,12 @@ function validateDateParts(
     month < 1 ||
     month > 12
   ) {
-    throw new Error(`Neplatné datum: "${originalValue}".`);
+    throw new ActionError(`Neplatné datum: "${originalValue}".`);
   }
 
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   if (day < 1 || day > daysInMonth) {
-    throw new Error(`Neplatné datum: "${originalValue}".`);
+    throw new ActionError(`Neplatné datum: "${originalValue}".`);
   }
 }

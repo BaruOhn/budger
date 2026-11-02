@@ -1,5 +1,7 @@
 "use server";
 
+import { ActionError, runAction, type ActionResult } from "@/lib/action-result";
+
 import { Prisma, RecurringTransactionStatus } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
@@ -37,7 +39,7 @@ function normalizeCategoryColor(value: string): string {
   );
 
   if (!presetColor) {
-    throw new Error("Vyberte barvu z nabízené palety.");
+    throw new ActionError("Vyberte barvu z nabízené palety.");
   }
 
   return presetColor;
@@ -47,21 +49,21 @@ function validateCategoryInput(data: CategoryInput): CategoryInput {
   const name = data.name.trim();
 
   if (!name) {
-    throw new Error("Název kategorie je povinný.");
+    throw new ActionError("Název kategorie je povinný.");
   }
 
   if (name.length > MAX_CATEGORY_NAME_LENGTH) {
-    throw new Error(
+    throw new ActionError(
       `Název kategorie může mít maximálně ${MAX_CATEGORY_NAME_LENGTH} znaků.`,
     );
   }
 
   if (data.type !== "income" && data.type !== "expense") {
-    throw new Error("Neplatný typ kategorie.");
+    throw new ActionError("Neplatný typ kategorie.");
   }
 
   if (!isCategoryIconId(data.icon)) {
-    throw new Error("Neplatná ikona kategorie.");
+    throw new ActionError("Neplatná ikona kategorie.");
   }
 
   return {
@@ -180,41 +182,45 @@ function revalidateCategoryViews(walletId: string): void {
 }
 
 export async function createCategory(walletId: string, input: CategoryInput) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const data = validateCategoryInput(input);
+    const data = validateCategoryInput(input);
 
-  const existing = await prisma.category.findFirst({
-    where: { walletId, name: data.name, type: data.type },
+    const existing = await prisma.category.findFirst({
+      where: { walletId, name: data.name, type: data.type },
 
-    select: { archivedAt: true },
+      select: { archivedAt: true },
+    });
+
+    if (existing) {
+      if (existing.archivedAt) {
+        throw new ActionError(
+          "Kategorie se stejným názvem je archivovaná. Obnovte původní kategorii.",
+        );
+      }
+
+      throw new ActionError("Kategorie se stejným názvem a typem už existuje.");
+    }
+
+    try {
+      await prisma.category.create({ data: { ...data, walletId } });
+    } catch (error) {
+      /*
+       * Ochrana proti dvěma současným požadavkům,
+       * které oba prošly předchozí kontrolou.
+       */
+      if (isPrismaUniqueConstraintError(error)) {
+        throw new ActionError(
+          "Kategorie se stejným názvem a typem už existuje.",
+        );
+      }
+
+      throw error;
+    }
+
+    revalidateCategoryViews(walletId);
   });
-
-  if (existing) {
-    if (existing.archivedAt) {
-      throw new Error(
-        "Kategorie se stejným názvem je archivovaná. Obnovte původní kategorii.",
-      );
-    }
-
-    throw new Error("Kategorie se stejným názvem a typem už existuje.");
-  }
-
-  try {
-    await prisma.category.create({ data: { ...data, walletId } });
-  } catch (error) {
-    /*
-     * Ochrana proti dvěma současným požadavkům,
-     * které oba prošly předchozí kontrolou.
-     */
-    if (isPrismaUniqueConstraintError(error)) {
-      throw new Error("Kategorie se stejným názvem a typem už existuje.");
-    }
-
-    throw error;
-  }
-
-  revalidateCategoryViews(walletId);
 }
 
 export async function updateCategory(
@@ -222,93 +228,99 @@ export async function updateCategory(
   categoryId: string,
   input: CategoryInput,
 ) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const data = validateCategoryInput(input);
+    const data = validateCategoryInput(input);
 
-  try {
-    await runSerializableWithRetry(async (tx) => {
-      const existing = await tx.category.findFirst({
-        where: {
-          id: categoryId,
+    try {
+      await runSerializableWithRetry(async (tx) => {
+        const existing = await tx.category.findFirst({
+          where: {
+            id: categoryId,
 
-          walletId,
-        },
+            walletId,
+          },
 
-        select: {
-          id: true,
+          select: {
+            id: true,
 
-          type: true,
-        },
-      });
+            type: true,
+          },
+        });
 
-      if (!existing) {
-        throw new Error("Kategorie nebyla nalezena.");
-      }
+        if (!existing) {
+          throw new ActionError("Kategorie nebyla nalezena.");
+        }
 
-      const duplicate = await tx.category.findFirst({
-        where: {
-          walletId,
+        const duplicate = await tx.category.findFirst({
+          where: {
+            walletId,
 
-          name: data.name,
+            name: data.name,
 
-          type: data.type,
+            type: data.type,
 
-          NOT: { id: categoryId },
-        },
+            NOT: { id: categoryId },
+          },
 
-        select: { archivedAt: true },
-      });
+          select: { archivedAt: true },
+        });
 
-      if (duplicate) {
-        if (duplicate.archivedAt) {
-          throw new Error(
-            "Kategorie se stejným názvem je archivovaná. Obnovte původní kategorii nebo zvolte jiný název.",
+        if (duplicate) {
+          if (duplicate.archivedAt) {
+            throw new ActionError(
+              "Kategorie se stejným názvem je archivovaná. Obnovte původní kategorii nebo zvolte jiný název.",
+            );
+          }
+
+          throw new ActionError(
+            "Kategorie se stejným názvem a typem už existuje.",
           );
         }
 
-        throw new Error("Kategorie se stejným názvem a typem už existuje.");
-      }
+        /*
+         * Typ ovlivňuje validitu historických
+         * transakcí, rozpočtů a plánů.
+         *
+         * Název, barvu a ikonu lze měnit vždy.
+         */
+        if (data.type !== existing.type) {
+          const usage = await getCategoryUsage(tx, categoryId);
 
-      /*
-       * Typ ovlivňuje validitu historických
-       * transakcí, rozpočtů a plánů.
-       *
-       * Název, barvu a ikonu lze měnit vždy.
-       */
-      if (data.type !== existing.type) {
-        const usage = await getCategoryUsage(tx, categoryId);
-
-        if (usage.total > 0) {
-          throw new Error(
-            "Typ používané kategorie nelze změnit. Název, barvu a ikonu změnit můžete.",
-          );
+          if (usage.total > 0) {
+            throw new ActionError(
+              "Typ používané kategorie nelze změnit. Název, barvu a ikonu změnit můžete.",
+            );
+          }
         }
-      }
 
-      const updateResult = await tx.category.updateMany({
-        where: {
-          id: categoryId,
+        const updateResult = await tx.category.updateMany({
+          where: {
+            id: categoryId,
 
-          walletId,
-        },
+            walletId,
+          },
 
-        data,
+          data,
+        });
+
+        if (updateResult.count !== 1) {
+          throw new ActionError("Kategorie byla mezitím změněna.");
+        }
       });
-
-      if (updateResult.count !== 1) {
-        throw new Error("Kategorie byla mezitím změněna.");
+    } catch (error) {
+      if (isPrismaUniqueConstraintError(error)) {
+        throw new ActionError(
+          "Kategorie se stejným názvem a typem už existuje.",
+        );
       }
-    });
-  } catch (error) {
-    if (isPrismaUniqueConstraintError(error)) {
-      throw new Error("Kategorie se stejným názvem a typem už existuje.");
+
+      throw error;
     }
 
-    throw error;
-  }
-
-  revalidateCategoryViews(walletId);
+    revalidateCategoryViews(walletId);
+  });
 }
 
 /**
@@ -322,157 +334,161 @@ export async function updateCategory(
 export async function deleteCategory(
   walletId: string,
   categoryId: string,
-): Promise<DeleteCategoryResult> {
-  await requireWalletAccess(walletId);
+): Promise<ActionResult<DeleteCategoryResult>> {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  const result = await runSerializableWithRetry(async (tx) => {
-    const existing = await tx.category.findFirst({
-      where: {
-        id: categoryId,
-
-        walletId,
-      },
-
-      select: {
-        id: true,
-
-        archivedAt: true,
-      },
-    });
-
-    if (!existing) {
-      throw new Error("Kategorie nebyla nalezena.");
-    }
-
-    const usage = await getCategoryUsage(tx, categoryId);
-
-    /*
-     * Opakovaný požadavek na již archivovanou
-     * kategorii nic dalšího nemění.
-     */
-    if (existing.archivedAt) {
-      return {
-        mode: "archived" as const,
-
-        usage,
-      };
-    }
-
-    if (usage.activeRecurringTransactions > 0) {
-      throw new Error(
-        usage.activeRecurringTransactions === 1
-          ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdříve jí vyberte jinou kategorii nebo ji ukončete."
-          : `Kategorie je používána ${usage.activeRecurringTransactions} aktivními nebo pozastavenými pravidelnými platbami. Nejdříve jim vyberte jinou kategorii nebo je ukončete.`,
-      );
-    }
-
-    if (usage.total === 0) {
-      const deleteResult = await tx.category.deleteMany({
+    const result = await runSerializableWithRetry(async (tx) => {
+      const existing = await tx.category.findFirst({
         where: {
           id: categoryId,
 
           walletId,
         },
+
+        select: {
+          id: true,
+
+          archivedAt: true,
+        },
       });
 
-      if (deleteResult.count !== 1) {
-        throw new Error("Kategorie byla mezitím změněna.");
+      if (!existing) {
+        throw new ActionError("Kategorie nebyla nalezena.");
+      }
+
+      const usage = await getCategoryUsage(tx, categoryId);
+
+      /*
+       * Opakovaný požadavek na již archivovanou
+       * kategorii nic dalšího nemění.
+       */
+      if (existing.archivedAt) {
+        return {
+          mode: "archived" as const,
+
+          usage,
+        };
+      }
+
+      if (usage.activeRecurringTransactions > 0) {
+        throw new ActionError(
+          usage.activeRecurringTransactions === 1
+            ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdříve jí vyberte jinou kategorii nebo ji ukončete."
+            : `Kategorie je používána ${usage.activeRecurringTransactions} aktivními nebo pozastavenými pravidelnými platbami. Nejdříve jim vyberte jinou kategorii nebo je ukončete.`,
+        );
+      }
+
+      if (usage.total === 0) {
+        const deleteResult = await tx.category.deleteMany({
+          where: {
+            id: categoryId,
+
+            walletId,
+          },
+        });
+
+        if (deleteResult.count !== 1) {
+          throw new ActionError("Kategorie byla mezitím změněna.");
+        }
+
+        return {
+          mode: "deleted" as const,
+
+          usage,
+        };
+      }
+
+      /*
+       * Rozpracované importy patří do
+       * současného pracovního toku.
+       *
+       * Archivovaná kategorie z nich bude
+       * odebrána, aby uživatel musel vybrat
+       * některou aktivní kategorii.
+       */
+      await tx.transactionImportRow.updateMany({
+        where: {
+          categoryId,
+
+          import: { status: "pending" },
+        },
+
+        data: { categoryId: null },
+      });
+
+      const archiveResult = await tx.category.updateMany({
+        where: {
+          id: categoryId,
+
+          walletId,
+
+          archivedAt: null,
+        },
+
+        data: { archivedAt: new Date() },
+      });
+
+      if (archiveResult.count !== 1) {
+        throw new ActionError("Kategorie byla mezitím změněna.");
       }
 
       return {
-        mode: "deleted" as const,
+        mode: "archived" as const,
 
         usage,
       };
-    }
-
-    /*
-     * Rozpracované importy patří do
-     * současného pracovního toku.
-     *
-     * Archivovaná kategorie z nich bude
-     * odebrána, aby uživatel musel vybrat
-     * některou aktivní kategorii.
-     */
-    await tx.transactionImportRow.updateMany({
-      where: {
-        categoryId,
-
-        import: { status: "pending" },
-      },
-
-      data: { categoryId: null },
     });
 
-    const archiveResult = await tx.category.updateMany({
-      where: {
-        id: categoryId,
+    revalidateCategoryViews(walletId);
 
-        walletId,
-
-        archivedAt: null,
-      },
-
-      data: { archivedAt: new Date() },
-    });
-
-    if (archiveResult.count !== 1) {
-      throw new Error("Kategorie byla mezitím změněna.");
-    }
-
-    return {
-      mode: "archived" as const,
-
-      usage,
-    };
+    return result;
   });
-
-  revalidateCategoryViews(walletId);
-
-  return result;
 }
 
 export async function restoreCategory(walletId: string, categoryId: string) {
-  await requireWalletAccess(walletId);
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
 
-  await runSerializableWithRetry(async (tx) => {
-    const existing = await tx.category.findFirst({
-      where: {
-        id: categoryId,
+    await runSerializableWithRetry(async (tx) => {
+      const existing = await tx.category.findFirst({
+        where: {
+          id: categoryId,
 
-        walletId,
-      },
+          walletId,
+        },
 
-      select: { archivedAt: true },
+        select: { archivedAt: true },
+      });
+
+      if (!existing) {
+        throw new ActionError("Kategorie nebyla nalezena.");
+      }
+
+      /*
+       * Obnovení je idempotentní.
+       */
+      if (!existing.archivedAt) {
+        return;
+      }
+
+      const restoreResult = await tx.category.updateMany({
+        where: {
+          id: categoryId,
+
+          walletId,
+
+          archivedAt: { not: null },
+        },
+
+        data: { archivedAt: null },
+      });
+
+      if (restoreResult.count !== 1) {
+        throw new ActionError("Kategorie byla mezitím změněna.");
+      }
     });
 
-    if (!existing) {
-      throw new Error("Kategorie nebyla nalezena.");
-    }
-
-    /*
-     * Obnovení je idempotentní.
-     */
-    if (!existing.archivedAt) {
-      return;
-    }
-
-    const restoreResult = await tx.category.updateMany({
-      where: {
-        id: categoryId,
-
-        walletId,
-
-        archivedAt: { not: null },
-      },
-
-      data: { archivedAt: null },
-    });
-
-    if (restoreResult.count !== 1) {
-      throw new Error("Kategorie byla mezitím změněna.");
-    }
+    revalidateCategoryViews(walletId);
   });
-
-  revalidateCategoryViews(walletId);
 }
