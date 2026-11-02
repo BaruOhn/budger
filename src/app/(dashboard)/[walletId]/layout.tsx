@@ -9,20 +9,14 @@ export default async function DashboardLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: Promise<{
-    walletId: string;
-  }>;
+  params: Promise<{ walletId: string }>;
 }) {
   const { walletId } = await params;
-  const { wallet } =
-    await requireWalletAccess(walletId);
+  const { wallet } = await requireWalletAccess(walletId);
 
   return (
     <div className="flex h-dvh overflow-hidden">
-      <Sidebar
-        walletId={walletId}
-        walletName={wallet.name}
-      />
+      <Sidebar walletId={walletId} walletName={wallet.name} />
 
       <div
         className="

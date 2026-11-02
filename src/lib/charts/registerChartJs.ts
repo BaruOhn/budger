@@ -28,7 +28,7 @@ export function registerChartJs() {
     LinearScale,
 
     Tooltip,
-    Legend
+    Legend,
   );
 
   isRegistered = true;

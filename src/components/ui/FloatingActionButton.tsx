@@ -1,21 +1,11 @@
 "use client";
 
-import {
-  useState,
-  useRef,
-  useEffect,
-} from "react";
+import { useState, useRef, useEffect } from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import {
-  Plus,
-  FileUp,
-  PenSquare,
-  Target,
-  LucideIcon,
-} from "lucide-react";
+import { Plus, FileUp, PenSquare, Target, LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
@@ -52,11 +42,7 @@ export default function FloatingActionButton({
 
   useEffect(() => {
     const handler = (event: MouseEvent) => {
-      if (
-        !containerRef.current?.contains(
-          event.target as Node,
-        )
-      ) {
+      if (!containerRef.current?.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
@@ -66,10 +52,7 @@ export default function FloatingActionButton({
     }
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handler,
-      );
+      document.removeEventListener("mousedown", handler);
     };
   }, [isOpen]);
 
@@ -138,12 +121,8 @@ export default function FloatingActionButton({
           isOpen && "rotate-45",
         )}
         onClick={handleMainButtonClick}
-        aria-haspopup={
-          actions.length > 1 ? "menu" : undefined
-        }
-        aria-expanded={
-          actions.length > 1 ? isOpen : undefined
-        }
+        aria-haspopup={actions.length > 1 ? "menu" : undefined}
+        aria-expanded={actions.length > 1 ? isOpen : undefined}
         aria-label={
           actions.length === 1
             ? actions[0].label
@@ -193,22 +172,14 @@ function ActionItem({
 
   if (action.href) {
     return (
-      <Link
-        href={action.href}
-        className={baseClassName}
-        onClick={onClick}
-      >
+      <Link href={action.href} className={baseClassName} onClick={onClick}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button
-      type="button"
-      className={baseClassName}
-      onClick={onClick}
-    >
+    <button type="button" className={baseClassName} onClick={onClick}>
       {content}
     </button>
   );

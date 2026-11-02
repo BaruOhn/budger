@@ -1,40 +1,25 @@
 "use client";
 
-import type {
-  FormEvent,
-} from "react";
+import type { FormEvent } from "react";
 
-import {
-  useMemo,
-  useState,
-  useTransition,
-} from "react";
+import { useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
-import {
-  isDateOnlyString,
-} from "@/lib/dateOnly";
+import { isDateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  MonthKey,
-} from "@/lib/history/period";
+import type { MonthKey } from "@/lib/history/period";
 
 import {
   getContributionDateBounds,
   getDefaultContributionDate,
 } from "../contribution-date";
 
-import {
-  createContribution,
-  updateContribution,
-} from "../actions";
+import { createContribution, updateContribution } from "../actions";
 
-import type {
-  SavingsContributionItem,
-} from "../types";
+import type { SavingsContributionItem } from "../types";
 
 interface ContributionModalProps {
   isOpen: boolean;
@@ -42,16 +27,10 @@ interface ContributionModalProps {
   walletId: string;
   goalId: string;
   monthKey: MonthKey;
-  contributionToEdit?:
-    | SavingsContributionItem
-    | null;
+  contributionToEdit?: SavingsContributionItem | null;
 }
 
-type ContributionFormProps =
-  Omit<
-    ContributionModalProps,
-    "isOpen"
-  >;
+type ContributionFormProps = Omit<ContributionModalProps, "isOpen">;
 
 export default function ContributionModal({
   isOpen,
@@ -68,29 +47,21 @@ export default function ContributionModal({
    * bez synchronizačního useEffectu.
    */
   const formKey = [
-    isOpen
-      ? "open"
-      : "closed",
-    contributionToEdit?.id ??
-      "new",
+    isOpen ? "open" : "closed",
+    contributionToEdit?.id ?? "new",
     goalId,
     monthKey,
   ].join(":");
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-    >
+    <Modal isOpen={isOpen} onClose={onClose}>
       <ContributionForm
         key={formKey}
         onClose={onClose}
         walletId={walletId}
         goalId={goalId}
         monthKey={monthKey}
-        contributionToEdit={
-          contributionToEdit
-        }
+        contributionToEdit={contributionToEdit}
       />
     </Modal>
   );
@@ -103,111 +74,57 @@ function ContributionForm({
   monthKey,
   contributionToEdit,
 }: ContributionFormProps) {
-  const [
-    amount,
-    setAmount,
-  ] = useState(
-    () =>
-      contributionToEdit
-        ?.amount
-        .toString() ?? "",
+  const [amount, setAmount] = useState(
+    () => contributionToEdit?.amount.toString() ?? "",
   );
 
-  const [
-    contributionDate,
-    setContributionDate,
-  ] = useState(
-    () =>
-      contributionToEdit
-        ?.rawDate ??
-      getDefaultContributionDate(
-        monthKey,
-      ),
+  const [contributionDate, setContributionDate] = useState(
+    () => contributionToEdit?.rawDate ?? getDefaultContributionDate(monthKey),
   );
 
-  const [
-    isPending,
-    startTransition,
-  ] = useTransition();
+  const [isPending, startTransition] = useTransition();
 
-  const dateBounds =
-    useMemo(
-      () =>
-        getContributionDateBounds(
-          monthKey,
-        ),
-      [monthKey],
-    );
+  const dateBounds = useMemo(
+    () => getContributionDateBounds(monthKey),
+    [monthKey],
+  );
 
-  const handleSubmit = (
-    event:
-      FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const numericAmount =
-      Number(amount);
+    const numericAmount = Number(amount);
 
-    if (
-      !Number.isFinite(
-        numericAmount,
-      ) ||
-      numericAmount <= 0
-    ) {
-      alert(
-        "Zadejte platnou částku vkladu.",
-      );
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      alert("Zadejte platnou částku vkladu.");
 
       return;
     }
 
-    if (
-      !isDateOnlyString(
-        contributionDate,
-      )
-    ) {
-      alert(
-        "Vyberte platné datum vkladu.",
-      );
+    if (!isDateOnlyString(contributionDate)) {
+      alert("Vyberte platné datum vkladu.");
 
       return;
     }
 
-    startTransition(
-      async () => {
-        try {
-          const payload = {
-            amount:
-              numericAmount,
+    startTransition(async () => {
+      try {
+        const payload = {
+          amount: numericAmount,
 
-            date:
-              contributionDate,
-          };
+          date: contributionDate,
+        };
 
-          if (
-            contributionToEdit
-          ) {
-            await updateContribution(
-              walletId,
-              contributionToEdit.id,
-              payload,
-            );
-          } else {
-            await createContribution(
-              walletId,
-              goalId,
-              payload,
-            );
-          }
-
-          onClose();
-        } catch {
-          alert(
-            "Při ukládání vkladu došlo k chybě.",
-          );
+        if (contributionToEdit) {
+          await updateContribution(walletId, contributionToEdit.id, payload);
+        } else {
+          await createContribution(walletId, goalId, payload);
         }
-      },
-    );
+
+        onClose();
+      } catch {
+        alert("Při ukládání vkladu došlo k chybě.");
+      }
+    });
   };
 
   return (
@@ -218,9 +135,7 @@ function ContributionForm({
       <div className="flex flex-col items-center gap-3 text-center">
         <div>
           <h2 className="text-2xl font-black tracking-tight text-foreground">
-            {contributionToEdit
-              ? "Upravit vklad"
-              : "Nový vklad"}
+            {contributionToEdit ? "Upravit vklad" : "Nový vklad"}
           </h2>
 
           <p className="mt-2 text-sm font-medium text-foreground-muted">
@@ -231,10 +146,7 @@ function ContributionForm({
         </div>
       </div>
 
-      <Field
-        label="Částka"
-        htmlFor="contrib-amount"
-      >
+      <Field label="Částka" htmlFor="contrib-amount">
         <span className="mr-3 text-2xl font-black text-foreground-muted">
           Kč
         </span>
@@ -245,11 +157,7 @@ function ContributionForm({
           min="0"
           step="0.01"
           value={amount}
-          onChange={(event) =>
-            setAmount(
-              event.target.value,
-            )
-          }
+          onChange={(event) => setAmount(event.target.value)}
           required
           placeholder="0"
           className="
@@ -264,21 +172,14 @@ function ContributionForm({
         />
       </Field>
 
-      <Field
-        label="Datum vkladu"
-        htmlFor="contrib-date"
-      >
+      <Field label="Datum vkladu" htmlFor="contrib-date">
         <input
           id="contrib-date"
           type="date"
           value={contributionDate}
           min={dateBounds.min}
           max={dateBounds.max}
-          onChange={(event) =>
-            setContributionDate(
-              event.target.value,
-            )
-          }
+          onChange={(event) => setContributionDate(event.target.value)}
           required
           className="
             w-full

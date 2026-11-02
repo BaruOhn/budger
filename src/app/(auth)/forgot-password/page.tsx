@@ -11,45 +11,29 @@ import { Field } from "@/components/ui/Field";
 import { requestPasswordReset } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
 
-type FeedbackMessage = {
-  type: "error" | "success";
-  text: string;
-};
+type FeedbackMessage = { type: "error" | "success"; text: string };
 
 export default function ForgotPasswordPage() {
-  const [message, setMessage] =
-    useState<FeedbackMessage | null>(null);
+  const [message, setMessage] = useState<FeedbackMessage | null>(null);
 
-  const [isLoading, setIsLoading] =
-    useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setIsLoading(true);
     setMessage(null);
 
-    const formData = new FormData(
-      event.currentTarget,
-    );
+    const formData = new FormData(event.currentTarget);
 
-    const result =
-      await requestPasswordReset(formData);
+    const result = await requestPasswordReset(formData);
 
     if (result?.error) {
-      setMessage({
-        type: "error",
-        text: result.error,
-      });
+      setMessage({ type: "error", text: result.error });
     }
 
     if (result?.success) {
-      setMessage({
-        type: "success",
-        text: result.success,
-      });
+      setMessage({ type: "success", text: result.success });
     }
 
     setIsLoading(false);
@@ -70,15 +54,12 @@ export default function ForgotPasswordPage() {
           </h1>
 
           <p className="mt-2 font-medium leading-relaxed text-foreground-muted">
-            Zadejte svůj e-mail a my vám zašleme
-            odkaz pro vytvoření nového hesla.
+            Zadejte svůj e-mail a my vám zašleme odkaz pro vytvoření nového
+            hesla.
           </p>
         </div>
 
-        <form
-          className="space-y-6"
-          onSubmit={handleSubmit}
-        >
+        <form className="space-y-6" onSubmit={handleSubmit}>
           {message && (
             <div
               role="status"
@@ -94,10 +75,7 @@ export default function ForgotPasswordPage() {
             </div>
           )}
 
-          <Field
-            label="E-mailová adresa"
-            htmlFor="email"
-          >
+          <Field label="E-mailová adresa" htmlFor="email">
             <input
               id="email"
               name="email"
@@ -120,9 +98,7 @@ export default function ForgotPasswordPage() {
             disabled={isLoading}
             className="h-16 text-lg"
           >
-            {isLoading
-              ? "Odesílám..."
-              : "Odeslat odkaz"}
+            {isLoading ? "Odesílám..." : "Odeslat odkaz"}
           </Button>
         </form>
 

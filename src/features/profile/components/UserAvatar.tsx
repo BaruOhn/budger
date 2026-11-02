@@ -3,26 +3,14 @@ interface UserAvatarProps {
   lastName: string;
 }
 
-function getInitial(
-  value: string,
-) {
-  return value
-    .trim()
-    .charAt(0)
-    .toLocaleUpperCase("cs-CZ");
+function getInitial(value: string) {
+  return value.trim().charAt(0).toLocaleUpperCase("cs-CZ");
 }
 
-export default function UserAvatar({
-  firstName,
-  lastName,
-}: UserAvatarProps) {
+export default function UserAvatar({ firstName, lastName }: UserAvatarProps) {
   const initials =
-    [
-      getInitial(firstName),
-      getInitial(lastName),
-    ]
-      .filter(Boolean)
-      .join("") || "B";
+    [getInitial(firstName), getInitial(lastName)].filter(Boolean).join("") ||
+    "B";
 
   return (
     <div

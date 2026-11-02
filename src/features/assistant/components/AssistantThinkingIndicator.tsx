@@ -40,10 +40,7 @@ export default function AssistantThinkingIndicator() {
 
         <span>Budger přemýšlí</span>
 
-        <span
-          aria-hidden="true"
-          className="inline-flex items-center gap-1"
-        >
+        <span aria-hidden="true" className="inline-flex items-center gap-1">
           <span
             className={cn(
               "size-1.5 rounded-full",
@@ -74,9 +71,7 @@ export default function AssistantThinkingIndicator() {
           />
         </span>
 
-        <span className="sr-only">
-          Probíhá načítání odpovědi.
-        </span>
+        <span className="sr-only">Probíhá načítání odpovědi.</span>
       </div>
     </div>
   );

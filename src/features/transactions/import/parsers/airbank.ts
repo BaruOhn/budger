@@ -31,7 +31,7 @@ export const airbankParser: BankParser = {
         row["Částka v měně účtu"],
         row["Částka"],
         row["Objem"],
-        row["amount"]
+        row["amount"],
       );
 
       if (!rawAmountValue) {
@@ -47,7 +47,7 @@ export const airbankParser: BankParser = {
         row["Obchodní místo"],
         row["Název protistrany"],
         row["Kategorie plateb"],
-        row["Typ úhrady"]
+        row["Typ úhrady"],
       );
 
       return {
@@ -59,10 +59,9 @@ export const airbankParser: BankParser = {
           firstNonEmpty(
             row["Název protistrany"],
             row["Název účtu protistrany"],
-            row["Obchodní místo"]
+            row["Obchodní místo"],
           ) || undefined,
-        variableSymbol:
-          firstNonEmpty(row["Variabilní symbol"]) || undefined,
+        variableSymbol: firstNonEmpty(row["Variabilní symbol"]) || undefined,
         rawData: row,
       };
     });

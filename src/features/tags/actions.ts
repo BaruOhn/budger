@@ -48,10 +48,7 @@ function normalizeTagInput(data: TagInput): TagInput {
     );
   }
 
-  return {
-    name,
-    color: normalizeTagColor(data.color),
-  };
+  return { name, color: normalizeTagColor(data.color) };
 }
 
 function hasPrismaCode(error: unknown, code: string): boolean {
@@ -59,13 +56,7 @@ function hasPrismaCode(error: unknown, code: string): boolean {
     return false;
   }
 
-  return (
-    (
-      error as {
-        code?: unknown;
-      }
-    ).code === code
-  );
+  return (error as { code?: unknown }).code === code;
 }
 
 async function runSerializableWithRetry<T>(
@@ -121,11 +112,7 @@ async function getTagUsage(
 
         archivedAt: true,
 
-        _count: {
-          select: {
-            transactions: true,
-          },
-        },
+        _count: { select: { transactions: true } },
       },
     }),
 
@@ -136,13 +123,9 @@ async function getTagUsage(
      */
     tx.transactionImportRow.findMany({
       where: {
-        tagIds: {
-          has: tagId,
-        },
+        tagIds: { has: tagId },
 
-        import: {
-          walletId,
-        },
+        import: { walletId },
       },
 
       select: {
@@ -150,11 +133,7 @@ async function getTagUsage(
 
         tagIds: true,
 
-        import: {
-          select: {
-            status: true,
-          },
-        },
+        import: { select: { status: true } },
       },
     }),
   ]);
@@ -194,9 +173,7 @@ export async function createTag(walletId: string, data: TagInput) {
       name: normalized.name,
     },
 
-    select: {
-      archivedAt: true,
-    },
+    select: { archivedAt: true },
   });
 
   if (existing) {
@@ -265,9 +242,7 @@ export async function updateTag(
 
   try {
     const tag = await prisma.tag.update({
-      where: {
-        id: existing.id,
-      },
+      where: { id: existing.id },
 
       data: {
         name: normalized.name,
@@ -318,11 +293,7 @@ export async function deleteTag(
      * fyzicky odstranit.
      */
     if (usage.total === 0) {
-      await tx.tag.delete({
-        where: {
-          id: tag.id,
-        },
-      });
+      await tx.tag.delete({ where: { id: tag.id } });
 
       return {
         mode: "deleted" as const,
@@ -338,25 +309,17 @@ export async function deleteTag(
     await Promise.all(
       pendingImportRows.map((row) =>
         tx.transactionImportRow.update({
-          where: {
-            id: row.id,
-          },
+          where: { id: row.id },
 
-          data: {
-            tagIds: row.tagIds.filter((id) => id !== tag.id),
-          },
+          data: { tagIds: row.tagIds.filter((id) => id !== tag.id) },
         }),
       ),
     );
 
     await tx.tag.update({
-      where: {
-        id: tag.id,
-      },
+      where: { id: tag.id },
 
-      data: {
-        archivedAt: new Date(),
-      },
+      data: { archivedAt: new Date() },
     });
 
     return {
@@ -396,13 +359,9 @@ export async function restoreTag(walletId: string, tagId: string) {
     }
 
     return tx.tag.update({
-      where: {
-        id: existing.id,
-      },
+      where: { id: existing.id },
 
-      data: {
-        archivedAt: null,
-      },
+      data: { archivedAt: null },
     });
   });
 

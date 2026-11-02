@@ -2,21 +2,12 @@ import { UserMenu } from "@/components/ui/UserMenu";
 import { prisma } from "@/lib/prisma";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-export const Header = async ({
-  walletId: _walletId,
-}: {
-  walletId: string;
-}) => {
+export const Header = async ({ walletId: _walletId }: { walletId: string }) => {
   const { userId } = await requireWalletAccess(_walletId);
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-  });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
 
-  const firstName =
-    user?.name?.split(" ")[0] || "uživateli";
+  const firstName = user?.name?.split(" ")[0] || "uživateli";
 
   return (
     <header
@@ -31,9 +22,7 @@ export const Header = async ({
         <div className="min-w-0">
           <h2 className="text-sm font-medium text-foreground-muted">
             Zdravím,{" "}
-            <span className="font-bold text-foreground">
-              {firstName}!
-            </span>
+            <span className="font-bold text-foreground">{firstName}!</span>
           </h2>
         </div>
 

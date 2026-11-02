@@ -15,9 +15,7 @@ export async function registerUser(formData: FormData) {
   }
 
   try {
-    const existingUser = await prisma.user.findUnique({
-      where: { email }
-    });
+    const existingUser = await prisma.user.findUnique({ where: { email } });
 
     if (existingUser) {
       return { error: "Uživatel s tímto emailem již existuje" };
@@ -25,20 +23,13 @@ export async function registerUser(formData: FormData) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-      }
-    });
+    await prisma.user.create({ data: { email, password: hashedPassword } });
 
     return { success: true };
   } catch (error) {
     console.error("[REGISTER_USER]", error);
 
-    return {
-      error: "Něco se pokazilo při registraci.",
-    };
+    return { error: "Něco se pokazilo při registraci." };
   }
 }
 
@@ -52,7 +43,9 @@ export const requestPasswordReset = async (formData: FormData) => {
   const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user || !user.password) {
-    return { success: "Pokud e-mail existuje, odeslali jsme na něj odkaz pro obnovu." };
+    return {
+      success: "Pokud e-mail existuje, odeslali jsme na něj odkaz pro obnovu.",
+    };
   }
 
   // Generování tokenu (platnost 1 hodina)
@@ -61,9 +54,7 @@ export const requestPasswordReset = async (formData: FormData) => {
 
   // Uložení do DB
   await prisma.passwordResetToken.deleteMany({ where: { email } });
-  await prisma.passwordResetToken.create({
-    data: { email, token, expires },
-  });
+  await prisma.passwordResetToken.create({ data: { email, token, expires } });
 
   // Odeslání e-mailu
   await sendPasswordResetEmail(email, token);
@@ -97,9 +88,7 @@ export const resetPassword = async (formData: FormData, token: string) => {
     data: { password: hashedPassword },
   });
 
-  await prisma.passwordResetToken.delete({
-    where: { id: existingToken.id },
-  });
+  await prisma.passwordResetToken.delete({ where: { id: existingToken.id } });
 
   return { success: "Heslo bylo úspěšně změněno. Můžete se přihlásit." };
 };

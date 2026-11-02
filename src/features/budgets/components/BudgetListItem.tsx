@@ -1,17 +1,10 @@
 import Link from "next/link";
 
-import {
-  ChevronRight,
-  Edit2,
-  Trash2,
-} from "lucide-react";
+import { ChevronRight, Edit2, Trash2 } from "lucide-react";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
-import {
-  calculatePercentage,
-  formatCurrency,
-} from "@/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 import { BudgetItem } from "../types";
@@ -27,10 +20,7 @@ export default function BudgetListItem({
   onEdit?: () => void;
   onDelete?: () => void;
 }) {
-  const progress = calculatePercentage(
-    budget.spentAmount,
-    budget.totalAmount,
-  );
+  const progress = calculatePercentage(budget.spentAmount, budget.totalAmount);
 
   const isNearOrOverLimit = progress > 90;
 
@@ -102,16 +92,11 @@ export default function BudgetListItem({
 
             <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
               <p className="text-3xl font-black tracking-tight text-foreground">
-                {formatCurrency(
-                  budget.spentAmount,
-                )}
+                {formatCurrency(budget.spentAmount)}
               </p>
 
               <p className="text-sm font-bold text-foreground-muted">
-                zbývá z{" "}
-                {formatCurrency(
-                  budget.totalAmount,
-                )}
+                zbývá z {formatCurrency(budget.totalAmount)}
               </p>
             </div>
           </div>
@@ -135,23 +120,14 @@ export default function BudgetListItem({
           <div className="mb-2 flex justify-between text-xs font-black uppercase tracking-wide text-foreground-muted">
             <span>Stav čerpání</span>
 
-            <span
-              className={cn(
-                isNearOrOverLimit &&
-                  "text-danger",
-              )}
-            >
+            <span className={cn(isNearOrOverLimit && "text-danger")}>
               {progress} %
             </span>
           </div>
 
           <ProgressBar
             value={progress}
-            tone={
-              isNearOrOverLimit
-                ? "danger"
-                : "default"
-            }
+            tone={isNearOrOverLimit ? "danger" : "default"}
             className="h-3"
           />
         </div>

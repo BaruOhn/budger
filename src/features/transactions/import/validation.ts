@@ -1,10 +1,6 @@
-import {
-  isDateOnlyString,
-} from "@/lib/dateOnly";
+import { isDateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  ImportBankId,
-} from "../constants";
+import type { ImportBankId } from "../constants";
 
 import type {
   ConfirmTransactionImportRowInput,
@@ -13,18 +9,8 @@ import type {
   TransactionImportStatus,
 } from "./types";
 
-function isRecord(
-  value: unknown,
-): value is Record<string, unknown> {
-  return (
-    typeof value ===
-      "object" &&
-    value !==
-      null &&
-    !Array.isArray(
-      value,
-    )
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parseRequiredString(
@@ -32,28 +18,16 @@ function parseRequiredString(
   fieldName: string,
   rowNumber?: number,
 ): string {
-  if (
-    typeof value !==
-    "string" ||
-    !value.trim()
-  ) {
-    const rowLabel =
-      rowNumber ===
-      undefined
-        ? ""
-        : ` na řádku ${rowNumber}`;
+  if (typeof value !== "string" || !value.trim()) {
+    const rowLabel = rowNumber === undefined ? "" : ` na řádku ${rowNumber}`;
 
-    throw new Error(
-      `Pole „${fieldName}“${rowLabel} nesmí být prázdné.`,
-    );
+    throw new Error(`Pole „${fieldName}“${rowLabel} nesmí být prázdné.`);
   }
 
   return value.trim();
 }
 
-export function parseImportBankId(
-  value: unknown,
-): ImportBankId {
+export function parseImportBankId(value: unknown): ImportBankId {
   if (
     value === "airbank" ||
     value === "csas" ||
@@ -63,29 +37,20 @@ export function parseImportBankId(
     return value;
   }
 
-  throw new Error(
-    `Neplatný identifikátor banky: ${String(value)}.`,
-  );
+  throw new Error(`Neplatný identifikátor banky: ${String(value)}.`);
 }
 
 export function parseImportTransactionType(
   value: unknown,
 ): ImportTransactionType {
-  if (
-    value === "income" ||
-    value === "expense"
-  ) {
+  if (value === "income" || value === "expense") {
     return value;
   }
 
-  throw new Error(
-    `Neplatný typ importované transakce: ${String(value)}.`,
-  );
+  throw new Error(`Neplatný typ importované transakce: ${String(value)}.`);
 }
 
-export function parseRepeatValue(
-  value: unknown,
-): RepeatValue {
+export function parseRepeatValue(value: unknown): RepeatValue {
   if (
     value === "none" ||
     value === "weekly" ||
@@ -103,180 +68,92 @@ export function parseRepeatValue(
 export function parseTransactionImportStatus(
   value: unknown,
 ): TransactionImportStatus {
-  if (
-    value === "pending" ||
-    value === "confirmed" ||
-    value === "cancelled"
-  ) {
+  if (value === "pending" || value === "confirmed" || value === "cancelled") {
     return value;
   }
 
-  throw new Error(
-    `Neplatný stav importu: ${String(value)}.`,
-  );
+  throw new Error(`Neplatný stav importu: ${String(value)}.`);
 }
 
 export function validateConfirmTransactionImportRows(
   value: unknown,
 ): ConfirmTransactionImportRowInput[] {
-  if (
-    !Array.isArray(
-      value,
-    ) ||
-    value.length ===
-      0
-  ) {
-    throw new Error(
-      "Import musí obsahovat alespoň jednu transakci.",
-    );
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new Error("Import musí obsahovat alespoň jednu transakci.");
   }
 
-  const seenRowIds =
-    new Set<string>();
+  const seenRowIds = new Set<string>();
 
-  return value.map(
-    (
-      rawRow,
-      index,
-    ) => {
-      const rowNumber =
-        index +
-        1;
+  return value.map((rawRow, index) => {
+    const rowNumber = index + 1;
 
-      if (
-        !isRecord(
-          rawRow,
-        )
-      ) {
-        throw new Error(
-          `Importovaný řádek ${rowNumber} nemá platný formát.`,
-        );
-      }
+    if (!isRecord(rawRow)) {
+      throw new Error(`Importovaný řádek ${rowNumber} nemá platný formát.`);
+    }
 
-      const id =
-        parseRequiredString(
-          rawRow.id,
-          "id",
-          rowNumber,
-        );
+    const id = parseRequiredString(rawRow.id, "id", rowNumber);
 
-      if (
-        seenRowIds.has(
-          id,
-        )
-      ) {
-        throw new Error(
-          `Řádek importu ${id} byl odeslán vícekrát.`,
-        );
-      }
+    if (seenRowIds.has(id)) {
+      throw new Error(`Řádek importu ${id} byl odeslán vícekrát.`);
+    }
 
-      seenRowIds.add(
-        id,
+    seenRowIds.add(id);
+
+    if (
+      typeof rawRow.amount !== "number" ||
+      !Number.isFinite(rawRow.amount) ||
+      rawRow.amount <= 0
+    ) {
+      throw new Error(`Částka na řádku ${rowNumber} musí být kladné číslo.`);
+    }
+
+    if (typeof rawRow.date !== "string" || !isDateOnlyString(rawRow.date)) {
+      throw new Error(
+        `Datum na řádku ${rowNumber} není platné kalendářní datum.`,
       );
+    }
 
-      if (
-        typeof rawRow.amount !==
-          "number" ||
-        !Number.isFinite(
-          rawRow.amount,
-        ) ||
-        rawRow.amount <=
-          0
-      ) {
-        throw new Error(
-          `Částka na řádku ${rowNumber} musí být kladné číslo.`,
-        );
-      }
+    const categoryId = parseRequiredString(
+      rawRow.categoryId,
+      "kategorie",
+      rowNumber,
+    );
 
-      if (
-        typeof rawRow.date !==
-          "string" ||
-        !isDateOnlyString(
-          rawRow.date,
-        )
-      ) {
-        throw new Error(
-          `Datum na řádku ${rowNumber} není platné kalendářní datum.`,
-        );
-      }
+    if (!Array.isArray(rawRow.tagIds)) {
+      throw new Error(`Štítky na řádku ${rowNumber} nemají platný formát.`);
+    }
 
-      const categoryId =
-        parseRequiredString(
-          rawRow.categoryId,
-          "kategorie",
-          rowNumber,
-        );
+    const tagIds = Array.from(
+      new Set(
+        rawRow.tagIds.map((tagId) =>
+          parseRequiredString(tagId, "štítek", rowNumber),
+        ),
+      ),
+    );
 
-      if (
-        !Array.isArray(
-          rawRow.tagIds,
-        )
-      ) {
-        throw new Error(
-          `Štítky na řádku ${rowNumber} nemají platný formát.`,
-        );
-      }
+    if (rawRow.note !== undefined && typeof rawRow.note !== "string") {
+      throw new Error(`Poznámka na řádku ${rowNumber} nemá platný formát.`);
+    }
 
-      const tagIds =
-        Array.from(
-          new Set(
-            rawRow.tagIds.map(
-              (
-                tagId,
-              ) =>
-                parseRequiredString(
-                  tagId,
-                  "štítek",
-                  rowNumber,
-                ),
-            ),
-          ),
-        );
+    const normalizedNote =
+      typeof rawRow.note === "string" ? rawRow.note.trim() : "";
 
-      if (
-        rawRow.note !==
-          undefined &&
-        typeof rawRow.note !==
-          "string"
-      ) {
-        throw new Error(
-          `Poznámka na řádku ${rowNumber} nemá platný formát.`,
-        );
-      }
+    return {
+      id,
 
-      const normalizedNote =
-        typeof rawRow.note ===
-          "string"
-          ? rawRow.note.trim()
-          : "";
+      amount: rawRow.amount,
 
-      return {
-        id,
+      type: parseImportTransactionType(rawRow.type),
 
-        amount:
-          rawRow.amount,
+      date: rawRow.date,
 
-        type:
-          parseImportTransactionType(
-            rawRow.type,
-          ),
+      note: normalizedNote || undefined,
 
-        date:
-          rawRow.date,
+      categoryId,
 
-        note:
-          normalizedNote ||
-          undefined,
+      tagIds,
 
-        categoryId,
-
-        tagIds,
-
-        repeat:
-          parseRepeatValue(
-            rawRow.repeat,
-          ),
-      };
-    },
-  );
+      repeat: parseRepeatValue(rawRow.repeat),
+    };
+  });
 }

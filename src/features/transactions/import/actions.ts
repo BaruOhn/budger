@@ -71,16 +71,9 @@ export async function createTransactionImport(
   }
 
   const categories = await prisma.category.findMany({
-    where: {
-      walletId,
-      archivedAt: null,
-    },
+    where: { walletId, archivedAt: null },
 
-    select: {
-      id: true,
-      name: true,
-      type: true,
-    },
+    select: { id: true, name: true, type: true },
   });
 
   const importBatch = await prisma.transactionImport.create({
@@ -149,11 +142,7 @@ export async function confirmTransactionImport(
 
               status: true,
 
-              rows: {
-                select: {
-                  id: true,
-                },
-              },
+              rows: { select: { id: true } },
             },
           });
 
@@ -182,9 +171,7 @@ export async function confirmTransactionImport(
               status: "pending",
             },
 
-            data: {
-              status: "confirmed",
-            },
+            data: { status: "confirmed" },
           });
 
           if (claimResult.count !== 1) {
@@ -215,9 +202,7 @@ export async function confirmTransactionImport(
                 walletId,
                 archivedAt: null,
 
-                id: {
-                  in: categoryIds,
-                },
+                id: { in: categoryIds },
               },
 
               select: {
@@ -233,14 +218,10 @@ export async function confirmTransactionImport(
                     walletId,
                     archivedAt: null,
 
-                    id: {
-                      in: tagIds,
-                    },
+                    id: { in: tagIds },
                   },
 
-                  select: {
-                    id: true,
-                  },
+                  select: { id: true },
                 })
               : Promise.resolve([]),
           ]);
@@ -283,9 +264,7 @@ export async function confirmTransactionImport(
              * na kontrolní stránce.
              */
             await tx.transactionImportRow.update({
-              where: {
-                id: row.id,
-              },
+              where: { id: row.id },
 
               data: {
                 date,
@@ -320,11 +299,7 @@ export async function confirmTransactionImport(
 
                 tags:
                   row.tagIds.length > 0
-                    ? {
-                        connect: row.tagIds.map((id) => ({
-                          id,
-                        })),
-                      }
+                    ? { connect: row.tagIds.map((id) => ({ id })) }
                     : undefined,
               },
             });
@@ -380,9 +355,7 @@ export async function confirmTransactionImport(
             }
           }
         },
-        {
-          isolationLevel: "Serializable",
-        },
+        { isolationLevel: "Serializable" },
       );
 
       confirmed = true;

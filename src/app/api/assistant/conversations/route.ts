@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     if (!walletId) {
       return NextResponse.json(
         { error: "Chybí identifikátor peněženky." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       { error: "Nepodařilo se načíst konverzace." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

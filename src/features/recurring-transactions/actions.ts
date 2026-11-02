@@ -34,13 +34,7 @@ function isPrismaWriteConflict(error: unknown): boolean {
     return false;
   }
 
-  return (
-    (
-      error as {
-        code?: unknown;
-      }
-    ).code === "P2034"
-  );
+  return (error as { code?: unknown }).code === "P2034";
 }
 
 async function runSerializableWithRetry<T>(
@@ -158,9 +152,7 @@ async function requireValidCategory(
       archivedAt: null,
     },
 
-    select: {
-      id: true,
-    },
+    select: { id: true },
   });
 
   if (!category) {
@@ -263,10 +255,7 @@ export async function updateRecurringTransaction(
 
   const recurringTransaction = await runSerializableWithRetry(async (tx) => {
     const existing = await tx.recurringTransaction.findFirst({
-      where: {
-        id,
-        walletId,
-      },
+      where: { id, walletId },
 
       select: {
         id: true,
@@ -309,17 +298,11 @@ export async function updateRecurringTransaction(
 
       const latestOccurrence =
         await tx.recurringTransactionOccurrence.findFirst({
-          where: {
-            recurringTransactionId: existing.id,
-          },
+          where: { recurringTransactionId: existing.id },
 
-          orderBy: {
-            scheduledDate: "desc",
-          },
+          orderBy: { scheduledDate: "desc" },
 
-          select: {
-            scheduledDate: true,
-          },
+          select: { scheduledDate: true },
         });
 
       if (
@@ -350,9 +333,7 @@ export async function updateRecurringTransaction(
       nextEndsAt !== null && nextEndsAt.getTime() < effectiveNextDate.getTime();
 
     return tx.recurringTransaction.update({
-      where: {
-        id: existing.id,
-      },
+      where: { id: existing.id },
 
       data: {
         name: validated.name,
@@ -375,16 +356,10 @@ export async function updateRecurringTransaction(
             }
           : {}),
 
-        ...(validated.endsAt !== undefined
-          ? {
-              endsAt: validated.endsAt,
-            }
-          : {}),
+        ...(validated.endsAt !== undefined ? { endsAt: validated.endsAt } : {}),
 
         ...(hasNoRemainingOccurrence
-          ? {
-              status: RecurringTransactionStatus.ENDED,
-            }
+          ? { status: RecurringTransactionStatus.ENDED }
           : {}),
       },
     });
@@ -399,10 +374,7 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
   await requireWalletAccess(walletId);
 
   const existing = await prisma.recurringTransaction.findFirst({
-    where: {
-      id,
-      walletId,
-    },
+    where: { id, walletId },
   });
 
   if (!existing) {
@@ -421,13 +393,9 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
   }
 
   const recurringTransaction = await prisma.recurringTransaction.update({
-    where: {
-      id: existing.id,
-    },
+    where: { id: existing.id },
 
-    data: {
-      status: RecurringTransactionStatus.PAUSED,
-    },
+    data: { status: RecurringTransactionStatus.PAUSED },
   });
 
   revalidateRecurringViews(walletId);
@@ -456,10 +424,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
       const result = await prisma.$transaction(
         async (tx) => {
           const existing = await tx.recurringTransaction.findFirst({
-            where: {
-              id,
-              walletId,
-            },
+            where: { id, walletId },
 
             select: {
               id: true,
@@ -474,11 +439,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
 
               endsAt: true,
 
-              category: {
-                select: {
-                  archivedAt: true,
-                },
-              },
+              category: { select: { archivedAt: true } },
             },
           });
 
@@ -554,9 +515,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
                    */
                   skipDuplicates: true,
                 })
-              : {
-                  count: 0,
-                };
+              : { count: 0 };
 
           const nextStatus = schedule.hasEnded
             ? RecurringTransactionStatus.ENDED
@@ -595,9 +554,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
             skippedCount: skippedResult.count,
           };
         },
-        {
-          isolationLevel: "Serializable",
-        },
+        { isolationLevel: "Serializable" },
       );
 
       revalidateRecurringViews(walletId);
@@ -626,10 +583,7 @@ export async function endRecurringTransaction(walletId: string, id: string) {
   await requireWalletAccess(walletId);
 
   const existing = await prisma.recurringTransaction.findFirst({
-    where: {
-      id,
-      walletId,
-    },
+    where: { id, walletId },
   });
 
   if (!existing) {
@@ -644,13 +598,9 @@ export async function endRecurringTransaction(walletId: string, id: string) {
   }
 
   const recurringTransaction = await prisma.recurringTransaction.update({
-    where: {
-      id: existing.id,
-    },
+    where: { id: existing.id },
 
-    data: {
-      status: RecurringTransactionStatus.ENDED,
-    },
+    data: { status: RecurringTransactionStatus.ENDED },
   });
 
   revalidateRecurringViews(walletId);
@@ -671,19 +621,12 @@ export async function deleteRecurringTransaction(walletId: string, id: string) {
   await prisma.$transaction(
     async (tx) => {
       const existing = await tx.recurringTransaction.findFirst({
-        where: {
-          id,
-          walletId,
-        },
+        where: { id, walletId },
 
         select: {
           id: true,
 
-          _count: {
-            select: {
-              occurrences: true,
-            },
-          },
+          _count: { select: { occurrences: true } },
         },
       });
 
@@ -697,15 +640,9 @@ export async function deleteRecurringTransaction(walletId: string, id: string) {
         );
       }
 
-      await tx.recurringTransaction.delete({
-        where: {
-          id: existing.id,
-        },
-      });
+      await tx.recurringTransaction.delete({ where: { id: existing.id } });
     },
-    {
-      isolationLevel: "Serializable",
-    },
+    { isolationLevel: "Serializable" },
   );
 
   revalidateRecurringViews(walletId);

@@ -14,18 +14,12 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const adapter = new PrismaPg({
-    connectionString: databaseUrl,
-  });
+  const adapter = new PrismaPg({ connectionString: databaseUrl });
 
-  return new PrismaClient({
-    adapter,
-  });
+  return new PrismaClient({ adapter });
 }
 
-export const prisma =
-  globalForPrisma.prisma ??
-  createPrismaClient();
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

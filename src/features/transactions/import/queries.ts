@@ -37,9 +37,7 @@ export async function getTransactionImportReviewData(
         status: true,
 
         rows: {
-          orderBy: {
-            date: "desc",
-          },
+          orderBy: { date: "desc" },
 
           select: {
             id: true,
@@ -67,14 +65,9 @@ export async function getTransactionImportReviewData(
     }),
 
     prisma.category.findMany({
-      where: {
-        walletId,
-        archivedAt: null,
-      },
+      where: { walletId, archivedAt: null },
 
-      orderBy: {
-        name: "asc",
-      },
+      orderBy: { name: "asc" },
 
       select: {
         id: true,
@@ -86,20 +79,11 @@ export async function getTransactionImportReviewData(
     }),
 
     prisma.tag.findMany({
-      where: {
-        walletId,
-        archivedAt: null,
-      },
+      where: { walletId, archivedAt: null },
 
-      orderBy: {
-        name: "asc",
-      },
+      orderBy: { name: "asc" },
 
-      select: {
-        id: true,
-        name: true,
-        color: true,
-      },
+      select: { id: true, name: true, color: true },
     }),
   ]);
 

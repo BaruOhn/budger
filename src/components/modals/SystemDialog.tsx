@@ -1,30 +1,21 @@
 "use client";
 
-import {
-  useId,
-  useState,
-} from "react";
+import { useId, useState } from "react";
 
 import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
-import type {
-  DialogRequest,
-} from "./dialog.types";
+import type { DialogRequest } from "./dialog.types";
 
 interface SystemDialogProps {
   request: DialogRequest;
 
   onAlertClose: () => void;
 
-  onConfirmResolve: (
-    confirmed: boolean,
-  ) => void;
+  onConfirmResolve: (confirmed: boolean) => void;
 
-  onPromptResolve: (
-    value: string | null,
-  ) => void;
+  onPromptResolve: (value: string | null) => void;
 }
 
 export default function SystemDialog({
@@ -37,18 +28,13 @@ export default function SystemDialog({
   const promptFormId = useId();
   const promptInputId = useId();
 
-  const promptOptions =
-    request.kind === "prompt"
-      ? request.options
-      : null;
+  const promptOptions = request.kind === "prompt" ? request.options : null;
 
-  const [promptValue, setPromptValue] =
-    useState(
-      promptOptions?.defaultValue ?? "",
-    );
+  const [promptValue, setPromptValue] = useState(
+    promptOptions?.defaultValue ?? "",
+  );
 
-  const [promptError, setPromptError] =
-    useState<string | null>(null);
+  const [promptError, setPromptError] = useState<string | null>(null);
 
   if (request.kind === "alert") {
     const {
@@ -92,9 +78,7 @@ export default function SystemDialog({
     return (
       <DialogModal
         isOpen
-        onClose={() =>
-          onConfirmResolve(false)
-        }
+        onClose={() => onConfirmResolve(false)}
         role="alertdialog"
         tone={tone}
         title={title}
@@ -103,14 +87,8 @@ export default function SystemDialog({
           <>
             <Button
               type="button"
-              variant={
-                tone === "danger"
-                  ? "danger"
-                  : "primary"
-              }
-              onClick={() =>
-                onConfirmResolve(true)
-              }
+              variant={tone === "danger" ? "danger" : "primary"}
+              onClick={() => onConfirmResolve(true)}
             >
               {confirmLabel}
             </Button>
@@ -119,9 +97,7 @@ export default function SystemDialog({
               type="button"
               variant="secondary"
               data-autofocus
-              onClick={() =>
-                onConfirmResolve(false)
-              }
+              onClick={() => onConfirmResolve(false)}
             >
               {cancelLabel}
             </Button>
@@ -148,25 +124,18 @@ export default function SystemDialog({
     validate,
   } = request.options;
 
-  const handlePromptSubmit = (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handlePromptSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const value = trim
-      ? promptValue.trim()
-      : promptValue;
+    const value = trim ? promptValue.trim() : promptValue;
 
     if (required && !value) {
-      setPromptError(
-        "Vyplňte prosím toto pole.",
-      );
+      setPromptError("Vyplňte prosím toto pole.");
 
       return;
     }
 
-    const validationError =
-      validate?.(value) ?? null;
+    const validationError = validate?.(value) ?? null;
 
     if (validationError) {
       setPromptError(validationError);
@@ -179,39 +148,27 @@ export default function SystemDialog({
   return (
     <DialogModal
       isOpen
-      onClose={() =>
-        onPromptResolve(null)
-      }
+      onClose={() => onPromptResolve(null)}
       title={title}
       description={description}
       tone="primary"
       footer={
         <>
-          <Button
-            type="submit"
-            form={promptFormId}
-            variant="primary"
-          >
+          <Button type="submit" form={promptFormId} variant="primary">
             {confirmLabel}
           </Button>
 
           <Button
             type="button"
             variant="secondary"
-            onClick={() =>
-              onPromptResolve(null)
-            }
+            onClick={() => onPromptResolve(null)}
           >
             {cancelLabel}
           </Button>
         </>
       }
     >
-      <form
-        id={promptFormId}
-        noValidate
-        onSubmit={handlePromptSubmit}
-      >
+      <form id={promptFormId} noValidate onSubmit={handlePromptSubmit}>
         <Field
           label={label}
           htmlFor={promptInputId}
@@ -226,18 +183,12 @@ export default function SystemDialog({
             maxLength={maxLength}
             data-autofocus
             aria-required={required}
-            aria-invalid={
-              Boolean(promptError)
-            }
+            aria-invalid={Boolean(promptError)}
             aria-describedby={
-              promptError
-                ? `${promptInputId}-error`
-                : undefined
+              promptError ? `${promptInputId}-error` : undefined
             }
             onChange={(event) => {
-              setPromptValue(
-                event.target.value,
-              );
+              setPromptValue(event.target.value);
 
               if (promptError) {
                 setPromptError(null);

@@ -14,114 +14,78 @@ export const csobParser: BankParser = {
   parse(input) {
     const rows = parseCsvToObjects(normalizeCsobInput(input));
 
-    return rows.map(
-      (row, index): ParsedImportTransaction => {
-        const rawNote = getRowValue(
+    return rows.map((row, index): ParsedImportTransaction => {
+      const rawNote = getRowValue(
+        row,
+        "personal note",
+        "note",
+        "Poznámka",
+        "Zpráva pro příjemce",
+        "Popis",
+      );
+
+      const transactionType = getRowValue(
+        row,
+        "transaction type",
+        "Typ transakce",
+      );
+
+      const rawDate = firstNonEmpty(
+        extractCsobCardTransactionDate(rawNote, transactionType),
+        getRowValue(
           row,
-          "personal note",
-          "note",
-          "Poznámka",
-          "Zpráva pro příjemce",
-          "Popis",
-        );
+          "due date",
+          "Datum zaúčtování",
+          "Datum provedení",
+          "Datum splatnosti",
+          "Datum",
+          "date",
+        ),
+      );
 
-        const transactionType = getRowValue(
-          row,
-          "transaction type",
-          "Typ transakce",
-        );
+      if (!rawDate) {
+        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
+      }
 
-        const rawDate = firstNonEmpty(
-          extractCsobCardTransactionDate(
-            rawNote,
-            transactionType,
-          ),
-          getRowValue(
-            row,
-            "due date",
-            "Datum zaúčtování",
-            "Datum provedení",
-            "Datum splatnosti",
-            "Datum",
-            "date",
-          ),
-        );
+      const rawAmountValue = getRowValue(row, "amount", "Částka", "Objem");
 
-        if (!rawDate) {
-          throw new Error(
-            `Na řádku ${index + 2} chybí datum transakce.`,
-          );
-        }
+      if (!rawAmountValue) {
+        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
+      }
 
-        const rawAmountValue = getRowValue(
-          row,
-          "amount",
-          "Částka",
-          "Objem",
-        );
+      const rawAmount = parseCzechAmount(rawAmountValue);
 
-        if (!rawAmountValue) {
-          throw new Error(
-            `Na řádku ${index + 2} chybí částka transakce.`,
-          );
-        }
+      const placeFromCardNote = extractCsobPlace(rawNote);
 
-        const rawAmount =
-          parseCzechAmount(rawAmountValue);
+      const counterparty = firstNonEmpty(
+        getRowValue(row, "counter account name", "Název protiúčtu"),
+        getRowValue(row, "original payer", "Původní plátce"),
+        getRowValue(row, "the final beneficiary", "Konečný příjemce"),
+        placeFromCardNote,
+        formatCounterAccount(row),
+      );
 
-        const placeFromCardNote =
-          extractCsobPlace(rawNote);
+      const note = firstNonEmpty(
+        getRowValue(row, "personal note"),
+        placeFromCardNote,
+        getRowValue(row, "note"),
+        getRowValue(row, "standing order name"),
+        transactionType,
+        counterparty,
+      );
 
-        const counterparty = firstNonEmpty(
-          getRowValue(
-            row,
-            "counter account name",
-            "Název protiúčtu",
-          ),
-          getRowValue(
-            row,
-            "original payer",
-            "Původní plátce",
-          ),
-          getRowValue(
-            row,
-            "the final beneficiary",
-            "Konečný příjemce",
-          ),
-          placeFromCardNote,
-          formatCounterAccount(row),
-        );
-
-        const note = firstNonEmpty(
-          getRowValue(row, "personal note"),
-          placeFromCardNote,
-          getRowValue(row, "note"),
-          getRowValue(row, "standing order name"),
-          transactionType,
-          counterparty,
-        );
-
-        return {
-          date: parseCzechDate(rawDate),
-          amount: Math.abs(rawAmount),
-          type:
-            rawAmount < 0
-              ? "expense"
-              : "income",
-          note: note || undefined,
-          counterparty:
-            counterparty || undefined,
-          variableSymbol:
-            getRowValue(
-              row,
-              "variable symbol",
-              "Variabilní symbol",
-              "VS",
-            ) || undefined,
-          rawData: row,
-        };
-      },
-    );
+      return {
+        date: parseCzechDate(rawDate),
+        amount: Math.abs(rawAmount),
+        type: rawAmount < 0 ? "expense" : "income",
+        note: note || undefined,
+        counterparty: counterparty || undefined,
+        variableSymbol:
+          getRowValue(row, "variable symbol", "Variabilní symbol", "VS") ||
+          undefined,
+        rawData: row,
+      };
+    });
   },
 };
 
@@ -142,27 +106,20 @@ function normalizeCsobInput(input: string): string {
   });
 
   if (headerIndex === -1) {
-    throw new Error(
-      "Soubor ČSOB neobsahuje očekávanou hlavičku transakcí."
-    );
+    throw new Error("Soubor ČSOB neobsahuje očekávanou hlavičku transakcí.");
   }
 
   return lines.slice(headerIndex).join("\n");
 }
 
-function getRowValue(
-  row: Record<string, string>,
-  ...keys: string[]
-): string {
+function getRowValue(row: Record<string, string>, ...keys: string[]): string {
   const directValue = firstNonEmpty(...keys.map((key) => row[key]));
 
   if (directValue) {
     return directValue;
   }
 
-  const normalizedKeys = new Set(
-    keys.map((key) => normalizeHeaderKey(key))
-  );
+  const normalizedKeys = new Set(keys.map((key) => normalizeHeaderKey(key)));
 
   const matchingEntry = Object.entries(row).find(([key, value]) => {
     return (
@@ -176,7 +133,10 @@ function getRowValue(
 }
 
 function normalizeHeaderKey(value: string): string {
-  return value.replace(/^\uFEFF/, "").trim().toLowerCase();
+  return value
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .toLowerCase();
 }
 
 function formatCounterAccount(row: Record<string, string>): string {
@@ -184,7 +144,7 @@ function formatCounterAccount(row: Record<string, string>): string {
   const bankCode = getRowValue(
     row,
     "counter account bank code",
-    "Kód banky protiúčtu"
+    "Kód banky protiúčtu",
   );
 
   if (account && bankCode) {
@@ -204,16 +164,13 @@ function extractCsobCardTransactionDate(
   note: string,
   transactionType: string,
 ): string {
-  const isCardTransaction =
-    /card|kart/i.test(transactionType);
+  const isCardTransaction = /card|kart/i.test(transactionType);
 
   if (!isCardTransaction || !note) {
     return "";
   }
 
-  const match = note.match(
-    /\b(\d{1,2}[./]\d{1,2}[./]\d{4})\b/,
-  );
+  const match = note.match(/\b(\d{1,2}[./]\d{1,2}[./]\d{4})\b/);
 
   return match?.[1] ?? "";
 }

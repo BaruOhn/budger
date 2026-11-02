@@ -1,24 +1,12 @@
-import {
-  getNextOccurrenceDate,
-} from "@/features/recurring-transactions/recurrence";
+import { getNextOccurrenceDate } from "@/features/recurring-transactions/recurrence";
 
-import {
-  dateOnlyToUtcDate,
-} from "@/lib/dateOnly";
+import { dateOnlyToUtcDate } from "@/lib/dateOnly";
 
-import type {
-  DateOnlyString,
-} from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  RepeatValue,
-} from "../types";
+import type { RepeatValue } from "../types";
 
-export type ImportedRepeatValue =
-  Exclude<
-    RepeatValue,
-    "none"
-  >;
+export type ImportedRepeatValue = Exclude<RepeatValue, "none">;
 
 export interface ImportedRecurringSchedule {
   frequency: ImportedRepeatValue;
@@ -30,10 +18,7 @@ export function getImportedRecurringSchedule(
   date: DateOnlyString,
   frequency: ImportedRepeatValue,
 ): ImportedRecurringSchedule {
-  const anchorDate =
-    dateOnlyToUtcDate(
-      date,
-    );
+  const anchorDate = dateOnlyToUtcDate(date);
 
   return {
     frequency,
@@ -45,14 +30,12 @@ export function getImportedRecurringSchedule(
      * výskyt v anchorDate. nextDate proto
      * musí být až následující termín.
      */
-    nextDate:
-      getNextOccurrenceDate({
-        anchorDate,
+    nextDate: getNextOccurrenceDate({
+      anchorDate,
 
-        currentDate:
-          anchorDate,
+      currentDate: anchorDate,
 
-        frequency,
-      }),
+      frequency,
+    }),
   };
 }

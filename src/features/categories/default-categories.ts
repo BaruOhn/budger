@@ -83,15 +83,13 @@ if (categoryIdentities.size !== definitions.length) {
 }
 
 export const DEFAULT_CATEGORIES = Object.freeze(
-  definitions.map(
-    (definition): DefaultCategory => ({
-      name: definition.name,
+  definitions.map((definition): DefaultCategory => ({
+    name: definition.name,
 
-      icon: definition.icon,
+    icon: definition.icon,
 
-      type: definition.type,
+    type: definition.type,
 
-      color: definition.color,
-    }),
-  ),
+    color: definition.color,
+  })),
 );

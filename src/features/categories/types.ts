@@ -3,14 +3,8 @@ import type { CategoryIconId } from "./category-icon-preset";
 export type CategoryType = "income" | "expense";
 
 export type DeleteCategoryResult =
-  | {
-      mode: "deleted";
-      usage: CategoryUsageSummary;
-    }
-  | {
-      mode: "archived";
-      usage: CategoryUsageSummary;
-    };
+  | { mode: "deleted"; usage: CategoryUsageSummary }
+  | { mode: "archived"; usage: CategoryUsageSummary };
 
 export interface CategoryUsageSummary {
   transactions: number;

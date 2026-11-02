@@ -22,10 +22,8 @@ export default function UniversalCsvGuide() {
         </h2>
 
         <p className="text-sm font-medium leading-relaxed text-foreground-muted">
-          Univerzální CSV použijte v případě,
-          že vaše banka není v seznamu
-          podporovaných bank. Soubor musí
-          obsahovat alespoň sloupce{" "}
+          Univerzální CSV použijte v případě, že vaše banka není v seznamu
+          podporovaných bank. Soubor musí obsahovat alespoň sloupce{" "}
           <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
             date
           </code>{" "}
@@ -42,17 +40,11 @@ export default function UniversalCsvGuide() {
         <table className="min-w-180 w-full text-left text-sm">
           <thead className="bg-primary text-xs uppercase text-foreground-muted">
             <tr>
-              <th className="px-4 py-3 font-black">
-                Sloupec
-              </th>
+              <th className="px-4 py-3 font-black">Sloupec</th>
 
-              <th className="px-4 py-3 font-black">
-                Povinný
-              </th>
+              <th className="px-4 py-3 font-black">Povinný</th>
 
-              <th className="px-4 py-3 font-black">
-                Popis
-              </th>
+              <th className="px-4 py-3 font-black">Popis</th>
             </tr>
           </thead>
 
@@ -74,29 +66,21 @@ export default function UniversalCsvGuide() {
               description="income pro příjem nebo expense pro výdaj. Když sloupec chybí, typ se určí podle znaménka částky."
             />
 
-            <CsvRow
-              name="note"
-              description="Poznámka nebo popis transakce."
-            />
+            <CsvRow name="note" description="Poznámka nebo popis transakce." />
 
             <CsvRow
               name="counterparty"
               description="Protistrana, obchodník, plátce nebo příjemce."
             />
 
-            <CsvRow
-              name="variableSymbol"
-              description="Variabilní symbol."
-            />
+            <CsvRow name="variableSymbol" description="Variabilní symbol." />
           </tbody>
         </table>
       </div>
 
       {/* Example */}
       <div className="mt-5 space-y-2">
-        <p className="text-sm font-bold text-foreground">
-          Příklad souboru
-        </p>
+        <p className="text-sm font-bold text-foreground">Příklad souboru</p>
 
         <pre
           className="
@@ -127,19 +111,13 @@ function CsvRow({
 }) {
   return (
     <tr className="transition-colors hover:bg-surface-hover">
-      <td className="px-4 py-3 font-black text-foreground">
-        {name}
-      </td>
+      <td className="px-4 py-3 font-black text-foreground">{name}</td>
 
       <td className="px-4 py-3">
         {required ? (
-          <span className="font-bold text-primary">
-            Ano
-          </span>
+          <span className="font-bold text-primary">Ano</span>
         ) : (
-          <span className="text-foreground-muted">
-            Ne
-          </span>
+          <span className="text-foreground-muted">Ne</span>
         )}
       </td>
 

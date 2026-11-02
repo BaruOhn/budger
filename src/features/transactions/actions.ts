@@ -64,16 +64,10 @@ async function requireValidCategory(
        * pouze tehdy, když jde o původní
        * kategorii editované transakce.
        */
-      ...(mayKeepArchivedCategory
-        ? {}
-        : {
-            archivedAt: null,
-          }),
+      ...(mayKeepArchivedCategory ? {} : { archivedAt: null }),
     },
 
-    select: {
-      id: true,
-    },
+    select: { id: true },
   });
 
   if (!category) {
@@ -99,15 +93,10 @@ async function requireValidTags(
     where: {
       walletId,
 
-      id: {
-        in: tagIds,
-      },
+      id: { in: tagIds },
     },
 
-    select: {
-      id: true,
-      archivedAt: true,
-    },
+    select: { id: true, archivedAt: true },
   });
 
   if (tags.length !== tagIds.length) {
@@ -182,11 +171,7 @@ export async function createTransaction(
 
         tags:
           validated.tagIds.length > 0
-            ? {
-                connect: validated.tagIds.map((id) => ({
-                  id,
-                })),
-              }
+            ? { connect: validated.tagIds.map((id) => ({ id })) }
             : undefined,
       },
     });
@@ -221,10 +206,7 @@ export async function updateTransaction(
 
   const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.transaction.findFirst({
-      where: {
-        id: transactionId,
-        walletId,
-      },
+      where: { id: transactionId, walletId },
       select: {
         id: true,
         walletId: true,
@@ -232,11 +214,7 @@ export async function updateTransaction(
         date: true,
         categoryId: true,
 
-        tags: {
-          select: {
-            id: true,
-          },
-        },
+        tags: { select: { id: true } },
       },
     });
 
@@ -262,9 +240,7 @@ export async function updateTransaction(
     });
 
     const transaction = await tx.transaction.update({
-      where: {
-        id: transactionId,
-      },
+      where: { id: transactionId },
       data: {
         amount: validated.amount,
 
@@ -276,11 +252,7 @@ export async function updateTransaction(
 
         date: validated.date,
 
-        tags: {
-          set: validated.tagIds.map((id) => ({
-            id,
-          })),
-        },
+        tags: { set: validated.tagIds.map((id) => ({ id })) },
       },
     });
 
@@ -313,10 +285,7 @@ export async function deleteTransaction(
 
   const affectedBudgetIds = await prisma.$transaction(async (tx) => {
     const transaction = await tx.transaction.findFirst({
-      where: {
-        id: transactionId,
-        walletId,
-      },
+      where: { id: transactionId, walletId },
       select: {
         id: true,
         walletId: true,
@@ -330,16 +299,9 @@ export async function deleteTransaction(
       throw new Error("Transakce nebyla nalezena.");
     }
 
-    const budgetIds = await getEligibleBudgetIds(tx, {
-      walletId,
-      transaction,
-    });
+    const budgetIds = await getEligibleBudgetIds(tx, { walletId, transaction });
 
-    await tx.transaction.delete({
-      where: {
-        id: transaction.id,
-      },
-    });
+    await tx.transaction.delete({ where: { id: transaction.id } });
 
     return budgetIds;
   });

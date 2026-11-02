@@ -1,34 +1,20 @@
 // src/features/profile/queries.ts
 
 import { prisma } from "@/lib/prisma";
-import {
-  requireUserId,
-} from "@/lib/auth-utils";
+import { requireUserId } from "@/lib/auth-utils";
 
-import type {
-  UserProfileData,
-} from "./types";
+import type { UserProfileData } from "./types";
 
 export async function getUserProfile(): Promise<UserProfileData> {
-  const userId =
-    await requireUserId();
+  const userId = await requireUserId();
 
-  const user =
-    await prisma.user.findUnique({
-      where: {
-        id: userId,
-      },
-      select: {
-        name: true,
-        email: true,
-        createdAt: true,
-      },
-    });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true, email: true, createdAt: true },
+  });
 
   if (!user) {
-    throw new Error(
-      "Uživatel nenalezen.",
-    );
+    throw new Error("Uživatel nenalezen.");
   }
 
   /*
@@ -36,28 +22,18 @@ export async function getUserProfile(): Promise<UserProfileData> {
    * První část používáme jako jméno a zbytek
    * jako příjmení.
    */
-  const normalizedName =
-    user.name
-      ?.trim()
-      .replace(/\s+/g, " ") ??
-    "";
+  const normalizedName = user.name?.trim().replace(/\s+/g, " ") ?? "";
 
-  const nameParts =
-    normalizedName
-      ? normalizedName.split(" ")
-      : [];
+  const nameParts = normalizedName ? normalizedName.split(" ") : [];
 
-  const firstName =
-    nameParts.shift() ?? "";
+  const firstName = nameParts.shift() ?? "";
 
-  const lastName =
-    nameParts.join(" ");
+  const lastName = nameParts.join(" ");
 
   return {
     firstName,
     lastName,
     email: user.email ?? "",
-    memberSince:
-      user.createdAt.toISOString(),
+    memberSince: user.createdAt.toISOString(),
   };
 }

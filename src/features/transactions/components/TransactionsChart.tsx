@@ -5,10 +5,7 @@ import { ChartPie } from "lucide-react";
 
 import DoughnutChart from "@/components/charts/DoughnutChart";
 
-import {
-  calculatePercentage,
-  formatCurrency,
-} from "@/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import { MonthlyCategoryExpensesData } from "../types";
 import TransactionIcon from "./TransactionIcon";
@@ -18,12 +15,8 @@ export default function TransactionsChart({
 }: {
   data: MonthlyCategoryExpensesData;
 }) {
-
   const items = useMemo(
-    () =>
-      data.items.filter(
-        (item) => item.amount > 0,
-      ),
+    () => data.items.filter((item) => item.amount > 0),
     [data.items],
   );
 
@@ -32,11 +25,9 @@ export default function TransactionsChart({
   const segments = useMemo(
     () =>
       items.map((item) => ({
-        label:
-          item.categoryName,
+        label: item.categoryName,
         value: item.amount,
-        color:
-          item.categoryColor,
+        color: item.categoryColor,
       })),
     [items],
   );
@@ -110,11 +101,7 @@ export default function TransactionsChart({
 
         <div className="grid gap-3">
           {items.map((item) => {
-            const percentage =
-              calculatePercentage(
-                item.amount,
-                total,
-              );
+            const percentage = calculatePercentage(item.amount, total);
 
             return (
               <div
@@ -134,8 +121,7 @@ export default function TransactionsChart({
                     </p>
 
                     <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-foreground-muted">
-                      {percentage} % z měsíčních
-                      výdajů
+                      {percentage} % z měsíčních výdajů
                     </p>
                   </div>
                 </div>

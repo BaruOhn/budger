@@ -7,7 +7,7 @@ export default async function AssistantPage({
 }: {
   params: Promise<{ walletId: string }>;
 }) {
-  const { walletId } = await params; 
+  const { walletId } = await params;
 
   return <AssistantClientPage walletId={walletId} />;
 }

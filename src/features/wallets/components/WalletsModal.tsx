@@ -98,12 +98,8 @@ function WalletModalContent({
             sourceWalletId,
           }
         : setupMode === "defaults"
-          ? {
-              mode: "defaults",
-            }
-          : {
-              mode: "empty",
-            };
+          ? { mode: "defaults" }
+          : { mode: "empty" };
 
     if (!wallet && setup.mode === "copy" && !setup.sourceWalletId) {
       alert("Vyberte zdrojovou peněženku.");
@@ -114,10 +110,7 @@ function WalletModalContent({
     startTransition(async () => {
       try {
         if (wallet) {
-          await updateWallet(wallet.id, {
-            name: trimmedName,
-            color,
-          });
+          await updateWallet(wallet.id, { name: trimmedName, color });
         } else {
           await createWallet({
             name: trimmedName,
@@ -193,9 +186,7 @@ function WalletModalContent({
                   rounded-3xl
                   text-white
                 "
-                style={{
-                  backgroundColor: color,
-                }}
+                style={{ backgroundColor: color }}
               >
                 <Wallet size={21} />
               </div>
@@ -228,9 +219,7 @@ function WalletModalContent({
                   key={walletColor}
                   type="button"
                   onClick={() => setColor(walletColor)}
-                  style={{
-                    backgroundColor: walletColor,
-                  }}
+                  style={{ backgroundColor: walletColor }}
                   aria-label={`Vybrat barvu ${walletColor}`}
                   aria-pressed={isSelected}
                   className={cn(

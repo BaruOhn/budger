@@ -6,11 +6,7 @@ interface OpenRouterMessage {
 }
 
 interface OpenRouterResponse {
-  choices?: {
-    message?: {
-      content?: string;
-    };
-  }[];
+  choices?: { message?: { content?: string } }[];
 }
 
 export async function askOpenRouter(messages: OpenRouterMessage[]) {
@@ -38,7 +34,7 @@ export async function askOpenRouter(messages: OpenRouterMessage[]) {
         temperature: 0.25,
         max_tokens: 1600,
       }),
-    }
+    },
   );
 
   if (!response.ok) {

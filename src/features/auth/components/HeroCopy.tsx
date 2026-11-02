@@ -16,9 +16,9 @@ export default function HeroCopy({
       </h1>
 
       <p className="mt-7 max-w-xl text-base font-semibold leading-relaxed text-foreground-muted md:text-lg">
-        Měj transakce, rozpočty, spoření i pravidelné platby na jednom
-        místě. Budger ti ukáže souvislosti, pomůže naplánovat další krok
-        a poradí, když si nebudeš vědět rady.
+        Měj transakce, rozpočty, spoření i pravidelné platby na jednom místě.
+        Budger ti ukáže souvislosti, pomůže naplánovat další krok a poradí, když
+        si nebudeš vědět rady.
       </p>
 
       <div className="mt-8 grid w-full gap-3 sm:w-fit sm:grid-cols-2">
@@ -30,7 +30,6 @@ export default function HeroCopy({
           className="group h-16 min-w-48 px-8 text-lg"
         >
           Jdeme na to
-
           <ArrowRight
             size={19}
             className="ml-2 transition-transform duration-200 group-hover:translate-x-1"

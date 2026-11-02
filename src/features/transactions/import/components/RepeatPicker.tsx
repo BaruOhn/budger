@@ -1,9 +1,6 @@
 import { Repeat } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type {
-  ImportReviewRepeatOption,
-  RepeatValue,
-} from "../types";
+import type { ImportReviewRepeatOption, RepeatValue } from "../types";
 
 interface RepeatPickerProps {
   value: RepeatValue;
@@ -31,9 +28,7 @@ export function RepeatPicker({
           ? "bg-primary-subtle text-primary"
           : "bg-accent/10 text-accent",
 
-        disabled
-          ? "cursor-not-allowed opacity-60"
-          : "cursor-pointer",
+        disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
       )}
     >
       <Repeat size={12} />
@@ -41,11 +36,7 @@ export function RepeatPicker({
       <select
         value={value}
         disabled={disabled}
-        onChange={(event) =>
-          onChange(
-            event.target.value as RepeatValue,
-          )
-        }
+        onChange={(event) => onChange(event.target.value as RepeatValue)}
         className="
           cursor-pointer
           appearance-none
@@ -55,10 +46,7 @@ export function RepeatPicker({
         "
       >
         {repeats.map((repeat) => (
-          <option
-            key={repeat.value}
-            value={repeat.value}
-          >
+          <option key={repeat.value} value={repeat.value}>
             {repeat.label}
           </option>
         ))}

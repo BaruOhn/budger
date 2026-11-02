@@ -38,10 +38,7 @@ export interface AssistantBudgetContext {
   remainingAmount: number;
   startDate: string;
   endDate: string;
-  categoryLimits: {
-    categoryName: string;
-    limitAmount: number;
-  }[];
+  categoryLimits: { categoryName: string; limitAmount: number }[];
 }
 
 interface AssistantSavingsGoalContext {
@@ -53,14 +50,8 @@ interface AssistantSavingsGoalContext {
 }
 
 export interface AssistantWalletContext {
-  wallet: {
-    id: string;
-    name: string;
-  };
-  period: {
-    currentMonthLabel: string;
-    currentYear: number;
-  };
+  wallet: { id: string; name: string };
+  period: { currentMonthLabel: string; currentYear: number };
   totals: {
     currentMonthIncome: number;
     currentMonthExpenses: number;

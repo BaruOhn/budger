@@ -97,11 +97,7 @@ export default function AddTransactionModal({
         return current;
       }
 
-      return {
-        ...current,
-        [field]: undefined,
-        form: undefined,
-      };
+      return { ...current, [field]: undefined, form: undefined };
     });
   };
 

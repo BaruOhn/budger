@@ -61,15 +61,11 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set.");
 }
 
-const pool = new Pool({
-  connectionString,
-});
+const pool = new Pool({ connectionString });
 
 const adapter = new PrismaPg(pool);
 
-const prisma = new PrismaClient({
-  adapter,
-});
+const prisma = new PrismaClient({ adapter });
 
 const APP_TIME_ZONE = "Europe/Prague";
 
@@ -101,11 +97,7 @@ function getDatePartsInTimeZone(value, timeZone) {
     throw new Error("Nepodařilo se určit aktuální kalendářní datum.");
   }
 
-  return {
-    year,
-    month,
-    day,
-  };
+  return { year, month, day };
 }
 
 const today = getDatePartsInTimeZone(new Date(), APP_TIME_ZONE);
@@ -150,13 +142,9 @@ async function main() {
   const shouldResetDemo = isEnabled(process.env.DEMO_SEED_RESET);
 
   const existingUser = await prisma.user.findUnique({
-    where: {
-      email,
-    },
+    where: { email },
 
-    select: {
-      id: true,
-    },
+    select: { id: true },
   });
 
   /*
@@ -180,11 +168,7 @@ async function main() {
        * demo uživatele definovaného e-mailem.
        */
       if (existingUser) {
-        await tx.user.delete({
-          where: {
-            id: existingUser.id,
-          },
-        });
+        await tx.user.delete({ where: { id: existingUser.id } });
       }
 
       const user = await tx.user.create({
@@ -258,11 +242,7 @@ async function main() {
 
             tags:
               tagIds.length > 0
-                ? {
-                    connect: tagIds.map((id) => ({
-                      id,
-                    })),
-                  }
+                ? { connect: tagIds.map((id) => ({ id })) }
                 : undefined,
           },
         });
@@ -904,27 +884,19 @@ async function main() {
       });
 
       const transactionCount = await tx.transaction.count({
-        where: {
-          walletId: wallet.id,
-        },
+        where: { walletId: wallet.id },
       });
 
       const budgetCount = await tx.budget.count({
-        where: {
-          walletId: wallet.id,
-        },
+        where: { walletId: wallet.id },
       });
 
       const savingsGoalCount = await tx.savingsGoal.count({
-        where: {
-          walletId: wallet.id,
-        },
+        where: { walletId: wallet.id },
       });
 
       const recurringCount = await tx.recurringTransaction.count({
-        where: {
-          walletId: wallet.id,
-        },
+        where: { walletId: wallet.id },
       });
 
       return {
@@ -938,9 +910,7 @@ async function main() {
         recurringCount,
       };
     },
-    {
-      timeout: 30_000,
-    },
+    { timeout: 30_000 },
   );
 
   console.log("Demo seed completed.");

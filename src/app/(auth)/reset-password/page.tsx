@@ -1,9 +1,6 @@
 "use client";
 
-import React, {
-  use,
-  useState,
-} from "react";
+import React, { use, useState } from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,51 +11,34 @@ import { Field } from "@/components/ui/Field";
 import { resetPassword } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
 
-type FeedbackMessage = {
-  type: "error" | "success";
-  text: string;
-};
+type FeedbackMessage = { type: "error" | "success"; text: string };
 
 export default function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    token?: string;
-  }>;
+  searchParams: Promise<{ token?: string }>;
 }) {
-  const [message, setMessage] =
-    useState<FeedbackMessage | null>(null);
+  const [message, setMessage] = useState<FeedbackMessage | null>(null);
 
-  const [isLoading, setIsLoading] =
-    useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const router = useRouter();
 
   const resolvedParams = use(searchParams);
   const token = resolvedParams.token;
 
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setIsLoading(true);
     setMessage(null);
 
-    const formData = new FormData(
-      event.currentTarget,
-    );
+    const formData = new FormData(event.currentTarget);
 
-    const result = await resetPassword(
-      formData,
-      token!,
-    );
+    const result = await resetPassword(formData, token!);
 
     if (result?.error) {
-      setMessage({
-        type: "error",
-        text: result.error,
-      });
+      setMessage({ type: "error", text: result.error });
 
       setIsLoading(false);
 
@@ -66,10 +46,7 @@ export default function ResetPasswordPage({
     }
 
     if (result?.success) {
-      setMessage({
-        type: "success",
-        text: result.success,
-      });
+      setMessage({ type: "success", text: result.success });
 
       setIsLoading(false);
 
@@ -111,10 +88,7 @@ export default function ResetPasswordPage({
           </p>
         </div>
 
-        <form
-          className="space-y-6"
-          onSubmit={handleSubmit}
-        >
+        <form className="space-y-6" onSubmit={handleSubmit}>
           {message && (
             <div
               role="status"
@@ -130,10 +104,7 @@ export default function ResetPasswordPage({
             </div>
           )}
 
-          <Field
-            label="Nové heslo"
-            htmlFor="password"
-          >
+          <Field label="Nové heslo" htmlFor="password">
             <input
               id="password"
               name="password"
@@ -154,10 +125,7 @@ export default function ResetPasswordPage({
             variant="primary"
             size="lg"
             type="submit"
-            disabled={
-              isLoading ||
-              message?.type === "success"
-            }
+            disabled={isLoading || message?.type === "success"}
             className="h-16 text-lg"
           >
             {isLoading

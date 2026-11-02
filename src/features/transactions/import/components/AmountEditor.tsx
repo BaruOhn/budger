@@ -6,9 +6,7 @@ interface AmountEditorProps {
   type: ImportTransactionType;
   disabled: boolean;
   onAmountChange: (value: string) => void;
-  onTypeChange: (
-    type: ImportTransactionType,
-  ) => void;
+  onTypeChange: (type: ImportTransactionType) => void;
 }
 
 export function AmountEditor({
@@ -21,9 +19,7 @@ export function AmountEditor({
   const isExpense = type === "expense";
 
   const toggleType = () => {
-    onTypeChange(
-      isExpense ? "income" : "expense",
-    );
+    onTypeChange(isExpense ? "income" : "expense");
   };
 
   return (
@@ -33,16 +29,8 @@ export function AmountEditor({
           type="button"
           disabled={disabled}
           onClick={toggleType}
-          title={
-            isExpense
-              ? "Změnit na příjem"
-              : "Změnit na výdaj"
-          }
-          aria-label={
-            isExpense
-              ? "Změnit na příjem"
-              : "Změnit na výdaj"
-          }
+          title={isExpense ? "Změnit na příjem" : "Změnit na výdaj"}
+          aria-label={isExpense ? "Změnit na příjem" : "Změnit na výdaj"}
           className={cn(
             "flex size-6 items-center justify-center",
             "rounded-full text-lg font-bold",
@@ -63,9 +51,7 @@ export function AmountEditor({
           inputMode="decimal"
           value={value}
           disabled={disabled}
-          onChange={(event) =>
-            onAmountChange(event.target.value)
-          }
+          onChange={(event) => onAmountChange(event.target.value)}
           aria-label="Částka transakce"
           className={cn(
             "w-24 rounded-3xl bg-transparent px-1",
@@ -76,18 +62,14 @@ export function AmountEditor({
             "disabled:cursor-not-allowed",
             "disabled:opacity-60",
 
-            isExpense
-              ? "text-danger"
-              : "text-success",
+            isExpense ? "text-danger" : "text-success",
           )}
         />
 
         <span
           className={cn(
             "ml-1 text-sm font-bold",
-            isExpense
-              ? "text-danger/70"
-              : "text-success/70",
+            isExpense ? "text-danger/70" : "text-success/70",
           )}
         >
           Kč

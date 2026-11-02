@@ -1,6 +1,4 @@
-import type {
-  Prisma,
-} from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 interface TransactionSnapshot {
   id: string;
@@ -21,15 +19,9 @@ export interface SyncResult {
   changedBudgetIds: string[];
 }
 
-function normalizeIds(
-  ids: string[] | undefined,
-): string[] {
+function normalizeIds(ids: string[] | undefined): string[] {
   return Array.from(
-    new Set(
-      (ids ?? [])
-        .map((id) => id.trim())
-        .filter(Boolean),
-    ),
+    new Set((ids ?? []).map((id) => id.trim()).filter(Boolean)),
   );
 }
 
@@ -42,59 +34,31 @@ function normalizeIds(
  */
 export async function getEligibleBudgetIds(
   tx: Prisma.TransactionClient,
-  {
-    walletId,
-    transaction,
-  }: Omit<SyncInput, "excludedBudgetIds">,
+  { walletId, transaction }: Omit<SyncInput, "excludedBudgetIds">,
 ): Promise<string[]> {
-  if (
-    transaction.walletId !==
-    walletId
-  ) {
-    throw new Error(
-      "Transakce nepatří do zadané peněženky.",
-    );
+  if (transaction.walletId !== walletId) {
+    throw new Error("Transakce nepatří do zadané peněženky.");
   }
 
-  if (
-    transaction.type !==
-    "expense"
-  ) {
+  if (transaction.type !== "expense") {
     return [];
   }
 
-  const budgets =
-    await tx.budget.findMany({
-      where: {
-        walletId,
+  const budgets = await tx.budget.findMany({
+    where: {
+      walletId,
 
-        startDate: {
-          lte:
-            transaction.date,
-        },
+      startDate: { lte: transaction.date },
 
-        endDate: {
-          gt:
-            transaction.date,
-        },
+      endDate: { gt: transaction.date },
 
-        categoryLimits: {
-          some: {
-            categoryId:
-              transaction.categoryId,
-          },
-        },
-      },
+      categoryLimits: { some: { categoryId: transaction.categoryId } },
+    },
 
-      select: {
-        id: true,
-      },
-    });
+    select: { id: true },
+  });
 
-  return budgets.map(
-    (budget) =>
-      budget.id,
-  );
+  return budgets.map((budget) => budget.id);
 }
 
 /**
@@ -105,38 +69,20 @@ export async function getEligibleBudgetIds(
  */
 export async function syncTransactionBudgetExclusions(
   tx: Prisma.TransactionClient,
-  {
+  { walletId, transaction, excludedBudgetIds }: SyncInput,
+): Promise<SyncResult> {
+  const requestedExcludedIds = normalizeIds(excludedBudgetIds);
+
+  const eligibleBudgetIds = await getEligibleBudgetIds(tx, {
     walletId,
     transaction,
-    excludedBudgetIds,
-  }: SyncInput,
-): Promise<SyncResult> {
-  const requestedExcludedIds =
-    normalizeIds(
-      excludedBudgetIds,
-    );
+  });
 
-  const eligibleBudgetIds =
-    await getEligibleBudgetIds(
-      tx,
-      {
-        walletId,
-        transaction,
-      },
-    );
+  const eligibleSet = new Set(eligibleBudgetIds);
 
-  const eligibleSet =
-    new Set(
-      eligibleBudgetIds,
-    );
-
-  const invalidId =
-    requestedExcludedIds.find(
-      (budgetId) =>
-        !eligibleSet.has(
-          budgetId,
-        ),
-    );
+  const invalidId = requestedExcludedIds.find(
+    (budgetId) => !eligibleSet.has(budgetId),
+  );
 
   if (invalidId) {
     throw new Error(
@@ -144,112 +90,61 @@ export async function syncTransactionBudgetExclusions(
     );
   }
 
-  const currentExclusions =
-    await tx.budgetTransactionExclusion.findMany({
-      where: {
-        transactionId:
-          transaction.id,
-      },
-      select: {
-        budgetId: true,
-      },
-    });
+  const currentExclusions = await tx.budgetTransactionExclusion.findMany({
+    where: { transactionId: transaction.id },
+    select: { budgetId: true },
+  });
 
-  const currentIds =
-    currentExclusions.map(
-      (exclusion) =>
-        exclusion.budgetId,
-    );
+  const currentIds = currentExclusions.map((exclusion) => exclusion.budgetId);
 
-  const requestedSet =
-    new Set(
-      requestedExcludedIds,
-    );
+  const requestedSet = new Set(requestedExcludedIds);
 
-  const currentSet =
-    new Set(
-      currentIds,
-    );
+  const currentSet = new Set(currentIds);
 
-  const idsToDelete =
-    currentIds.filter(
-      (budgetId) =>
-        !requestedSet.has(
-          budgetId,
-        ),
-    );
+  const idsToDelete = currentIds.filter(
+    (budgetId) => !requestedSet.has(budgetId),
+  );
 
-  const idsToCreate =
-    requestedExcludedIds.filter(
-      (budgetId) =>
-        !currentSet.has(
-          budgetId,
-        ),
-    );
+  const idsToCreate = requestedExcludedIds.filter(
+    (budgetId) => !currentSet.has(budgetId),
+  );
 
-  if (
-    idsToDelete.length > 0
-  ) {
+  if (idsToDelete.length > 0) {
     await tx.budgetTransactionExclusion.deleteMany({
       where: {
-        transactionId:
-          transaction.id,
+        transactionId: transaction.id,
 
-        budgetId: {
-          in:
-            idsToDelete,
-        },
+        budgetId: { in: idsToDelete },
       },
     });
   }
 
-  if (
-    idsToCreate.length > 0
-  ) {
+  if (idsToCreate.length > 0) {
     await tx.budgetTransactionExclusion.createMany({
-      data:
-        idsToCreate.map(
-          (budgetId) => ({
-            budgetId,
-            transactionId:
-              transaction.id,
-          }),
-        ),
+      data: idsToCreate.map((budgetId) => ({
+        budgetId,
+        transactionId: transaction.id,
+      })),
 
       skipDuplicates: true,
     });
   }
 
-  const changedBudgetIds =
-    Array.from(
-      new Set([
-        ...idsToDelete,
-        ...idsToCreate,
-      ]),
-    );
+  const changedBudgetIds = Array.from(
+    new Set([...idsToDelete, ...idsToCreate]),
+  );
 
-  if (
-    changedBudgetIds.length > 0
-  ) {
+  if (changedBudgetIds.length > 0) {
     await tx.budget.updateMany({
       where: {
         walletId,
 
-        id: {
-          in:
-            changedBudgetIds,
-        },
+        id: { in: changedBudgetIds },
       },
 
-      data: {
-        lastActivityAt:
-          new Date(),
-      },
+      data: { lastActivityAt: new Date() },
     });
   }
 
-  return {
-    eligibleBudgetIds,
-    changedBudgetIds,
-  };
+  return { eligibleBudgetIds, changedBudgetIds };
 }

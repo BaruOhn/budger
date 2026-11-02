@@ -1,32 +1,17 @@
 import { prisma } from "@/lib/prisma";
 
-import {
-  requireWalletAccess,
-} from "@/lib/auth-utils";
+import { requireWalletAccess } from "@/lib/auth-utils";
 
-import {
-  utcDateToDateOnly,
-} from "@/lib/dateOnly";
+import { utcDateToDateOnly } from "@/lib/dateOnly";
 
-import type {
-  HistoryPeriod,
-} from "@/lib/history/period";
+import type { HistoryPeriod } from "@/lib/history/period";
 
-import type {
-  SavingsContributionItem,
-  SavingsPageData,
-} from "./types";
+import type { SavingsContributionItem, SavingsPageData } from "./types";
 
 interface GetSavingsPageDataInput {
   walletId: string;
 
-  period: Pick<
-    HistoryPeriod,
-    | "start"
-    | "endExclusive"
-    | "key"
-    | "label"
-  >;
+  period: Pick<HistoryPeriod, "start" | "endExclusive" | "key" | "label">;
 }
 
 /**
@@ -39,61 +24,33 @@ export async function getSavingsPageData({
   walletId,
   period,
 }: GetSavingsPageDataInput): Promise<SavingsPageData[]> {
-  await requireWalletAccess(
-    walletId,
-  );
+  await requireWalletAccess(walletId);
 
-  const goalsDb =
-    await prisma.savingsGoal.findMany({
-      where: {
-        walletId,
-      },
+  const goalsDb = await prisma.savingsGoal.findMany({
+    where: { walletId },
 
-      orderBy: {
-        createdAt: "asc",
-      },
+    orderBy: { createdAt: "asc" },
 
-      select: {
-        id: true,
-        name: true,
-        targetAmount: true,
-      },
-    });
+    select: { id: true, name: true, targetAmount: true },
+  });
 
-  if (
-    goalsDb.length === 0
-  ) {
+  if (goalsDb.length === 0) {
     return [];
   }
 
-  const goalIds =
-    goalsDb.map(
-      (goal) =>
-        goal.id,
-    );
+  const goalIds = goalsDb.map((goal) => goal.id);
 
-  const [
-    totalsDb,
-    monthlyContributionsDb,
-  ] = await Promise.all([
+  const [totalsDb, monthlyContributionsDb] = await Promise.all([
     /*
      * Globální součet všech vkladů.
      * Není omezen vybraným měsícem.
      */
     prisma.savingsContribution.groupBy({
-      by: [
-        "savingsGoalId",
-      ],
+      by: ["savingsGoalId"],
 
-      where: {
-        savingsGoalId: {
-          in: goalIds,
-        },
-      },
+      where: { savingsGoalId: { in: goalIds } },
 
-      _sum: {
-        amount: true,
-      },
+      _sum: { amount: true },
     }),
 
     /*
@@ -102,155 +59,91 @@ export async function getSavingsPageData({
      */
     prisma.savingsContribution.findMany({
       where: {
-        savingsGoalId: {
-          in: goalIds,
-        },
+        savingsGoalId: { in: goalIds },
 
         date: {
-          gte:
-            period.start,
+          gte: period.start,
 
-          lt:
-            period.endExclusive,
+          lt: period.endExclusive,
         },
       },
 
-      orderBy: [
-        {
-          date: "desc",
-        },
-        {
-          createdAt: "desc",
-        },
-      ],
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
 
-      select: {
-        id: true,
-        amount: true,
-        date: true,
-        savingsGoalId: true,
-      },
+      select: { id: true, amount: true, date: true, savingsGoalId: true },
     }),
   ]);
 
-  const totalByGoal =
-    new Map(
-      totalsDb.map(
-        (row) => [
-          row.savingsGoalId,
-          row._sum.amount ?? 0,
-        ] as const,
-      ),
-    );
-
-  const contributionsByGoal =
-    new Map<
-      string,
-      SavingsContributionItem[]
-    >();
-
-  monthlyContributionsDb.forEach(
-    (contribution) => {
-      const itemDate =
-        new Intl.DateTimeFormat(
-          "cs-CZ",
-          {
-            day: "numeric",
-            month: "long",
-            timeZone: "UTC",
-          },
-        ).format(
-          contribution.date,
-        );
-
-      const item:
-        SavingsContributionItem = {
-        id:
-          contribution.id,
-
-        label:
-          `Vklad (${itemDate})`,
-
-        amount:
-          contribution.amount,
-
-        rawDate:
-          utcDateToDateOnly(
-            contribution.date,
-          ),
-      };
-
-      const existingItems =
-        contributionsByGoal.get(
-          contribution.savingsGoalId,
-        );
-
-      if (existingItems) {
-        existingItems.push(
-          item,
-        );
-
-        return;
-      }
-
-      contributionsByGoal.set(
-        contribution.savingsGoalId,
-        [item],
-      );
-    },
+  const totalByGoal = new Map(
+    totalsDb.map((row) => [row.savingsGoalId, row._sum.amount ?? 0] as const),
   );
 
-  return goalsDb.map(
-    (goalDb) => {
-      const monthlyItems =
-        contributionsByGoal.get(
-          goalDb.id,
-        ) ?? [];
+  const contributionsByGoal = new Map<string, SavingsContributionItem[]>();
 
-      return {
-        goal: {
-          id:
-            goalDb.id,
+  monthlyContributionsDb.forEach((contribution) => {
+    const itemDate = new Intl.DateTimeFormat("cs-CZ", {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    }).format(contribution.date);
 
-          name:
-            goalDb.name,
+    const item: SavingsContributionItem = {
+      id: contribution.id,
 
-          /*
-           * Celkový progress cíle se při změně
-           * měsíce nemění.
-           */
-          currentAmount:
-            totalByGoal.get(
-              goalDb.id,
-            ) ?? 0,
+      label: `Vklad (${itemDate})`,
 
-          targetAmount:
-            goalDb.targetAmount,
+      amount: contribution.amount,
 
-          icon:
-            "piggy-bank",
-        },
+      rawDate: utcDateToDateOnly(contribution.date),
+    };
+
+    const existingItems = contributionsByGoal.get(contribution.savingsGoalId);
+
+    if (existingItems) {
+      existingItems.push(item);
+
+      return;
+    }
+
+    contributionsByGoal.set(contribution.savingsGoalId, [item]);
+  });
+
+  return goalsDb.map((goalDb) => {
+    const monthlyItems = contributionsByGoal.get(goalDb.id) ?? [];
+
+    return {
+      goal: {
+        id: goalDb.id,
+
+        name: goalDb.name,
 
         /*
-         * Protože query obsahuje pouze jeden
-         * měsíc, vznikne maximálně jedna skupina.
+         * Celkový progress cíle se při změně
+         * měsíce nemění.
          */
-        groups:
-          monthlyItems.length > 0
-            ? [
-                {
-                  id:
-                    period.key,
+        currentAmount: totalByGoal.get(goalDb.id) ?? 0,
 
-                  monthLabel:
-                    period.label,
+        targetAmount: goalDb.targetAmount,
 
-                  items:
-                    monthlyItems,
-                },
-              ]
-            : [],
-      };
-    },
-  );
+        icon: "piggy-bank",
+      },
+
+      /*
+       * Protože query obsahuje pouze jeden
+       * měsíc, vznikne maximálně jedna skupina.
+       */
+      groups:
+        monthlyItems.length > 0
+          ? [
+              {
+                id: period.key,
+
+                monthLabel: period.label,
+
+                items: monthlyItems,
+              },
+            ]
+          : [],
+    };
+  });
 }

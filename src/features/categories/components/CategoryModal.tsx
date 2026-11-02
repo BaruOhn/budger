@@ -26,9 +26,7 @@ import type { Category, CategoryType } from "../types";
 
 import CategoryIconPicker from "./CategoryIconPicker";
 
-import {
-  MAX_CATEGORY_NAME_LENGTH,
-} from "../constants";
+import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -97,10 +95,7 @@ export default function CategoryModal({
         return current;
       }
 
-      return {
-        ...current,
-        form: undefined,
-      };
+      return { ...current, form: undefined };
     });
   };
 
@@ -112,11 +107,7 @@ export default function CategoryModal({
         return current;
       }
 
-      return {
-        ...current,
-        name: undefined,
-        form: undefined,
-      };
+      return { ...current, name: undefined, form: undefined };
     });
   };
 
@@ -135,9 +126,7 @@ export default function CategoryModal({
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      setErrors({
-        name: "Zadejte název kategorie.",
-      });
+      setErrors({ name: "Zadejte název kategorie." });
 
       window.requestAnimationFrame(() => {
         document.getElementById("cat-name")?.focus();
@@ -162,12 +151,7 @@ export default function CategoryModal({
 
     startTransition(async () => {
       try {
-        const payload = {
-          name: trimmedName,
-          type,
-          icon,
-          color,
-        };
+        const payload = { name: trimmedName, type, icon, color };
 
         if (category) {
           await updateCategory(walletId, category.id, payload);

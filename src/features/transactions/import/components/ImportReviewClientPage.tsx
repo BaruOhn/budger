@@ -11,10 +11,7 @@ export default function ImportReviewClientPage({
   walletId,
   data,
 }: ImportReviewClientPageProps) {
-  const review = useImportReview({
-    walletId,
-    data,
-  });
+  const review = useImportReview({ walletId, data });
 
   return (
     <div className="flex flex-col gap-4">
@@ -32,21 +29,13 @@ export default function ImportReviewClientPage({
         selectedCount={review.selectedRows.length}
         selectedType={review.selectedType}
         bulkCategories={review.bulkCategories}
-        onSelectVisibleRows={
-          review.selectVisibleRows
-        }
-        onClearSelection={
-          review.clearSelection
-        }
-        onApplyCategoryToSelectedRows={
-          review.applyCategoryToSelectedRows
-        }
+        onSelectVisibleRows={review.selectVisibleRows}
+        onClearSelection={review.clearSelection}
+        onApplyCategoryToSelectedRows={review.applyCategoryToSelectedRows}
         onConfirm={review.confirmImport}
         onFilterChange={review.changeFilter}
         onSearchChange={review.changeSearch}
-        onCategoryFilterChange={
-          review.changeCategoryFilter
-        }
+        onCategoryFilterChange={review.changeCategoryFilter}
       />
 
       <div className="flex flex-col gap-3">
@@ -54,20 +43,14 @@ export default function ImportReviewClientPage({
           <ImportTransactionCard
             key={row.id}
             row={row}
-            selected={review.selectedRowIds.includes(
-              row.id,
-            )}
+            selected={review.selectedRowIds.includes(row.id)}
             categories={data.options.categories}
             tags={data.options.tags}
             repeats={data.options.repeats}
             updateRow={review.updateRow}
             toggleTag={review.toggleTag}
-            onToggleSelected={() =>
-              review.toggleRowSelection(row.id)
-            }
-            onToggleIncluded={() =>
-              review.toggleIncluded(row.id)
-            }
+            onToggleSelected={() => review.toggleRowSelection(row.id)}
+            onToggleIncluded={() => review.toggleIncluded(row.id)}
           />
         ))}
       </div>
@@ -98,8 +81,7 @@ export default function ImportReviewClientPage({
               text-foreground-muted
             "
           >
-            Zkus zrušit hledání, změnit
-            kategorii nebo resetovat filtry.
+            Zkus zrušit hledání, změnit kategorii nebo resetovat filtry.
           </p>
 
           <Button
@@ -132,8 +114,7 @@ export default function ImportReviewClientPage({
             Načíst dalších{" "}
             {Math.min(
               PAGE_SIZE,
-              review.filteredRows.length -
-                review.visibleRows.length,
+              review.filteredRows.length - review.visibleRows.length,
             )}
           </Button>
         </div>

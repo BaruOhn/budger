@@ -1,9 +1,6 @@
 // src/features/transactions/import/parsers/universal.ts
 
-import type {
-  BankParser,
-  ParsedImportTransaction,
-} from "../types";
+import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
   parseCsvToObjects,
@@ -11,9 +8,7 @@ import {
   parseCzechDate,
 } from "../utils/csv";
 
-type UniversalTransactionType =
-  | "income"
-  | "expense";
+type UniversalTransactionType = "income" | "expense";
 
 export const universalParser: BankParser = {
   bankId: "universal",
@@ -21,93 +16,65 @@ export const universalParser: BankParser = {
   parse(input) {
     const rows = parseCsvToObjects(input);
 
-    return rows.map(
-      (row, index): ParsedImportTransaction => {
-        const rawDate = getRowValue(
-          row,
-          "date",
-          "datum",
-          "datum transakce",
-        );
+    return rows.map((row, index): ParsedImportTransaction => {
+      const rawDate = getRowValue(row, "date", "datum", "datum transakce");
 
-        if (!rawDate) {
-          throw new Error(
-            `Na řádku ${index + 2} chybí datum transakce.`,
-          );
-        }
+      if (!rawDate) {
+        throw new Error(`Na řádku ${index + 2} chybí datum transakce.`);
+      }
 
-        const rawAmountValue = getRowValue(
-          row,
-          "amount",
-          "castka",
-          "částka",
-          "objem",
-        );
+      const rawAmountValue = getRowValue(
+        row,
+        "amount",
+        "castka",
+        "částka",
+        "objem",
+      );
 
-        if (!rawAmountValue) {
-          throw new Error(
-            `Na řádku ${index + 2} chybí částka transakce.`,
-          );
-        }
+      if (!rawAmountValue) {
+        throw new Error(`Na řádku ${index + 2} chybí částka transakce.`);
+      }
 
-        const rawAmount =
-          parseCzechAmount(rawAmountValue);
+      const rawAmount = parseCzechAmount(rawAmountValue);
 
-        const rawType = getRowValue(
-          row,
-          "type",
-          "typ",
-        ).toLowerCase();
+      const rawType = getRowValue(row, "type", "typ").toLowerCase();
 
-        const type = resolveTransactionType(
-          rawType,
-          rawAmount,
-          index,
-        );
+      const type = resolveTransactionType(rawType, rawAmount, index);
 
-        const counterparty = getRowValue(
-          row,
-          "counterparty",
-          "protistrana",
-          "nazev protistrany",
-          "název protistrany",
-        );
+      const counterparty = getRowValue(
+        row,
+        "counterparty",
+        "protistrana",
+        "nazev protistrany",
+        "název protistrany",
+      );
 
-        const note = firstNonEmpty(
-          getRowValue(
-            row,
-            "note",
-            "poznamka",
-            "poznámka",
-            "popis",
-          ),
-          counterparty,
-        );
+      const note = firstNonEmpty(
+        getRowValue(row, "note", "poznamka", "poznámka", "popis"),
+        counterparty,
+      );
 
-        const variableSymbol = getRowValue(
-          row,
-          "variableSymbol",
-          "variable_symbol",
-          "variabilniSymbol",
-          "variabilníSymbol",
-          "variabilni_symbol",
-          "variabilní_symbol",
-          "vs",
-        );
+      const variableSymbol = getRowValue(
+        row,
+        "variableSymbol",
+        "variable_symbol",
+        "variabilniSymbol",
+        "variabilníSymbol",
+        "variabilni_symbol",
+        "variabilní_symbol",
+        "vs",
+      );
 
-        return {
-          date: parseCzechDate(rawDate),
-          amount: Math.abs(rawAmount),
-          type,
-          note: note || undefined,
-          counterparty:
-            counterparty || undefined,
-          variableSymbol:
-            variableSymbol || undefined,
-          rawData: row,
-        };
-      },
-    );
+      return {
+        date: parseCzechDate(rawDate),
+        amount: Math.abs(rawAmount),
+        type,
+        note: note || undefined,
+        counterparty: counterparty || undefined,
+        variableSymbol: variableSymbol || undefined,
+        rawData: row,
+      };
+    });
   },
 };
 
@@ -117,24 +84,14 @@ function resolveTransactionType(
   index: number,
 ): UniversalTransactionType {
   if (!rawType) {
-    return rawAmount < 0
-      ? "expense"
-      : "income";
+    return rawAmount < 0 ? "expense" : "income";
   }
 
-  if (
-    rawType === "income" ||
-    rawType === "prijem" ||
-    rawType === "příjem"
-  ) {
+  if (rawType === "income" || rawType === "prijem" || rawType === "příjem") {
     return "income";
   }
 
-  if (
-    rawType === "expense" ||
-    rawType === "vydaj" ||
-    rawType === "výdaj"
-  ) {
+  if (rawType === "expense" || rawType === "vydaj" || rawType === "výdaj") {
     return "expense";
   }
 
@@ -144,19 +101,12 @@ function resolveTransactionType(
   );
 }
 
-function getRowValue(
-  row: Record<string, string>,
-  ...keys: string[]
-): string {
-  const normalizedKeys = new Set(
-    keys.map(normalizeHeaderKey),
-  );
+function getRowValue(row: Record<string, string>, ...keys: string[]): string {
+  const normalizedKeys = new Set(keys.map(normalizeHeaderKey));
 
   const matchingEntry = Object.entries(row).find(
     ([key, value]) =>
-      normalizedKeys.has(
-        normalizeHeaderKey(key),
-      ) &&
+      normalizedKeys.has(normalizeHeaderKey(key)) &&
       value != null &&
       value.trim() !== "",
   );
@@ -164,9 +114,7 @@ function getRowValue(
   return matchingEntry?.[1]?.trim() ?? "";
 }
 
-function normalizeHeaderKey(
-  value: string,
-): string {
+function normalizeHeaderKey(value: string): string {
   return value
     .replace(/^\uFEFF/, "")
     .trim()

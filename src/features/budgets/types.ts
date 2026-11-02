@@ -1,16 +1,10 @@
 // src/features/budgets/types.ts
 
-import type {
-  CategoryIconId,
-} from "@/features/categories/category-icon-preset";
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-import type {
-  DateOnlyString,
-} from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  MonthKey,
-} from "@/lib/history/period";
+import type { MonthKey } from "@/lib/history/period";
 
 export interface BudgetItem {
   id: string;
@@ -35,10 +29,7 @@ export interface BudgetCategoryDetail {
   name: string;
   spent: number;
   total: number;
-  status:
-  | "safe"
-  | "danger"
-  | "neutral";
+  status: "safe" | "danger" | "neutral";
   icon: CategoryIconId;
   color: string;
 }
@@ -85,8 +76,5 @@ export interface BudgetEditData {
   id: string;
   name: string;
   totalAmount: number;
-  categoryLimits: Record<
-    string,
-    number
-  >;
+  categoryLimits: Record<string, number>;
 }

@@ -209,9 +209,7 @@ export default function WalletsClient({
                         text-white
                         shadow-md
                       "
-                    style={{
-                      backgroundColor: walletColor,
-                    }}
+                    style={{ backgroundColor: walletColor }}
                   >
                     <Wallet size={24} />
                   </div>
@@ -259,9 +257,7 @@ export default function WalletsClient({
                       h-1.5 w-full
                       opacity-70
                     "
-                  style={{
-                    backgroundColor: walletColor,
-                  }}
+                  style={{ backgroundColor: walletColor }}
                 />
               </article>
             );

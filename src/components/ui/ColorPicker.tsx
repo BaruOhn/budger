@@ -68,9 +68,7 @@ export function ColorPicker({
             >
               <span
                 aria-hidden="true"
-                style={{
-                  backgroundColor: itemColor,
-                }}
+                style={{ backgroundColor: itemColor }}
                 className={cn(
                   "block size-8 rounded-full",
                   "transition-[transform,opacity]",

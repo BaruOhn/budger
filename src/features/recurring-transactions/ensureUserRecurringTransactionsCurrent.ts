@@ -60,18 +60,12 @@ async function ensureUserRecurringTransactionsCurrentInternal(
       where: {
         status: RecurringGenerationRunStatus.SUCCESS,
 
-        finishedAt: {
-          not: null,
-        },
+        finishedAt: { not: null },
 
-        processedThrough: {
-          gte: targetDateUtc,
-        },
+        processedThrough: { gte: targetDateUtc },
 
         OR: [
-          {
-            scope: RecurringGenerationScope.GLOBAL,
-          },
+          { scope: RecurringGenerationScope.GLOBAL },
           {
             scope: RecurringGenerationScope.USER,
 
@@ -80,18 +74,9 @@ async function ensureUserRecurringTransactionsCurrentInternal(
         ],
       },
 
-      orderBy: [
-        {
-          processedThrough: "desc",
-        },
-        {
-          finishedAt: "desc",
-        },
-      ],
+      orderBy: [{ processedThrough: "desc" }, { finishedAt: "desc" }],
 
-      select: {
-        id: true,
-      },
+      select: { id: true },
     }),
 
     /*
@@ -105,18 +90,12 @@ async function ensureUserRecurringTransactionsCurrentInternal(
       where: {
         status: RecurringTransactionStatus.ACTIVE,
 
-        nextDate: {
-          lte: targetDateUtc,
-        },
+        nextDate: { lte: targetDateUtc },
 
-        wallet: {
-          userId,
-        },
+        wallet: { userId },
       },
 
-      select: {
-        id: true,
-      },
+      select: { id: true },
     }),
   ]);
 
@@ -125,11 +104,7 @@ async function ensureUserRecurringTransactionsCurrentInternal(
    * žádný dosud splatný plán uživatele.
    */
   if (successfulCoverage && !duePlan) {
-    return {
-      targetDate,
-      didRun: false,
-      generationResult: null,
-    };
+    return { targetDate, didRun: false, generationResult: null };
   }
 
   const generationResult = await generateDueRecurringTransactions({
@@ -153,11 +128,7 @@ async function ensureUserRecurringTransactionsCurrentInternal(
     );
   }
 
-  return {
-    targetDate,
-    didRun: true,
-    generationResult,
-  };
+  return { targetDate, didRun: true, generationResult };
 }
 
 /**

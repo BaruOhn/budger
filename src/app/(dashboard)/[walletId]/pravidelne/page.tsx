@@ -10,7 +10,7 @@ export default async function RecurringPage({
   params: Promise<{ walletId: string }>;
 }) {
   const { walletId } = await params;
-  
+
   // Načtení dat z databáze
   const data = await getRecurringPageData(walletId);
 

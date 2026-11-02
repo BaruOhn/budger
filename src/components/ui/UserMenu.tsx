@@ -1,19 +1,9 @@
 // src/components/ui/UserMenu.tsx
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
-import {
-  User,
-  Moon,
-  Sun,
-  LogOut,
-  ChevronRight,
-} from "lucide-react";
+import { User, Moon, Sun, LogOut, ChevronRight } from "lucide-react";
 
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
@@ -31,52 +21,30 @@ export function UserMenu() {
 
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const userName =
-    session?.user?.name ||
-    session?.user?.email ||
-    "Uživatel";
+  const userName = session?.user?.name || session?.user?.email || "Uživatel";
 
   useEffect(() => {
-    const handleClickOutside = (
-      event: MouseEvent,
-    ) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(
-          event.target as Node,
-        )
-      ) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside,
-    );
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside,
-      );
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   const isDark = resolvedTheme === "dark";
 
   const handleSignOut = async () => {
-    await signOut({
-      callbackUrl: "/login",
-      redirect: true,
-    });
+    await signOut({ callbackUrl: "/login", redirect: true });
   };
 
   return (
-    <div
-      ref={menuRef}
-      className="relative cursor-pointer"
-    >
+    <div ref={menuRef} className="relative cursor-pointer">
       <button
         type="button"
         onClick={() => {
@@ -131,9 +99,7 @@ export function UserMenu() {
                 </div>
 
                 <div className="flex min-w-0 flex-col items-start leading-tight">
-                  <span className="block max-w-35 truncate">
-                    {userName}
-                  </span>
+                  <span className="block max-w-35 truncate">{userName}</span>
 
                   <span className="text-[10px] font-medium text-foreground-muted">
                     Zobrazit profil
@@ -168,22 +134,12 @@ export function UserMenu() {
               )}
             >
               {isDark ? (
-                <Sun
-                  size={18}
-                  className="text-foreground-muted"
-                />
+                <Sun size={18} className="text-foreground-muted" />
               ) : (
-                <Moon
-                  size={18}
-                  className="text-foreground-muted"
-                />
+                <Moon size={18} className="text-foreground-muted" />
               )}
 
-              <span>
-                {isDark
-                  ? "Světlý režim"
-                  : "Tmavý režim"}
-              </span>
+              <span>{isDark ? "Světlý režim" : "Tmavý režim"}</span>
             </button>
           </div>
 

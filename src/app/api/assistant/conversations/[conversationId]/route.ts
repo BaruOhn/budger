@@ -9,11 +9,7 @@ import {
 
 export async function GET(
   _request: Request,
-  {
-    params,
-  }: {
-    params: Promise<{ conversationId: string }>;
-  }
+  { params }: { params: Promise<{ conversationId: string }> },
 ) {
   try {
     const { conversationId } = await params;
@@ -23,7 +19,7 @@ export async function GET(
     if (!conversation) {
       return NextResponse.json(
         { error: "Konverzace nebyla nalezena." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -33,18 +29,14 @@ export async function GET(
 
     return NextResponse.json(
       { error: "Nepodařilo se načíst konverzaci." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function PATCH(
   request: Request,
-  {
-    params,
-  }: {
-    params: Promise<{ conversationId: string }>;
-  }
+  { params }: { params: Promise<{ conversationId: string }> },
 ) {
   try {
     const { conversationId } = await params;
@@ -56,7 +48,7 @@ export async function PATCH(
     if (!title) {
       return NextResponse.json(
         { error: "Název konverzace nesmí být prázdný." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -68,7 +60,7 @@ export async function PATCH(
     if (!conversation) {
       return NextResponse.json(
         { error: "Konverzace nebyla nalezena." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -78,18 +70,14 @@ export async function PATCH(
 
     return NextResponse.json(
       { error: "Nepodařilo se přejmenovat konverzaci." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function DELETE(
   _request: Request,
-  {
-    params,
-  }: {
-    params: Promise<{ conversationId: string }>;
-  }
+  { params }: { params: Promise<{ conversationId: string }> },
 ) {
   try {
     const { conversationId } = await params;
@@ -99,7 +87,7 @@ export async function DELETE(
     if (!deleted) {
       return NextResponse.json(
         { error: "Konverzace nebyla nalezena." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -109,7 +97,7 @@ export async function DELETE(
 
     return NextResponse.json(
       { error: "Nepodařilo se smazat konverzaci." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

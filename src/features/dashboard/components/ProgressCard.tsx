@@ -1,22 +1,12 @@
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
-import {
-  calculatePercentage,
-  formatCurrency,
-} from "@/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import { ChevronRight } from "lucide-react";
 import { ProgressCardData } from "../types";
 import { cn } from "@/lib/utils";
 
-export function ProgressCard({
-  data,
-}: {
-  data: ProgressCardData;
-}) {
-  const progress = calculatePercentage(
-    data.currentAmount,
-    data.targetAmount,
-  );
+export function ProgressCard({ data }: { data: ProgressCardData }) {
+  const progress = calculatePercentage(data.currentAmount, data.targetAmount);
 
   const isSavings = data.variant === "savings";
 
@@ -27,10 +17,7 @@ export function ProgressCard({
           {data.title}
         </h2>
 
-        <ChevronRight
-          className="text-foreground-muted"
-          size={20}
-        />
+        <ChevronRight className="text-foreground-muted" size={20} />
       </div>
 
       <div className="flex flex-wrap items-baseline gap-x-3">
@@ -46,13 +33,7 @@ export function ProgressCard({
 
       <div className="mt-6">
         <div className="mb-2 flex justify-between text-xs font-black">
-          <span
-            className={cn(
-              isSavings
-                ? "text-success"
-                : "text-primary",
-            )}
-          >
+          <span className={cn(isSavings ? "text-success" : "text-primary")}>
             {progress}%
           </span>
         </div>

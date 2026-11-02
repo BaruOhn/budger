@@ -3,8 +3,8 @@
  * @param options.decimals - Zda zobrazovat haléře (defaultně ne pro čistší UI)
  */
 export function formatCurrency(
-  value: number, 
-  options: { decimals?: boolean } = {}
+  value: number,
+  options: { decimals?: boolean } = {},
 ): string {
   return new Intl.NumberFormat("cs-CZ", {
     style: "currency",

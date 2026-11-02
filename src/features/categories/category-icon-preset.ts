@@ -112,7 +112,7 @@ export const CATEGORY_ICON_PRESET = [
     id: "mailbox",
     label: "Poštovní schránka",
     group: "home",
-    keywords: ["email", "pošta", "schránka", "dopis", "předplatné"]
+    keywords: ["email", "pošta", "schránka", "dopis", "předplatné"],
   },
 
   // Jídlo

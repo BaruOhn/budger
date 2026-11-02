@@ -55,21 +55,9 @@ export async function getRecurringPageData(
 
   const [itemsDb, categoriesDb] = await Promise.all([
     prisma.recurringTransaction.findMany({
-      where: {
-        walletId,
-      },
+      where: { walletId },
 
-      orderBy: [
-        {
-          status: "asc",
-        },
-        {
-          nextDate: "asc",
-        },
-        {
-          name: "asc",
-        },
-      ],
+      orderBy: [{ status: "asc" }, { nextDate: "asc" }, { name: "asc" }],
 
       select: {
         id: true,
@@ -85,39 +73,18 @@ export async function getRecurringPageData(
 
         categoryId: true,
 
-        category: {
-          select: {
-            name: true,
-            icon: true,
-            color: true,
-          },
-        },
+        category: { select: { name: true, icon: true, color: true } },
 
-        _count: {
-          select: {
-            occurrences: true,
-          },
-        },
+        _count: { select: { occurrences: true } },
       },
     }),
 
     prisma.category.findMany({
-      where: {
-        walletId,
-        archivedAt: null,
-      },
+      where: { walletId, archivedAt: null },
 
-      orderBy: {
-        name: "asc",
-      },
+      orderBy: { name: "asc" },
 
-      select: {
-        id: true,
-        name: true,
-        type: true,
-        icon: true,
-        color: true,
-      },
+      select: { id: true, name: true, type: true, icon: true, color: true },
     }),
   ]);
 
@@ -171,8 +138,5 @@ export async function getRecurringPageData(
     };
   });
 
-  return {
-    items,
-    categories,
-  };
+  return { items, categories };
 }

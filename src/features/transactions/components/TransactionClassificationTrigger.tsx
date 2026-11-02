@@ -97,9 +97,7 @@ const TransactionClassificationTrigger = forwardRef<
               {tags.slice(0, 4).map((tag) => (
                 <span
                   key={tag.id}
-                  style={{
-                    backgroundColor: tag.color,
-                  }}
+                  style={{ backgroundColor: tag.color }}
                   className="
                           size-3 rounded-full
                           ring-2 ring-surface-subtle

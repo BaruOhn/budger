@@ -1,6 +1,4 @@
-import type {
-  DateOnlyString,
-} from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/dateOnly";
 
 export interface SavingsGoal {
   id: string;
@@ -42,10 +40,7 @@ export interface CreateSavingsGoalInput {
   name: string;
   targetAmount: number;
 
-  initialContribution?: {
-    amount: number;
-    date: DateOnlyString;
-  };
+  initialContribution?: { amount: number; date: DateOnlyString };
 }
 
 export interface UpdateSavingsGoalInput {

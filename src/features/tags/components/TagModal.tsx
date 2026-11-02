@@ -68,11 +68,7 @@ export default function TagModal({
         return current;
       }
 
-      return {
-        ...current,
-        name: undefined,
-        form: undefined,
-      };
+      return { ...current, name: undefined, form: undefined };
     });
   };
 
@@ -84,10 +80,7 @@ export default function TagModal({
         return current;
       }
 
-      return {
-        ...current,
-        form: undefined,
-      };
+      return { ...current, form: undefined };
     });
   };
 
@@ -101,9 +94,7 @@ export default function TagModal({
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      setErrors({
-        name: "Zadejte název štítku.",
-      });
+      setErrors({ name: "Zadejte název štítku." });
 
       window.requestAnimationFrame(() => {
         document.getElementById("tag-name")?.focus();
@@ -128,10 +119,7 @@ export default function TagModal({
 
     startTransition(async () => {
       try {
-        const payload = {
-          name: trimmedName,
-          color,
-        };
+        const payload = { name: trimmedName, color };
 
         if (isEditing && tag) {
           await updateTag(walletId, tag.id, payload);

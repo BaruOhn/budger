@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  useCallback,
-  useMemo,
-} from "react";
+import { useCallback, useMemo } from "react";
 
-import type {
-  ChartConfiguration,
-} from "chart.js";
+import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "./ChartCanvas";
 
@@ -34,8 +29,7 @@ export interface DoughnutChartSegment {
 
 interface DoughnutChartProps {
   ariaLabel: string;
-  segments:
-    DoughnutChartSegment[];
+  segments: DoughnutChartSegment[];
 
   className?: string;
 
@@ -44,9 +38,7 @@ interface DoughnutChartProps {
   borderColor?: string;
   borderWidth?: number;
 
-  tooltipValueFormatter?: (
-    value: number,
-  ) => string;
+  tooltipValueFormatter?: (value: number) => string;
 }
 
 export default function DoughnutChart({
@@ -62,99 +54,62 @@ export default function DoughnutChart({
 
   tooltipValueFormatter,
 }: DoughnutChartProps) {
-  const normalizedSegments =
-    useMemo(
-      () =>
-        segments.map(
-          (segment) => ({
-            ...segment,
+  const normalizedSegments = useMemo(
+    () =>
+      segments.map((segment) => ({
+        ...segment,
 
-            value: Math.max(
-              segment.value,
-              0,
-            ),
-          }),
-        ),
-      [segments],
-    );
+        value: Math.max(segment.value, 0),
+      })),
+    [segments],
+  );
 
   const createConfig = useCallback(
-    (
-      theme: ChartThemeColors,
-    ): ChartConfiguration<"doughnut"> => {
-      const total =
-        normalizedSegments.reduce(
-          (sum, segment) =>
-            sum +
-            segment.value,
-          0,
-        );
+    (theme: ChartThemeColors): ChartConfiguration<"doughnut"> => {
+      const total = normalizedSegments.reduce(
+        (sum, segment) => sum + segment.value,
+        0,
+      );
 
       const safeSegments =
         total > 0
-          ? normalizedSegments.map(
-              (
-                segment,
-                index,
-              ) => ({
-                ...segment,
+          ? normalizedSegments.map((segment, index) => ({
+              ...segment,
 
-                resolvedColor:
-                  resolveChartColor(
-                    theme,
-                    {
-                      color:
-                        segment.color,
+              resolvedColor: resolveChartColor(theme, {
+                color: segment.color,
 
-                      themeColor:
-                        segment.themeColor,
+                themeColor: segment.themeColor,
 
-                      fallbackIndex:
-                        index,
-                    },
-                  ),
+                fallbackIndex: index,
               }),
-            )
+            }))
           : [
               {
                 label: "Bez dat",
                 value: 1,
 
-                resolvedColor:
-                  theme.surfaceActive,
+                resolvedColor: theme.surfaceActive,
               },
             ];
 
-      const resolvedBorderColor =
-        borderColor ??
-        theme.surface;
+      const resolvedBorderColor = borderColor ?? theme.surface;
 
       return {
         type: "doughnut",
 
         data: {
-          labels:
-            safeSegments.map(
-              (segment) =>
-                segment.label,
-            ),
+          labels: safeSegments.map((segment) => segment.label),
 
           datasets: [
             {
-              data:
-                safeSegments.map(
-                  (segment) =>
-                    segment.value,
-                ),
+              data: safeSegments.map((segment) => segment.value),
 
-              backgroundColor:
-                safeSegments.map(
-                  (segment) =>
-                    segment.resolvedColor,
-                ),
+              backgroundColor: safeSegments.map(
+                (segment) => segment.resolvedColor,
+              ),
 
-              borderColor:
-                resolvedBorderColor,
+              borderColor: resolvedBorderColor,
 
               borderWidth,
 
@@ -162,8 +117,7 @@ export default function DoughnutChart({
 
               hoverOffset: 4,
 
-              hoverBorderWidth:
-                borderWidth,
+              hoverBorderWidth: borderWidth,
             },
           ],
         },
@@ -171,33 +125,23 @@ export default function DoughnutChart({
         options: {
           responsive: true,
 
-          maintainAspectRatio:
-            false,
+          maintainAspectRatio: false,
 
           cutout,
 
-          interaction: {
-            mode: "nearest",
-            intersect: true,
-          },
+          interaction: { mode: "nearest", intersect: true },
 
           plugins: {
-            legend: {
-              display: false,
-            },
+            legend: { display: false },
 
             tooltip: {
-              backgroundColor:
-                theme.surface,
+              backgroundColor: theme.surface,
 
-              titleColor:
-                theme.foreground,
+              titleColor: theme.foreground,
 
-              bodyColor:
-                theme.foregroundMuted,
+              bodyColor: theme.foregroundMuted,
 
-              borderColor:
-                theme.border,
+              borderColor: theme.border,
 
               borderWidth: 1,
 
@@ -208,25 +152,13 @@ export default function DoughnutChart({
               boxPadding: 6,
 
               callbacks: {
-                label: (
-                  context,
-                ) => {
-                  const label =
-                    context.label ??
-                    "";
+                label: (context) => {
+                  const label = context.label ?? "";
 
-                  const value =
-                    Number(
-                      context.raw ??
-                        0,
-                    );
+                  const value = Number(context.raw ?? 0);
 
-                  if (
-                    tooltipValueFormatter
-                  ) {
-                    return `${label}: ${tooltipValueFormatter(
-                      value,
-                    )}`;
+                  if (tooltipValueFormatter) {
+                    return `${label}: ${tooltipValueFormatter(value)}`;
                   }
 
                   return `${label}: ${value}`;

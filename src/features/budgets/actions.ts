@@ -33,13 +33,7 @@ function isPrismaWriteConflict(error: unknown): boolean {
     return false;
   }
 
-  return (
-    (
-      error as {
-        code?: unknown;
-      }
-    ).code === "P2034"
-  );
+  return (error as { code?: unknown }).code === "P2034";
 }
 
 async function runSerializableWithRetry<T>(
@@ -100,10 +94,7 @@ function normalizeCategoryLimits(
       return;
     }
 
-    normalized.push({
-      categoryId,
-      amount,
-    });
+    normalized.push({ categoryId, amount });
 
     allocatedAmount += amount;
   });
@@ -135,9 +126,7 @@ async function requireValidExpenseCategories(
 
       type: "expense",
 
-      id: {
-        in: categoryIds,
-      },
+      id: { in: categoryIds },
     },
 
     select: {
@@ -205,9 +194,7 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
 
         endDate: period.endExclusive,
 
-        categoryLimits: {
-          create: categoryLimits,
-        },
+        categoryLimits: { create: categoryLimits },
       },
     });
   });
@@ -232,86 +219,53 @@ export async function updateBudget(
     data.totalAmount,
     data.categoryLimits,
   );
-  
-  const budget =
-  await runSerializableWithRetry(
-    async (tx) => {
-      const existingBudget =
-        await tx.budget.findFirst({
-          where: {
-            id:
-              budgetId,
 
-            walletId,
-          },
+  const budget = await runSerializableWithRetry(async (tx) => {
+    const existingBudget = await tx.budget.findFirst({
+      where: {
+        id: budgetId,
 
-          select: {
-            id:
-              true,
-
-            categoryLimits: {
-              select: {
-                categoryId:
-                  true,
-              },
-            },
-          },
-        });
-
-      if (
-        !existingBudget
-      ) {
-        throw new Error(
-          "Rozpočet nebyl nalezen.",
-        );
-      }
-
-      const existingCategoryIds =
-        new Set(
-          existingBudget
-            .categoryLimits
-            .map(
-              (limit) =>
-                limit.categoryId,
-            ),
-        );
-
-      await requireValidExpenseCategories(
-        tx,
         walletId,
-        categoryLimits,
-        existingCategoryIds,
-      );
+      },
 
-      await tx.budgetCategoryLimit.deleteMany({
-        where: {
-          budgetId,
-        },
-      });
+      select: {
+        id: true,
 
-      return tx.budget.update({
-        where: {
-          id:
-            existingBudget.id,
-        },
+        categoryLimits: { select: { categoryId: true } },
+      },
+    });
 
-        data: {
-          name,
+    if (!existingBudget) {
+      throw new Error("Rozpočet nebyl nalezen.");
+    }
 
-          totalAmount:
-            data.totalAmount,
+    const existingCategoryIds = new Set(
+      existingBudget.categoryLimits.map((limit) => limit.categoryId),
+    );
 
-          lastActivityAt:
-            new Date(),
+    await requireValidExpenseCategories(
+      tx,
+      walletId,
+      categoryLimits,
+      existingCategoryIds,
+    );
 
-          categoryLimits: {
-            create:
-              categoryLimits,
-          },
-        },
-      });
-    },
-  );
+    await tx.budgetCategoryLimit.deleteMany({ where: { budgetId } });
+
+    return tx.budget.update({
+      where: { id: existingBudget.id },
+
+      data: {
+        name,
+
+        totalAmount: data.totalAmount,
+
+        lastActivityAt: new Date(),
+
+        categoryLimits: { create: categoryLimits },
+      },
+    });
+  });
 
   revalidateBudgetViews(walletId, budget.id);
 
@@ -329,34 +283,19 @@ export async function setBudgetTransactionIncluded(
   await prisma.$transaction(async (tx) => {
     const [budget, transaction] = await Promise.all([
       tx.budget.findFirst({
-        where: {
-          id: budgetId,
-          walletId,
-        },
+        where: { id: budgetId, walletId },
         select: {
           id: true,
           startDate: true,
           endDate: true,
 
-          categoryLimits: {
-            select: {
-              categoryId: true,
-            },
-          },
+          categoryLimits: { select: { categoryId: true } },
         },
       }),
 
       tx.transaction.findFirst({
-        where: {
-          id: transactionId,
-          walletId,
-        },
-        select: {
-          id: true,
-          type: true,
-          date: true,
-          categoryId: true,
-        },
+        where: { id: transactionId, walletId },
+        select: { id: true, type: true, date: true, categoryId: true },
       }),
     ]);
 
@@ -383,37 +322,22 @@ export async function setBudgetTransactionIncluded(
 
     if (included) {
       await tx.budgetTransactionExclusion.deleteMany({
-        where: {
-          budgetId,
-          transactionId,
-        },
+        where: { budgetId, transactionId },
       });
     } else {
       await tx.budgetTransactionExclusion.upsert({
-        where: {
-          budgetId_transactionId: {
-            budgetId,
-            transactionId,
-          },
-        },
+        where: { budgetId_transactionId: { budgetId, transactionId } },
 
         update: {},
 
-        create: {
-          budgetId,
-          transactionId,
-        },
+        create: { budgetId, transactionId },
       });
     }
 
     await tx.budget.update({
-      where: {
-        id: budget.id,
-      },
+      where: { id: budget.id },
 
-      data: {
-        lastActivityAt: new Date(),
-      },
+      data: { lastActivityAt: new Date() },
     });
   });
 
@@ -424,10 +348,7 @@ export async function deleteBudget(walletId: string, budgetId: string) {
   await requireWalletAccess(walletId);
 
   const result = await prisma.budget.deleteMany({
-    where: {
-      id: budgetId,
-      walletId,
-    },
+    where: { id: budgetId, walletId },
   });
 
   if (result.count === 0) {

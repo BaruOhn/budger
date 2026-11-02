@@ -234,11 +234,7 @@ export default function SavingsClientPage({
 
       <FloatingActionButton
         actions={[
-          {
-            id: "add-contribution",
-            label: "Přidat vklad",
-            icon: "plus",
-          },
+          { id: "add-contribution", label: "Přidat vklad", icon: "plus" },
           {
             id: "create-saving-goal",
             label: "Nový cíl spoření",

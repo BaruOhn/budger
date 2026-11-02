@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-} from "react";
+import { useEffect, useRef } from "react";
 
-import {
-  Paperclip,
-  SendHorizontal,
-} from "lucide-react";
+import { Paperclip, SendHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -23,19 +17,16 @@ export default function ChatInput({
   onSend: () => void;
   isLoading: boolean;
 }) {
-  const textareaRef =
-    useRef<HTMLTextAreaElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!textareaRef.current) {
       return;
     }
 
-    textareaRef.current.style.height =
-      "auto";
+    textareaRef.current.style.height = "auto";
 
-    textareaRef.current.style.height =
-      `${textareaRef.current.scrollHeight}px`;
+    textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
   }, [value]);
 
   return (
@@ -70,9 +61,7 @@ export default function ChatInput({
             ref={textareaRef}
             rows={1}
             value={value}
-            onChange={(event) =>
-              onChange(event.target.value)
-            }
+            onChange={(event) => onChange(event.target.value)}
             placeholder="Zeptejte se Budgera na cokoliv..."
             className={cn(
               "max-h-60 w-full resize-none",
@@ -96,9 +85,7 @@ export default function ChatInput({
 
           <button
             type="button"
-            disabled={
-              !value.trim() || isLoading
-            }
+            disabled={!value.trim() || isLoading}
             onClick={onSend}
             aria-label="Odeslat zprávu"
             className={cn(
@@ -119,10 +106,8 @@ export default function ChatInput({
         </div>
 
         <p className="mt-3 text-center text-[11px] font-medium text-foreground-disabled">
-          Budger je asistent, nikoliv finanční
-          poradce. Může chybovat, proto si
-          důležité informace a výstupy vždy
-          ověřte.
+          Budger je asistent, nikoliv finanční poradce. Může chybovat, proto si
+          důležité informace a výstupy vždy ověřte.
         </p>
       </div>
     </div>

@@ -1,8 +1,4 @@
-import {
-  Edit2,
-  PlusCircle,
-  Trash2,
-} from "lucide-react";
+import { Edit2, PlusCircle, Trash2 } from "lucide-react";
 
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -95,10 +91,7 @@ export default function SavingsContributionItem({
             text-success
           "
         >
-          <PlusCircle
-            size={22}
-            strokeWidth={2.5}
-          />
+          <PlusCircle size={22} strokeWidth={2.5} />
         </div>
 
         <div className="min-w-0">

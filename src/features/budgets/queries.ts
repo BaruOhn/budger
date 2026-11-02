@@ -40,14 +40,9 @@ export async function getBudgetsPageData({
 
   const [categoriesDb, budgetsDb, transactionsDb] = await Promise.all([
     prisma.category.findMany({
-      where: {
-        walletId,
-        type: "expense",
-      },
+      where: { walletId, type: "expense" },
 
-      orderBy: {
-        name: "asc",
-      },
+      orderBy: { name: "asc" },
     }),
 
     prisma.budget.findMany({
@@ -57,18 +52,9 @@ export async function getBudgetsPageData({
         endDate: period.endExclusive,
       },
 
-      include: {
-        categoryLimits: true,
-      },
+      include: { categoryLimits: true },
 
-      orderBy: [
-        {
-          lastActivityAt: "desc",
-        },
-        {
-          createdAt: "desc",
-        },
-      ],
+      orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
     }),
 
     /*
@@ -83,21 +69,14 @@ export async function getBudgetsPageData({
         walletId,
         type: "expense",
 
-        date: {
-          gte: period.start,
-          lt: period.endExclusive,
-        },
+        date: { gte: period.start, lt: period.endExclusive },
       },
 
       select: {
         amount: true,
         categoryId: true,
 
-        budgetExclusions: {
-          select: {
-            budgetId: true,
-          },
-        },
+        budgetExclusions: { select: { budgetId: true } },
       },
     }),
   ]);
@@ -165,10 +144,7 @@ export async function getBudgetsPageData({
     archived: category.archivedAt !== null,
   }));
 
-  return {
-    budgets,
-    categories,
-  };
+  return { budgets, categories };
 }
 
 /**
@@ -193,18 +169,9 @@ export async function getBudgetDetailData(
   await requireWalletAccess(walletId);
 
   const budgetDb = await prisma.budget.findFirst({
-    where: {
-      id: budgetId,
-      walletId,
-    },
+    where: { id: budgetId, walletId },
 
-    include: {
-      categoryLimits: {
-        include: {
-          category: true,
-        },
-      },
-    },
+    include: { categoryLimits: { include: { category: true } } },
   });
 
   if (!budgetDb) {
@@ -225,25 +192,16 @@ export async function getBudgetDetailData(
             walletId,
             type: "expense",
 
-            categoryId: {
-              in: categoryIds,
-            },
+            categoryId: { in: categoryIds },
 
-            date: {
-              gte: budgetDb.startDate,
-              lt: budgetDb.endDate,
-            },
+            date: { gte: budgetDb.startDate, lt: budgetDb.endDate },
 
             /*
              * Záznam transakce zůstává zachovaný.
              * Výjimka ji odstraní pouze z tohoto
              * konkrétního rozpočtu.
              */
-            budgetExclusions: {
-              none: {
-                budgetId: budgetDb.id,
-              },
-            },
+            budgetExclusions: { none: { budgetId: budgetDb.id } },
           },
 
           select: {
@@ -253,23 +211,10 @@ export async function getBudgetDetailData(
             note: true,
             categoryId: true,
 
-            category: {
-              select: {
-                name: true,
-                icon: true,
-                color: true,
-              },
-            },
+            category: { select: { name: true, icon: true, color: true } },
           },
 
-          orderBy: [
-            {
-              date: "desc",
-            },
-            {
-              createdAt: "desc",
-            },
-          ],
+          orderBy: [{ date: "desc" }, { createdAt: "desc" }],
         });
 
   const spentByCategory = new Map<string, number>();

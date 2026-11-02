@@ -31,10 +31,7 @@ export default function CategoryIcon({
         "inline-flex shrink-0 items-center justify-center",
         className,
       )}
-      style={{
-        width: size,
-        height: size,
-      }}
+      style={{ width: size, height: size }}
     >
       <Icon
         weight="BoldDuotone"

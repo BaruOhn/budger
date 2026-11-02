@@ -3,59 +3,37 @@ import PageHeader from "@/components/ui/PageHeader";
 
 import SavingsClientPage from "@/features/savings/components/SavingsClientPage";
 
-import {
-  getSavingsPageData,
-} from "@/features/savings/queries";
+import { getSavingsPageData } from "@/features/savings/queries";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/history/period";
 
-type SavingsSearchParams =
-  Record<
-    string,
-    string | string[] | undefined
-  >;
+type SavingsSearchParams = Record<string, string | string[] | undefined>;
 
 interface SavingsPageProps {
-  params: Promise<{
-    walletId: string;
-  }>;
+  params: Promise<{ walletId: string }>;
 
-  searchParams: Promise<
-    SavingsSearchParams
-  >;
+  searchParams: Promise<SavingsSearchParams>;
 }
 
 export default async function SavingsPage({
   params,
   searchParams,
 }: SavingsPageProps) {
-  const [
-    routeParams,
-    resolvedSearchParams,
-  ] = await Promise.all([
+  const [routeParams, resolvedSearchParams] = await Promise.all([
     params,
     searchParams,
   ]);
 
-  const {
-    walletId,
-  } = routeParams;
+  const { walletId } = routeParams;
 
-  const period =
-    resolveHistoryPeriod(
-      resolvedSearchParams[
-        HISTORY_MONTH_QUERY_PARAM
-      ],
-    );
+  const period = resolveHistoryPeriod(
+    resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
+  );
 
-  const savingsData =
-    await getSavingsPageData({
-      walletId,
-      period,
-    });
+  const savingsData = await getSavingsPageData({ walletId, period });
 
   return (
     <div className="relative flex flex-col gap-6">
@@ -65,18 +43,10 @@ export default async function SavingsPage({
         rightContent={
           <MonthPicker
             value={period.key}
-            options={
-              period.availableMonths
-            }
-            olderMonthKey={
-              period.olderMonthKey
-            }
-            newerMonthKey={
-              period.newerMonthKey
-            }
-            searchParams={
-              resolvedSearchParams
-            }
+            options={period.availableMonths}
+            olderMonthKey={period.olderMonthKey}
+            newerMonthKey={period.newerMonthKey}
+            searchParams={resolvedSearchParams}
           />
         }
       />
@@ -85,9 +55,7 @@ export default async function SavingsPage({
         data={savingsData}
         walletId={walletId}
         monthKey={period.key}
-        monthLabel={
-          period.label
-        }
+        monthLabel={period.label}
       />
     </div>
   );

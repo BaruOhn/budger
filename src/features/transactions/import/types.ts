@@ -1,33 +1,16 @@
-import type {
-  Prisma,
-} from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
-import type {
-  DateOnlyString,
-} from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  ImportBankId,
-} from "../constants";
+import type { ImportBankId } from "../constants";
 
-export type {
-  DateOnlyString,
-} from "@/lib/dateOnly";
+export type { DateOnlyString } from "@/lib/dateOnly";
 
-export type ImportTransactionType =
-  | "income"
-  | "expense";
+export type ImportTransactionType = "income" | "expense";
 
-export type TransactionImportStatus =
-  | "pending"
-  | "confirmed"
-  | "cancelled";
+export type TransactionImportStatus = "pending" | "confirmed" | "cancelled";
 
-export type RepeatValue =
-  | "none"
-  | "weekly"
-  | "monthly"
-  | "yearly";
+export type RepeatValue = "none" | "weekly" | "monthly" | "yearly";
 
 export interface ParsedImportTransaction {
   date: DateOnlyString;
@@ -42,17 +25,11 @@ export interface ParsedImportTransaction {
 export interface BankParser {
   bankId: ImportBankId;
 
-  parse: (
-    input: string,
-  ) => ParsedImportTransaction[];
+  parse: (input: string) => ParsedImportTransaction[];
 }
 
 export type ReviewFilter =
-  | "all"
-  | "missing-category"
-  | "income"
-  | "expense"
-  | "excluded";
+  "all" | "missing-category" | "income" | "expense" | "excluded";
 
 export interface ImportReviewCategoryOption {
   value: string;
@@ -94,14 +71,11 @@ export interface ImportReviewData {
   };
 
   options: {
-    categories:
-      ImportReviewCategoryOption[];
+    categories: ImportReviewCategoryOption[];
 
-    tags:
-      ImportReviewTagOption[];
+    tags: ImportReviewTagOption[];
 
-    repeats:
-      ImportReviewRepeatOption[];
+    repeats: ImportReviewRepeatOption[];
   };
 }
 
@@ -150,9 +124,7 @@ export interface ImportReviewClientPageProps {
   data: ImportReviewData;
 }
 
-export type UpdateEditableImportRow = <
-  K extends keyof EditableImportRow,
->(
+export type UpdateEditableImportRow = <K extends keyof EditableImportRow>(
   rowId: string,
   key: K,
   value: EditableImportRow[K],

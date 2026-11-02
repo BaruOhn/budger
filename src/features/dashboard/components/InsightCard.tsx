@@ -2,11 +2,7 @@ import Card from "@/components/ui/Card";
 import { Lightbulb } from "lucide-react";
 import { DashboardInsight } from "../types";
 
-export function InsightCard({
-  data,
-}: {
-  data: DashboardInsight;
-}) {
+export function InsightCard({ data }: { data: DashboardInsight }) {
   return (
     <Card className="bg-info-subtle p-6">
       <div className="flex items-start gap-5">

@@ -1,7 +1,4 @@
-import {
-  ChevronDown,
-  Tag,
-} from "lucide-react";
+import { ChevronDown, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ImportReviewCategoryOption } from "../types";
 
@@ -47,18 +44,13 @@ export function CategoryPicker({
     >
       <Tag
         size={12}
-        className={cn(
-          "mr-2 shrink-0",
-          missing ? "opacity-100" : "opacity-50",
-        )}
+        className={cn("mr-2 shrink-0", missing ? "opacity-100" : "opacity-50")}
       />
 
       <select
         value={value}
         disabled={disabled}
-        onChange={(event) =>
-          onChange(event.target.value)
-        }
+        onChange={(event) => onChange(event.target.value)}
         className={cn(
           "w-full appearance-none",
           "bg-transparent pr-6 outline-none",
@@ -67,16 +59,11 @@ export function CategoryPicker({
         )}
       >
         <option value="">
-          {missing
-            ? "Vyberte kategorii!"
-            : "Bez kategorie"}
+          {missing ? "Vyberte kategorii!" : "Bez kategorie"}
         </option>
 
         {categories.map((category) => (
-          <option
-            key={category.value}
-            value={category.value}
-          >
+          <option key={category.value} value={category.value}>
             {category.label}
           </option>
         ))}

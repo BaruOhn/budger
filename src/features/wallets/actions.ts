@@ -41,18 +41,9 @@ export async function createWallet(data: CreateWalletInput) {
               id: true,
 
               categories: {
-                where: {
-                  archivedAt: null,
-                },
+                where: { archivedAt: null },
 
-                orderBy: [
-                  {
-                    type: "asc",
-                  },
-                  {
-                    name: "asc",
-                  },
-                ],
+                orderBy: [{ type: "asc" }, { name: "asc" }],
 
                 select: {
                   name: true,
@@ -66,13 +57,9 @@ export async function createWallet(data: CreateWalletInput) {
               },
 
               tags: {
-                where: {
-                  archivedAt: null,
-                },
+                where: { archivedAt: null },
 
-                orderBy: {
-                  name: "asc",
-                },
+                orderBy: { name: "asc" },
 
                 select: {
                   name: true,
@@ -183,9 +170,7 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
 export async function deleteWallet(walletId: string) {
   const userId = await requireUserId();
 
-  await prisma.wallet.delete({
-    where: { id: walletId, userId },
-  });
+  await prisma.wallet.delete({ where: { id: walletId, userId } });
 
   revalidatePath("/penezenky");
 }
@@ -196,9 +181,7 @@ export async function getWallets() {
   const wallets = await prisma.wallet.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
-    include: {
-      transactions: { select: { amount: true, type: true } },
-    },
+    include: { transactions: { select: { amount: true, type: true } } },
   });
 
   return wallets.map((w) => {

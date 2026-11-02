@@ -11,12 +11,8 @@ export default function SavingsContributionGroup({
   onDeleteContribution,
 }: {
   group: SavingsContributionGroupType;
-  onEditContribution: (
-    item: SavingsContributionItemType,
-  ) => void;
-  onDeleteContribution: (
-    contributionId: string,
-  ) => void;
+  onEditContribution: (item: SavingsContributionItemType) => void;
+  onDeleteContribution: (contributionId: string) => void;
 }) {
   return (
     <section>
@@ -27,28 +23,15 @@ export default function SavingsContributionGroup({
       </div>
 
       <ul className="overflow-hidden rounded-3xl border border-border bg-surface">
-        {group.items.map(
-          (item, index) => (
-            <SavingsContributionItem
-              key={item.id}
-              item={item}
-              isLast={
-                index ===
-                group.items.length - 1
-              }
-              onEdit={() =>
-                onEditContribution(
-                  item,
-                )
-              }
-              onDelete={() =>
-                onDeleteContribution(
-                  item.id,
-                )
-              }
-            />
-          ),
-        )}
+        {group.items.map((item, index) => (
+          <SavingsContributionItem
+            key={item.id}
+            item={item}
+            isLast={index === group.items.length - 1}
+            onEdit={() => onEditContribution(item)}
+            onDelete={() => onDeleteContribution(item.id)}
+          />
+        ))}
       </ul>
     </section>
   );

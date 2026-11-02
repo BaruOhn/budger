@@ -1,17 +1,9 @@
 export type WalletSetup =
-  | {
-      mode: "defaults";
-    }
-  | {
-      mode: "copy";
-      sourceWalletId: string;
-    }
-  | {
-      mode: "empty";
-    };
+  | { mode: "defaults" }
+  | { mode: "copy"; sourceWalletId: string }
+  | { mode: "empty" };
 
-export type WalletSetupMode =
-  WalletSetup["mode"];
+export type WalletSetupMode = WalletSetup["mode"];
 
 export interface CreateWalletInput {
   name: string;
@@ -31,8 +23,4 @@ export interface WalletData {
   balance: number;
 }
 
-export type WalletCopySource =
-  Pick<
-    WalletData,
-    "id" | "name"
-  >;
+export type WalletCopySource = Pick<WalletData, "id" | "name">;

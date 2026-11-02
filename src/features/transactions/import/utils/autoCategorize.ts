@@ -13,122 +13,274 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
     type: "expense",
     categoryNames: ["Potraviny", "Jídlo", "Nákupy"],
     keywords: [
-      "lidl", "kaufland", "tesco", "albert", "billa", "penny", "globus",
-      "rohlik", "kosik", "coop", "makro", "zabka", "pekarna", "potraviny",
-      "supermarket"
+      "lidl",
+      "kaufland",
+      "tesco",
+      "albert",
+      "billa",
+      "penny",
+      "globus",
+      "rohlik",
+      "kosik",
+      "coop",
+      "makro",
+      "zabka",
+      "pekarna",
+      "potraviny",
+      "supermarket",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Restaurace", "Jídlo", "Zábava"],
     keywords: [
-      "restaurant", "restaurace", "mcdonald", "kfc", "burger", "pizza", "subway",
-      "cafe", "kavarna", "wolt", "foodora", "bolt food", "bistro", "pizzerie",
-      "starbucks", "costa coffee", "hospoda", "kebab", "canteen", "jidelna"
+      "restaurant",
+      "restaurace",
+      "mcdonald",
+      "kfc",
+      "burger",
+      "pizza",
+      "subway",
+      "cafe",
+      "kavarna",
+      "wolt",
+      "foodora",
+      "bolt food",
+      "bistro",
+      "pizzerie",
+      "starbucks",
+      "costa coffee",
+      "hospoda",
+      "kebab",
+      "canteen",
+      "jidelna",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Bydlení", "Nájem", "Domácnost"],
     keywords: [
-      "najem", "sipo", "hypoteka", "ikea", "jysk", "obi", "hornbach", "baumax", "bauhaus",
-      "stavba", "dum", "byt", "domek", "garaz", "sklad", "nabytek"
+      "najem",
+      "sipo",
+      "hypoteka",
+      "ikea",
+      "jysk",
+      "obi",
+      "hornbach",
+      "baumax",
+      "bauhaus",
+      "stavba",
+      "dum",
+      "byt",
+      "domek",
+      "garaz",
+      "sklad",
+      "nabytek",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Energie a služby", "Energie", "Služby", "Domácnost"],
     keywords: [
-      "energie", "cez", "innogy", "plyn", "elektrina", "eon", "mnd", "vodarny",
-      "o2", "t-mobile", "vodafone", "internet", "upc", "poda"
+      "energie",
+      "cez",
+      "innogy",
+      "plyn",
+      "elektrina",
+      "eon",
+      "mnd",
+      "vodarny",
+      "o2",
+      "t-mobile",
+      "vodafone",
+      "internet",
+      "upc",
+      "poda",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Doprava", "Auto", "Cestování"],
     keywords: [
-      "dpo", "dpmo", "pid", "ceske drahy", "regiojet", "leo express",
-      "shell", "omv", "benzina", "mol", "orlen", "eurooil", "tank ono",
-      "taxi", "uber", "bolt", "liftago", "mhd", "parkovani", "csad", 
-      "autobus", "vlak", "metro", "tramvaj", "bus", "tram"
+      "dpo",
+      "dpmo",
+      "pid",
+      "ceske drahy",
+      "regiojet",
+      "leo express",
+      "shell",
+      "omv",
+      "benzina",
+      "mol",
+      "orlen",
+      "eurooil",
+      "tank ono",
+      "taxi",
+      "uber",
+      "bolt",
+      "liftago",
+      "mhd",
+      "parkovani",
+      "csad",
+      "autobus",
+      "vlak",
+      "metro",
+      "tramvaj",
+      "bus",
+      "tram",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Zdraví", "Lékárna"],
     keywords: [
-      "lekarna", "dr max", "benu", "pilulka", "nemocnice",
-      "poliklinika", "zubar", "optika", "fyzio"
+      "lekarna",
+      "dr max",
+      "benu",
+      "pilulka",
+      "nemocnice",
+      "poliklinika",
+      "zubar",
+      "optika",
+      "fyzio",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Drogerie", "Kosmetika", "Domácnost"],
     keywords: [
-      "dm drogerie", "dm drogeriemarkt", "rossmann", "teta",
-      "sephora", "notino", "drogerie"
+      "dm drogerie",
+      "dm drogeriemarkt",
+      "rossmann",
+      "teta",
+      "sephora",
+      "notino",
+      "drogerie",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Oblečení", "Móda", "Nákupy"],
     keywords: [
-      "zalando", "hm", "h&m", "zara", "reserved", "about you",
-      "c&a", "pepco", "kik", "sinsay", "vinted", "eobuv", "ccc", "deichmann"
+      "zalando",
+      "hm",
+      "h&m",
+      "zara",
+      "reserved",
+      "about you",
+      "c&a",
+      "pepco",
+      "kik",
+      "sinsay",
+      "vinted",
+      "eobuv",
+      "ccc",
+      "deichmann",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Sport", "Fitness", "Zdraví"],
     keywords: [
-      "decathlon", "sportisimo", "fitness", "posilovna", "gym",
-      "bazen", "multisport", "a3 sport", "form factory", "sport", "hangar"
+      "decathlon",
+      "sportisimo",
+      "fitness",
+      "posilovna",
+      "gym",
+      "bazen",
+      "multisport",
+      "a3 sport",
+      "form factory",
+      "sport",
+      "hangar",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Zábava"],
     keywords: [
-      "cinema", "kino", "multikino", "cinestar", "divadlo", "ticketportal",
-      "ticketmaster", "goout", "steam", "playstation", "xbox", "nintendo", "hracky"
+      "cinema",
+      "kino",
+      "multikino",
+      "cinestar",
+      "divadlo",
+      "ticketportal",
+      "ticketmaster",
+      "goout",
+      "steam",
+      "playstation",
+      "xbox",
+      "nintendo",
+      "hracky",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Cestování", "Doprava", "Dovolená"],
     keywords: [
-      "booking", "airbnb", "ryanair", "wizzair", "pelikan", "letenky",
-      "hotel", "penzion", "ubytovani", "cestovani", "dovolena", "tripadvisor"
+      "booking",
+      "airbnb",
+      "ryanair",
+      "wizzair",
+      "pelikan",
+      "letenky",
+      "hotel",
+      "penzion",
+      "ubytovani",
+      "cestovani",
+      "dovolena",
+      "tripadvisor",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Předplatné"],
     keywords: [
-      "netflix", "spotify", "hbo", "disney", "youtube", "apple",
-      "patreon", "herohero", "predplatne", "subscription", "streaming"
+      "netflix",
+      "spotify",
+      "hbo",
+      "disney",
+      "youtube",
+      "apple",
+      "patreon",
+      "herohero",
+      "predplatne",
+      "subscription",
+      "streaming",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Pojištění", "Finance"],
     keywords: [
-      "pojisteni", "allianz", "kooperativa", "generali",
-      "uniqa", "csob poj", "axa", "direct", "slavia pojistovna"
+      "pojisteni",
+      "allianz",
+      "kooperativa",
+      "generali",
+      "uniqa",
+      "csob poj",
+      "axa",
+      "direct",
+      "slavia pojistovna",
     ],
   },
   {
     type: "expense",
     categoryNames: ["Dárky", "Nákupy"],
-    keywords: [
-      "darek", "darky", "kvetiny", "hracky", "darkovy poukaz",
-    ],
+    keywords: ["darek", "darky", "kvetiny", "hracky", "darkovy poukaz"],
   },
   {
     type: "expense",
     categoryNames: ["Mazlíčci", "Ostatní výdaje", "Zdraví"],
     keywords: [
-      "zverimex", "pet center", "super zoo", "superzoo", "krmivo", "granule", "veterina", "veterinar"
+      "zverimex",
+      "pet center",
+      "super zoo",
+      "superzoo",
+      "krmivo",
+      "granule",
+      "veterina",
+      "veterinar",
     ],
   },
 
@@ -136,7 +288,15 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
   {
     type: "income",
     categoryNames: ["Výplata", "Mzda", "Příjem"],
-    keywords: ["mzda", "vyplata", "salary", "odmena", "dobirka", "premie", "bonus"],
+    keywords: [
+      "mzda",
+      "vyplata",
+      "salary",
+      "odmena",
+      "dobirka",
+      "premie",
+      "bonus",
+    ],
   },
   {
     type: "income",
@@ -147,30 +307,61 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
     type: "income",
     categoryNames: ["Investice", "Výnosy", "Příjem"],
     keywords: [
-      "dividend", "urok", "portu", "xtb", "degiro", "etoro",
-      "trading212", "binance", "coinbase", "krypto", "investice", "investovani"
+      "dividend",
+      "urok",
+      "portu",
+      "xtb",
+      "degiro",
+      "etoro",
+      "trading212",
+      "binance",
+      "coinbase",
+      "krypto",
+      "investice",
+      "investovani",
     ],
   },
   {
     type: "income",
     categoryNames: ["Příspěvky", "Podpora", "Příjem"],
-    keywords: ["davky", "podpora", "prispevek", "duchod", "stipendium", "urad prace"],
+    keywords: [
+      "davky",
+      "podpora",
+      "prispevek",
+      "duchod",
+      "stipendium",
+      "urad prace",
+    ],
   },
   {
     type: "income",
     categoryNames: ["Vráceno", "Refundace", "Vratka", "Příjem"],
-    keywords: ["vraceno", "refund", "storno", "vratka", "cashback", "reklamace"],
+    keywords: [
+      "vraceno",
+      "refund",
+      "storno",
+      "vratka",
+      "cashback",
+      "reklamace",
+    ],
   },
   {
     type: "income",
     categoryNames: ["Kapesné", "Příjem", "Dárky", "Dárek"],
-    keywords: ["kapesne", "kasa", "penize od rodicu", "penize od prarodicu", "darek", "darky"],
+    keywords: [
+      "kapesne",
+      "kasa",
+      "penize od rodicu",
+      "penize od prarodicu",
+      "darek",
+      "darky",
+    ],
   },
 ];
 
 export function autoCategorizeImportRow(
   row: ParsedImportTransaction,
-  categories: Pick<Category, "id" | "name" | "type">[]
+  categories: Pick<Category, "id" | "name" | "type">[],
 ): string | null {
   const text = normalizeText(
     [
@@ -180,7 +371,7 @@ export function autoCategorizeImportRow(
       JSON.stringify(row.rawData ?? {}),
     ]
       .filter(Boolean)
-      .join(" ")
+      .join(" "),
   );
 
   if (!text) {
@@ -193,7 +384,7 @@ export function autoCategorizeImportRow(
     }
 
     const hasMatchingKeyword = rule.keywords.some((keyword) =>
-      text.includes(normalizeText(keyword))
+      text.includes(normalizeText(keyword)),
     );
 
     if (!hasMatchingKeyword) {
@@ -212,7 +403,7 @@ export function autoCategorizeImportRow(
 
 function findCategoryByRule(
   rule: CategoryKeywordRule,
-  categories: Pick<Category, "id" | "name" | "type">[]
+  categories: Pick<Category, "id" | "name" | "type">[],
 ): Pick<Category, "id" | "name" | "type"> | null {
   for (const categoryName of rule.categoryNames) {
     const normalizedRuleCategoryName = normalizeText(categoryName);

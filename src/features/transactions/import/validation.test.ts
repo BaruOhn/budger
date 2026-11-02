@@ -2,156 +2,104 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import {
-  validateConfirmTransactionImportRows,
-} from "./validation";
+import { validateConfirmTransactionImportRows } from "./validation";
 
 const validRow = {
-  id:
-    "row-1",
+  id: "row-1",
 
-  amount:
-    299.9,
+  amount: 299.9,
 
-  type:
-    "expense",
+  type: "expense",
 
-  date:
-    "2026-07-20",
+  date: "2026-07-20",
 
-  note:
-    " Spotify ",
+  note: " Spotify ",
 
-  categoryId:
-    "category-1",
+  categoryId: "category-1",
 
-  tagIds: [
-    "tag-1",
-    "tag-1",
-    "tag-2",
-  ],
+  tagIds: ["tag-1", "tag-1", "tag-2"],
 
-  repeat:
-    "monthly",
+  repeat: "monthly",
 };
 
-test(
-  "platný potvrzovací řádek je normalizován",
-  () => {
-    const result =
-      validateConfirmTransactionImportRows([
-        validRow,
-      ]);
+test("platný potvrzovací řádek je normalizován", () => {
+  const result = validateConfirmTransactionImportRows([validRow]);
 
-    assert.deepEqual(
-      result,
-      [
+  assert.deepEqual(result, [
+    {
+      ...validRow,
+
+      note: "Spotify",
+
+      tagIds: ["tag-1", "tag-2"],
+    },
+  ]);
+});
+
+test("neplatné kalendářní datum je odmítnuto", () => {
+  assert.throws(
+    () =>
+      validateConfirmTransactionImportRows([
         {
           ...validRow,
 
-          note:
-            "Spotify",
-
-          tagIds: [
-            "tag-1",
-            "tag-2",
-          ],
+          date: "2026-02-30",
         },
-      ],
-    );
-  },
-);
+      ]),
 
-test(
-  "neplatné kalendářní datum je odmítnuto",
-  () => {
-    assert.throws(
-      () =>
-        validateConfirmTransactionImportRows([
-          {
-            ...validRow,
+    /Datum/,
+  );
+});
 
-            date:
-              "2026-02-30",
-          },
-        ]),
+test("nulová částka je odmítnuta", () => {
+  assert.throws(
+    () =>
+      validateConfirmTransactionImportRows([
+        {
+          ...validRow,
 
-      /Datum/,
-    );
-  },
-);
+          amount: 0,
+        },
+      ]),
 
-test(
-  "nulová částka je odmítnuta",
-  () => {
-    assert.throws(
-      () =>
-        validateConfirmTransactionImportRows([
-          {
-            ...validRow,
+    /Částka/,
+  );
+});
 
-            amount:
-              0,
-          },
-        ]),
+test("neplatný typ transakce je odmítnut", () => {
+  assert.throws(
+    () =>
+      validateConfirmTransactionImportRows([
+        {
+          ...validRow,
 
-      /Částka/,
-    );
-  },
-);
+          type: "transfer",
+        },
+      ]),
 
-test(
-  "neplatný typ transakce je odmítnut",
-  () => {
-    assert.throws(
-      () =>
-        validateConfirmTransactionImportRows([
-          {
-            ...validRow,
+    /typ importované transakce/i,
+  );
+});
 
-            type:
-              "transfer",
-          },
-        ]),
+test("neplatná frekvence je odmítnuta", () => {
+  assert.throws(
+    () =>
+      validateConfirmTransactionImportRows([
+        {
+          ...validRow,
 
-      /typ importované transakce/i,
-    );
-  },
-);
+          repeat: "daily",
+        },
+      ]),
 
-test(
-  "neplatná frekvence je odmítnuta",
-  () => {
-    assert.throws(
-      () =>
-        validateConfirmTransactionImportRows([
-          {
-            ...validRow,
+    /frekvence importované transakce/i,
+  );
+});
 
-            repeat:
-              "daily",
-          },
-        ]),
+test("stejný řádek importu nelze odeslat dvakrát", () => {
+  assert.throws(
+    () => validateConfirmTransactionImportRows([validRow, { ...validRow }]),
 
-      /frekvence importované transakce/i,
-    );
-  },
-);
-
-test(
-  "stejný řádek importu nelze odeslat dvakrát",
-  () => {
-    assert.throws(
-      () =>
-        validateConfirmTransactionImportRows([
-          validRow,
-
-          {
-            ...validRow,
-          },
-        ]),
-
-      /odeslán vícekrát/,
-    );
-  },
-);
+    /odeslán vícekrát/,
+  );
+});

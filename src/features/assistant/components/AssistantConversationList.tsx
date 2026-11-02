@@ -2,15 +2,9 @@
 
 "use client";
 
-import {
-  Edit2,
-  MessageSquare,
-  Trash2,
-} from "lucide-react";
+import { Edit2, MessageSquare, Trash2 } from "lucide-react";
 
-import type {
-  AssistantConversationListItem,
-} from "../types";
+import type { AssistantConversationListItem } from "../types";
 
 import { cn } from "@/lib/utils";
 
@@ -18,15 +12,9 @@ interface AssistantConversationListProps {
   conversations: AssistantConversationListItem[];
   activeConversationId: string | null;
   isLoading: boolean;
-  onSelectConversation: (
-    conversationId: string,
-  ) => void;
-  onRenameConversation: (
-    conversation: AssistantConversationListItem,
-  ) => void;
-  onDeleteConversation: (
-    conversationId: string,
-  ) => void;
+  onSelectConversation: (conversationId: string) => void;
+  onRenameConversation: (conversation: AssistantConversationListItem) => void;
+  onDeleteConversation: (conversationId: string) => void;
 }
 
 export default function AssistantConversationList({
@@ -71,7 +59,8 @@ export default function AssistantConversationList({
         </p>
 
         <p className="mt-1 text-xs font-medium leading-relaxed text-foreground-muted">
-          Vyber jeden z předpřipravených dotazů nebo napiš vlastní a nechej Budgera, aby ti poradil. 
+          Vyber jeden z předpřipravených dotazů nebo napiš vlastní a nechej
+          Budgera, aby ti poradil.
         </p>
       </div>
     );
@@ -80,8 +69,7 @@ export default function AssistantConversationList({
   return (
     <ul className="flex flex-col gap-2">
       {conversations.map((conversation) => {
-        const isActive =
-          conversation.id === activeConversationId;
+        const isActive = conversation.id === activeConversationId;
 
         return (
           <li
@@ -100,12 +88,8 @@ export default function AssistantConversationList({
           >
             <button
               type="button"
-              onClick={() =>
-                onSelectConversation(conversation.id)
-              }
-              aria-current={
-                isActive ? "true" : undefined
-              }
+              onClick={() => onSelectConversation(conversation.id)}
+              aria-current={isActive ? "true" : undefined}
               className="w-full px-4 py-3 text-left"
             >
               <div className="flex items-start gap-3">
@@ -116,10 +100,7 @@ export default function AssistantConversationList({
                     "rounded-3xl",
                     isActive
                       ? "bg-primary text-primary-foreground"
-                      : [
-                          "bg-surface-active",
-                          "text-foreground-muted",
-                        ],
+                      : ["bg-surface-active", "text-foreground-muted"],
                   )}
                 >
                   <MessageSquare size={16} />
@@ -150,9 +131,7 @@ export default function AssistantConversationList({
             >
               <button
                 type="button"
-                onClick={() =>
-                  onRenameConversation(conversation)
-                }
+                onClick={() => onRenameConversation(conversation)}
                 className={cn(
                   "flex size-8 items-center justify-center",
                   "rounded-3xl text-foreground-muted",
@@ -168,9 +147,7 @@ export default function AssistantConversationList({
 
               <button
                 type="button"
-                onClick={() =>
-                  onDeleteConversation(conversation.id)
-                }
+                onClick={() => onDeleteConversation(conversation.id)}
                 className={cn(
                   "flex size-8 items-center justify-center",
                   "rounded-3xl text-foreground-muted",

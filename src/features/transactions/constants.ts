@@ -1,11 +1,7 @@
 // src/features/transactions/constants.ts
 export function getTransactionActions(walletId: string) {
   return [
-    {
-      id: "manual",
-      label: "Přidat transakci",
-      icon: "edit",
-    },
+    { id: "manual", label: "Přidat transakci", icon: "edit" },
     {
       id: "import",
       label: "Nahrát soubor",

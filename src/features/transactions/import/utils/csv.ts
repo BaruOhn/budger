@@ -26,19 +26,21 @@ export function parseCsvToObjects(input: string): Record<string, string>[] {
 
   if (result.errors.length > 0) {
     throw new Error(
-      result.errors[0]?.message ?? "Soubor se nepodařilo zpracovat."
+      result.errors[0]?.message ?? "Soubor se nepodařilo zpracovat.",
     );
   }
 
   return result.data.filter((row) =>
-    Object.values(row).some((value) => value.trim() !== "")
+    Object.values(row).some((value) => value.trim() !== ""),
   );
 }
 
 export function firstNonEmpty(
   ...values: Array<string | undefined | null>
 ): string {
-  return values.find((value) => value != null && value.trim() !== "")?.trim() ?? "";
+  return (
+    values.find((value) => value != null && value.trim() !== "")?.trim() ?? ""
+  );
 }
 
 export function parseCzechAmount(value: string): number {
@@ -58,9 +60,7 @@ export function parseCzechAmount(value: string): number {
 
 import type { DateOnlyString } from "../types";
 
-export function parseCzechDate(
-  rawValue: string,
-): DateOnlyString {
+export function parseCzechDate(rawValue: string): DateOnlyString {
   const value = rawValue.trim();
 
   if (!value) {
@@ -77,9 +77,7 @@ export function parseCzechDate(
   );
 
   // YYYY-MM-DD, případně ISO datum s časem
-  const isoMatch = value.match(
-    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/,
-  );
+  const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
 
   if (europeanMatch) {
     day = Number(europeanMatch[1]);
@@ -90,9 +88,7 @@ export function parseCzechDate(
     month = Number(isoMatch[2]);
     day = Number(isoMatch[3]);
   } else {
-    throw new Error(
-      `Neplatný formát data: "${rawValue}".`,
-    );
+    throw new Error(`Neplatný formát data: "${rawValue}".`);
   }
 
   validateDateParts(year, month, day, rawValue);
@@ -118,18 +114,12 @@ function validateDateParts(
     month < 1 ||
     month > 12
   ) {
-    throw new Error(
-      `Neplatné datum: "${originalValue}".`,
-    );
+    throw new Error(`Neplatné datum: "${originalValue}".`);
   }
 
-  const daysInMonth = new Date(
-    Date.UTC(year, month, 0),
-  ).getUTCDate();
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   if (day < 1 || day > daysInMonth) {
-    throw new Error(
-      `Neplatné datum: "${originalValue}".`,
-    );
+    throw new Error(`Neplatné datum: "${originalValue}".`);
   }
 }

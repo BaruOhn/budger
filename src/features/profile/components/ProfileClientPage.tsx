@@ -40,9 +40,7 @@ export default function ProfileClientPage({
   const handleDeleteAccount = async () => {
     await deleteAccount();
 
-    await signOut({
-      redirectTo: "/login",
-    });
+    await signOut({ redirectTo: "/login" });
   };
 
   return (

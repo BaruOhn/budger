@@ -1,7 +1,6 @@
 import { PiggyBank, Sparkles, Target, TrendingDown } from "lucide-react";
 import Image from "next/image";
 
-
 export default function MascotScene() {
   return (
     <div className="budger-scene-enter relative flex size-full items-center justify-center">
@@ -15,9 +14,7 @@ export default function MascotScene() {
       <div className="budger-float-slow absolute left-[1%] top-[12%] z-20 flex items-center gap-2 rounded-full bg-success-subtle px-4 py-2.5 text-success shadow-md">
         <TrendingDown size={16} />
 
-        <span className="text-xs font-black">
-          Výdaje −12 %
-        </span>
+        <span className="text-xs font-black">Výdaje −12 %</span>
       </div>
 
       {/* Savings goal */}
@@ -28,9 +25,7 @@ export default function MascotScene() {
           </div>
 
           <div>
-            <p className="text-xs font-black text-foreground">
-              Nový notebook
-            </p>
+            <p className="text-xs font-black text-foreground">Nový notebook</p>
 
             <p className="text-[10px] font-bold text-foreground-muted">
               Spořicí cíl
@@ -42,9 +37,7 @@ export default function MascotScene() {
           <div className="h-full w-[72%] rounded-full bg-success" />
         </div>
 
-        <p className="mt-2 text-right text-xs font-black text-success">
-          72 %
-        </p>
+        <p className="mt-2 text-right text-xs font-black text-success">72 %</p>
       </div>
 
       {/* Budget */}
@@ -55,9 +48,7 @@ export default function MascotScene() {
           </div>
 
           <div>
-            <p className="text-xs font-black text-foreground-muted">
-              Rozpočet
-            </p>
+            <p className="text-xs font-black text-foreground-muted">Rozpočet</p>
 
             <p className="mt-0.5 text-base font-black text-foreground">
               8 400 Kč zbývá
@@ -74,10 +65,7 @@ export default function MascotScene() {
         />
 
         <div className="relative z-10 flex gap-3">
-          <Sparkles
-            size={18}
-            className="mt-0.5 shrink-0 text-accent"
-          />
+          <Sparkles size={18} className="mt-0.5 shrink-0 text-accent" />
 
           <div>
             <p className="text-xs font-black uppercase tracking-wider text-primary-foreground/70">

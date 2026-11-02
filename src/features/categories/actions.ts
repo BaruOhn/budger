@@ -122,17 +122,9 @@ async function getCategoryUsage(
     budgetLimits,
     importRows,
   ] = await Promise.all([
-    tx.transaction.count({
-      where: {
-        categoryId,
-      },
-    }),
+    tx.transaction.count({ where: { categoryId } }),
 
-    tx.recurringTransaction.count({
-      where: {
-        categoryId,
-      },
-    }),
+    tx.recurringTransaction.count({ where: { categoryId } }),
 
     tx.recurringTransaction.count({
       where: {
@@ -147,22 +139,14 @@ async function getCategoryUsage(
       },
     }),
 
-    tx.budgetCategoryLimit.count({
-      where: {
-        categoryId,
-      },
-    }),
+    tx.budgetCategoryLimit.count({ where: { categoryId } }),
 
     /*
      * TransactionImportRow nemá vůči Category
      * databázovou relaci, proto ji kontrolujeme
      * explicitně přes uložené categoryId.
      */
-    tx.transactionImportRow.count({
-      where: {
-        categoryId,
-      },
-    }),
+    tx.transactionImportRow.count({ where: { categoryId } }),
   ]);
 
   return {
@@ -201,15 +185,9 @@ export async function createCategory(walletId: string, input: CategoryInput) {
   const data = validateCategoryInput(input);
 
   const existing = await prisma.category.findFirst({
-    where: {
-      walletId,
-      name: data.name,
-      type: data.type,
-    },
+    where: { walletId, name: data.name, type: data.type },
 
-    select: {
-      archivedAt: true,
-    },
+    select: { archivedAt: true },
   });
 
   if (existing) {
@@ -223,12 +201,7 @@ export async function createCategory(walletId: string, input: CategoryInput) {
   }
 
   try {
-    await prisma.category.create({
-      data: {
-        ...data,
-        walletId,
-      },
-    });
+    await prisma.category.create({ data: { ...data, walletId } });
   } catch (error) {
     /*
      * Ochrana proti dvěma současným požadavkům,
@@ -281,14 +254,10 @@ export async function updateCategory(
 
           type: data.type,
 
-          NOT: {
-            id: categoryId,
-          },
+          NOT: { id: categoryId },
         },
 
-        select: {
-          archivedAt: true,
-        },
+        select: { archivedAt: true },
       });
 
       if (duplicate) {
@@ -429,14 +398,10 @@ export async function deleteCategory(
       where: {
         categoryId,
 
-        import: {
-          status: "pending",
-        },
+        import: { status: "pending" },
       },
 
-      data: {
-        categoryId: null,
-      },
+      data: { categoryId: null },
     });
 
     const archiveResult = await tx.category.updateMany({
@@ -448,9 +413,7 @@ export async function deleteCategory(
         archivedAt: null,
       },
 
-      data: {
-        archivedAt: new Date(),
-      },
+      data: { archivedAt: new Date() },
     });
 
     if (archiveResult.count !== 1) {
@@ -480,9 +443,7 @@ export async function restoreCategory(walletId: string, categoryId: string) {
         walletId,
       },
 
-      select: {
-        archivedAt: true,
-      },
+      select: { archivedAt: true },
     });
 
     if (!existing) {
@@ -502,14 +463,10 @@ export async function restoreCategory(walletId: string, categoryId: string) {
 
         walletId,
 
-        archivedAt: {
-          not: null,
-        },
+        archivedAt: { not: null },
       },
 
-      data: {
-        archivedAt: null,
-      },
+      data: { archivedAt: null },
     });
 
     if (restoreResult.count !== 1) {

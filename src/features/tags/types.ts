@@ -27,11 +27,5 @@ export interface TagsPageData {
 }
 
 export type DeleteTagResult =
-  | {
-      mode: "deleted";
-      usage: TagUsageSummary;
-    }
-  | {
-      mode: "archived";
-      usage: TagUsageSummary;
-    };
+  | { mode: "deleted"; usage: TagUsageSummary }
+  | { mode: "archived"; usage: TagUsageSummary };

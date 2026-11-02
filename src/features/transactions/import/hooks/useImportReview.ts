@@ -185,10 +185,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
           ? row.tagIds.filter((currentTagId) => currentTagId !== tagId)
           : [...row.tagIds, tagId];
 
-        return {
-          ...row,
-          tagIds,
-        };
+        return { ...row, tagIds };
       }),
     );
   };
@@ -220,12 +217,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const toggleIncluded = (rowId: string) => {
     setRows((currentRows) =>
       currentRows.map((row) =>
-        row.id === rowId
-          ? {
-              ...row,
-              included: !row.included,
-            }
-          : row,
+        row.id === rowId ? { ...row, included: !row.included } : row,
       ),
     );
 
@@ -254,12 +246,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
           row.included &&
           row.type === selectedType;
 
-        return shouldUpdate
-          ? {
-              ...row,
-              categoryId,
-            }
-          : row;
+        return shouldUpdate ? { ...row, categoryId } : row;
       }),
     );
 

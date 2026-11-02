@@ -11,17 +11,11 @@ export default async function RootPage() {
    * její vlastní updatedAt.
    */
   const userWallet = await prisma.wallet.findFirst({
-    where: {
-      userId,
-    },
+    where: { userId },
 
-    orderBy: {
-      updatedAt: "desc",
-    },
+    orderBy: { updatedAt: "desc" },
 
-    select: {
-      id: true,
-    },
+    select: { id: true },
   });
 
   if (userWallet) {

@@ -5,52 +5,27 @@ import React from "react";
 import { AssistantChatMessage } from "../types";
 
 type MarkdownBlock =
-  | {
-      type: "paragraph";
-      text: string;
-    }
-  | {
-      type: "ul";
-      items: string[];
-    }
-  | {
-      type: "ol";
-      items: string[];
-    };
+  | { type: "paragraph"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: string[] };
 
-function renderInlineMarkdown(
-  text: string,
-) {
-  const parts = text.split(
-    /(\*\*[^*]+\*\*)/g,
-  );
+function renderInlineMarkdown(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
 
   return parts.map((part, index) => {
-    if (
-      part.startsWith("**") &&
-      part.endsWith("**")
-    ) {
+    if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong
-          key={index}
-          className="font-black text-foreground"
-        >
+        <strong key={index} className="font-black text-foreground">
           {part.slice(2, -2)}
         </strong>
       );
     }
 
-    return (
-      <React.Fragment key={index}>
-        {part}
-      </React.Fragment>
-    );
+    return <React.Fragment key={index}>{part}</React.Fragment>;
   });
 }
 
-function parseSimpleMarkdown(
-  content: string,
-): MarkdownBlock[] {
+function parseSimpleMarkdown(content: string): MarkdownBlock[] {
   const lines = content.split("\n");
   const blocks: MarkdownBlock[] = [];
 
@@ -63,26 +38,17 @@ function parseSimpleMarkdown(
       return;
     }
 
-    blocks.push({
-      type: "paragraph",
-      text: paragraphLines.join(" "),
-    });
+    blocks.push({ type: "paragraph", text: paragraphLines.join(" ") });
 
     paragraphLines = [];
   };
 
   const flushList = () => {
-    if (
-      !listType ||
-      listItems.length === 0
-    ) {
+    if (!listType || listItems.length === 0) {
       return;
     }
 
-    blocks.push({
-      type: listType,
-      items: listItems,
-    });
+    blocks.push({ type: listType, items: listItems });
 
     listItems = [];
     listType = null;
@@ -98,21 +64,14 @@ function parseSimpleMarkdown(
       continue;
     }
 
-    const unorderedMatch =
-      trimmedLine.match(/^[-*]\s+(.+)$/);
+    const unorderedMatch = trimmedLine.match(/^[-*]\s+(.+)$/);
 
-    const orderedMatch =
-      trimmedLine.match(
-        /^\d+[.)]\s+(.+)$/,
-      );
+    const orderedMatch = trimmedLine.match(/^\d+[.)]\s+(.+)$/);
 
     if (unorderedMatch) {
       flushParagraph();
 
-      if (
-        listType &&
-        listType !== "ul"
-      ) {
+      if (listType && listType !== "ul") {
         flushList();
       }
 
@@ -125,10 +84,7 @@ function parseSimpleMarkdown(
     if (orderedMatch) {
       flushParagraph();
 
-      if (
-        listType &&
-        listType !== "ol"
-      ) {
+      if (listType && listType !== "ol") {
         flushList();
       }
 
@@ -153,8 +109,7 @@ export default function AssistantMessageBubble({
 }: {
   message: AssistantChatMessage;
 }) {
-  const isUser =
-    message.role === "user";
+  const isUser = message.role === "user";
 
   if (isUser) {
     return (
@@ -168,15 +123,12 @@ export default function AssistantMessageBubble({
           text-primary-foreground
         `}
       >
-        <p className="whitespace-pre-wrap">
-          {message.content}
-        </p>
+        <p className="whitespace-pre-wrap">{message.content}</p>
       </div>
     );
   }
 
-  const blocks =
-    parseSimpleMarkdown(message.content);
+  const blocks = parseSimpleMarkdown(message.content);
 
   return (
     <div
@@ -193,17 +145,10 @@ export default function AssistantMessageBubble({
     >
       <div className="space-y-4">
         {blocks.map((block, index) => {
-          if (
-            block.type === "paragraph"
-          ) {
+          if (block.type === "paragraph") {
             return (
-              <p
-                key={index}
-                className="leading-7"
-              >
-                {renderInlineMarkdown(
-                  block.text,
-                )}
+              <p key={index} className="leading-7">
+                {renderInlineMarkdown(block.text)}
               </p>
             );
           }
@@ -214,18 +159,11 @@ export default function AssistantMessageBubble({
                 key={index}
                 className="list-disc space-y-2 pl-5 marker:text-accent"
               >
-                {block.items.map(
-                  (item, itemIndex) => (
-                    <li
-                      key={itemIndex}
-                      className="leading-7"
-                    >
-                      {renderInlineMarkdown(
-                        item,
-                      )}
-                    </li>
-                  ),
-                )}
+                {block.items.map((item, itemIndex) => (
+                  <li key={itemIndex} className="leading-7">
+                    {renderInlineMarkdown(item)}
+                  </li>
+                ))}
               </ul>
             );
           }
@@ -235,18 +173,11 @@ export default function AssistantMessageBubble({
               key={index}
               className="list-decimal space-y-2 pl-5 marker:font-black marker:text-accent"
             >
-              {block.items.map(
-                (item, itemIndex) => (
-                  <li
-                    key={itemIndex}
-                    className="leading-7"
-                  >
-                    {renderInlineMarkdown(
-                      item,
-                    )}
-                  </li>
-                ),
-              )}
+              {block.items.map((item, itemIndex) => (
+                <li key={itemIndex} className="leading-7">
+                  {renderInlineMarkdown(item)}
+                </li>
+              ))}
             </ol>
           );
         })}

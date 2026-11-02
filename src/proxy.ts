@@ -4,21 +4,12 @@ import { NextResponse } from "next/server";
 
 // Middleware v Next.js běží na tzv. Edge runtime, který nepodporuje Node.js knihovny (jako bcrypt nebo pg).
 // Proto zde pro Middleware musíme vytvořit "osekanou" konfiguraci Auth.js, která neobsahuje Prisma adaptér.
-const authConfig = {
-  providers: [],
-  pages: {
-    signIn: "/login",
-  },
-};
+const authConfig = { providers: [], pages: { signIn: "/login" } };
 
 const { auth } = NextAuth(authConfig);
 
 // Cesty, které jsou veřejné a nevyžadují přihlášení
-const publicRoutes = [
-  "/login",
-  "/forgot-password",
-  "/reset-password"
-];
+const publicRoutes = ["/login", "/forgot-password", "/reset-password"];
 
 export default auth((req) => {
   const { nextUrl } = req;
@@ -42,7 +33,5 @@ export default auth((req) => {
 
 // Zde definujeme, na které cesty se má Middleware aplikovat
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|.*\\..*).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|.*\\..*).*)"],
 };

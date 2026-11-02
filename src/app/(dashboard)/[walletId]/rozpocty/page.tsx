@@ -3,58 +3,37 @@ import PageHeader from "@/components/ui/PageHeader";
 
 import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 
-import {
-  getBudgetsPageData,
-} from "@/features/budgets/queries";
+import { getBudgetsPageData } from "@/features/budgets/queries";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/history/period";
 
-type BudgetSearchParams =
-  Record<
-    string,
-    string | string[] | undefined
-  >;
+type BudgetSearchParams = Record<string, string | string[] | undefined>;
 
 interface BudgetPageProps {
-  params: Promise<{
-    walletId: string;
-  }>;
+  params: Promise<{ walletId: string }>;
 
-  searchParams: Promise<
-    BudgetSearchParams
-  >;
+  searchParams: Promise<BudgetSearchParams>;
 }
 
 export default async function BudgetPage({
   params,
   searchParams,
 }: BudgetPageProps) {
-  const [
-    routeParams,
-    resolvedSearchParams,
-  ] = await Promise.all([
+  const [routeParams, resolvedSearchParams] = await Promise.all([
     params,
     searchParams,
   ]);
 
-  const { walletId } =
-    routeParams;
+  const { walletId } = routeParams;
 
-  const period =
-    resolveHistoryPeriod(
-      resolvedSearchParams[
-        HISTORY_MONTH_QUERY_PARAM
-      ],
-    );
+  const period = resolveHistoryPeriod(
+    resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
+  );
 
-  const data =
-    await getBudgetsPageData({
-      walletId,
-      period,
-    });
+  const data = await getBudgetsPageData({ walletId, period });
 
   return (
     <div className="flex flex-col gap-6">
@@ -64,18 +43,10 @@ export default async function BudgetPage({
         rightContent={
           <MonthPicker
             value={period.key}
-            options={
-              period.availableMonths
-            }
-            olderMonthKey={
-              period.olderMonthKey
-            }
-            newerMonthKey={
-              period.newerMonthKey
-            }
-            searchParams={
-              resolvedSearchParams
-            }
+            options={period.availableMonths}
+            olderMonthKey={period.olderMonthKey}
+            newerMonthKey={period.newerMonthKey}
+            searchParams={resolvedSearchParams}
           />
         }
       />

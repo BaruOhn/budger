@@ -39,9 +39,7 @@ export default function LoginPage() {
     setError(null);
   };
 
-  const handleAuth = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleAuth = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!authMode) return;
@@ -128,7 +126,10 @@ export default function LoginPage() {
         </header>
 
         <div className="grid min-h-0 flex-1 items-center gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)] lg:gap-12">
-          <HeroCopy onRegister={() => openAuth("register")} onLogin={() => openAuth("login")} />
+          <HeroCopy
+            onRegister={() => openAuth("register")}
+            onLogin={() => openAuth("login")}
+          />
 
           <div className="relative hidden h-full min-h-140 lg:block">
             <MascotScene />

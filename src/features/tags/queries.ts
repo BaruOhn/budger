@@ -9,13 +9,9 @@ export async function getTagsPageData(walletId: string): Promise<TagsPageData> {
 
   const [tagsDb, importRowsDb] = await Promise.all([
     prisma.tag.findMany({
-      where: {
-        walletId,
-      },
+      where: { walletId },
 
-      orderBy: {
-        name: "asc",
-      },
+      orderBy: { name: "asc" },
 
       select: {
         id: true,
@@ -26,11 +22,7 @@ export async function getTagsPageData(walletId: string): Promise<TagsPageData> {
 
         archivedAt: true,
 
-        _count: {
-          select: {
-            transactions: true,
-          },
-        },
+        _count: { select: { transactions: true } },
       },
     }),
 
@@ -40,15 +32,9 @@ export async function getTagsPageData(walletId: string): Promise<TagsPageData> {
      * spočítáme samostatně.
      */
     prisma.transactionImportRow.findMany({
-      where: {
-        import: {
-          walletId,
-        },
-      },
+      where: { import: { walletId } },
 
-      select: {
-        tagIds: true,
-      },
+      select: { tagIds: true },
     }),
   ]);
 

@@ -3,11 +3,7 @@
 "use client";
 
 import React from "react";
-import {
-  FileText,
-  Upload,
-  X,
-} from "lucide-react";
+import { FileText, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -19,15 +15,10 @@ export default function FileDropzone({
 }: {
   bankName: string;
   file: File | null;
-  onFileChange: (
-    file: File | null,
-  ) => void;
+  onFileChange: (file: File | null) => void;
 }) {
-  const handleFileChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const selectedFile =
-      event.target.files?.[0];
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
 
     if (selectedFile) {
       onFileChange(selectedFile);
@@ -135,8 +126,7 @@ export default function FileDropzone({
             <p className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted">
               Nahrajte CSV soubor ve formátu{" "}
               <span className="font-black text-foreground">
-                {bankName ||
-                  "vybrané banky"}
+                {bankName || "vybrané banky"}
               </span>
               .
             </p>

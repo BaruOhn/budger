@@ -1,9 +1,5 @@
 // src/features/transactions/import/utils/importReview.ts
-import type {
-  EditableImportRow,
-  ImportReviewRow,
-  RepeatValue,
-} from "../types";
+import type { EditableImportRow, ImportReviewRow, RepeatValue } from "../types";
 
 export function createEditableImportRow(
   row: ImportReviewRow,
@@ -12,25 +8,17 @@ export function createEditableImportRow(
     id: row.id,
     date: row.date,
     amount: String(Math.abs(row.amount)),
-    type:
-      row.type === "income"
-        ? "income"
-        : "expense",
+    type: row.type === "income" ? "income" : "expense",
     note: row.note ?? row.counterparty ?? "",
     categoryId: row.categoryId ?? "",
     tagIds: row.tagIds ?? [],
-    repeat: isRepeatValue(row.repeat)
-      ? row.repeat
-      : "none",
+    repeat: isRepeatValue(row.repeat) ? row.repeat : "none",
     included: true,
   };
 }
 
 export function parseAmount(value: string): number {
-  const normalizedValue = value
-    .trim()
-    .replace(/\s/g, "")
-    .replace(",", ".");
+  const normalizedValue = value.trim().replace(/\s/g, "").replace(",", ".");
 
   const parsedValue = Number(normalizedValue);
 
@@ -41,9 +29,7 @@ export function parseAmount(value: string): number {
   return Math.abs(parsedValue);
 }
 
-function isRepeatValue(
-  value: string,
-): value is RepeatValue {
+function isRepeatValue(value: string): value is RepeatValue {
   return (
     value === "none" ||
     value === "weekly" ||

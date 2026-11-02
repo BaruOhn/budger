@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 
-export type DialogTone =
-  | "primary"
-  | "info"
-  | "success"
-  | "warning"
-  | "danger";
+export type DialogTone = "primary" | "info" | "success" | "warning" | "danger";
 
 export interface AlertDialogOptions {
   title: string;
@@ -41,23 +36,15 @@ export interface PromptDialogOptions {
   confirmLabel?: string;
   cancelLabel?: string;
 
-  validate?: (
-    value: string,
-  ) => string | null;
+  validate?: (value: string) => string | null;
 }
 
 export interface DialogApi {
-  alert: (
-    options: AlertDialogOptions,
-  ) => Promise<void>;
+  alert: (options: AlertDialogOptions) => Promise<void>;
 
-  confirm: (
-    options: ConfirmDialogOptions,
-  ) => Promise<boolean>;
+  confirm: (options: ConfirmDialogOptions) => Promise<boolean>;
 
-  prompt: (
-    options: PromptDialogOptions,
-  ) => Promise<string | null>;
+  prompt: (options: PromptDialogOptions) => Promise<string | null>;
 }
 
 interface DialogRequestBase {
@@ -73,14 +60,10 @@ export type DialogRequest =
   | (DialogRequestBase & {
       kind: "confirm";
       options: ConfirmDialogOptions;
-      resolve: (
-        confirmed: boolean,
-      ) => void;
+      resolve: (confirmed: boolean) => void;
     })
   | (DialogRequestBase & {
       kind: "prompt";
       options: PromptDialogOptions;
-      resolve: (
-        value: string | null,
-      ) => void;
+      resolve: (value: string | null) => void;
     });

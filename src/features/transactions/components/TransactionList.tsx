@@ -4,39 +4,25 @@ import Image from "next/image";
 
 import TransactionListItem from "./TransactionListItem";
 
-import {
-  TransactionGroup,
-  TransactionItem,
-} from "../types";
+import { TransactionGroup, TransactionItem } from "../types";
 
-const currencyFormatter =
-  new Intl.NumberFormat("cs-CZ", {
-    style: "currency",
-    currency: "CZK",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+const currencyFormatter = new Intl.NumberFormat("cs-CZ", {
+  style: "currency",
+  currency: "CZK",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 
-function getGroupTotal(
-  transactions: TransactionItem[],
-): number {
-  return transactions.reduce(
-    (total, transaction) => {
-      // Stejné zaokrouhlení jako u částky
-      // zobrazené v seznamu.
-      const roundedAmount = Math.round(
-        Math.abs(transaction.amount),
-      );
+function getGroupTotal(transactions: TransactionItem[]): number {
+  return transactions.reduce((total, transaction) => {
+    // Stejné zaokrouhlení jako u částky
+    // zobrazené v seznamu.
+    const roundedAmount = Math.round(Math.abs(transaction.amount));
 
-      return (
-        total +
-        (transaction.type === "expense"
-          ? -roundedAmount
-          : roundedAmount)
-      );
-    },
-    0,
-  );
+    return (
+      total + (transaction.type === "expense" ? -roundedAmount : roundedAmount)
+    );
+  }, 0);
 }
 
 export default function TransactionList({
@@ -45,12 +31,8 @@ export default function TransactionList({
   onDelete,
 }: {
   groups: TransactionGroup[];
-  onEdit: (
-    transaction: TransactionItem,
-  ) => void;
-  onDelete: (
-    id: string,
-  ) => void;
+  onEdit: (transaction: TransactionItem) => void;
+  onDelete: (id: string) => void;
 }) {
   if (groups.length === 0) {
     return (
@@ -101,12 +83,11 @@ export default function TransactionList({
           />
         </div>
 
-        <h2 className="text-2xl font-black text-foreground">
-          Žádné transakce
-        </h2>
+        <h2 className="text-2xl font-black text-foreground">Žádné transakce</h2>
 
         <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
-          Zaznamenej svou první transakci a získej dokonalý přehled o svých financích.
+          Zaznamenej svou první transakci a získej dokonalý přehled o svých
+          financích.
         </p>
       </div>
     );
@@ -115,9 +96,7 @@ export default function TransactionList({
   return (
     <section className="space-y-6 pb-16">
       {groups.map((group) => {
-        const total = getGroupTotal(
-          group.items,
-        );
+        const total = getGroupTotal(group.items);
 
         return (
           <section key={group.id}>
@@ -137,18 +116,17 @@ export default function TransactionList({
                 className={`
                   whitespace-nowrap
                   text-sm font-extrabold
-                  ${total < 0
-                    ? "text-destructive"
-                    : total > 0
-                      ? "text-success"
-                      : "text-foreground-muted"
+                  ${
+                    total < 0
+                      ? "text-destructive"
+                      : total > 0
+                        ? "text-success"
+                        : "text-foreground-muted"
                   }
                 `}
               >
                 {total > 0 && "+"}
-                {currencyFormatter.format(
-                  total,
-                )}
+                {currencyFormatter.format(total)}
               </span>
             </div>
 
@@ -160,24 +138,14 @@ export default function TransactionList({
                 bg-surface
               "
             >
-              {group.items.map(
-                (transaction) => (
-                  <TransactionListItem
-                    key={transaction.id}
-                    transaction={
-                      transaction
-                    }
-                    onEdit={() =>
-                      onEdit(transaction)
-                    }
-                    onDelete={() =>
-                      onDelete(
-                        transaction.id,
-                      )
-                    }
-                  />
-                ),
-              )}
+              {group.items.map((transaction) => (
+                <TransactionListItem
+                  key={transaction.id}
+                  transaction={transaction}
+                  onEdit={() => onEdit(transaction)}
+                  onDelete={() => onDelete(transaction.id)}
+                />
+              ))}
             </ul>
           </section>
         );

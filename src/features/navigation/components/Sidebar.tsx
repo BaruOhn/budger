@@ -13,10 +13,7 @@ import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
 
 import type { NavItem } from "../types";
 
-type SidebarProps = {
-  walletId: string;
-  walletName: string;
-};
+type SidebarProps = { walletId: string; walletName: string };
 
 export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
   const pathname = usePathname();

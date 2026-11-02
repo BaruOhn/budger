@@ -22,20 +22,13 @@ const CHART_THEME_VARIABLES = {
   danger: "--danger",
 } as const;
 
-export type ChartThemeColorName =
-  keyof typeof CHART_THEME_VARIABLES;
+export type ChartThemeColorName = keyof typeof CHART_THEME_VARIABLES;
 
-export type ChartThemeColors = Record<
-  ChartThemeColorName,
-  string
-> & {
+export type ChartThemeColors = Record<ChartThemeColorName, string> & {
   data: readonly string[];
 };
 
-const CHART_THEME_FALLBACKS: Record<
-  ChartThemeColorName,
-  string
-> = {
+const CHART_THEME_FALLBACKS: Record<ChartThemeColorName, string> = {
   background: "#FFFFFF",
 
   surface: "#F6F6FE",
@@ -80,54 +73,30 @@ function readCssVariable(
   variable: string,
   fallback: string,
 ): string {
-  const value = styles
-    .getPropertyValue(variable)
-    .trim();
+  const value = styles.getPropertyValue(variable).trim();
 
   return value || fallback;
 }
 
-export function readChartThemeColors(
-  element: Element,
-): ChartThemeColors {
+export function readChartThemeColors(element: Element): ChartThemeColors {
   const styles = getComputedStyle(element);
 
-  const semanticColors =
-    Object.fromEntries(
-      Object.entries(
-        CHART_THEME_VARIABLES,
-      ).map(
-        ([name, variable]) => [
-          name,
-          readCssVariable(
-            styles,
-            variable,
-            CHART_THEME_FALLBACKS[
-              name as ChartThemeColorName
-            ],
-          ),
-        ],
-      ),
-    ) as Record<
-      ChartThemeColorName,
-      string
-    >;
-
-  const data = DATA_COLOR_VARIABLES.map(
-    (variable, index) =>
+  const semanticColors = Object.fromEntries(
+    Object.entries(CHART_THEME_VARIABLES).map(([name, variable]) => [
+      name,
       readCssVariable(
         styles,
         variable,
-        DATA_COLOR_FALLBACKS[
-          index
-        ],
+        CHART_THEME_FALLBACKS[name as ChartThemeColorName],
       ),
+    ]),
+  ) as Record<ChartThemeColorName, string>;
+
+  const data = DATA_COLOR_VARIABLES.map((variable, index) =>
+    readCssVariable(styles, variable, DATA_COLOR_FALLBACKS[index]),
   );
 
-  return {
-    ...semanticColors,
-    data,
-  };
+  return { ...semanticColors, data };
 }
 
 interface ResolveChartColorOptions {
@@ -138,11 +107,7 @@ interface ResolveChartColorOptions {
 
 export function resolveChartColor(
   theme: ChartThemeColors,
-  {
-    color,
-    themeColor,
-    fallbackIndex = 0,
-  }: ResolveChartColorOptions,
+  { color, themeColor, fallbackIndex = 0 }: ResolveChartColorOptions,
 ): string {
   if (color) {
     return color;
@@ -152,8 +117,5 @@ export function resolveChartColor(
     return theme[themeColor];
   }
 
-  return theme.data[
-    fallbackIndex %
-      theme.data.length
-  ];
+  return theme.data[fallbackIndex % theme.data.length];
 }

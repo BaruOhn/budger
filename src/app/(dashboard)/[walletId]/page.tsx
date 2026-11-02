@@ -1,83 +1,50 @@
-import {
-  WalletCards,
-} from "lucide-react";
+import { WalletCards } from "lucide-react";
 
 import MonthPicker from "@/components/ui/MonthPicker";
 import PageHeader from "@/components/ui/PageHeader";
 import Attribution from "@/components/ui/Attribution";
 
-import {
-  MetricCard,
-} from "@/features/dashboard/components/MetricCard";
+import { MetricCard } from "@/features/dashboard/components/MetricCard";
 
-import {
-  InsightCard,
-} from "@/features/dashboard/components/InsightCard";
+import { InsightCard } from "@/features/dashboard/components/InsightCard";
 
-import {
-  ProgressCard,
-} from "@/features/dashboard/components/ProgressCard";
+import { ProgressCard } from "@/features/dashboard/components/ProgressCard";
 
-import {
-  CategoryBreakdown,
-} from "@/features/dashboard/components/CategoryBreakdown";
+import { CategoryBreakdown } from "@/features/dashboard/components/CategoryBreakdown";
 
-import {
-  DashboardInteractivity,
-} from "@/features/dashboard/components/DashboardInteractivity";
+import { DashboardInteractivity } from "@/features/dashboard/components/DashboardInteractivity";
 
-import {
-  getDashboardData,
-} from "@/features/dashboard/queries";
+import { getDashboardData } from "@/features/dashboard/queries";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/history/period";
 
-type DashboardSearchParams =
-  Record<
-    string,
-    string | string[] | undefined
-  >;
+type DashboardSearchParams = Record<string, string | string[] | undefined>;
 
 interface HomePageProps {
-  params: Promise<{
-    walletId: string;
-  }>;
+  params: Promise<{ walletId: string }>;
 
-  searchParams: Promise<
-    DashboardSearchParams
-  >;
+  searchParams: Promise<DashboardSearchParams>;
 }
 
 export default async function HomePage({
   params,
   searchParams,
 }: HomePageProps) {
-  const [
-    routeParams,
-    resolvedSearchParams,
-  ] = await Promise.all([
+  const [routeParams, resolvedSearchParams] = await Promise.all([
     params,
     searchParams,
   ]);
 
-  const { walletId } =
-    routeParams;
+  const { walletId } = routeParams;
 
-  const period =
-    resolveHistoryPeriod(
-      resolvedSearchParams[
-        HISTORY_MONTH_QUERY_PARAM
-      ],
-    );
+  const period = resolveHistoryPeriod(
+    resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
+  );
 
-  const data =
-    await getDashboardData({
-      walletId,
-      period,
-    });
+  const data = await getDashboardData({ walletId, period });
 
   const {
     overview,
@@ -94,24 +61,14 @@ export default async function HomePage({
     <div className="relative mr-4 flex flex-col pb-12 md:mr-6 lg:mr-8">
       <PageHeader
         label="Přehled"
-        title={
-          overview.monthLabel
-        }
+        title={overview.monthLabel}
         rightContent={
           <MonthPicker
             value={period.key}
-            options={
-              period.availableMonths
-            }
-            olderMonthKey={
-              period.olderMonthKey
-            }
-            newerMonthKey={
-              period.newerMonthKey
-            }
-            searchParams={
-              resolvedSearchParams
-            }
+            options={period.availableMonths}
+            olderMonthKey={period.olderMonthKey}
+            newerMonthKey={period.newerMonthKey}
+            searchParams={resolvedSearchParams}
           />
         }
       />
@@ -120,15 +77,9 @@ export default async function HomePage({
         <main className="flex min-w-0 flex-col gap-6">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <MetricCard
-              label={
-                overview.monthLabel
-              }
-              amount={
-                overview.forecastAmount
-              }
-              icon={
-                WalletCards
-              }
+              label={overview.monthLabel}
+              amount={overview.forecastAmount}
+              icon={WalletCards}
             />
 
             <MetricCard
@@ -138,35 +89,23 @@ export default async function HomePage({
             />
 
             <MetricCard
-              label={
-                expenses.label
-              }
-              amount={
-                expenses.amount
-              }
+              label={expenses.label}
+              amount={expenses.amount}
               tone="expense"
             />
           </div>
 
-          <InsightCard
-            data={insight}
-          />
+          <InsightCard data={insight} />
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <ProgressCard
-              data={budget}
-            />
+            <ProgressCard data={budget} />
 
-            <ProgressCard
-              data={savings}
-            />
+            <ProgressCard data={savings} />
           </div>
         </main>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <CategoryBreakdown
-            items={categories}
-          />
+          <CategoryBreakdown items={categories} />
         </aside>
       </div>
 
@@ -180,12 +119,7 @@ export default async function HomePage({
         className="mt-10 px-4"
       />
 
-      <DashboardInteractivity
-        walletId={walletId}
-        formOptions={
-          formOptions
-        }
-      />
+      <DashboardInteractivity walletId={walletId} formOptions={formOptions} />
     </div>
   );
 }

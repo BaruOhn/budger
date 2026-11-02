@@ -5,11 +5,7 @@ interface FilterChipProps {
   count: number;
   active: boolean;
   onClick: () => void;
-  tone?:
-    | "default"
-    | "warning"
-    | "expense"
-    | "income";
+  tone?: "default" | "warning" | "expense" | "income";
 }
 
 export function FilterChip({
@@ -27,8 +23,7 @@ export function FilterChip({
         "whitespace-nowrap rounded-full px-3 py-1.5",
         "text-xs font-bold transition-colors",
 
-        active &&
-          "bg-primary text-primary-foreground",
+        active && "bg-primary text-primary-foreground",
 
         !active &&
           tone === "warning" &&
@@ -43,8 +38,7 @@ export function FilterChip({
           "bg-success-subtle text-success hover:bg-success-subtle",
 
         !active &&
-          tone === "default" &&
-          [
+          tone === "default" && [
             "bg-surface-subtle",
             "text-foreground-muted",
             "hover:bg-surface-hover",
@@ -54,9 +48,7 @@ export function FilterChip({
     >
       {label}
 
-      <span className="ml-1 text-[10px] opacity-60">
-        {count}
-      </span>
+      <span className="ml-1 text-[10px] opacity-60">{count}</span>
     </button>
   );
 }

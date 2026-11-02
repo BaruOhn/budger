@@ -1,11 +1,6 @@
-import {
-  localDateToDateOnly,
-  type DateOnlyString,
-} from "@/lib/dateOnly";
+import { localDateToDateOnly, type DateOnlyString } from "@/lib/dateOnly";
 
-import type {
-  MonthKey,
-} from "@/lib/history/period";
+import type { MonthKey } from "@/lib/history/period";
 
 export interface ContributionDateBounds {
   min: DateOnlyString;
@@ -15,49 +10,25 @@ export interface ContributionDateBounds {
 export function getContributionDateBounds(
   monthKey: MonthKey,
 ): ContributionDateBounds {
-  const [
-    yearValue,
-    monthValue,
-  ] = monthKey.split("-");
+  const [yearValue, monthValue] = monthKey.split("-");
 
-  const year =
-    Number(yearValue);
+  const year = Number(yearValue);
 
-  const month =
-    Number(monthValue);
+  const month = Number(monthValue);
 
-  const lastDay =
-    new Date(
-      Date.UTC(
-        year,
-        month,
-        0,
-      ),
-    ).getUTCDate();
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   return {
-    min:
-      `${monthKey}-01`,
+    min: `${monthKey}-01`,
 
-    max:
-      `${monthKey}-${String(
-        lastDay,
-      ).padStart(2, "0")}`,
+    max: `${monthKey}-${String(lastDay).padStart(2, "0")}`,
   };
 }
 
-export function getDefaultContributionDate(
-  monthKey: MonthKey,
-): DateOnlyString {
-  const today =
-    localDateToDateOnly(
-      new Date(),
-    );
+export function getDefaultContributionDate(monthKey: MonthKey): DateOnlyString {
+  const today = localDateToDateOnly(new Date());
 
-  if (
-    today.slice(0, 7) ===
-    monthKey
-  ) {
+  if (today.slice(0, 7) === monthKey) {
     return today;
   }
 

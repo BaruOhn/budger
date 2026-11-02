@@ -31,9 +31,7 @@ export default function ProgressBar({
           "h-full rounded-full transition-[width] duration-500 ease-out",
           tones[tone],
         )}
-        style={{
-          width: `${normalizedValue}%`,
-        }}
+        style={{ width: `${normalizedValue}%` }}
       />
     </div>
   );

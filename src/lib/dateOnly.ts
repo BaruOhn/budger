@@ -1,8 +1,7 @@
 //src/lib/dateOnly.ts
 export type DateOnlyString = string;
 
-const DATE_ONLY_PATTERN =
-  /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 interface DateOnlyParts {
   year: number;
@@ -10,11 +9,8 @@ interface DateOnlyParts {
   day: number;
 }
 
-function parseDateOnly(
-  value: string,
-): DateOnlyParts | null {
-  const match =
-    DATE_ONLY_PATTERN.exec(value);
+function parseDateOnly(value: string): DateOnlyParts | null {
+  const match = DATE_ONLY_PATTERN.exec(value);
 
   if (!match) {
     return null;
@@ -24,9 +20,7 @@ function parseDateOnly(
   const month = Number(match[2]);
   const day = Number(match[3]);
 
-  const date = new Date(
-    Date.UTC(year, month - 1, day),
-  );
+  const date = new Date(Date.UTC(year, month - 1, day));
 
   const isValid =
     date.getUTCFullYear() === year &&
@@ -37,11 +31,7 @@ function parseDateOnly(
     return null;
   }
 
-  return {
-    year,
-    month,
-    day,
-  };
+  return { year, month, day };
 }
 
 function formatDateOnlyParts({
@@ -60,9 +50,7 @@ function formatDateOnlyParts({
  * Ověří formát YYYY-MM-DD i skutečnou
  * existenci kalendářního dne.
  */
-export function isDateOnlyString(
-  value: string,
-): value is DateOnlyString {
+export function isDateOnlyString(value: string): value is DateOnlyString {
   return parseDateOnly(value) !== null;
 }
 
@@ -73,9 +61,7 @@ export function isDateOnlyString(
  * Používá se při zápisu date-only hodnot
  * do Prisma/PostgreSQL.
  */
-export function dateOnlyToUtcDate(
-  value: string,
-): Date {
+export function dateOnlyToUtcDate(value: string): Date {
   const parts = parseDateOnly(value);
 
   if (!parts) {
@@ -84,13 +70,7 @@ export function dateOnlyToUtcDate(
     );
   }
 
-  return new Date(
-    Date.UTC(
-      parts.year,
-      parts.month - 1,
-      parts.day,
-    ),
-  );
+  return new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
 }
 
 /**
@@ -100,13 +80,9 @@ export function dateOnlyToUtcDate(
  * Používá UTC části, protože date-only
  * hodnoty ukládáme jako půlnoc UTC.
  */
-export function utcDateToDateOnly(
-  value: Date,
-): DateOnlyString {
+export function utcDateToDateOnly(value: Date): DateOnlyString {
   if (Number.isNaN(value.getTime())) {
-    throw new Error(
-      "Nelze převést neplatné datum.",
-    );
+    throw new Error("Nelze převést neplatné datum.");
   }
 
   return formatDateOnlyParts({
@@ -123,13 +99,9 @@ export function utcDateToDateOnly(
  * Používá se například pro výchozí hodnotu
  * HTML inputu type="date".
  */
-export function localDateToDateOnly(
-  value: Date,
-): DateOnlyString {
+export function localDateToDateOnly(value: Date): DateOnlyString {
   if (Number.isNaN(value.getTime())) {
-    throw new Error(
-      "Nelze převést neplatné datum.",
-    );
+    throw new Error("Nelze převést neplatné datum.");
   }
 
   return formatDateOnlyParts({
@@ -150,53 +122,26 @@ export function dateToDateOnlyInTimeZone(
   value: Date,
   timeZone: string,
 ): DateOnlyString {
-  if (
-    Number.isNaN(
-      value.getTime(),
-    )
-  ) {
-    throw new Error(
-      "Nelze převést neplatné datum.",
-    );
+  if (Number.isNaN(value.getTime())) {
+    throw new Error("Nelze převést neplatné datum.");
   }
 
-  const parts =
-    new Intl.DateTimeFormat(
-      "en-CA",
-      {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        timeZone,
-      },
-    ).formatToParts(value);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).formatToParts(value);
 
-  const year =
-    parts.find(
-      (part) =>
-        part.type === "year",
-    )?.value;
+  const year = parts.find((part) => part.type === "year")?.value;
 
-  const month =
-    parts.find(
-      (part) =>
-        part.type === "month",
-    )?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
 
-  const day =
-    parts.find(
-      (part) =>
-        part.type === "day",
-    )?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
 
-  const result =
-    `${year ?? ""}-${month ?? ""}-${day ?? ""}`;
+  const result = `${year ?? ""}-${month ?? ""}-${day ?? ""}`;
 
-  if (
-    !isDateOnlyString(
-      result,
-    )
-  ) {
+  if (!isDateOnlyString(result)) {
     throw new Error(
       `Nepodařilo se určit kalendářní datum pro časové pásmo "${timeZone}".`,
     );

@@ -1,27 +1,7 @@
 [
-  {
-    "key": "card",
-    "name": "Kartou",
-    "colorId": "blue"
-  },
-  {
-    "key": "cash",
-    "name": "Hotově",
-    "colorId": "amber"
-  },
-  {
-    "key": "essential",
-    "name": "Nutné",
-    "colorId": "red"
-  },
-  {
-    "key": "leisure",
-    "name": "Volný čas",
-    "colorId": "magenta"
-  },
-  {
-    "key": "online",
-    "name": "Online",
-    "colorId": "sky"
-  }
+  { "key": "card", "name": "Kartou", "colorId": "blue" },
+  { "key": "cash", "name": "Hotově", "colorId": "amber" },
+  { "key": "essential", "name": "Nutné", "colorId": "red" },
+  { "key": "leisure", "name": "Volný čas", "colorId": "magenta" },
+  { "key": "online", "name": "Online", "colorId": "sky" }
 ]

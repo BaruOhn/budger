@@ -64,16 +64,9 @@ export interface GenerateDueRecurringTransactionsResult {
 }
 
 type ProcessOccurrenceResult =
-  | {
-      kind: "generated";
-      transactionId: string;
-    }
-  | {
-      kind: "already-processed";
-    }
-  | {
-      kind: "not-due" | "inactive" | "ended" | "missing";
-    };
+  | { kind: "generated"; transactionId: string }
+  | { kind: "already-processed" }
+  | { kind: "not-due" | "inactive" | "ended" | "missing" };
 
 interface ProcessPlanResult {
   generatedCount: number;
@@ -128,13 +121,7 @@ function isRetryableTransactionError(error: unknown): boolean {
     return false;
   }
 
-  return (
-    (
-      error as {
-        code?: unknown;
-      }
-    ).code === "P2034"
-  );
+  return (error as { code?: unknown }).code === "P2034";
 }
 
 /**
@@ -182,13 +169,7 @@ function createPlanScopeWhere(
   return {
     status: RecurringTransactionStatus.ACTIVE,
 
-    ...(userId
-      ? {
-          wallet: {
-            userId,
-          },
-        }
-      : {}),
+    ...(userId ? { wallet: { userId } } : {}),
   };
 }
 
@@ -205,9 +186,7 @@ async function processNextDueOccurrence(
 ): Promise<ProcessOccurrenceResult> {
   return runSerializableTransaction(async (tx) => {
     const plan = await tx.recurringTransaction.findUnique({
-      where: {
-        id: recurringTransactionId,
-      },
+      where: { id: recurringTransactionId },
 
       select: {
         id: true,
@@ -224,25 +203,16 @@ async function processNextDueOccurrence(
         walletId: true,
         categoryId: true,
 
-        category: {
-          select: {
-            walletId: true,
-            type: true,
-          },
-        },
+        category: { select: { walletId: true, type: true } },
       },
     });
 
     if (!plan) {
-      return {
-        kind: "missing",
-      };
+      return { kind: "missing" };
     }
 
     if (plan.status !== RecurringTransactionStatus.ACTIVE) {
-      return {
-        kind: "inactive",
-      };
+      return { kind: "inactive" };
     }
 
     const anchorDate = normalizeUtcDateOnly(plan.anchorDate);
@@ -254,9 +224,7 @@ async function processNextDueOccurrence(
     const endsAt = plan.endsAt ? normalizeUtcDateOnly(plan.endsAt) : null;
 
     if (scheduledDate.getTime() > normalizedTargetDate.getTime()) {
-      return {
-        kind: "not-due",
-      };
+      return { kind: "not-due" };
     }
 
     /*
@@ -273,14 +241,10 @@ async function processNextDueOccurrence(
           nextDate: plan.nextDate,
         },
 
-        data: {
-          status: RecurringTransactionStatus.ENDED,
-        },
+        data: { status: RecurringTransactionStatus.ENDED },
       });
 
-      return {
-        kind: "ended",
-      };
+      return { kind: "ended" };
     }
 
     if (!Number.isFinite(plan.amount) || plan.amount <= 0) {
@@ -366,9 +330,7 @@ async function processNextDueOccurrence(
         },
       });
 
-      return {
-        kind: "already-processed",
-      };
+      return { kind: "already-processed" };
     }
 
     /*
@@ -434,10 +396,7 @@ async function processNextDueOccurrence(
       );
     }
 
-    return {
-      kind: "generated",
-      transactionId: transaction.id,
-    };
+    return { kind: "generated", transactionId: transaction.id };
   });
 }
 
@@ -469,10 +428,7 @@ async function processPlanThroughDate(
       continue;
     }
 
-    return {
-      generatedCount,
-      skippedCount,
-    };
+    return { generatedCount, skippedCount };
   }
 
   throw new Error(
@@ -512,11 +468,7 @@ export async function generateDueRecurringTransactions({
   targetDate,
   maxOccurrencesPerPlan = DEFAULT_MAX_OCCURRENCES_PER_PLAN,
 }: GenerateDueRecurringTransactionsInput): Promise<GenerateDueRecurringTransactionsResult> {
-  validateRunInput({
-    trigger,
-    userId,
-    maxOccurrencesPerPlan,
-  });
+  validateRunInput({ trigger, userId, maxOccurrencesPerPlan });
 
   const targetDateOnly =
     targetDate ?? dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
@@ -537,9 +489,7 @@ export async function generateDueRecurringTransactions({
   const coverageScopeWhere: Prisma.RecurringGenerationRunWhereInput = userId
     ? {
         OR: [
-          {
-            scope: RecurringGenerationScope.GLOBAL,
-          },
+          { scope: RecurringGenerationScope.GLOBAL },
           {
             scope: RecurringGenerationScope.USER,
 
@@ -547,9 +497,7 @@ export async function generateDueRecurringTransactions({
           },
         ],
       }
-    : {
-        scope: RecurringGenerationScope.GLOBAL,
-      };
+    : { scope: RecurringGenerationScope.GLOBAL };
 
   const previousDay = addUtcDays(normalizedTargetDate, -1);
 
@@ -558,38 +506,26 @@ export async function generateDueRecurringTransactions({
       where: {
         status: RecurringGenerationRunStatus.SUCCESS,
 
-        processedThrough: {
-          not: null,
-        },
+        processedThrough: { not: null },
 
         ...coverageScopeWhere,
       },
 
-      orderBy: {
-        processedThrough: "desc",
-      },
+      orderBy: { processedThrough: "desc" },
 
-      select: {
-        processedThrough: true,
-      },
+      select: { processedThrough: true },
     }),
 
     prisma.recurringTransaction.findFirst({
       where: {
         ...planScopeWhere,
 
-        nextDate: {
-          lte: normalizedTargetDate,
-        },
+        nextDate: { lte: normalizedTargetDate },
       },
 
-      orderBy: {
-        nextDate: "asc",
-      },
+      orderBy: { nextDate: "asc" },
 
-      select: {
-        nextDate: true,
-      },
+      select: { nextDate: true },
     }),
   ]);
 
@@ -628,23 +564,12 @@ export async function generateDueRecurringTransactions({
       where: {
         ...planScopeWhere,
 
-        nextDate: {
-          lte: normalizedTargetDate,
-        },
+        nextDate: { lte: normalizedTargetDate },
       },
 
-      orderBy: [
-        {
-          nextDate: "asc",
-        },
-        {
-          id: "asc",
-        },
-      ],
+      orderBy: [{ nextDate: "asc" }, { id: "asc" }],
 
-      select: {
-        id: true,
-      },
+      select: { id: true },
     });
 
     /*
@@ -678,9 +603,7 @@ export async function generateDueRecurringTransactions({
       where: {
         ...planScopeWhere,
 
-        nextDate: {
-          lte: normalizedTargetDate,
-        },
+        nextDate: { lte: normalizedTargetDate },
       },
     });
 
@@ -706,9 +629,7 @@ export async function generateDueRecurringTransactions({
         : null;
 
     await prisma.recurringGenerationRun.update({
-      where: {
-        id: run.id,
-      },
+      where: { id: run.id },
 
       data: {
         status,
@@ -752,9 +673,7 @@ export async function generateDueRecurringTransactions({
      */
     try {
       await prisma.recurringGenerationRun.update({
-        where: {
-          id: run.id,
-        },
+        where: { id: run.id },
 
         data: {
           status: RecurringGenerationRunStatus.FAILED,

@@ -1,18 +1,10 @@
-import type {
-  ReactNode,
-} from "react";
+import type { ReactNode } from "react";
 
-import {
-  TrendingUp,
-  TrendingDown,
-  Scale,
-} from "lucide-react";
+import { TrendingUp, TrendingDown, Scale } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 
-import type {
-  TransactionSummaryData,
-} from "../types";
+import type { TransactionSummaryData } from "../types";
 
 import SummaryCard from "./SummaryCard";
 
@@ -26,11 +18,7 @@ export default function TransactionSummary({
   rightContent?: ReactNode;
 }) {
   const balanceTone =
-    data.balance > 0
-      ? "positive"
-      : data.balance < 0
-        ? "negative"
-        : "neutral";
+    data.balance > 0 ? "positive" : data.balance < 0 ? "negative" : "neutral";
 
   return (
     <PageHeader

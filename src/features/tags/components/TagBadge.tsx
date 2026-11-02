@@ -41,9 +41,7 @@ export default function TagBadge({
 
         className,
       )}
-      style={{
-        backgroundColor: color,
-      }}
+      style={{ backgroundColor: color }}
     >
       <span
         aria-hidden="true"

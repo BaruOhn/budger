@@ -58,9 +58,7 @@ export async function POST(request: Request) {
       typeof body.walletId === "string" ? body.walletId.trim() : "";
 
     const conversationId =
-      typeof body.conversationId === "string"
-        ? body.conversationId.trim()
-        : "";
+      typeof body.conversationId === "string" ? body.conversationId.trim() : "";
 
     const message =
       typeof body.message === "string"
@@ -70,14 +68,14 @@ export async function POST(request: Request) {
     if (!walletId) {
       return NextResponse.json(
         { error: "Chybí identifikátor peněženky." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!message) {
       return NextResponse.json(
         { error: "Zpráva nesmí být prázdná." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -85,58 +83,39 @@ export async function POST(request: Request) {
 
     let conversation = conversationId
       ? await prisma.assistantConversation.findFirst({
-          where: {
-            id: conversationId,
-            walletId,
-          },
+          where: { id: conversationId, walletId },
         })
       : null;
 
     if (conversationId && !conversation) {
       return NextResponse.json(
         { error: "Konverzace nebyla nalezena." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     if (!conversation) {
       conversation = await prisma.assistantConversation.create({
-        data: {
-          walletId,
-          title: createConversationTitle(message),
-        },
+        data: { walletId, title: createConversationTitle(message) },
       });
     }
 
     const userMessage = await prisma.assistantMessage.create({
-      data: {
-        conversationId: conversation.id,
-        role: "user",
-        content: message,
-      },
+      data: { conversationId: conversation.id, role: "user", content: message },
     });
 
     const recentMessages = await prisma.assistantMessage.findMany({
-      where: {
-        conversationId: conversation.id,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
+      where: { conversationId: conversation.id },
+      orderBy: { createdAt: "desc" },
       take: MAX_PROMPT_MESSAGES,
     });
 
-    const promptMessages = recentMessages
-      .reverse()
-      .map(mapAssistantMessage);
+    const promptMessages = recentMessages.reverse().map(mapAssistantMessage);
 
     const context = await getAssistantWalletContext(walletId);
 
     const answer = await askOpenRouter(
-      buildAssistantMessages({
-        context,
-        messages: promptMessages,
-      })
+      buildAssistantMessages({ context, messages: promptMessages }),
     );
 
     const assistantMessage = await prisma.assistantMessage.create({
@@ -148,21 +127,13 @@ export async function POST(request: Request) {
     });
 
     const updatedConversation = await prisma.assistantConversation.update({
-      where: {
-        id: conversation.id,
-      },
-      data: {
-        updatedAt: new Date(),
-      },
+      where: { id: conversation.id },
+      data: { updatedAt: new Date() },
       include: {
         messages: {
-          orderBy: {
-            createdAt: "desc",
-          },
+          orderBy: { createdAt: "desc" },
           take: 1,
-          select: {
-            content: true,
-          },
+          select: { content: true },
         },
       },
     });
@@ -181,7 +152,7 @@ export async function POST(request: Request) {
         error:
           "Budger momentálně nemůže odpovědět. Zkus to prosím znovu později.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

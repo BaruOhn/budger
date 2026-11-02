@@ -7,9 +7,7 @@ import { X } from "lucide-react";
 import Modal from "@/components/modals/Modal";
 import { cn } from "@/lib/utils";
 
-import type {
-  AssistantConversationListItem,
-} from "../types";
+import type { AssistantConversationListItem } from "../types";
 
 import AssistantConversationList from "./AssistantConversationList";
 
@@ -19,15 +17,9 @@ interface AssistantHistoryModalProps {
   activeConversationId: string | null;
   isLoading: boolean;
   onClose: () => void;
-  onSelectConversation: (
-    conversationId: string,
-  ) => void;
-  onRenameConversation: (
-    conversation: AssistantConversationListItem,
-  ) => void;
-  onDeleteConversation: (
-    conversationId: string,
-  ) => void;
+  onSelectConversation: (conversationId: string) => void;
+  onRenameConversation: (conversation: AssistantConversationListItem) => void;
+  onDeleteConversation: (conversationId: string) => void;
 }
 
 export default function AssistantHistoryModal({
@@ -102,19 +94,11 @@ export default function AssistantHistoryModal({
       >
         <AssistantConversationList
           conversations={conversations}
-          activeConversationId={
-            activeConversationId
-          }
+          activeConversationId={activeConversationId}
           isLoading={isLoading}
-          onSelectConversation={
-            onSelectConversation
-          }
-          onRenameConversation={
-            onRenameConversation
-          }
-          onDeleteConversation={
-            onDeleteConversation
-          }
+          onSelectConversation={onSelectConversation}
+          onRenameConversation={onRenameConversation}
+          onDeleteConversation={onDeleteConversation}
         />
       </div>
     </Modal>

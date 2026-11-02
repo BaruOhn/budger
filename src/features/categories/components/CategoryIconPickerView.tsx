@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -18,14 +15,10 @@ import CategoryIcon from "./CategoryIcon";
 interface CategoryIconPickerViewProps {
   value: CategoryIconId;
   color: string;
-  onChange: (
-    value: CategoryIconId,
-  ) => void;
+  onChange: (value: CategoryIconId) => void;
 }
 
-function normalizeSearchValue(
-  value: string,
-): string {
+function normalizeSearchValue(value: string): string {
   return value
     .toLocaleLowerCase("cs-CZ")
     .normalize("NFD")
@@ -37,35 +30,22 @@ export default function CategoryIconPickerView({
   color,
   onChange,
 }: CategoryIconPickerViewProps) {
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
 
   const filteredIcons = useMemo(() => {
-    const normalizedQuery =
-      normalizeSearchValue(
-        search.trim(),
-      );
+    const normalizedQuery = normalizeSearchValue(search.trim());
 
     if (!normalizedQuery) {
       return CATEGORY_ICON_PRESET;
     }
 
-    return CATEGORY_ICON_PRESET.filter(
-      (item) => {
-        const searchable =
-          normalizeSearchValue(
-            [
-              item.label,
-              item.id,
-              ...item.keywords,
-            ].join(" "),
-          );
+    return CATEGORY_ICON_PRESET.filter((item) => {
+      const searchable = normalizeSearchValue(
+        [item.label, item.id, ...item.keywords].join(" "),
+      );
 
-        return searchable.includes(
-          normalizedQuery,
-        );
-      },
-    );
+      return searchable.includes(normalizedQuery);
+    });
   }, [search]);
 
   return (
@@ -99,11 +79,7 @@ export default function CategoryIconPickerView({
             type="search"
             value={search}
             autoFocus
-            onChange={(event) =>
-              setSearch(
-                event.target.value,
-              )
-            }
+            onChange={(event) => setSearch(event.target.value)}
             placeholder="Hledat ikonu"
             aria-label="Hledat ikonu kategorie"
             className="
@@ -130,8 +106,7 @@ export default function CategoryIconPickerView({
           "
         >
           {filteredIcons.map((item) => {
-            const isSelected =
-              value === item.id;
+            const isSelected = value === item.id;
 
             return (
               <button
@@ -141,9 +116,7 @@ export default function CategoryIconPickerView({
                 aria-checked={isSelected}
                 aria-label={item.label}
                 title={item.label}
-                onClick={() =>
-                  onChange(item.id)
-                }
+                onClick={() => onChange(item.id)}
                 className={cn(
                   "mx-auto flex size-14",
                   "items-center justify-center",
@@ -165,11 +138,7 @@ export default function CategoryIconPickerView({
                     : "bg-transparent",
                 )}
               >
-                <CategoryIcon
-                  icon={item.id}
-                  color={color}
-                  size={38}
-                />
+                <CategoryIcon icon={item.id} color={color} size={38} />
               </button>
             );
           })}

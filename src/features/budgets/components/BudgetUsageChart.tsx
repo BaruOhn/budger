@@ -1,16 +1,12 @@
 "use client";
 
-import {
-  Target,
-} from "lucide-react";
+import { Target } from "lucide-react";
 
 import DoughnutChart, {
   type DoughnutChartSegment,
 } from "@/components/charts/DoughnutChart";
 
-import {
-  formatCurrency,
-} from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 
@@ -21,39 +17,22 @@ export default function BudgetUsageChart({
   total: number;
   spent: number;
 }) {
-  const safeTotal =
-    Math.max(total, 0);
+  const safeTotal = Math.max(total, 0);
 
-  const safeSpent =
-    Math.max(spent, 0);
+  const safeSpent = Math.max(spent, 0);
 
-  const safeRemaining =
-    Math.max(
-      safeTotal - safeSpent,
-      0,
-    );
+  const safeRemaining = Math.max(safeTotal - safeSpent, 0);
 
-  const isOverBudget =
-    safeTotal > 0 &&
-    safeSpent > safeTotal;
+  const isOverBudget = safeTotal > 0 && safeSpent > safeTotal;
 
-  const segments:
-    DoughnutChartSegment[] = [
+  const segments: DoughnutChartSegment[] = [
     {
       label: "Vyčerpáno",
       value: safeSpent,
 
-      themeColor:
-        isOverBudget
-          ? "danger"
-          : "primary",
+      themeColor: isOverBudget ? "danger" : "primary",
     },
-    {
-      label: "Zbývá",
-      value: safeRemaining,
-      themeColor:
-        "surfaceActive",
-    },
+    { label: "Zbývá", value: safeRemaining, themeColor: "surfaceActive" },
   ];
 
   return (
@@ -63,9 +42,7 @@ export default function BudgetUsageChart({
         segments={segments}
         className="h-full w-full"
         cutout="52%"
-        tooltipValueFormatter={
-          formatCurrency
-        }
+        tooltipValueFormatter={formatCurrency}
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -76,9 +53,7 @@ export default function BudgetUsageChart({
           className={cn(
             "md:size-24",
 
-            isOverBudget
-              ? "text-danger/20"
-              : "text-primary/20",
+            isOverBudget ? "text-danger/20" : "text-primary/20",
           )}
         />
       </div>

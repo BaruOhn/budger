@@ -56,9 +56,7 @@ export default function BudgerEmptyState({
         />
       </div>
 
-      <h2 className="text-2xl font-black text-foreground">
-        {title}
-      </h2>
+      <h2 className="text-2xl font-black text-foreground">{title}</h2>
 
       <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
         {description}

@@ -12,34 +12,19 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 interface HealthResponse {
-  status:
-    | "ok"
-    | "unavailable";
+  status: "ok" | "unavailable";
 
-  checks: {
-    database:
-      | "up"
-      | "down";
-  };
+  checks: { database: "up" | "down" };
 
   timestamp: string;
 }
 
-function createHealthResponse(
-  body: HealthResponse,
-  status: number,
-): Response {
-  return Response.json(
-    body,
-    {
-      status,
+function createHealthResponse(body: HealthResponse, status: number): Response {
+  return Response.json(body, {
+    status,
 
-      headers: {
-        "Cache-Control":
-          "no-store, max-age=0",
-      },
-    },
-  );
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function GET(): Promise<Response> {
@@ -57,16 +42,11 @@ export async function GET(): Promise<Response> {
 
     return createHealthResponse(
       {
-        status:
-          "ok",
+        status: "ok",
 
-        checks: {
-          database:
-            "up",
-        },
+        checks: { database: "up" },
 
-        timestamp:
-          new Date().toISOString(),
+        timestamp: new Date().toISOString(),
       },
       200,
     );
@@ -75,23 +55,15 @@ export async function GET(): Promise<Response> {
      * Detail chyby zůstane pouze
      * v serverových logách.
      */
-    console.error(
-      "[HEALTH_CHECK_DATABASE]",
-      error,
-    );
+    console.error("[HEALTH_CHECK_DATABASE]", error);
 
     return createHealthResponse(
       {
-        status:
-          "unavailable",
+        status: "unavailable",
 
-        checks: {
-          database:
-            "down",
-        },
+        checks: { database: "down" },
 
-        timestamp:
-          new Date().toISOString(),
+        timestamp: new Date().toISOString(),
       },
       503,
     );

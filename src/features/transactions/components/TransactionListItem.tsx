@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  Edit2,
-  Trash2,
-} from "lucide-react";
+import { Edit2, Trash2 } from "lucide-react";
 
 import TransactionIcon from "./TransactionIcon";
 
-import {
-  formatCurrency,
-} from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 
@@ -24,8 +19,7 @@ export default function TransactionListItem({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const isIncome =
-    transaction.type === "income";
+  const isIncome = transaction.type === "income";
 
   return (
     <li
@@ -121,16 +115,12 @@ export default function TransactionListItem({
               "text-base font-black",
               "md:text-lg",
 
-              isIncome
-                ? "text-success"
-                : "text-foreground",
+              isIncome ? "text-success" : "text-foreground",
             )}
           >
             {isIncome && "+ "}
 
-            {formatCurrency(
-              transaction.amount,
-            )}
+            {formatCurrency(transaction.amount)}
           </p>
         </div>
       </div>

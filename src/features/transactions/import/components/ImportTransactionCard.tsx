@@ -1,8 +1,4 @@
-import {
-  CalendarDays,
-  Check,
-  EyeOff,
-} from "lucide-react";
+import { CalendarDays, Check, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   EditableImportRow,
@@ -23,10 +19,7 @@ interface ImportTransactionCardProps {
   tags: ImportReviewTagOption[];
   repeats: ImportReviewRepeatOption[];
   updateRow: UpdateEditableImportRow;
-  toggleTag: (
-    rowId: string,
-    tagId: string,
-  ) => void;
+  toggleTag: (rowId: string, tagId: string) => void;
   onToggleSelected: () => void;
   onToggleIncluded: () => void;
 }
@@ -46,12 +39,9 @@ export function ImportTransactionCard({
     (category) => category.type === row.type,
   );
 
-  const isMissingCategory =
-    row.included && !row.categoryId;
+  const isMissingCategory = row.included && !row.categoryId;
 
-  const handleTypeChange = (
-    type: EditableImportRow["type"],
-  ) => {
+  const handleTypeChange = (type: EditableImportRow["type"]) => {
     updateRow(row.id, "type", type);
 
     // Kategorie příjmu nemusí být platná pro výdaj
@@ -67,22 +57,12 @@ export function ImportTransactionCard({
         "md:flex-row md:items-center",
 
         row.included
-          ? [
-              "border-border",
-              "bg-surface",
-              "hover:bg-surface-hover",
-            ]
-          : [
-              "border-border",
-              "bg-surface-subtle",
-              "opacity-60",
-            ],
+          ? ["border-border", "bg-surface", "hover:bg-surface-hover"]
+          : ["border-border", "bg-surface-subtle", "opacity-60"],
 
-        isMissingCategory &&
-          "border-warning/20 bg-warning-subtle",
+        isMissingCategory && "border-warning/20 bg-warning-subtle",
 
-        selected &&
-          "border-primary/30 bg-primary-subtle",
+        selected && "border-primary/30 bg-primary-subtle",
       )}
     >
       <div className="flex shrink-0 items-center gap-3">
@@ -107,16 +87,8 @@ export function ImportTransactionCard({
         <button
           type="button"
           onClick={onToggleIncluded}
-          title={
-            row.included
-              ? "Vyřadit z importu"
-              : "Vrátit do importu"
-          }
-          aria-label={
-            row.included
-              ? "Vyřadit z importu"
-              : "Vrátit do importu"
-          }
+          title={row.included ? "Vyřadit z importu" : "Vrátit do importu"}
+          aria-label={row.included ? "Vyřadit z importu" : "Vrátit do importu"}
           className={cn(
             "flex size-10 shrink-0",
             "items-center justify-center",
@@ -137,11 +109,7 @@ export function ImportTransactionCard({
                 ],
           )}
         >
-          {row.included ? (
-            <Check size={20} />
-          ) : (
-            <EyeOff size={20} />
-          )}
+          {row.included ? <Check size={20} /> : <EyeOff size={20} />}
         </button>
       </div>
 
@@ -149,13 +117,7 @@ export function ImportTransactionCard({
         <input
           value={row.note}
           disabled={!row.included}
-          onChange={(event) =>
-            updateRow(
-              row.id,
-              "note",
-              event.target.value,
-            )
-          }
+          onChange={(event) => updateRow(row.id, "note", event.target.value)}
           placeholder="Bez poznámky"
           aria-label="Poznámka transakce"
           className="
@@ -199,11 +161,7 @@ export function ImportTransactionCard({
               value={row.date}
               disabled={!row.included}
               onChange={(event) =>
-                updateRow(
-                  row.id,
-                  "date",
-                  event.target.value,
-                )
+                updateRow(row.id, "date", event.target.value)
               }
               aria-label="Datum transakce"
               className="
@@ -220,9 +178,7 @@ export function ImportTransactionCard({
             value={row.repeat}
             repeats={repeats}
             disabled={!row.included}
-            onChange={(value) =>
-              updateRow(row.id, "repeat", value)
-            }
+            onChange={(value) => updateRow(row.id, "repeat", value)}
           />
         </div>
       </div>
@@ -239,22 +195,14 @@ export function ImportTransactionCard({
           categories={visibleCategories}
           missing={isMissingCategory}
           disabled={!row.included}
-          onChange={(value) =>
-            updateRow(
-              row.id,
-              "categoryId",
-              value,
-            )
-          }
+          onChange={(value) => updateRow(row.id, "categoryId", value)}
         />
 
         <CompactTagPicker
           selectedTagIds={row.tagIds}
           tags={tags}
           disabled={!row.included}
-          onToggle={(tagId) =>
-            toggleTag(row.id, tagId)
-          }
+          onToggle={(tagId) => toggleTag(row.id, tagId)}
         />
       </div>
 
@@ -269,9 +217,7 @@ export function ImportTransactionCard({
           value={row.amount}
           type={row.type}
           disabled={!row.included}
-          onAmountChange={(value) =>
-            updateRow(row.id, "amount", value)
-          }
+          onAmountChange={(value) => updateRow(row.id, "amount", value)}
           onTypeChange={handleTypeChange}
         />
       </div>

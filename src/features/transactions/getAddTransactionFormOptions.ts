@@ -12,50 +12,20 @@ export async function getAddTransactionFormOptions(
 ): Promise<AddTransactionFormOptions> {
   const [categoriesDb, tagsDb, budgetsDb] = await Promise.all([
     prisma.category.findMany({
-      where: {
-        walletId,
-        archivedAt: null,
-      },
-      orderBy: [
-        {
-          type: "asc",
-        },
-        {
-          name: "asc",
-        },
-      ],
+      where: { walletId, archivedAt: null },
+      orderBy: [{ type: "asc" }, { name: "asc" }],
     }),
 
-    prisma.tag.findMany({
-      where: {
-        walletId,
-      },
-      orderBy: {
-        name: "asc",
-      },
-    }),
+    prisma.tag.findMany({ where: { walletId }, orderBy: { name: "asc" } }),
 
     prisma.budget.findMany({
-      where: {
-        walletId,
-      },
-      orderBy: [
-        {
-          startDate: "desc",
-        },
-        {
-          lastActivityAt: "desc",
-        },
-      ],
+      where: { walletId },
+      orderBy: [{ startDate: "desc" }, { lastActivityAt: "desc" }],
       select: {
         id: true,
         name: true,
         startDate: true,
-        categoryLimits: {
-          select: {
-            categoryId: true,
-          },
-        },
+        categoryLimits: { select: { categoryId: true } },
       },
     }),
   ]);
@@ -75,18 +45,9 @@ export async function getAddTransactionFormOptions(
     }),
 
     repeats: [
-      {
-        value: "none",
-        label: "Neopakovat",
-      },
-      {
-        value: "weekly",
-        label: "Každý týden",
-      },
-      {
-        value: "monthly",
-        label: "Každý měsíc",
-      },
+      { value: "none", label: "Neopakovat" },
+      { value: "weekly", label: "Každý týden" },
+      { value: "monthly", label: "Každý měsíc" },
     ],
 
     tags: tagsDb.map((tag) => ({

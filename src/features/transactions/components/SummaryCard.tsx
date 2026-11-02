@@ -11,12 +11,7 @@ export default function SummaryCard({
   label: string;
   value: number;
   icon: typeof TrendingUp;
-  tone:
-    | "income"
-    | "expense"
-    | "positive"
-    | "negative"
-    | "neutral";
+  tone: "income" | "expense" | "positive" | "negative" | "neutral";
 }) {
   return (
     <div
@@ -24,66 +19,49 @@ export default function SummaryCard({
         "rounded-3xl p-4",
         "md:p-5",
 
-        tone === "income" &&
-          "border-success/20 bg-success-subtle",
+        tone === "income" && "border-success/20 bg-success-subtle",
 
-        tone === "expense" &&
-          "border-border bg-surface-subtle",
+        tone === "expense" && "border-border bg-surface-subtle",
 
-        tone === "positive" &&
-          "border-success/20 bg-success-subtle",
+        tone === "positive" && "border-success/20 bg-success-subtle",
 
-        tone === "negative" &&
-          "border-danger/20 bg-danger-subtle",
+        tone === "negative" && "border-danger/20 bg-danger-subtle",
 
-        tone === "neutral" &&
-          "border-border bg-surface-subtle",
+        tone === "neutral" && "border-border bg-surface-subtle",
       )}
     >
       <div className="flex items-center gap-2">
         <Icon
           size={16}
           className={cn(
-            tone === "income" &&
-              "text-success",
+            tone === "income" && "text-success",
 
-            tone === "expense" &&
-              "text-primary",
+            tone === "expense" && "text-primary",
 
-            tone === "positive" &&
-              "text-success",
+            tone === "positive" && "text-success",
 
-            tone === "negative" &&
-              "text-danger",
+            tone === "negative" && "text-danger",
 
-            tone === "neutral" &&
-              "text-foreground-muted",
+            tone === "neutral" && "text-foreground-muted",
           )}
         />
 
-        <p className="text-sm font-bold text-foreground-muted">
-          {label}
-        </p>
+        <p className="text-sm font-bold text-foreground-muted">{label}</p>
       </div>
 
       <p
         className={cn(
           "mt-2 text-xl font-black tracking-tight md:text-2xl",
 
-          tone === "income" &&
-            "text-success",
+          tone === "income" && "text-success",
 
-          tone === "expense" &&
-            "text-foreground",
+          tone === "expense" && "text-foreground",
 
-          tone === "positive" &&
-            "text-success",
+          tone === "positive" && "text-success",
 
-          tone === "negative" &&
-            "text-danger",
+          tone === "negative" && "text-danger",
 
-          tone === "neutral" &&
-            "text-foreground",
+          tone === "neutral" && "text-foreground",
         )}
       >
         {formatCurrency(value)}

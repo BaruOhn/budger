@@ -13,10 +13,7 @@ export default function BudgetCategoryList({
 
       <div className="flex flex-col divide-y divide-border rounded-l-3xl bg-surface px-4 md:px-6">
         {categories.map((category) => (
-          <BudgetCategoryItem
-            key={category.id}
-            category={category}
-          />
+          <BudgetCategoryItem key={category.id} category={category} />
         ))}
       </div>
     </section>

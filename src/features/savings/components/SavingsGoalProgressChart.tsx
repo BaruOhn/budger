@@ -1,52 +1,27 @@
 "use client";
 
-import {
-  PiggyBank,
-} from "lucide-react";
+import { PiggyBank } from "lucide-react";
 
 import DoughnutChart, {
   type DoughnutChartSegment,
 } from "@/components/charts/DoughnutChart";
 
-import {
-  formatCurrency,
-} from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
-import type {
-  SavingsGoal,
-} from "../types";
+import type { SavingsGoal } from "../types";
 
 export default function SavingsGoalProgressChart({
   goal,
 }: {
   goal: SavingsGoal;
 }) {
-  const currentAmount =
-    Math.max(
-      goal.currentAmount,
-      0,
-    );
+  const currentAmount = Math.max(goal.currentAmount, 0);
 
-  const remainingAmount =
-    Math.max(
-      goal.targetAmount -
-        goal.currentAmount,
-      0,
-    );
+  const remainingAmount = Math.max(goal.targetAmount - goal.currentAmount, 0);
 
-  const segments:
-    DoughnutChartSegment[] = [
-    {
-      label: "Naspořeno",
-      value: currentAmount,
-      themeColor: "success",
-    },
-    {
-      label: "Zbývá",
-      value: remainingAmount,
-      themeColor:
-        "surfaceActive",
-    },
+  const segments: DoughnutChartSegment[] = [
+    { label: "Naspořeno", value: currentAmount, themeColor: "success" },
+    { label: "Zbývá", value: remainingAmount, themeColor: "surfaceActive" },
   ];
 
   return (
@@ -56,9 +31,7 @@ export default function SavingsGoalProgressChart({
         segments={segments}
         className="h-full w-full"
         cutout="52%"
-        tooltipValueFormatter={
-          formatCurrency
-        }
+        tooltipValueFormatter={formatCurrency}
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

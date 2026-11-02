@@ -144,11 +144,7 @@ export default function RecurringModal({
         return current;
       }
 
-      return {
-        ...current,
-        [field]: undefined,
-        form: undefined,
-      };
+      return { ...current, [field]: undefined, form: undefined };
     });
   };
 
@@ -290,7 +286,7 @@ export default function RecurringModal({
 
       return;
     }
-    
+
     if (!normalizedNextDate) {
       return;
     }

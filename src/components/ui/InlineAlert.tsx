@@ -1,43 +1,24 @@
-import type {
-  HTMLAttributes,
-  ReactNode,
-} from "react";
-import {
-  CircleAlert,
-  CircleCheck,
-  Info,
-  TriangleAlert,
-} from "lucide-react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export type InlineAlertTone =
-  | "info"
-  | "success"
-  | "warning"
-  | "danger";
+export type InlineAlertTone = "info" | "success" | "warning" | "danger";
 
-interface InlineAlertProps
-  extends Omit<
-    HTMLAttributes<HTMLDivElement>,
-    "title"
-  > {
+interface InlineAlertProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   tone?: InlineAlertTone;
   title?: ReactNode;
   children: ReactNode;
 }
 
-const toneStyles: Record<
-  InlineAlertTone,
-  string
-> = {
+const toneStyles: Record<InlineAlertTone, string> = {
   info: "border-info/30 bg-info-subtle text-info",
-  success:
-    "border-success/30 bg-success-subtle text-success",
-  warning:
-    "border-warning/30 bg-warning-subtle text-warning",
-  danger:
-    "border-danger/30 bg-danger-subtle text-danger",
+  success: "border-success/30 bg-success-subtle text-success",
+  warning: "border-warning/30 bg-warning-subtle text-warning",
+  danger: "border-danger/30 bg-danger-subtle text-danger",
 };
 
 const toneIcons = {
@@ -45,10 +26,7 @@ const toneIcons = {
   success: CircleCheck,
   warning: TriangleAlert,
   danger: CircleAlert,
-} satisfies Record<
-  InlineAlertTone,
-  typeof Info
->;
+} satisfies Record<InlineAlertTone, typeof Info>;
 
 export default function InlineAlert({
   tone = "info",
@@ -61,11 +39,7 @@ export default function InlineAlert({
   const Icon = toneIcons[tone];
 
   const resolvedRole =
-    role ??
-    (tone === "danger" ||
-    tone === "warning"
-      ? "alert"
-      : "status");
+    role ?? (tone === "danger" || tone === "warning" ? "alert" : "status");
 
   return (
     <div
@@ -89,18 +63,9 @@ export default function InlineAlert({
       />
 
       <div className="min-w-0">
-        {title && (
-          <p className="font-black">
-            {title}
-          </p>
-        )}
+        {title && <p className="font-black">{title}</p>}
 
-        <div
-          className={cn(
-            "font-semibold leading-relaxed",
-            title && "mt-0.5",
-          )}
-        >
+        <div className={cn("font-semibold leading-relaxed", title && "mt-0.5")}>
           {children}
         </div>
       </div>

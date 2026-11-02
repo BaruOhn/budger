@@ -14,20 +14,13 @@ export default function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div
-      className={cn(
-        "mb-4 flex items-center justify-between gap-4",
-        className,
-      )}
+      className={cn("mb-4 flex items-center justify-between gap-4", className)}
     >
       <h2 className="text-lg font-black tracking-tight text-foreground md:text-xl">
         {title}
       </h2>
 
-      {action && (
-        <div className="shrink-0">
-          {action}
-        </div>
-      )}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

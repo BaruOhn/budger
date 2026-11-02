@@ -11,12 +11,8 @@ export default function SavingsContributionList({
   onDeleteContribution,
 }: {
   groups: GroupType[];
-  onEditContribution: (
-    item: ItemType,
-  ) => void;
-  onDeleteContribution: (
-    id: string,
-  ) => void;
+  onEditContribution: (item: ItemType) => void;
+  onDeleteContribution: (id: string) => void;
 }) {
   return (
     <section className="space-y-6 pb-24">
@@ -24,12 +20,8 @@ export default function SavingsContributionList({
         <SavingsContributionGroup
           key={group.id}
           group={group}
-          onEditContribution={
-            onEditContribution
-          }
-          onDeleteContribution={
-            onDeleteContribution
-          }
+          onEditContribution={onEditContribution}
+          onDeleteContribution={onDeleteContribution}
         />
       ))}
     </section>

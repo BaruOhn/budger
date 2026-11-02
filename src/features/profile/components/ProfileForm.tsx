@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  useState,
-  useTransition,
-} from "react";
+import { useState, useTransition } from "react";
 
 import { CheckCircle2 } from "lucide-react";
 
@@ -14,20 +11,11 @@ import { cn } from "@/lib/utils";
 
 import { updateProfile } from "../actions";
 
-import type {
-  UpdateProfileInput,
-  UserProfileData,
-} from "../types";
+import type { UpdateProfileInput, UserProfileData } from "../types";
 
 type Feedback =
-  | {
-      type: "success";
-      message: string;
-    }
-  | {
-      type: "error";
-      message: string;
-    }
+  | { type: "success"; message: string }
+  | { type: "error"; message: string }
   | null;
 
 export default function ProfileForm({
@@ -35,92 +23,49 @@ export default function ProfileForm({
 }: {
   initialData: UserProfileData;
 }) {
-  const [form, setForm] =
-    useState<UpdateProfileInput>({
-      firstName:
-        initialData.firstName,
-      lastName:
-        initialData.lastName,
-      email: initialData.email,
-    });
+  const [form, setForm] = useState<UpdateProfileInput>({
+    firstName: initialData.firstName,
+    lastName: initialData.lastName,
+    email: initialData.email,
+  });
 
-  const [
-    isPending,
-    startTransition,
-  ] = useTransition();
+  const [isPending, startTransition] = useTransition();
 
-  const [feedback, setFeedback] =
-    useState<Feedback>(null);
+  const [feedback, setFeedback] = useState<Feedback>(null);
 
-  const updateField = <
-    TKey extends keyof UpdateProfileInput,
-  >(
+  const updateField = <TKey extends keyof UpdateProfileInput>(
     key: TKey,
     value: UpdateProfileInput[TKey],
   ) => {
-    setForm((current) => ({
-      ...current,
-      [key]: value,
-    }));
+    setForm((current) => ({ ...current, [key]: value }));
 
     setFeedback(null);
   };
 
-  const handleSubmit = (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const firstName =
-      form.firstName.trim();
+    const firstName = form.firstName.trim();
 
-    const lastName =
-      form.lastName.trim();
+    const lastName = form.lastName.trim();
 
-    const email =
-      form.email
-        .trim()
-        .toLowerCase();
+    const email = form.email.trim().toLowerCase();
 
-    if (
-      !firstName ||
-      !lastName ||
-      !email
-    ) {
-      setFeedback({
-        type: "error",
-        message:
-          "Vyplňte všechna povinná pole.",
-      });
+    if (!firstName || !lastName || !email) {
+      setFeedback({ type: "error", message: "Vyplňte všechna povinná pole." });
 
       return;
     }
 
     startTransition(async () => {
       try {
-        await updateProfile({
-          firstName,
-          lastName,
-          email,
-        });
+        await updateProfile({ firstName, lastName, email });
 
-        setForm({
-          firstName,
-          lastName,
-          email,
-        });
+        setForm({ firstName, lastName, email });
 
-        setFeedback({
-          type: "success",
-          message:
-            "Profil byl úspěšně uložen.",
-        });
+        setFeedback({ type: "success", message: "Profil byl úspěšně uložen." });
       } catch {
-        setFeedback({
-          type: "error",
-          message:
-            "Profil se nepodařilo uložit.",
-        });
+        setFeedback({ type: "error", message: "Profil se nepodařilo uložit." });
       }
     });
   };
@@ -143,19 +88,11 @@ export default function ProfileForm({
         "
       >
         <div className="grid gap-5 md:grid-cols-2">
-          <Field
-            label="Jméno"
-            htmlFor="firstName"
-          >
+          <Field label="Jméno" htmlFor="firstName">
             <input
               id="firstName"
               value={form.firstName}
-              onChange={(event) =>
-                updateField(
-                  "firstName",
-                  event.target.value,
-                )
-              }
+              onChange={(event) => updateField("firstName", event.target.value)}
               required
               maxLength={80}
               autoComplete="given-name"
@@ -171,19 +108,11 @@ export default function ProfileForm({
             />
           </Field>
 
-          <Field
-            label="Příjmení"
-            htmlFor="lastName"
-          >
+          <Field label="Příjmení" htmlFor="lastName">
             <input
               id="lastName"
               value={form.lastName}
-              onChange={(event) =>
-                updateField(
-                  "lastName",
-                  event.target.value,
-                )
-              }
+              onChange={(event) => updateField("lastName", event.target.value)}
               required
               maxLength={80}
               autoComplete="family-name"
@@ -200,20 +129,12 @@ export default function ProfileForm({
           </Field>
 
           <div className="md:col-span-2">
-            <Field
-              label="E-mailová adresa"
-              htmlFor="email"
-            >
+            <Field label="E-mailová adresa" htmlFor="email">
               <input
                 id="email"
                 type="email"
                 value={form.email}
-                onChange={(event) =>
-                  updateField(
-                    "email",
-                    event.target.value,
-                  )
-                }
+                onChange={(event) => updateField("email", event.target.value)}
                 required
                 maxLength={254}
                 autoComplete="email"
@@ -238,21 +159,13 @@ export default function ProfileForm({
               "flex min-h-6 items-center gap-2",
               "text-sm font-bold",
 
-              feedback?.type ===
-                "success" &&
-                "text-success",
+              feedback?.type === "success" && "text-success",
 
-              feedback?.type ===
-                "error" &&
-                "text-danger",
+              feedback?.type === "error" && "text-danger",
             )}
           >
-            {feedback?.type ===
-              "success" && (
-              <CheckCircle2
-                size={17}
-                aria-hidden
-              />
+            {feedback?.type === "success" && (
+              <CheckCircle2 size={17} aria-hidden />
             )}
 
             {feedback?.message}
@@ -265,9 +178,7 @@ export default function ProfileForm({
             disabled={isPending}
             className="h-12 w-full sm:w-auto"
           >
-            {isPending
-              ? "Ukládám..."
-              : "Uložit změny"}
+            {isPending ? "Ukládám..." : "Uložit změny"}
           </Button>
         </div>
       </form>

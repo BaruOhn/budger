@@ -1,26 +1,17 @@
 "use client";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import BudgetListItem from "./BudgetListItem";
 import BudgetsInteractivity from "./BudgetsInteractivity";
 
-import type {
-  MonthKey,
-} from "@/lib/history/period";
+import type { MonthKey } from "@/lib/history/period";
 
-import type {
-  BudgetEditData,
-  BudgetsPageData,
-} from "../types";
+import type { BudgetEditData, BudgetsPageData } from "../types";
 
-import {
-  deleteBudget,
-} from "../actions";
+import { deleteBudget } from "../actions";
 
 interface BudgetsClientPageProps {
   data: BudgetsPageData;
@@ -35,18 +26,9 @@ export default function BudgetsClientPage({
   monthKey,
   monthLabel,
 }: BudgetsClientPageProps) {
-  const [
-    isModalOpen,
-    setIsModalOpen,
-  ] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [
-    budgetToEdit,
-    setBudgetToEdit,
-  ] =
-    useState<
-      BudgetEditData | null
-    >(null);
+  const [budgetToEdit, setBudgetToEdit] = useState<BudgetEditData | null>(null);
 
   const openCreate = () => {
     /*
@@ -57,12 +39,8 @@ export default function BudgetsClientPage({
     setIsModalOpen(true);
   };
 
-  const openEdit = (
-    budgetData: BudgetEditData,
-  ) => {
-    setBudgetToEdit(
-      budgetData,
-    );
+  const openEdit = (budgetData: BudgetEditData) => {
+    setBudgetToEdit(budgetData);
 
     setIsModalOpen(true);
   };
@@ -72,9 +50,7 @@ export default function BudgetsClientPage({
     setBudgetToEdit(null);
   };
 
-  const handleDelete = async (
-    budgetId: string,
-  ) => {
+  const handleDelete = async (budgetId: string) => {
     const confirmed = confirm(
       "Opravdu chcete tento rozpočet smazat? Přijdete o historii limitů.",
     );
@@ -84,45 +60,27 @@ export default function BudgetsClientPage({
     }
 
     try {
-      await deleteBudget(
-        walletId,
-        budgetId,
-      );
+      await deleteBudget(walletId, budgetId);
     } catch {
-      alert(
-        "Došlo k chybě při mazání rozpočtu.",
-      );
+      alert("Došlo k chybě při mazání rozpočtu.");
     }
   };
 
-  const hasBudgets =
-    data.budgets.length > 0;
+  const hasBudgets = data.budgets.length > 0;
 
   return (
     <>
       {hasBudgets ? (
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
-          {data.budgets.map(
-            (budget) => (
-              <BudgetListItem
-                key={budget.id}
-                budget={budget}
-                walletId={
-                  walletId
-                }
-                onEdit={() =>
-                  openEdit(
-                    budget.editData,
-                  )
-                }
-                onDelete={() =>
-                  handleDelete(
-                    budget.id,
-                  )
-                }
-              />
-            ),
-          )}
+          {data.budgets.map((budget) => (
+            <BudgetListItem
+              key={budget.id}
+              budget={budget}
+              walletId={walletId}
+              onEdit={() => openEdit(budget.editData)}
+              onDelete={() => handleDelete(budget.id)}
+            />
+          ))}
         </div>
       ) : (
         <div className="mx-auto w-full max-w-7xl">
@@ -134,26 +92,14 @@ export default function BudgetsClientPage({
       )}
 
       <BudgetsInteractivity
-        categories={
-          data.categories
-        }
+        categories={data.categories}
         walletId={walletId}
         monthKey={monthKey}
-        monthLabel={
-          monthLabel
-        }
-        isModalOpen={
-          isModalOpen
-        }
-        onCreate={
-          openCreate
-        }
-        onClose={
-          closeModal
-        }
-        budgetToEdit={
-          budgetToEdit
-        }
+        monthLabel={monthLabel}
+        isModalOpen={isModalOpen}
+        onCreate={openCreate}
+        onClose={closeModal}
+        budgetToEdit={budgetToEdit}
       />
     </>
   );
