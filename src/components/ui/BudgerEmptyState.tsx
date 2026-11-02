@@ -1,11 +1,15 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 
 export default function BudgerEmptyState({
   title,
   description,
+  children,
 }: {
   title: string;
   description: string;
+  /** Akce zobrazené pod popisem (např. tlačítka). */
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -61,6 +65,12 @@ export default function BudgerEmptyState({
       <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
         {description}
       </p>
+
+      {children && (
+        <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

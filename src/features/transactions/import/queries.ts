@@ -16,7 +16,7 @@ import type { ImportReviewData } from "./types";
 export async function getTransactionImportReviewData(
   walletId: string,
   importId: string,
-): Promise<ImportReviewData> {
+): Promise<ImportReviewData | null> {
   await requireWalletAccess(walletId);
 
   const [importBatch, categories, tags] = await Promise.all([
@@ -88,7 +88,7 @@ export async function getTransactionImportReviewData(
   ]);
 
   if (!importBatch) {
-    throw new Error("Import nebyl nalezen.");
+    return null;
   }
 
   return {
