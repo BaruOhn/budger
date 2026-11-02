@@ -1,3 +1,8 @@
+# Uvnitř Docker sítě je databáze dostupná jako "database:5432".
+# Přepisuje DATABASE_URL z .env, která míří na localhost pro lokální vývoj.
+x-database-url: &database-url
+  DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}?schema=public
+
 services:
   database:
     image: postgres:16-alpine
@@ -8,7 +13,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -23,6 +28,7 @@ services:
       target: migrator
     env_file:
       - .env
+    environment: *database-url
     depends_on:
       database:
         condition: service_healthy
@@ -34,6 +40,7 @@ services:
       target: seed
     env_file:
       - .env
+    environment: *database-url
     depends_on:
       database:
         condition: service_healthy
@@ -48,6 +55,7 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment: *database-url
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:
