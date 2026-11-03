@@ -8,6 +8,8 @@ import { prisma } from "@/lib/prisma";
 
 import { requireUserId } from "@/lib/auth-utils";
 
+import { ensureUserRecurringTransactionsCurrent } from "../recurring-transactions/ensureUserRecurringTransactionsCurrent";
+
 import { DEFAULT_CATEGORIES } from "../categories/default-categories";
 
 import { DEFAULT_TAGS } from "../tags/default-tags";
@@ -184,6 +186,9 @@ export async function deleteWallet(walletId: string) {
 
 export async function getWallets() {
   const userId = await requireUserId();
+
+  // Zůstatky musí zahrnovat i dnes splatné pravidelné platby.
+  await ensureUserRecurringTransactionsCurrent(userId);
 
   const wallets = await prisma.wallet.findMany({
     where: { userId },

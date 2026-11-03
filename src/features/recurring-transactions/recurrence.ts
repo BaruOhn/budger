@@ -64,6 +64,22 @@ export interface DueOccurrenceSchedule {
   hasEnded: boolean;
 }
 
+/**
+ * Ověří frekvenci uloženou v databázi jako String.
+ */
+export function parseRecurrenceFrequency(value: string): RecurrenceFrequency {
+  if (
+    value === "daily" ||
+    value === "weekly" ||
+    value === "monthly" ||
+    value === "yearly"
+  ) {
+    return value;
+  }
+
+  throw new Error(`Neplatná frekvence opakované transakce: ${value}`);
+}
+
 function normalizeUtcDateOnly(value: Date): Date {
   if (Number.isNaN(value.getTime())) {
     throw new Error("Nelze pracovat s neplatným datem.");

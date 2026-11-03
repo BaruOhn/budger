@@ -6,9 +6,10 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 
+import { parseRecurrenceFrequency } from "./recurrence";
+
 import type {
   CategorySelectOption,
-  RecurrenceFrequency,
   RecurringPageData,
   RecurringTransaction,
   RecurringTransactionStatus,
@@ -23,19 +24,6 @@ function parseRecurringTransactionType(
   }
 
   throw new Error(`Neplatný typ opakované transakce: ${value}`);
-}
-
-function parseRecurrenceFrequency(value: string): RecurrenceFrequency {
-  if (
-    value === "daily" ||
-    value === "weekly" ||
-    value === "monthly" ||
-    value === "yearly"
-  ) {
-    return value;
-  }
-
-  throw new Error(`Neplatná frekvence opakované transakce: ${value}`);
 }
 
 function parseRecurringTransactionStatus(

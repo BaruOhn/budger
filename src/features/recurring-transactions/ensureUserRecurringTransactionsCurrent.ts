@@ -1,176 +1,137 @@
 import {
-  RecurringGenerationRunStatus,
-  RecurringGenerationScope,
-  RecurringGenerationTrigger,
+  RecurringOccurrenceStatus,
   RecurringTransactionStatus,
 } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 
-import {
-  dateOnlyToUtcDate,
-  dateToDateOnlyInTimeZone,
-  type DateOnlyString,
-} from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 import {
-  generateDueRecurringTransactions,
-  type GenerateDueRecurringTransactionsResult,
-} from "./generateDueRecurringTransactions";
+  getDueOccurrenceSchedule,
+  parseRecurrenceFrequency,
+} from "./recurrence";
 
-export interface EnsureUserRecurringTransactionsResult {
-  targetDate: DateOnlyString;
-
-  /**
-   * false znamená, že dnešek už byl pokrytý
-   * a nezůstal žádný splatný plán.
-   */
-  didRun: boolean;
-
-  generationResult: GenerateDueRecurringTransactionsResult | null;
+interface DuePlan {
+  id: string;
+  name: string;
+  amount: number;
+  type: string;
+  frequency: string;
+  anchorDate: Date;
+  nextDate: Date;
+  endsAt: Date | null;
+  walletId: string;
+  categoryId: string;
 }
 
 /**
- * Ochrana před několika souběžnými queries
- * stejného uživatele v jednom Node procesu.
+ * Vytvoří transakce za všechny splatné termíny jednoho plánu.
  *
- * Databázová idempotence zůstává hlavní
- * ochranou mezi více kontejnery nebo instancemi.
+ * Plán nejprve „zabereme“ posunutím nextDate s podmínkou na
+ * původní hodnotu. Souběžný požadavek na stejném řádku počká,
+ * podmínka už pro něj neplatí a plán přeskočí – každý termín
+ * tak vznikne právě jednou bez zámků a serializovatelné izolace.
  */
-const inFlightEnsures = new Map<
-  string,
-  Promise<EnsureUserRecurringTransactionsResult>
->();
-
-async function ensureUserRecurringTransactionsCurrentInternal(
-  userId: string,
-  targetDate: DateOnlyString,
-): Promise<EnsureUserRecurringTransactionsResult> {
-  const targetDateUtc = dateOnlyToUtcDate(targetDate);
-
-  const [successfulCoverage, duePlan] = await Promise.all([
-    /*
-     * Globální úspěšný běh pokrývá všechny
-     * uživatele. Uživatelský běh pokrývá
-     * pouze konkrétního uživatele.
-     */
-    prisma.recurringGenerationRun.findFirst({
-      where: {
-        status: RecurringGenerationRunStatus.SUCCESS,
-
-        finishedAt: { not: null },
-
-        processedThrough: { gte: targetDateUtc },
-
-        OR: [
-          { scope: RecurringGenerationScope.GLOBAL },
-          {
-            scope: RecurringGenerationScope.USER,
-
-            userId,
-          },
-        ],
-      },
-
-      orderBy: [{ processedThrough: "desc" }, { finishedAt: "desc" }],
-
-      select: { id: true },
-    }),
-
-    /*
-     * Tato kontrola zachytí:
-     *
-     * - nový plán vytvořený po dnešním cronu,
-     * - plán, který při předchozím běhu selhal,
-     * - několik dní zmeškaných výskytů.
-     */
-    prisma.recurringTransaction.findFirst({
-      where: {
-        status: RecurringTransactionStatus.ACTIVE,
-
-        nextDate: { lte: targetDateUtc },
-
-        wallet: { userId },
-      },
-
-      select: { id: true },
-    }),
-  ]);
-
-  /*
-   * Dnešek je pokrytý a databáze neobsahuje
-   * žádný dosud splatný plán uživatele.
-   */
-  if (successfulCoverage && !duePlan) {
-    return { targetDate, didRun: false, generationResult: null };
-  }
-
-  const generationResult = await generateDueRecurringTransactions({
-    trigger: RecurringGenerationTrigger.LOGIN,
-
-    userId,
-    targetDate,
+async function generateDueOccurrences(plan: DuePlan, today: Date) {
+  const schedule = getDueOccurrenceSchedule({
+    anchorDate: plan.anchorDate,
+    nextDate: plan.nextDate,
+    frequency: parseRecurrenceFrequency(plan.frequency),
+    throughDate: today,
+    endsAt: plan.endsAt,
   });
 
-  /*
-   * Finanční stránku nevykreslíme s vědomě
-   * neúplnými daty. Příští hodinový scheduler
-   * nebo další request se o catch-up pokusí znovu.
-   */
-  if (
-    generationResult.status !== RecurringGenerationRunStatus.SUCCESS ||
-    generationResult.remainingDueCount > 0
-  ) {
-    throw new Error(
-      "Synchronizaci pravidelných transakcí se nepodařilo dokončit.",
-    );
-  }
+  await prisma.$transaction(async (tx) => {
+    const claimed = await tx.recurringTransaction.updateMany({
+      where: {
+        id: plan.id,
+        status: RecurringTransactionStatus.ACTIVE,
+        nextDate: plan.nextDate,
+      },
+      data: {
+        nextDate: schedule.nextDate,
+        status: schedule.hasEnded
+          ? RecurringTransactionStatus.ENDED
+          : RecurringTransactionStatus.ACTIVE,
+      },
+    });
 
-  return { targetDate, didRun: true, generationResult };
+    if (claimed.count === 0) {
+      return;
+    }
+
+    for (const scheduledDate of schedule.dueDates) {
+      await tx.recurringTransactionOccurrence.create({
+        data: {
+          scheduledDate,
+          status: RecurringOccurrenceStatus.GENERATED,
+          recurringTransaction: { connect: { id: plan.id } },
+          transaction: {
+            create: {
+              walletId: plan.walletId,
+              categoryId: plan.categoryId,
+              amount: plan.amount,
+              type: plan.type,
+              date: scheduledDate,
+              note: plan.name,
+            },
+          },
+        },
+      });
+    }
+  });
 }
 
 /**
- * Zajistí, že má uživatel zpracované všechny
- * splatné pravidelné transakce až do dneška.
+ * Dogeneruje transakce ze všech aktivních plánů uživatele,
+ * které jsou splatné do dneška (v časovém pásmu aplikace).
+ *
+ * Volá se při přístupu k datům peněženky – transakce tak
+ * vznikají až ve chvíli, kdy je uživatel může vidět,
+ * a není potřeba žádný plánovač na pozadí.
  */
 export async function ensureUserRecurringTransactionsCurrent(
   userId: string,
-): Promise<EnsureUserRecurringTransactionsResult> {
-  const normalizedUserId = userId.trim();
-
-  if (!normalizedUserId) {
-    throw new Error("Pro synchronizaci chybí ID uživatele.");
-  }
-
-  const targetDate = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
-
-  const inFlightKey = `${normalizedUserId}:${targetDate}`;
-
-  const existingPromise = inFlightEnsures.get(inFlightKey);
-
-  if (existingPromise) {
-    return existingPromise;
-  }
-
-  const ensurePromise = ensureUserRecurringTransactionsCurrentInternal(
-    normalizedUserId,
-    targetDate,
+): Promise<void> {
+  const today = dateOnlyToUtcDate(
+    dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
   );
 
-  inFlightEnsures.set(inFlightKey, ensurePromise);
+  const duePlans = await prisma.recurringTransaction.findMany({
+    where: {
+      status: RecurringTransactionStatus.ACTIVE,
+      nextDate: { lte: today },
+      wallet: { userId },
+    },
+    select: {
+      id: true,
+      name: true,
+      amount: true,
+      type: true,
+      frequency: true,
+      anchorDate: true,
+      nextDate: true,
+      endsAt: true,
+      walletId: true,
+      categoryId: true,
+    },
+  });
 
-  try {
-    return await ensurePromise;
-  } finally {
+  for (const plan of duePlans) {
     /*
-     * Kontrolujeme konkrétní Promise, aby starší
-     * dokončený běh nesmazal případný nový běh
-     * vložený pod stejným klíčem.
+     * Chyba jednoho plánu nesmí zablokovat celou peněženku.
+     * Plán zůstane splatný a zkusí se znovu při dalším požadavku.
      */
-    if (inFlightEnsures.get(inFlightKey) === ensurePromise) {
-      inFlightEnsures.delete(inFlightKey);
+    try {
+      await generateDueOccurrences(plan, today);
+    } catch (error) {
+      console.error(
+        `[RECURRING] Plán ${plan.id} se nepodařilo zpracovat.`,
+        error,
+      );
     }
   }
 }

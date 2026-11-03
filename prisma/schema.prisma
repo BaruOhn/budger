@@ -17,24 +17,6 @@ enum RecurringOccurrenceStatus {
   SKIPPED
 }
 
-enum RecurringGenerationTrigger {
-  SCHEDULED
-  LOGIN
-  MANUAL
-}
-
-enum RecurringGenerationScope {
-  GLOBAL
-  USER
-}
-
-enum RecurringGenerationRunStatus {
-  RUNNING
-  SUCCESS
-  PARTIAL
-  FAILED
-}
-
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -45,8 +27,6 @@ model User {
   sessions      Session[]
 
   wallets Wallet[]
-
-  recurringGenerationRuns RecurringGenerationRun[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -245,39 +225,6 @@ model RecurringTransactionOccurrence {
   // Stejný plánovaný výskyt nesmí vzniknout dvakrát.
   @@unique([recurringTransactionId, scheduledDate])
   @@index([scheduledDate, status])
-}
-
-model RecurringGenerationRun {
-  id String @id @default(cuid())
-
-  trigger RecurringGenerationTrigger
-  scope   RecurringGenerationScope
-
-  status RecurringGenerationRunStatus @default(RUNNING)
-
-  targetDate DateTime
-
-  processedThrough DateTime?
-
-  previousDayCovered Boolean @default(false)
-
-  catchUpFrom DateTime?
-
-  generatedCount Int @default(0)
-  skippedCount   Int @default(0)
-  failedCount    Int @default(0)
-
-  errorMessage String? @db.Text
-
-  userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  startedAt  DateTime  @default(now())
-  finishedAt DateTime?
-
-  @@index([status, startedAt])
-  @@index([trigger, startedAt])
-  @@index([userId, startedAt])
 }
 
 model TransactionImport {
