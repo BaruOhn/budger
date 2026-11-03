@@ -235,12 +235,13 @@ export default function RecurringModal({
     }
 
     if (
-      item &&
-      scheduleChanged &&
+      (!item || scheduleChanged) &&
       normalizedNextDate &&
       normalizedNextDate < today
     ) {
-      nextErrors.nextDate = "Nový harmonogram nemůže začínat v minulosti.";
+      nextErrors.nextDate = item
+        ? "Nový harmonogram nemůže začínat v minulosti."
+        : "První výskyt nemůže být v minulosti.";
     }
 
     const normalizedEndsAt = endsAt && isDateOnlyString(endsAt) ? endsAt : null;
@@ -623,6 +624,7 @@ export default function RecurringModal({
               <input
                 id="r-date"
                 type="date"
+                min={isEditing ? undefined : today}
                 value={nextDate}
                 onChange={(event) => {
                   setNextDate(event.target.value);

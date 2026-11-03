@@ -188,6 +188,13 @@ function revalidateRecurringViews(walletId: string): void {
   revalidatePath(`/${walletId}/pravidelne`);
 }
 
+/** Dnešní datum v časovém pásmu aplikace. */
+function getToday(): Date {
+  return dateOnlyToUtcDate(
+    dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
+  );
+}
+
 export async function createRecurringTransaction(
   walletId: string,
   data: SaveRecurringTransactionInput,
@@ -196,6 +203,14 @@ export async function createRecurringTransaction(
     await requireWalletAccess(walletId);
 
     const validated = validateInput(data);
+
+    /*
+     * Stejně jako trvalý příkaz v bance může plán
+     * začít nejdříve dnes – zpětně se nic nevytváří.
+     */
+    if (validated.nextDate.getTime() < getToday().getTime()) {
+      throw new ActionError("První výskyt nemůže být v minulosti.");
+    }
 
     const endsAt = validated.endsAt ?? null;
 
@@ -254,9 +269,7 @@ export async function updateRecurringTransaction(
 
     const validated = validateInput(data);
 
-    const today = dateOnlyToUtcDate(
-      dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
-    );
+    const today = getToday();
 
     const recurringTransaction = await runSerializableWithRetry(async (tx) => {
       const existing = await tx.recurringTransaction.findFirst({
@@ -425,12 +438,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
      * Termíny splatné právě dnes se při obnovení
      * rovněž považují za součást uplynulé pauzy.
      */
-    const targetDateOnly = dateToDateOnlyInTimeZone(
-      new Date(),
-      HISTORY_TIME_ZONE,
-    );
-
-    const targetDate = dateOnlyToUtcDate(targetDateOnly);
+    const targetDate = getToday();
 
     let lastError: unknown;
 
