@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { auth } from "@/auth";
 
 import { redirect } from "next/navigation";
@@ -6,12 +8,19 @@ import { prisma } from "@/lib/prisma";
 
 import { ensureUserRecurringTransactionsCurrent } from "@/features/recurring-transactions/ensureUserRecurringTransactionsCurrent";
 
+/*
+ * Obě funkce jsou obalené Reactím cache(): při vykreslení jedné
+ * stránky je volá layout, hlavička i dotaz stránky, ale skutečně
+ * se provedou jen jednou. Paměť platí pouze pro jeden požadavek,
+ * takže se data mezi uživateli ani požadavky nesdílí.
+ */
+
 /**
  * Získá ID aktuálně přihlášeného uživatele.
  * Pokud uživatel není přihlášen, přesměruje
  * ho na přihlášení.
  */
-export async function requireUserId(): Promise<string> {
+export const requireUserId = cache(async (): Promise<string> => {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -19,13 +28,13 @@ export async function requireUserId(): Promise<string> {
   }
 
   return session.user.id;
-}
+});
 
 /**
  * Ověří vlastnictví peněženky a před návratem
  * zajistí aktuální pravidelné transakce uživatele.
  */
-export async function requireWalletAccess(walletId: string) {
+export const requireWalletAccess = cache(async (walletId: string) => {
   const userId = await requireUserId();
 
   /*
@@ -53,4 +62,4 @@ export async function requireWalletAccess(walletId: string) {
   await ensureUserRecurringTransactionsCurrent(userId);
 
   return { userId, wallet };
-}
+});
