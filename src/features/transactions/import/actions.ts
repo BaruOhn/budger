@@ -10,7 +10,9 @@ import { redirect } from "next/navigation";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { dateOnlyToUtcDate } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
+
+import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 import { prisma } from "@/lib/prisma";
 
@@ -126,6 +128,8 @@ export async function confirmTransactionImport(
      * i když klient používá správné TS typy.
      */
     const validatedRows = validateConfirmTransactionImportRows(rows);
+
+    const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
 
     let lastError: unknown;
 
@@ -317,6 +321,7 @@ export async function confirmTransactionImport(
                 const schedule = getImportedRecurringSchedule(
                   row.date,
                   row.repeat,
+                  today,
                 );
 
                 const recurringTransaction =
@@ -337,7 +342,7 @@ export async function confirmTransactionImport(
                       /*
                        * První importovaný výskyt
                        * je už provedený. nextDate
-                       * proto míří až na další termín.
+                       * míří až na termín po dnešku.
                        */
                       nextDate: schedule.nextDate,
 

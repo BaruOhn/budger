@@ -202,6 +202,41 @@ export function getNextOccurrenceDate({
 }
 
 /**
+ * Vrátí první výskyt plánu, který následuje po kotvě
+ * a zároveň připadá až po afterDate.
+ *
+ * Kotva je výskyt, který už existuje (např. importovaná
+ * transakce), proto se nikdy nevrátí.
+ */
+export function getFirstOccurrenceAfter({
+  anchorDate,
+  frequency,
+  afterDate,
+}: {
+  anchorDate: Date;
+  frequency: RecurrenceFrequency;
+  afterDate: Date;
+}): Date {
+  const normalizedAnchorDate = normalizeUtcDateOnly(anchorDate);
+
+  const normalizedAfterDate = normalizeUtcDateOnly(afterDate);
+
+  let cursor = normalizedAnchorDate;
+
+  do {
+    cursor = getNextOccurrenceDate({
+      anchorDate: normalizedAnchorDate,
+
+      currentDate: cursor,
+
+      frequency,
+    });
+  } while (cursor <= normalizedAfterDate);
+
+  return cursor;
+}
+
+/**
  * Varianta určená pro formuláře a date-only
  * vstupy ve formátu YYYY-MM-DD.
  */

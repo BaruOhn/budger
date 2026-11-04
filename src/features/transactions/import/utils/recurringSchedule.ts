@@ -1,4 +1,4 @@
-import { getNextOccurrenceDate } from "@/features/recurring-transactions/recurrence";
+import { getFirstOccurrenceAfter } from "@/features/recurring-transactions/recurrence";
 
 import { dateOnlyToUtcDate } from "@/lib/dateOnly";
 
@@ -17,6 +17,7 @@ export interface ImportedRecurringSchedule {
 export function getImportedRecurringSchedule(
   date: DateOnlyString,
   frequency: ImportedRepeatValue,
+  today: DateOnlyString,
 ): ImportedRecurringSchedule {
   const anchorDate = dateOnlyToUtcDate(date);
 
@@ -26,16 +27,17 @@ export function getImportedRecurringSchedule(
     anchorDate,
 
     /*
-     * Importovaná transakce už představuje
-     * výskyt v anchorDate. nextDate proto
-     * musí být až následující termín.
+     * Importovaná transakce už představuje výskyt v anchorDate.
+     * Termíny mezi ní a dneškem mohou být ve stejném výpisu jako
+     * samostatné řádky – plán proto pokračuje až po dnešku,
+     * aby nevznikly duplicity.
      */
-    nextDate: getNextOccurrenceDate({
+    nextDate: getFirstOccurrenceAfter({
       anchorDate,
 
-      currentDate: anchorDate,
-
       frequency,
+
+      afterDate: dateOnlyToUtcDate(today),
     }),
   };
 }
