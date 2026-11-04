@@ -8,6 +8,11 @@ import { NextResponse } from "next/server";
  */
 import { auth } from "@/auth";
 
+import {
+  createContentSecurityPolicy,
+  createNonce,
+} from "@/lib/content-security-policy";
+
 // Cesty, které jsou veřejné a nevyžadují přihlášení
 const publicRoutes = ["/login", "/forgot-password", "/reset-password"];
 
@@ -27,8 +32,22 @@ export default auth((req) => {
     return NextResponse.redirect(new URL("/penezenky", nextUrl));
   }
 
-  // Pokud je vše v pořádku, propustíme požadavek dál
-  return NextResponse.next();
+  /*
+   * Pokud je vše v pořádku, propustíme požadavek dál s novou CSP.
+   * Next.js si nonce přečte z hlavičky požadavku a přidá ho ke svým
+   * skriptům; layout ho čte z x-nonce pro skript přepínače motivu.
+   */
+  const nonce = createNonce();
+  const contentSecurityPolicy = createContentSecurityPolicy(nonce);
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+
+  return response;
 });
 
 // Zde definujeme, na které cesty se má Middleware aplikovat

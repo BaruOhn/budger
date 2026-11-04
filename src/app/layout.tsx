@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
 import "@/styles/globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -17,11 +18,17 @@ export const metadata: Metadata = {
     "Mějte své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  /*
+   * next-themes vkládá malý skript, který nastaví motiv ještě před
+   * vykreslením stránky. Bez nonce by ho CSP zablokovala.
+   */
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
       <body className="bg-background font-nunito text-foreground antialiased">
@@ -30,6 +37,7 @@ export default function RootLayout({
             attribute="class"
             defaultTheme="dark"
             enableSystem={false}
+            nonce={nonce}
           >
             <DialogProvider>{children}</DialogProvider>
           </ThemeProvider>
