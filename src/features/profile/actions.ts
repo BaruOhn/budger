@@ -80,9 +80,8 @@ export async function updateProfile(input: UpdateProfileInput) {
          * po změně e-mailové adresy.
          */
         if (emailChanged && currentUser.email) {
-          await tx.passwordResetToken.deleteMany({
-            where: { email: currentUser.email },
-          });
+          // Odkaz pro obnovu hesla mohl odejít na starou adresu.
+          await tx.passwordResetToken.deleteMany({ where: { userId } });
 
           await tx.verificationToken.deleteMany({
             where: { identifier: currentUser.email },
@@ -151,14 +150,10 @@ export async function deleteAccount() {
       });
 
       /*
-       * Tokeny nemají v Prisma schématu relaci na User,
-       * proto je databázová kaskáda neodstraní.
+       * VerificationToken nemá v Prisma schématu relaci na User,
+       * proto ho databázová kaskáda neodstraní.
        */
       if (user.email) {
-        await tx.passwordResetToken.deleteMany({
-          where: { email: user.email },
-        });
-
         await tx.verificationToken.deleteMany({
           where: { identifier: user.email },
         });
@@ -166,7 +161,8 @@ export async function deleteAccount() {
 
       /*
        * Ostatní navázaná data odstraní nastavené kaskády:
-       * účty, sessions, peněženky, rozpočty, cíle,
+       * účty, sessions, odkazy pro obnovu hesla,
+       * peněženky, rozpočty, cíle,
        * importy, konverzace a další.
        */
       await tx.user.delete({ where: { id: userId } });

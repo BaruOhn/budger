@@ -1,64 +1,28 @@
-"use client";
-
-import React, { use, useState } from "react";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import { findValidPasswordResetToken } from "@/features/auth/passwordReset";
+import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
 
-import { resetPassword } from "@/features/auth/actions";
-import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { cn } from "@/lib/utils";
-
-type FeedbackMessage = { type: "error" | "success"; text: string };
-
-export default function ResetPasswordPage({
+/*
+ * Platnost odkazu se ověří už při otevření stránky, aby uživatel
+ * nevymýšlel nové heslo pro odkaz, který mezitím vypršel.
+ * Akce resetPassword ho při odeslání ověřuje znovu.
+ */
+export default async function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ id?: string; key?: string }>;
 }) {
-  const [message, setMessage] = useState<FeedbackMessage | null>(null);
+  const { id, key } = await searchParams;
 
-  const [isLoading, setIsLoading] = useState(false);
+  const token = await findValidPasswordResetToken(id, key);
 
-  const router = useRouter();
-
-  const resolvedParams = use(searchParams);
-  const token = resolvedParams.token;
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    setIsLoading(true);
-    setMessage(null);
-
-    const formData = new FormData(event.currentTarget);
-
-    const result = await resetPassword(formData, token!);
-
-    setIsLoading(false);
-
-    if (!result.ok) {
-      setMessage({ type: "error", text: result.error });
-
-      return;
-    }
-
-    setMessage({ type: "success", text: result.data });
-
-    setTimeout(() => {
-      router.push("/login");
-    }, 3000);
-  };
-
-  if (!token) {
+  if (!token || !id || !key) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
         <div className="w-full max-w-md rounded-3xl bg-surface p-8 text-center">
           <div className="rounded-3xl bg-danger-subtle px-4 py-4 font-bold text-danger">
-            Chybí resetovací token.
+            Odkaz pro obnovu hesla je neplatný nebo vypršel.
           </div>
 
           <Link
@@ -72,76 +36,5 @@ export default function ResetPasswordPage({
     );
   }
 
-  return (
-    <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
-      <section className="w-full max-w-md space-y-10 rounded-3xl bg-surface p-6 md:p-8">
-        <div className="text-center">
-          <h1 className="text-3xl font-black tracking-tight text-foreground">
-            Nové heslo
-          </h1>
-
-          <p className="mt-2 font-medium text-foreground-muted">
-            Zadejte své nové silné heslo.
-          </p>
-        </div>
-
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          {message && (
-            <div
-              role="status"
-              className={cn(
-                "rounded-3xl px-4 py-3",
-                "text-center text-sm font-bold",
-                message.type === "error"
-                  ? "bg-danger-subtle text-danger"
-                  : "bg-success-subtle text-success",
-              )}
-            >
-              {message.text}
-            </div>
-          )}
-
-          <Field label="Nové heslo" htmlFor="password">
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={PASSWORD_MIN_LENGTH}
-              className={cn(
-                "w-full bg-transparent",
-                "font-bold text-foreground",
-                "outline-none",
-                "placeholder:text-foreground-disabled",
-              )}
-            />
-          </Field>
-
-          <Button
-            variant="primary"
-            size="lg"
-            type="submit"
-            disabled={isLoading || message?.type === "success"}
-            className="h-16 text-lg"
-          >
-            {isLoading
-              ? "Ukládám..."
-              : message?.type === "success"
-                ? "Heslo změněno"
-                : "Změnit heslo"}
-          </Button>
-        </form>
-
-        <p className="text-center text-sm font-bold text-foreground-muted">
-          <Link
-            href="/login"
-            className="text-primary transition-colors hover:text-primary-hover hover:underline"
-          >
-            Zpět na přihlášení
-          </Link>
-        </p>
-      </section>
-    </main>
-  );
+  return <ResetPasswordForm id={id} linkKey={key} />;
 }
