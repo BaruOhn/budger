@@ -9,7 +9,9 @@ import { signOut } from "next-auth/react";
 import PageHeader from "@/components/ui/PageHeader";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 
+import ChangePasswordForm from "./ChangePasswordForm";
 import ProfileForm from "./ProfileForm";
 import UserAvatar from "./UserAvatar";
 
@@ -26,6 +28,8 @@ export default function ProfileClientPage({
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+  const [deletePassword, setDeletePassword] = useState("");
+
   const fullName =
     [initialData.firstName, initialData.lastName]
       .filter(Boolean)
@@ -38,7 +42,7 @@ export default function ProfileClientPage({
   }).format(new Date(initialData.memberSince));
 
   const handleDeleteAccount = async () => {
-    const result = await deleteAccount();
+    const result = await deleteAccount(deletePassword);
 
     if (result.ok) {
       await signOut({ redirectTo: "/login" });
@@ -167,6 +171,8 @@ export default function ProfileClientPage({
 
       <ProfileForm initialData={initialData} />
 
+      <ChangePasswordForm />
+
       {/* Nebezpečná zóna */}
       <section
         className="
@@ -208,7 +214,10 @@ export default function ProfileClientPage({
 
       <ConfirmationModal
         isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setDeletePassword("");
+        }}
         onConfirm={handleDeleteAccount}
         title="Smazat uživatelský účet?"
         confirmVariant="danger"
@@ -223,7 +232,18 @@ export default function ProfileClientPage({
             </strong>
           </>
         }
-      />
+      >
+        <Field label="Pro potvrzení zadejte heslo" htmlFor="deletePassword">
+          <input
+            id="deletePassword"
+            type="password"
+            value={deletePassword}
+            onChange={(event) => setDeletePassword(event.target.value)}
+            autoComplete="current-password"
+            className="w-full bg-transparent font-bold text-foreground outline-none placeholder:text-foreground-disabled"
+          />
+        </Field>
+      </ConfirmationModal>
     </div>
   );
 }

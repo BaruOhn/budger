@@ -9,4 +9,7 @@ export interface UpdateProfileInput {
   firstName: string;
   lastName: string;
   email: string;
+
+  // Povinné jen při změně e-mailu.
+  currentPassword?: string;
 }

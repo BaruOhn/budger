@@ -16,6 +16,9 @@ interface ConfirmationModalProps {
   title: string;
   description: ReactNode;
 
+  // Volitelný obsah pod popisem, např. pole pro ověření heslem.
+  children?: ReactNode;
+
   confirmVariant?: "primary" | "danger";
 
   confirmLabel?: string;
@@ -30,6 +33,7 @@ export default function ConfirmationModal({
 
   title,
   description,
+  children,
 
   confirmVariant = "primary",
 
@@ -112,6 +116,8 @@ export default function ConfirmationModal({
           </Button>
         </>
       }
-    />
+    >
+      {children}
+    </DialogModal>
   );
 }

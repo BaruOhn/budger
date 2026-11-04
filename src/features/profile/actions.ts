@@ -8,7 +8,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
 
-import { parseEmail } from "@/features/auth/validation";
+import { parseEmail, parseNewPassword } from "@/features/auth/validation";
+import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
 
 import type { UpdateProfileInput } from "./types";
 
@@ -46,21 +47,27 @@ export async function updateProfile(input: UpdateProfileInput) {
 
     const fullName = `${firstName} ${lastName}`;
 
+    const currentUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+
+    if (!currentUser) {
+      throw new ActionError("Uživatel nenalezen.");
+    }
+
+    const emailChanged = currentUser.email !== email;
+
+    /*
+     * E-mail slouží k obnově hesla. Kdo by ho bez hesla změnil
+     * na svůj, mohl by si přes „Zapomenuté heslo“ převzít účet.
+     */
+    if (emailChanged) {
+      await verifyCurrentPassword(userId, input.currentPassword);
+    }
+
     try {
       await prisma.$transaction(async (tx) => {
-        const currentUser = await tx.user.findUnique({
-          where: { id: userId },
-          select: { email: true },
-        });
-
-        if (!currentUser) {
-          throw new ActionError("Uživatel nenalezen.");
-        }
-
-        const previousEmail = currentUser.email?.trim().toLowerCase() ?? null;
-
-        const emailChanged = previousEmail !== email;
-
         await tx.user.update({
           where: { id: userId },
           data: {
@@ -103,9 +110,36 @@ export async function updateProfile(input: UpdateProfileInput) {
   });
 }
 
-export async function deleteAccount() {
+/**
+ * Změní heslo a odhlásí všechna zařízení včetně aktuálního
+ * (zvýšením verze session). Klient pak uživatele pošle na přihlášení.
+ */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+) {
   return runAction(async () => {
     const userId = await requireUserId();
+
+    await verifyCurrentPassword(userId, currentPassword);
+
+    const password = parseNewPassword(newPassword);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        password: await hashPassword(password),
+        sessionVersion: { increment: 1 },
+      },
+    });
+  });
+}
+
+export async function deleteAccount(currentPassword: string) {
+  return runAction(async () => {
+    const userId = await requireUserId();
+
+    await verifyCurrentPassword(userId, currentPassword);
 
     await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({

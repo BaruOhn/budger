@@ -39,7 +39,13 @@ export const { handlers, auth } = NextAuth({
 
         const user = await prisma.user.findUnique({
           where: { email: normalizeEmail(email) },
-          select: { id: true, email: true, name: true, password: true },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            password: true,
+            sessionVersion: true,
+          },
         });
 
         const isPasswordValid = await bcrypt.compare(
@@ -52,20 +58,50 @@ export const { handlers, auth } = NextAuth({
         }
 
         // Hash hesla nesmí opustit tuto funkci.
-        return { id: user.id, email: user.email, name: user.name };
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          sessionVersion: user.sessionVersion,
+        };
       },
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
+      // Přihlášení: do tokenu se uloží aktuální verze session.
       if (user) {
         token.id = user.id;
+        token.sessionVersion = user.sessionVersion;
+
+        return token;
       }
+
+      /*
+       * Každý další požadavek: JWT v cookie je podepsaný, ale server si
+       * jinak nepamatuje, zda ještě platí. Proto se verze porovná
+       * s databází. Po změně hesla se verze zvýší a starší přihlášení
+       * přestanou platit. Neexistující uživatel (smazaný účet) také.
+       * Vrácení null session zruší a Auth.js smaže cookie.
+       */
+      if (!token.id) {
+        return null;
+      }
+
+      const currentUser = await prisma.user.findUnique({
+        where: { id: token.id },
+        select: { sessionVersion: true },
+      });
+
+      if (!currentUser || currentUser.sessionVersion !== token.sessionVersion) {
+        return null;
+      }
+
       return token;
     },
     session({ session, token }) {
       if (session.user && token.id) {
-        session.user.id = token.id as string;
+        session.user.id = token.id;
       }
       return session;
     },

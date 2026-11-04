@@ -18,13 +18,15 @@ enum RecurringOccurrenceStatus {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  password      String
-  accounts      Account[]
-  sessions      Session[]
+  id             String    @id @default(cuid())
+  name           String?
+  email          String?   @unique
+  emailVerified  DateTime?
+  password       String
+  /// Zvyšuje se při změně hesla; přihlášení se starší verzí přestanou platit.
+  sessionVersion Int       @default(0)
+  accounts       Account[]
+  sessions       Session[]
 
   passwordResetTokens PasswordResetToken[]
 

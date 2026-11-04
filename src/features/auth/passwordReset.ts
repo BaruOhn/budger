@@ -87,7 +87,7 @@ export async function findValidPasswordResetToken(
   }
 
   /*
-   * timingSafeEqual porovná hashe vždy celé kvůli timing attackům 
+   * timingSafeEqual porovná hashe vždy celé kvůli timing attackům
    */
   const storedHash = Buffer.from(token.keyHash, "hex");
 

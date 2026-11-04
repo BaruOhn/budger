@@ -7,6 +7,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
+import { normalizeEmail } from "@/features/auth/validation";
 import { cn } from "@/lib/utils";
 
 import { updateProfile } from "../actions";
@@ -27,7 +28,13 @@ export default function ProfileForm({
     firstName: initialData.firstName,
     lastName: initialData.lastName,
     email: initialData.email,
+    currentPassword: "",
   });
+
+  // Naposledy uložený e-mail; podle něj se pozná, zda se e-mail mění.
+  const [savedEmail, setSavedEmail] = useState(initialData.email);
+
+  const isEmailChanged = normalizeEmail(form.email) !== savedEmail;
 
   const [isPending, startTransition] = useTransition();
 
@@ -49,7 +56,9 @@ export default function ProfileForm({
 
     const lastName = form.lastName.trim();
 
-    const email = form.email.trim().toLowerCase();
+    const email = normalizeEmail(form.email);
+
+    const currentPassword = isEmailChanged ? form.currentPassword : undefined;
 
     if (!firstName || !lastName || !email) {
       setFeedback({ type: "error", message: "Vyplňte všechna povinná pole." });
@@ -58,7 +67,12 @@ export default function ProfileForm({
     }
 
     startTransition(async () => {
-      const result = await updateProfile({ firstName, lastName, email });
+      const result = await updateProfile({
+        firstName,
+        lastName,
+        email,
+        currentPassword,
+      });
 
       if (!result.ok) {
         setFeedback({ type: "error", message: result.error });
@@ -66,7 +80,9 @@ export default function ProfileForm({
         return;
       }
 
-      setForm({ firstName, lastName, email });
+      setForm({ firstName, lastName, email, currentPassword: "" });
+
+      setSavedEmail(email);
 
       setFeedback({ type: "success", message: "Profil byl úspěšně uložen." });
     });
@@ -152,6 +168,34 @@ export default function ProfileForm({
               />
             </Field>
           </div>
+
+          {isEmailChanged && (
+            <div className="md:col-span-2">
+              <Field
+                label="Současné heslo (pro změnu e-mailu)"
+                htmlFor="currentPassword"
+              >
+                <input
+                  id="currentPassword"
+                  type="password"
+                  value={form.currentPassword}
+                  onChange={(event) =>
+                    updateField("currentPassword", event.target.value)
+                  }
+                  required
+                  autoComplete="current-password"
+                  className="
+                    w-full
+                    bg-transparent
+                    font-bold
+                    text-foreground
+                    outline-none
+                    placeholder:text-foreground-disabled
+                  "
+                />
+              </Field>
+            </div>
+          )}
         </div>
 
         <div className="mt-6 flex min-h-12 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

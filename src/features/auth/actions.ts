@@ -6,7 +6,7 @@ import {
   createPasswordResetToken,
   findValidPasswordResetToken,
 } from "./passwordReset";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "./password";
 import { prisma } from "@/lib/prisma";
 import { ActionError, runAction } from "@/lib/action-result";
 import { parseEmail, parseNewPassword } from "./validation";
@@ -22,7 +22,7 @@ export async function registerUser(formData: FormData) {
       throw new ActionError("Uživatel s tímto emailem již existuje");
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await hashPassword(password);
 
     await prisma.user.create({ data: { email, password: hashedPassword } });
   });
@@ -86,7 +86,7 @@ export async function resetPassword(formData: FormData) {
 
     const password = parseNewPassword(formData.get("password"));
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await hashPassword(password);
 
     await prisma.$transaction(async (tx) => {
       /*
@@ -104,7 +104,12 @@ export async function resetPassword(formData: FormData) {
 
       await tx.user.update({
         where: { id: token.userId },
-        data: { password: hashedPassword },
+        data: {
+          password: hashedPassword,
+
+          // Odhlásí všechna zařízení, kde byl uživatel přihlášený.
+          sessionVersion: { increment: 1 },
+        },
       });
 
       // Po změně hesla neplatí ani ostatní odkazy uživatele.

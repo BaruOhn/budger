@@ -1,9 +1,12 @@
-import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
-const authConfig = { providers: [], pages: { signIn: "/login" } };
-
-const { auth } = NextAuth(authConfig);
+/*
+ * Proxy používá stejnou konfiguraci jako zbytek aplikace, takže
+ * i zde se ověřuje verze session (jwt callback v src/auth.ts).
+ * Neplatné přihlášení tu Auth.js rovnou smaže z cookie. Proxy
+ * v Next.js 16 běží v Node.js, takže Prisma zde funguje.
+ */
+import { auth } from "@/auth";
 
 // Cesty, které jsou veřejné a nevyžadují přihlášení
 const publicRoutes = ["/login", "/forgot-password", "/reset-password"];
