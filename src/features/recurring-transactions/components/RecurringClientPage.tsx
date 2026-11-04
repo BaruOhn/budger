@@ -110,8 +110,11 @@ function getActionConfirmation(
       return {
         title: "Trvale smazat pravidelnou platbu?",
         description:
-          `Platba „${item.label}“ bude trvale odstraněna. ` +
-          "Tuto akci nelze vrátit zpět.",
+          item.status === "ENDED"
+            ? `Platba „${item.label}“ bude odstraněna z archivu. ` +
+              "Transakce, které vytvořila, zůstanou v historii."
+            : `Platba „${item.label}“ bude trvale odstraněna. ` +
+              "Tuto akci nelze vrátit zpět.",
         tone: "danger",
         confirmLabel: "Trvale smazat",
         cancelLabel: "Ponechat platbu",
@@ -120,7 +123,7 @@ function getActionConfirmation(
 }
 
 function noop(): void {
-  // Ukončené řádky nemají dostupné akce.
+  // Ukončené řádky lze pouze smazat, ostatní akce nemají.
 }
 
 export default function RecurringClientPage({
@@ -312,12 +315,16 @@ export default function RecurringClientPage({
                   <RecurringRow
                     key={item.id}
                     item={item}
-                    pendingAction={null}
+                    pendingAction={
+                      pendingAction?.itemId === item.id
+                        ? pendingAction.action
+                        : null
+                    }
                     onEdit={noop}
                     onPause={noop}
                     onResume={noop}
                     onEnd={noop}
-                    onDelete={noop}
+                    onDelete={() => handleAction(item, "delete")}
                   />
                 ))}
               </div>

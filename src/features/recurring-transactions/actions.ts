@@ -645,38 +645,36 @@ export async function deleteRecurringTransaction(walletId: string, id: string) {
     await requireWalletAccess(walletId);
 
     /*
-     * Historický plán nesmíme fyzicky smazat.
+     * Plán s historií lze smazat až po ukončení, aby uživatel
+     * aktivní platbu nesmazal omylem. Vytvořené transakce zůstanou –
+     * smaže se jen plán a jeho záznamy výskytů, protože vazba
+     * vede od výskytu k transakci.
      *
-     * Smazáním occurrences bychom ztratili
-     * původ vygenerovaných transakcí i
-     * idempotentní klíče zpracovaných termínů.
+     * Podmínka je přímo v dotazu, takže mezi kontrolou
+     * a smazáním nemůže souběžně vzniknout nový výskyt.
      */
-    await prisma.$transaction(
-      async (tx) => {
-        const existing = await tx.recurringTransaction.findFirst({
-          where: { id, walletId },
-
-          select: {
-            id: true,
-
-            _count: { select: { occurrences: true } },
-          },
-        });
-
-        if (!existing) {
-          throw new ActionError("Pravidelná transakce nebyla nalezena.");
-        }
-
-        if (existing._count.occurrences > 0) {
-          throw new ActionError(
-            "Pravidelnou transakci s historií nelze smazat. Místo toho ji ukončete.",
-          );
-        }
-
-        await tx.recurringTransaction.delete({ where: { id: existing.id } });
+    const { count } = await prisma.recurringTransaction.deleteMany({
+      where: {
+        id,
+        walletId,
+        OR: [
+          { status: RecurringTransactionStatus.ENDED },
+          { occurrences: { none: {} } },
+        ],
       },
-      { isolationLevel: "Serializable" },
-    );
+    });
+
+    if (count === 0) {
+      const exists = await prisma.recurringTransaction.count({
+        where: { id, walletId },
+      });
+
+      throw new ActionError(
+        exists > 0
+          ? "Pravidelnou platbu s historií nejprve ukončete."
+          : "Pravidelná transakce nebyla nalezena.",
+      );
+    }
 
     revalidateRecurringViews(walletId);
   });

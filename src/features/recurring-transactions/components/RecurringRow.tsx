@@ -77,7 +77,8 @@ export default function RecurringRow({
 
   /*
    * Plán bez historie lze smazat.
-   * Plán s historií se místo toho ukončuje.
+   * Plán s historií se nejprve ukončuje
+   * a smazat ho lze až z archivu.
    */
   const canEnd = !item.canDelete && item.status !== "ENDED";
 
