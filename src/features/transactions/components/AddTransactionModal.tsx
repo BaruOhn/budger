@@ -487,8 +487,13 @@ export default function AddTransactionModal({
         )
       }
       footer={
+        /*
+         * Různé key zajistí, že React tlačítka nezamění. Bez nich by
+         * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
+         */
         view === "form" ? (
           <Button
+            key="submit"
             variant="primary"
             size="lg"
             type="submit"
@@ -504,6 +509,7 @@ export default function AddTransactionModal({
           </Button>
         ) : (
           <Button
+            key="done"
             variant="primary"
             size="lg"
             type="button"
