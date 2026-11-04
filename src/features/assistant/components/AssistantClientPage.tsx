@@ -346,6 +346,9 @@ export default function AssistantClientPage({
     setInputValue("");
     setIsSendingMessage(true);
 
+    // Srozumitelná zpráva ze serveru (např. „AI asistent zatím není nastavený“).
+    let serverErrorMessage: string | undefined;
+
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
@@ -366,6 +369,8 @@ export default function AssistantClientPage({
         !data.userMessage ||
         !data.assistantMessage
       ) {
+        serverErrorMessage = data.error;
+
         throw new Error(data.error || "Asistent nevrátil odpověď.");
       }
 
@@ -403,6 +408,7 @@ export default function AssistantClientPage({
           id: `error-${Date.now()}`,
           role: "assistant",
           content:
+            serverErrorMessage ??
             "Omlouvám se, teď se mi nepodařilo odpovědět. Zkus to prosím znovu.",
           createdAt: new Date().toISOString(),
         },

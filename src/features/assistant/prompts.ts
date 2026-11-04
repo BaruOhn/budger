@@ -1,9 +1,8 @@
-import { AssistantChatMessage, AssistantWalletContext } from "./types";
-
-interface OpenRouterMessage {
-  role: "system" | "user" | "assistant";
-  content: string;
-}
+import type {
+  AssistantChatMessage,
+  AssistantModelMessage,
+  AssistantWalletContext,
+} from "./types";
 
 export function buildAssistantMessages({
   context,
@@ -11,7 +10,7 @@ export function buildAssistantMessages({
 }: {
   context: AssistantWalletContext;
   messages: AssistantChatMessage[];
-}): OpenRouterMessage[] {
+}): AssistantModelMessage[] {
   return [
     {
       role: "system",
@@ -34,11 +33,8 @@ export function buildAssistantMessages({
     },
     {
       role: "user",
-      content: `Kontext aktuální peněženky ve formátu JSON:\n${JSON.stringify(
-        context,
-        null,
-        2,
-      )}`,
+      // Bez odsazení: model ho nepotřebuje a každá mezera stojí tokeny.
+      content: `Kontext aktuální peněženky ve formátu JSON:\n${JSON.stringify(context)}`,
     },
     ...messages.map((message) => ({
       role: message.role,

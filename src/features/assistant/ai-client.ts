@@ -1,0 +1,138 @@
+import { ApiError } from "@/lib/api-route";
+
+import type { AssistantModelMessage } from "./types";
+
+/*
+ * Klient jazykového modelu.
+ *
+ * Používá rozhraní OpenAI Chat Completions (POST {AI_BASE_URL}/chat/completions),
+ * které nabízí většina poskytovatelů i lokálních řešení: OpenRouter, OpenAI,
+ * Ollama, vLLM, LM Studio, e-INFRA CZ a další. Poskytovatel a model se proto
+ * mění jen v .env (AI_BASE_URL, AI_API_KEY, AI_MODEL), bez úprav kódu.
+ */
+
+const DEFAULT_TIMEOUT_SECONDS = 60;
+
+interface ChatCompletionResponse {
+  choices?: { message?: { content?: string | null } }[];
+}
+
+interface AiConfig {
+  baseUrl: string;
+  apiKey: string | undefined;
+  model: string;
+  timeoutMs: number;
+}
+
+/**
+ * Načte nastavení z prostředí. Bez adresy nebo modelu je asistent vypnutý.
+ * Klíč je volitelný, protože lokální modely (např. Ollama) žádný nepotřebují.
+ */
+function getAiConfig(): AiConfig | null {
+  const baseUrl = process.env.AI_BASE_URL?.trim();
+  const model = process.env.AI_MODEL?.trim();
+
+  if (!baseUrl || !model) {
+    return null;
+  }
+
+  const timeoutSeconds = Number(process.env.AI_TIMEOUT_SECONDS);
+
+  return {
+    // Koncové lomítko by vedlo na adresu „…/v1//chat/completions“.
+    baseUrl: baseUrl.replace(/\/+$/, ""),
+    apiKey: process.env.AI_API_KEY?.trim() || undefined,
+    model,
+    timeoutMs:
+      (Number.isFinite(timeoutSeconds) && timeoutSeconds > 0
+        ? timeoutSeconds
+        : DEFAULT_TIMEOUT_SECONDS) * 1000,
+  };
+}
+
+/**
+ * Pošle konverzaci modelu a vrátí text odpovědi.
+ *
+ * Chyby převádí na ApiError se srozumitelnou zprávou pro uživatele.
+ * Technické podrobnosti (odpověď poskytovatele) jen loguje na serveru,
+ * aby se k uživateli nedostaly interní informace.
+ */
+export async function askAssistantModel(
+  messages: AssistantModelMessage[],
+): Promise<string> {
+  const config = getAiConfig();
+
+  if (!config) {
+    throw new ApiError(
+      503,
+      "AI asistent zatím není nastavený. Správce aplikace ho zapne v konfiguraci.",
+    );
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${config.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages,
+        temperature: 0.25,
+        max_tokens: 1600,
+      }),
+
+      // Bez limitu by požadavek při výpadku poskytovatele visel donekonečna.
+      signal: AbortSignal.timeout(config.timeoutMs),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      throw new ApiError(
+        504,
+        "Asistent neodpověděl včas. Zkus to prosím znovu.",
+      );
+    }
+
+    console.error("[AI_CLIENT] Request failed", error);
+
+    throw new ApiError(
+      502,
+      "Nepodařilo se spojit s AI asistentem. Zkus to prosím později.",
+    );
+  }
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+
+    console.error(
+      `[AI_CLIENT] Provider returned ${response.status}`,
+      errorText.slice(0, 500),
+    );
+
+    throw new ApiError(
+      502,
+      "Budger momentálně nemůže odpovědět. Zkus to prosím znovu později.",
+    );
+  }
+
+  const data = (await response.json()) as ChatCompletionResponse;
+
+  const content = data.choices?.[0]?.message?.content?.trim();
+
+  if (!content) {
+    console.error(
+      "[AI_CLIENT] Empty response",
+      JSON.stringify(data).slice(0, 500),
+    );
+
+    throw new ApiError(
+      502,
+      "Asistent vrátil prázdnou odpověď. Zkus to prosím znovu.",
+    );
+  }
+
+  return content;
+}

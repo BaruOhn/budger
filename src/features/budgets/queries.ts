@@ -8,6 +8,8 @@ import { utcDateToMonthKey, type HistoryPeriod } from "@/lib/history/period";
 
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 
+import { calculateBudgetSpentAmount } from "./budgetSpending";
+
 import type {
   BudgetCategoryDetail,
   BudgetCategoryOption,
@@ -88,29 +90,7 @@ export async function getBudgetsPageData({
       categoryLimits[limit.categoryId] = limit.amount;
     });
 
-    const budgetCategoryIds = new Set(
-      budget.categoryLimits.map((limit) => limit.categoryId),
-    );
-
-    /*
-     * Rozpočet bez kategorií automaticky
-     * nesleduje žádné transakce.
-     */
-    const spentAmount = transactionsDb.reduce((sum, transaction) => {
-      if (!budgetCategoryIds.has(transaction.categoryId)) {
-        return sum;
-      }
-
-      const isExcluded = transaction.budgetExclusions.some(
-        (exclusion) => exclusion.budgetId === budget.id,
-      );
-
-      if (isExcluded) {
-        return sum;
-      }
-
-      return sum + Math.abs(transaction.amount);
-    }, 0);
+    const spentAmount = calculateBudgetSpentAmount(budget, transactionsDb);
 
     return {
       id: budget.id,

@@ -1,198 +1,168 @@
+import { RecurringTransactionStatus } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 /*
  * Tyto dotazy volají jen API routy asistenta, proto používají API
  * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
  */
 import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
-import {
-  AssistantBudgetContext,
+import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { resolveHistoryPeriod } from "@/lib/history/period";
+
+import { calculateBudgetSpentAmount } from "@/features/budgets/budgetSpending";
+
+import type {
   AssistantCategoryExpense,
-  AssistantChatMessage,
   AssistantConversationDetail,
   AssistantConversationListItem,
   AssistantWalletContext,
 } from "./types";
-import { createMessagePreview } from "./utils";
+import {
+  LAST_MESSAGE_PREVIEW_INCLUDE,
+  mapAssistantMessage,
+  mapConversationListItem,
+} from "./utils";
 
-function startOfCurrentMonth() {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), 1);
+const LARGEST_EXPENSES_COUNT = 8;
+
+function sumOfType(
+  rows: { type: string; _sum: { amount: number | null } }[],
+  type: "income" | "expense",
+): number {
+  return rows.find((row) => row.type === type)?._sum.amount ?? 0;
 }
 
-function startOfNextMonth() {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth() + 1, 1);
-}
-
-function startOfCurrentYear() {
-  const now = new Date();
-  return new Date(now.getFullYear(), 0, 1);
-}
-
-function startOfNextYear() {
-  const now = new Date();
-  return new Date(now.getFullYear() + 1, 0, 1);
-}
-
+/**
+ * Sestaví kontext peněženky pro AI asistenta.
+ *
+ * Ověří přístup k peněžence (401/404), proto ji API routa volá jako první.
+ *
+ * - Měsíc a rok se určují v časovém pásmu Europe/Prague, stejně jako
+ *   na ostatních stránkách aplikace.
+ * - Součty počítá databáze; z transakcí se načítají jen výdaje
+ *   aktuálního měsíce (rozpočty, kategorie, největší výdaje).
+ * - Rozpočty jsou rozpočty aktuálního měsíce a jejich čerpání se počítá
+ *   stejnou funkcí jako na stránce rozpočtů (kategorie i výjimky).
+ */
 export async function getAssistantWalletContext(
   walletId: string,
 ): Promise<AssistantWalletContext> {
-  await requireApiWalletAccess(walletId);
+  const { wallet } = await requireApiWalletAccess(walletId);
 
-  const monthStart = startOfCurrentMonth();
-  const nextMonthStart = startOfNextMonth();
-  const yearStart = startOfCurrentYear();
-  const nextYearStart = startOfNextYear();
-  const now = new Date();
+  const month = resolveHistoryPeriod(undefined);
+
+  const year = month.start.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(year, 0, 1));
+  const nextYearStart = new Date(Date.UTC(year + 1, 0, 1));
+
+  const monthDate = { gte: month.start, lt: month.endExclusive };
 
   const [
-    wallet,
-    transactionsThisMonth,
-    transactionsThisYear,
+    monthTotals,
+    yearTotals,
+    monthExpenses,
     budgets,
     savingsGoals,
+    savingsTotals,
     recurringTransactions,
   ] = await Promise.all([
-    prisma.wallet.findUnique({
-      where: { id: walletId },
-      select: { id: true, name: true },
+    prisma.transaction.groupBy({
+      by: ["type"],
+      where: { walletId, date: monthDate },
+      _sum: { amount: true },
     }),
 
-    prisma.transaction.findMany({
-      where: { walletId, date: { gte: monthStart, lt: nextMonthStart } },
-      include: { category: true },
-      orderBy: { date: "desc" },
-    }),
-
-    prisma.transaction.findMany({
+    prisma.transaction.groupBy({
+      by: ["type"],
       where: { walletId, date: { gte: yearStart, lt: nextYearStart } },
-      include: { category: true },
-      orderBy: { date: "desc" },
+      _sum: { amount: true },
+    }),
+
+    prisma.transaction.findMany({
+      where: { walletId, type: "expense", date: monthDate },
+      orderBy: { amount: "desc" },
+      select: {
+        amount: true,
+        note: true,
+        date: true,
+        categoryId: true,
+        category: { select: { name: true } },
+        budgetExclusions: { select: { budgetId: true } },
+      },
     }),
 
     prisma.budget.findMany({
-      where: { walletId },
-      include: { categoryLimits: { include: { category: true } } },
-      orderBy: { createdAt: "desc" },
+      where: { walletId, startDate: month.start, endDate: month.endExclusive },
+      include: {
+        categoryLimits: { include: { category: { select: { name: true } } } },
+      },
+      orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
     }),
 
     prisma.savingsGoal.findMany({
       where: { walletId },
-      include: { contributions: true },
+      select: { id: true, name: true, targetAmount: true },
       orderBy: { createdAt: "desc" },
     }),
 
+    prisma.savingsContribution.groupBy({
+      by: ["savingsGoalId"],
+      where: { savingsGoal: { walletId } },
+      _sum: { amount: true },
+    }),
+
     prisma.recurringTransaction.findMany({
-      where: { walletId },
-      include: { category: true },
+      where: {
+        walletId,
+        status: {
+          in: [
+            RecurringTransactionStatus.ACTIVE,
+            RecurringTransactionStatus.PAUSED,
+          ],
+        },
+      },
+      select: {
+        name: true,
+        amount: true,
+        type: true,
+        frequency: true,
+        status: true,
+        nextDate: true,
+        category: { select: { name: true } },
+      },
       orderBy: { nextDate: "asc" },
     }),
   ]);
 
-  if (!wallet) {
-    throw new Error("Peněženka nebyla nalezena.");
-  }
+  const categoryExpenses = new Map<string, AssistantCategoryExpense>();
 
-  const currentMonthIncome = transactionsThisMonth
-    .filter((transaction) => transaction.type === "income")
-    .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-
-  const currentMonthExpenses = transactionsThisMonth
-    .filter((transaction) => transaction.type === "expense")
-    .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-
-  const currentYearIncome = transactionsThisYear
-    .filter((transaction) => transaction.type === "income")
-    .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-
-  const currentYearExpenses = transactionsThisYear
-    .filter((transaction) => transaction.type === "expense")
-    .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-
-  const categoryMap = new Map<string, AssistantCategoryExpense>();
-
-  transactionsThisMonth.forEach((transaction) => {
-    if (transaction.type !== "expense") return;
-
-    const existing = categoryMap.get(transaction.categoryId);
-    const amount = Math.abs(transaction.amount);
+  for (const expense of monthExpenses) {
+    const existing = categoryExpenses.get(expense.categoryId);
 
     if (existing) {
-      existing.amount += amount;
-      return;
-    }
-
-    categoryMap.set(transaction.categoryId, {
-      categoryId: transaction.categoryId,
-      categoryName: transaction.category.name,
-      amount,
-      color: transaction.category.color,
-    });
-  });
-
-  const categoryExpensesThisMonth = Array.from(categoryMap.values()).sort(
-    (a, b) => b.amount - a.amount,
-  );
-
-  const largestExpensesThisMonth = transactionsThisMonth
-    .filter((transaction) => transaction.type === "expense")
-    .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
-    .slice(0, 8)
-    .map((transaction) => ({
-      title: transaction.note || transaction.category.name,
-      amount: Math.abs(transaction.amount),
-      categoryName: transaction.category.name,
-      date: transaction.date.toISOString(),
-    }));
-
-  const budgetContexts: AssistantBudgetContext[] = await Promise.all(
-    budgets.map(async (budget) => {
-      const limitedCategoryIds = budget.categoryLimits.map(
-        (limit) => limit.categoryId,
-      );
-
-      const budgetTransactions = await prisma.transaction.findMany({
-        where: {
-          walletId,
-          type: "expense",
-          date: { gte: budget.startDate, lte: budget.endDate },
-          ...(limitedCategoryIds.length > 0
-            ? { categoryId: { in: limitedCategoryIds } }
-            : {}),
-        },
-        select: { amount: true },
+      existing.amount += expense.amount;
+    } else {
+      categoryExpenses.set(expense.categoryId, {
+        categoryName: expense.category.name,
+        amount: expense.amount,
       });
+    }
+  }
 
-      const spentAmount = budgetTransactions.reduce(
-        (sum, transaction) => sum + Math.abs(transaction.amount),
-        0,
-      );
-
-      return {
-        id: budget.id,
-        name: budget.name,
-        totalAmount: budget.totalAmount,
-        spentAmount,
-        remainingAmount: Math.max(budget.totalAmount - spentAmount, 0),
-        startDate: budget.startDate.toISOString(),
-        endDate: budget.endDate.toISOString(),
-        categoryLimits: budget.categoryLimits.map((limit) => ({
-          categoryName: limit.category.name,
-          limitAmount: limit.amount,
-        })),
-      };
-    }),
+  const savedByGoal = new Map(
+    savingsTotals.map((row) => [row.savingsGoalId, row._sum.amount ?? 0]),
   );
+
+  const currentMonthIncome = sumOfType(monthTotals, "income");
+  const currentMonthExpenses = sumOfType(monthTotals, "expense");
+  const currentYearIncome = sumOfType(yearTotals, "income");
+  const currentYearExpenses = sumOfType(yearTotals, "expense");
 
   return {
-    wallet,
-    period: {
-      currentMonthLabel: new Intl.DateTimeFormat("cs-CZ", {
-        month: "long",
-        year: "numeric",
-      }).format(now),
-      currentYear: now.getFullYear(),
-    },
+    wallet: { name: wallet.name },
+
+    period: { currentMonthLabel: month.label, currentYear: year },
+
     totals: {
       currentMonthIncome,
       currentMonthExpenses,
@@ -201,45 +171,56 @@ export async function getAssistantWalletContext(
       currentYearExpenses,
       currentYearBalance: currentYearIncome - currentYearExpenses,
     },
-    categoryExpensesThisMonth,
-    largestExpensesThisMonth,
-    budgets: budgetContexts,
-    savingsGoals: savingsGoals.map((goal) => {
-      const currentAmount = goal.contributions.reduce(
-        (sum, contribution) => sum + contribution.amount,
-        0,
-      );
+
+    categoryExpensesThisMonth: Array.from(categoryExpenses.values()).sort(
+      (a, b) => b.amount - a.amount,
+    ),
+
+    // Výdaje jsou z databáze seřazené od největšího.
+    largestExpensesThisMonth: monthExpenses
+      .slice(0, LARGEST_EXPENSES_COUNT)
+      .map((expense) => ({
+        title: expense.note || expense.category.name,
+        amount: expense.amount,
+        categoryName: expense.category.name,
+        date: utcDateToDateOnly(expense.date),
+      })),
+
+    budgets: budgets.map((budget) => {
+      const spentAmount = calculateBudgetSpentAmount(budget, monthExpenses);
 
       return {
-        id: goal.id,
+        name: budget.name,
+        totalAmount: budget.totalAmount,
+        spentAmount,
+        remainingAmount: Math.max(budget.totalAmount - spentAmount, 0),
+        categoryLimits: budget.categoryLimits.map((limit) => ({
+          categoryName: limit.category.name,
+          limitAmount: limit.amount,
+        })),
+      };
+    }),
+
+    savingsGoals: savingsGoals.map((goal) => {
+      const currentAmount = savedByGoal.get(goal.id) ?? 0;
+
+      return {
         name: goal.name,
         targetAmount: goal.targetAmount,
         currentAmount,
         remainingAmount: Math.max(goal.targetAmount - currentAmount, 0),
       };
     }),
+
     recurringTransactions: recurringTransactions.map((transaction) => ({
       name: transaction.name,
       amount: transaction.amount,
       type: transaction.type,
       frequency: transaction.frequency,
-      nextDate: transaction.nextDate.toISOString(),
+      status: transaction.status,
+      nextDate: utcDateToDateOnly(transaction.nextDate),
       categoryName: transaction.category.name,
     })),
-  };
-}
-
-function mapAssistantMessage(message: {
-  id: string;
-  role: string;
-  content: string;
-  createdAt: Date;
-}): AssistantChatMessage {
-  return {
-    id: message.id,
-    role: message.role === "assistant" ? "assistant" : "user",
-    content: message.content,
-    createdAt: message.createdAt.toISOString(),
   };
 }
 
@@ -251,24 +232,10 @@ export async function getAssistantConversations(
   const conversations = await prisma.assistantConversation.findMany({
     where: { walletId },
     orderBy: { updatedAt: "desc" },
-    include: {
-      messages: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { content: true },
-      },
-    },
+    include: LAST_MESSAGE_PREVIEW_INCLUDE,
   });
 
-  return conversations.map((conversation) => ({
-    id: conversation.id,
-    title: conversation.title,
-    createdAt: conversation.createdAt.toISOString(),
-    updatedAt: conversation.updatedAt.toISOString(),
-    lastMessagePreview: conversation.messages[0]
-      ? createMessagePreview(conversation.messages[0].content)
-      : undefined,
-  }));
+  return conversations.map(mapConversationListItem);
 }
 
 /*
@@ -316,24 +283,10 @@ export async function renameAssistantConversation({
   const updatedConversation = await prisma.assistantConversation.update({
     where: { id: conversationId },
     data: { title },
-    include: {
-      messages: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { content: true },
-      },
-    },
+    include: LAST_MESSAGE_PREVIEW_INCLUDE,
   });
 
-  return {
-    id: updatedConversation.id,
-    title: updatedConversation.title,
-    createdAt: updatedConversation.createdAt.toISOString(),
-    updatedAt: updatedConversation.updatedAt.toISOString(),
-    lastMessagePreview: updatedConversation.messages[0]
-      ? createMessagePreview(updatedConversation.messages[0].content)
-      : undefined,
-  };
+  return mapConversationListItem(updatedConversation);
 }
 
 export async function deleteAssistantConversation(conversationId: string) {

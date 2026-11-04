@@ -7,6 +7,14 @@ export interface AssistantChatMessage {
   createdAt?: string;
 }
 
+/**
+ * Zpráva ve formátu rozhraní Chat Completions, jak ji dostává model.
+ */
+export interface AssistantModelMessage {
+  role: "system" | AssistantMessageRole;
+  content: string;
+}
+
 export interface AssistantConversationListItem {
   id: string;
   title: string;
@@ -21,26 +29,26 @@ export interface AssistantConversationDetail {
   messages: AssistantChatMessage[];
 }
 
+/*
+ * Kontext peněženky, který dostává model. Obsahuje jen údaje potřebné
+ * k odpovědi (bez interních ID a barev), protože každý znak stojí tokeny
+ * a zbytečná data se nemají posílat mimo aplikaci.
+ */
+
 export interface AssistantCategoryExpense {
-  categoryId: string;
   categoryName: string;
   amount: number;
-  color: string;
 }
 
 export interface AssistantBudgetContext {
-  id: string;
   name: string;
   totalAmount: number;
   spentAmount: number;
   remainingAmount: number;
-  startDate: string;
-  endDate: string;
   categoryLimits: { categoryName: string; limitAmount: number }[];
 }
 
 interface AssistantSavingsGoalContext {
-  id: string;
   name: string;
   targetAmount: number;
   currentAmount: number;
@@ -48,7 +56,7 @@ interface AssistantSavingsGoalContext {
 }
 
 export interface AssistantWalletContext {
-  wallet: { id: string; name: string };
+  wallet: { name: string };
   period: { currentMonthLabel: string; currentYear: number };
   totals: {
     currentMonthIncome: number;
@@ -65,13 +73,16 @@ export interface AssistantWalletContext {
     categoryName: string;
     date: string;
   }[];
+  // Rozpočty aktuálního měsíce, spočítané stejně jako na stránce rozpočtů.
   budgets: AssistantBudgetContext[];
   savingsGoals: AssistantSavingsGoalContext[];
+  // Aktivní a pozastavené pravidelné platby; ukončené se neposílají.
   recurringTransactions: {
     name: string;
     amount: number;
     type: string;
     frequency: string;
+    status: string;
     nextDate: string;
     categoryName: string;
   }[];

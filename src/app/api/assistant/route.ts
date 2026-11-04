@@ -1,65 +1,36 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { apiErrorResponse, requireApiWalletAccess } from "@/lib/api-route";
+import { apiErrorResponse } from "@/lib/api-route";
 import { getAssistantWalletContext } from "@/features/assistant/queries";
 import { buildAssistantMessages } from "@/features/assistant/prompts";
-import { askOpenRouter } from "@/features/assistant/openrouter";
+import { askAssistantModel } from "@/features/assistant/ai-client";
+import type { AssistantChatMessage } from "@/features/assistant/types";
 import {
-  AssistantChatMessage,
-  AssistantConversationListItem,
-} from "@/features/assistant/types";
-import {
+  LAST_MESSAGE_PREVIEW_INCLUDE,
   createConversationTitle,
-  createMessagePreview,
+  mapAssistantMessage,
+  mapConversationListItem,
 } from "@/features/assistant/utils";
 
 const MAX_MESSAGE_LENGTH = 1_500;
+
+// Kolik posledních zpráv (včetně nové otázky) model dostane jako historii.
 const MAX_PROMPT_MESSAGES = 8;
-
-function mapAssistantMessage(message: {
-  id: string;
-  role: string;
-  content: string;
-  createdAt: Date;
-}): AssistantChatMessage {
-  return {
-    id: message.id,
-    role: message.role === "assistant" ? "assistant" : "user",
-    content: message.content,
-    createdAt: message.createdAt.toISOString(),
-  };
-}
-
-function mapConversationListItem(conversation: {
-  id: string;
-  title: string;
-  createdAt: Date;
-  updatedAt: Date;
-  messages?: { content: string }[];
-}): AssistantConversationListItem {
-  return {
-    id: conversation.id,
-    title: conversation.title,
-    createdAt: conversation.createdAt.toISOString(),
-    updatedAt: conversation.updatedAt.toISOString(),
-    lastMessagePreview: conversation.messages?.[0]
-      ? createMessagePreview(conversation.messages[0].content)
-      : undefined,
-  };
-}
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
     const walletId =
-      typeof body.walletId === "string" ? body.walletId.trim() : "";
+      typeof body?.walletId === "string" ? body.walletId.trim() : "";
 
     const conversationId =
-      typeof body.conversationId === "string" ? body.conversationId.trim() : "";
+      typeof body?.conversationId === "string"
+        ? body.conversationId.trim()
+        : "";
 
     const message =
-      typeof body.message === "string"
+      typeof body?.message === "string"
         ? body.message.trim().slice(0, MAX_MESSAGE_LENGTH)
         : "";
 
@@ -77,11 +48,15 @@ export async function POST(request: Request) {
       );
     }
 
-    await requireApiWalletAccess(walletId);
+    const questionAskedAt = new Date();
 
-    let conversation = conversationId
+    // Ověří přístup k peněžence (401/404) a načte data pro model.
+    const context = await getAssistantWalletContext(walletId);
+
+    const conversation = conversationId
       ? await prisma.assistantConversation.findFirst({
           where: { id: conversationId, walletId },
+          select: { id: true },
         })
       : null;
 
@@ -92,55 +67,76 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!conversation) {
-      conversation = await prisma.assistantConversation.create({
-        data: { walletId, title: createConversationTitle(message) },
-      });
-    }
+    const previousMessages = conversation
+      ? await prisma.assistantMessage.findMany({
+          where: { conversationId: conversation.id },
+          orderBy: { createdAt: "desc" },
+          take: MAX_PROMPT_MESSAGES - 1,
+        })
+      : [];
 
-    const userMessage = await prisma.assistantMessage.create({
-      data: { conversationId: conversation.id, role: "user", content: message },
-    });
+    const promptMessages: AssistantChatMessage[] = [
+      ...previousMessages.reverse().map(mapAssistantMessage),
+      { role: "user", content: message },
+    ];
 
-    const recentMessages = await prisma.assistantMessage.findMany({
-      where: { conversationId: conversation.id },
-      orderBy: { createdAt: "desc" },
-      take: MAX_PROMPT_MESSAGES,
-    });
-
-    const promptMessages = recentMessages.reverse().map(mapAssistantMessage);
-
-    const context = await getAssistantWalletContext(walletId);
-
-    const answer = await askOpenRouter(
+    const answer = await askAssistantModel(
       buildAssistantMessages({ context, messages: promptMessages }),
     );
 
-    const assistantMessage = await prisma.assistantMessage.create({
-      data: {
-        conversationId: conversation.id,
-        role: "assistant",
-        content: answer,
-      },
-    });
+    /*
+     * Otázka i odpověď se ukládají až po úspěšné odpovědi modelu, a to
+     * v jedné transakci. Když model selže, v databázi nic nezůstane:
+     * dřív tu zůstala konverzace s otázkou bez odpovědi a každý další
+     * pokus vytvořil novou osiřelou konverzaci.
+     *
+     * Časy zpráv nastavujeme sami. Výchozí now() v PostgreSQL vrací
+     * v transakci pořád stejný čas, takže by obě zprávy měly stejné
+     * createdAt a jejich pořadí by nebylo jisté.
+     */
+    const saved = await prisma.$transaction(async (tx) => {
+      const savedConversationId =
+        conversation?.id ??
+        (
+          await tx.assistantConversation.create({
+            data: { walletId, title: createConversationTitle(message) },
+            select: { id: true },
+          })
+        ).id;
 
-    const updatedConversation = await prisma.assistantConversation.update({
-      where: { id: conversation.id },
-      data: { updatedAt: new Date() },
-      include: {
-        messages: {
-          orderBy: { createdAt: "desc" },
-          take: 1,
-          select: { content: true },
+      const userMessage = await tx.assistantMessage.create({
+        data: {
+          conversationId: savedConversationId,
+          role: "user",
+          content: message,
+          createdAt: questionAskedAt,
         },
-      },
+      });
+
+      const assistantMessage = await tx.assistantMessage.create({
+        data: {
+          conversationId: savedConversationId,
+          role: "assistant",
+          content: answer,
+          createdAt: new Date(),
+        },
+      });
+
+      // Posune konverzaci na začátek historie.
+      const updatedConversation = await tx.assistantConversation.update({
+        where: { id: savedConversationId },
+        data: { updatedAt: new Date() },
+        include: LAST_MESSAGE_PREVIEW_INCLUDE,
+      });
+
+      return { userMessage, assistantMessage, updatedConversation };
     });
 
     return NextResponse.json({
-      conversationId: conversation.id,
-      conversation: mapConversationListItem(updatedConversation),
-      userMessage: mapAssistantMessage(userMessage),
-      assistantMessage: mapAssistantMessage(assistantMessage),
+      conversationId: saved.updatedConversation.id,
+      conversation: mapConversationListItem(saved.updatedConversation),
+      userMessage: mapAssistantMessage(saved.userMessage),
+      assistantMessage: mapAssistantMessage(saved.assistantMessage),
     });
   } catch (error) {
     return apiErrorResponse(
