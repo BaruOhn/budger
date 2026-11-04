@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "crypto";
+import { after } from "next/server";
 import { sendPasswordResetEmail } from "./utils/mail";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
@@ -27,8 +28,27 @@ export async function registerUser(formData: FormData) {
   });
 }
 
+const PASSWORD_RESET_REQUESTED_MESSAGE =
+  "Pokud je e-mail registrovaný, poslali jsme na něj odkaz pro obnovu hesla.";
+
+async function createAndSendPasswordResetToken(email: string) {
+  // Generování tokenu (platnost 1 hodina)
+  const token = randomUUID();
+  const expires = new Date(new Date().getTime() + 3600 * 1000);
+
+  // Uložení do DB
+  await prisma.passwordResetToken.deleteMany({ where: { email } });
+  await prisma.passwordResetToken.create({ data: { email, token, expires } });
+
+  // Odeslání e-mailu
+  await sendPasswordResetEmail(email, token);
+}
+
 /**
  * Vrací text potvrzení, který se zobrazí uživateli.
+ *
+ * Odpověď je pro registrovaný i neznámý e-mail stejná a trvá stejně
+ * dlouho: token a e-mail se zpracují až po odeslání odpovědi (`after`).
  */
 export async function requestPasswordReset(formData: FormData) {
   return runAction(async () => {
@@ -38,24 +58,22 @@ export async function requestPasswordReset(formData: FormData) {
       throw new ActionError("E-mail je povinný.");
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
 
-    if (!user || !user.password) {
-      return "Pokud e-mail existuje, odeslali jsme na něj odkaz pro obnovu.";
+    if (user) {
+      after(async () => {
+        try {
+          await createAndSendPasswordResetToken(email);
+        } catch (error) {
+          console.error("[PASSWORD_RESET]", error);
+        }
+      });
     }
 
-    // Generování tokenu (platnost 1 hodina)
-    const token = randomUUID();
-    const expires = new Date(new Date().getTime() + 3600 * 1000);
-
-    // Uložení do DB
-    await prisma.passwordResetToken.deleteMany({ where: { email } });
-    await prisma.passwordResetToken.create({ data: { email, token, expires } });
-
-    // Odeslání e-mailu
-    await sendPasswordResetEmail(email, token);
-
-    return "Odkaz pro obnovu hesla byl odeslán.";
+    return PASSWORD_RESET_REQUESTED_MESSAGE;
   });
 }
 

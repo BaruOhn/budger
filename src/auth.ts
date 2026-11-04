@@ -4,6 +4,14 @@ import { prisma } from "@/lib/prisma";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 
+/*
+ * Bcrypt hash náhodného hesla se stejnou cenou (10) jako při registraci.
+ * Když e-mail neexistuje, porovná se heslo s ním, takže odpověď trvá
+ * stejně dlouho a z doby odezvy nejde poznat, zda je e-mail registrovaný.
+ */
+const DUMMY_PASSWORD_HASH =
+  "$2b$10$nLYf3cBAb72posOmms/92eJAOnd89rIyLqZ/LGcQCPMTBxYvW9rAq";
+
 export const { handlers, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
@@ -15,29 +23,35 @@ export const { handlers, auth } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
+      /*
+       * Vrácení null znamená neúspěšné přihlášení. Všechny důvody
+       * (chybějící údaj, neznámý e-mail, špatné heslo) vypadají navenek
+       * stejně, aby nešlo zjistit, které e-maily jsou registrované.
+       */
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error("Chybí email nebo heslo");
+        const email = credentials?.email;
+        const password = credentials?.password;
+
+        if (typeof email !== "string" || typeof password !== "string") {
+          return null;
         }
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email as string },
+          where: { email },
+          select: { id: true, email: true, name: true, password: true },
         });
 
-        if (!user || !user.password) {
-          throw new Error("Uživatel nenalezen.");
-        }
-
         const isPasswordValid = await bcrypt.compare(
-          credentials.password as string,
-          user.password,
+          password,
+          user?.password ?? DUMMY_PASSWORD_HASH,
         );
 
-        if (!isPasswordValid) {
-          throw new Error("Neplatné heslo");
+        if (!user || !isPasswordValid) {
+          return null;
         }
 
-        return user;
+        // Hash hesla nesmí opustit tuto funkci.
+        return { id: user.id, email: user.email, name: user.name };
       },
     }),
   ],
