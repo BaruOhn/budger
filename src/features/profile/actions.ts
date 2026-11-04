@@ -8,9 +8,9 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
 
-import type { UpdateProfileInput } from "./types";
+import { parseEmail } from "@/features/auth/validation";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import type { UpdateProfileInput } from "./types";
 
 function normalizeNamePart(value: string): string {
   return value.trim().replace(/\s+/g, " ");
@@ -34,8 +34,6 @@ export async function updateProfile(input: UpdateProfileInput) {
 
     const lastName = normalizeNamePart(input.lastName);
 
-    const email = input.email.trim().toLowerCase();
-
     if (firstName.length === 0 || firstName.length > 80) {
       throw new ActionError("Zadejte platné jméno.");
     }
@@ -44,13 +42,7 @@ export async function updateProfile(input: UpdateProfileInput) {
       throw new ActionError("Zadejte platné příjmení.");
     }
 
-    if (
-      email.length === 0 ||
-      email.length > 254 ||
-      !EMAIL_PATTERN.test(email)
-    ) {
-      throw new ActionError("Zadejte platnou e-mailovou adresu.");
-    }
+    const email = parseEmail(input.email);
 
     const fullName = `${firstName} ${lastName}`;
 

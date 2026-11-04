@@ -6,15 +6,12 @@ import { sendPasswordResetEmail } from "./utils/mail";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { ActionError, runAction } from "@/lib/action-result";
+import { parseEmail, parseNewPassword } from "./validation";
 
 export async function registerUser(formData: FormData) {
   return runAction(async () => {
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-
-    if (!email || !password) {
-      throw new ActionError("Vyplňte všechny údaje");
-    }
+    const email = parseEmail(formData.get("email"));
+    const password = parseNewPassword(formData.get("password"));
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
 
@@ -52,11 +49,7 @@ async function createAndSendPasswordResetToken(email: string) {
  */
 export async function requestPasswordReset(formData: FormData) {
   return runAction(async () => {
-    const email = formData.get("email") as string;
-
-    if (!email) {
-      throw new ActionError("E-mail je povinný.");
-    }
+    const email = parseEmail(formData.get("email"));
 
     const user = await prisma.user.findUnique({
       where: { email },
@@ -82,11 +75,7 @@ export async function requestPasswordReset(formData: FormData) {
  */
 export async function resetPassword(formData: FormData, token: string) {
   return runAction(async () => {
-    const password = formData.get("password") as string;
-
-    if (!password || password.length < 6) {
-      throw new ActionError("Heslo musí mít alespoň 6 znaků.");
-    }
+    const password = parseNewPassword(formData.get("password"));
 
     const existingToken = await prisma.passwordResetToken.findUnique({
       where: { token },

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -105,7 +106,8 @@ export default function AuthModal({
               type="password"
               autoComplete={isLogin ? "current-password" : "new-password"}
               required
-              minLength={6}
+              // Při přihlášení délku nehlídáme, starší účty mohou mít kratší heslo.
+              minLength={isLogin ? undefined : PASSWORD_MIN_LENGTH}
               className="w-full bg-transparent font-bold text-foreground outline-none placeholder:text-foreground-disabled"
             />
           </Field>

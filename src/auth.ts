@@ -3,6 +3,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { normalizeEmail } from "@/features/auth/validation";
 
 /*
  * Bcrypt hash náhodného hesla se stejnou cenou (10) jako při registraci.
@@ -37,7 +38,7 @@ export const { handlers, auth } = NextAuth({
         }
 
         const user = await prisma.user.findUnique({
-          where: { email },
+          where: { email: normalizeEmail(email) },
           select: { id: true, email: true, name: true, password: true },
         });
 

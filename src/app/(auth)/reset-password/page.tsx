@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 
 import { resetPassword } from "@/features/auth/actions";
+import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
@@ -107,7 +108,7 @@ export default function ResetPasswordPage({
               type="password"
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={PASSWORD_MIN_LENGTH}
               className={cn(
                 "w-full bg-transparent",
                 "font-bold text-foreground",
