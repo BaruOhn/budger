@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAssistantConversations } from "@/features/assistant/queries";
+import { apiErrorResponse } from "@/lib/api-route";
 
 export async function GET(request: Request) {
   try {
@@ -17,11 +18,10 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ conversations });
   } catch (error) {
-    console.error("[ASSISTANT_CONVERSATIONS_GET]", error);
-
-    return NextResponse.json(
-      { error: "Nepodařilo se načíst konverzace." },
-      { status: 500 },
+    return apiErrorResponse(
+      error,
+      "[ASSISTANT_CONVERSATIONS_GET]",
+      "Nepodařilo se načíst konverzace.",
     );
   }
 }

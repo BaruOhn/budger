@@ -4,6 +4,7 @@ import {
   getAssistantConversationDetail,
   renameAssistantConversation,
 } from "@/features/assistant/queries";
+import { apiErrorResponse } from "@/lib/api-route";
 
 export async function GET(
   _request: Request,
@@ -23,11 +24,10 @@ export async function GET(
 
     return NextResponse.json({ conversation });
   } catch (error) {
-    console.error("[ASSISTANT_CONVERSATION_GET]", error);
-
-    return NextResponse.json(
-      { error: "Nepodařilo se načíst konverzaci." },
-      { status: 500 },
+    return apiErrorResponse(
+      error,
+      "[ASSISTANT_CONVERSATION_GET]",
+      "Nepodařilo se načíst konverzaci.",
     );
   }
 }
@@ -64,11 +64,10 @@ export async function PATCH(
 
     return NextResponse.json({ conversation });
   } catch (error) {
-    console.error("[ASSISTANT_CONVERSATION_PATCH]", error);
-
-    return NextResponse.json(
-      { error: "Nepodařilo se přejmenovat konverzaci." },
-      { status: 500 },
+    return apiErrorResponse(
+      error,
+      "[ASSISTANT_CONVERSATION_PATCH]",
+      "Nepodařilo se přejmenovat konverzaci.",
     );
   }
 }
@@ -91,11 +90,10 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[ASSISTANT_CONVERSATION_DELETE]", error);
-
-    return NextResponse.json(
-      { error: "Nepodařilo se smazat konverzaci." },
-      { status: 500 },
+    return apiErrorResponse(
+      error,
+      "[ASSISTANT_CONVERSATION_DELETE]",
+      "Nepodařilo se smazat konverzaci.",
     );
   }
 }

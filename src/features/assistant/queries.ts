@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { requireWalletAccess } from "@/lib/auth-utils";
+/*
+ * Tyto dotazy volají jen API routy asistenta, proto používají API
+ * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
+ */
+import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
 import {
   AssistantBudgetContext,
   AssistantCategoryExpense,
@@ -33,7 +37,7 @@ function startOfNextYear() {
 export async function getAssistantWalletContext(
   walletId: string,
 ): Promise<AssistantWalletContext> {
-  await requireWalletAccess(walletId);
+  await requireApiWalletAccess(walletId);
 
   const monthStart = startOfCurrentMonth();
   const nextMonthStart = startOfNextMonth();
@@ -242,7 +246,7 @@ function mapAssistantMessage(message: {
 export async function getAssistantConversations(
   walletId: string,
 ): Promise<AssistantConversationListItem[]> {
-  await requireWalletAccess(walletId);
+  await requireApiWalletAccess(walletId);
 
   const conversations = await prisma.assistantConversation.findMany({
     where: { walletId },
@@ -267,17 +271,26 @@ export async function getAssistantConversations(
   }));
 }
 
+/*
+ * Konverzace se hledá rovnou podle vlastníka peněženky. Cizí i
+ * neexistující konverzace tak shodně vrátí null (404) a z odpovědi
+ * nejde poznat, zda konverzace s daným ID existuje.
+ */
+async function ownedConversationWhere(conversationId: string) {
+  const userId = await requireApiUserId();
+
+  return { id: conversationId, wallet: { userId } };
+}
+
 export async function getAssistantConversationDetail(
   conversationId: string,
 ): Promise<AssistantConversationDetail | null> {
-  const conversation = await prisma.assistantConversation.findUnique({
-    where: { id: conversationId },
+  const conversation = await prisma.assistantConversation.findFirst({
+    where: await ownedConversationWhere(conversationId),
     include: { messages: { orderBy: { createdAt: "asc" } } },
   });
 
   if (!conversation) return null;
-
-  await requireWalletAccess(conversation.walletId);
 
   return {
     id: conversation.id,
@@ -293,14 +306,12 @@ export async function renameAssistantConversation({
   conversationId: string;
   title: string;
 }): Promise<AssistantConversationListItem | null> {
-  const conversation = await prisma.assistantConversation.findUnique({
-    where: { id: conversationId },
-    select: { walletId: true },
+  const conversation = await prisma.assistantConversation.findFirst({
+    where: await ownedConversationWhere(conversationId),
+    select: { id: true },
   });
 
   if (!conversation) return null;
-
-  await requireWalletAccess(conversation.walletId);
 
   const updatedConversation = await prisma.assistantConversation.update({
     where: { id: conversationId },
@@ -326,16 +337,9 @@ export async function renameAssistantConversation({
 }
 
 export async function deleteAssistantConversation(conversationId: string) {
-  const conversation = await prisma.assistantConversation.findUnique({
-    where: { id: conversationId },
-    select: { walletId: true },
+  const { count } = await prisma.assistantConversation.deleteMany({
+    where: await ownedConversationWhere(conversationId),
   });
 
-  if (!conversation) return false;
-
-  await requireWalletAccess(conversation.walletId);
-
-  await prisma.assistantConversation.delete({ where: { id: conversationId } });
-
-  return true;
+  return count > 0;
 }

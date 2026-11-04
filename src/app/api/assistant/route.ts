@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireWalletAccess } from "@/lib/auth-utils";
+import { apiErrorResponse, requireApiWalletAccess } from "@/lib/api-route";
 import { getAssistantWalletContext } from "@/features/assistant/queries";
 import { buildAssistantMessages } from "@/features/assistant/prompts";
 import { askOpenRouter } from "@/features/assistant/openrouter";
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       );
     }
 
-    await requireWalletAccess(walletId);
+    await requireApiWalletAccess(walletId);
 
     let conversation = conversationId
       ? await prisma.assistantConversation.findFirst({
@@ -143,14 +143,10 @@ export async function POST(request: Request) {
       assistantMessage: mapAssistantMessage(assistantMessage),
     });
   } catch (error) {
-    console.error("[ASSISTANT_POST]", error);
-
-    return NextResponse.json(
-      {
-        error:
-          "Budger momentálně nemůže odpovědět. Zkus to prosím znovu později.",
-      },
-      { status: 500 },
+    return apiErrorResponse(
+      error,
+      "[ASSISTANT_POST]",
+      "Budger momentálně nemůže odpovědět. Zkus to prosím znovu později.",
     );
   }
 }
