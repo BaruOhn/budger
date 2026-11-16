@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 
 import { createWallet, updateWallet } from "../actions";
+import { MAX_WALLET_NAME_LENGTH } from "../validation";
 
 import type {
   WalletCopySource,
@@ -151,6 +152,7 @@ function WalletModalContent({
             onChange={(event) => setName(event.target.value)}
             placeholder="Např. Osobní finance"
             required
+            maxLength={MAX_WALLET_NAME_LENGTH}
             className="
               w-full
               bg-transparent

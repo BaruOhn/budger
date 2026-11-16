@@ -14,15 +14,28 @@ import { DEFAULT_TAGS } from "../tags/default-tags";
 
 import type { CreateWalletInput, UpdateWalletInput } from "./types";
 
+import { parseWalletInput } from "./validation";
+
+/*
+ * Cizí peněženka vrací stejnou hlášku jako neexistující, aby nešlo
+ * zkoušením ID zjistit, které peněženky existují.
+ */
+const WALLET_NOT_FOUND_MESSAGE = "Peněženka nebyla nalezena.";
+
+// Jiná hodnota než řetězec by v dotazu Prismy skončila obecnou chybou.
+function parseWalletId(value: unknown): string {
+  if (typeof value !== "string" || !value) {
+    throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
+  }
+
+  return value;
+}
+
 export async function createWallet(data: CreateWalletInput) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    const name = data.name.trim();
-
-    if (!name) {
-      throw new ActionError("Zadejte název peněženky.");
-    }
+    const { name, color } = parseWalletInput(data);
 
     const wallet = await prisma.$transaction(async (tx) => {
       /*
@@ -83,7 +96,7 @@ export async function createWallet(data: CreateWalletInput) {
         data: {
           name,
 
-          color: data.color,
+          color,
 
           userId,
         },
@@ -162,13 +175,23 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    const wallet = await prisma.wallet.update({
-      where: { id: walletId, userId },
-      data: { name: data.name, color: data.color },
+    const { name, color } = parseWalletInput(data);
+
+    /*
+     * updateMany místo update: když peněženka neexistuje nebo patří
+     * někomu jinému, update vyhodí chybu Prismy a uživatel by viděl jen
+     * obecnou hlášku. updateMany vrátí počet změněných řádků.
+     */
+    const { count } = await prisma.wallet.updateMany({
+      where: { id: parseWalletId(walletId), userId },
+      data: { name, color },
     });
 
+    if (count === 0) {
+      throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
+    }
+
     revalidatePath("/penezenky");
-    return wallet;
   });
 }
 
@@ -176,7 +199,13 @@ export async function deleteWallet(walletId: string) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    await prisma.wallet.delete({ where: { id: walletId, userId } });
+    const { count } = await prisma.wallet.deleteMany({
+      where: { id: parseWalletId(walletId), userId },
+    });
+
+    if (count === 0) {
+      throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
+    }
 
     revalidatePath("/penezenky");
   });
