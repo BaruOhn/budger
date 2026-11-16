@@ -48,9 +48,6 @@ interface DoughnutChartProps {
 
   cutout?: string | number;
 
-  borderColor?: string;
-  borderWidth?: number;
-
   tooltipValueFormatter?: (value: number) => string;
 
   /**
@@ -67,9 +64,6 @@ export default function DoughnutChart({
   className,
 
   cutout = "46%",
-
-  borderColor,
-  borderWidth = 0,
 
   tooltipValueFormatter,
   onSegmentClick,
@@ -116,8 +110,6 @@ export default function DoughnutChart({
               },
             ];
 
-      const resolvedBorderColor = borderColor ?? theme.surface;
-
       return {
         type: "doughnut",
 
@@ -132,15 +124,11 @@ export default function DoughnutChart({
                 (segment) => segment.resolvedColor,
               ),
 
-              borderColor: resolvedBorderColor,
-
-              borderWidth,
+              borderWidth: 0,
 
               spacing: 0,
 
               hoverOffset: 4,
-
-              hoverBorderWidth: borderWidth,
             },
           ],
         },
@@ -151,6 +139,12 @@ export default function DoughnutChart({
           maintainAspectRatio: false,
 
           cutout,
+
+          /*
+           * Graf se při načtení zobrazí rovnou hotový, bez úvodního
+           * „roztočení“ od nuly. Změny dat a barev se animují dál.
+           */
+          animation: { animateRotate: false },
 
           interaction: { mode: "nearest", intersect: true },
 
@@ -215,16 +209,7 @@ export default function DoughnutChart({
         },
       };
     },
-    [
-      normalizedSegments,
-
-      borderColor,
-      borderWidth,
-      cutout,
-
-      tooltipValueFormatter,
-      onSegmentClick,
-    ],
+    [normalizedSegments, cutout, tooltipValueFormatter, onSegmentClick],
   );
 
   return (

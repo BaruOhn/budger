@@ -21,29 +21,25 @@ type ChartConfigFactory<TType extends ChartType> = (
   theme: ChartThemeColors,
 ) => ChartConfiguration<TType>;
 
-interface ChartCanvasBaseProps {
+interface ChartCanvasProps<TType extends ChartType> {
   ariaLabel: string;
   className?: string;
+
+  /**
+   * Sestaví konfiguraci grafu z aktuálních barev motivu. Volající ji
+   * má obalit `useCallback`: nová funkce znamená aktualizaci grafu.
+   */
+  createConfig: ChartConfigFactory<TType>;
 }
 
-type ChartCanvasProps<TType extends ChartType> = ChartCanvasBaseProps &
-  (
-    | { config: ChartConfiguration<TType>; createConfig?: never }
-    | { config?: never; createConfig: ChartConfigFactory<TType> }
-  );
-
-export default function ChartCanvas<TType extends ChartType>(
-  props: ChartCanvasProps<TType>,
-) {
-  const { ariaLabel, className } = props;
-
+export default function ChartCanvas<TType extends ChartType>({
+  ariaLabel,
+  className,
+  createConfig,
+}: ChartCanvasProps<TType>) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const chartRef = useRef<ChartJS<TType> | null>(null);
-
-  const config = "config" in props ? props.config : undefined;
-
-  const createConfig = "createConfig" in props ? props.createConfig : undefined;
 
   // Poslední sestavení konfigurace, aby ho mohl použít i observer motivu.
   const buildConfigRef = useRef<(() => ChartConfiguration<TType>) | null>(null);
@@ -63,19 +59,7 @@ export default function ChartCanvas<TType extends ChartType>(
       return;
     }
 
-    const buildConfig = (): ChartConfiguration<TType> => {
-      if (createConfig) {
-        const theme = readChartThemeColors(canvas);
-
-        return createConfig(theme);
-      }
-
-      if (config) {
-        return config;
-      }
-
-      throw new Error("ChartCanvas vyžaduje config nebo createConfig.");
-    };
+    const buildConfig = () => createConfig(readChartThemeColors(canvas));
 
     buildConfigRef.current = buildConfig;
 
@@ -114,7 +98,7 @@ export default function ChartCanvas<TType extends ChartType>(
     chart?.destroy();
 
     chartRef.current = new ChartJS<TType>(canvas, nextConfig);
-  }, [config, createConfig]);
+  }, [createConfig]);
 
   /*
    * Téma je class-based (<html class="dark">). Při jeho změně se
