@@ -70,29 +70,12 @@ export async function updateProfile(input: UpdateProfileInput) {
       await prisma.$transaction(async (tx) => {
         await tx.user.update({
           where: { id: userId },
-          data: {
-            name: fullName,
-            email,
-
-            /*
-             * Pokud aplikace používá ověřování e-mailu,
-             * musí být nová adresa znovu ověřena.
-             */
-            ...(emailChanged ? { emailVerified: null } : {}),
-          },
+          data: { name: fullName, email },
         });
 
-        /*
-         * Staré tokeny nesmí zůstat platné
-         * po změně e-mailové adresy.
-         */
-        if (emailChanged && currentUser.email) {
-          // Odkaz pro obnovu hesla mohl odejít na starou adresu.
+        // Odkaz pro obnovu hesla mohl odejít na starou adresu.
+        if (emailChanged) {
           await tx.passwordResetToken.deleteMany({ where: { userId } });
-
-          await tx.verificationToken.deleteMany({
-            where: { identifier: currentUser.email },
-          });
         }
       });
     } catch (error) {
@@ -144,7 +127,7 @@ export async function deleteAccount(currentPassword: string) {
     await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
         where: { id: userId },
-        select: { email: true },
+        select: { id: true },
       });
 
       if (!user) {
@@ -184,19 +167,8 @@ export async function deleteAccount(currentPassword: string) {
       });
 
       /*
-       * VerificationToken nemá v Prisma schématu relaci na User,
-       * proto ho databázová kaskáda neodstraní.
-       */
-      if (user.email) {
-        await tx.verificationToken.deleteMany({
-          where: { identifier: user.email },
-        });
-      }
-
-      /*
        * Ostatní navázaná data odstraní nastavené kaskády:
-       * účty, sessions, odkazy pro obnovu hesla,
-       * peněženky, rozpočty, cíle,
+       * odkazy pro obnovu hesla, peněženky, rozpočty, cíle,
        * importy, konverzace a další.
        */
       await tx.user.delete({ where: { id: userId } });

@@ -1,5 +1,4 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -31,7 +30,10 @@ const DUMMY_PASSWORD_HASH =
   "$2b$10$nLYf3cBAb72posOmms/92eJAOnd89rIyLqZ/LGcQCPMTBxYvW9rAq";
 
 export const { handlers, auth } = NextAuth({
-  adapter: PrismaAdapter(prisma),
+  /*
+   * Bez databázového adaptéru: přihlášení heslem ukládá session jen do
+   * podepsané cookie (JWT) a uživatele si aplikace čte z databáze sama.
+   */
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   providers: [
