@@ -10,6 +10,7 @@ import { requireUserId } from "@/lib/auth-utils";
 
 import { parseEmail, parseNewPassword } from "@/features/auth/validation";
 import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
+import { deleteWalletBlockingData } from "@/features/wallets/deleteWalletData";
 
 import type { UpdateProfileInput } from "./types";
 
@@ -134,37 +135,8 @@ export async function deleteAccount(currentPassword: string) {
         throw new ActionError("Uživatel nenalezen.");
       }
 
-      /*
-       * BudgetCategoryLimit blokuje odstranění Category,
-       * protože categoryId používá onDelete: Restrict.
-       */
-      await tx.budgetCategoryLimit.deleteMany({
-        where: {
-          OR: [
-            { budget: { wallet: { userId } } },
-            { category: { wallet: { userId } } },
-          ],
-        },
-      });
-
-      /*
-       * Transaction.category používá onDelete: Restrict.
-       */
-      await tx.transaction.deleteMany({
-        where: {
-          OR: [{ wallet: { userId } }, { category: { wallet: { userId } } }],
-        },
-      });
-
-      /*
-       * RecurringTransaction.category používá
-       * také onDelete: Restrict.
-       */
-      await tx.recurringTransaction.deleteMany({
-        where: {
-          OR: [{ wallet: { userId } }, { category: { wallet: { userId } } }],
-        },
-      });
+      // Řádky, které by kaskádové mazání zablokovaly (onDelete: Restrict).
+      await deleteWalletBlockingData(tx, { userId });
 
       /*
        * Ostatní navázaná data odstraní nastavené kaskády:

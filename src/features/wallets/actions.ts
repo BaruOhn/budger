@@ -14,6 +14,8 @@ import { DEFAULT_TAGS } from "../tags/default-tags";
 
 import type { CreateWalletInput, UpdateWalletInput } from "./types";
 
+import { deleteWalletBlockingData } from "./deleteWalletData";
+
 import { parseWalletInput } from "./validation";
 
 /*
@@ -199,13 +201,21 @@ export async function deleteWallet(walletId: string) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    const { count } = await prisma.wallet.deleteMany({
-      where: { id: parseWalletId(walletId), userId },
-    });
+    const wallet = { id: parseWalletId(walletId), userId };
 
-    if (count === 0) {
-      throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
-    }
+    /*
+     * V jedné transakci: buď se smaže peněženka se vším, nebo nic.
+     * Bez ní by při chybě zůstala peněženka bez transakcí.
+     */
+    await prisma.$transaction(async (tx) => {
+      await deleteWalletBlockingData(tx, wallet);
+
+      const { count } = await tx.wallet.deleteMany({ where: wallet });
+
+      if (count === 0) {
+        throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
+      }
+    });
 
     revalidatePath("/penezenky");
   });
