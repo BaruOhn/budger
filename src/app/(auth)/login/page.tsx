@@ -97,37 +97,41 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="relative h-dvh overflow-hidden bg-background">
-      {/* Background */}
+    /*
+     * Hero sekce podle předloh (bohnoutkova.com, hollowine):
+     * pozadí se zářemi a dvousloupcová mřížka (na mobilu maskot nad
+     * textem).
+     *
+     * min-h-dvh místo h-dvh: na nízkých displejích se stránka posune
+     * a obsah se neusekne. isolate drží vrstvy -z-10 uvnitř sekce.
+     */
+    <main className="relative isolate flex min-h-dvh flex-col overflow-x-hidden bg-background">
+      {/* Pozadí: dvě velké záře v barvách značky */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute -left-32 -top-32 size-100 rounded-full bg-primary-subtle blur-3xl" />
+        <div className="absolute -left-48 -top-64 size-176 rounded-full bg-primary-subtle blur-3xl" />
 
-        <div className="absolute -bottom-48 right-[-8%] size-140 rounded-full bg-accent-subtle opacity-70 blur-3xl" />
-
-        <div className="absolute left-[48%] top-[12%] size-24 rounded-full bg-warning-subtle blur-2xl" />
+        <div className="absolute -right-40 top-[12%] size-140 rounded-full bg-secondary-subtle blur-3xl" />
       </div>
 
-      {/* Welcome content */}
+      {/* Obsah */}
       <div
         aria-hidden={authMode !== null}
-        className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col px-6 md:px-10"
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 md:px-10"
       >
         <header className="flex h-20 shrink-0 items-center md:h-24">
           <Brand />
         </header>
 
-        <div className="grid min-h-0 flex-1 items-center gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(440px,1.05fr)] lg:gap-12">
+        <div className="grid flex-1 content-center items-center gap-[clamp(1.5rem,6svh,3.5rem)] pb-20 md:pb-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <HeroCopy
             onRegister={() => openAuth("register")}
             onLogin={() => openAuth("login")}
           />
 
-          <div className="relative hidden h-full min-h-140 lg:block">
-            <MascotScene />
-          </div>
+          <MascotScene />
         </div>
       </div>
 

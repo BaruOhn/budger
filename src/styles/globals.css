@@ -213,28 +213,6 @@
   }
 }
 
-@keyframes budger-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes budger-float-reverse {
-  0%,
-  100% {
-    transform: translateY(-5px);
-  }
-
-  50% {
-    transform: translateY(5px);
-  }
-}
-
 /* Authentication animations */
 
 @keyframes budger-hero-enter {
@@ -288,18 +266,6 @@
     animation: budger-mascot-float 5.5s ease-in-out infinite;
   }
 
-  .budger-float {
-    animation: budger-float 4s ease-in-out infinite;
-  }
-
-  .budger-float-slow {
-    animation: budger-float 5.5s ease-in-out infinite;
-  }
-
-  .budger-float-reverse {
-    animation: budger-float-reverse 4.8s ease-in-out infinite;
-  }
-
   .budger-hero-enter {
     animation: budger-hero-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -320,9 +286,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .budger-mascot,
-  .budger-float,
-  .budger-float-slow,
-  .budger-float-reverse,
   .budger-hero-enter,
   .budger-scene-enter,
   .auth-backdrop-enter,
