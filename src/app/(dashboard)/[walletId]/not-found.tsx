@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 
 /**
  * Zobrazí se uvnitř peněženky (se sidebarem), když záznam
@@ -22,9 +22,9 @@ export default function WalletNotFound() {
         title="Záznam nenalezen"
         description="Hledaný záznam neexistuje nebo byl smazán."
       >
-        <Button asChild>
-          <Link href={`/${walletId}`}>Zpět na přehled</Link>
-        </Button>
+        <Link href={`/${walletId}`} className={buttonClasses()}>
+          Zpět na přehled
+        </Link>
       </BudgerEmptyState>
     </div>
   );

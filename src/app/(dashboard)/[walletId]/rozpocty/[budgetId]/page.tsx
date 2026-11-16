@@ -9,7 +9,7 @@ import BudgetTransactionList from "@/features/budgets/components/BudgetTransacti
 
 import { getBudgetDetailData } from "@/features/budgets/queries";
 
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 
 interface BudgetDetailPageProps {
   params: Promise<{ walletId: string; budgetId: string }>;
@@ -29,16 +29,16 @@ export default async function BudgetDetailPage({
   return (
     <div className="flex w-full max-w-5xl flex-col gap-10 py-6 pl-4">
       <nav>
-        <Button
-          asChild
-          variant="ghost"
-          className="-ml-4 w-auto gap-2 hover:text-primary"
+        <Link
+          href={`/${walletId}/rozpocty?month=${data.monthKey}`}
+          className={buttonClasses({
+            variant: "ghost",
+            className: "-ml-4 w-auto gap-2 hover:text-primary",
+          })}
         >
-          <Link href={`/${walletId}/rozpocty?month=${data.monthKey}`}>
-            <ChevronLeft size={20} />
-            Zpět na rozpočty
-          </Link>
-        </Button>
+          <ChevronLeft size={20} />
+          Zpět na rozpočty
+        </Link>
       </nav>
 
       <header>

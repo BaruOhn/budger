@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 
 /**
  * Zachytí neočekávanou chybu stránky uvnitř peněženky.
@@ -21,9 +21,12 @@ export default function WalletError({ reset }: { reset: () => void }) {
       >
         <Button onClick={reset}>Zkusit znovu</Button>
 
-        <Button asChild variant="ghost">
-          <Link href={`/${walletId}`}>Zpět na přehled</Link>
-        </Button>
+        <Link
+          href={`/${walletId}`}
+          className={buttonClasses({ variant: "ghost" })}
+        >
+          Zpět na přehled
+        </Link>
       </BudgerEmptyState>
     </div>
   );

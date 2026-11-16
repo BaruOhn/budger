@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 
 /**
  * Zobrazí se pro adresu, která v aplikaci neexistuje.
@@ -13,9 +13,9 @@ export default function NotFound() {
         title="Stránka nenalezena"
         description="Tahle stránka neexistuje nebo byla přesunuta."
       >
-        <Button asChild>
-          <Link href="/penezenky">Zpět na peněženky</Link>
-        </Button>
+        <Link href="/penezenky" className={buttonClasses()}>
+          Zpět na peněženky
+        </Link>
       </BudgerEmptyState>
     </main>
   );

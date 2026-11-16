@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 
 /**
  * Zachytí neočekávanou chybu při vykreslení stránky.
@@ -20,9 +20,9 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
       >
         <Button onClick={reset}>Zkusit znovu</Button>
 
-        <Button asChild variant="ghost">
-          <Link href="/penezenky">Zpět na peněženky</Link>
-        </Button>
+        <Link href="/penezenky" className={buttonClasses({ variant: "ghost" })}>
+          Zpět na peněženky
+        </Link>
       </BudgerEmptyState>
     </main>
   );
