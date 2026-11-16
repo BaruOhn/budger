@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import Image from "next/image";
 
 import TransactionListItem from "./TransactionListItem";
@@ -29,11 +31,17 @@ export default function TransactionList({
   groups,
   onEdit,
   onDelete,
+  emptyState,
 }: {
   groups: TransactionGroup[];
   onEdit: (transaction: TransactionItem) => void;
   onDelete: (id: string) => void;
+  emptyState?: ReactNode;
 }) {
+  if (groups.length === 0 && emptyState) {
+    return emptyState;
+  }
+
   if (groups.length === 0) {
     return (
       <div

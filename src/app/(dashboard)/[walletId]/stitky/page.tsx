@@ -15,7 +15,7 @@ export default async function TagsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader label="Organizace" title="Štítky" />
+      <PageHeader title="Štítky" />
 
       {/* Předání dat a ID peněženky do klientské komponenty */}
       <TagsInteractivity data={data} walletId={walletId} />

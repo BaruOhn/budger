@@ -43,13 +43,6 @@ export interface TransactionGroup {
   items: TransactionItem[];
 }
 
-export interface TransactionSummaryData {
-  totalIncome: number;
-  totalExpenses: number;
-  balance: number;
-  periodLabel: string;
-}
-
 interface TransactionSelectOption {
   value: string;
   label: string;
@@ -81,22 +74,6 @@ export interface AddTransactionFormOptions {
 }
 
 export interface TransactionsPageData {
-  summary: TransactionSummaryData;
   groups: TransactionGroup[];
   formOptions: AddTransactionFormOptions;
-  categoryExpensesThisMonth: MonthlyCategoryExpensesData;
-}
-
-export interface MonthlyCategoryExpenseItem {
-  categoryId: string;
-  categoryName: string;
-  categoryColor: string;
-  categoryIcon: CategoryIconId;
-  amount: number;
-}
-
-export interface MonthlyCategoryExpensesData {
-  periodLabel: string;
-  total: number;
-  items: MonthlyCategoryExpenseItem[];
 }

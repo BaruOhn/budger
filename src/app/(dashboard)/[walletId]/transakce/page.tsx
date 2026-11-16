@@ -1,8 +1,7 @@
-import MonthPicker from "@/components/ui/MonthPicker";
+import MonthDropdown from "@/components/ui/MonthDropdown";
+import PageHeader from "@/components/ui/PageHeader";
 
-import TransactionSummary from "@/features/transactions/components/TransactionSummary";
-import TransactionsInteractivity from "@/features/transactions/components/TransactionsInteractivity";
-import TransactionsChart from "@/features/transactions/components/TransactionsChart";
+import TransactionsView from "@/features/transactions/components/TransactionsView";
 
 import { getTransactionsPageData } from "@/features/transactions/queries";
 
@@ -31,30 +30,21 @@ export default async function TransactionsPage({
 
   const data = await getTransactionsPageData({ walletId, period });
 
-  const hasTransactions = data.groups.some((group) => group.items.length > 0);
-
   return (
     <div className="relative">
       <div className="mx-auto flex w-full max-w-7xl flex-col">
-        <TransactionSummary
-          data={data.summary}
-          hasTransactions={hasTransactions}
-          rightContent={
-            <MonthPicker
+        <PageHeader
+          title={period.label}
+          titleAddon={
+            <MonthDropdown
               value={period.key}
               options={period.availableMonths}
-              olderMonthKey={period.olderMonthKey}
-              newerMonthKey={period.newerMonthKey}
               searchParams={resolvedSearchParams}
             />
           }
         />
 
-        {hasTransactions && (
-          <TransactionsChart data={data.categoryExpensesThisMonth} />
-        )}
-
-        <TransactionsInteractivity
+        <TransactionsView
           groups={data.groups}
           formOptions={data.formOptions}
           walletId={walletId}

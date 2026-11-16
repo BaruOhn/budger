@@ -42,11 +42,7 @@ export default async function BudgetDetailPage({
       </nav>
 
       <header>
-        <p className="text-sm font-extrabold uppercase tracking-widest text-foreground-muted">
-          Detail rozpočtu
-        </p>
-
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">
+        <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
           {data.name}
         </h1>
       </header>

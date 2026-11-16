@@ -1,45 +1,46 @@
 import { AddTransactionFormOptions } from "../transactions/types";
 
-interface DashboardOverview {
-  monthLabel: string;
-  forecastAmount: number;
+/**
+ * Příjmy a výdaje vybraného měsíce (kladné částky).
+ */
+export interface DashboardSummary {
+  income: number;
+  expenses: number;
+  balance: number;
 }
 
-interface DashboardMetric {
-  label: string;
-  amount: number;
-  tone: "income" | "expense" | "neutral";
-}
-
-export interface DashboardInsight {
-  title: string;
-  message: string;
-}
-
-export interface ProgressCardData {
-  title: string;
-  currentAmount: number;
-  targetAmount: number;
-  note: string;
-  variant: "budget" | "savings";
-}
-
-export interface CategoryItem {
+export interface DashboardBudgetCategory {
   id: string;
   name: string;
   spentAmount: number;
-  remainingAmount: number;
+  limitAmount: number;
   progressPercent: number;
   status: "safe" | "warning" | "danger" | "neutral";
 }
 
+/**
+ * Aktivní rozpočet vybraného měsíce spolu s čerpáním
+ * jeho kategorií – obojí vychází ze stejných transakcí.
+ */
+export interface DashboardBudget {
+  id: string;
+  name: string;
+  spentAmount: number;
+  totalAmount: number;
+  categories: DashboardBudgetCategory[];
+}
+
+export interface DashboardSavingsGoal {
+  name: string;
+  savedAmount: number;
+  targetAmount: number;
+}
+
 export interface DashboardData {
-  overview: DashboardOverview;
-  income: DashboardMetric;
-  expenses: DashboardMetric;
-  insight: DashboardInsight;
-  budget: ProgressCardData;
-  savings: ProgressCardData;
-  categories: CategoryItem[];
+  monthLabel: string;
+  summary: DashboardSummary;
+  budget: DashboardBudget | null;
+  savingsGoal: DashboardSavingsGoal | null;
+  tip: string;
   formOptions: AddTransactionFormOptions;
 }

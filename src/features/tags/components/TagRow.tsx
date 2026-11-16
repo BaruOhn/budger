@@ -69,28 +69,6 @@ export default function TagRow({
             </span>
           )}
         </div>
-
-        <div className="min-w-0">
-          <span className="block truncate text-base font-bold text-foreground">
-            {tag.name}
-          </span>
-
-          {tag.archived && (
-            <span
-              className="
-                mt-1 inline-flex
-                rounded-full
-                bg-surface-active
-                px-2 py-0.5
-                text-[10px] font-black
-                uppercase tracking-wider
-                text-foreground-muted
-              "
-            >
-              Archivováno
-            </span>
-          )}
-        </div>
       </div>
 
       <div

@@ -19,7 +19,7 @@ export default async function ImportReviewPage({
 
   return (
     <div className="flex flex-col gap-8 pb-12">
-      <PageHeader label="Transakce" title="Kontrola nahraných transakcí" />
+      <PageHeader title="Kontrola nahraných transakcí" />
 
       <ImportReviewClientPage walletId={walletId} data={data} />
     </div>

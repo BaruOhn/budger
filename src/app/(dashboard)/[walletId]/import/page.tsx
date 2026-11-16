@@ -11,7 +11,7 @@ export default async function ImportPage({
 
   return (
     <div className="flex flex-col gap-8 pb-12">
-      <PageHeader label="Transakce" title="Nahrát soubor transakcí" />
+      <PageHeader title="Nahrát soubor transakcí" />
 
       {/* Veškerou interaktivitu předáváme klientské komponentě */}
       <ImportClientPage walletId={walletId} />

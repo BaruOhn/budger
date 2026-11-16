@@ -1,0 +1,71 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+import type { HistoryMonthOption, MonthKey } from "@/lib/history/period";
+
+import {
+  useMonthNavigation,
+  type SearchParamsSnapshot,
+} from "./useMonthNavigation";
+
+interface MonthDropdownProps {
+  value: MonthKey;
+  options: HistoryMonthOption[];
+  searchParams?: SearchParamsSnapshot;
+  className?: string;
+}
+
+/**
+ * Kompaktní výběr měsíce vedle nadpisu stránky.
+ *
+ * Viditelné je jen kulaté tlačítko se šipkou. Přes něj je položený
+ * průhledný nativní <select>, takže kliknutí otevře systémový seznam
+ * měsíců a ovládání klávesnicí i čtečkou obrazovky funguje bez
+ * vlastní implementace rozbalovacího menu.
+ */
+export default function MonthDropdown({
+  value,
+  options,
+  searchParams = {},
+  className,
+}: MonthDropdownProps) {
+  const { isPending, navigateToMonth } = useMonthNavigation(
+    value,
+    searchParams,
+  );
+
+  return (
+    <div
+      className={cn(
+        "relative inline-flex size-10 shrink-0",
+        "items-center justify-center",
+        "rounded-full bg-surface text-foreground-muted",
+        "transition-colors",
+        "hover:bg-surface-hover hover:text-foreground",
+        "focus-within:ring-2 focus-within:ring-focus-ring",
+        isPending && "opacity-60",
+        className,
+      )}
+      aria-busy={isPending}
+    >
+      <ChevronDown size={20} aria-hidden="true" />
+
+      <select
+        value={value}
+        disabled={isPending}
+        onChange={(event) => navigateToMonth(event.target.value)}
+        aria-label="Vybrat zobrazovaný měsíc"
+        className="absolute inset-0 cursor-pointer appearance-none opacity-0 disabled:cursor-wait"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}

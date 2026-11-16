@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 
@@ -23,12 +23,16 @@ interface Props {
   groups: TransactionGroup[];
   formOptions: AddTransactionFormOptions;
   walletId: string;
+
+  // Náhrada výchozího prázdného stavu (např. když nic neodpovídá filtru).
+  emptyState?: ReactNode;
 }
 
 export default function TransactionsInteractivity({
   groups,
   formOptions,
   walletId,
+  emptyState,
 }: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -89,6 +93,7 @@ export default function TransactionsInteractivity({
         groups={groups}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        emptyState={emptyState}
       />
 
       <FloatingActionButton

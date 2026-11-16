@@ -1,4 +1,4 @@
-import MonthPicker from "@/components/ui/MonthPicker";
+import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
 
 import SavingsClientPage from "@/features/savings/components/SavingsClientPage";
@@ -38,14 +38,11 @@ export default async function SavingsPage({
   return (
     <div className="relative flex flex-col gap-6">
       <PageHeader
-        label="Spoření"
         title={period.label}
-        rightContent={
-          <MonthPicker
+        titleAddon={
+          <MonthDropdown
             value={period.key}
             options={period.availableMonths}
-            olderMonthKey={period.olderMonthKey}
-            newerMonthKey={period.newerMonthKey}
             searchParams={resolvedSearchParams}
           />
         }

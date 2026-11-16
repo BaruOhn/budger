@@ -436,7 +436,6 @@ export default function AssistantClientPage({
        */}
       <div className="shrink-0">
         <PageHeader
-          label="Asistent"
           title={activeConversationTitle}
           rightContent={
             <div className="flex items-center gap-2">

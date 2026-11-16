@@ -25,6 +25,19 @@ export interface DoughnutChartSegment {
    * Sémantická barva z tématu aplikace.
    */
   themeColor?: ChartThemeColorName;
+
+  /**
+   * Ztlumená výseč (např. kategorie mimo aktuální výběr).
+   */
+  dimmed?: boolean;
+}
+
+/*
+ * Ztlumení výseče průhledností. Canvas potřebuje konkrétní barvu,
+ * proto se k hex barvě (#RRGGBB) přidá alfa kanál (4D ≈ 30 %).
+ */
+function withDimming(color: string, dimmed: boolean | undefined): string {
+  return dimmed && /^#[0-9a-f]{6}$/i.test(color) ? `${color}4D` : color;
 }
 
 interface DoughnutChartProps {
@@ -39,6 +52,12 @@ interface DoughnutChartProps {
   borderWidth?: number;
 
   tooltipValueFormatter?: (value: number) => string;
+
+  /**
+   * Kliknutí na výseč (index v poli segments). Pro ovládání
+   * klávesnicí má mít graf i klikatelnou legendu.
+   */
+  onSegmentClick?: (index: number) => void;
 }
 
 export default function DoughnutChart({
@@ -53,6 +72,7 @@ export default function DoughnutChart({
   borderWidth = 0,
 
   tooltipValueFormatter,
+  onSegmentClick,
 }: DoughnutChartProps) {
   const normalizedSegments = useMemo(
     () =>
@@ -76,13 +96,16 @@ export default function DoughnutChart({
           ? normalizedSegments.map((segment, index) => ({
               ...segment,
 
-              resolvedColor: resolveChartColor(theme, {
-                color: segment.color,
+              resolvedColor: withDimming(
+                resolveChartColor(theme, {
+                  color: segment.color,
 
-                themeColor: segment.themeColor,
+                  themeColor: segment.themeColor,
 
-                fallbackIndex: index,
-              }),
+                  fallbackIndex: index,
+                }),
+                segment.dimmed,
+              ),
             }))
           : [
               {
@@ -131,6 +154,29 @@ export default function DoughnutChart({
 
           interaction: { mode: "nearest", intersect: true },
 
+          ...(onSegmentClick && total > 0
+            ? {
+                onClick: (_event, elements) => {
+                  const element = elements[0];
+
+                  if (element) {
+                    onSegmentClick(element.index);
+                  }
+                },
+
+                // Ruka nad výsečí naznačí, že jde kliknout.
+                onHover: (event, elements) => {
+                  const target = event.native?.target;
+
+                  if (target instanceof HTMLElement) {
+                    target.style.cursor = elements.length
+                      ? "pointer"
+                      : "default";
+                  }
+                },
+              }
+            : {}),
+
           plugins: {
             legend: { display: false },
 
@@ -177,6 +223,7 @@ export default function DoughnutChart({
       cutout,
 
       tooltipValueFormatter,
+      onSegmentClick,
     ],
   );
 

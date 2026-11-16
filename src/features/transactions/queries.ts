@@ -11,7 +11,6 @@ import type { HistoryPeriod } from "@/lib/history/period";
 import { parseTransactionType } from "./transaction-type";
 
 import type {
-  MonthlyCategoryExpenseItem,
   TransactionGroup,
   TransactionItem,
   TransactionsPageData,
@@ -23,11 +22,11 @@ interface GetTransactionsPageDataInput {
 
   /**
    * Query potřebuje pouze databázové
-   * hranice a textový popisek.
+   * hranice vybraného měsíce.
    *
    * Nezávisí na hodnotách pickeru.
    */
-  period: Pick<HistoryPeriod, "start" | "endExclusive" | "label">;
+  period: Pick<HistoryPeriod, "start" | "endExclusive">;
 }
 
 export async function getTransactionsPageData({
@@ -60,19 +59,6 @@ export async function getTransactionsPageData({
 
     getAddTransactionFormOptions(walletId),
   ]);
-
-  let totalIncome = 0;
-  let totalExpenses = 0;
-
-  transactionsDb.forEach((transaction) => {
-    if (transaction.type === "income") {
-      totalIncome += transaction.amount;
-    }
-
-    if (transaction.type === "expense") {
-      totalExpenses += transaction.amount;
-    }
-  });
 
   const groupsMap = new Map<string, TransactionGroup>();
 
@@ -129,70 +115,13 @@ export async function getTransactionsPageData({
     groupsMap.set(dateString, { id: dateString, dateLabel, items: [item] });
   });
 
-  const categoryExpensesMap = new Map<string, MonthlyCategoryExpenseItem>();
-
   /*
-   * transactionsDb už obsahuje pouze
-   * transakce vybraného období.
-   *
-   * Další datumový filtr zde není potřeba.
+   * Souhrn a součty podle kategorií se počítají v prohlížeči
+   * z vyfiltrovaných transakcí (viz filterTransactions.ts).
    */
-  transactionsDb.forEach((transaction) => {
-    if (transaction.type !== "expense") {
-      return;
-    }
-
-    const amount = Math.abs(transaction.amount);
-
-    const existing = categoryExpensesMap.get(transaction.categoryId);
-
-    if (existing) {
-      existing.amount += amount;
-
-      return;
-    }
-
-    categoryExpensesMap.set(transaction.categoryId, {
-      categoryId: transaction.categoryId,
-      categoryName: transaction.category.name,
-      categoryColor: transaction.category.color,
-      categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
-      amount,
-    });
-  });
-
-  const categoryExpenseItems = Array.from(categoryExpensesMap.values()).sort(
-    (a, b) => b.amount - a.amount,
-  );
-
-  const categoryExpenseTotal = categoryExpenseItems.reduce(
-    (sum, item) => sum + item.amount,
-    0,
-  );
-
   return {
-    summary: {
-      totalIncome,
-      totalExpenses: -Math.abs(totalExpenses),
-      balance: totalIncome - totalExpenses,
-      periodLabel: period.label,
-    },
-
     groups: Array.from(groupsMap.values()),
 
     formOptions,
-
-    /*
-     * Název property zatím ponecháváme
-     * kvůli současnému veřejnému kontraktu.
-     *
-     * Data už ale odpovídají vybranému,
-     * nikoliv nutně aktuálnímu měsíci.
-     */
-    categoryExpensesThisMonth: {
-      periodLabel: period.label,
-      total: categoryExpenseTotal,
-      items: categoryExpenseItems,
-    },
   };
 }

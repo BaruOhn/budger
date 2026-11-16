@@ -155,133 +155,80 @@ export async function getDashboardData({
   });
 
   /*
-   * Karta nyní zobrazuje konkrétní aktivní
-   * rozpočet, nikoliv obecný měsíční součet.
+   * Kategorie vycházejí přímo z limitů aktivního rozpočtu.
+   * Zobrazí se i kategorie s nulovým čerpáním a naopak se
+   * nezobrazí kategorie, které do rozpočtu nepatří.
    */
-  const budgetData = {
-    title: activeBudget?.name ?? "Měsíční rozpočet",
+  const budget = activeBudget
+    ? {
+        id: activeBudget.id,
+        name: activeBudget.name,
+        spentAmount: activeBudgetSpent,
+        totalAmount: activeBudget.totalAmount,
 
-    currentAmount: activeBudget ? activeBudgetSpent : 0,
+        categories: activeBudget.categoryLimits
+          .map((limit) => {
+            const spentAmount =
+              budgetSpentByCategory.get(limit.categoryId) ?? 0;
 
-    targetAmount: activeBudget?.totalAmount ?? 0,
+            const rawProgress =
+              limit.amount > 0
+                ? (spentAmount / limit.amount) * 100
+                : spentAmount > 0
+                  ? 100
+                  : 0;
 
-    note: activeBudget
-      ? activeBudget.note?.trim() || "Rozpočet je nastavený pro vybraný měsíc."
-      : "Nemáte nastavený rozpočet pro tento měsíc.",
+            let status: "safe" | "warning" | "danger" | "neutral" = "neutral";
 
-    variant: "budget" as const,
-  };
+            if (limit.amount > 0) {
+              if (rawProgress >= 100) {
+                status = "danger";
+              } else if (rawProgress >= 80) {
+                status = "warning";
+              } else {
+                status = "safe";
+              }
+            }
 
-  let savingsData = {
-    title: "Cíl spoření",
-    currentAmount: 0,
-    targetAmount: 0,
-    note: "Zatím nemáte žádný cíl spoření.",
-    variant: "savings" as const,
-  };
-
-  if (latestGoal) {
-    const savedAmount = latestGoal.contributions.reduce(
-      (sum, contribution) => sum + contribution.amount,
-      0,
-    );
-
-    savingsData = {
-      title: `Cíl: ${latestGoal.name}`,
-
-      currentAmount: savedAmount,
-
-      targetAmount: latestGoal.targetAmount,
-
-      note:
-        savedAmount >= latestGoal.targetAmount
-          ? "Skvělá práce! Cíl je splněn."
-          : "Pokračujte ve spoření, blížíte se k cíli.",
-
-      variant: "savings" as const,
-    };
-  }
-
-  /*
-   * Kategoriální přehled vychází přímo
-   * z limitů aktivního rozpočtu.
-   *
-   * Díky tomu zobrazíme i kategorii s nulovým
-   * čerpáním a naopak nezobrazíme kategorie,
-   * které do rozpočtu nepatří.
-   */
-  const categories = (
-    activeBudget?.categoryLimits.map((limit) => {
-      const spentAmount = budgetSpentByCategory.get(limit.categoryId) ?? 0;
-
-      const remainingAmount = Math.max(limit.amount - spentAmount, 0);
-
-      const rawProgress =
-        limit.amount > 0
-          ? (spentAmount / limit.amount) * 100
-          : spentAmount > 0
-            ? 100
-            : 0;
-
-      let status: "safe" | "warning" | "danger" | "neutral" = "neutral";
-
-      if (limit.amount > 0) {
-        if (rawProgress >= 100) {
-          status = "danger";
-        } else if (rawProgress >= 80) {
-          status = "warning";
-        } else {
-          status = "safe";
-        }
+            return {
+              id: limit.categoryId,
+              name: limit.category.name,
+              spentAmount,
+              limitAmount: limit.amount,
+              progressPercent: Math.min(rawProgress, 100),
+              status,
+            };
+          })
+          .sort((a, b) => b.spentAmount - a.spentAmount)
+          .slice(0, 5),
       }
+    : null;
 
-      return {
-        id: limit.categoryId,
-
-        name: limit.category.name,
-
-        spentAmount,
-
-        remainingAmount,
-
-        progressPercent: Math.min(rawProgress, 100),
-
-        status,
-      };
-    }) ?? []
-  )
-    .sort((a, b) => b.spentAmount - a.spentAmount)
-    .slice(0, 5);
+  const savingsGoal = latestGoal
+    ? {
+        name: latestGoal.name,
+        savedAmount: latestGoal.contributions.reduce(
+          (sum, contribution) => sum + contribution.amount,
+          0,
+        ),
+        targetAmount: latestGoal.targetAmount,
+      }
+    : null;
 
   return {
-    overview: {
-      monthLabel: period.label,
+    monthLabel: period.label,
 
-      forecastAmount: totalIncome - totalExpenses,
+    summary: {
+      income: totalIncome,
+      expenses: totalExpenses,
+      balance: totalIncome - totalExpenses,
     },
 
-    income: { label: "Příjmy", amount: totalIncome, tone: "income" },
+    budget,
 
-    expenses: {
-      label: "Výdaje",
+    savingsGoal,
 
-      amount: -totalExpenses,
-
-      tone: "expense",
-    },
-
-    insight: {
-      title: "Tip od Budgera",
-
-      message:
-        "Nezapomínejte si pravidelně zaznamenávat své transakce pro co nejpřesnější přehled.",
-    },
-
-    budget: budgetData,
-
-    savings: savingsData,
-
-    categories,
+    tip: "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější.",
 
     formOptions,
   };

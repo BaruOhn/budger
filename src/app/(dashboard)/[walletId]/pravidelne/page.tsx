@@ -15,7 +15,7 @@ export default async function RecurringPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader label="Transakce" title="Pravidelné platby" />
+      <PageHeader title="Pravidelné platby" />
 
       <RecurringClientPage data={data} walletId={walletId} />
     </div>

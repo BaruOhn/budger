@@ -45,6 +45,15 @@ export default function ChartCanvas<TType extends ChartType>(
 
   const createConfig = "createConfig" in props ? props.createConfig : undefined;
 
+  // Poslední sestavení konfigurace, aby ho mohl použít i observer motivu.
+  const buildConfigRef = useRef<(() => ChartConfiguration<TType>) | null>(null);
+
+  /*
+   * Změna dat nebo barev: existující graf se jen aktualizuje
+   * (chart.update), takže výseče plynule změní barvu. Dřív se graf
+   * při každé změně zničil a vytvořil znovu, přehrála se úvodní
+   * animace a kliknutí během ní trefilo jinou výseč.
+   */
   useEffect(() => {
     registerChartJs();
 
@@ -68,39 +77,76 @@ export default function ChartCanvas<TType extends ChartType>(
       throw new Error("ChartCanvas vyžaduje config nebo createConfig.");
     };
 
-    const renderChart = () => {
+    buildConfigRef.current = buildConfig;
+
+    const nextConfig = buildConfig();
+
+    const chart = chartRef.current;
+
+    if (chart && (chart.config as { type?: string }).type === nextConfig.type) {
+      /*
+       * Datové sady se upravují na místě. Nový objekt sady by Chart.js
+       * považoval za novou sadu a výseče by znovu roztočil od nuly.
+       */
+      chart.data.labels = nextConfig.data.labels;
+
+      nextConfig.data.datasets.forEach((dataset, index) => {
+        const existing = chart.data.datasets[index];
+
+        if (existing) {
+          Object.assign(existing, dataset);
+        } else {
+          chart.data.datasets.push(dataset);
+        }
+      });
+
+      chart.data.datasets.length = nextConfig.data.datasets.length;
+
+      if (nextConfig.options) {
+        chart.options = nextConfig.options;
+      }
+
+      chart.update();
+
+      return;
+    }
+
+    chart?.destroy();
+
+    chartRef.current = new ChartJS<TType>(canvas, nextConfig);
+  }, [config, createConfig]);
+
+  /*
+   * Téma je class-based (<html class="dark">). Při jeho změně se
+   * znovu načtou CSS proměnné a graf se vytvoří znovu.
+   */
+  useEffect(() => {
+    const canvas = canvasRef.current;
+
+    const themeObserver = new MutationObserver(() => {
+      const buildConfig = buildConfigRef.current;
+
+      if (!canvas || !buildConfig) {
+        return;
+      }
+
       chartRef.current?.destroy();
 
       chartRef.current = new ChartJS<TType>(canvas, buildConfig());
-    };
+    });
 
-    renderChart();
-
-    /*
-     * Téma je class-based:
-     * <html class="dark">
-     *
-     * Při změně class atributu znovu načteme
-     * CSS custom properties a graf překreslíme.
-     */
-    const themeObserver = createConfig
-      ? new MutationObserver(() => {
-          renderChart();
-        })
-      : null;
-
-    themeObserver?.observe(document.documentElement, {
+    themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class", "style"],
     });
 
     return () => {
-      themeObserver?.disconnect();
+      themeObserver.disconnect();
 
       chartRef.current?.destroy();
       chartRef.current = null;
     };
-  }, [config, createConfig]);
+  }, []);
 
   return (
     <div className={cn("relative min-h-0 min-w-0", className)}>

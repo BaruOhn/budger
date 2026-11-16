@@ -87,7 +87,7 @@ export default function ProfileClientPage({
         Zpět
       </button>
 
-      <PageHeader label="Nastavení" title="Můj profil" />
+      <PageHeader title="Můj profil" />
 
       {/* Identita */}
       <section
