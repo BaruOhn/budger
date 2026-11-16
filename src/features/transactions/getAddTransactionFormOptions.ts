@@ -43,12 +43,6 @@ export async function getAddTransactionFormOptions(
       };
     }),
 
-    repeats: [
-      { value: "none", label: "Neopakovat" },
-      { value: "weekly", label: "Každý týden" },
-      { value: "monthly", label: "Každý měsíc" },
-    ],
-
     tags: tagsDb.map((tag) => ({
       id: tag.id,
       label: tag.name,

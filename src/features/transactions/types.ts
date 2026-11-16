@@ -43,11 +43,6 @@ export interface TransactionGroup {
   items: TransactionItem[];
 }
 
-interface TransactionSelectOption {
-  value: string;
-  label: string;
-}
-
 export interface TransactionCategoryOption extends CategoryPickerOption {
   type: TransactionType;
 }
@@ -68,7 +63,6 @@ interface TransactionBudgetOption {
 
 export interface AddTransactionFormOptions {
   categories: TransactionCategoryOption[];
-  repeats: TransactionSelectOption[];
   tags: TransactionTagOption[];
   budgets: TransactionBudgetOption[];
 }
