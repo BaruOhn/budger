@@ -1,6 +1,7 @@
 "use server";
 
 import { ActionError, runAction } from "@/lib/action-result";
+import { isMoneyAmount } from "@/lib/amount";
 
 import { revalidatePath } from "next/cache";
 
@@ -74,8 +75,10 @@ function normalizeBudgetName(name: string): string {
 }
 
 function validateTotalAmount(amount: number): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new ActionError("Celková částka rozpočtu musí být kladné číslo.");
+  if (!isMoneyAmount(amount)) {
+    throw new ActionError(
+      "Celková částka rozpočtu musí být kladné číslo s nejvýše dvěma desetinnými místy.",
+    );
   }
 }
 
@@ -88,8 +91,10 @@ function normalizeCategoryLimits(
   let allocatedAmount = 0;
 
   Object.entries(limits ?? {}).forEach(([categoryId, amount]) => {
-    if (!Number.isFinite(amount) || amount < 0) {
-      throw new ActionError("Limit kategorie musí být nezáporné číslo.");
+    if (!isMoneyAmount(amount, { allowZero: true })) {
+      throw new ActionError(
+        "Limit kategorie musí být nezáporné číslo s nejvýše dvěma desetinnými místy.",
+      );
     }
 
     if (amount === 0) {

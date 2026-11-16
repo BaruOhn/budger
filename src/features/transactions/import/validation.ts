@@ -1,4 +1,5 @@
 import { ActionError } from "@/lib/action-result";
+import { isMoneyAmount } from "@/lib/amount";
 import { isDateOnlyString } from "@/lib/dateOnly";
 
 import type { ImportBankId } from "../constants";
@@ -104,13 +105,9 @@ export function validateConfirmTransactionImportRows(
 
     seenRowIds.add(id);
 
-    if (
-      typeof rawRow.amount !== "number" ||
-      !Number.isFinite(rawRow.amount) ||
-      rawRow.amount <= 0
-    ) {
+    if (!isMoneyAmount(rawRow.amount)) {
       throw new ActionError(
-        `Částka na řádku ${rowNumber} musí být kladné číslo.`,
+        `Částka na řádku ${rowNumber} musí být kladné číslo s nejvýše dvěma desetinnými místy.`,
       );
     }
 

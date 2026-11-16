@@ -1,6 +1,7 @@
 "use server";
 
 import { ActionError, runAction } from "@/lib/action-result";
+import { isMoneyAmount } from "@/lib/amount";
 
 import {
   RecurringOccurrenceStatus,
@@ -91,8 +92,10 @@ function normalizeName(name: string): string {
 }
 
 function validateAmount(amount: number): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new ActionError("Částka musí být kladné číslo.");
+  if (!isMoneyAmount(amount)) {
+    throw new ActionError(
+      "Částka musí být kladné číslo s nejvýše dvěma desetinnými místy.",
+    );
   }
 }
 

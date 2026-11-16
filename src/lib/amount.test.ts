@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  MAX_MONEY_AMOUNT,
   formatAmountInput,
+  isMoneyAmount,
   parseAmountInput,
+  roundMoneyAmount,
   sanitizeAmountInput,
 } from "./amount";
 
@@ -45,6 +48,40 @@ test("číslo pro úpravu se vypíše s desetinnou čárkou", () => {
 
   // Vypsaná hodnota se musí dát znovu načíst.
   assert.equal(parseAmountInput(formatAmountInput(99.99)), 99.99);
+});
+
+test("serverová kontrola přijme kladnou částku s haléři", () => {
+  for (const value of [0.01, 0.07, 250, 1250.5, 99.99, MAX_MONEY_AMOUNT]) {
+    assert.equal(isMoneyAmount(value), true, `hodnota ${value}`);
+  }
+});
+
+test("serverová kontrola odmítne neplatné hodnoty", () => {
+  for (const value of [
+    0,
+    -5,
+    12.345,
+    0.1 + 0.2,
+    MAX_MONEY_AMOUNT + 1,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    "250",
+    null,
+    undefined,
+  ]) {
+    assert.equal(isMoneyAmount(value), false, `hodnota ${String(value)}`);
+  }
+});
+
+test("nula projde jen s allowZero", () => {
+  assert.equal(isMoneyAmount(0, { allowZero: true }), true);
+  assert.equal(isMoneyAmount(-1, { allowZero: true }), false);
+});
+
+test("zaokrouhlení na haléře", () => {
+  assert.equal(roundMoneyAmount(12.345), 12.35);
+  assert.equal(roundMoneyAmount(0.1 + 0.2), 0.3);
+  assert.equal(roundMoneyAmount(250), 250);
 });
 
 test("při psaní se zahodí znaky, které do částky nepatří", () => {

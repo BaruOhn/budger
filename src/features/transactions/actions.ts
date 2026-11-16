@@ -1,6 +1,7 @@
 "use server";
 
 import { ActionError, runAction } from "@/lib/action-result";
+import { isMoneyAmount } from "@/lib/amount";
 
 import { revalidatePath } from "next/cache";
 
@@ -18,8 +19,10 @@ import {
 } from "@/features/budgets/syncTransactionBudgetExclusions";
 
 function validateAmount(amount: number): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new ActionError("Částka transakce musí být kladné číslo.");
+  if (!isMoneyAmount(amount)) {
+    throw new ActionError(
+      "Částka transakce musí být kladné číslo s nejvýše dvěma desetinnými místy.",
+    );
   }
 }
 

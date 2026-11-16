@@ -42,3 +42,40 @@ export function formatAmountInput(value: number): string {
 export function sanitizeAmountInput(value: string): string {
   return value.replace(/[^\d.,\s]/g, "");
 }
+
+/*
+ * Kontrola částky na serveru. Formulář sice částku ověří, ale server
+ * action jde zavolat s libovolnou hodnotou, proto se kontroluje znovu.
+ */
+
+// Nejvyšší částka, kterou aplikace přijme (vejde se do Decimal(12,2)).
+export const MAX_MONEY_AMOUNT = 999_999_999.99;
+
+/**
+ * Zaokrouhlí částku na haléře.
+ */
+export function roundMoneyAmount(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * Ověří, že hodnota je použitelná částka: konečné kladné číslo
+ * s nejvýše dvěma desetinnými místy, které nepřekračuje strop.
+ *
+ * `allowZero` povolí i nulu (např. limit kategorie v rozpočtu).
+ */
+export function isMoneyAmount(
+  value: unknown,
+  { allowZero = false }: { allowZero?: boolean } = {},
+): value is number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return false;
+  }
+
+  if (value < 0 || (value === 0 && !allowZero)) {
+    return false;
+  }
+
+  // Částka s haléři se zaokrouhlením nezmění; 12,345 ano.
+  return value <= MAX_MONEY_AMOUNT && roundMoneyAmount(value) === value;
+}

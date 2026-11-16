@@ -1,6 +1,7 @@
 "use server";
 
 import { ActionError, runAction } from "@/lib/action-result";
+import { isMoneyAmount } from "@/lib/amount";
 
 import { revalidatePath } from "next/cache";
 
@@ -29,7 +30,8 @@ function normalizeGoalName(name: string): string {
 }
 
 function validatePositiveAmount(amount: number, message: string): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
+  // Kladné číslo s nejvýše dvěma desetinnými místy.
+  if (!isMoneyAmount(amount)) {
     throw new ActionError(message);
   }
 }

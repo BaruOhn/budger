@@ -1,6 +1,7 @@
 "use server";
 
 import { ActionError, runAction } from "@/lib/action-result";
+import { roundMoneyAmount } from "@/lib/amount";
 
 import { Prisma, RecurringOccurrenceStatus } from "@prisma/client";
 
@@ -93,7 +94,8 @@ export async function createTransactionImport(
           create: parsedRows.map((row) => ({
             date: dateOnlyToUtcDate(row.date),
 
-            amount: row.amount,
+            // Výpis může obsahovat částku na víc desetinných míst.
+            amount: roundMoneyAmount(row.amount),
 
             type: row.type,
 
