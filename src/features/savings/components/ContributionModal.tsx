@@ -6,7 +6,10 @@ import { useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+
+import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
 import { isDateOnlyString } from "@/lib/dateOnly";
 
@@ -74,8 +77,8 @@ function ContributionForm({
   monthKey,
   contributionToEdit,
 }: ContributionFormProps) {
-  const [amount, setAmount] = useState(
-    () => contributionToEdit?.amount.toString() ?? "",
+  const [amount, setAmount] = useState(() =>
+    contributionToEdit ? formatAmountInput(contributionToEdit.amount) : "",
   );
 
   const [contributionDate, setContributionDate] = useState(
@@ -92,9 +95,9 @@ function ContributionForm({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const numericAmount = Number(amount);
+    const numericAmount = parseAmountInput(amount);
 
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    if (numericAmount === null || numericAmount <= 0) {
       alert("Zadejte platnou částku vkladu.");
 
       return;
@@ -147,24 +150,12 @@ function ContributionForm({
           Kč
         </span>
 
-        <input
+        <AmountInput
           id="contrib-amount"
-          type="number"
-          min="0"
-          step="0.01"
           value={amount}
-          onChange={(event) => setAmount(event.target.value)}
+          onValueChange={setAmount}
           required
-          placeholder="0"
-          className="
-            w-full
-            bg-transparent
-            text-right text-2xl
-            font-black
-            text-foreground
-            outline-none
-            placeholder:text-foreground-disabled
-          "
+          className="text-2xl"
         />
       </Field>
 

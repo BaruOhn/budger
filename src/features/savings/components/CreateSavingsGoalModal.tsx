@@ -6,7 +6,10 @@ import { useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+
+import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
 import { isDateOnlyString } from "@/lib/dateOnly";
 
@@ -71,8 +74,8 @@ function SavingsGoalForm({
 }: SavingsGoalFormProps) {
   const [name, setName] = useState(() => goalToEdit?.name ?? "");
 
-  const [targetAmount, setTargetAmount] = useState(
-    () => goalToEdit?.targetAmount.toString() ?? "",
+  const [targetAmount, setTargetAmount] = useState(() =>
+    goalToEdit ? formatAmountInput(goalToEdit.targetAmount) : "",
   );
 
   const [initialDeposit, setInitialDeposit] = useState("");
@@ -93,24 +96,21 @@ function SavingsGoalForm({
 
     const normalizedName = name.trim();
 
-    const numericTarget = Number(targetAmount);
+    const numericTarget = parseAmountInput(targetAmount);
 
+    // Prázdné pole znamená „bez počátečního vkladu“.
     const numericInitialDeposit = initialDeposit.trim()
-      ? Number(initialDeposit)
+      ? parseAmountInput(initialDeposit)
       : 0;
 
-    if (
-      !normalizedName ||
-      !Number.isFinite(numericTarget) ||
-      numericTarget <= 0
-    ) {
+    if (!normalizedName || numericTarget === null || numericTarget <= 0) {
       alert("Zadejte platný název a cílovou částku.");
 
       return;
     }
 
-    if (!Number.isFinite(numericInitialDeposit) || numericInitialDeposit < 0) {
-      alert("Počáteční vklad nemůže být záporný.");
+    if (numericInitialDeposit === null) {
+      alert("Zadejte platnou částku počátečního vkladu.");
 
       return;
     }
@@ -188,24 +188,12 @@ function SavingsGoalForm({
           Kč
         </span>
 
-        <input
+        <AmountInput
           id="target-amount"
-          type="number"
-          min="0"
-          step="0.01"
           value={targetAmount}
-          onChange={(event) => setTargetAmount(event.target.value)}
+          onValueChange={setTargetAmount}
           required
-          placeholder="0"
-          className="
-            w-full
-            bg-transparent
-            text-right text-2xl
-            font-black
-            text-foreground
-            outline-none
-            placeholder:text-foreground-disabled
-          "
+          className="text-2xl"
         />
       </Field>
 
@@ -216,27 +204,15 @@ function SavingsGoalForm({
               Kč
             </span>
 
-            <input
+            <AmountInput
               id="initial-deposit"
-              type="number"
-              min="0"
-              step="0.01"
               value={initialDeposit}
-              onChange={(event) => setInitialDeposit(event.target.value)}
-              placeholder="0"
-              className="
-                w-full
-                bg-transparent
-                text-right text-xl
-                font-black
-                text-foreground
-                outline-none
-                placeholder:text-foreground-disabled
-              "
+              onValueChange={setInitialDeposit}
+              className="text-xl"
             />
           </Field>
 
-          {Number(initialDeposit) > 0 && (
+          {(parseAmountInput(initialDeposit) ?? 0) > 0 && (
             <Field
               label="Datum počátečního vkladu"
               htmlFor="initial-deposit-date"

@@ -17,7 +17,14 @@ import type {
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+
+import {
+  INVALID_AMOUNT_MESSAGE,
+  formatAmountInput,
+  parseAmountInput,
+} from "@/lib/amount";
 
 import { createTransaction, updateTransaction } from "../actions";
 
@@ -66,7 +73,7 @@ export default function AddTransactionModal({
   );
 
   const [amount, setAmount] = useState(() =>
-    transactionToEdit ? String(transactionToEdit.rawAmount) : "",
+    transactionToEdit ? formatAmountInput(transactionToEdit.rawAmount) : "",
   );
 
   const [categoryId, setCategoryId] = useState(
@@ -329,11 +336,13 @@ export default function AddTransactionModal({
       return;
     }
 
-    const numericAmount = Number(amount);
+    const numericAmount = parseAmountInput(amount);
 
     const nextErrors: TransactionFormErrors = {};
 
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    if (numericAmount === null) {
+      nextErrors.amount = INVALID_AMOUNT_MESSAGE;
+    } else if (numericAmount <= 0) {
       nextErrors.amount = "Zadejte částku vyšší než nula.";
     }
 
@@ -358,6 +367,11 @@ export default function AddTransactionModal({
         document.getElementById(firstInvalidField)?.focus();
       });
 
+      return;
+    }
+
+    // Částka už prošla kontrolou výše; podmínka je jen pro TypeScript.
+    if (numericAmount === null) {
       return;
     }
 
@@ -543,32 +557,19 @@ export default function AddTransactionModal({
               Kč
             </span>
 
-            <input
+            <AmountInput
               id="amount"
               disabled={isPending}
               data-autofocus
               value={amount}
-              onChange={(event) => {
-                setAmount(event.target.value);
+              onValueChange={(value) => {
+                setAmount(value);
                 clearFieldError("amount");
               }}
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
-              placeholder="0"
               required
               aria-invalid={Boolean(errors.amount)}
               aria-describedby={errors.amount ? "amount-error" : undefined}
-              className="
-    w-full
-    bg-transparent
-    text-right text-3xl
-    font-black
-    text-foreground
-    outline-none
-    placeholder:text-foreground-disabled
-  "
+              className="text-3xl"
             />
           </Field>
 

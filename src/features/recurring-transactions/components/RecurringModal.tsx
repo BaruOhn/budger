@@ -8,7 +8,14 @@ import Modal from "@/components/modals/Modal";
 
 import { Button } from "@/components/ui/Button";
 
+import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+
+import {
+  INVALID_AMOUNT_MESSAGE,
+  formatAmountInput,
+  parseAmountInput,
+} from "@/lib/amount";
 
 import InlineAlert from "@/components/ui/InlineAlert";
 
@@ -91,7 +98,7 @@ export default function RecurringModal({
   const [label, setLabel] = useState(item?.label ?? "");
 
   const [amount, setAmount] = useState(
-    item ? Math.abs(item.amount).toString() : "",
+    item ? formatAmountInput(Math.abs(item.amount)) : "",
   );
 
   const [type, setType] = useState<RecurringTransactionType>(
@@ -208,7 +215,7 @@ export default function RecurringModal({
 
     const normalizedName = label.trim();
 
-    const numericAmount = Number(amount);
+    const numericAmount = parseAmountInput(amount);
 
     const nextErrors: RecurringFormErrors = {};
 
@@ -218,7 +225,9 @@ export default function RecurringModal({
       nextErrors.name = `Název může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`;
     }
 
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    if (numericAmount === null) {
+      nextErrors.amount = INVALID_AMOUNT_MESSAGE;
+    } else if (numericAmount <= 0) {
       nextErrors.amount = "Zadejte částku vyšší než nula.";
     }
 
@@ -288,7 +297,8 @@ export default function RecurringModal({
       return;
     }
 
-    if (!normalizedNextDate) {
+    // Obě hodnoty už prošly kontrolou výše; podmínka je jen pro TypeScript.
+    if (!normalizedNextDate || numericAmount === null) {
       return;
     }
 
@@ -526,15 +536,11 @@ export default function RecurringModal({
               Kč
             </span>
 
-            <input
+            <AmountInput
               id="r-amount"
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
               value={amount}
-              onChange={(event) => {
-                setAmount(event.target.value);
+              onValueChange={(value) => {
+                setAmount(value);
 
                 clearFieldError("amount");
               }}
@@ -542,18 +548,7 @@ export default function RecurringModal({
               required
               aria-invalid={Boolean(errors.amount)}
               aria-describedby={errors.amount ? "r-amount-error" : undefined}
-              className="
-                w-full
-                bg-transparent
-                text-right text-xl
-                font-black
-                text-foreground
-                outline-none
-                placeholder:text-foreground-disabled
-                disabled:cursor-not-allowed
-                disabled:opacity-60
-              "
-              placeholder="0"
+              className="text-xl"
             />
           </Field>
 
