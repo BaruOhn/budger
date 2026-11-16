@@ -59,7 +59,11 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError("E-mail nebo heslo nesedí. Zkus to ještě jednou.");
+        setError(
+          result.code === "rate_limited"
+            ? "Příliš mnoho pokusů o přihlášení. Zkus to znovu za chvíli."
+            : "E-mail nebo heslo nesedí. Zkus to ještě jednou.",
+        );
         setIsLoading(false);
         return;
       }

@@ -1,9 +1,26 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { normalizeEmail } from "@/features/auth/validation";
+import {
+  consumeRateLimit,
+  getClientIp,
+  resetRateLimit,
+} from "@/lib/rate-limit";
+
+/*
+ * Chyba pro překročený limit pokusů. Auth.js předá `code` klientovi
+ * (výsledek signIn), takže přihlašovací stránka pozná, že nejde
+ * o špatné heslo, a zobrazí jinou hlášku.
+ */
+class RateLimitedSignin extends CredentialsSignin {
+  code = "rate_limited";
+}
+
+// Delší hodnoty nejsou platný e-mail; klíč počítadla tak zůstane krátký.
+const MAX_EMAIL_KEY_LENGTH = 254;
 
 /*
  * Bcrypt hash náhodného hesla se stejnou cenou (10) jako při registraci.
@@ -29,7 +46,7 @@ export const { handlers, auth } = NextAuth({
        * (chybějící údaj, neznámý e-mail, špatné heslo) vypadají navenek
        * stejně, aby nešlo zjistit, které e-maily jsou registrované.
        */
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const email = credentials?.email;
         const password = credentials?.password;
 
@@ -37,8 +54,25 @@ export const { handlers, auth } = NextAuth({
           return null;
         }
 
+        const normalizedEmail = normalizeEmail(email);
+
+        const emailKey = normalizedEmail.slice(0, MAX_EMAIL_KEY_LENGTH);
+
+        /*
+         * Limit se kontroluje před porovnáním hesla, takže zablokovaný
+         * pokus heslo vůbec neověřuje. Platí pro každý e-mail, i pro
+         * neregistrovaný, aby z něj nešlo poznat, které účty existují.
+         */
+        const isAllowed =
+          consumeRateLimit("loginPerIp", getClientIp(request.headers))
+            .allowed && consumeRateLimit("loginPerEmail", emailKey).allowed;
+
+        if (!isAllowed) {
+          throw new RateLimitedSignin();
+        }
+
         const user = await prisma.user.findUnique({
-          where: { email: normalizeEmail(email) },
+          where: { email: normalizedEmail },
           select: {
             id: true,
             email: true,
@@ -56,6 +90,9 @@ export const { handlers, auth } = NextAuth({
         if (!user || !isPasswordValid) {
           return null;
         }
+
+        // Po úspěšném přihlášení se neúspěšné pokusy k účtu zapomenou.
+        resetRateLimit("loginPerEmail", emailKey);
 
         // Hash hesla nesmí opustit tuto funkci.
         return {

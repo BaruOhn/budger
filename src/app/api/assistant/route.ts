@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { apiErrorResponse } from "@/lib/api-route";
+import { ApiError, apiErrorResponse, requireApiUserId } from "@/lib/api-route";
+import { consumeRateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { getAssistantWalletContext } from "@/features/assistant/queries";
 import { buildAssistantMessages } from "@/features/assistant/prompts";
 import { askAssistantModel } from "@/features/assistant/ai-client";
@@ -46,6 +47,22 @@ export async function POST(request: Request) {
         { error: "Zpráva nesmí být prázdná." },
         { status: 400 },
       );
+    }
+
+    /*
+     * Limit podle přihlášeného uživatele: krátké okno brání zahlcení
+     * modelu, denní okno drží celkovou spotřebu. Počítá se i dotaz,
+     * na který model neodpoví, protože ho i tak zatížil.
+     */
+    const userId = await requireApiUserId();
+
+    for (const name of ["assistantPerUser", "assistantPerUserDaily"] as const) {
+      const rateLimit = consumeRateLimit(name, userId);
+
+      if (!rateLimit.allowed) {
+        // 429 Too Many Requests
+        throw new ApiError(429, rateLimitMessage(rateLimit.retryAfterSeconds));
+      }
     }
 
     const questionAskedAt = new Date();

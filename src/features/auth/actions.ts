@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { after } from "next/server";
 import { sendPasswordResetEmail } from "./utils/mail";
 import {
@@ -9,12 +10,33 @@ import {
 import { hashPassword } from "./password";
 import { prisma } from "@/lib/prisma";
 import { ActionError, runAction } from "@/lib/action-result";
+import {
+  consumeRateLimit,
+  getClientIp,
+  rateLimitMessage,
+  type RateLimitName,
+} from "@/lib/rate-limit";
 import { parseEmail, parseNewPassword } from "./validation";
+
+/*
+ * Tyto akce volá nepřihlášený návštěvník, proto se pokusy počítají
+ * podle IP adresy. Volá se až po validaci vstupu, aby se překlep ve
+ * formuláři do limitu nepočítal.
+ */
+async function enforceIpRateLimit(name: RateLimitName): Promise<void> {
+  const result = consumeRateLimit(name, getClientIp(await headers()));
+
+  if (!result.allowed) {
+    throw new ActionError(rateLimitMessage(result.retryAfterSeconds));
+  }
+}
 
 export async function registerUser(formData: FormData) {
   return runAction(async () => {
     const email = parseEmail(formData.get("email"));
     const password = parseNewPassword(formData.get("password"));
+
+    await enforceIpRateLimit("registerPerIp");
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
 
@@ -42,6 +64,8 @@ const INVALID_RESET_LINK_MESSAGE =
 export async function requestPasswordReset(formData: FormData) {
   return runAction(async () => {
     const email = parseEmail(formData.get("email"));
+
+    await enforceIpRateLimit("passwordResetPerIp");
 
     const user = await prisma.user.findUnique({
       where: { email },
