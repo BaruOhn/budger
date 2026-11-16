@@ -1,0 +1,27 @@
+export interface WalletTypeTotal {
+  walletId: string;
+
+  // "income" nebo "expense"
+  type: string;
+
+  // Součet částek transakcí daného typu v peněžence.
+  amount: number;
+}
+
+/**
+ * Ze součtů příjmů a výdajů spočítá zůstatek každé peněženky
+ * (příjmy minus výdaje). Peněženka bez transakcí v mapě chybí.
+ */
+export function sumWalletBalances(
+  totals: WalletTypeTotal[],
+): Map<string, number> {
+  const balances = new Map<string, number>();
+
+  for (const { walletId, type, amount } of totals) {
+    const signedAmount = type === "income" ? amount : -amount;
+
+    balances.set(walletId, (balances.get(walletId) ?? 0) + signedAmount);
+  }
+
+  return balances;
+}

@@ -8,8 +8,6 @@ import { prisma } from "@/lib/prisma";
 
 import { requireUserId } from "@/lib/auth-utils";
 
-import { ensureUserRecurringTransactionsCurrent } from "../recurring-transactions/ensureUserRecurringTransactionsCurrent";
-
 import { DEFAULT_CATEGORIES } from "../categories/default-categories";
 
 import { DEFAULT_TAGS } from "../tags/default-tags";
@@ -181,26 +179,5 @@ export async function deleteWallet(walletId: string) {
     await prisma.wallet.delete({ where: { id: walletId, userId } });
 
     revalidatePath("/penezenky");
-  });
-}
-
-export async function getWallets() {
-  const userId = await requireUserId();
-
-  // Zůstatky musí zahrnovat i dnes splatné pravidelné platby.
-  await ensureUserRecurringTransactionsCurrent(userId);
-
-  const wallets = await prisma.wallet.findMany({
-    where: { userId },
-    orderBy: { createdAt: "asc" },
-    include: { transactions: { select: { amount: true, type: true } } },
-  });
-
-  return wallets.map((w) => {
-    const balance = w.transactions.reduce((acc, t) => {
-      return t.type === "income" ? acc + t.amount : acc - t.amount;
-    }, 0);
-
-    return { id: w.id, name: w.name, color: w.color, balance };
   });
 }

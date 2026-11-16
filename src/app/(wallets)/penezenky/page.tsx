@@ -1,5 +1,5 @@
 import React from "react";
-import { getWallets } from "@/features/wallets/actions";
+import { getWallets } from "@/features/wallets/queries";
 import WalletsClient from "@/features/wallets/components/WalletsClient";
 
 export default async function WalletsPage() {
