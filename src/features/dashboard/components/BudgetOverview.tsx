@@ -5,6 +5,8 @@ import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
+import { getBudgetRemainingLabel } from "@/features/budgets/budgetRemainingLabel";
+
 import type { DashboardBudget, DashboardBudgetCategory } from "../types";
 
 const linkClassName =
@@ -52,7 +54,12 @@ export function BudgetOverview({
 
   const remainingAmount = Math.max(budget.totalAmount - budget.spentAmount, 0);
 
-  const isOverspent = budget.spentAmount > budget.totalAmount;
+  const remainingLabel = getBudgetRemainingLabel(
+    budget.spentAmount,
+    budget.totalAmount,
+  );
+
+  const isOverspent = remainingLabel.isOver;
 
   return (
     <Card>
@@ -93,8 +100,10 @@ export function BudgetOverview({
       />
 
       <p className="mt-2 text-xs font-bold text-foreground-muted">
+        {/* Překročení s haléři, aby nevzniklo „Překročeno o 0 Kč“. */}
         {isOverspent
-          ? `Překročeno o ${formatCurrency(budget.spentAmount - budget.totalAmount)}`
+          ? remainingLabel.text.charAt(0).toUpperCase() +
+            remainingLabel.text.slice(1)
           : `Vyčerpáno ${spentPercent} %`}
       </p>
 

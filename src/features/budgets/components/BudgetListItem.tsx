@@ -95,8 +95,9 @@ export default function BudgetListItem({
                 {formatCurrency(budget.spentAmount)}
               </p>
 
+              {/* Velké číslo je utracená částka, ne zbývající. */}
               <p className="text-sm font-bold text-foreground-muted">
-                zbývá z {formatCurrency(budget.totalAmount)}
+                utraceno z {formatCurrency(budget.totalAmount)}
               </p>
             </div>
           </div>

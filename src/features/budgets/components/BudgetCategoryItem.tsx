@@ -5,6 +5,7 @@ import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 import { BudgetCategoryDetail } from "../types";
+import { getBudgetRemainingLabel } from "../budgetRemainingLabel";
 
 export default function BudgetCategoryItem({
   category,
@@ -13,9 +14,10 @@ export default function BudgetCategoryItem({
 }) {
   const percent = calculatePercentage(category.spent, category.total);
 
-  const remaining = category.total - category.spent;
-
-  const isOver = remaining < 0;
+  const remainingLabel = getBudgetRemainingLabel(
+    category.spent,
+    category.total,
+  );
 
   const tone: "default" | "success" | "danger" =
     category.status === "danger"
@@ -44,12 +46,10 @@ export default function BudgetCategoryItem({
         <p
           className={cn(
             "text-xs font-bold uppercase",
-            isOver ? "text-danger" : "text-foreground-muted",
+            remainingLabel.isOver ? "text-danger" : "text-foreground-muted",
           )}
         >
-          {isOver
-            ? `překročeno o ${formatCurrency(Math.abs(remaining))}`
-            : `zbývá ${formatCurrency(remaining)}`}
+          {remainingLabel.text}
         </p>
       </div>
     </div>
