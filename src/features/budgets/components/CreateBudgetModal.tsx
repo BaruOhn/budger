@@ -265,7 +265,9 @@ export default function CreateBudgetModal({
               </p>
 
               <p className="text-balance text-sm font-bold text-foreground-muted">
-                Nastavit specifické limity pro každou kategorii
+                {useCategories
+                  ? "Nastavit specifické limity pro každou kategorii"
+                  : "Bez kategorií rozpočet sleduje všechny výdaje měsíce"}
               </p>
             </div>
           </div>

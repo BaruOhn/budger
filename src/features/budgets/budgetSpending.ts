@@ -1,9 +1,28 @@
 import { roundMoneyAmount } from "@/lib/amount";
 
 /*
- * Výpočet čerpání rozpočtu na jednom místě. Používá ho stránka rozpočtů
- * i AI asistent, aby asistent vždy viděl stejná čísla jako uživatel.
+ * Pravidla rozpočtu na jednom místě. Používá je stránka rozpočtů,
+ * přehled, formulář transakce i AI asistent, aby všude vycházela
+ * stejná čísla.
+ *
+ * Soubor neimportuje nic serverového, takže ho může použít
+ * i komponenta v prohlížeči.
  */
+
+/**
+ * Zda rozpočet sleduje výdaje dané kategorie.
+ *
+ * Rozpočet bez kategorií je celkový: sleduje všechny výdaje měsíce
+ * (rozhodnutí 3 v TODO). Rozpočet s kategoriemi sleduje jen ty vybrané.
+ */
+export function budgetTracksCategory(
+  budgetCategoryIds: readonly string[],
+  categoryId: string,
+): boolean {
+  return (
+    budgetCategoryIds.length === 0 || budgetCategoryIds.includes(categoryId)
+  );
+}
 
 export interface BudgetSpendingTransaction {
   amount: number;
@@ -20,19 +39,19 @@ interface BudgetForSpending {
  * Sečte výdaje, které se do rozpočtu započítávají.
  *
  * Předané transakce musí být výdaje z období rozpočtu. Započítá se ta,
- * která patří do kategorie rozpočtu a nemá pro něj explicitní výjimku.
- * Rozpočet bez kategorií zatím nesleduje žádné transakce.
+ * kterou rozpočet sleduje (`budgetTracksCategory`) a nemá pro něj
+ * explicitní výjimku.
  */
 export function calculateBudgetSpentAmount(
   budget: BudgetForSpending,
   transactions: BudgetSpendingTransaction[],
 ): number {
-  const budgetCategoryIds = new Set(
-    budget.categoryLimits.map((limit) => limit.categoryId),
+  const budgetCategoryIds = budget.categoryLimits.map(
+    (limit) => limit.categoryId,
   );
 
   const spent = transactions.reduce((sum, transaction) => {
-    if (!budgetCategoryIds.has(transaction.categoryId)) {
+    if (!budgetTracksCategory(budgetCategoryIds, transaction.categoryId)) {
       return sum;
     }
 

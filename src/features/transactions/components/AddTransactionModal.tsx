@@ -27,6 +27,7 @@ import {
 } from "@/lib/amount";
 
 import { createTransaction, updateTransaction } from "../actions";
+import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
 
 import InlineAlert from "@/components/ui/InlineAlert";
 
@@ -191,8 +192,8 @@ export default function AddTransactionModal({
     : null;
 
   /*
-   * Rozpočet je způsobilý k automatickému
-   * zahrnutí, když odpovídá měsíci i kategorii.
+   * Rozpočet je způsobilý k automatickému zahrnutí, když odpovídá
+   * měsíci a sleduje kategorii (rozpočet bez kategorií sleduje všechny).
    */
   const eligibleBudgets = useMemo(() => {
     if (transactionType !== "expense" || !transactionMonth || !categoryId) {
@@ -202,7 +203,7 @@ export default function AddTransactionModal({
     return options.budgets.filter(
       (budget) =>
         budget.month === transactionMonth &&
-        budget.categoryIds.includes(categoryId),
+        budgetTracksCategory(budget.categoryIds, categoryId),
     );
   }, [options.budgets, transactionMonth, transactionType, categoryId]);
 
@@ -248,7 +249,8 @@ export default function AddTransactionModal({
       options.budgets
         .filter(
           (budget) =>
-            budget.month === month && budget.categoryIds.includes(categoryId),
+            budget.month === month &&
+            budgetTracksCategory(budget.categoryIds, categoryId),
         )
         .map((budget) => budget.id),
     );
@@ -278,7 +280,8 @@ export default function AddTransactionModal({
       options.budgets
         .filter(
           (budget) =>
-            budget.month === month && budget.categoryIds.includes(value),
+            budget.month === month &&
+            budgetTracksCategory(budget.categoryIds, value),
         )
         .map((budget) => budget.id),
     );

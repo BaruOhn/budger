@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { calculateBudgetSpentAmount } from "./budgetSpending";
+import {
+  budgetTracksCategory,
+  calculateBudgetSpentAmount,
+} from "./budgetSpending";
 
 const budget = {
   id: "budget-1",
@@ -38,13 +41,27 @@ test("vynechá transakci s výjimkou pro tento rozpočet", () => {
   assert.equal(spent, 350);
 });
 
-test("rozpočet bez kategorií nesleduje žádné transakce", () => {
+test("rozpočet bez kategorií sleduje všechny výdaje kromě výjimek", () => {
   const spent = calculateBudgetSpentAmount(
     { id: "budget-1", categoryLimits: [] },
-    [{ amount: 300, categoryId: "food", budgetExclusions: [] }],
+    [
+      { amount: 300, categoryId: "food", budgetExclusions: [] },
+      { amount: 200, categoryId: "housing", budgetExclusions: [] },
+      {
+        amount: 50,
+        categoryId: "fun",
+        budgetExclusions: [{ budgetId: "budget-1" }],
+      },
+    ],
   );
 
-  assert.equal(spent, 0);
+  assert.equal(spent, 500);
+});
+
+test("rozpočet s kategoriemi sleduje jen ty vybrané", () => {
+  assert.equal(budgetTracksCategory(["food"], "food"), true);
+  assert.equal(budgetTracksCategory(["food"], "housing"), false);
+  assert.equal(budgetTracksCategory([], "housing"), true);
 });
 
 test("součet čerpání je přesný na haléře", () => {

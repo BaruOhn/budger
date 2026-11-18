@@ -13,6 +13,8 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { requireHistoryPeriod, type MonthKey } from "@/lib/history/period";
 
+import { budgetTracksCategory } from "./budgetSpending";
+
 interface BudgetAmountsInput {
   name: string;
   totalAmount: number;
@@ -313,8 +315,9 @@ export async function setBudgetTransactionIncluded(
         throw new ActionError("Rozpočet nebo transakce nebyly nalezeny.");
       }
 
-      const categoryIsIncluded = budget.categoryLimits.some(
-        (limit) => limit.categoryId === transaction.categoryId,
+      const categoryIsIncluded = budgetTracksCategory(
+        budget.categoryLimits.map((limit) => limit.categoryId),
+        transaction.categoryId,
       );
 
       const dateIsIncluded =

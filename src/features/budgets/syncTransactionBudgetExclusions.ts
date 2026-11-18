@@ -32,7 +32,11 @@ function normalizeIds(ids: string[] | undefined): string[] {
  * - stejná peněženka,
  * - transakce je výdaj,
  * - datum spadá do rozpočtu,
- * - rozpočet obsahuje kategorii transakce.
+ * - rozpočet obsahuje kategorii transakce, nebo nemá žádné kategorie
+ *   (celkový rozpočet sleduje všechny výdaje).
+ *
+ * Podmínka odpovídá `budgetTracksCategory` v budgetSpending.ts,
+ * jen je zapsaná jako dotaz do databáze.
  */
 export async function getEligibleBudgetIds(
   tx: Prisma.TransactionClient,
@@ -54,7 +58,10 @@ export async function getEligibleBudgetIds(
 
       endDate: { gt: transaction.date },
 
-      categoryLimits: { some: { categoryId: transaction.categoryId } },
+      OR: [
+        { categoryLimits: { some: { categoryId: transaction.categoryId } } },
+        { categoryLimits: { none: {} } },
+      ],
     },
 
     select: { id: true },

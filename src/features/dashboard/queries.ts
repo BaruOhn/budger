@@ -5,6 +5,7 @@ import { toNumber } from "@/lib/decimal";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { getAddTransactionFormOptions } from "@/features/transactions/getAddTransactionFormOptions";
+import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
 
 import type { HistoryPeriod } from "@/lib/history/period";
 
@@ -95,13 +96,11 @@ export async function getDashboardData({
   let totalExpenses = 0;
 
   /*
-   * Kategorie aktivního rozpočtu jsou jedinými
-   * kategoriemi, jejichž výdaje se započítávají
-   * do rozpočtové karty.
+   * Do rozpočtové karty se započítají výdaje kategorií aktivního
+   * rozpočtu; rozpočet bez kategorií sleduje všechny výdaje.
    */
-  const activeBudgetCategoryIds = new Set(
-    activeBudget?.categoryLimits.map((limit) => limit.categoryId) ?? [],
-  );
+  const activeBudgetCategoryIds =
+    activeBudget?.categoryLimits.map((limit) => limit.categoryId) ?? [];
 
   const budgetSpentByCategory = new Map<string, number>();
 
@@ -129,7 +128,9 @@ export async function getDashboardData({
       return;
     }
 
-    if (!activeBudgetCategoryIds.has(transaction.categoryId)) {
+    if (
+      !budgetTracksCategory(activeBudgetCategoryIds, transaction.categoryId)
+    ) {
       return;
     }
 

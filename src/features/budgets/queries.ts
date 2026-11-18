@@ -163,41 +163,38 @@ export async function getBudgetDetailData(
   const categoryIds = budgetDb.categoryLimits.map((limit) => limit.categoryId);
 
   /*
-   * Rozpočet bez nastavených kategorií
-   * automaticky nesleduje žádné transakce.
+   * Rozpočet bez kategorií je celkový a sleduje všechny výdaje
+   * měsíce, proto se filtr podle kategorie vynechá.
    */
-  const transactionsDb =
-    categoryIds.length === 0
-      ? []
-      : await prisma.transaction.findMany({
-          where: {
-            walletId,
-            type: "expense",
+  const transactionsDb = await prisma.transaction.findMany({
+    where: {
+      walletId,
+      type: "expense",
 
-            categoryId: { in: categoryIds },
+      ...(categoryIds.length > 0 ? { categoryId: { in: categoryIds } } : {}),
 
-            date: { gte: budgetDb.startDate, lt: budgetDb.endDate },
+      date: { gte: budgetDb.startDate, lt: budgetDb.endDate },
 
-            /*
-             * Záznam transakce zůstává zachovaný.
-             * Výjimka ji odstraní pouze z tohoto
-             * konkrétního rozpočtu.
-             */
-            budgetExclusions: { none: { budgetId: budgetDb.id } },
-          },
+      /*
+       * Záznam transakce zůstává zachovaný.
+       * Výjimka ji odstraní pouze z tohoto
+       * konkrétního rozpočtu.
+       */
+      budgetExclusions: { none: { budgetId: budgetDb.id } },
+    },
 
-          select: {
-            id: true,
-            amount: true,
-            date: true,
-            note: true,
-            categoryId: true,
+    select: {
+      id: true,
+      amount: true,
+      date: true,
+      note: true,
+      categoryId: true,
 
-            category: { select: { name: true, icon: true, color: true } },
-          },
+      category: { select: { name: true, icon: true, color: true } },
+    },
 
-          orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-        });
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+  });
 
   const spentByCategory = new Map<string, number>();
 
