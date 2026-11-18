@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { toNumber } from "@/lib/decimal";
 
 import { requireUserId } from "@/lib/auth-utils";
 
@@ -39,7 +40,7 @@ export async function getWallets(): Promise<WalletData[]> {
     totals.map((total) => ({
       walletId: total.walletId,
       type: total.type,
-      amount: total._sum.amount ?? 0,
+      amount: toNumber(total._sum.amount),
     })),
   );
 

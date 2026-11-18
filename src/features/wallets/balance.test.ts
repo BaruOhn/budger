@@ -31,3 +31,13 @@ test("peněženka bez transakcí v mapě chybí", () => {
 
   assert.equal(balances.has("b"), false);
 });
+
+test("zůstatek je přesný na haléře", () => {
+  // Bez zaokrouhlení by 0,3 − 0,1 vyšlo 0,19999999999999998.
+  const balances = sumWalletBalances([
+    { walletId: "a", type: "income", amount: 0.3 },
+    { walletId: "a", type: "expense", amount: 0.1 },
+  ]);
+
+  assert.equal(balances.get("a"), 0.2);
+});

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -106,7 +107,7 @@ export async function getTransactionImportReviewData(
 
         date: utcDateToDateOnly(row.date),
 
-        amount: row.amount,
+        amount: toNumber(row.amount),
 
         type: parseImportTransactionType(row.type),
 

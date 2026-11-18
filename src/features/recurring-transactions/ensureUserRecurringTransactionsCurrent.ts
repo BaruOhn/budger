@@ -4,6 +4,7 @@ import {
 } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { toNumber } from "@/lib/decimal";
 
 import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
 
@@ -126,7 +127,10 @@ export async function ensureUserRecurringTransactionsCurrent(
      * Plán zůstane splatný a zkusí se znovu při dalším požadavku.
      */
     try {
-      await generateDueOccurrences(plan, today);
+      await generateDueOccurrences(
+        { ...plan, amount: toNumber(plan.amount) },
+        today,
+      );
     } catch (error) {
       console.error(
         `[RECURRING] Plán ${plan.id} se nepodařilo zpracovat.`,

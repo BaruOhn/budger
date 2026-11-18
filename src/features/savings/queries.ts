@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -75,7 +76,9 @@ export async function getSavingsPageData({
   ]);
 
   const totalByGoal = new Map(
-    totalsDb.map((row) => [row.savingsGoalId, row._sum.amount ?? 0] as const),
+    totalsDb.map(
+      (row) => [row.savingsGoalId, toNumber(row._sum.amount)] as const,
+    ),
   );
 
   const contributionsByGoal = new Map<string, SavingsContributionItem[]>();
@@ -92,7 +95,7 @@ export async function getSavingsPageData({
 
       label: `Vklad (${itemDate})`,
 
-      amount: contribution.amount,
+      amount: toNumber(contribution.amount),
 
       rawDate: utcDateToDateOnly(contribution.date),
     };
@@ -123,7 +126,7 @@ export async function getSavingsPageData({
          */
         currentAmount: totalByGoal.get(goalDb.id) ?? 0,
 
-        targetAmount: goalDb.targetAmount,
+        targetAmount: toNumber(goalDb.targetAmount),
 
         icon: "piggy-bank",
       },

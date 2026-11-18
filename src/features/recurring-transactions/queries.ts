@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -84,7 +85,7 @@ export async function getRecurringPageData(
 
       label: item.name,
 
-      amount: item.amount,
+      amount: toNumber(item.amount),
 
       type,
 

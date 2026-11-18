@@ -210,8 +210,6 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
     });
 
     revalidateBudgetViews(walletId, budget.id);
-
-    return budget;
   });
 }
 
@@ -280,8 +278,6 @@ export async function updateBudget(
     });
 
     revalidateBudgetViews(walletId, budget.id);
-
-    return budget;
   });
 }
 

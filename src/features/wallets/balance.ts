@@ -1,3 +1,5 @@
+import { roundMoneyAmount } from "@/lib/amount";
+
 export interface WalletTypeTotal {
   walletId: string;
 
@@ -20,7 +22,10 @@ export function sumWalletBalances(
   for (const { walletId, type, amount } of totals) {
     const signedAmount = type === "income" ? amount : -amount;
 
-    balances.set(walletId, (balances.get(walletId) ?? 0) + signedAmount);
+    balances.set(
+      walletId,
+      roundMoneyAmount((balances.get(walletId) ?? 0) + signedAmount),
+    );
   }
 
   return balances;

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { roundMoneyAmount } from "@/lib/amount";
+import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -106,7 +108,7 @@ export async function getDashboardData({
   let activeBudgetSpent = 0;
 
   transactions.forEach((transaction) => {
-    const amount = Math.abs(transaction.amount);
+    const amount = Math.abs(toNumber(transaction.amount));
 
     if (transaction.type === "income") {
       totalIncome += amount;
@@ -163,24 +165,27 @@ export async function getDashboardData({
     ? {
         id: activeBudget.id,
         name: activeBudget.name,
-        spentAmount: activeBudgetSpent,
-        totalAmount: activeBudget.totalAmount,
+        spentAmount: roundMoneyAmount(activeBudgetSpent),
+        totalAmount: toNumber(activeBudget.totalAmount),
 
         categories: activeBudget.categoryLimits
           .map((limit) => {
-            const spentAmount =
-              budgetSpentByCategory.get(limit.categoryId) ?? 0;
+            const limitAmount = toNumber(limit.amount);
+
+            const spentAmount = roundMoneyAmount(
+              budgetSpentByCategory.get(limit.categoryId) ?? 0,
+            );
 
             const rawProgress =
-              limit.amount > 0
-                ? (spentAmount / limit.amount) * 100
+              limitAmount > 0
+                ? (spentAmount / limitAmount) * 100
                 : spentAmount > 0
                   ? 100
                   : 0;
 
             let status: "safe" | "warning" | "danger" | "neutral" = "neutral";
 
-            if (limit.amount > 0) {
+            if (limitAmount > 0) {
               if (rawProgress >= 100) {
                 status = "danger";
               } else if (rawProgress >= 80) {
@@ -194,7 +199,7 @@ export async function getDashboardData({
               id: limit.categoryId,
               name: limit.category.name,
               spentAmount,
-              limitAmount: limit.amount,
+              limitAmount,
               progressPercent: Math.min(rawProgress, 100),
               status,
             };
@@ -207,11 +212,13 @@ export async function getDashboardData({
   const savingsGoal = latestGoal
     ? {
         name: latestGoal.name,
-        savedAmount: latestGoal.contributions.reduce(
-          (sum, contribution) => sum + contribution.amount,
-          0,
+        savedAmount: roundMoneyAmount(
+          latestGoal.contributions.reduce(
+            (sum, contribution) => sum + toNumber(contribution.amount),
+            0,
+          ),
         ),
-        targetAmount: latestGoal.targetAmount,
+        targetAmount: toNumber(latestGoal.targetAmount),
       }
     : null;
 
@@ -219,9 +226,10 @@ export async function getDashboardData({
     monthLabel: period.label,
 
     summary: {
-      income: totalIncome,
-      expenses: totalExpenses,
-      balance: totalIncome - totalExpenses,
+      // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
+      income: roundMoneyAmount(totalIncome),
+      expenses: roundMoneyAmount(totalExpenses),
+      balance: roundMoneyAmount(totalIncome - totalExpenses),
     },
 
     budget,

@@ -199,8 +199,6 @@ export async function createTransaction(
     });
 
     revalidateTransactionViews(walletId, result.affectedBudgetIds);
-
-    return result.transaction;
   });
 }
 
@@ -283,8 +281,6 @@ export async function updateTransaction(
     });
 
     revalidateTransactionViews(walletId, result.affectedBudgetIds);
-
-    return result.transaction;
   });
 }
 

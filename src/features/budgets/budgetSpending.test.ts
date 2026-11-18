@@ -46,3 +46,13 @@ test("rozpočet bez kategorií nesleduje žádné transakce", () => {
 
   assert.equal(spent, 0);
 });
+
+test("součet čerpání je přesný na haléře", () => {
+  // V desetinných číslech je 0,1 + 0,2 = 0,30000000000000004.
+  const spent = calculateBudgetSpentAmount(budget, [
+    { amount: 0.1, categoryId: "food", budgetExclusions: [] },
+    { amount: 0.2, categoryId: "food", budgetExclusions: [] },
+  ]);
+
+  assert.equal(spent, 0.3);
+});

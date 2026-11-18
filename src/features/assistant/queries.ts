@@ -1,6 +1,8 @@
-import { RecurringTransactionStatus } from "@prisma/client";
+import { RecurringTransactionStatus, type Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { roundMoneyAmount } from "@/lib/amount";
+import { toNumber, withNumberAmounts } from "@/lib/decimal";
 /*
  * Tyto dotazy volají jen API routy asistenta, proto používají API
  * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
@@ -26,10 +28,10 @@ import {
 const LARGEST_EXPENSES_COUNT = 8;
 
 function sumOfType(
-  rows: { type: string; _sum: { amount: number | null } }[],
+  rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
   type: "income" | "expense",
 ): number {
-  return rows.find((row) => row.type === type)?._sum.amount ?? 0;
+  return toNumber(rows.find((row) => row.type === type)?._sum.amount);
 }
 
 /**
@@ -60,7 +62,7 @@ export async function getAssistantWalletContext(
   const [
     monthTotals,
     yearTotals,
-    monthExpenses,
+    monthExpenseRows,
     budgets,
     savingsGoals,
     savingsTotals,
@@ -134,13 +136,16 @@ export async function getAssistantWalletContext(
     }),
   ]);
 
+  // Částky jako čísla, aby se s nimi dalo dál počítat.
+  const monthExpenses = withNumberAmounts(monthExpenseRows);
+
   const categoryExpenses = new Map<string, AssistantCategoryExpense>();
 
   for (const expense of monthExpenses) {
     const existing = categoryExpenses.get(expense.categoryId);
 
     if (existing) {
-      existing.amount += expense.amount;
+      existing.amount = roundMoneyAmount(existing.amount + expense.amount);
     } else {
       categoryExpenses.set(expense.categoryId, {
         categoryName: expense.category.name,
@@ -150,7 +155,7 @@ export async function getAssistantWalletContext(
   }
 
   const savedByGoal = new Map(
-    savingsTotals.map((row) => [row.savingsGoalId, row._sum.amount ?? 0]),
+    savingsTotals.map((row) => [row.savingsGoalId, toNumber(row._sum.amount)]),
   );
 
   const currentMonthIncome = sumOfType(monthTotals, "income");
@@ -166,10 +171,14 @@ export async function getAssistantWalletContext(
     totals: {
       currentMonthIncome,
       currentMonthExpenses,
-      currentMonthBalance: currentMonthIncome - currentMonthExpenses,
+      currentMonthBalance: roundMoneyAmount(
+        currentMonthIncome - currentMonthExpenses,
+      ),
       currentYearIncome,
       currentYearExpenses,
-      currentYearBalance: currentYearIncome - currentYearExpenses,
+      currentYearBalance: roundMoneyAmount(
+        currentYearIncome - currentYearExpenses,
+      ),
     },
 
     categoryExpensesThisMonth: Array.from(categoryExpenses.values()).sort(
@@ -189,14 +198,18 @@ export async function getAssistantWalletContext(
     budgets: budgets.map((budget) => {
       const spentAmount = calculateBudgetSpentAmount(budget, monthExpenses);
 
+      const totalAmount = toNumber(budget.totalAmount);
+
       return {
         name: budget.name,
-        totalAmount: budget.totalAmount,
+        totalAmount,
         spentAmount,
-        remainingAmount: Math.max(budget.totalAmount - spentAmount, 0),
+        remainingAmount: roundMoneyAmount(
+          Math.max(totalAmount - spentAmount, 0),
+        ),
         categoryLimits: budget.categoryLimits.map((limit) => ({
           categoryName: limit.category.name,
-          limitAmount: limit.amount,
+          limitAmount: toNumber(limit.amount),
         })),
       };
     }),
@@ -204,17 +217,21 @@ export async function getAssistantWalletContext(
     savingsGoals: savingsGoals.map((goal) => {
       const currentAmount = savedByGoal.get(goal.id) ?? 0;
 
+      const targetAmount = toNumber(goal.targetAmount);
+
       return {
         name: goal.name,
-        targetAmount: goal.targetAmount,
+        targetAmount,
         currentAmount,
-        remainingAmount: Math.max(goal.targetAmount - currentAmount, 0),
+        remainingAmount: roundMoneyAmount(
+          Math.max(targetAmount - currentAmount, 0),
+        ),
       };
     }),
 
     recurringTransactions: recurringTransactions.map((transaction) => ({
       name: transaction.name,
-      amount: transaction.amount,
+      amount: toNumber(transaction.amount),
       type: transaction.type,
       frequency: transaction.frequency,
       status: transaction.status,

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -78,16 +79,16 @@ export async function getTransactionsPageData({
     const dateLabel =
       rawDateLabel.charAt(0).toLocaleUpperCase("cs-CZ") + rawDateLabel.slice(1);
 
+    const rawAmount = toNumber(transaction.amount);
+
     const displayAmount =
-      type === "expense"
-        ? -Math.abs(transaction.amount)
-        : Math.abs(transaction.amount);
+      type === "expense" ? -Math.abs(rawAmount) : Math.abs(rawAmount);
 
     const item: TransactionItem = {
       id: transaction.id,
       title: transaction.note || transaction.category.name,
       amount: displayAmount,
-      rawAmount: transaction.amount,
+      rawAmount,
       type,
 
       category: transaction.category.name,

@@ -90,7 +90,7 @@ export async function createSavingsGoal(
       };
     }
 
-    const goal = await prisma.savingsGoal.create({
+    await prisma.savingsGoal.create({
       data: {
         walletId,
         name,
@@ -104,8 +104,6 @@ export async function createSavingsGoal(
     });
 
     revalidateSavingsViews(walletId);
-
-    return goal;
   });
 }
 
@@ -134,7 +132,7 @@ export async function updateSavingsGoal(
       throw new ActionError("Cíl spoření nebyl nalezen.");
     }
 
-    const goal = await prisma.savingsGoal.update({
+    await prisma.savingsGoal.update({
       where: { id: existingGoal.id },
 
       data: {
@@ -145,8 +143,6 @@ export async function updateSavingsGoal(
     });
 
     revalidateSavingsViews(walletId);
-
-    return goal;
   });
 }
 
@@ -188,7 +184,7 @@ export async function createContribution(
       throw new ActionError("Cíl nebyl nalezen.");
     }
 
-    const contribution = await prisma.savingsContribution.create({
+    await prisma.savingsContribution.create({
       data: {
         savingsGoalId: goal.id,
 
@@ -199,8 +195,6 @@ export async function createContribution(
     });
 
     revalidateSavingsViews(walletId);
-
-    return contribution;
   });
 }
 
@@ -230,7 +224,7 @@ export async function updateContribution(
       throw new ActionError("Vklad nebyl nalezen nebo k němu nemáte přístup.");
     }
 
-    const updatedContribution = await prisma.savingsContribution.update({
+    await prisma.savingsContribution.update({
       where: { id: contribution.id },
 
       data: {
@@ -241,8 +235,6 @@ export async function updateContribution(
     });
 
     revalidateSavingsViews(walletId);
-
-    return updatedContribution;
   });
 }
 

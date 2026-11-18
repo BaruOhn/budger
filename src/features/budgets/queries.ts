@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { roundMoneyAmount } from "@/lib/amount";
+import { toNumber, withNumberAmounts } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -87,16 +89,19 @@ export async function getBudgetsPageData({
     const categoryLimits: Record<string, number> = {};
 
     budget.categoryLimits.forEach((limit) => {
-      categoryLimits[limit.categoryId] = limit.amount;
+      categoryLimits[limit.categoryId] = toNumber(limit.amount);
     });
 
-    const spentAmount = calculateBudgetSpentAmount(budget, transactionsDb);
+    const spentAmount = calculateBudgetSpentAmount(
+      budget,
+      withNumberAmounts(transactionsDb),
+    );
 
     return {
       id: budget.id,
       name: budget.name,
 
-      totalAmount: budget.totalAmount,
+      totalAmount: toNumber(budget.totalAmount),
 
       spentAmount,
 
@@ -106,7 +111,7 @@ export async function getBudgetsPageData({
         id: budget.id,
         name: budget.name,
 
-        totalAmount: budget.totalAmount,
+        totalAmount: toNumber(budget.totalAmount),
 
         categoryLimits,
       },
@@ -199,7 +204,7 @@ export async function getBudgetDetailData(
   let totalSpent = 0;
 
   transactionsDb.forEach((transaction) => {
-    const amount = Math.abs(transaction.amount);
+    const amount = Math.abs(toNumber(transaction.amount));
 
     totalSpent += amount;
 
@@ -210,9 +215,11 @@ export async function getBudgetDetailData(
 
   const categoryDetails: BudgetCategoryDetail[] = budgetDb.categoryLimits.map(
     (limit) => {
-      const spent = spentByCategory.get(limit.categoryId) ?? 0;
+      const spent = roundMoneyAmount(
+        spentByCategory.get(limit.categoryId) ?? 0,
+      );
 
-      const total = limit.amount;
+      const total = toNumber(limit.amount);
 
       const ratio = total > 0 ? spent / total : 0;
 
@@ -246,7 +253,7 @@ export async function getBudgetDetailData(
 
       title: transaction.note?.trim() || transaction.category.name,
 
-      amount: Math.abs(transaction.amount),
+      amount: Math.abs(toNumber(transaction.amount)),
 
       date: utcDateToDateOnly(transaction.date),
 
@@ -263,9 +270,9 @@ export async function getBudgetDetailData(
 
     monthKey: utcDateToMonthKey(budgetDb.startDate),
 
-    total: budgetDb.totalAmount,
+    total: toNumber(budgetDb.totalAmount),
 
-    spent: totalSpent,
+    spent: roundMoneyAmount(totalSpent),
 
     showCategories: categoryDetails.length > 0,
 

@@ -223,7 +223,7 @@ export async function createRecurringTransaction(
      */
     assertEndDateNotBefore(endsAt, validated.nextDate);
 
-    const recurringTransaction = await runSerializableWithRetry(async (tx) => {
+    await runSerializableWithRetry(async (tx) => {
       await requireValidCategory(
         tx,
         walletId,
@@ -257,8 +257,6 @@ export async function createRecurringTransaction(
     });
 
     revalidateRecurringViews(walletId);
-
-    return recurringTransaction;
   });
 }
 
@@ -274,7 +272,7 @@ export async function updateRecurringTransaction(
 
     const today = getToday();
 
-    const recurringTransaction = await runSerializableWithRetry(async (tx) => {
+    await runSerializableWithRetry(async (tx) => {
       const existing = await tx.recurringTransaction.findFirst({
         where: { id, walletId },
 
@@ -391,8 +389,6 @@ export async function updateRecurringTransaction(
     });
 
     revalidateRecurringViews(walletId);
-
-    return recurringTransaction;
   });
 }
 
@@ -421,15 +417,13 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
       return existing;
     }
 
-    const recurringTransaction = await prisma.recurringTransaction.update({
+    await prisma.recurringTransaction.update({
       where: { id: existing.id },
 
       data: { status: RecurringTransactionStatus.PAUSED },
     });
 
     revalidateRecurringViews(walletId);
-
-    return recurringTransaction;
   });
 }
 
@@ -631,15 +625,13 @@ export async function endRecurringTransaction(walletId: string, id: string) {
       return existing;
     }
 
-    const recurringTransaction = await prisma.recurringTransaction.update({
+    await prisma.recurringTransaction.update({
       where: { id: existing.id },
 
       data: { status: RecurringTransactionStatus.ENDED },
     });
 
     revalidateRecurringViews(walletId);
-
-    return recurringTransaction;
   });
 }
 

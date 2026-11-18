@@ -1,3 +1,5 @@
+import { roundMoneyAmount } from "@/lib/amount";
+
 /*
  * Výpočet čerpání rozpočtu na jednom místě. Používá ho stránka rozpočtů
  * i AI asistent, aby asistent vždy viděl stejná čísla jako uživatel.
@@ -29,7 +31,7 @@ export function calculateBudgetSpentAmount(
     budget.categoryLimits.map((limit) => limit.categoryId),
   );
 
-  return transactions.reduce((sum, transaction) => {
+  const spent = transactions.reduce((sum, transaction) => {
     if (!budgetCategoryIds.has(transaction.categoryId)) {
       return sum;
     }
@@ -40,4 +42,7 @@ export function calculateBudgetSpentAmount(
 
     return isExcluded ? sum : sum + Math.abs(transaction.amount);
   }, 0);
+
+  // Součet desetinných čísel může vyjít o zlomek haléře vedle (0,1 + 0,2).
+  return roundMoneyAmount(spent);
 }
