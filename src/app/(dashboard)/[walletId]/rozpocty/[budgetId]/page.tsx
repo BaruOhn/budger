@@ -57,6 +57,7 @@ export default async function BudgetDetailPage({
         walletId={walletId}
         budgetId={budgetId}
         transactions={data.transactions}
+        excludedTransactions={data.excludedTransactions}
       />
     </div>
   );

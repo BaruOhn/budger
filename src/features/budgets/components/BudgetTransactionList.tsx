@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { EyeOff } from "lucide-react";
+import { EyeOff, RotateCcw } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
@@ -24,6 +24,9 @@ interface BudgetTransactionListProps {
   walletId: string;
   budgetId: string;
   transactions: BudgetTransactionDetail[];
+
+  // Vyřazené transakce; sekce se zobrazí, jen když nějaké jsou.
+  excludedTransactions: BudgetTransactionDetail[];
 }
 
 function formatTransactionDate(value: DateOnlyString): string {
@@ -35,10 +38,23 @@ function formatTransactionDate(value: DateOnlyString): string {
   }).format(dateOnlyToUtcDate(value));
 }
 
+const rowListClassName =
+  "flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface";
+
+const actionButtonClassName = cn(
+  "inline-flex items-center gap-2",
+  "rounded-3xl px-4 py-2",
+  "text-sm font-black",
+  "text-foreground-muted",
+  "transition-[background-color,color,opacity]",
+  "disabled:cursor-not-allowed disabled:opacity-50",
+);
+
 export default function BudgetTransactionList({
   walletId,
   budgetId,
   transactions,
+  excludedTransactions,
 }: BudgetTransactionListProps) {
   const router = useRouter();
 
@@ -48,12 +64,17 @@ export default function BudgetTransactionList({
 
   const [isPending, startTransition] = useTransition();
 
-  const excludeTransaction = (transactionId: string) => {
-    const confirmed = window.confirm(
-      "Transakce bude odstraněna pouze z tohoto rozpočtu. Samotný záznam transakce zůstane zachovaný. Pokračovat?",
-    );
-
-    if (!confirmed) {
+  /*
+   * Zahrnutí i vyřazení volá stejnou serverovou akci. Vyřazení se
+   * potvrzuje, vrácení ne – nic se jím neztratí a jde vzít zpět.
+   */
+  const setIncluded = (transactionId: string, included: boolean) => {
+    if (
+      !included &&
+      !window.confirm(
+        "Transakce bude odstraněna pouze z tohoto rozpočtu. Samotný záznam transakce zůstane zachovaný. Pokračovat?",
+      )
+    ) {
       return;
     }
 
@@ -64,7 +85,7 @@ export default function BudgetTransactionList({
         walletId,
         budgetId,
         transactionId,
-        false,
+        included,
       );
 
       setPendingTransactionId(null);
@@ -78,91 +99,139 @@ export default function BudgetTransactionList({
       /*
        * Server action revaliduje cestu.
        * Refresh načte nová serverová data
-       * a vyloučená transakce zmizí ze seznamu.
+       * a transakce se přesune do druhého seznamu.
        */
       router.refresh();
     });
   };
 
-  return (
-    <section className="space-y-4">
-      <SectionHeading title="Zahrnuté transakce" />
+  const renderRow = (
+    transaction: BudgetTransactionDetail,
+    isExcluded: boolean,
+  ) => {
+    const isSaving = isPending && pendingTransactionId === transaction.id;
 
-      {transactions.length === 0 ? (
+    return (
+      <article
+        key={transaction.id}
+        className="flex flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:px-6"
+      >
         <div
           className={cn(
-            "rounded-3xl border border-border",
-            "bg-surface px-6 py-10",
-            "text-center",
+            "flex min-w-0 flex-1 items-center gap-4",
+            isExcluded && "opacity-60",
           )}
         >
-          <p className="font-bold text-foreground">Žádné zahrnuté transakce</p>
+          <CategoryIcon
+            icon={transaction.categoryIcon}
+            color={transaction.categoryColor}
+            size={42}
+          />
 
-          <p className="mt-2 text-sm font-semibold text-foreground-muted">
-            Do rozpočtu se automaticky zahrnou výdaje z nastavených kategorií.
+          <div className="min-w-0">
+            <p className="truncate font-black text-foreground">
+              {transaction.title}
+            </p>
+
+            <p className="mt-1 text-sm font-semibold text-foreground-muted">
+              {transaction.categoryName}
+              {" · "}
+              {formatTransactionDate(transaction.date)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 md:justify-end">
+          <p
+            className={cn(
+              "whitespace-nowrap font-black",
+              isExcluded ? "text-foreground-muted" : "text-danger",
+            )}
+          >
+            − {formatCurrency(transaction.amount)}
           </p>
+
+          {isExcluded ? (
+            <button
+              type="button"
+              disabled={isPending}
+              aria-label={`Znovu zahrnout transakci ${transaction.title} do tohoto rozpočtu`}
+              onClick={() => setIncluded(transaction.id, true)}
+              className={cn(
+                actionButtonClassName,
+                "hover:bg-primary-subtle hover:text-primary",
+              )}
+            >
+              <RotateCcw size={17} aria-hidden="true" />
+
+              {isSaving ? "Vracím…" : "Znovu zahrnout"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isPending}
+              aria-label={`Nezahrnovat transakci ${transaction.title} v tomto rozpočtu`}
+              onClick={() => setIncluded(transaction.id, false)}
+              className={cn(
+                actionButtonClassName,
+                "hover:bg-danger-subtle hover:text-danger",
+              )}
+            >
+              <EyeOff size={17} aria-hidden="true" />
+
+              {isSaving ? "Odebírám…" : "Nezahrnovat"}
+            </button>
+          )}
         </div>
-      ) : (
-        <div className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface">
-          {transactions.map((transaction) => {
-            const isRemoving =
-              isPending && pendingTransactionId === transaction.id;
+      </article>
+    );
+  };
 
-            return (
-              <article
-                key={transaction.id}
-                className="flex flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:px-6"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-4">
-                  <CategoryIcon
-                    icon={transaction.categoryIcon}
-                    color={transaction.categoryColor}
-                    size={42}
-                  />
+  return (
+    <>
+      <section className="space-y-4">
+        <SectionHeading title="Zahrnuté transakce" />
 
-                  <div className="min-w-0">
-                    <p className="truncate font-black text-foreground">
-                      {transaction.title}
-                    </p>
+        {transactions.length === 0 ? (
+          <div
+            className={cn(
+              "rounded-3xl border border-border",
+              "bg-surface px-6 py-10",
+              "text-center",
+            )}
+          >
+            <p className="font-bold text-foreground">
+              Žádné zahrnuté transakce
+            </p>
 
-                    <p className="mt-1 text-sm font-semibold text-foreground-muted">
-                      {transaction.categoryName}
-                      {" · "}
-                      {formatTransactionDate(transaction.date)}
-                    </p>
-                  </div>
-                </div>
+            <p className="mt-2 text-sm font-semibold text-foreground-muted">
+              Do rozpočtu se automaticky zahrnují výdaje měsíce, které rozpočet
+              sleduje.
+            </p>
+          </div>
+        ) : (
+          <div className={rowListClassName}>
+            {transactions.map((transaction) => renderRow(transaction, false))}
+          </div>
+        )}
+      </section>
 
-                <div className="flex items-center justify-between gap-4 md:justify-end">
-                  <p className="whitespace-nowrap font-black text-danger">
-                    − {formatCurrency(transaction.amount)}
-                  </p>
+      {excludedTransactions.length > 0 && (
+        <section className="space-y-4">
+          <SectionHeading title="Vyřazené transakce" />
 
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    aria-label={`Nezahrnovat transakci ${transaction.title} v tomto rozpočtu`}
-                    onClick={() => excludeTransaction(transaction.id)}
-                    className={cn(
-                      "inline-flex items-center gap-2",
-                      "rounded-3xl px-4 py-2",
-                      "text-sm font-black",
-                      "text-foreground-muted",
-                      "transition-[background-color,color,opacity]",
-                      "hover:bg-danger-subtle hover:text-danger",
-                      "disabled:cursor-not-allowed disabled:opacity-50",
-                    )}
-                  >
-                    <EyeOff size={17} aria-hidden="true" />
+          <p className="text-sm font-semibold text-foreground-muted">
+            Do čerpání tohoto rozpočtu se nepočítají. Ostatní rozpočty ani
+            samotné transakce to neovlivní.
+          </p>
 
-                    {isRemoving ? "Odebírám…" : "Nezahrnovat"}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+          <div className={rowListClassName}>
+            {excludedTransactions.map((transaction) =>
+              renderRow(transaction, true),
+            )}
+          </div>
+        </section>
       )}
-    </section>
+    </>
   );
 }

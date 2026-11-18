@@ -135,14 +135,14 @@ export async function getBudgetsPageData({
 /**
  * Načte detail konkrétního rozpočtu.
  *
- * Zahrnuté jsou pouze výdajové transakce:
+ * Rozpočet sleduje výdajové transakce:
  * - ze stejné peněženky,
  * - z období rozpočtu,
- * - z kategorií nastavených v rozpočtu,
- * - bez explicitního vyloučení.
+ * - z kategorií nastavených v rozpočtu (bez kategorií ze všech).
  *
- * Souhrn i kategoriální čerpání vycházejí
- * ze stejné množiny zahrnutých transakcí.
+ * Ty bez explicitního vyloučení jsou zahrnuté a počítá se z nich
+ * souhrn i čerpání kategorií. Vyloučené se vracejí zvlášť, aby je
+ * uživatel mohl do rozpočtu vrátit.
  */
 export async function getBudgetDetailData(
   walletId: string,
@@ -166,7 +166,7 @@ export async function getBudgetDetailData(
    * Rozpočet bez kategorií je celkový a sleduje všechny výdaje
    * měsíce, proto se filtr podle kategorie vynechá.
    */
-  const transactionsDb = await prisma.transaction.findMany({
+  const trackedTransactionsDb = await prisma.transaction.findMany({
     where: {
       walletId,
       type: "expense",
@@ -174,13 +174,6 @@ export async function getBudgetDetailData(
       ...(categoryIds.length > 0 ? { categoryId: { in: categoryIds } } : {}),
 
       date: { gte: budgetDb.startDate, lt: budgetDb.endDate },
-
-      /*
-       * Záznam transakce zůstává zachovaný.
-       * Výjimka ji odstraní pouze z tohoto
-       * konkrétního rozpočtu.
-       */
-      budgetExclusions: { none: { budgetId: budgetDb.id } },
     },
 
     select: {
@@ -191,10 +184,28 @@ export async function getBudgetDetailData(
       categoryId: true,
 
       category: { select: { name: true, icon: true, color: true } },
+
+      // Výjimka jen pro tento rozpočet (prázdné pole = zahrnutá).
+      budgetExclusions: {
+        where: { budgetId: budgetDb.id },
+        select: { budgetId: true },
+      },
     },
 
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
   });
+
+  /*
+   * Záznam vyloučené transakce zůstává zachovaný.
+   * Výjimka ji odstraní pouze z tohoto rozpočtu.
+   */
+  const transactionsDb = trackedTransactionsDb.filter(
+    (transaction) => transaction.budgetExclusions.length === 0,
+  );
+
+  const excludedTransactionsDb = trackedTransactionsDb.filter(
+    (transaction) => transaction.budgetExclusions.length > 0,
+  );
 
   const spentByCategory = new Map<string, number>();
 
@@ -244,23 +255,23 @@ export async function getBudgetDetailData(
     },
   );
 
-  const transactions: BudgetTransactionDetail[] = transactionsDb.map(
-    (transaction) => ({
-      id: transaction.id,
+  const toTransactionDetail = (
+    transaction: (typeof trackedTransactionsDb)[number],
+  ): BudgetTransactionDetail => ({
+    id: transaction.id,
 
-      title: transaction.note?.trim() || transaction.category.name,
+    title: transaction.note?.trim() || transaction.category.name,
 
-      amount: Math.abs(toNumber(transaction.amount)),
+    amount: Math.abs(toNumber(transaction.amount)),
 
-      date: utcDateToDateOnly(transaction.date),
+    date: utcDateToDateOnly(transaction.date),
 
-      categoryName: transaction.category.name,
+    categoryName: transaction.category.name,
 
-      categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
+    categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
 
-      categoryColor: transaction.category.color,
-    }),
-  );
+    categoryColor: transaction.category.color,
+  });
 
   return {
     name: budgetDb.name,
@@ -275,7 +286,9 @@ export async function getBudgetDetailData(
 
     categories: categoryDetails,
 
-    transactions,
+    transactions: transactionsDb.map(toTransactionDetail),
+
+    excludedTransactions: excludedTransactionsDb.map(toTransactionDetail),
 
     history: [],
   };

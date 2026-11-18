@@ -67,6 +67,9 @@ export interface BudgetDetailData {
 
   transactions: BudgetTransactionDetail[];
 
+  // Transakce, které by rozpočet sledoval, ale uživatel je vyřadil.
+  excludedTransactions: BudgetTransactionDetail[];
+
   history: BudgetHistoryItem[];
 }
 
