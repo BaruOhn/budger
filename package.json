@@ -12,16 +12,16 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@solar-icons/react": "^1.1.1",
     "bcryptjs": "^3.0.3",
     "chart.js": "^4.5.1",
     "lucide-react": "^1.7.0",
-    "next": "16.1.6",
-    "next-auth": "^5.0.0-beta.31",
+    "next": "16.4.6",
+    "next-auth": "^5.0.0-beta.32",
     "next-themes": "^0.4.6",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.1",
     "papaparse": "^5.5.3",
     "pg": "^8.20.0",
     "react": "19.2.3",
@@ -31,18 +31,23 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/nodemailer": "^8.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/papaparse": "^5.5.2",
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^17.4.2",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.4.6",
     "prettier": "3.9.10",
-    "prisma": "^7.8.0",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    }
   }
 }
