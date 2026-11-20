@@ -23,15 +23,64 @@ export function parseCsvToObjects(input: string): Record<string, string>[] {
     transform: (value) => value.trim(),
   });
 
-  if (result.errors.length > 0) {
-    throw new ActionError(
-      result.errors[0]?.message ?? "Soubor se nepodařilo zpracovat.",
-    );
+  /*
+   * Některé banky (např. George od České spořitelny) ukončují řádky
+   * s daty čárkou navíc, záhlaví ale ne. Papa Parse pak hlásí „Too
+   * many fields“, i když je navíc jen prázdný sloupec – ten se ignoruje.
+   */
+  const blockingError = result.errors.find(
+    (error) =>
+      error.code !== "TooManyFields" ||
+      !hasOnlyEmptyExtraFields(result.data[error.row ?? -1]),
+  );
+
+  if (blockingError) {
+    throw new ActionError(describeCsvError(blockingError));
   }
 
-  return result.data.filter((row) =>
-    Object.values(row).some((value) => value.trim() !== ""),
+  return result.data
+    .map((row) => {
+      // Prázdné sloupce navíc se neukládají ani do původních dat řádku.
+      const cleanRow = { ...row };
+
+      delete cleanRow[PARSED_EXTRA_KEY];
+
+      return cleanRow;
+    })
+    .filter((row) => Object.values(row).some((value) => value.trim() !== ""));
+}
+
+// Pod tímto klíčem Papa Parse ukládá hodnoty sloupců navíc.
+const PARSED_EXTRA_KEY = "__parsed_extra";
+
+function hasOnlyEmptyExtraFields(
+  row: Record<string, unknown> | undefined,
+): boolean {
+  const extra = row?.[PARSED_EXTRA_KEY];
+
+  return (
+    Array.isArray(extra) && extra.every((value) => String(value).trim() === "")
   );
+}
+
+function describeCsvError(error: Papa.ParseError): string {
+  // error.row je pořadí řádku s daty od nuly; v souboru je před ním záhlaví.
+  const line = error.row === undefined ? "" : `Řádek ${error.row + 2} `;
+
+  switch (error.code) {
+    case "TooManyFields":
+      return `${line}má víc sloupců než záhlaví souboru. Zkontrolujte, že jste vybrali správnou banku a nahráváte CSV export pohybů.`;
+
+    case "TooFewFields":
+      return `${line}má méně sloupců než záhlaví souboru. Zkontrolujte, že jste vybrali správnou banku a nahráváte CSV export pohybů.`;
+
+    case "MissingQuotes":
+    case "InvalidQuotes":
+      return `${line}obsahuje neuzavřené uvozovky, soubor se nepodařilo zpracovat.`;
+
+    default:
+      return "Soubor se nepodařilo zpracovat jako CSV.";
+  }
 }
 
 export function firstNonEmpty(
