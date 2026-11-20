@@ -50,6 +50,9 @@ model Wallet {
   name  String
   color String
 
+  // ID karet skrytých na Přehledu; nová karta je tak u všech hned vidět.
+  hiddenDashboardCards String[] @default([])
+
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 

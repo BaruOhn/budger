@@ -7,6 +7,8 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { getAddTransactionFormOptions } from "@/features/transactions/getAddTransactionFormOptions";
 import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
 
+import { getVisibleDashboardCards } from "./dashboardCards";
+
 import type { HistoryPeriod } from "@/lib/history/period";
 
 import type { DashboardData } from "./types";
@@ -21,7 +23,18 @@ export async function getDashboardData({
   walletId,
   period,
 }: GetDashboardDataInput): Promise<DashboardData> {
-  await requireWalletAccess(walletId);
+  // Řádek peněženky (i se skrytými kartami) se načítá už při ověření přístupu.
+  const { wallet } = await requireWalletAccess(walletId);
+
+  /*
+   * Data skrytých karet se vůbec nenačítají.
+   * Místo dotazu se do Promise.all předá rovnou prázdná hodnota.
+   */
+  const visibleCards = getVisibleDashboardCards(wallet.hiddenDashboardCards);
+
+  const showSummary = visibleCards.includes("month-summary");
+  const showBudget = visibleCards.includes("budget");
+  const showSavingsGoal = visibleCards.includes("savings-goal");
 
   const [transactions, activeBudget, latestGoal, formOptions] =
     await Promise.all([
@@ -32,62 +45,68 @@ export async function getDashboardData({
        * Výjimky potřebujeme pro samostatný
        * výpočet aktivního rozpočtu.
        */
-      prisma.transaction.findMany({
-        where: {
-          walletId,
+      showSummary || showBudget
+        ? prisma.transaction.findMany({
+            where: {
+              walletId,
 
-          date: { gte: period.start, lt: period.endExclusive },
-        },
+              date: { gte: period.start, lt: period.endExclusive },
+            },
 
-        select: {
-          amount: true,
-          type: true,
-          categoryId: true,
+            select: {
+              amount: true,
+              type: true,
+              categoryId: true,
 
-          category: { select: { name: true } },
+              category: { select: { name: true } },
 
-          budgetExclusions: { select: { budgetId: true } },
-        },
-      }),
+              budgetExclusions: { select: { budgetId: true } },
+            },
+          })
+        : [],
 
       /*
        * Aktivní rozpočet je poslední rozpočet,
        * se kterým uživatel ve vybraném měsíci
        * interagoval.
        */
-      prisma.budget.findFirst({
-        where: {
-          walletId,
-          startDate: period.start,
-          endDate: period.endExclusive,
-        },
-
-        include: {
-          categoryLimits: {
-            include: {
-              /*
-               * Název potřebujeme i pro kategorie,
-               * které zatím nemají žádnou útratu.
-               */
-              category: { select: { name: true } },
+      showBudget
+        ? prisma.budget.findFirst({
+            where: {
+              walletId,
+              startDate: period.start,
+              endDate: period.endExclusive,
             },
-          },
-        },
 
-        orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
-      }),
+            include: {
+              categoryLimits: {
+                include: {
+                  /*
+                   * Název potřebujeme i pro kategorie,
+                   * které zatím nemají žádnou útratu.
+                   */
+                  category: { select: { name: true } },
+                },
+              },
+            },
+
+            orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
+          })
+        : null,
 
       /*
        * Spořicí cíl je globální.
        * Výběr měsíce jeho celkový stav neomezuje.
        */
-      prisma.savingsGoal.findFirst({
-        where: { walletId },
+      showSavingsGoal
+        ? prisma.savingsGoal.findFirst({
+            where: { walletId },
 
-        include: { contributions: { select: { amount: true } } },
+            include: { contributions: { select: { amount: true } } },
 
-        orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
-      }),
+            orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+          })
+        : null,
 
       getAddTransactionFormOptions(walletId),
     ]);
@@ -226,18 +245,24 @@ export async function getDashboardData({
   return {
     monthLabel: period.label,
 
-    summary: {
-      // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
-      income: roundMoneyAmount(totalIncome),
-      expenses: roundMoneyAmount(totalExpenses),
-      balance: roundMoneyAmount(totalIncome - totalExpenses),
-    },
+    visibleCards,
+
+    summary: showSummary
+      ? {
+          // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
+          income: roundMoneyAmount(totalIncome),
+          expenses: roundMoneyAmount(totalExpenses),
+          balance: roundMoneyAmount(totalIncome - totalExpenses),
+        }
+      : null,
 
     budget,
 
     savingsGoal,
 
-    tip: "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější.",
+    tip: visibleCards.includes("tip")
+      ? "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější."
+      : null,
 
     formOptions,
   };

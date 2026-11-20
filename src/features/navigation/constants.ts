@@ -8,6 +8,7 @@ import {
   Repeat,
   FileUp,
   MessageSquareText,
+  Settings,
 } from "lucide-react";
 
 import type { NavGroup, NavItem } from "./types";
@@ -31,6 +32,7 @@ export const SETTINGS_GROUPS: NavGroup[] = [
     items: [
       { name: "Kategorie", icon: LayoutGrid, href: "/kategorie" },
       { name: "Štítky", icon: Tag, href: "/stitky" },
+      { name: "Nastavení peněženky", icon: Settings, href: "/nastaveni" },
     ],
   },
   {

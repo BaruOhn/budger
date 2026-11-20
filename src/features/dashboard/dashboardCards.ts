@@ -1,0 +1,66 @@
+/**
+ * Karty Přehledu, které si uživatel může skrýt v nastavení peněženky.
+ *
+ * ID se ukládají do databáze (Wallet.hiddenDashboardCards),
+ * proto se po nasazení nesmí měnit. Pořadí v seznamu určuje
+ * pořadí v nastavení.
+ */
+export const DASHBOARD_CARDS = [
+  {
+    id: "month-summary",
+    name: "Bilance měsíce",
+    description: "Příjmy, výdaje a jejich rozdíl ve vybraném měsíci.",
+  },
+  {
+    id: "budget",
+    name: "Rozpočet",
+    description: "Naposledy upravený rozpočet měsíce a čerpání jeho kategorií.",
+  },
+  {
+    id: "savings-goal",
+    name: "Cíl spoření",
+    description: "Stav naposledy upraveného cíle spoření.",
+  },
+  { id: "tip", name: "Tip", description: "Krátká rada k hospodaření." },
+] as const;
+
+export type DashboardCardId = (typeof DASHBOARD_CARDS)[number]["id"];
+
+const DASHBOARD_CARD_IDS: ReadonlySet<string> = new Set(
+  DASHBOARD_CARDS.map((card) => card.id),
+);
+
+export function isDashboardCardId(value: unknown): value is DashboardCardId {
+  return typeof value === "string" && DASHBOARD_CARD_IDS.has(value);
+}
+
+/**
+ * Ověří seznam skrytých karet poslaný z prohlížeče.
+ *
+ * Vrátí seznam bez duplicit v pořadí podle DASHBOARD_CARDS,
+ * nebo null, když hodnota není pole známých ID.
+ */
+export function parseHiddenDashboardCards(
+  value: unknown,
+): DashboardCardId[] | null {
+  if (!Array.isArray(value) || !value.every(isDashboardCardId)) {
+    return null;
+  }
+
+  return DASHBOARD_CARDS.map((card) => card.id).filter((id) =>
+    value.includes(id),
+  );
+}
+
+/**
+ * Vrátí karty, které se mají na Přehledu zobrazit.
+ *
+ * Neznámá ID z databáze (např. po odebrání karty) se ignorují.
+ */
+export function getVisibleDashboardCards(
+  hiddenCardIds: readonly string[],
+): DashboardCardId[] {
+  return DASHBOARD_CARDS.map((card) => card.id).filter(
+    (id) => !hiddenCardIds.includes(id),
+  );
+}

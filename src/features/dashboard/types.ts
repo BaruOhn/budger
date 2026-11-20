@@ -1,5 +1,7 @@
 import { AddTransactionFormOptions } from "../transactions/types";
 
+import type { DashboardCardId } from "./dashboardCards";
+
 /**
  * Příjmy a výdaje vybraného měsíce (kladné částky).
  */
@@ -36,11 +38,17 @@ export interface DashboardSavingsGoal {
   targetAmount: number;
 }
 
+/**
+ * Data skryté karty se nenačítají a jsou null. U rozpočtu a cíle
+ * spoření null znamená i „zatím nevytvořen“, proto o zobrazení
+ * rozhoduje visibleCards.
+ */
 export interface DashboardData {
   monthLabel: string;
-  summary: DashboardSummary;
+  visibleCards: DashboardCardId[];
+  summary: DashboardSummary | null;
   budget: DashboardBudget | null;
   savingsGoal: DashboardSavingsGoal | null;
-  tip: string;
+  tip: string | null;
   formOptions: AddTransactionFormOptions;
 }
