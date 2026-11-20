@@ -1,9 +1,11 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { ActionError, runAction } from "@/lib/action-result";
 import { roundMoneyAmount } from "@/lib/amount";
 
-import { Prisma, RecurringOccurrenceStatus } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
 
@@ -28,11 +30,13 @@ import { autoCategorizeImportRow } from "./utils/autoCategorize";
 
 import { decodeUploadedFile } from "./utils/decodeFile";
 
-import { getImportedRecurringSchedule } from "./utils/recurringSchedule";
+import { buildImportConfirmationBatch } from "./utils/confirmationBatch";
 
 import type { ConfirmTransactionImportRowInput } from "./types";
 
 const MAX_TRANSACTION_ATTEMPTS = 3;
+
+const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
 
 function isPrismaWriteConflict(error: unknown): boolean {
   return (
@@ -271,106 +275,56 @@ export async function confirmTransactionImport(
               }
             }
 
-            for (const row of validatedRows) {
-              const date = dateOnlyToUtcDate(row.date);
+            /*
+             * Vše se vkládá hromadně, takže počet dotazů
+             * nezávisí na počtu řádků výpisu (dříve 2–4
+             * dotazy na řádek a riziko vypršení transakce).
+             */
+            const batch = buildImportConfirmationBatch(validatedRows, {
+              walletId,
+              today,
+              createId: randomUUID,
+            });
 
-              /*
-               * Uložíme také úpravy provedené
-               * na kontrolní stránce.
-               */
-              await tx.transactionImportRow.update({
-                where: { id: row.id },
+            await tx.transaction.createMany({ data: batch.transactions });
+
+            // Jeden dotaz na štítek, ne na transakci.
+            for (const [tagId, transactionIds] of batch.transactionIdsByTagId) {
+              await tx.tag.update({
+                where: { id: tagId },
 
                 data: {
-                  date,
-
-                  amount: row.amount,
-
-                  type: row.type,
-
-                  note: row.note ?? null,
-
-                  categoryId: row.categoryId,
-
-                  tagIds: row.tagIds,
-
-                  repeat: row.repeat,
-                },
-              });
-
-              const transaction = await tx.transaction.create({
-                data: {
-                  walletId,
-
-                  amount: row.amount,
-
-                  type: row.type,
-
-                  date,
-
-                  note: row.note,
-
-                  categoryId: row.categoryId,
-
-                  tags:
-                    row.tagIds.length > 0
-                      ? { connect: row.tagIds.map((id) => ({ id })) }
-                      : undefined,
-                },
-              });
-
-              if (row.repeat !== "none") {
-                const schedule = getImportedRecurringSchedule(
-                  row.date,
-                  row.repeat,
-                  today,
-                );
-
-                const recurringTransaction =
-                  await tx.recurringTransaction.create({
-                    data: {
-                      walletId,
-
-                      name: row.note ?? "Opakovaná transakce",
-
-                      amount: row.amount,
-
-                      type: row.type,
-
-                      frequency: schedule.frequency,
-
-                      anchorDate: schedule.anchorDate,
-
-                      /*
-                       * První importovaný výskyt
-                       * je už provedený. nextDate
-                       * míří až na termín po dnešku.
-                       */
-                      nextDate: schedule.nextDate,
-
-                      categoryId: row.categoryId,
-                    },
-                  });
-
-                /*
-                 * Importovanou transakci označíme
-                 * jako již vytvořený výskyt plánu.
-                 */
-                await tx.recurringTransactionOccurrence.create({
-                  data: {
-                    scheduledDate: schedule.anchorDate,
-
-                    status: RecurringOccurrenceStatus.GENERATED,
-
-                    recurringTransactionId: recurringTransaction.id,
-
-                    transactionId: transaction.id,
+                  transactions: {
+                    connect: transactionIds.map((id) => ({ id })),
                   },
-                });
-              }
+                },
+              });
             }
+
+            if (batch.recurringTransactions.length > 0) {
+              await tx.recurringTransaction.createMany({
+                data: batch.recurringTransactions,
+              });
+
+              await tx.recurringTransactionOccurrence.createMany({
+                data: batch.recurringOccurrences,
+              });
+            }
+
+            /*
+             * Po potvrzení jsou řádky výpisu duplicitní
+             * s vytvořenými transakcemi. Hlavička importu
+             * zůstává jako záznam, že výpis byl nahrán.
+             * Smazány jsou i řádky vyřazené z importu.
+             */
+            await tx.transactionImportRow.deleteMany({ where: { importId } });
           },
-          { isolationLevel: "Serializable" },
+          {
+            isolationLevel: "Serializable",
+
+            // Pojistka pro velké výpisy (výchozí limit je 5 s).
+            timeout: IMPORT_CONFIRM_TIMEOUT_MS,
+          },
         );
 
         confirmed = true;

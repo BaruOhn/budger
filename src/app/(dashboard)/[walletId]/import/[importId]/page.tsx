@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import PageHeader from "@/components/ui/PageHeader";
 import ImportReviewClientPage from "@/features/transactions/import/components/ImportReviewClientPage";
@@ -15,6 +15,14 @@ export default async function ImportReviewPage({
 
   if (!data) {
     notFound();
+  }
+
+  /*
+   * Potvrzený import už nemá řádky ke kontrole
+   * (např. návrat tlačítkem Zpět po potvrzení).
+   */
+  if (data.importBatch.status !== "pending") {
+    redirect(`/${walletId}/transakce`);
   }
 
   return (
