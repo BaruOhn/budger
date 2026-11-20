@@ -12,7 +12,9 @@ export function createEditableImportRow(
     categoryId: row.categoryId ?? "",
     tagIds: row.tagIds ?? [],
     repeat: isRepeatValue(row.repeat) ? row.repeat : "none",
-    included: true,
+    // Možná duplicita je předem vyřazená, uživatel ji může vrátit.
+    included: !row.possibleDuplicate,
+    possibleDuplicate: row.possibleDuplicate,
   };
 }
 

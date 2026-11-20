@@ -12,7 +12,9 @@ import {
   parseTransactionImportStatus,
 } from "./validation";
 
-import type { ImportReviewData } from "./types";
+import type { ImportReviewData, PendingTransactionImport } from "./types";
+
+import { findPossibleDuplicateRowIds } from "./utils/duplicates";
 
 export async function getTransactionImportReviewData(
   walletId: string,
@@ -92,6 +94,37 @@ export async function getTransactionImportReviewData(
     return null;
   }
 
+  const rows = importBatch.rows.map((row) => ({
+    id: row.id,
+
+    date: utcDateToDateOnly(row.date),
+
+    amount: toNumber(row.amount),
+
+    type: parseImportTransactionType(row.type),
+
+    note: row.note,
+
+    counterparty: row.counterparty,
+
+    variableSymbol: row.variableSymbol,
+
+    categoryId: row.categoryId,
+
+    tagIds: row.tagIds,
+
+    repeat: parseRepeatValue(row.repeat),
+  }));
+
+  /*
+   * Duplicity se počítají při každém načtení, takže
+   * zohlední i import potvrzený mezitím v jiném okně.
+   */
+  const duplicateRowIds = findPossibleDuplicateRowIds(
+    rows,
+    await getTransactionsInRowsDateRange(walletId, importBatch.rows),
+  );
+
   return {
     importBatch: {
       id: importBatch.id,
@@ -102,26 +135,10 @@ export async function getTransactionImportReviewData(
 
       status: parseTransactionImportStatus(importBatch.status),
 
-      rows: importBatch.rows.map((row) => ({
-        id: row.id,
+      rows: rows.map((row) => ({
+        ...row,
 
-        date: utcDateToDateOnly(row.date),
-
-        amount: toNumber(row.amount),
-
-        type: parseImportTransactionType(row.type),
-
-        note: row.note,
-
-        counterparty: row.counterparty,
-
-        variableSymbol: row.variableSymbol,
-
-        categoryId: row.categoryId,
-
-        tagIds: row.tagIds,
-
-        repeat: parseRepeatValue(row.repeat),
+        possibleDuplicate: duplicateRowIds.has(row.id),
       })),
     },
 
@@ -164,4 +181,77 @@ export async function getTransactionImportReviewData(
       ],
     },
   };
+}
+
+/*
+ * Transakce peněženky ve stejném období jako řádky importu
+ * (pro hledání duplicit stačí datum, typ a částka).
+ */
+async function getTransactionsInRowsDateRange(
+  walletId: string,
+  rows: readonly { date: Date }[],
+) {
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const times = rows.map((row) => row.date.getTime());
+
+  const transactions = await prisma.transaction.findMany({
+    where: {
+      walletId,
+
+      date: {
+        gte: new Date(Math.min(...times)),
+
+        lte: new Date(Math.max(...times)),
+      },
+    },
+
+    select: { date: true, amount: true, type: true },
+  });
+
+  return transactions.map((transaction) => ({
+    date: utcDateToDateOnly(transaction.date),
+
+    amount: toNumber(transaction.amount),
+
+    type: parseImportTransactionType(transaction.type),
+  }));
+}
+
+/**
+ * Rozpracované importy peněženky pro stránku Nahrát soubor,
+ * aby se k nim uživatel mohl vrátit nebo je zrušit.
+ */
+export async function getPendingTransactionImports(
+  walletId: string,
+): Promise<PendingTransactionImport[]> {
+  await requireWalletAccess(walletId);
+
+  const imports = await prisma.transactionImport.findMany({
+    where: { walletId, status: "pending" },
+
+    orderBy: { createdAt: "desc" },
+
+    select: {
+      id: true,
+
+      fileName: true,
+
+      createdAt: true,
+
+      _count: { select: { rows: true } },
+    },
+  });
+
+  return imports.map((importBatch) => ({
+    id: importBatch.id,
+
+    fileName: importBatch.fileName,
+
+    createdAt: importBatch.createdAt.toISOString(),
+
+    rowCount: importBatch._count.rows,
+  }));
 }

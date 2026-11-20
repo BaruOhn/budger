@@ -1,4 +1,4 @@
-import { CalendarDays, Check, EyeOff } from "lucide-react";
+import { CalendarDays, Check, Copy, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   EditableImportRow,
@@ -180,6 +180,24 @@ export function ImportTransactionCard({
             disabled={!row.included}
             onChange={(value) => updateRow(row.id, "repeat", value)}
           />
+
+          {row.possibleDuplicate && (
+            <span
+              title="V peněžence už je transakce se stejným datem, typem a částkou."
+              className="
+                flex items-center gap-1
+                whitespace-nowrap
+                rounded-full
+                bg-warning/15
+                px-2 py-0.5
+                font-bold
+                text-warning
+              "
+            >
+              <Copy size={12} aria-hidden="true" />
+              Možná duplicita
+            </span>
+          )}
         </div>
       </div>
 

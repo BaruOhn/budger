@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { confirmTransactionImport } from "../actions";
+import { useRouter } from "next/navigation";
+import { useDialog } from "@/components/modals/DialogProvider";
+import { cancelTransactionImport, confirmTransactionImport } from "../actions";
 import type {
   EditableImportRow,
   ImportReviewCategoryOption,
@@ -22,6 +24,10 @@ interface UseImportReviewParams {
 
 export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const [isPending, startTransition] = useTransition();
+
+  const router = useRouter();
+
+  const dialog = useDialog();
 
   const [rows, setRows] = useState<EditableImportRow[]>(() =>
     data.importBatch.rows.map(createEditableImportRow),
@@ -353,6 +359,40 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     });
   };
 
+  const cancelImport = async () => {
+    const confirmed = await dialog.confirm({
+      title: "Zrušit import?",
+      description:
+        "Nahrané řádky se zahodí a žádné transakce se nevytvoří. Výpis můžete později nahrát znovu.",
+      tone: "danger",
+      confirmLabel: "Zrušit import",
+      cancelLabel: "Pokračovat v kontrole",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await cancelTransactionImport(
+        walletId,
+        data.importBatch.id,
+      );
+
+      if (!result.ok) {
+        await dialog.alert({
+          title: "Import se nepodařilo zrušit",
+          description: result.error,
+          tone: "danger",
+        });
+
+        return;
+      }
+
+      router.push(`/${walletId}/import`);
+    });
+  };
+
   return {
     rows,
     includedRows,
@@ -383,6 +423,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     clearSelection,
     selectVisibleRows,
     applyCategoryToSelectedRows,
+    cancelImport,
 
     changeFilter,
     changeSearch,

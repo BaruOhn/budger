@@ -38,6 +38,7 @@ interface ImportReviewToolbarProps {
   onApplyCategoryToSelectedRows: (categoryId: string) => void;
 
   onConfirm: () => void;
+  onCancel: () => void;
   onFilterChange: (filter: ReviewFilter) => void;
   onSearchChange: (value: string) => void;
   onCategoryFilterChange: (value: string) => void;
@@ -67,6 +68,7 @@ export function ImportReviewToolbar({
   onApplyCategoryToSelectedRows,
 
   onConfirm,
+  onCancel,
   onFilterChange,
   onSearchChange,
   onCategoryFilterChange,
@@ -135,6 +137,15 @@ export function ImportReviewToolbar({
               {getCategoryCountLabel(summary.missingCategories)}
             </span>
           )}
+
+          <Button
+            variant="ghost"
+            onClick={onCancel}
+            disabled={isPending}
+            className="h-10 w-auto whitespace-nowrap rounded-full px-4 font-bold"
+          >
+            Zrušit import
+          </Button>
 
           <Button
             variant="primary"

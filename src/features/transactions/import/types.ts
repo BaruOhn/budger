@@ -59,6 +59,16 @@ export interface ImportReviewRow {
   categoryId: string | null;
   tagIds: string[];
   repeat: RepeatValue;
+
+  // Stejné datum, typ a částka jako existující transakce peněženky.
+  possibleDuplicate: boolean;
+}
+
+export interface PendingTransactionImport {
+  id: string;
+  fileName: string;
+  createdAt: string;
+  rowCount: number;
 }
 
 export interface ImportReviewData {
@@ -89,6 +99,7 @@ export interface EditableImportRow {
   tagIds: string[];
   repeat: RepeatValue;
   included: boolean;
+  possibleDuplicate: boolean;
 }
 
 /**

@@ -38,6 +38,34 @@ const MAX_TRANSACTION_ATTEMPTS = 3;
 
 const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
 
+// Rozpracovaný import starší než tento počet dní se při dalším nahrání zruší.
+const STALE_PENDING_IMPORT_DAYS = 30;
+
+/*
+ * Zrušení importu: stav „cancelled“ a smazání jeho řádků.
+ * Hlavička zůstává jako záznam, že výpis byl nahrán
+ * (stejně jako u potvrzeného importu).
+ */
+async function cancelPendingImports(
+  tx: Prisma.TransactionClient,
+  walletId: string,
+  where: Prisma.TransactionImportWhereInput,
+): Promise<number> {
+  const { count } = await tx.transactionImport.updateMany({
+    where: { ...where, walletId, status: "pending" },
+
+    data: { status: "cancelled" },
+  });
+
+  if (count > 0) {
+    await tx.transactionImportRow.deleteMany({
+      where: { import: { walletId, status: "cancelled" } },
+    });
+  }
+
+  return count;
+}
+
 function isPrismaWriteConflict(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -79,6 +107,19 @@ export async function createTransactionImport(
     if (parsedRows.length === 0) {
       throw new ActionError("Soubor neobsahuje žádné transakce.");
     }
+
+    /*
+     * Opuštěné rozpracované importy se uklízejí líně,
+     * při dalším nahrání (stejně jako pravidelné platby
+     * se generují až při otevření peněženky).
+     */
+    const staleBefore = new Date(
+      Date.now() - STALE_PENDING_IMPORT_DAYS * 24 * 60 * 60 * 1000,
+    );
+
+    await prisma.$transaction((tx) =>
+      cancelPendingImports(tx, walletId, { createdAt: { lt: staleBefore } }),
+    );
 
     const categories = await prisma.category.findMany({
       where: { walletId, archivedAt: null },
@@ -349,5 +390,27 @@ export async function confirmTransactionImport(
     revalidateImportViews(walletId);
 
     redirect(`/${walletId}/transakce`);
+  });
+}
+
+/**
+ * Zruší rozpracovaný import (uživatel ho nechce dokončit).
+ */
+export async function cancelTransactionImport(
+  walletId: string,
+  importId: string,
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    const cancelled = await prisma.$transaction((tx) =>
+      cancelPendingImports(tx, walletId, { id: importId }),
+    );
+
+    if (cancelled === 0) {
+      throw new ActionError("Import už byl potvrzen nebo zrušen.");
+    }
+
+    revalidatePath(`/${walletId}/import`);
   });
 }
