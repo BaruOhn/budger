@@ -1,5 +1,5 @@
 import { ActionError } from "@/lib/action-result";
-import { normalizeDefaultColor } from "@/lib/colorPalette";
+import { parsePaletteColor } from "@/lib/defaultColors";
 
 /*
  * Validace vstupu peněženky. Soubor neimportuje nic serverového,
@@ -31,13 +31,5 @@ export function parseWalletInput(input: { name: unknown; color: unknown }): {
     );
   }
 
-  // Barva se ukládá přesně tak, jak je zapsaná v paletě.
-  const color =
-    typeof input.color === "string" ? normalizeDefaultColor(input.color) : null;
-
-  if (!color) {
-    throw new ActionError("Vyberte barvu z nabízené palety.");
-  }
-
-  return { name, color };
+  return { name, color: parsePaletteColor(input.color) };
 }

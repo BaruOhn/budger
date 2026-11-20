@@ -18,27 +18,13 @@ import type { DeleteTagResult, TagUsageSummary } from "./types";
 
 import { MAX_TAG_NAME_LENGTH } from "./constants";
 
-import { DEFAULT_COLORS } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/defaultColors";
 
 import { removeTagFromImportRows } from "@/features/transactions/import/pendingRows";
 
 interface TagInput {
   name: string;
   color: string;
-}
-
-function normalizeTagColor(value: string): string {
-  const color = value.trim();
-
-  const presetColor = DEFAULT_COLORS.find(
-    (itemColor) => itemColor.toLowerCase() === color.toLowerCase(),
-  );
-
-  if (!presetColor) {
-    throw new ActionError("Vyberte barvu z nabízené palety.");
-  }
-
-  return presetColor;
 }
 
 function normalizeTagInput(data: TagInput): TagInput {
@@ -54,7 +40,7 @@ function normalizeTagInput(data: TagInput): TagInput {
     );
   }
 
-  return { name, color: normalizeTagColor(data.color) };
+  return { name, color: parsePaletteColor(data.color) };
 }
 
 function revalidateTagViews(walletId: string): void {

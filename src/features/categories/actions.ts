@@ -22,7 +22,7 @@ import type {
 
 import { isCategoryIconId, type CategoryIconId } from "./category-icon-preset";
 
-import { DEFAULT_COLORS } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/defaultColors";
 
 import { removeCategoryFromImportRows } from "@/features/transactions/import/pendingRows";
 
@@ -33,20 +33,6 @@ export interface CategoryInput {
   type: CategoryType;
   icon: CategoryIconId;
   color: string;
-}
-
-function normalizeCategoryColor(value: string): string {
-  const color = value.trim();
-
-  const presetColor = DEFAULT_COLORS.find(
-    (itemColor) => itemColor.toLowerCase() === color.toLowerCase(),
-  );
-
-  if (!presetColor) {
-    throw new ActionError("Vyberte barvu z nabízené palety.");
-  }
-
-  return presetColor;
 }
 
 function validateCategoryInput(data: CategoryInput): CategoryInput {
@@ -74,7 +60,7 @@ function validateCategoryInput(data: CategoryInput): CategoryInput {
     name,
     type: data.type,
     icon: data.icon,
-    color: normalizeCategoryColor(data.color),
+    color: parsePaletteColor(data.color),
   };
 }
 
