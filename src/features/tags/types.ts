@@ -1,6 +1,5 @@
 export interface TagUsageSummary {
   transactions: number;
-  importRows: number;
   total: number;
 }
 

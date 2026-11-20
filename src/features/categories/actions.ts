@@ -20,6 +20,8 @@ import { isCategoryIconId, type CategoryIconId } from "./category-icon-preset";
 
 import { DEFAULT_COLORS } from "@/lib/defaultColors";
 
+import { removeCategoryFromImportRows } from "@/features/transactions/import/pendingRows";
+
 import { MAX_CATEGORY_NAME_LENGTH } from "./constants";
 
 export interface CategoryInput {
@@ -122,7 +124,6 @@ async function getCategoryUsage(
     recurringTransactions,
     activeRecurringTransactions,
     budgetLimits,
-    importRows,
   ] = await Promise.all([
     tx.transaction.count({ where: { categoryId } }),
 
@@ -142,13 +143,6 @@ async function getCategoryUsage(
     }),
 
     tx.budgetCategoryLimit.count({ where: { categoryId } }),
-
-    /*
-     * TransactionImportRow nemá vůči Category
-     * databázovou relaci, proto ji kontrolujeme
-     * explicitně přes uložené categoryId.
-     */
-    tx.transactionImportRow.count({ where: { categoryId } }),
   ]);
 
   return {
@@ -156,14 +150,14 @@ async function getCategoryUsage(
     recurringTransactions,
     activeRecurringTransactions,
     budgetLimits,
-    importRows,
 
     /*
      * activeRecurringTransactions je podmnožinou
      * recurringTransactions, proto se do total
-     * nepřičítá podruhé.
+     * nepřičítá podruhé. Rozpracované importy
+     * se nepočítají (viz removeCategoryFromImportRows).
      */
-    total: transactions + recurringTransactions + budgetLimits + importRows,
+    total: transactions + recurringTransactions + budgetLimits,
   };
 }
 
@@ -293,6 +287,9 @@ export async function updateCategory(
               "Typ používané kategorie nelze změnit. Název, barvu a ikonu změnit můžete.",
             );
           }
+
+          // Kategorie by už neodpovídala typu řádků rozpracovaného importu.
+          await removeCategoryFromImportRows(tx, walletId, categoryId);
         }
 
         const updateResult = await tx.category.updateMany({
@@ -379,6 +376,12 @@ export async function deleteCategory(
         );
       }
 
+      /*
+       * Rozpracované importy kategorii nedrží: odebere
+       * se z nich a uživatel při kontrole vybere jinou.
+       */
+      await removeCategoryFromImportRows(tx, walletId, categoryId);
+
       if (usage.total === 0) {
         const deleteResult = await tx.category.deleteMany({
           where: {
@@ -398,24 +401,6 @@ export async function deleteCategory(
           usage,
         };
       }
-
-      /*
-       * Rozpracované importy patří do
-       * současného pracovního toku.
-       *
-       * Archivovaná kategorie z nich bude
-       * odebrána, aby uživatel musel vybrat
-       * některou aktivní kategorii.
-       */
-      await tx.transactionImportRow.updateMany({
-        where: {
-          categoryId,
-
-          import: { status: "pending" },
-        },
-
-        data: { categoryId: null },
-      });
 
       const archiveResult = await tx.category.updateMany({
         where: {

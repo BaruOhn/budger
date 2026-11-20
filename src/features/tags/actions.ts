@@ -16,6 +16,8 @@ import { MAX_TAG_NAME_LENGTH } from "./constants";
 
 import { DEFAULT_COLORS } from "@/lib/defaultColors";
 
+import { removeTagFromImportRows } from "@/features/transactions/import/pendingRows";
+
 interface TagInput {
   name: string;
   color: string;
@@ -101,66 +103,34 @@ async function getTagUsage(
   walletId: string,
   tagId: string,
 ) {
-  const [tag, importRows] = await Promise.all([
-    tx.tag.findFirst({
-      where: {
-        id: tagId,
+  const tag = await tx.tag.findFirst({
+    where: {
+      id: tagId,
 
-        walletId,
-      },
+      walletId,
+    },
 
-      select: {
-        id: true,
+    select: {
+      id: true,
 
-        archivedAt: true,
+      archivedAt: true,
 
-        _count: { select: { transactions: true } },
-      },
-    }),
-
-    /*
-     * Počítáme všechny importní řádky,
-     * ale při archivaci upravíme pouze
-     * rozpracované importy.
-     */
-    tx.transactionImportRow.findMany({
-      where: {
-        tagIds: { has: tagId },
-
-        import: { walletId },
-      },
-
-      select: {
-        id: true,
-
-        tagIds: true,
-
-        import: { select: { status: true } },
-      },
-    }),
-  ]);
+      _count: { select: { transactions: true } },
+    },
+  });
 
   if (!tag) {
     throw new ActionError("Štítek nebyl nalezen.");
   }
 
+  // Rozpracované importy se nepočítají (viz removeTagFromImportRows).
   const usage: TagUsageSummary = {
     transactions: tag._count.transactions,
 
-    importRows: importRows.length,
-
-    total: tag._count.transactions + importRows.length,
+    total: tag._count.transactions,
   };
 
-  return {
-    tag,
-
-    usage,
-
-    pendingImportRows: importRows.filter(
-      (row) => row.import.status === "pending",
-    ),
-  };
+  return { tag, usage };
 }
 
 export async function createTag(walletId: string, data: TagInput) {
@@ -277,11 +247,7 @@ export async function deleteTag(
     await requireWalletAccess(walletId);
 
     const result = await runSerializableWithRetry(async (tx) => {
-      const { tag, usage, pendingImportRows } = await getTagUsage(
-        tx,
-        walletId,
-        tagId,
-      );
+      const { tag, usage } = await getTagUsage(tx, walletId, tagId);
 
       /*
        * Opakovaný požadavek na archivaci
@@ -296,6 +262,12 @@ export async function deleteTag(
       }
 
       /*
+       * Rozpracované importy štítek nedrží:
+       * odebere se z nich v obou případech.
+       */
+      await removeTagFromImportRows(tx, walletId, tag.id);
+
+      /*
        * Nepoužitý štítek lze bezpečně
        * fyzicky odstranit.
        */
@@ -308,20 +280,6 @@ export async function deleteTag(
           usage,
         };
       }
-
-      /*
-       * Rozpracovaný import nesmí po archivaci
-       * dál nabízet nebo odesílat daný štítek.
-       */
-      await Promise.all(
-        pendingImportRows.map((row) =>
-          tx.transactionImportRow.update({
-            where: { id: row.id },
-
-            data: { tagIds: row.tagIds.filter((id) => id !== tag.id) },
-          }),
-        ),
-      );
 
       await tx.tag.update({
         where: { id: tag.id },

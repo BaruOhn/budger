@@ -58,51 +58,33 @@ export async function getCategoriesPageData(
 
   const categoryIds = records.map((record) => record.id);
 
-  const [activeRecurringCounts, importRowCounts] =
+  const activeRecurringCounts =
     categoryIds.length > 0
-      ? await Promise.all([
-          prisma.recurringTransaction.groupBy({
-            by: ["categoryId"],
+      ? await prisma.recurringTransaction.groupBy({
+          by: ["categoryId"],
 
-            where: {
-              walletId,
+          where: {
+            walletId,
 
-              categoryId: { in: categoryIds },
+            categoryId: { in: categoryIds },
 
-              status: {
-                in: [
-                  RecurringTransactionStatus.ACTIVE,
-                  RecurringTransactionStatus.PAUSED,
-                ],
-              },
+            status: {
+              in: [
+                RecurringTransactionStatus.ACTIVE,
+                RecurringTransactionStatus.PAUSED,
+              ],
             },
+          },
 
-            _count: { _all: true },
-          }),
-
-          prisma.transactionImportRow.groupBy({
-            by: ["categoryId"],
-
-            where: { categoryId: { in: categoryIds } },
-
-            _count: { _all: true },
-          }),
-        ])
-      : [[], []];
+          _count: { _all: true },
+        })
+      : [];
 
   const activeRecurringCountByCategoryId = new Map(
     activeRecurringCounts.map((record) => [
       record.categoryId,
       record._count._all,
     ]),
-  );
-
-  const importRowCountByCategoryId = new Map(
-    importRowCounts.flatMap((record) =>
-      record.categoryId
-        ? [[record.categoryId, record._count._all] as const]
-        : [],
-    ),
   );
 
   const categories: Category[] = records.map((record) => {
@@ -118,13 +100,11 @@ export async function getCategoriesPageData(
 
       budgetLimits: record._count.budgetLimits,
 
-      importRows: importRowCountByCategoryId.get(record.id) ?? 0,
-
+      // Rozpracované importy se nepočítají (při smazání se kategorie z nich odebere).
       total:
         record._count.transactions +
         record._count.recurringTransactions +
-        record._count.budgetLimits +
-        (importRowCountByCategoryId.get(record.id) ?? 0),
+        record._count.budgetLimits,
     };
 
     return {

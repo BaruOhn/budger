@@ -11,7 +11,6 @@ export interface CategoryUsageSummary {
   recurringTransactions: number;
   activeRecurringTransactions: number;
   budgetLimits: number;
-  importRows: number;
   total: number;
 }
 
