@@ -2,10 +2,10 @@
 
 import { ActionError, runAction } from "@/lib/action-result";
 
-import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { requireUserId } from "@/lib/auth-utils";
 
 import { parseEmail, parseNewPassword } from "@/features/auth/validation";
@@ -80,10 +80,7 @@ export async function updateProfile(input: UpdateProfileInput) {
         }
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
+      if (isUniqueConstraintError(error)) {
         throw new ActionError("Tuto e-mailovou adresu již používá jiný účet.");
       }
 

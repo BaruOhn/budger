@@ -8,6 +8,10 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 
+import { isUniqueConstraintError } from "@/lib/prisma-errors";
+
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import type { DeleteTagResult, TagUsageSummary } from "./types";
@@ -22,8 +26,6 @@ interface TagInput {
   name: string;
   color: string;
 }
-
-const MAX_TRANSACTION_ATTEMPTS = 3;
 
 function normalizeTagColor(value: string): string {
   const color = value.trim();
@@ -53,39 +55,6 @@ function normalizeTagInput(data: TagInput): TagInput {
   }
 
   return { name, color: normalizeTagColor(data.color) };
-}
-
-function hasPrismaCode(error: unknown, code: string): boolean {
-  if (typeof error !== "object" || error === null || !("code" in error)) {
-    return false;
-  }
-
-  return (error as { code?: unknown }).code === code;
-}
-
-async function runSerializableWithRetry<T>(
-  operation: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-    try {
-      return await prisma.$transaction(operation, {
-        isolationLevel: "Serializable",
-      });
-    } catch (error) {
-      lastError = error;
-
-      if (
-        !hasPrismaCode(error, "P2034") ||
-        attempt === MAX_TRANSACTION_ATTEMPTS
-      ) {
-        throw error;
-      }
-    }
-  }
-
-  throw lastError ?? new Error("Databázovou změnu se nepodařilo dokončit.");
 }
 
 function revalidateTagViews(walletId: string): void {
@@ -174,7 +143,7 @@ export async function createTag(walletId: string, data: TagInput) {
 
       return tag;
     } catch (error) {
-      if (hasPrismaCode(error, "P2002")) {
+      if (isUniqueConstraintError(error)) {
         throw new ActionError("Štítek s tímto názvem už existuje.");
       }
 
@@ -230,7 +199,7 @@ export async function updateTag(
 
       return tag;
     } catch (error) {
-      if (hasPrismaCode(error, "P2002")) {
+      if (isUniqueConstraintError(error)) {
         throw new ActionError("Štítek s tímto názvem už existuje.");
       }
 
@@ -246,7 +215,7 @@ export async function deleteTag(
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const result = await runSerializableWithRetry(async (tx) => {
+    const result = await runTransactionWithRetry(async (tx) => {
       const { tag, usage } = await getTagUsage(tx, walletId, tagId);
 
       /*
@@ -304,7 +273,7 @@ export async function restoreTag(walletId: string, tagId: string) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const tag = await runSerializableWithRetry(async (tx) => {
+    const tag = await runTransactionWithRetry(async (tx) => {
       const existing = await tx.tag.findFirst({
         where: {
           id: tagId,

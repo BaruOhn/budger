@@ -2,13 +2,17 @@
 
 import { ActionError, runAction, type ActionResult } from "@/lib/action-result";
 
-import { Prisma, RecurringTransactionStatus } from "@prisma/client";
+import { RecurringTransactionStatus, type Prisma } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { prisma } from "@/lib/prisma";
+
+import { isUniqueConstraintError } from "@/lib/prisma-errors";
+
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
 import type {
   CategoryType,
@@ -30,8 +34,6 @@ export interface CategoryInput {
   icon: CategoryIconId;
   color: string;
 }
-
-const MAX_TRANSACTION_ATTEMPTS = 3;
 
 function normalizeCategoryColor(value: string): string {
   const color = value.trim();
@@ -74,45 +76,6 @@ function validateCategoryInput(data: CategoryInput): CategoryInput {
     icon: data.icon,
     color: normalizeCategoryColor(data.color),
   };
-}
-
-function isPrismaWriteConflict(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2034"
-  );
-}
-
-function isPrismaUniqueConstraintError(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2002"
-  );
-}
-
-async function runSerializableWithRetry<T>(
-  operation: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-    try {
-      return await prisma.$transaction(operation, {
-        isolationLevel: "Serializable",
-      });
-    } catch (error) {
-      lastError = error;
-
-      if (
-        !isPrismaWriteConflict(error) ||
-        attempt === MAX_TRANSACTION_ATTEMPTS
-      ) {
-        throw error;
-      }
-    }
-  }
-
-  throw lastError ?? new Error("Databázovou změnu se nepodařilo dokončit.");
 }
 
 async function getCategoryUsage(
@@ -204,7 +167,7 @@ export async function createCategory(walletId: string, input: CategoryInput) {
        * Ochrana proti dvěma současným požadavkům,
        * které oba prošly předchozí kontrolou.
        */
-      if (isPrismaUniqueConstraintError(error)) {
+      if (isUniqueConstraintError(error)) {
         throw new ActionError(
           "Kategorie se stejným názvem a typem už existuje.",
         );
@@ -228,7 +191,7 @@ export async function updateCategory(
     const data = validateCategoryInput(input);
 
     try {
-      await runSerializableWithRetry(async (tx) => {
+      await runTransactionWithRetry(async (tx) => {
         const existing = await tx.category.findFirst({
           where: {
             id: categoryId,
@@ -307,7 +270,7 @@ export async function updateCategory(
         }
       });
     } catch (error) {
-      if (isPrismaUniqueConstraintError(error)) {
+      if (isUniqueConstraintError(error)) {
         throw new ActionError(
           "Kategorie se stejným názvem a typem už existuje.",
         );
@@ -335,7 +298,7 @@ export async function deleteCategory(
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const result = await runSerializableWithRetry(async (tx) => {
+    const result = await runTransactionWithRetry(async (tx) => {
       const existing = await tx.category.findFirst({
         where: {
           id: categoryId,
@@ -435,7 +398,7 @@ export async function restoreCategory(walletId: string, categoryId: string) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    await runSerializableWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       const existing = await tx.category.findFirst({
         where: {
           id: categoryId,

@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+
 import type { Prisma } from "@prisma/client";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -29,41 +31,6 @@ interface CreateBudgetInput extends BudgetAmountsInput {
 interface NormalizedCategoryLimit {
   categoryId: string;
   amount: number;
-}
-
-const MAX_TRANSACTION_ATTEMPTS = 3;
-
-function isPrismaWriteConflict(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("code" in error)) {
-    return false;
-  }
-
-  return (error as { code?: unknown }).code === "P2034";
-}
-
-async function runSerializableWithRetry<T>(
-  operation: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-    try {
-      return await prisma.$transaction(operation, {
-        isolationLevel: "Serializable",
-      });
-    } catch (error) {
-      lastError = error;
-
-      if (
-        !isPrismaWriteConflict(error) ||
-        attempt === MAX_TRANSACTION_ATTEMPTS
-      ) {
-        throw error;
-      }
-    }
-  }
-
-  throw lastError ?? new Error("Databázovou změnu se nepodařilo dokončit.");
 }
 
 function normalizeBudgetName(name: string): string {
@@ -189,7 +156,7 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
       data.categoryLimits,
     );
 
-    const budget = await runSerializableWithRetry(async (tx) => {
+    const budget = await runTransactionWithRetry(async (tx) => {
       await requireValidExpenseCategories(tx, walletId, categoryLimits);
 
       return tx.budget.create({
@@ -232,7 +199,7 @@ export async function updateBudget(
       data.categoryLimits,
     );
 
-    const budget = await runSerializableWithRetry(async (tx) => {
+    const budget = await runTransactionWithRetry(async (tx) => {
       const existingBudget = await tx.budget.findFirst({
         where: {
           id: budgetId,

@@ -13,6 +13,8 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
@@ -29,41 +31,6 @@ import type {
 } from "./types";
 
 import { getDueOccurrenceSchedule } from "./recurrence";
-
-const MAX_TRANSACTION_ATTEMPTS = 3;
-
-function isPrismaWriteConflict(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("code" in error)) {
-    return false;
-  }
-
-  return (error as { code?: unknown }).code === "P2034";
-}
-
-async function runSerializableWithRetry<T>(
-  operation: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-    try {
-      return await prisma.$transaction(operation, {
-        isolationLevel: "Serializable",
-      });
-    } catch (error) {
-      lastError = error;
-
-      if (
-        !isPrismaWriteConflict(error) ||
-        attempt === MAX_TRANSACTION_ATTEMPTS
-      ) {
-        throw error;
-      }
-    }
-  }
-
-  throw lastError ?? new Error("Databázovou změnu se nepodařilo dokončit.");
-}
 
 interface ValidatedRecurringInput {
   name: string;
@@ -223,7 +190,7 @@ export async function createRecurringTransaction(
      */
     assertEndDateNotBefore(endsAt, validated.nextDate);
 
-    await runSerializableWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       await requireValidCategory(
         tx,
         walletId,
@@ -272,7 +239,7 @@ export async function updateRecurringTransaction(
 
     const today = getToday();
 
-    await runSerializableWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       const existing = await tx.recurringTransaction.findFirst({
         where: { id, walletId },
 
@@ -437,172 +404,142 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
      */
     const targetDate = getToday();
 
-    let lastError: unknown;
+    const result = await runTransactionWithRetry(async (tx) => {
+      const existing = await tx.recurringTransaction.findFirst({
+        where: { id, walletId },
 
-    for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-      try {
-        const result = await prisma.$transaction(
-          async (tx) => {
-            const existing = await tx.recurringTransaction.findFirst({
-              where: { id, walletId },
+        select: {
+          id: true,
 
-              select: {
-                id: true,
+          status: true,
 
-                status: true,
+          anchorDate: true,
 
-                anchorDate: true,
+          nextDate: true,
 
-                nextDate: true,
+          frequency: true,
 
-                frequency: true,
+          endsAt: true,
 
-                endsAt: true,
+          category: { select: { archivedAt: true } },
+        },
+      });
 
-                category: { select: { archivedAt: true } },
-              },
-            });
-
-            if (!existing) {
-              throw new ActionError("Pravidelná transakce nebyla nalezena.");
-            }
-
-            if (existing.category.archivedAt) {
-              throw new ActionError(
-                "Pravidelnou transakci nelze obnovit, protože její kategorie je archivovaná. Nejprve kategorii obnovte nebo plánu vyberte jinou aktivní kategorii.",
-              );
-            }
-
-            /*
-             * Opakované obnovení aktivního plánu
-             * je idempotentní.
-             */
-            if (existing.status === RecurringTransactionStatus.ACTIVE) {
-              return {
-                status: RecurringTransactionStatus.ACTIVE,
-
-                skippedCount: 0,
-              };
-            }
-
-            if (existing.status === RecurringTransactionStatus.ENDED) {
-              throw new ActionError(
-                "Ukončenou pravidelnou transakci nelze obnovit.",
-              );
-            }
-
-            /*
-             * Prisma schéma ukládá frekvenci jako String.
-             * Před použitím v doménovém výpočtu ověříme,
-             * že obsahuje podporovanou hodnotu.
-             */
-            validateFrequency(existing.frequency);
-
-            const schedule = getDueOccurrenceSchedule({
-              anchorDate: existing.anchorDate,
-
-              nextDate: existing.nextDate,
-
-              frequency: existing.frequency,
-
-              throughDate: targetDate,
-
-              endsAt: existing.endsAt,
-            });
-
-            /*
-             * Během pauzy nevznikají finanční
-             * transakce. Termíny pouze uložíme
-             * jako záměrně přeskočené.
-             */
-            const skippedResult =
-              schedule.dueDates.length > 0
-                ? await tx.recurringTransactionOccurrence.createMany({
-                    data: schedule.dueDates.map((scheduledDate) => ({
-                      recurringTransactionId: existing.id,
-
-                      scheduledDate,
-
-                      status: RecurringOccurrenceStatus.SKIPPED,
-                    })),
-
-                    /*
-                     * Unikátní klíč:
-                     *
-                     * recurringTransactionId
-                     * + scheduledDate
-                     *
-                     * chrání před duplicitou při
-                     * souběžném obnovení.
-                     */
-                    skipDuplicates: true,
-                  })
-                : { count: 0 };
-
-            const nextStatus = schedule.hasEnded
-              ? RecurringTransactionStatus.ENDED
-              : RecurringTransactionStatus.ACTIVE;
-
-            /*
-             * Podmínka na původní status a nextDate
-             * zabraňuje přepsání změny, kterou mezitím
-             * provedl jiný požadavek.
-             */
-            const updateResult = await tx.recurringTransaction.updateMany({
-              where: {
-                id: existing.id,
-
-                walletId,
-
-                status: RecurringTransactionStatus.PAUSED,
-
-                nextDate: existing.nextDate,
-              },
-
-              data: {
-                nextDate: schedule.nextDate,
-
-                status: nextStatus,
-              },
-            });
-
-            if (updateResult.count !== 1) {
-              throw new ActionError(
-                "Pravidelná transakce byla souběžně změněna.",
-              );
-            }
-
-            return {
-              status: nextStatus,
-
-              skippedCount: skippedResult.count,
-            };
-          },
-          { isolationLevel: "Serializable" },
-        );
-
-        revalidateRecurringViews(walletId);
-
-        return result;
-      } catch (error) {
-        lastError = error;
-
-        if (
-          !isPrismaWriteConflict(error) ||
-          attempt === MAX_TRANSACTION_ATTEMPTS
-        ) {
-          throw error;
-        }
+      if (!existing) {
+        throw new ActionError("Pravidelná transakce nebyla nalezena.");
       }
-    }
 
-    /*
-     * Smyčka vždy buď vrátí výsledek,
-     * nebo vyhodí poslední chybu.
-     */
-    throw (
-      lastError ?? new Error("Pravidelnou transakci se nepodařilo obnovit.")
-    );
+      if (existing.category.archivedAt) {
+        throw new ActionError(
+          "Pravidelnou transakci nelze obnovit, protože její kategorie je archivovaná. Nejprve kategorii obnovte nebo plánu vyberte jinou aktivní kategorii.",
+        );
+      }
+
+      /*
+       * Opakované obnovení aktivního plánu
+       * je idempotentní.
+       */
+      if (existing.status === RecurringTransactionStatus.ACTIVE) {
+        return {
+          status: RecurringTransactionStatus.ACTIVE,
+
+          skippedCount: 0,
+        };
+      }
+
+      if (existing.status === RecurringTransactionStatus.ENDED) {
+        throw new ActionError("Ukončenou pravidelnou transakci nelze obnovit.");
+      }
+
+      /*
+       * Prisma schéma ukládá frekvenci jako String.
+       * Před použitím v doménovém výpočtu ověříme,
+       * že obsahuje podporovanou hodnotu.
+       */
+      validateFrequency(existing.frequency);
+
+      const schedule = getDueOccurrenceSchedule({
+        anchorDate: existing.anchorDate,
+
+        nextDate: existing.nextDate,
+
+        frequency: existing.frequency,
+
+        throughDate: targetDate,
+
+        endsAt: existing.endsAt,
+      });
+
+      /*
+       * Během pauzy nevznikají finanční
+       * transakce. Termíny pouze uložíme
+       * jako záměrně přeskočené.
+       */
+      const skippedResult =
+        schedule.dueDates.length > 0
+          ? await tx.recurringTransactionOccurrence.createMany({
+              data: schedule.dueDates.map((scheduledDate) => ({
+                recurringTransactionId: existing.id,
+
+                scheduledDate,
+
+                status: RecurringOccurrenceStatus.SKIPPED,
+              })),
+
+              /*
+               * Unikátní klíč:
+               *
+               * recurringTransactionId
+               * + scheduledDate
+               *
+               * chrání před duplicitou při
+               * souběžném obnovení.
+               */
+              skipDuplicates: true,
+            })
+          : { count: 0 };
+
+      const nextStatus = schedule.hasEnded
+        ? RecurringTransactionStatus.ENDED
+        : RecurringTransactionStatus.ACTIVE;
+
+      /*
+       * Podmínka na původní status a nextDate
+       * zabraňuje přepsání změny, kterou mezitím
+       * provedl jiný požadavek.
+       */
+      const updateResult = await tx.recurringTransaction.updateMany({
+        where: {
+          id: existing.id,
+
+          walletId,
+
+          status: RecurringTransactionStatus.PAUSED,
+
+          nextDate: existing.nextDate,
+        },
+
+        data: {
+          nextDate: schedule.nextDate,
+
+          status: nextStatus,
+        },
+      });
+
+      if (updateResult.count !== 1) {
+        throw new ActionError("Pravidelná transakce byla souběžně změněna.");
+      }
+
+      return {
+        status: nextStatus,
+
+        skippedCount: skippedResult.count,
+      };
+    });
+
+    revalidateRecurringViews(walletId);
+
+    return result;
   });
 }
 

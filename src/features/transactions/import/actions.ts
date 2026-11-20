@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { ActionError, runAction } from "@/lib/action-result";
 import { roundMoneyAmount } from "@/lib/amount";
 
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
 
@@ -18,6 +18,8 @@ import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 import { prisma } from "@/lib/prisma";
+
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
 import { getParser } from "./parsers";
 
@@ -33,8 +35,6 @@ import { decodeUploadedFile } from "./utils/decodeFile";
 import { buildImportConfirmationBatch } from "./utils/confirmationBatch";
 
 import type { ConfirmTransactionImportRowInput } from "./types";
-
-const MAX_TRANSACTION_ATTEMPTS = 3;
 
 const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
 
@@ -64,13 +64,6 @@ async function cancelPendingImports(
   }
 
   return count;
-}
-
-function isPrismaWriteConflict(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2034"
-  );
 }
 
 function revalidateImportViews(walletId: string): void {
@@ -178,214 +171,181 @@ export async function confirmTransactionImport(
 
     const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
 
-    let lastError: unknown;
+    await runTransactionWithRetry(
+      async (tx) => {
+        const importBatch = await tx.transactionImport.findFirst({
+          where: {
+            id: importId,
 
-    let confirmed = false;
+            walletId,
+          },
 
-    for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
-      try {
-        await prisma.$transaction(
-          async (tx) => {
-            const importBatch = await tx.transactionImport.findFirst({
-              where: {
-                id: importId,
+          select: {
+            id: true,
 
-                walletId,
-              },
+            status: true,
 
-              select: {
-                id: true,
+            rows: { select: { id: true } },
+          },
+        });
 
-                status: true,
+        if (!importBatch) {
+          throw new ActionError("Import nebyl nalezen.");
+        }
 
-                rows: { select: { id: true } },
-              },
-            });
+        if (importBatch.status !== "pending") {
+          throw new ActionError("Import už byl potvrzen nebo zrušen.");
+        }
 
-            if (!importBatch) {
-              throw new ActionError("Import nebyl nalezen.");
-            }
+        /*
+         * Import označíme jako potvrzený
+         * ještě před tvorbou transakcí.
+         *
+         * Změna je součástí stejné databázové
+         * transakce. Při jakékoli další chybě
+         * se automaticky vrátí na pending.
+         */
+        const claimResult = await tx.transactionImport.updateMany({
+          where: {
+            id: importId,
 
-            if (importBatch.status !== "pending") {
-              throw new ActionError("Import už byl potvrzen nebo zrušen.");
-            }
+            walletId,
 
-            /*
-             * Import označíme jako potvrzený
-             * ještě před tvorbou transakcí.
-             *
-             * Změna je součástí stejné databázové
-             * transakce. Při jakékoli další chybě
-             * se automaticky vrátí na pending.
-             */
-            const claimResult = await tx.transactionImport.updateMany({
-              where: {
-                id: importId,
+            status: "pending",
+          },
 
-                walletId,
+          data: { status: "confirmed" },
+        });
 
-                status: "pending",
-              },
+        if (claimResult.count !== 1) {
+          throw new ActionError(
+            "Import byl mezitím potvrzen jiným požadavkem.",
+          );
+        }
 
-              data: { status: "confirmed" },
-            });
+        const importRowIds = new Set(importBatch.rows.map((row) => row.id));
 
-            if (claimResult.count !== 1) {
-              throw new ActionError(
-                "Import byl mezitím potvrzen jiným požadavkem.",
-              );
-            }
-
-            const importRowIds = new Set(importBatch.rows.map((row) => row.id));
-
-            for (const row of validatedRows) {
-              if (!importRowIds.has(row.id)) {
-                throw new ActionError(
-                  `Řádek ${row.id} nepatří k potvrzovanému importu.`,
-                );
-              }
-            }
-
-            const categoryIds = Array.from(
-              new Set(validatedRows.map((row) => row.categoryId)),
+        for (const row of validatedRows) {
+          if (!importRowIds.has(row.id)) {
+            throw new ActionError(
+              `Řádek ${row.id} nepatří k potvrzovanému importu.`,
             );
+          }
+        }
 
-            const tagIds = Array.from(
-              new Set(validatedRows.flatMap((row) => row.tagIds)),
-            );
+        const categoryIds = Array.from(
+          new Set(validatedRows.map((row) => row.categoryId)),
+        );
 
-            const [categories, tags] = await Promise.all([
-              tx.category.findMany({
+        const tagIds = Array.from(
+          new Set(validatedRows.flatMap((row) => row.tagIds)),
+        );
+
+        const [categories, tags] = await Promise.all([
+          tx.category.findMany({
+            where: {
+              walletId,
+              archivedAt: null,
+
+              id: { in: categoryIds },
+            },
+
+            select: {
+              id: true,
+
+              type: true,
+            },
+          }),
+
+          tagIds.length > 0
+            ? tx.tag.findMany({
                 where: {
                   walletId,
                   archivedAt: null,
 
-                  id: { in: categoryIds },
+                  id: { in: tagIds },
                 },
 
-                select: {
-                  id: true,
+                select: { id: true },
+              })
+            : Promise.resolve([]),
+        ]);
 
-                  type: true,
-                },
-              }),
+        if (categories.length !== categoryIds.length) {
+          throw new ActionError(
+            "Některá z vybraných kategorií neexistuje, je archivovaná nebo nepatří do této peněženky.",
+          );
+        }
 
-              tagIds.length > 0
-                ? tx.tag.findMany({
-                    where: {
-                      walletId,
-                      archivedAt: null,
+        if (tags.length !== tagIds.length) {
+          throw new ActionError(
+            "Jeden nebo více vybraných štítků neexistuje, je archivovaných nebo nepatří do této peněženky.",
+          );
+        }
 
-                      id: { in: tagIds },
-                    },
-
-                    select: { id: true },
-                  })
-                : Promise.resolve([]),
-            ]);
-
-            if (categories.length !== categoryIds.length) {
-              throw new ActionError(
-                "Některá z vybraných kategorií neexistuje, je archivovaná nebo nepatří do této peněženky.",
-              );
-            }
-
-            if (tags.length !== tagIds.length) {
-              throw new ActionError(
-                "Jeden nebo více vybraných štítků neexistuje, je archivovaných nebo nepatří do této peněženky.",
-              );
-            }
-
-            const categoryById = new Map(
-              categories.map((category) => [category.id, category]),
-            );
-
-            for (const row of validatedRows) {
-              const category = categoryById.get(row.categoryId);
-
-              if (!category) {
-                throw new ActionError(
-                  `Kategorie řádku ${row.id} nebyla nalezena.`,
-                );
-              }
-
-              if (category.type !== row.type) {
-                throw new ActionError(
-                  `Kategorie řádku ${row.id} neodpovídá typu transakce.`,
-                );
-              }
-            }
-
-            /*
-             * Vše se vkládá hromadně, takže počet dotazů
-             * nezávisí na počtu řádků výpisu (dříve 2–4
-             * dotazy na řádek a riziko vypršení transakce).
-             */
-            const batch = buildImportConfirmationBatch(validatedRows, {
-              walletId,
-              today,
-              createId: randomUUID,
-            });
-
-            await tx.transaction.createMany({ data: batch.transactions });
-
-            // Jeden dotaz na štítek, ne na transakci.
-            for (const [tagId, transactionIds] of batch.transactionIdsByTagId) {
-              await tx.tag.update({
-                where: { id: tagId },
-
-                data: {
-                  transactions: {
-                    connect: transactionIds.map((id) => ({ id })),
-                  },
-                },
-              });
-            }
-
-            if (batch.recurringTransactions.length > 0) {
-              await tx.recurringTransaction.createMany({
-                data: batch.recurringTransactions,
-              });
-
-              await tx.recurringTransactionOccurrence.createMany({
-                data: batch.recurringOccurrences,
-              });
-            }
-
-            /*
-             * Po potvrzení jsou řádky výpisu duplicitní
-             * s vytvořenými transakcemi. Hlavička importu
-             * zůstává jako záznam, že výpis byl nahrán.
-             * Smazány jsou i řádky vyřazené z importu.
-             */
-            await tx.transactionImportRow.deleteMany({ where: { importId } });
-          },
-          {
-            isolationLevel: "Serializable",
-
-            // Pojistka pro velké výpisy (výchozí limit je 5 s).
-            timeout: IMPORT_CONFIRM_TIMEOUT_MS,
-          },
+        const categoryById = new Map(
+          categories.map((category) => [category.id, category]),
         );
 
-        confirmed = true;
+        for (const row of validatedRows) {
+          const category = categoryById.get(row.categoryId);
 
-        break;
-      } catch (error) {
-        lastError = error;
+          if (!category) {
+            throw new ActionError(`Kategorie řádku ${row.id} nebyla nalezena.`);
+          }
 
-        if (
-          !isPrismaWriteConflict(error) ||
-          attempt === MAX_TRANSACTION_ATTEMPTS
-        ) {
-          throw error;
+          if (category.type !== row.type) {
+            throw new ActionError(
+              `Kategorie řádku ${row.id} neodpovídá typu transakce.`,
+            );
+          }
         }
-      }
-    }
 
-    if (!confirmed) {
-      throw lastError ?? new Error("Import se nepodařilo potvrdit.");
-    }
+        /*
+         * Vše se vkládá hromadně, takže počet dotazů
+         * nezávisí na počtu řádků výpisu (dříve 2–4
+         * dotazy na řádek a riziko vypršení transakce).
+         */
+        const batch = buildImportConfirmationBatch(validatedRows, {
+          walletId,
+          today,
+          createId: randomUUID,
+        });
+
+        await tx.transaction.createMany({ data: batch.transactions });
+
+        // Jeden dotaz na štítek, ne na transakci.
+        for (const [tagId, transactionIds] of batch.transactionIdsByTagId) {
+          await tx.tag.update({
+            where: { id: tagId },
+
+            data: {
+              transactions: { connect: transactionIds.map((id) => ({ id })) },
+            },
+          });
+        }
+
+        if (batch.recurringTransactions.length > 0) {
+          await tx.recurringTransaction.createMany({
+            data: batch.recurringTransactions,
+          });
+
+          await tx.recurringTransactionOccurrence.createMany({
+            data: batch.recurringOccurrences,
+          });
+        }
+
+        /*
+         * Po potvrzení jsou řádky výpisu duplicitní
+         * s vytvořenými transakcemi. Hlavička importu
+         * zůstává jako záznam, že výpis byl nahrán.
+         * Smazány jsou i řádky vyřazené z importu.
+         */
+        await tx.transactionImportRow.deleteMany({ where: { importId } });
+      },
+      // Pojistka pro velké výpisy (výchozí limit je 5 s).
+      { timeout: IMPORT_CONFIRM_TIMEOUT_MS },
+    );
 
     revalidateImportViews(walletId);
 
