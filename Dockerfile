@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim AS base
+FROM node:26-trixie-slim AS base
 
 WORKDIR /app
 
