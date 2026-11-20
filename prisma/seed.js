@@ -811,7 +811,8 @@ async function main() {
        */
       await tx.transactionImport.create({
         data: {
-          bankId: "demo-bank",
+          // Musí být podporovaná banka, jinak kontrolu importu nejde otevřít.
+          bankId: "universal",
 
           fileName: "demo-vypis.csv",
 
