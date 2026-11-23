@@ -1,5 +1,6 @@
 "use server";
 
+import { parseTransactionType } from "@/lib/transaction-type";
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 
@@ -25,7 +26,7 @@ import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "./constants";
 
 import type {
   RecurrenceFrequency,
-  RecurringTransactionType,
+  TransactionType,
   SaveRecurringTransactionInput,
   UpdateRecurringTransactionInput,
 } from "./types";
@@ -35,7 +36,7 @@ import { getDueOccurrenceSchedule } from "./recurrence";
 interface ValidatedRecurringInput {
   name: string;
   amount: number;
-  type: RecurringTransactionType;
+  type: TransactionType;
   frequency: RecurrenceFrequency;
   categoryId: string;
   nextDate: Date;
@@ -63,12 +64,6 @@ function validateAmount(amount: number): void {
     throw new ActionError(
       "Částka musí být kladné číslo s nejvýše dvěma desetinnými místy.",
     );
-  }
-}
-
-function validateType(type: RecurringTransactionType): void {
-  if (type !== "income" && type !== "expense") {
-    throw new ActionError("Neplatný typ pravidelné transakce.");
   }
 }
 
@@ -111,7 +106,7 @@ async function requireValidCategory(
   tx: Prisma.TransactionClient,
   walletId: string,
   categoryId: string,
-  type: RecurringTransactionType,
+  type: TransactionType,
 ): Promise<void> {
   const category = await tx.category.findFirst({
     where: {
@@ -140,13 +135,12 @@ function validateInput(
   const name = normalizeName(data.name);
 
   validateAmount(data.amount);
-  validateType(data.type);
   validateFrequency(data.frequency);
 
   return {
     name,
     amount: data.amount,
-    type: data.type,
+    type: parseTransactionType(data.type),
     frequency: data.frequency,
     categoryId: data.categoryId,
     nextDate: dateOnlyToUtcDate(data.nextDate),

@@ -1,8 +1,9 @@
 import type { Category } from "@prisma/client";
 import type { ParsedImportTransaction } from "../types";
+import type { TransactionType } from "@/lib/transaction-type";
 
 type CategoryKeywordRule = {
-  type: "income" | "expense";
+  type: TransactionType;
   categoryNames: string[];
   keywords: string[];
 };

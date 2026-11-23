@@ -1,11 +1,11 @@
 import type { DateOnlyString } from "@/lib/dateOnly";
 
-import type { ImportTransactionType } from "../types";
+import type { TransactionType } from "../types";
 
 interface ComparableTransaction {
   date: DateOnlyString;
   amount: number;
-  type: ImportTransactionType;
+  type: TransactionType;
 }
 
 interface ComparableImportRow extends ComparableTransaction {

@@ -77,7 +77,7 @@ test("neplatný typ transakce je odmítnut", () => {
         },
       ]),
 
-    /typ importované transakce/i,
+    /Neplatný typ transakce/,
   );
 });
 

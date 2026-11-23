@@ -1,3 +1,4 @@
+import { parseTransactionType } from "@/lib/transaction-type";
 import { RecurringTransactionStatus } from "@prisma/client";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -9,17 +10,8 @@ import { parseCategoryIconId } from "./category-icon-preset";
 import type {
   CategoriesPageData,
   Category,
-  CategoryType,
   CategoryUsageSummary,
 } from "./types";
-
-function parseCategoryType(value: string): CategoryType {
-  if (value === "income" || value === "expense") {
-    return value;
-  }
-
-  throw new Error(`Neplatný typ kategorie: ${value}`);
-}
 
 export async function getCategoriesPageData(
   walletId: string,
@@ -88,7 +80,7 @@ export async function getCategoriesPageData(
   );
 
   const categories: Category[] = records.map((record) => {
-    const type = parseCategoryType(record.type);
+    const type = parseTransactionType(record.type);
 
     const usage: CategoryUsageSummary = {
       transactions: record._count.transactions,

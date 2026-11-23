@@ -1,6 +1,9 @@
 import type { CategoryIconId } from "./category-icon-preset";
 
-export type CategoryType = "income" | "expense";
+import type { TransactionType } from "@/lib/transaction-type";
+
+// Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
+export type { TransactionType };
 
 export type DeleteCategoryResult =
   | { mode: "deleted"; usage: CategoryUsageSummary }
@@ -18,7 +21,7 @@ export interface Category {
   id: string;
   name: string;
   icon: CategoryIconId;
-  type: CategoryType;
+  type: TransactionType;
   color: string;
 
   archived: boolean;

@@ -1,3 +1,4 @@
+import { parseTransactionType } from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
 
@@ -14,18 +15,7 @@ import type {
   RecurringPageData,
   RecurringTransaction,
   RecurringTransactionStatus,
-  RecurringTransactionType,
 } from "./types";
-
-function parseRecurringTransactionType(
-  value: string,
-): RecurringTransactionType {
-  if (value === "income" || value === "expense") {
-    return value;
-  }
-
-  throw new Error(`Neplatný typ opakované transakce: ${value}`);
-}
 
 function parseRecurringTransactionStatus(
   value: string,
@@ -78,7 +68,7 @@ export async function getRecurringPageData(
   ]);
 
   const items: RecurringTransaction[] = itemsDb.map((item) => {
-    const type = parseRecurringTransactionType(item.type);
+    const type = parseTransactionType(item.type);
 
     return {
       id: item.id,
@@ -116,7 +106,7 @@ export async function getRecurringPageData(
   });
 
   const categories: CategorySelectOption[] = categoriesDb.map((category) => {
-    const type = parseRecurringTransactionType(category.type);
+    const type = parseTransactionType(category.type);
 
     return {
       id: category.id,

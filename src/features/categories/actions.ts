@@ -15,7 +15,7 @@ import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
 import type {
-  CategoryType,
+  TransactionType,
   CategoryUsageSummary,
   DeleteCategoryResult,
 } from "./types";
@@ -24,13 +24,15 @@ import { isCategoryIconId, type CategoryIconId } from "./category-icon-preset";
 
 import { parsePaletteColor } from "@/lib/defaultColors";
 
+import { parseTransactionType } from "@/lib/transaction-type";
+
 import { removeCategoryFromImportRows } from "@/features/transactions/import/pendingRows";
 
 import { MAX_CATEGORY_NAME_LENGTH } from "./constants";
 
 export interface CategoryInput {
   name: string;
-  type: CategoryType;
+  type: TransactionType;
   icon: CategoryIconId;
   color: string;
 }
@@ -48,17 +50,13 @@ function validateCategoryInput(data: CategoryInput): CategoryInput {
     );
   }
 
-  if (data.type !== "income" && data.type !== "expense") {
-    throw new ActionError("Neplatný typ kategorie.");
-  }
-
   if (!isCategoryIconId(data.icon)) {
     throw new ActionError("Neplatná ikona kategorie.");
   }
 
   return {
     name,
-    type: data.type,
+    type: parseTransactionType(data.type),
     icon: data.icon,
     color: parsePaletteColor(data.color),
   };

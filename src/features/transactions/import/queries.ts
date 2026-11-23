@@ -1,3 +1,4 @@
+import { parseTransactionType } from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
 
@@ -7,7 +8,6 @@ import { utcDateToDateOnly } from "@/lib/dateOnly";
 
 import {
   parseImportBankId,
-  parseImportTransactionType,
   parseRepeatValue,
   parseTransactionImportStatus,
 } from "./validation";
@@ -101,7 +101,7 @@ export async function getTransactionImportReviewData(
 
     amount: toNumber(row.amount),
 
-    type: parseImportTransactionType(row.type),
+    type: parseTransactionType(row.type),
 
     note: row.note,
 
@@ -148,7 +148,7 @@ export async function getTransactionImportReviewData(
 
         label: category.name,
 
-        type: parseImportTransactionType(category.type),
+        type: parseTransactionType(category.type),
       })),
 
       tags: tags.map((tag) => ({
@@ -216,7 +216,7 @@ async function getTransactionsInRowsDateRange(
 
     amount: toNumber(transaction.amount),
 
-    type: parseImportTransactionType(transaction.type),
+    type: parseTransactionType(transaction.type),
   }));
 }
 

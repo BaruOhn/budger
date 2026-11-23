@@ -1,3 +1,4 @@
+import { parseTransactionType } from "@/lib/transaction-type";
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 import { isDateOnlyString } from "@/lib/dateOnly";
@@ -6,7 +7,6 @@ import type { ImportBankId } from "../constants";
 
 import type {
   ConfirmTransactionImportRowInput,
-  ImportTransactionType,
   RepeatValue,
   TransactionImportStatus,
 } from "./types";
@@ -40,18 +40,6 @@ export function parseImportBankId(value: unknown): ImportBankId {
   }
 
   throw new ActionError(`Neplatný identifikátor banky: ${String(value)}.`);
-}
-
-export function parseImportTransactionType(
-  value: unknown,
-): ImportTransactionType {
-  if (value === "income" || value === "expense") {
-    return value;
-  }
-
-  throw new ActionError(
-    `Neplatný typ importované transakce: ${String(value)}.`,
-  );
 }
 
 export function parseRepeatValue(value: unknown): RepeatValue {
@@ -151,7 +139,7 @@ export function validateConfirmTransactionImportRows(
 
       amount: rawRow.amount,
 
-      type: parseImportTransactionType(rawRow.type),
+      type: parseTransactionType(rawRow.type),
 
       date: rawRow.date,
 

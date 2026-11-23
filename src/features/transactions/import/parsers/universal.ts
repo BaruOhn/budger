@@ -7,7 +7,7 @@ import {
   parseCzechDate,
 } from "../utils/csv";
 
-type UniversalTransactionType = "income" | "expense";
+import type { TransactionType } from "@/lib/transaction-type";
 
 export const universalParser: BankParser = {
   bankId: "universal",
@@ -81,7 +81,7 @@ function resolveTransactionType(
   rawType: string,
   rawAmount: number,
   index: number,
-): UniversalTransactionType {
+): TransactionType {
   if (!rawType) {
     return rawAmount < 0 ? "expense" : "income";
   }

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import type {
   ImportReviewCategoryOption,
   ImportReviewSummary,
-  ImportTransactionType,
+  TransactionType,
   ReviewFilter,
 } from "../types";
 import { FilterChip } from "./FilterChip";
@@ -30,7 +30,7 @@ interface ImportReviewToolbarProps {
   disableConfirm: boolean;
 
   selectedCount: number;
-  selectedType: ImportTransactionType | null;
+  selectedType: TransactionType | null;
   bulkCategories: ImportReviewCategoryOption[];
 
   onSelectVisibleRows: () => void;

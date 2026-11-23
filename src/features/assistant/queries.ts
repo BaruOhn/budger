@@ -10,6 +10,7 @@ import { toNumber, withNumberAmounts } from "@/lib/decimal";
 import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 import { resolveHistoryPeriod } from "@/lib/history/period";
+import type { TransactionType } from "@/lib/transaction-type";
 
 import { calculateBudgetSpentAmount } from "@/features/budgets/budgetSpending";
 
@@ -29,7 +30,7 @@ const LARGEST_EXPENSES_COUNT = 8;
 
 function sumOfType(
   rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
-  type: "income" | "expense",
+  type: TransactionType,
 ): number {
   return toNumber(rows.find((row) => row.type === type)?._sum.amount);
 }

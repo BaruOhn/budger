@@ -9,7 +9,7 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { HistoryPeriod } from "@/lib/history/period";
 
-import { parseTransactionType } from "./transaction-type";
+import { parseTransactionType } from "@/lib/transaction-type";
 
 import type {
   TransactionGroup,

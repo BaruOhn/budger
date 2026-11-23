@@ -9,7 +9,7 @@ import type {
   ImportReviewCategoryOption,
   ImportReviewData,
   ImportReviewSummary,
-  ImportTransactionType,
+  TransactionType,
   ReviewFilter,
   UpdateEditableImportRow,
 } from "../types";
@@ -149,7 +149,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     [rows, selectedRowIds],
   );
 
-  const selectedType = useMemo<ImportTransactionType | null>(() => {
+  const selectedType = useMemo<TransactionType | null>(() => {
     const selectedTypes = Array.from(
       new Set(selectedRows.map((row) => row.type)),
     );

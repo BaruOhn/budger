@@ -6,7 +6,10 @@ import type { CategoryPickerOption } from "@/features/categories/types";
 
 import type { MonthKey } from "@/lib/history/period";
 
-export type TransactionType = "income" | "expense";
+import type { TransactionType } from "@/lib/transaction-type";
+
+// Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
+export type { TransactionType };
 
 export interface SaveTransactionInput {
   amount: number;

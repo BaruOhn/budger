@@ -22,7 +22,7 @@ import {
   type CategoryIconId,
 } from "../category-icon-preset";
 
-import type { Category, CategoryType } from "../types";
+import type { Category, TransactionType } from "../types";
 
 import CategoryIconPicker from "./CategoryIconPicker";
 
@@ -65,7 +65,9 @@ export default function CategoryModal({
 
   const typeIsLocked = isEditing && hasUsage;
 
-  const [type, setType] = useState<CategoryType>(category?.type ?? "expense");
+  const [type, setType] = useState<TransactionType>(
+    category?.type ?? "expense",
+  );
 
   const [name, setName] = useState(category?.name ?? "");
 
@@ -166,7 +168,7 @@ export default function CategoryModal({
     });
   };
 
-  const handleTypeChange = (nextType: CategoryType) => {
+  const handleTypeChange = (nextType: TransactionType) => {
     if (typeIsLocked || isPending) {
       return;
     }

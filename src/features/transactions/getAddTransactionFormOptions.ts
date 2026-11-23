@@ -4,7 +4,7 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { AddTransactionFormOptions } from "./types";
 
-import { parseTransactionType } from "./transaction-type";
+import { parseTransactionType } from "@/lib/transaction-type";
 
 export async function getAddTransactionFormOptions(
   walletId: string,

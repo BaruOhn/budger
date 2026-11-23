@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
-import type { ImportTransactionType } from "../types";
+import type { TransactionType } from "../types";
 
 interface AmountEditorProps {
   value: string;
-  type: ImportTransactionType;
+  type: TransactionType;
   disabled: boolean;
   onAmountChange: (value: string) => void;
-  onTypeChange: (type: ImportTransactionType) => void;
+  onTypeChange: (type: TransactionType) => void;
 }
 
 export function AmountEditor({

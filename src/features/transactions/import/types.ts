@@ -6,7 +6,10 @@ import type { ImportBankId } from "../constants";
 
 export type { DateOnlyString } from "@/lib/dateOnly";
 
-export type ImportTransactionType = "income" | "expense";
+import type { TransactionType } from "@/lib/transaction-type";
+
+// Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
+export type { TransactionType };
 
 export type TransactionImportStatus = "pending" | "confirmed" | "cancelled";
 
@@ -15,7 +18,7 @@ export type RepeatValue = "none" | "weekly" | "monthly" | "yearly";
 export interface ParsedImportTransaction {
   date: DateOnlyString;
   amount: number;
-  type: ImportTransactionType;
+  type: TransactionType;
   note?: string;
   counterparty?: string;
   variableSymbol?: string;
@@ -34,7 +37,7 @@ export type ReviewFilter =
 export interface ImportReviewCategoryOption {
   value: string;
   label: string;
-  type: ImportTransactionType;
+  type: TransactionType;
 }
 
 export interface ImportReviewTagOption {
@@ -52,7 +55,7 @@ export interface ImportReviewRow {
   id: string;
   date: DateOnlyString;
   amount: number;
-  type: ImportTransactionType;
+  type: TransactionType;
   note: string | null;
   counterparty: string | null;
   variableSymbol: string | null;
@@ -93,7 +96,7 @@ export interface EditableImportRow {
   id: string;
   date: DateOnlyString;
   amount: string;
-  type: ImportTransactionType;
+  type: TransactionType;
   note: string;
   categoryId: string;
   tagIds: string[];
@@ -111,7 +114,7 @@ export interface EditableImportRow {
 export interface ConfirmTransactionImportRowInput {
   id: string;
   amount: number;
-  type: ImportTransactionType;
+  type: TransactionType;
   date: DateOnlyString;
   note?: string;
   categoryId: string;

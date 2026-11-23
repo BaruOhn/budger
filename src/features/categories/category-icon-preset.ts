@@ -1,4 +1,4 @@
-import type { CategoryType } from "./types";
+import type { TransactionType } from "./types";
 
 export const CATEGORY_ICON_GROUP_LABELS = {
   money: "Peníze a práce",
@@ -627,7 +627,9 @@ export function isCategoryIconId(value: string): value is CategoryIconId {
   return CATEGORY_ICON_BY_ID.has(value as CategoryIconId);
 }
 
-export function getDefaultCategoryIconId(type: CategoryType): CategoryIconId {
+export function getDefaultCategoryIconId(
+  type: TransactionType,
+): CategoryIconId {
   return type === "income" ? "other-income" : "other-expense";
 }
 
@@ -645,7 +647,7 @@ export function getCategoryIconDefinition(
 
 export function parseCategoryIconId(
   value: string,
-  type: CategoryType,
+  type: TransactionType,
 ): CategoryIconId {
   if (isCategoryIconId(value)) {
     return value;

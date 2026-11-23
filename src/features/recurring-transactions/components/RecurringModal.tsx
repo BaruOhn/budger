@@ -39,7 +39,7 @@ import type {
   CategorySelectOption,
   RecurrenceFrequency,
   RecurringTransaction,
-  RecurringTransactionType,
+  TransactionType,
   SaveRecurringTransactionInput,
 } from "../types";
 
@@ -101,9 +101,7 @@ export default function RecurringModal({
     item ? formatAmountInput(Math.abs(item.amount)) : "",
   );
 
-  const [type, setType] = useState<RecurringTransactionType>(
-    item?.type ?? "expense",
-  );
+  const [type, setType] = useState<TransactionType>(item?.type ?? "expense");
 
   const [frequency, setFrequency] = useState<RecurrenceFrequency>(
     item?.frequency ?? "monthly",
@@ -165,7 +163,7 @@ export default function RecurringModal({
     onClose();
   };
 
-  const changeType = (nextType: RecurringTransactionType) => {
+  const changeType = (nextType: TransactionType) => {
     if (isPending || nextType === type) {
       return;
     }

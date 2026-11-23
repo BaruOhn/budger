@@ -1,3 +1,4 @@
+import { parseTransactionType } from "@/lib/transaction-type";
 import rawDefaultCategories from "@/config/default-categories.json";
 
 import { getDefaultColor } from "@/lib/defaultColors";
@@ -7,7 +8,7 @@ import {
   type CategoryIconId,
 } from "./category-icon-preset";
 
-import type { CategoryType } from "./types";
+import type { TransactionType } from "./types";
 
 interface RawDefaultCategory {
   key: string;
@@ -20,7 +21,7 @@ interface RawDefaultCategory {
 export interface DefaultCategory {
   name: string;
   icon: CategoryIconId;
-  type: CategoryType;
+  type: TransactionType;
   color: string;
 }
 
@@ -28,17 +29,9 @@ interface DefaultCategoryDefinition extends DefaultCategory {
   key: string;
 }
 
-function parseDefaultCategoryType(value: string): CategoryType {
-  if (value === "income" || value === "expense") {
-    return value;
-  }
-
-  throw new Error(`Neplatný typ výchozí kategorie "${value}".`);
-}
-
 const definitions = (rawDefaultCategories as RawDefaultCategory[]).map(
   (definition): DefaultCategoryDefinition => {
-    const type = parseDefaultCategoryType(definition.type);
+    const type = parseTransactionType(definition.type);
 
     const icon = parseCategoryIconId(definition.icon, type);
 
