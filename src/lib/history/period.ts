@@ -1,4 +1,5 @@
 import { ActionError } from "@/lib/action-result";
+import { capitalizeFirstLetter } from "@/lib/formatters";
 
 const HISTORY_MONTH_COUNT = 12;
 export const HISTORY_TIME_ZONE = "Europe/Prague";
@@ -102,14 +103,6 @@ function formatMonthKey(value: Date): MonthKey {
   const month = String(value.getUTCMonth() + 1).padStart(2, "0");
 
   return `${year}-${month}`;
-}
-
-function capitalizeFirstLetter(value: string): string {
-  if (!value) {
-    return value;
-  }
-
-  return value.charAt(0).toLocaleUpperCase("cs-CZ") + value.slice(1);
 }
 
 function formatMonthLabel(value: Date): string {

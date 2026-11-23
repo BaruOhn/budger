@@ -1,3 +1,5 @@
+import { ActionError } from "@/lib/action-result";
+
 import {
   dateOnlyToUtcDate,
   utcDateToDateOnly,
@@ -64,20 +66,36 @@ export interface DueOccurrenceSchedule {
   hasEnded: boolean;
 }
 
-/**
- * Ověří frekvenci uloženou v databázi jako String.
+/*
+ * Záznam (ne pole) hlídá úplnost: když do typu RecurrenceFrequency
+ * přibude hodnota, TypeScript ohlásí, že tady chybí.
  */
-export function parseRecurrenceFrequency(value: string): RecurrenceFrequency {
-  if (
-    value === "daily" ||
-    value === "weekly" ||
-    value === "monthly" ||
-    value === "yearly"
-  ) {
+const RECURRENCE_FREQUENCIES: Record<RecurrenceFrequency, true> = {
+  daily: true,
+  weekly: true,
+  monthly: true,
+  yearly: true,
+};
+
+export function isRecurrenceFrequency(
+  value: unknown,
+): value is RecurrenceFrequency {
+  return (
+    typeof value === "string" && Object.hasOwn(RECURRENCE_FREQUENCIES, value)
+  );
+}
+
+/**
+ * Ověří frekvenci z databáze (ukládá se jako text) nebo z formuláře.
+ */
+export function parseRecurrenceFrequency(value: unknown): RecurrenceFrequency {
+  if (isRecurrenceFrequency(value)) {
     return value;
   }
 
-  throw new Error(`Neplatná frekvence opakované transakce: ${value}`);
+  throw new ActionError(
+    `Neplatná frekvence pravidelné platby: ${String(value)}.`,
+  );
 }
 
 function normalizeUtcDateOnly(value: Date): Date {

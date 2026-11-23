@@ -3,7 +3,11 @@ import { ChevronRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import {
+  calculatePercentage,
+  capitalizeFirstLetter,
+  formatCurrency,
+} from "@/lib/formatters";
 
 import { getBudgetRemainingLabel } from "@/features/budgets/budgetRemainingLabel";
 
@@ -102,8 +106,7 @@ export function BudgetOverview({
       <p className="mt-2 text-xs font-bold text-foreground-muted">
         {/* Překročení s haléři, aby nevzniklo „Překročeno o 0 Kč“. */}
         {isOverspent
-          ? remainingLabel.text.charAt(0).toUpperCase() +
-            remainingLabel.text.slice(1)
+          ? capitalizeFirstLetter(remainingLabel.text)
           : `Vyčerpáno ${spentPercent} %`}
       </p>
 

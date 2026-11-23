@@ -2,12 +2,12 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { DateOnlyString } from "@/lib/dateOnly";
 
-export type RecurrenceFrequency = "daily" | "weekly" | "monthly" | "yearly";
-
 import type { TransactionType } from "@/lib/transaction-type";
 
 // Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
 export type { TransactionType };
+
+export type RecurrenceFrequency = "daily" | "weekly" | "monthly" | "yearly";
 
 export type RecurringTransactionStatus = "ACTIVE" | "PAUSED" | "ENDED";
 

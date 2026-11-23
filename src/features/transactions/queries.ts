@@ -5,6 +5,8 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 
+import { capitalizeFirstLetter } from "@/lib/formatters";
+
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 
 import type { HistoryPeriod } from "@/lib/history/period";
@@ -76,8 +78,7 @@ export async function getTransactionsPageData({
       timeZone: "UTC",
     }).format(transaction.date);
 
-    const dateLabel =
-      rawDateLabel.charAt(0).toLocaleUpperCase("cs-CZ") + rawDateLabel.slice(1);
+    const dateLabel = capitalizeFirstLetter(rawDateLabel);
 
     const rawAmount = toNumber(transaction.amount);
 

@@ -23,3 +23,15 @@ export function calculatePercentage(current: number, target: number): number {
   const percentage = Math.round((current / target) * 100);
   return Math.max(0, Math.min(percentage, 100));
 }
+
+/**
+ * Převede první písmeno na velké podle českých pravidel
+ * (např. „úterý 3. listopadu“ → „Úterý 3. listopadu“).
+ */
+export function capitalizeFirstLetter(value: string): string {
+  if (!value) {
+    return value;
+  }
+
+  return value.charAt(0).toLocaleUpperCase("cs-CZ") + value.slice(1);
+}

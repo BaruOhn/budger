@@ -6,6 +6,8 @@ import { dateOnlyToUtcDate, utcDateToDateOnly } from "@/lib/dateOnly";
 import {
   getDueOccurrenceSchedule,
   getNextOccurrenceDateOnly,
+  isRecurrenceFrequency,
+  parseRecurrenceFrequency,
 } from "./recurrence";
 
 function toDateOnlyList(dates: Date[]): string[] {
@@ -203,4 +205,21 @@ test("výskyt před kotvou je odmítnut", () => {
 
     /Příští výskyt nemůže být před počátečním datem/,
   );
+});
+
+test("platné frekvence projdou, ostatní hodnoty se odmítnou", () => {
+  for (const frequency of ["daily", "weekly", "monthly", "yearly"]) {
+    assert.equal(isRecurrenceFrequency(frequency), true);
+
+    assert.equal(parseRecurrenceFrequency(frequency), frequency);
+  }
+
+  // „toString“ je vlastnost každého objektu – nesmí projít jako frekvence.
+  for (const value of ["Monthly", "", "toString", null, undefined, 7]) {
+    assert.equal(isRecurrenceFrequency(value), false);
+
+    assert.throws(() => parseRecurrenceFrequency(value), {
+      message: `Neplatná frekvence pravidelné platby: ${String(value)}.`,
+    });
+  }
 });

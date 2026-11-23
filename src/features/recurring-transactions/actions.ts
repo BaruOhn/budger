@@ -31,7 +31,10 @@ import type {
   UpdateRecurringTransactionInput,
 } from "./types";
 
-import { getDueOccurrenceSchedule } from "./recurrence";
+import {
+  getDueOccurrenceSchedule,
+  parseRecurrenceFrequency,
+} from "./recurrence";
 
 interface ValidatedRecurringInput {
   name: string;
@@ -64,19 +67,6 @@ function validateAmount(amount: number): void {
     throw new ActionError(
       "Částka musí být kladné číslo s nejvýše dvěma desetinnými místy.",
     );
-  }
-}
-
-function validateFrequency(
-  frequency: string,
-): asserts frequency is RecurrenceFrequency {
-  if (
-    frequency !== "daily" &&
-    frequency !== "weekly" &&
-    frequency !== "monthly" &&
-    frequency !== "yearly"
-  ) {
-    throw new ActionError("Neplatná frekvence pravidelné transakce.");
   }
 }
 
@@ -135,13 +125,12 @@ function validateInput(
   const name = normalizeName(data.name);
 
   validateAmount(data.amount);
-  validateFrequency(data.frequency);
 
   return {
     name,
     amount: data.amount,
     type: parseTransactionType(data.type),
-    frequency: data.frequency,
+    frequency: parseRecurrenceFrequency(data.frequency),
     categoryId: data.categoryId,
     nextDate: dateOnlyToUtcDate(data.nextDate),
     endsAt: parseOptionalEndDate(data.endsAt),
@@ -254,8 +243,6 @@ export async function updateRecurringTransaction(
       if (existing.status === RecurringTransactionStatus.ENDED) {
         throw new ActionError("Ukončenou pravidelnou transakci nelze upravit.");
       }
-
-      validateFrequency(existing.frequency);
 
       await requireValidCategory(
         tx,
@@ -450,14 +437,14 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
        * Před použitím v doménovém výpočtu ověříme,
        * že obsahuje podporovanou hodnotu.
        */
-      validateFrequency(existing.frequency);
+      const frequency = parseRecurrenceFrequency(existing.frequency);
 
       const schedule = getDueOccurrenceSchedule({
         anchorDate: existing.anchorDate,
 
         nextDate: existing.nextDate,
 
-        frequency: existing.frequency,
+        frequency,
 
         throughDate: targetDate,
 
