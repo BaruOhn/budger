@@ -5,28 +5,28 @@ import { prisma } from "@/lib/prisma";
 import { retryOnWriteConflict } from "@/lib/prisma-errors";
 
 interface TransactionOptions {
-  isolationLevel?: Prisma.TransactionIsolationLevel;
-
   // Nejdelší doba běhu transakce v ms (Prisma má výchozí 5 s).
   timeout?: number;
 }
 
 /**
- * Databázová transakce, která se při souběžném zápisu (P2034)
- * automaticky zopakuje.
+ * Databázová transakce, která se při konfliktu zápisu nebo
+ * vzájemném zablokování (P2034) automaticky zopakuje.
  *
- * Výchozí izolace je serializovatelná – změna se chová, jako by
- * žádný jiný požadavek neběžel současně.
+ * Běží ve výchozí izolaci PostgreSQL (Read Committed), stejně jako
+ * ostatní transakce v aplikaci. Souběžné požadavky se hlídají
+ * výslovně: unikátním omezením, podmíněným updatem nebo zámkem
+ * řádku (lockWalletRow).
  */
 export function runTransactionWithRetry<T>(
   operation: (tx: Prisma.TransactionClient) => Promise<T>,
-  { isolationLevel = "Serializable", timeout }: TransactionOptions = {},
+  { timeout }: TransactionOptions = {},
 ): Promise<T> {
   return retryOnWriteConflict(() =>
     // timeout se předá jen když je zadaný, jinak platí výchozí hodnota Prismy.
-    prisma.$transaction(operation, {
-      isolationLevel,
-      ...(timeout === undefined ? {} : { timeout }),
-    }),
+    prisma.$transaction(
+      operation,
+      timeout === undefined ? undefined : { timeout },
+    ),
   );
 }

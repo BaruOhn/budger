@@ -1,5 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 
+import { isForeignKeyConstraintError } from "@/lib/prisma-errors";
+
 /**
  * Výsledek server action.
  *
@@ -11,6 +13,9 @@ export type ActionResult<T = void> =
 
 const UNEXPECTED_ERROR_MESSAGE =
   "Došlo k neočekávané chybě. Zkuste to prosím znovu.";
+
+const CONCURRENT_CHANGE_MESSAGE =
+  "Související záznam byl mezitím změněn nebo smazán. Obnovte stránku a zkuste to znovu.";
 
 /**
  * Chyba, jejíž text je určený uživateli.
@@ -43,6 +48,14 @@ export async function runAction<T>(
     }
 
     console.error("[SERVER_ACTION]", error);
+
+    /*
+     * Souběžný požadavek mezitím smazal záznam, na který
+     * se akce odkazuje (např. kategorii nové transakce).
+     */
+    if (isForeignKeyConstraintError(error)) {
+      return { ok: false, error: CONCURRENT_CHANGE_MESSAGE };
+    }
 
     return { ok: false, error: UNEXPECTED_ERROR_MESSAGE };
   }

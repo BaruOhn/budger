@@ -12,6 +12,8 @@ import { isUniqueConstraintError } from "@/lib/prisma-errors";
 
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
+import { lockWalletRow } from "@/lib/row-lock";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import type { DeleteTagResult, TagUsageSummary } from "./types";
@@ -202,6 +204,13 @@ export async function deleteTag(
     await requireWalletAccess(walletId);
 
     const result = await runTransactionWithRetry(async (tx) => {
+      /*
+       * Zámek: souběžné přiřazení štítku k transakci počká, nebo
+       * se naopak dokončí dřív a započítá se do použití. Jinak by
+       * smazání nepoužitého štítku vazbu tiše odstranilo (kaskáda).
+       */
+      await lockWalletRow(tx, "tag", walletId, tagId);
+
       const { tag, usage } = await getTagUsage(tx, walletId, tagId);
 
       /*

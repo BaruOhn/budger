@@ -17,7 +17,7 @@ export function hasPrismaErrorCode(error: unknown, code: string): boolean {
 
 /**
  * P2034: databáze zrušila transakci kvůli souběžnému zápisu
- * (konflikt při serializovatelné izolaci). Stačí ji zopakovat.
+ * nebo vzájemnému zablokování (deadlock). Stačí ji zopakovat.
  */
 export function isWriteConflictError(error: unknown): boolean {
   return hasPrismaErrorCode(error, "P2034");
@@ -29,6 +29,15 @@ export function isWriteConflictError(error: unknown): boolean {
  */
 export function isUniqueConstraintError(error: unknown): boolean {
   return hasPrismaErrorCode(error, "P2002");
+}
+
+/**
+ * P2003: porušení cizího klíče – záznam, na který se odkazuje,
+ * mezitím smazal souběžný požadavek (nebo ho nelze smazat,
+ * protože se na něj odkazuje jiný záznam).
+ */
+export function isForeignKeyConstraintError(error: unknown): boolean {
+  return hasPrismaErrorCode(error, "P2003");
 }
 
 export const MAX_WRITE_CONFLICT_ATTEMPTS = 3;

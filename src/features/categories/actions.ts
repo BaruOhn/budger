@@ -14,6 +14,8 @@ import { isUniqueConstraintError } from "@/lib/prisma-errors";
 
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
+import { lockWalletRow } from "@/lib/row-lock";
+
 import type {
   TransactionType,
   CategoryUsageSummary,
@@ -176,6 +178,13 @@ export async function updateCategory(
 
     try {
       await runTransactionWithRetry(async (tx) => {
+        /*
+         * Zámek: typ se smí změnit jen u nepoužité kategorie.
+         * Souběžně ukládaná transakce s touto kategorií se buď
+         * dokončí dřív a započítá se do použití, nebo počká.
+         */
+        await lockWalletRow(tx, "category", walletId, categoryId);
+
         const existing = await tx.category.findFirst({
           where: {
             id: categoryId,
@@ -283,6 +292,13 @@ export async function deleteCategory(
     await requireWalletAccess(walletId);
 
     const result = await runTransactionWithRetry(async (tx) => {
+      /*
+       * Zámek: souběžně vytvářená transakce, rozpočet nebo plán
+       * s touto kategorií počká, nebo se dokončí dřív a započítá
+       * se do použití (kategorie se pak archivuje, ne smaže).
+       */
+      await lockWalletRow(tx, "category", walletId, categoryId);
+
       const existing = await tx.category.findFirst({
         where: {
           id: categoryId,

@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma";
 
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
+import { lockWalletRow } from "@/lib/row-lock";
+
 import type { Prisma } from "@prisma/client";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -200,6 +202,12 @@ export async function updateBudget(
     );
 
     const budget = await runTransactionWithRetry(async (tx) => {
+      /*
+       * Zámek: dvě souběžná uložení téhož rozpočtu proběhnou
+       * postupně. Jinak by se jejich limity kategorií smíchaly.
+       */
+      await lockWalletRow(tx, "budget", walletId, budgetId);
+
       const existingBudget = await tx.budget.findFirst({
         where: {
           id: budgetId,

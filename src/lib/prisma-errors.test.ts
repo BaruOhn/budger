@@ -4,6 +4,7 @@ import test from "node:test";
 
 import {
   hasPrismaErrorCode,
+  isForeignKeyConstraintError,
   isUniqueConstraintError,
   isWriteConflictError,
   retryOnWriteConflict,
@@ -17,6 +18,10 @@ test("chyby se rozpoznají podle kódu", () => {
   assert.equal(isUniqueConstraintError({ code: "P2002" }), true);
 
   assert.equal(isUniqueConstraintError(writeConflict), false);
+
+  assert.equal(isForeignKeyConstraintError({ code: "P2003" }), true);
+
+  assert.equal(isForeignKeyConstraintError({ code: "P2002" }), false);
 
   assert.equal(hasPrismaErrorCode(new Error("bez kódu"), "P2034"), false);
 

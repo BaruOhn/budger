@@ -16,6 +16,8 @@ import { prisma } from "@/lib/prisma";
 
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
+import { lockWalletRow } from "@/lib/row-lock";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
@@ -223,6 +225,14 @@ export async function updateRecurringTransaction(
     const today = getToday();
 
     await runTransactionWithRetry(async (tx) => {
+      /*
+       * Zámek: souběžné dogenerování plateb buď doběhne dřív
+       * (kontroly níže pak vidí jím vytvořené výskyty), nebo
+       * počká a při změně harmonogramu plán přeskočí, protože
+       * nextDate už neodpovídá.
+       */
+      await lockWalletRow(tx, "recurringTransaction", walletId, id);
+
       const existing = await tx.recurringTransaction.findFirst({
         where: { id, walletId },
 
@@ -386,6 +396,12 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
     const targetDate = getToday();
 
     const result = await runTransactionWithRetry(async (tx) => {
+      /*
+       * Zámek: opakované obnovení (např. dvojklik) počká
+       * a pak už uvidí aktivní plán – skončí bez chyby.
+       */
+      await lockWalletRow(tx, "recurringTransaction", walletId, id);
+
       const existing = await tx.recurringTransaction.findFirst({
         where: { id, walletId },
 
