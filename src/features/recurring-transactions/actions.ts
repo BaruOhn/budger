@@ -7,7 +7,6 @@ import { isMoneyAmount } from "@/lib/amount";
 import {
   RecurringOccurrenceStatus,
   RecurringTransactionStatus,
-  type Prisma,
 } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
@@ -17,6 +16,8 @@ import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
 import { lockWalletRow } from "@/lib/row-lock";
+
+import { requireUsableCategories } from "@/features/categories/usable-categories";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -94,33 +95,6 @@ function assertEndDateNotBefore(endsAt: Date | null, minimumDate: Date): void {
   }
 }
 
-async function requireValidCategory(
-  tx: Prisma.TransactionClient,
-  walletId: string,
-  categoryId: string,
-  type: TransactionType,
-): Promise<void> {
-  const category = await tx.category.findFirst({
-    where: {
-      id: categoryId,
-
-      walletId,
-
-      type,
-
-      archivedAt: null,
-    },
-
-    select: { id: true },
-  });
-
-  if (!category) {
-    throw new ActionError(
-      "Vybraná kategorie neexistuje, je archivovaná nebo neodpovídá typu transakce.",
-    );
-  }
-}
-
 function validateInput(
   data: SaveRecurringTransactionInput | UpdateRecurringTransactionInput,
 ): ValidatedRecurringInput {
@@ -176,12 +150,9 @@ export async function createRecurringTransaction(
     assertEndDateNotBefore(endsAt, validated.nextDate);
 
     await runTransactionWithRetry(async (tx) => {
-      await requireValidCategory(
-        tx,
-        walletId,
-        validated.categoryId,
-        validated.type,
-      );
+      await requireUsableCategories(tx, walletId, [
+        { categoryId: validated.categoryId, type: validated.type },
+      ]);
 
       return tx.recurringTransaction.create({
         data: {
@@ -254,12 +225,9 @@ export async function updateRecurringTransaction(
         throw new ActionError("Ukončenou pravidelnou transakci nelze upravit.");
       }
 
-      await requireValidCategory(
-        tx,
-        walletId,
-        validated.categoryId,
-        validated.type,
-      );
+      await requireUsableCategories(tx, walletId, [
+        { categoryId: validated.categoryId, type: validated.type },
+      ]);
 
       const scheduleChanged =
         existing.frequency !== validated.frequency ||

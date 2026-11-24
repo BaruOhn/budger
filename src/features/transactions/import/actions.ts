@@ -21,6 +21,10 @@ import { prisma } from "@/lib/prisma";
 
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
+import { requireUsableCategories } from "@/features/categories/usable-categories";
+
+import { requireUsableTags } from "@/features/tags/usable-tags";
+
 import { getParser } from "./parsers";
 
 import {
@@ -233,73 +237,20 @@ export async function confirmTransactionImport(
           }
         }
 
-        const categoryIds = Array.from(
-          new Set(validatedRows.map((row) => row.categoryId)),
+        await requireUsableCategories(
+          tx,
+          walletId,
+          validatedRows.map((row) => ({
+            categoryId: row.categoryId,
+            type: row.type,
+          })),
         );
 
-        const tagIds = Array.from(
-          new Set(validatedRows.flatMap((row) => row.tagIds)),
+        await requireUsableTags(
+          tx,
+          walletId,
+          validatedRows.flatMap((row) => row.tagIds),
         );
-
-        const [categories, tags] = await Promise.all([
-          tx.category.findMany({
-            where: {
-              walletId,
-              archivedAt: null,
-
-              id: { in: categoryIds },
-            },
-
-            select: {
-              id: true,
-
-              type: true,
-            },
-          }),
-
-          tagIds.length > 0
-            ? tx.tag.findMany({
-                where: {
-                  walletId,
-                  archivedAt: null,
-
-                  id: { in: tagIds },
-                },
-
-                select: { id: true },
-              })
-            : Promise.resolve([]),
-        ]);
-
-        if (categories.length !== categoryIds.length) {
-          throw new ActionError(
-            "Některá z vybraných kategorií neexistuje, je archivovaná nebo nepatří do této peněženky.",
-          );
-        }
-
-        if (tags.length !== tagIds.length) {
-          throw new ActionError(
-            "Jeden nebo více vybraných štítků neexistuje, je archivovaných nebo nepatří do této peněženky.",
-          );
-        }
-
-        const categoryById = new Map(
-          categories.map((category) => [category.id, category]),
-        );
-
-        for (const row of validatedRows) {
-          const category = categoryById.get(row.categoryId);
-
-          if (!category) {
-            throw new ActionError(`Kategorie řádku ${row.id} nebyla nalezena.`);
-          }
-
-          if (category.type !== row.type) {
-            throw new ActionError(
-              `Kategorie řádku ${row.id} neodpovídá typu transakce.`,
-            );
-          }
-        }
 
         /*
          * Vše se vkládá hromadně, takže počet dotazů

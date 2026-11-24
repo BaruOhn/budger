@@ -11,7 +11,10 @@ import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
 import { lockWalletRow } from "@/lib/row-lock";
 
-import type { Prisma } from "@prisma/client";
+import {
+  requireUsableCategories,
+  type CategoryUse,
+} from "@/features/categories/usable-categories";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -86,51 +89,14 @@ function normalizeCategoryLimits(
   return normalized;
 }
 
-async function requireValidExpenseCategories(
-  db: Pick<Prisma.TransactionClient, "category">,
-  walletId: string,
+// Limity rozpočtu se nastavují jen výdajovým kategoriím.
+function toExpenseCategoryUses(
   limits: NormalizedCategoryLimit[],
-  allowedArchivedCategoryIds: ReadonlySet<string> = new Set<string>(),
-): Promise<void> {
-  if (limits.length === 0) {
-    return;
-  }
-
-  const categoryIds = limits.map((limit) => limit.categoryId);
-
-  const categories = await db.category.findMany({
-    where: {
-      walletId,
-
-      type: "expense",
-
-      id: { in: categoryIds },
-    },
-
-    select: {
-      id: true,
-
-      archivedAt: true,
-    },
-  });
-
-  if (categories.length !== categoryIds.length) {
-    throw new ActionError(
-      "Jedna nebo více kategorií neexistuje, není výdajová nebo nepatří do této peněženky.",
-    );
-  }
-
-  const containsInvalidArchivedCategory = categories.some(
-    (category) =>
-      category.archivedAt !== null &&
-      !allowedArchivedCategoryIds.has(category.id),
-  );
-
-  if (containsInvalidArchivedCategory) {
-    throw new ActionError(
-      "Archivovanou kategorii nelze nově přidat do rozpočtu.",
-    );
-  }
+): CategoryUse[] {
+  return limits.map((limit) => ({
+    categoryId: limit.categoryId,
+    type: "expense",
+  }));
 }
 
 function revalidateBudgetViews(walletId: string, budgetId?: string): void {
@@ -159,7 +125,11 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
     );
 
     const budget = await runTransactionWithRetry(async (tx) => {
-      await requireValidExpenseCategories(tx, walletId, categoryLimits);
+      await requireUsableCategories(
+        tx,
+        walletId,
+        toExpenseCategoryUses(categoryLimits),
+      );
 
       return tx.budget.create({
         data: {
@@ -230,11 +200,12 @@ export async function updateBudget(
         existingBudget.categoryLimits.map((limit) => limit.categoryId),
       );
 
-      await requireValidExpenseCategories(
+      // Archivovaná kategorie smí v rozpočtu jen zůstat.
+      await requireUsableCategories(
         tx,
         walletId,
-        categoryLimits,
-        existingCategoryIds,
+        toExpenseCategoryUses(categoryLimits),
+        { allowArchived: existingCategoryIds },
       );
 
       await tx.budgetCategoryLimit.deleteMany({ where: { budgetId } });

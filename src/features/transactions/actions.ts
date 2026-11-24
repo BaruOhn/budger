@@ -9,9 +9,11 @@ import { prisma } from "@/lib/prisma";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { dateOnlyToUtcDate } from "@/lib/dateOnly";
 
-import type { SaveTransactionInput, TransactionType } from "./types";
+import type { SaveTransactionInput } from "./types";
 
-import type { Prisma } from "@prisma/client";
+import { requireUsableCategories } from "@/features/categories/usable-categories";
+
+import { requireUsableTags } from "@/features/tags/usable-tags";
 
 import {
   getEligibleBudgetIds,
@@ -43,82 +45,6 @@ function revalidateTransactionViews(
   budgetIds.forEach((budgetId) => {
     revalidatePath(`/${walletId}/rozpocty/${budgetId}`);
   });
-}
-
-type CategoryLookupClient = Pick<Prisma.TransactionClient, "category">;
-
-async function requireValidCategory(
-  db: CategoryLookupClient,
-  walletId: string,
-  categoryId: string,
-  type: TransactionType,
-  allowedArchivedCategoryId?: string,
-): Promise<void> {
-  const mayKeepArchivedCategory = categoryId === allowedArchivedCategoryId;
-
-  const category = await db.category.findFirst({
-    where: {
-      id: categoryId,
-
-      walletId,
-
-      type,
-
-      /*
-       * Archivovanou kategorii lze ponechat
-       * pouze tehdy, když jde o původní
-       * kategorii editované transakce.
-       */
-      ...(mayKeepArchivedCategory ? {} : { archivedAt: null }),
-    },
-
-    select: { id: true },
-  });
-
-  if (!category) {
-    throw new ActionError(
-      "Vybraná kategorie neexistuje, je archivovaná nebo neodpovídá typu transakce.",
-    );
-  }
-}
-
-type TagLookupClient = Pick<Prisma.TransactionClient, "tag">;
-
-async function requireValidTags(
-  db: TagLookupClient,
-  walletId: string,
-  tagIds: string[],
-  allowedArchivedTagIds: ReadonlySet<string> = new Set<string>(),
-): Promise<void> {
-  if (tagIds.length === 0) {
-    return;
-  }
-
-  const tags = await db.tag.findMany({
-    where: {
-      walletId,
-
-      id: { in: tagIds },
-    },
-
-    select: { id: true, archivedAt: true },
-  });
-
-  if (tags.length !== tagIds.length) {
-    throw new ActionError(
-      "Jeden nebo více vybraných štítků neexistuje nebo nepatří do této peněženky.",
-    );
-  }
-
-  const containsInvalidArchivedTag = tags.some(
-    (tag) => tag.archivedAt !== null && !allowedArchivedTagIds.has(tag.id),
-  );
-
-  if (containsInvalidArchivedTag) {
-    throw new ActionError(
-      "Archivovaný štítek nelze nově přiřadit k transakci.",
-    );
-  }
 }
 
 function validateTransactionInput(data: SaveTransactionInput) {
@@ -154,14 +80,11 @@ export async function createTransaction(
     const validated = validateTransactionInput(data);
 
     const result = await prisma.$transaction(async (tx) => {
-      await requireValidCategory(
-        tx,
-        walletId,
-        validated.categoryId,
-        validated.type,
-      );
+      await requireUsableCategories(tx, walletId, [
+        { categoryId: validated.categoryId, type: validated.type },
+      ]);
 
-      await requireValidTags(tx, walletId, validated.tagIds);
+      await requireUsableTags(tx, walletId, validated.tagIds);
 
       const transaction = await tx.transaction.create({
         data: {
@@ -230,17 +153,17 @@ export async function updateTransaction(
         throw new ActionError("Transakce nebyla nalezena.");
       }
 
-      await requireValidCategory(
+      // Archivovanou kategorii a štítky smí transakce jen ponechat.
+      await requireUsableCategories(
         tx,
         walletId,
-        validated.categoryId,
-        validated.type,
-        existing.categoryId,
+        [{ categoryId: validated.categoryId, type: validated.type }],
+        { allowArchived: new Set([existing.categoryId]) },
       );
 
-      const existingTagIds = new Set(existing.tags.map((tag) => tag.id));
-
-      await requireValidTags(tx, walletId, validated.tagIds, existingTagIds);
+      await requireUsableTags(tx, walletId, validated.tagIds, {
+        allowArchived: new Set(existing.tags.map((tag) => tag.id)),
+      });
 
       const oldEligibleBudgetIds = await getEligibleBudgetIds(tx, {
         walletId,
