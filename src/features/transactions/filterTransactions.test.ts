@@ -8,12 +8,16 @@ import {
   totalsByCategory,
 } from "./filterTransactions";
 
-import type { TransactionGroup, TransactionItem } from "./types";
+import type {
+  CategorizedTransactionItem,
+  TransactionGroup,
+  TransactionItem,
+} from "./types";
 
 function item(
   id: string,
-  overrides: Partial<TransactionItem> = {},
-): TransactionItem {
+  overrides: Partial<CategorizedTransactionItem> = {},
+): CategorizedTransactionItem {
   return {
     id,
     title: id,
@@ -28,6 +32,7 @@ function item(
     date: "2026-11-01",
     tagIds: [],
     excludedBudgetIds: [],
+    savingsGoalName: null,
     ...overrides,
   };
 }
@@ -109,5 +114,33 @@ test("součty podle kategorií pro jeden typ", () => {
       ["food", 100],
       ["transport", 100],
     ],
+  );
+});
+
+const deposit: TransactionItem = {
+  ...item("deposit"),
+  type: "deposit",
+  amount: -500,
+  rawAmount: 500,
+  category: "Vklad do spoření",
+  categoryId: null,
+  savingsGoalName: "Auto",
+};
+
+test("vklad do spoření nemá kategorii: filtr kategorie ho skryje", () => {
+  assert.equal(matchesFilters(deposit, { categoryIds: [], tagIds: [] }), true);
+  assert.equal(
+    matchesFilters(deposit, { categoryIds: ["food"], tagIds: [] }),
+    false,
+  );
+});
+
+test("vklad do spoření se do součtů výdajů podle kategorií nepočítá", () => {
+  assert.deepEqual(
+    totalsByCategory([lunch, deposit], "expense").map((c) => [
+      c.categoryId,
+      c.amount,
+    ]),
+    [["food", 100]],
   );
 });

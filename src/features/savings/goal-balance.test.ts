@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+
+import test from "node:test";
+
+import { netSavedAmount, netSavedByGoal } from "./goal-balance";
+
+test("naspořeno je součet vkladů minus výběrů", () => {
+  assert.equal(
+    netSavedAmount([
+      { type: "deposit", amount: 3000 },
+      { type: "deposit", amount: 2000 },
+      { type: "withdrawal", amount: 1500 },
+    ]),
+    3500,
+  );
+});
+
+test("příjmy a výdaje se do naspořené částky nepočítají", () => {
+  assert.equal(
+    netSavedAmount([
+      { type: "income", amount: 20000 },
+      { type: "expense", amount: 500 },
+      { type: "deposit", amount: 1000 },
+    ]),
+    1000,
+  );
+});
+
+test("výběry převyšující vklady dají zápornou částku (kontrola ji odmítne)", () => {
+  assert.equal(
+    netSavedAmount([
+      { type: "deposit", amount: 100 },
+      { type: "withdrawal", amount: 250 },
+    ]),
+    -150,
+  );
+});
+
+test("součet je přesný na haléře", () => {
+  assert.equal(
+    netSavedAmount([
+      { type: "deposit", amount: 0.3 },
+      { type: "withdrawal", amount: 0.1 },
+    ]),
+    0.2,
+  );
+});
+
+test("součty se počítají po cílech", () => {
+  const saved = netSavedByGoal([
+    { savingsGoalId: "car", type: "deposit", amount: 5000 },
+    { savingsGoalId: "car", type: "withdrawal", amount: 1000 },
+    { savingsGoalId: "trip", type: "deposit", amount: 700 },
+    { savingsGoalId: null, type: "expense", amount: 99 },
+  ]);
+
+  assert.equal(saved.get("car"), 4000);
+  assert.equal(saved.get("trip"), 700);
+  assert.equal(saved.has("other"), false);
+});

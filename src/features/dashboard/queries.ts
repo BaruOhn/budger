@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { roundMoneyAmount } from "@/lib/amount";
-import { toNumber } from "@/lib/decimal";
+import { toNumber, withNumberAmounts } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { getAddTransactionFormOptions } from "@/features/transactions/getAddTransactionFormOptions";
 import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
+import { netSavedAmount } from "@/features/savings/goal-balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
 
@@ -102,7 +103,8 @@ export async function getDashboardData({
         ? prisma.savingsGoal.findFirst({
             where: { walletId },
 
-            include: { contributions: { select: { amount: true } } },
+            // Vklady a výběry cíle jsou jeho transakce.
+            include: { transactions: { select: { type: true, amount: true } } },
 
             orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
           })
@@ -113,6 +115,9 @@ export async function getDashboardData({
 
   let totalIncome = 0;
   let totalExpenses = 0;
+
+  // Vklady a výběry ze spoření za měsíc – nejsou to příjmy ani výdaje.
+  const savingsMovements: { type: string; amount: number }[] = [];
 
   /*
    * Do rozpočtové karty se započítají výdaje kategorií aktivního
@@ -134,6 +139,7 @@ export async function getDashboardData({
     }
 
     if (transaction.type !== "expense") {
+      savingsMovements.push({ type: transaction.type, amount });
       return;
     }
 
@@ -143,7 +149,8 @@ export async function getDashboardData({
      */
     totalExpenses += amount;
 
-    if (!activeBudget) {
+    // Výdaj má kategorii vždy (CHECK v databázi); kontrola je pro TypeScript.
+    if (!activeBudget || transaction.categoryId === null) {
       return;
     }
 
@@ -232,12 +239,7 @@ export async function getDashboardData({
   const savingsGoal = latestGoal
     ? {
         name: latestGoal.name,
-        savedAmount: roundMoneyAmount(
-          latestGoal.contributions.reduce(
-            (sum, contribution) => sum + toNumber(contribution.amount),
-            0,
-          ),
-        ),
+        savedAmount: netSavedAmount(withNumberAmounts(latestGoal.transactions)),
         targetAmount: toNumber(latestGoal.targetAmount),
       }
     : null;
@@ -252,7 +254,9 @@ export async function getDashboardData({
           // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
           income: roundMoneyAmount(totalIncome),
           expenses: roundMoneyAmount(totalExpenses),
+          // Bilance je příjmy − výdaje; odložené peníze se ukazují zvlášť.
           balance: roundMoneyAmount(totalIncome - totalExpenses),
+          saved: netSavedAmount(savingsMovements),
         }
       : null,
 

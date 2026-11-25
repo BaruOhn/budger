@@ -15,6 +15,8 @@ import { requireUsableCategories } from "@/features/categories/usable-categories
 
 import { requireUsableTags } from "@/features/tags/usable-tags";
 
+import { withSavingsGoalBalanceCheck } from "@/features/savings/goal-movements";
+
 import {
   getEligibleBudgetIds,
   syncTransactionBudgetExclusions,
@@ -41,6 +43,9 @@ function revalidateTransactionViews(
   revalidatePath(`/${walletId}/transakce`);
 
   revalidatePath(`/${walletId}/rozpocty`);
+
+  // Smazaná transakce mohla být vkladem nebo výběrem ze spoření.
+  revalidatePath(`/${walletId}/sporeni`);
 
   budgetIds.forEach((budgetId) => {
     revalidatePath(`/${walletId}/rozpocty/${budgetId}`);
@@ -144,6 +149,7 @@ export async function updateTransaction(
           type: true,
           date: true,
           categoryId: true,
+          savingsGoalId: true,
 
           tags: { select: { id: true } },
         },
@@ -151,6 +157,13 @@ export async function updateTransaction(
 
       if (!existing) {
         throw new ActionError("Transakce nebyla nalezena.");
+      }
+
+      // Vklad a výběr nemají kategorii a upravují se na stránce Spoření.
+      if (existing.savingsGoalId !== null || existing.categoryId === null) {
+        throw new ActionError(
+          "Vklad nebo výběr ze spoření upravte na stránce Spoření.",
+        );
       }
 
       // Archivovanou kategorii a štítky smí transakce jen ponechat.
@@ -223,11 +236,24 @@ export async function deleteTransaction(
           type: true,
           date: true,
           categoryId: true,
+          savingsGoalId: true,
         },
       });
 
       if (!transaction) {
         throw new ActionError("Transakce nebyla nalezena.");
+      }
+
+      // Vklad nebo výběr: smazání nesmí cíli nechat záporný zůstatek.
+      if (transaction.savingsGoalId !== null) {
+        await withSavingsGoalBalanceCheck(
+          tx,
+          walletId,
+          transaction.savingsGoalId,
+          () => tx.transaction.delete({ where: { id: transaction.id } }),
+        );
+
+        return [];
       }
 
       const budgetIds = await getEligibleBudgetIds(tx, {

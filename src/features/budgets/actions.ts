@@ -261,10 +261,13 @@ export async function setBudgetTransactionIncluded(
         throw new ActionError("Rozpočet nebo transakce nebyly nalezeny.");
       }
 
-      const categoryIsIncluded = budgetTracksCategory(
-        budget.categoryLimits.map((limit) => limit.categoryId),
-        transaction.categoryId,
-      );
+      // Vklad a výběr ze spoření nemají kategorii a do rozpočtů nepatří.
+      const categoryIsIncluded =
+        transaction.categoryId !== null &&
+        budgetTracksCategory(
+          budget.categoryLimits.map((limit) => limit.categoryId),
+          transaction.categoryId,
+        );
 
       const dateIsIncluded =
         transaction.date >= budget.startDate &&

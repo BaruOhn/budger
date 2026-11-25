@@ -737,9 +737,21 @@ async function main() {
       });
 
       /*
-       * Globální cíle spoření s příspěvky
-       * rozloženými přes několik měsíců.
+       * Globální cíle spoření s vklady rozloženými přes několik měsíců.
+       * Vklad ("deposit") a výběr ("withdrawal") jsou transakce bez
+       * kategorie navázané na cíl (rozhodnutí 2).
        */
+      const movement = (type, savingsGoalId, amount, date) => ({
+        amount,
+        date,
+        type,
+        walletId: wallet.id,
+        savingsGoalId,
+      });
+
+      const contribution = (savingsGoalId, amount, date) =>
+        movement("deposit", savingsGoalId, amount, date);
+
       const vacationGoal = await tx.savingsGoal.create({
         data: {
           name: "Dovolená",
@@ -748,31 +760,6 @@ async function main() {
 
           walletId: wallet.id,
         },
-      });
-
-      await tx.savingsContribution.createMany({
-        data: [
-          {
-            amount: 5000,
-            date: dateInMonth(-5, 8),
-            savingsGoalId: vacationGoal.id,
-          },
-          {
-            amount: 4500,
-            date: dateInMonth(-3, 12),
-            savingsGoalId: vacationGoal.id,
-          },
-          {
-            amount: 6000,
-            date: dateInMonth(-1, 18),
-            savingsGoalId: vacationGoal.id,
-          },
-          {
-            amount: 3500,
-            date: dateInCurrentMonth(10),
-            savingsGoalId: vacationGoal.id,
-          },
-        ],
       });
 
       const reserveGoal = await tx.savingsGoal.create({
@@ -785,23 +772,18 @@ async function main() {
         },
       });
 
-      await tx.savingsContribution.createMany({
+      await tx.transaction.createMany({
         data: [
-          {
-            amount: 10000,
-            date: dateInMonth(-4, 5),
-            savingsGoalId: reserveGoal.id,
-          },
-          {
-            amount: 8000,
-            date: dateInMonth(-2, 15),
-            savingsGoalId: reserveGoal.id,
-          },
-          {
-            amount: 7000,
-            date: dateInCurrentMonth(16),
-            savingsGoalId: reserveGoal.id,
-          },
+          contribution(vacationGoal.id, 5000, dateInMonth(-5, 8)),
+          contribution(vacationGoal.id, 4500, dateInMonth(-3, 12)),
+          contribution(vacationGoal.id, 6000, dateInMonth(-1, 18)),
+          contribution(vacationGoal.id, 3500, dateInCurrentMonth(10)),
+
+          contribution(reserveGoal.id, 10000, dateInMonth(-4, 5)),
+          contribution(reserveGoal.id, 8000, dateInMonth(-2, 15)),
+          // Železná rezerva: část peněz se vrátila do peněženky.
+          movement("withdrawal", reserveGoal.id, 3000, dateInMonth(-1, 20)),
+          contribution(reserveGoal.id, 7000, dateInCurrentMonth(16)),
         ],
       });
 

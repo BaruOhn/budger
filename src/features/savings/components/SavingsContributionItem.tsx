@@ -1,4 +1,4 @@
-import { Edit2, PlusCircle, Trash2 } from "lucide-react";
+import { Edit2, MinusCircle, PlusCircle, Trash2 } from "lucide-react";
 
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,10 @@ export default function SavingsContributionItem({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const isDeposit = item.type === "deposit";
+
+  const kindLabel = isDeposit ? "vklad" : "výběr";
+
   return (
     <li
       className={cn(
@@ -49,7 +53,7 @@ export default function SavingsContributionItem({
             "hover:bg-primary-subtle",
             "hover:text-primary",
           )}
-          aria-label={`Upravit vklad ${item.label}`}
+          aria-label={`Upravit ${kindLabel} ${item.label}`}
         >
           <Edit2 size={16} />
         </button>
@@ -65,7 +69,7 @@ export default function SavingsContributionItem({
             "hover:bg-danger-subtle",
             "hover:text-danger",
           )}
-          aria-label={`Smazat vklad ${item.label}`}
+          aria-label={`Smazat ${kindLabel} ${item.label}`}
         >
           <Trash2 size={16} />
         </button>
@@ -83,15 +87,18 @@ export default function SavingsContributionItem({
         )}
       >
         <div
-          className="
-            flex size-11
-            items-center justify-center
-            rounded-3xl
-            bg-success-subtle
-            text-success
-          "
+          className={cn(
+            "flex size-11 items-center justify-center rounded-3xl",
+            isDeposit
+              ? "bg-success-subtle text-success"
+              : "bg-surface-subtle text-foreground-muted",
+          )}
         >
-          <PlusCircle size={22} strokeWidth={2.5} />
+          {isDeposit ? (
+            <PlusCircle size={22} strokeWidth={2.5} />
+          ) : (
+            <MinusCircle size={22} strokeWidth={2.5} />
+          )}
         </div>
 
         <div className="min-w-0">
@@ -101,8 +108,14 @@ export default function SavingsContributionItem({
         </div>
 
         <div className="shrink-0 text-right">
-          <p className="text-base font-black text-success md:text-lg">
-            + {formatCurrency(item.amount)}
+          <p
+            className={cn(
+              "text-base font-black md:text-lg",
+              isDeposit ? "text-success" : "text-foreground",
+            )}
+          >
+            {isDeposit ? "+ " : "− "}
+            {formatCurrency(item.amount)}
           </p>
         </div>
       </div>

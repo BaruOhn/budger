@@ -7,6 +7,13 @@ import { utcDateToDateOnly } from "@/lib/dateOnly";
 
 import type { HistoryPeriod } from "@/lib/history/period";
 
+import {
+  isSavingsMovementType,
+  parseTransactionKind,
+} from "@/lib/transaction-type";
+
+import { netSavedByGoal } from "./goal-balance";
+
 import type { SavingsContributionItem, SavingsPageData } from "./types";
 
 interface GetSavingsPageDataInput {
@@ -18,7 +25,7 @@ interface GetSavingsPageDataInput {
 /**
  * Cíle a jejich celkový progress jsou globální.
  *
- * Seznam vkladů obsahuje pouze příspěvky
+ * Seznam obsahuje pouze vklady a výběry
  * z právě vybraného měsíce.
  */
 export async function getSavingsPageData({
@@ -43,13 +50,13 @@ export async function getSavingsPageData({
 
   const [totalsDb, monthlyContributionsDb] = await Promise.all([
     /*
-     * Globální součet všech vkladů.
-     * Není omezen vybraným měsícem.
+     * Globální součet vkladů a výběrů (vklady a výběry jsou
+     * transakce s vyplněným cílem). Není omezen vybraným měsícem.
      */
-    prisma.savingsContribution.groupBy({
-      by: ["savingsGoalId"],
+    prisma.transaction.groupBy({
+      by: ["savingsGoalId", "type"],
 
-      where: { savingsGoalId: { in: goalIds } },
+      where: { walletId, savingsGoalId: { in: goalIds } },
 
       _sum: { amount: true },
     }),
@@ -58,8 +65,10 @@ export async function getSavingsPageData({
      * Historický seznam pouze pro
      * právě zvolený měsíc.
      */
-    prisma.savingsContribution.findMany({
+    prisma.transaction.findMany({
       where: {
+        walletId,
+
         savingsGoalId: { in: goalIds },
 
         date: {
@@ -71,19 +80,35 @@ export async function getSavingsPageData({
 
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
 
-      select: { id: true, amount: true, date: true, savingsGoalId: true },
+      select: {
+        id: true,
+        type: true,
+        amount: true,
+        date: true,
+        savingsGoalId: true,
+      },
     }),
   ]);
 
-  const totalByGoal = new Map(
-    totalsDb.map(
-      (row) => [row.savingsGoalId, toNumber(row._sum.amount)] as const,
-    ),
+  // Naspořeno = vklady − výběry.
+  const totalByGoal = netSavedByGoal(
+    totalsDb.map((row) => ({
+      savingsGoalId: row.savingsGoalId,
+      type: row.type,
+      amount: toNumber(row._sum.amount),
+    })),
   );
 
   const contributionsByGoal = new Map<string, SavingsContributionItem[]>();
 
   monthlyContributionsDb.forEach((contribution) => {
+    const type = parseTransactionKind(contribution.type);
+
+    // Dotaz vrací jen pohyby cílů; kontrola zúží typy pro TypeScript.
+    if (!contribution.savingsGoalId || !isSavingsMovementType(type)) {
+      return;
+    }
+
     const itemDate = new Intl.DateTimeFormat("cs-CZ", {
       day: "numeric",
       month: "long",
@@ -93,7 +118,9 @@ export async function getSavingsPageData({
     const item: SavingsContributionItem = {
       id: contribution.id,
 
-      label: `Vklad (${itemDate})`,
+      type,
+
+      label: `${type === "deposit" ? "Vklad" : "Výběr"} (${itemDate})`,
 
       amount: toNumber(contribution.amount),
 

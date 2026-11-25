@@ -11,7 +11,7 @@ import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
 import type {
   AddTransactionFormOptions,
   TransactionCategoryOption,
-  TransactionItem,
+  CategorizedTransactionItem,
   TransactionType,
 } from "../types";
 
@@ -50,7 +50,8 @@ interface AddTransactionModalProps {
   onClose: () => void;
   options: AddTransactionFormOptions;
   walletId: string;
-  transactionToEdit?: TransactionItem | null;
+  // Jen příjem nebo výdaj; vklad a výběr se upravují na stránce Spoření.
+  transactionToEdit?: CategorizedTransactionItem | null;
 }
 
 export default function AddTransactionModal({

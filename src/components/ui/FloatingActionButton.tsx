@@ -5,7 +5,14 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Plus, FileUp, PenSquare, Target, LucideIcon } from "lucide-react";
+import {
+  Plus,
+  Minus,
+  FileUp,
+  PenSquare,
+  Target,
+  LucideIcon,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
@@ -13,7 +20,7 @@ import { Button } from "./Button";
 interface FloatingActionItem {
   readonly id: string;
   readonly label: string;
-  readonly icon: "upload" | "edit" | "target" | "plus";
+  readonly icon: "upload" | "edit" | "target" | "plus" | "minus";
   readonly href?: string;
 }
 
@@ -28,6 +35,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   edit: PenSquare,
   target: Target,
   plus: Plus,
+  minus: Minus,
 };
 
 export default function FloatingActionButton({

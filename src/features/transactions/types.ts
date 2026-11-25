@@ -6,7 +6,10 @@ import type { CategoryPickerOption } from "@/features/categories/types";
 
 import type { MonthKey } from "@/lib/history/period";
 
-import type { TransactionType } from "@/lib/transaction-type";
+import type {
+  SavingsMovementType,
+  TransactionType,
+} from "@/lib/transaction-type";
 
 // Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
 export type { TransactionType };
@@ -21,15 +24,16 @@ export interface SaveTransactionInput {
   excludedBudgetIds?: string[];
 }
 
-export interface TransactionItem {
+interface TransactionItemBase {
   id: string;
   title: string;
+
+  // Se znaménkem: kladná přidává volné peníze, záporná je ubírá.
   amount: number;
   rawAmount: number;
-  type: TransactionType;
 
+  // Název kategorie, u spoření popis pohybu („Vklad do spoření“).
   category: string;
-  categoryId: string;
   categoryColor: string;
   icon: CategoryIconId;
 
@@ -39,6 +43,22 @@ export interface TransactionItem {
 
   excludedBudgetIds: string[];
 }
+
+// Příjem nebo výdaj s kategorií.
+export interface CategorizedTransactionItem extends TransactionItemBase {
+  type: TransactionType;
+  categoryId: string;
+  savingsGoalName: null;
+}
+
+// Vklad do cíle spoření nebo výběr z něj – bez kategorie, upravuje se na stránce Spoření.
+export interface SavingsMovementItem extends TransactionItemBase {
+  type: SavingsMovementType;
+  categoryId: null;
+  savingsGoalName: string;
+}
+
+export type TransactionItem = CategorizedTransactionItem | SavingsMovementItem;
 
 export interface TransactionGroup {
   id: string;

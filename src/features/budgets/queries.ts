@@ -10,6 +10,8 @@ import { utcDateToMonthKey, type HistoryPeriod } from "@/lib/history/period";
 
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 
+import { hasCategory } from "@/lib/transaction-type";
+
 import { calculateBudgetSpentAmount } from "./budgetSpending";
 
 import type {
@@ -85,6 +87,9 @@ export async function getBudgetsPageData({
     }),
   ]);
 
+  // Výdaje mají vždy kategorii; filtr to jen potvrdí TypeScriptu.
+  const expenses = withNumberAmounts(transactionsDb.filter(hasCategory));
+
   const budgets: BudgetItem[] = budgetsDb.map((budget) => {
     const categoryLimits: Record<string, number> = {};
 
@@ -92,10 +97,7 @@ export async function getBudgetsPageData({
       categoryLimits[limit.categoryId] = toNumber(limit.amount);
     });
 
-    const spentAmount = calculateBudgetSpentAmount(
-      budget,
-      withNumberAmounts(transactionsDb),
-    );
+    const spentAmount = calculateBudgetSpentAmount(budget, expenses);
 
     return {
       id: budget.id,
@@ -166,7 +168,7 @@ export async function getBudgetDetailData(
    * Rozpočet bez kategorií je celkový a sleduje všechny výdaje
    * měsíce, proto se filtr podle kategorie vynechá.
    */
-  const trackedTransactionsDb = await prisma.transaction.findMany({
+  const trackedRowsDb = await prisma.transaction.findMany({
     where: {
       walletId,
       type: "expense",
@@ -194,6 +196,9 @@ export async function getBudgetDetailData(
 
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
   });
+
+  // Výdaje mají vždy kategorii; filtr to jen potvrdí TypeScriptu.
+  const trackedTransactionsDb = trackedRowsDb.filter(hasCategory);
 
   /*
    * Záznam vyloučené transakce zůstává zachovaný.

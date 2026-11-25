@@ -11,7 +11,17 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { HistoryPeriod } from "@/lib/history/period";
 
-import { parseTransactionType } from "@/lib/transaction-type";
+import {
+  addsToWallet,
+  hasCategory,
+  parseTransactionKind,
+} from "@/lib/transaction-type";
+
+import {
+  SAVINGS_MOVEMENT_COLOR,
+  SAVINGS_MOVEMENT_ICON,
+  SAVINGS_MOVEMENT_LABELS,
+} from "@/features/savings/savings-display";
 
 import type {
   TransactionGroup,
@@ -57,6 +67,8 @@ export async function getTransactionsPageData({
         tags: true,
 
         budgetExclusions: { select: { budgetId: true } },
+
+        savingsGoal: { select: { name: true } },
       },
     }),
 
@@ -66,7 +78,7 @@ export async function getTransactionsPageData({
   const groupsMap = new Map<string, TransactionGroup>();
 
   transactionsDb.forEach((transaction) => {
-    const type = parseTransactionType(transaction.type);
+    const type = parseTransactionKind(transaction.type);
 
     const dateString = utcDateToDateOnly(transaction.date);
 
@@ -82,20 +94,14 @@ export async function getTransactionsPageData({
 
     const rawAmount = toNumber(transaction.amount);
 
-    const displayAmount =
-      type === "expense" ? -Math.abs(rawAmount) : Math.abs(rawAmount);
+    const displayAmount = addsToWallet(type)
+      ? Math.abs(rawAmount)
+      : -Math.abs(rawAmount);
 
-    const item: TransactionItem = {
+    const common = {
       id: transaction.id,
-      title: transaction.note || transaction.category.name,
       amount: displayAmount,
       rawAmount,
-      type,
-
-      category: transaction.category.name,
-      categoryId: transaction.categoryId,
-      categoryColor: transaction.category.color,
-      icon: parseCategoryIconId(transaction.category.icon, type),
 
       note: transaction.note || "",
       date: dateString,
@@ -105,6 +111,42 @@ export async function getTransactionsPageData({
         (exclusion) => exclusion.budgetId,
       ),
     };
+
+    let item: TransactionItem;
+
+    if (type === "deposit" || type === "withdrawal") {
+      // Vklad a výběr nemají kategorii; jmenují se podle cíle spoření.
+      const goalName = transaction.savingsGoal?.name ?? "";
+
+      item = {
+        ...common,
+        type,
+        title: transaction.note || goalName,
+
+        category: SAVINGS_MOVEMENT_LABELS[type],
+        categoryId: null,
+        categoryColor: SAVINGS_MOVEMENT_COLOR,
+        icon: SAVINGS_MOVEMENT_ICON,
+
+        savingsGoalName: goalName,
+      };
+    } else if (hasCategory(transaction)) {
+      item = {
+        ...common,
+        type,
+        title: transaction.note || transaction.category.name,
+
+        category: transaction.category.name,
+        categoryId: transaction.categoryId,
+        categoryColor: transaction.category.color,
+        icon: parseCategoryIconId(transaction.category.icon, type),
+
+        savingsGoalName: null,
+      };
+    } else {
+      // Nenastane: příjem a výdaj mají kategorii vždy (CHECK v databázi).
+      return;
+    }
 
     const existingGroup = groupsMap.get(dateString);
 

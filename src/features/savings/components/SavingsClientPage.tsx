@@ -14,7 +14,9 @@ import ContributionModal from "./ContributionModal";
 
 import { SavingsContributionItem, SavingsPageData } from "../types";
 
-import { deleteContribution, deleteSavingsGoal } from "../actions";
+import { deleteSavingsGoal, deleteSavingsMovement } from "../actions";
+
+import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import type { MonthKey } from "@/lib/history/period";
 
@@ -44,6 +46,10 @@ export default function SavingsClientPage({
   const [contributionToEdit, setContributionToEdit] =
     useState<SavingsContributionItem | null>(null);
 
+  // Vklad, nebo výběr – podle položky zvolené v menu.
+  const [newMovementType, setNewMovementType] =
+    useState<SavingsMovementType>("deposit");
+
   const resolvedActiveIndex =
     data.length > 0 ? Math.min(activeIndex, data.length - 1) : 0;
 
@@ -55,8 +61,11 @@ export default function SavingsClientPage({
       return;
     }
 
-    if (actionId === "add-contribution") {
+    if (actionId === "add-contribution" || actionId === "add-withdrawal") {
       setContributionToEdit(null);
+      setNewMovementType(
+        actionId === "add-contribution" ? "deposit" : "withdrawal",
+      );
       setIsContributionModalOpen(true);
     }
   };
@@ -71,7 +80,7 @@ export default function SavingsClientPage({
 
   const handleDeleteGoal = async (goalId: string) => {
     const confirmed = confirm(
-      "Opravdu chcete smazat tento cíl a všechny jeho vklady?",
+      "Opravdu chcete smazat tento cíl i všechny jeho vklady a výběry? Naspořená částka se vrátí mezi volné peníze peněženky.",
     );
 
     if (!confirmed) {
@@ -94,13 +103,13 @@ export default function SavingsClientPage({
   };
 
   const handleDeleteContribution = async (contributionId: string) => {
-    const confirmed = confirm("Opravdu chcete tento vklad smazat?");
+    const confirmed = confirm("Opravdu chcete tento záznam smazat?");
 
     if (!confirmed) {
       return;
     }
 
-    const result = await deleteContribution(walletId, contributionId);
+    const result = await deleteSavingsMovement(walletId, contributionId);
 
     if (!result.ok) {
       alert(result.error);
@@ -224,11 +233,11 @@ export default function SavingsClientPage({
             </div>
 
             <p className="font-bold text-foreground">
-              Žádné vklady v tomto měsíci
+              Žádné vklady ani výběry v tomto měsíci
             </p>
 
             <p className="mt-1 text-sm font-medium text-foreground-muted">
-              Pro období {monthLabel} nebyl zaznamenán žádný vklad.
+              Pro období {monthLabel} nebyl zaznamenán žádný vklad ani výběr.
             </p>
           </div>
         )}
@@ -237,6 +246,7 @@ export default function SavingsClientPage({
       <FloatingActionButton
         actions={[
           { id: "add-contribution", label: "Přidat vklad", icon: "plus" },
+          { id: "add-withdrawal", label: "Vybrat peníze", icon: "minus" },
           {
             id: "create-saving-goal",
             label: "Nový cíl spoření",
@@ -260,6 +270,7 @@ export default function SavingsClientPage({
         walletId={walletId}
         goalId={currentData.goal.id}
         monthKey={monthKey}
+        movementType={newMovementType}
         contributionToEdit={contributionToEdit}
       />
     </>

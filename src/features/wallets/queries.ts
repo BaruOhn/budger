@@ -13,8 +13,8 @@ import type { WalletData } from "./types";
  * Peněženky přihlášeného uživatele včetně zůstatků.
  *
  * Zůstatek počítá databáze (SUM podle peněženky a typu transakce),
- * takže se do aplikace přenese nejvýš jeden řádek za příjmy a jeden
- * za výdaje každé peněženky, ne všechny transakce.
+ * takže se do aplikace přenese nejvýš jeden řádek za každý typ
+ * transakce (příjmy, výdaje, vklady, výběry), ne všechny transakce.
  */
 export async function getWallets(): Promise<WalletData[]> {
   const userId = await requireUserId();

@@ -9,6 +9,9 @@ export interface DashboardSummary {
   income: number;
   expenses: number;
   balance: number;
+
+  // Odloženo do spoření (vklady − výběry); může být i záporné.
+  saved: number;
 }
 
 export interface DashboardBudgetCategory {

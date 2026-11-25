@@ -4,7 +4,10 @@ import test from "node:test";
 
 import {
   TRANSACTION_TYPES,
+  addsToWallet,
+  hasCategory,
   isTransactionType,
+  parseTransactionKind,
   parseTransactionType,
 } from "./transaction-type";
 
@@ -24,4 +27,32 @@ test("jiná hodnota se odmítne", () => {
       message: `Neplatný typ transakce: ${String(value)}.`,
     });
   }
+});
+
+test("vklad a výběr nejsou příjem ani výdaj, ale platný typ transakce", () => {
+  for (const type of ["deposit", "withdrawal"] as const) {
+    assert.equal(isTransactionType(type), false);
+
+    assert.equal(parseTransactionKind(type), type);
+  }
+
+  assert.throws(() => parseTransactionKind("transfer"), {
+    message: "Neplatný typ transakce: transfer.",
+  });
+});
+
+test("příjem a výběr ze spoření přidávají volné peníze, výdaj a vklad ubírají", () => {
+  assert.equal(addsToWallet("income"), true);
+  assert.equal(addsToWallet("withdrawal"), true);
+  assert.equal(addsToWallet("expense"), false);
+  assert.equal(addsToWallet("deposit"), false);
+});
+
+test("hasCategory propustí jen transakci s kategorií", () => {
+  assert.equal(
+    hasCategory({ categoryId: "food", category: { name: "Jídlo" } }),
+    true,
+  );
+  assert.equal(hasCategory({ categoryId: null, category: null }), false);
+  assert.equal(hasCategory({ categoryId: "food" }), true);
 });

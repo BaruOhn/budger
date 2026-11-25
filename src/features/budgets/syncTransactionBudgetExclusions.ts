@@ -7,7 +7,8 @@ interface TransactionSnapshot {
   walletId: string;
   type: string;
   date: Date;
-  categoryId: string;
+  // Vklad a výběr ze spoření kategorii nemají.
+  categoryId: string | null;
 }
 
 interface SyncInput {
@@ -46,7 +47,8 @@ export async function getEligibleBudgetIds(
     throw new Error("Transakce nepatří do zadané peněženky.");
   }
 
-  if (transaction.type !== "expense") {
+  // Výdaj má kategorii vždy (CHECK v databázi); kontrola je pro TypeScript.
+  if (transaction.type !== "expense" || transaction.categoryId === null) {
     return [];
   }
 

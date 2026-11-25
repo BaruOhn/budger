@@ -33,9 +33,10 @@ export function matchesFilters(
   item: TransactionItem,
   filters: TransactionFilters,
 ): boolean {
+  // Vklad a výběr ze spoření kategorii nemají, filtr kategorie je skryje.
   const matchesCategory =
     filters.categoryIds.length === 0 ||
-    filters.categoryIds.includes(item.categoryId);
+    (item.categoryId !== null && filters.categoryIds.includes(item.categoryId));
 
   const matchesTag =
     filters.tagIds.length === 0 ||

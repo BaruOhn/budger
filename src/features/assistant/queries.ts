@@ -10,9 +10,14 @@ import { toNumber, withNumberAmounts } from "@/lib/decimal";
 import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 import { resolveHistoryPeriod } from "@/lib/history/period";
-import type { TransactionType } from "@/lib/transaction-type";
+import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
 import { calculateBudgetSpentAmount } from "@/features/budgets/budgetSpending";
+
+import {
+  netSavedAmount,
+  netSavedByGoal,
+} from "@/features/savings/goal-balance";
 
 import type {
   AssistantCategoryExpense,
@@ -33,6 +38,15 @@ function sumOfType(
   type: TransactionType,
 ): number {
   return toNumber(rows.find((row) => row.type === type)?._sum.amount);
+}
+
+// Odloženo za období: vklady minus výběry ze spoření.
+function savedOfTotals(
+  rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
+): number {
+  return netSavedAmount(
+    rows.map((row) => ({ type: row.type, amount: toNumber(row._sum.amount) })),
+  );
 }
 
 /**
@@ -108,9 +122,10 @@ export async function getAssistantWalletContext(
       orderBy: { createdAt: "desc" },
     }),
 
-    prisma.savingsContribution.groupBy({
-      by: ["savingsGoalId"],
-      where: { savingsGoal: { walletId } },
+    // Vklady a výběry jsou transakce s vyplněným cílem.
+    prisma.transaction.groupBy({
+      by: ["savingsGoalId", "type"],
+      where: { walletId, savingsGoalId: { not: null } },
       _sum: { amount: true },
     }),
 
@@ -138,7 +153,7 @@ export async function getAssistantWalletContext(
   ]);
 
   // Částky jako čísla, aby se s nimi dalo dál počítat.
-  const monthExpenses = withNumberAmounts(monthExpenseRows);
+  const monthExpenses = withNumberAmounts(monthExpenseRows.filter(hasCategory));
 
   const categoryExpenses = new Map<string, AssistantCategoryExpense>();
 
@@ -155,8 +170,12 @@ export async function getAssistantWalletContext(
     }
   }
 
-  const savedByGoal = new Map(
-    savingsTotals.map((row) => [row.savingsGoalId, toNumber(row._sum.amount)]),
+  const savedByGoal = netSavedByGoal(
+    savingsTotals.map((row) => ({
+      savingsGoalId: row.savingsGoalId,
+      type: row.type,
+      amount: toNumber(row._sum.amount),
+    })),
   );
 
   const currentMonthIncome = sumOfType(monthTotals, "income");
@@ -175,11 +194,13 @@ export async function getAssistantWalletContext(
       currentMonthBalance: roundMoneyAmount(
         currentMonthIncome - currentMonthExpenses,
       ),
+      currentMonthSaved: savedOfTotals(monthTotals),
       currentYearIncome,
       currentYearExpenses,
       currentYearBalance: roundMoneyAmount(
         currentYearIncome - currentYearExpenses,
       ),
+      currentYearSaved: savedOfTotals(yearTotals),
     },
 
     categoryExpensesThisMonth: Array.from(categoryExpenses.values()).sort(

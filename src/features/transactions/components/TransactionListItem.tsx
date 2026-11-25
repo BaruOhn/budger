@@ -8,6 +8,8 @@ import { formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 
+import { addsToWallet } from "@/lib/transaction-type";
+
 import { TransactionItem } from "../types";
 
 export default function TransactionListItem({
@@ -19,7 +21,11 @@ export default function TransactionListItem({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const isIncome = transaction.type === "income";
+  // Příjem a výběr ze spoření přidávají volné peníze.
+  const isIncome = addsToWallet(transaction.type);
+
+  // Vklad a výběr se upravují na stránce Spoření, tady jdou jen smazat.
+  const isSavingsMovement = transaction.categoryId === null;
 
   return (
     <li
@@ -45,10 +51,11 @@ export default function TransactionListItem({
           group-focus-within:opacity-100
         "
       >
-        <button
-          type="button"
-          onClick={onEdit}
-          className="
+        {!isSavingsMovement && (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="
             flex size-9
             items-center justify-center
             rounded-3xl
@@ -57,10 +64,11 @@ export default function TransactionListItem({
             hover:bg-primary-subtle
             hover:text-primary
           "
-          aria-label={`Upravit transakci ${transaction.title}`}
-        >
-          <Edit2 size={16} />
-        </button>
+            aria-label={`Upravit transakci ${transaction.title}`}
+          >
+            <Edit2 size={16} />
+          </button>
+        )}
 
         <button
           type="button"

@@ -111,6 +111,14 @@ model Tag {
   @@index([walletId, archivedAt, name])
 }
 
+/**
+ * Pohyb peněz v peněžence. Typ (src/lib/transaction-type.ts):
+ * - "income" / "expense": příjem a výdaj, vždy s kategorií,
+ * - "deposit" / "withdrawal": vklad do cíle spoření a výběr z něj,
+ * bez kategorie, vždy s cílem (rozhodnutí 2).
+ * Pravidlo hlídá i CHECK omezení "Transaction_type_check" v databázi
+ * (migrace 20261124120000).
+ */
 model Transaction {
   id     String   @id @default(cuid())
   amount Decimal  @db.Decimal(12, 2)
@@ -121,8 +129,8 @@ model Transaction {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   tags Tag[]
 
@@ -130,10 +138,15 @@ model Transaction {
 
   recurringOccurrence RecurringTransactionOccurrence?
 
+  // Cíl vkladu/výběru; smazáním cíle se smažou i jeho pohyby.
+  savingsGoalId String?
+  savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([walletId, date])
+  @@index([savingsGoalId, date])
 }
 
 model BudgetTransactionExclusion {
@@ -286,19 +299,8 @@ model SavingsGoal {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  contributions SavingsContribution[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model SavingsContribution {
-  id     String   @id @default(cuid())
-  amount Decimal  @db.Decimal(12, 2)
-  date   DateTime @default(now())
-
-  savingsGoalId String
-  savingsGoal   SavingsGoal @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
+  // Vklady a výběry jsou transakce s vyplněným savingsGoalId (rozhodnutí 2).
+  transactions Transaction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

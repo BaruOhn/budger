@@ -62,9 +62,12 @@ export interface AssistantWalletContext {
     currentMonthIncome: number;
     currentMonthExpenses: number;
     currentMonthBalance: number;
+    // Odloženo do spoření (vklady minus výběry); není to výdaj.
+    currentMonthSaved: number;
     currentYearIncome: number;
     currentYearExpenses: number;
     currentYearBalance: number;
+    currentYearSaved: number;
   };
   categoryExpensesThisMonth: AssistantCategoryExpense[];
   largestExpensesThisMonth: {

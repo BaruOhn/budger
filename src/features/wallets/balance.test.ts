@@ -41,3 +41,14 @@ test("zůstatek je přesný na haléře", () => {
 
   assert.equal(balances.get("a"), 0.2);
 });
+
+test("vklad do spoření volné peníze snižuje, výběr je vrací", () => {
+  const balances = sumWalletBalances([
+    { walletId: "a", type: "income", amount: 20_000 },
+    { walletId: "a", type: "expense", amount: 6_000 },
+    { walletId: "a", type: "deposit", amount: 5_000 },
+    { walletId: "a", type: "withdrawal", amount: 1_500 },
+  ]);
+
+  assert.equal(balances.get("a"), 10_500);
+});

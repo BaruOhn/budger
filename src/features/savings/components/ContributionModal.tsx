@@ -20,7 +20,9 @@ import {
   getDefaultContributionDate,
 } from "../contribution-date";
 
-import { createContribution, updateContribution } from "../actions";
+import type { SavingsMovementType } from "@/lib/transaction-type";
+
+import { createSavingsMovement, updateSavingsMovement } from "../actions";
 
 import type { SavingsContributionItem } from "../types";
 
@@ -30,8 +32,46 @@ interface ContributionModalProps {
   walletId: string;
   goalId: string;
   monthKey: MonthKey;
+
+  // Typ nového pohybu; při úpravě se bere z upravovaného záznamu.
+  movementType: SavingsMovementType;
   contributionToEdit?: SavingsContributionItem | null;
 }
+
+const TEXTS: Record<
+  SavingsMovementType,
+  {
+    newTitle: string;
+    editTitle: string;
+    newHint: string;
+    editHint: string;
+    dateLabel: string;
+    submit: string;
+    invalidAmount: string;
+    invalidDate: string;
+  }
+> = {
+  deposit: {
+    newTitle: "Nový vklad",
+    editTitle: "Upravit vklad",
+    newHint: "Každý krok vás posouvá blíž k cíli.",
+    editHint: "Upravte částku nebo datum uloženého vkladu.",
+    dateLabel: "Datum vkladu",
+    submit: "Přidat peníze",
+    invalidAmount: "Zadejte platnou částku vkladu.",
+    invalidDate: "Vyberte platné datum vkladu.",
+  },
+  withdrawal: {
+    newTitle: "Výběr ze spoření",
+    editTitle: "Upravit výběr",
+    newHint: "Peníze se vrátí mezi volné peníze peněženky.",
+    editHint: "Upravte částku nebo datum uloženého výběru.",
+    dateLabel: "Datum výběru",
+    submit: "Vybrat peníze",
+    invalidAmount: "Zadejte platnou částku výběru.",
+    invalidDate: "Vyberte platné datum výběru.",
+  },
+};
 
 type ContributionFormProps = Omit<ContributionModalProps, "isOpen">;
 
@@ -41,6 +81,7 @@ export default function ContributionModal({
   walletId,
   goalId,
   monthKey,
+  movementType,
   contributionToEdit,
 }: ContributionModalProps) {
   /*
@@ -51,7 +92,7 @@ export default function ContributionModal({
    */
   const formKey = [
     isOpen ? "open" : "closed",
-    contributionToEdit?.id ?? "new",
+    contributionToEdit?.id ?? `new-${movementType}`,
     goalId,
     monthKey,
   ].join(":");
@@ -64,6 +105,7 @@ export default function ContributionModal({
         walletId={walletId}
         goalId={goalId}
         monthKey={monthKey}
+        movementType={movementType}
         contributionToEdit={contributionToEdit}
       />
     </Modal>
@@ -75,8 +117,13 @@ function ContributionForm({
   walletId,
   goalId,
   monthKey,
+  movementType,
   contributionToEdit,
 }: ContributionFormProps) {
+  const type = contributionToEdit?.type ?? movementType;
+
+  const texts = TEXTS[type];
+
   const [amount, setAmount] = useState(() =>
     contributionToEdit ? formatAmountInput(contributionToEdit.amount) : "",
   );
@@ -98,13 +145,13 @@ function ContributionForm({
     const numericAmount = parseAmountInput(amount);
 
     if (numericAmount === null || numericAmount <= 0) {
-      alert("Zadejte platnou částku vkladu.");
+      alert(texts.invalidAmount);
 
       return;
     }
 
     if (!isDateOnlyString(contributionDate)) {
-      alert("Vyberte platné datum vkladu.");
+      alert(texts.invalidDate);
 
       return;
     }
@@ -113,8 +160,8 @@ function ContributionForm({
       const payload = { amount: numericAmount, date: contributionDate };
 
       const result = contributionToEdit
-        ? await updateContribution(walletId, contributionToEdit.id, payload)
-        : await createContribution(walletId, goalId, payload);
+        ? await updateSavingsMovement(walletId, contributionToEdit.id, payload)
+        : await createSavingsMovement(walletId, goalId, { ...payload, type });
 
       if (!result.ok) {
         alert(result.error);
@@ -134,13 +181,11 @@ function ContributionForm({
       <div className="flex flex-col items-center gap-3 text-center">
         <div>
           <h2 className="text-2xl font-black tracking-tight text-foreground">
-            {contributionToEdit ? "Upravit vklad" : "Nový vklad"}
+            {contributionToEdit ? texts.editTitle : texts.newTitle}
           </h2>
 
           <p className="mt-2 text-sm font-medium text-foreground-muted">
-            {contributionToEdit
-              ? "Upravte částku nebo datum uloženého vkladu."
-              : "Každý krok vás posouvá blíž k cíli."}
+            {contributionToEdit ? texts.editHint : texts.newHint}
           </p>
         </div>
       </div>
@@ -159,7 +204,7 @@ function ContributionForm({
         />
       </Field>
 
-      <Field label="Datum vkladu" htmlFor="contrib-date">
+      <Field label={texts.dateLabel} htmlFor="contrib-date">
         <input
           id="contrib-date"
           type="date"
@@ -191,7 +236,7 @@ function ContributionForm({
             ? "Ukládám..."
             : contributionToEdit
               ? "Uložit změny"
-              : "Přidat peníze"}
+              : texts.submit}
         </Button>
       </div>
     </form>

@@ -9,6 +9,7 @@ const LOCKABLE_TABLES = {
   budget: Prisma.sql`"Budget"`,
   category: Prisma.sql`"Category"`,
   recurringTransaction: Prisma.sql`"RecurringTransaction"`,
+  savingsGoal: Prisma.sql`"SavingsGoal"`,
   tag: Prisma.sql`"Tag"`,
 } as const;
 

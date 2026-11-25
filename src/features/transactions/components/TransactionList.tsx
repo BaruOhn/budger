@@ -8,6 +8,8 @@ import TransactionListItem from "./TransactionListItem";
 
 import { TransactionGroup, TransactionItem } from "../types";
 
+import { addsToWallet } from "@/lib/transaction-type";
+
 const currencyFormatter = new Intl.NumberFormat("cs-CZ", {
   style: "currency",
   currency: "CZK",
@@ -21,8 +23,9 @@ function getGroupTotal(transactions: TransactionItem[]): number {
     // zobrazené v seznamu.
     const roundedAmount = Math.round(Math.abs(transaction.amount));
 
+    // Vklad do spoření ubírá volné peníze stejně jako výdaj, výběr je vrací.
     return (
-      total + (transaction.type === "expense" ? -roundedAmount : roundedAmount)
+      total + (addsToWallet(transaction.type) ? roundedAmount : -roundedAmount)
     );
   }, 0);
 }

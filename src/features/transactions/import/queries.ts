@@ -1,4 +1,7 @@
-import { parseTransactionType } from "@/lib/transaction-type";
+import {
+  parseTransactionType,
+  TRANSACTION_TYPES,
+} from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
 
@@ -200,6 +203,9 @@ async function getTransactionsInRowsDateRange(
   const transactions = await prisma.transaction.findMany({
     where: {
       walletId,
+
+      // Řádky importu jsou příjmy a výdaje; vklady a výběry viz IMP-SAV v TODO.
+      type: { in: [...TRANSACTION_TYPES] },
 
       date: {
         gte: new Date(Math.min(...times)),

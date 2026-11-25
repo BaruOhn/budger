@@ -13,6 +13,7 @@ import { useDialog } from "@/components/modals/DialogProvider";
 
 import {
   AddTransactionFormOptions,
+  CategorizedTransactionItem,
   TransactionGroup,
   TransactionItem,
 } from "@/features/transactions/types";
@@ -37,7 +38,7 @@ export default function TransactionsInteractivity({
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [transactionToEdit, setTransactionToEdit] =
-    useState<TransactionItem | null>(null);
+    useState<CategorizedTransactionItem | null>(null);
 
   const transactionActions = getTransactionActions(walletId);
 
@@ -49,6 +50,11 @@ export default function TransactionsInteractivity({
   };
 
   const handleEdit = (transaction: TransactionItem) => {
+    // Vklad a výběr se upravují na stránce Spoření (tlačítko u nich chybí).
+    if (transaction.categoryId === null) {
+      return;
+    }
+
     setTransactionToEdit(transaction);
 
     setIsModalOpen(true);

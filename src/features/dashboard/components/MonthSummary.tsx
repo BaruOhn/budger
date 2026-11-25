@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, PiggyBank } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -82,6 +82,20 @@ export function MonthSummary({ data }: { data: DashboardSummary }) {
           </dd>
         </div>
       </dl>
+
+      {/* Odložené peníze nejsou výdaj, proto jsou mimo bilanci (rozhodnutí 2). */}
+      {data.saved !== 0 && (
+        <p className="mt-4 flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
+          <PiggyBank size={16} aria-hidden="true" className="text-primary" />
+          {data.saved > 0
+            ? `Odloženo do spoření ${formatCurrency(data.saved)}${
+                data.income > 0
+                  ? ` (${calculatePercentage(data.saved, data.income)} % příjmů)`
+                  : ""
+              }`
+            : `Vybráno ze spoření ${formatCurrency(-data.saved)}`}
+        </p>
+      )}
     </Card>
   );
 }
