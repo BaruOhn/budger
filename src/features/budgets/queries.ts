@@ -294,7 +294,5 @@ export async function getBudgetDetailData(
     transactions: transactionsDb.map(toTransactionDetail),
 
     excludedTransactions: excludedTransactionsDb.map(toTransactionDetail),
-
-    history: [],
   };
 }

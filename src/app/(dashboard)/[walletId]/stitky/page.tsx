@@ -1,4 +1,3 @@
-import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import TagsInteractivity from "@/features/tags/components/TagsInteractivity";
 import { getTagsPageData } from "@/features/tags/queries";

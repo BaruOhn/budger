@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import Attribution from "@/components/ui/Attribution";
 import Brand from "@/components/ui/Brand";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
 import { cn } from "@/lib/utils";
@@ -124,6 +125,19 @@ export const Sidebar = ({ walletId, walletName }: SidebarProps) => {
           ))}
         </div>
       </div>
+
+      {/* Licence CC BY 4.0 vyžaduje viditelné uvedení autora ikon kategorií. */}
+      <footer className="shrink-0 border-t border-border pt-4">
+        <Attribution
+          work="Solar Icons"
+          creator="480 Design"
+          workHref="https://solar-icons.vercel.app/"
+          license="CC BY 4.0"
+          licenseHref="https://creativecommons.org/licenses/by/4.0/"
+          changes="Barvy ikon jsou upraveny podle palety aplikace."
+          className="px-2"
+        />
+      </footer>
     </aside>
   );
 };

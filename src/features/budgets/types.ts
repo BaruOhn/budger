@@ -43,13 +43,6 @@ export interface BudgetTransactionDetail {
   categoryColor: string;
 }
 
-interface BudgetHistoryItem {
-  id: string;
-  label: string;
-  spent: number;
-  total: number;
-}
-
 export interface BudgetsPageData {
   budgets: BudgetItem[];
   categories: BudgetCategoryOption[];
@@ -69,8 +62,6 @@ export interface BudgetDetailData {
 
   // Transakce, které by rozpočet sledoval, ale uživatel je vyřadil.
   excludedTransactions: BudgetTransactionDetail[];
-
-  history: BudgetHistoryItem[];
 }
 
 export interface BudgetEditData {

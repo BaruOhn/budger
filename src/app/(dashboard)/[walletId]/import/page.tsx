@@ -1,4 +1,3 @@
-import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import ImportClientPage from "@/features/transactions/import/components/ImportClientPage";
 import { PendingImports } from "@/features/transactions/import/components/PendingImports";

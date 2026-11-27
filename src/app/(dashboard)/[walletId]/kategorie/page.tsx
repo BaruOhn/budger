@@ -1,4 +1,3 @@
-import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import CategoriesInteractivity from "@/features/categories/components/CategoriesInteractivity";
 import { getCategoriesPageData } from "@/features/categories/queries";

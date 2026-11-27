@@ -1,4 +1,3 @@
-import React from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import RecurringClientPage from "@/features/recurring-transactions/components/RecurringClientPage";
 import { getRecurringPageData } from "@/features/recurring-transactions/queries";

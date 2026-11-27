@@ -1,4 +1,3 @@
-import React from "react";
 import { getWallets } from "@/features/wallets/queries";
 import WalletsClient from "@/features/wallets/components/WalletsClient";
 

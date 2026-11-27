@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import AddTransactionModal from "@/features/transactions/components/AddTransactionModal";
 import { getTransactionActions } from "@/features/transactions/constants";

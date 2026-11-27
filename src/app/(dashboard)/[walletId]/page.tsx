@@ -5,7 +5,6 @@ import { ChevronRight } from "lucide-react";
 import Card from "@/components/ui/Card";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
-import Attribution from "@/components/ui/Attribution";
 
 import { MonthSummary } from "@/features/dashboard/components/MonthSummary";
 
@@ -141,16 +140,6 @@ export default async function HomePage({
           </Link>
         </Card>
       )}
-
-      {/* <Attribution
-        work="Solar Icons"
-        creator="480 Design"
-        workHref="https://solar-icons.vercel.app/"
-        license="CC BY 4.0"
-        licenseHref="https://creativecommons.org/licenses/by/4.0/"
-        changes="Barvy ikon jsou upraveny podle palety aplikace."
-        className="mt-10 px-4"
-      /> */}
 
       <DashboardInteractivity
         walletId={walletId}
