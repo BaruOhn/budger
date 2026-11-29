@@ -1,6 +1,6 @@
 import {
+  parseTransactionKind,
   parseTransactionType,
-  TRANSACTION_TYPES,
 } from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
@@ -25,7 +25,7 @@ export async function getTransactionImportReviewData(
 ): Promise<ImportReviewData | null> {
   await requireWalletAccess(walletId);
 
-  const [importBatch, categories, tags] = await Promise.all([
+  const [importBatch, categories, savingsGoals, tags] = await Promise.all([
     prisma.transactionImport.findFirst({
       where: {
         id: importId,
@@ -82,6 +82,15 @@ export async function getTransactionImportReviewData(
 
         type: true,
       },
+    }),
+
+    // Cíle pro zařazení řádku jako vklad nebo výběr (IMP-SAV).
+    prisma.savingsGoal.findMany({
+      where: { walletId },
+
+      orderBy: { name: "asc" },
+
+      select: { id: true, name: true },
     }),
 
     prisma.tag.findMany({
@@ -154,6 +163,12 @@ export async function getTransactionImportReviewData(
         type: parseTransactionType(category.type),
       })),
 
+      savingsGoals: savingsGoals.map((goal) => ({
+        value: goal.id,
+
+        label: goal.name,
+      })),
+
       tags: tags.map((tag) => ({
         id: tag.id,
         label: tag.name,
@@ -200,12 +215,10 @@ async function getTransactionsInRowsDateRange(
 
   const times = rows.map((row) => row.date.getTime());
 
+  // Všechny typy včetně vkladů a výběrů – porovnává se směr peněz.
   const transactions = await prisma.transaction.findMany({
     where: {
       walletId,
-
-      // Řádky importu jsou příjmy a výdaje; vklady a výběry viz IMP-SAV v TODO.
-      type: { in: [...TRANSACTION_TYPES] },
 
       date: {
         gte: new Date(Math.min(...times)),
@@ -222,7 +235,7 @@ async function getTransactionsInRowsDateRange(
 
     amount: toNumber(transaction.amount),
 
-    type: parseTransactionType(transaction.type),
+    type: parseTransactionKind(transaction.type),
   }));
 }
 

@@ -27,7 +27,10 @@ import { requireUsableTags } from "@/features/tags/usable-tags";
 
 import { getParser } from "./parsers";
 
+import { withSavingsGoalsBalanceCheck } from "@/features/savings/goal-movements";
+
 import {
+  isSavingsImportRow,
   parseImportBankId,
   validateConfirmTransactionImportRows,
 } from "./validation";
@@ -38,7 +41,10 @@ import { decodeUploadedFile } from "./utils/decodeFile";
 
 import { buildImportConfirmationBatch } from "./utils/confirmationBatch";
 
-import type { ConfirmTransactionImportRowInput } from "./types";
+import type {
+  ConfirmCategorizedImportRowInput,
+  ConfirmTransactionImportRowInput,
+} from "./types";
 
 const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
 
@@ -70,10 +76,37 @@ async function cancelPendingImports(
   return count;
 }
 
+/*
+ * Cíle, do kterých import vkládá nebo ze kterých vybírá,
+ * musí patřit do peněženky (cizí klíč by prošel i s cílem
+ * jiné peněženky).
+ */
+async function requireWalletSavingsGoals(
+  tx: Prisma.TransactionClient,
+  walletId: string,
+  goalIds: readonly string[],
+): Promise<void> {
+  if (goalIds.length === 0) {
+    return;
+  }
+
+  const count = await tx.savingsGoal.count({
+    where: { id: { in: [...goalIds] }, walletId },
+  });
+
+  if (count !== goalIds.length) {
+    throw new ActionError(
+      "Některý cíl spoření už neexistuje. Načtěte kontrolu importu znovu.",
+    );
+  }
+}
+
 function revalidateImportViews(walletId: string): void {
   revalidatePath(`/${walletId}`);
 
   revalidatePath(`/${walletId}/transakce`);
+
+  revalidatePath(`/${walletId}/sporeni`);
 
   revalidatePath(`/${walletId}/pravidelne`);
 
@@ -237,10 +270,23 @@ export async function confirmTransactionImport(
           }
         }
 
+        const categorizedRows = validatedRows.filter(
+          (row): row is ConfirmCategorizedImportRowInput =>
+            !isSavingsImportRow(row),
+        );
+
+        const savingsGoalIds = Array.from(
+          new Set(
+            validatedRows
+              .filter(isSavingsImportRow)
+              .map((row) => row.savingsGoalId),
+          ),
+        );
+
         await requireUsableCategories(
           tx,
           walletId,
-          validatedRows.map((row) => ({
+          categorizedRows.map((row) => ({
             categoryId: row.categoryId,
             type: row.type,
           })),
@@ -249,7 +295,7 @@ export async function confirmTransactionImport(
         await requireUsableTags(
           tx,
           walletId,
-          validatedRows.flatMap((row) => row.tagIds),
+          categorizedRows.flatMap((row) => row.tagIds),
         );
 
         /*
@@ -263,7 +309,21 @@ export async function confirmTransactionImport(
           createId: randomUUID,
         });
 
-        await tx.transaction.createMany({ data: batch.transactions });
+        /*
+         * Cíle spoření se zamknou, ověří (po zamčení je už nikdo
+         * nesmaže) a po vložení se zkontroluje, že výběry z importu
+         * nepřevýšily naspořenou částku žádného cíle.
+         */
+        await withSavingsGoalsBalanceCheck(
+          tx,
+          walletId,
+          savingsGoalIds,
+          async () => {
+            await requireWalletSavingsGoals(tx, walletId, savingsGoalIds);
+
+            await tx.transaction.createMany({ data: batch.transactions });
+          },
+        );
 
         // Jeden dotaz na štítek, ne na transakci.
         for (const [tagId, transactionIds] of batch.transactionIdsByTagId) {

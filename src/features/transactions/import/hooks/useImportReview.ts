@@ -13,7 +13,12 @@ import type {
   ReviewFilter,
   UpdateEditableImportRow,
 } from "../types";
-import { createEditableImportRow, parseAmount } from "../utils/importReview";
+import {
+  buildConfirmRowPayload,
+  createEditableImportRow,
+  parseAmount,
+  parsePickerValue,
+} from "../utils/importReview";
 import { PAGE_SIZE } from "../../constants";
 import { validateConfirmTransactionImportRows } from "../validation";
 
@@ -50,6 +55,11 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     [data.options.categories],
   );
 
+  const savingsGoalById = useMemo(
+    () => new Map(data.options.savingsGoals.map((goal) => [goal.value, goal])),
+    [data.options.savingsGoals],
+  );
+
   const includedRows = useMemo(
     () => rows.filter((row) => row.included),
     [rows],
@@ -61,9 +71,17 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     let missingCategories = 0;
     let incomeRows = 0;
     let expenseRows = 0;
+    let savingsRows = 0;
 
     for (const row of includedRows) {
       const amount = parseAmount(row.amount);
+
+      // Vklad ani výběr není příjem ani výdaj a kategorii nepotřebuje.
+      if (row.savingsGoalId) {
+        savingsRows += 1;
+
+        continue;
+      }
 
       if (row.type === "income") {
         income += amount;
@@ -87,6 +105,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       missingCategories,
       incomeRows,
       expenseRows,
+      savingsRows,
     };
   }, [rows.length, includedRows]);
 
@@ -96,28 +115,41 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     return rows.filter((row) => {
       const category = categoryById.get(row.categoryId);
 
-      const searchableText = [row.note, category?.label ?? "", row.amount]
+      const savingsGoal = savingsGoalById.get(row.savingsGoalId);
+
+      const searchableText = [
+        row.note,
+        category?.label ?? "",
+        savingsGoal?.label ?? "",
+        row.amount,
+      ]
         .join(" ")
         .toLowerCase();
 
+      const isSavingsRow = Boolean(row.savingsGoalId);
+
       if (
         activeFilter === "missing-category" &&
-        (!row.included || row.categoryId)
+        (!row.included || row.categoryId || isSavingsRow)
       ) {
         return false;
       }
 
       if (
         activeFilter === "income" &&
-        (!row.included || row.type !== "income")
+        (!row.included || row.type !== "income" || isSavingsRow)
       ) {
         return false;
       }
 
       if (
         activeFilter === "expense" &&
-        (!row.included || row.type !== "expense")
+        (!row.included || row.type !== "expense" || isSavingsRow)
       ) {
+        return false;
+      }
+
+      if (activeFilter === "savings" && (!row.included || !isSavingsRow)) {
         return false;
       }
 
@@ -135,7 +167,14 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
       return true;
     });
-  }, [rows, activeFilter, search, categoryFilter, categoryById]);
+  }, [
+    rows,
+    activeFilter,
+    search,
+    categoryFilter,
+    categoryById,
+    savingsGoalById,
+  ]);
 
   const visibleRows = useMemo(
     () => filteredRows.slice(0, visibleCount),
@@ -175,6 +214,32 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     setRows((currentRows) =>
       currentRows.map((row) =>
         row.id === rowId ? { ...row, [key]: value } : row,
+      ),
+    );
+  };
+
+  /*
+   * Výběr kategorie nebo cíle spoření (hodnota ze společného
+   * seznamu). Vklad a výběr nemají štítky ani opakování, proto
+   * se při volbě cíle zruší.
+   */
+  const withPickerValue = (
+    row: EditableImportRow,
+    value: string,
+  ): EditableImportRow => {
+    const target = parsePickerValue(value);
+
+    if (target.savingsGoalId) {
+      return { ...row, ...target, tagIds: [], repeat: "none" };
+    }
+
+    return { ...row, ...target };
+  };
+
+  const changeRowTarget = (rowId: string, value: string) => {
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        row.id === rowId ? withPickerValue(row, value) : row,
       ),
     );
   };
@@ -231,16 +296,19 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     );
   };
 
-  const applyCategoryToSelectedRows = (categoryId: string) => {
-    if (!categoryId || !selectedType) {
+  // Hodnota je kategorie, nebo cíl spoření (stejný seznam jako na řádku).
+  const applyCategoryToSelectedRows = (value: string) => {
+    if (!value || !selectedType) {
       return;
     }
 
-    const selectedCategory = data.options.categories.find(
-      (category) => category.value === categoryId,
-    );
+    const { categoryId, savingsGoalId } = parsePickerValue(value);
 
-    if (!selectedCategory || selectedCategory.type !== selectedType) {
+    const isValidTarget = savingsGoalId
+      ? savingsGoalById.has(savingsGoalId)
+      : categoryById.get(categoryId)?.type === selectedType;
+
+    if (!isValidTarget) {
       return;
     }
 
@@ -251,7 +319,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
           row.included &&
           row.type === selectedType;
 
-        return shouldUpdate ? { ...row, categoryId } : row;
+        return shouldUpdate ? withPickerValue(row, value) : row;
       }),
     );
 
@@ -296,33 +364,15 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     }
 
     if (summary.missingCategories > 0) {
-      window.alert("Všechny ukládané transakce musí mít vybranou kategorii.");
+      window.alert(
+        "Všechny ukládané transakce musí mít vybranou kategorii nebo cíl spoření.",
+      );
 
       return;
     }
 
-    /*
-     * Nejprve sestavíme hodnoty z editovatelného
-     * formuláře. Neplatná částka se zde převede
-     * na 0 a společná validace ji následně odmítne.
-     */
-    const rawPayload = includedRows.map((row) => ({
-      id: row.id,
-
-      amount: parseAmount(row.amount),
-
-      type: row.type,
-
-      date: row.date,
-
-      note: row.note || undefined,
-
-      categoryId: row.categoryId,
-
-      tagIds: row.tagIds,
-
-      repeat: row.repeat,
-    }));
+    // Nejprve sestavíme hodnoty z editovatelného formuláře.
+    const rawPayload = includedRows.map(buildConfirmRowPayload);
 
     let payload: ReturnType<typeof validateConfirmTransactionImportRows>;
 
@@ -416,6 +466,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       isPending || includedRows.length === 0 || summary.missingCategories > 0,
 
     updateRow,
+    changeRowTarget,
     toggleTag,
     toggleIncluded,
     toggleRowSelection,

@@ -4,9 +4,11 @@ import type {
   EditableImportRow,
   ImportReviewCategoryOption,
   ImportReviewRepeatOption,
+  ImportReviewSavingsGoalOption,
   ImportReviewTagOption,
   UpdateEditableImportRow,
 } from "../types";
+import { getRowPickerValue } from "../utils/importReview";
 import { AmountEditor } from "./AmountEditor";
 import { CategoryPicker } from "./CategoryPicker";
 import { CompactTagPicker } from "../../../tags/components/CompactTagPicker";
@@ -16,9 +18,12 @@ interface ImportTransactionCardProps {
   row: EditableImportRow;
   selected: boolean;
   categories: ImportReviewCategoryOption[];
+  savingsGoals: ImportReviewSavingsGoalOption[];
   tags: ImportReviewTagOption[];
   repeats: ImportReviewRepeatOption[];
   updateRow: UpdateEditableImportRow;
+  // Hodnota ze seznamu: kategorie, nebo cíl spoření.
+  onTargetChange: (rowId: string, value: string) => void;
   toggleTag: (rowId: string, tagId: string) => void;
   onToggleSelected: () => void;
   onToggleIncluded: () => void;
@@ -28,9 +33,11 @@ export function ImportTransactionCard({
   row,
   selected,
   categories,
+  savingsGoals,
   tags,
   repeats,
   updateRow,
+  onTargetChange,
   toggleTag,
   onToggleSelected,
   onToggleIncluded,
@@ -39,13 +46,16 @@ export function ImportTransactionCard({
     (category) => category.type === row.type,
   );
 
-  const isMissingCategory = row.included && !row.categoryId;
+  const isSavingsRow = Boolean(row.savingsGoalId);
+
+  const isMissingCategory = row.included && !row.categoryId && !isSavingsRow;
 
   const handleTypeChange = (type: EditableImportRow["type"]) => {
     updateRow(row.id, "type", type);
 
     // Kategorie příjmu nemusí být platná pro výdaj
     // a naopak, proto ji při změně typu zrušíme.
+    // Cíl spoření zůstane: z vkladu se stane výběr a naopak.
     updateRow(row.id, "categoryId", "");
   };
 
@@ -174,16 +184,19 @@ export function ImportTransactionCard({
             />
           </label>
 
-          <RepeatPicker
-            value={row.repeat}
-            repeats={repeats}
-            disabled={!row.included}
-            onChange={(value) => updateRow(row.id, "repeat", value)}
-          />
+          {/* Vklad ani výběr se jako pravidelná platba opakovat nedá. */}
+          {!isSavingsRow && (
+            <RepeatPicker
+              value={row.repeat}
+              repeats={repeats}
+              disabled={!row.included}
+              onChange={(value) => updateRow(row.id, "repeat", value)}
+            />
+          )}
 
           {row.possibleDuplicate && (
             <span
-              title="V peněžence už je transakce se stejným datem, typem a částkou."
+              title="V peněžence už je pohyb se stejným datem, směrem peněz a částkou."
               className="
                 flex items-center gap-1
                 whitespace-nowrap
@@ -209,19 +222,24 @@ export function ImportTransactionCard({
         "
       >
         <CategoryPicker
-          value={row.categoryId}
+          value={getRowPickerValue(row)}
           categories={visibleCategories}
+          savingsGoals={savingsGoals}
+          direction={row.type}
           missing={isMissingCategory}
           disabled={!row.included}
-          onChange={(value) => updateRow(row.id, "categoryId", value)}
+          onChange={(value) => onTargetChange(row.id, value)}
         />
 
-        <CompactTagPicker
-          selectedTagIds={row.tagIds}
-          tags={tags}
-          disabled={!row.included}
-          onToggle={(tagId) => toggleTag(row.id, tagId)}
-        />
+        {/* Vklady a výběry štítky nemají (stejně jako na stránce Spoření). */}
+        {!isSavingsRow && (
+          <CompactTagPicker
+            selectedTagIds={row.tagIds}
+            tags={tags}
+            disabled={!row.included}
+            onToggle={(tagId) => toggleTag(row.id, tagId)}
+          />
+        )}
       </div>
 
       <div

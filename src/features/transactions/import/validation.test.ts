@@ -103,3 +103,59 @@ test("stejný řádek importu nelze odeslat dvakrát", () => {
     /odeslán vícekrát/,
   );
 });
+
+const depositRow = {
+  id: "row-2",
+
+  amount: 2000,
+
+  type: "deposit",
+
+  date: "2026-07-21",
+
+  note: " Spořicí účet ",
+
+  savingsGoalId: "goal-1",
+};
+
+test("vklad do cíle projde bez kategorie, štítků a opakování", () => {
+  assert.deepEqual(validateConfirmTransactionImportRows([depositRow]), [
+    { ...depositRow, note: "Spořicí účet" },
+  ]);
+});
+
+test("vklad nebo výběr bez cíle je odmítnut", () => {
+  assert.throws(
+    () =>
+      validateConfirmTransactionImportRows([
+        { ...depositRow, type: "withdrawal", savingsGoalId: "" },
+      ]),
+
+    /cíl spoření/,
+  );
+});
+
+test("vklad nesmí mít kategorii, štítky ani opakování", () => {
+  for (const extra of [
+    { categoryId: "category-1" },
+    { tagIds: [] },
+    { repeat: "none" },
+  ]) {
+    assert.throws(
+      () => validateConfirmTransactionImportRows([{ ...depositRow, ...extra }]),
+
+      /nemůže mít kategorii, štítky ani opakování/,
+    );
+  }
+});
+
+test("výdaj nesmí mít cíl spoření", () => {
+  assert.throws(
+    () =>
+      validateConfirmTransactionImportRows([
+        { ...validRow, savingsGoalId: "goal-1" },
+      ]),
+
+    /nemůže mít cíl spoření/,
+  );
+});

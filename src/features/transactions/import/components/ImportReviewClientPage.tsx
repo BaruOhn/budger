@@ -29,6 +29,7 @@ export default function ImportReviewClientPage({
         selectedCount={review.selectedRows.length}
         selectedType={review.selectedType}
         bulkCategories={review.bulkCategories}
+        savingsGoals={data.options.savingsGoals}
         onSelectVisibleRows={review.selectVisibleRows}
         onClearSelection={review.clearSelection}
         onApplyCategoryToSelectedRows={review.applyCategoryToSelectedRows}
@@ -46,9 +47,11 @@ export default function ImportReviewClientPage({
             row={row}
             selected={review.selectedRowIds.includes(row.id)}
             categories={data.options.categories}
+            savingsGoals={data.options.savingsGoals}
             tags={data.options.tags}
             repeats={data.options.repeats}
             updateRow={review.updateRow}
+            onTargetChange={review.changeRowTarget}
             toggleTag={review.toggleTag}
             onToggleSelected={() => review.toggleRowSelection(row.id)}
             onToggleIncluded={() => review.toggleIncluded(row.id)}

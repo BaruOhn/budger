@@ -62,3 +62,24 @@ test("bez existujících transakcí není nic duplicitní", () => {
     0,
   );
 });
+
+test("vklad a výběr se porovnávají podle směru peněz", () => {
+  const savingsTransfer = { date: "2026-11-05", amount: 2000 };
+
+  const duplicates = findPossibleDuplicateRowIds(
+    [
+      // Odchozí platba ve výpisu = existující vklad do spoření.
+      { id: "row-1", ...savingsTransfer, type: "expense" },
+      // Příchozí platba = existující výběr ze spoření.
+      { id: "row-2", ...savingsTransfer, type: "income" },
+      // Druhá odchozí platba už protějšek nemá.
+      { id: "row-3", ...savingsTransfer, type: "expense" },
+    ],
+    [
+      { ...savingsTransfer, type: "deposit" },
+      { ...savingsTransfer, type: "withdrawal" },
+    ],
+  );
+
+  assert.deepEqual([...duplicates], ["row-1", "row-2"]);
+});

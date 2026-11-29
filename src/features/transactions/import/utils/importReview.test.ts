@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+
+import test from "node:test";
+
+import type { EditableImportRow } from "../types";
+
+import {
+  buildConfirmRowPayload,
+  getRowPickerValue,
+  parsePickerValue,
+  toSavingsGoalPickerValue,
+} from "./importReview";
+
+const expenseRow: EditableImportRow = {
+  id: "row-1",
+  date: "2026-11-05",
+  amount: "2 000,50",
+  type: "expense",
+  note: "Převod",
+  categoryId: "category-1",
+  savingsGoalId: "",
+  tagIds: ["tag-1"],
+  repeat: "monthly",
+  included: true,
+  possibleDuplicate: false,
+};
+
+test("hodnota seznamu rozliší kategorii a cíl spoření", () => {
+  assert.deepEqual(parsePickerValue("category-1"), {
+    categoryId: "category-1",
+    savingsGoalId: "",
+  });
+
+  assert.deepEqual(parsePickerValue(toSavingsGoalPickerValue("goal-1")), {
+    categoryId: "",
+    savingsGoalId: "goal-1",
+  });
+
+  assert.equal(getRowPickerValue(expenseRow), "category-1");
+
+  assert.equal(
+    getRowPickerValue({ ...expenseRow, savingsGoalId: "goal-1" }),
+    toSavingsGoalPickerValue("goal-1"),
+  );
+});
+
+test("řádek s kategorií se odešle jako výdaj se štítky a opakováním", () => {
+  assert.deepEqual(buildConfirmRowPayload(expenseRow), {
+    id: "row-1",
+    amount: 2000.5,
+    date: "2026-11-05",
+    note: "Převod",
+    type: "expense",
+    categoryId: "category-1",
+    tagIds: ["tag-1"],
+    repeat: "monthly",
+  });
+});
+
+test("odchozí platba do cíle je vklad, příchozí výběr", () => {
+  const savingsRow = { ...expenseRow, categoryId: "", savingsGoalId: "goal-1" };
+
+  assert.deepEqual(buildConfirmRowPayload(savingsRow), {
+    id: "row-1",
+    amount: 2000.5,
+    date: "2026-11-05",
+    note: "Převod",
+    type: "deposit",
+    savingsGoalId: "goal-1",
+  });
+
+  assert.equal(
+    buildConfirmRowPayload({ ...savingsRow, type: "income" }).type,
+    "withdrawal",
+  );
+});

@@ -5,6 +5,8 @@ import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
 
 import type { ConfirmTransactionImportRowInput } from "../types";
 
+import { isSavingsImportRow } from "../validation";
+
 import { getImportedRecurringSchedule } from "./recurringSchedule";
 
 export interface ImportConfirmationBatch {
@@ -43,6 +45,21 @@ export function buildImportConfirmationBatch(
 
   for (const row of rows) {
     const transactionId = createId();
+
+    // Vklad nebo výběr: patří k cíli spoření, kategorii ani štítky nemá.
+    if (isSavingsImportRow(row)) {
+      batch.transactions.push({
+        id: transactionId,
+        walletId,
+        amount: row.amount,
+        type: row.type,
+        date: dateOnlyToUtcDate(row.date),
+        note: row.note,
+        savingsGoalId: row.savingsGoalId,
+      });
+
+      continue;
+    }
 
     batch.transactions.push({
       id: transactionId,

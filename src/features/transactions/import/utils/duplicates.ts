@@ -1,29 +1,36 @@
 import type { DateOnlyString } from "@/lib/dateOnly";
 
-import type { TransactionType } from "../types";
+import { addsToWallet, type TransactionKind } from "@/lib/transaction-type";
 
 interface ComparableTransaction {
   date: DateOnlyString;
   amount: number;
-  type: TransactionType;
+  type: TransactionKind;
 }
 
 interface ComparableImportRow extends ComparableTransaction {
   id: string;
 }
 
+/*
+ * Výpis banky zná jen směr peněz. Vklad do spoření je ve výpisu
+ * odchozí platba stejně jako výdaj, výběr příchozí jako příjem –
+ * proto se porovnává směr, ne typ transakce.
+ */
 function duplicateKey({ date, amount, type }: ComparableTransaction): string {
-  return `${date}|${type}|${amount.toFixed(2)}`;
+  const direction = addsToWallet(type) ? "in" : "out";
+
+  return `${date}|${direction}|${amount.toFixed(2)}`;
 }
 
 /**
  * Najde řádky importu, které už nejspíš jsou mezi transakcemi
  * peněženky (např. při nahrání výpisu za překrývající se období).
  *
- * Shoda = stejné datum, typ a částka. Počítá se s počtem výskytů:
- * dvě stejné platby ve výpisu a jedna v peněžence znamenají jednu
- * možnou duplicitu, ne dvě. Jde jen o odhad – uživatel může řádek
- * vrátit do importu.
+ * Shoda = stejné datum, směr peněz a částka. Počítá se s počtem
+ * výskytů: dvě stejné platby ve výpisu a jedna v peněžence znamenají
+ * jednu možnou duplicitu, ne dvě. Jde jen o odhad – uživatel může
+ * řádek vrátit do importu.
  */
 export function findPossibleDuplicateRowIds(
   rows: readonly ComparableImportRow[],

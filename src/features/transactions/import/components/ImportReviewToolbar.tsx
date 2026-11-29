@@ -8,11 +8,13 @@ import {
 import { Button } from "@/components/ui/Button";
 import type {
   ImportReviewCategoryOption,
+  ImportReviewSavingsGoalOption,
   ImportReviewSummary,
   TransactionType,
   ReviewFilter,
 } from "../types";
 import { FilterChip } from "./FilterChip";
+import { SavingsGoalOptions } from "./SavingsGoalOptions";
 
 interface ImportReviewToolbarProps {
   fileName: string;
@@ -32,6 +34,7 @@ interface ImportReviewToolbarProps {
   selectedCount: number;
   selectedType: TransactionType | null;
   bulkCategories: ImportReviewCategoryOption[];
+  savingsGoals: ImportReviewSavingsGoalOption[];
 
   onSelectVisibleRows: () => void;
   onClearSelection: () => void;
@@ -62,6 +65,7 @@ export function ImportReviewToolbar({
   selectedCount,
   selectedType,
   bulkCategories,
+  savingsGoals,
 
   onSelectVisibleRows,
   onClearSelection,
@@ -208,13 +212,22 @@ export function ImportReviewToolbar({
                   outline-none
                 "
               >
-                <option value="">Přiřadit kategorii</option>
+                <option value="">
+                  {savingsGoals.length > 0
+                    ? "Přiřadit kategorii nebo cíl"
+                    : "Přiřadit kategorii"}
+                </option>
 
                 {bulkCategories.map((category) => (
                   <option key={category.value} value={category.value}>
                     {category.label}
                   </option>
                 ))}
+
+                <SavingsGoalOptions
+                  goals={savingsGoals}
+                  direction={selectedType}
+                />
               </select>
             ) : (
               <span
@@ -287,6 +300,15 @@ export function ImportReviewToolbar({
             count={summary.incomeRows}
             tone="income"
           />
+
+          {savingsGoals.length > 0 && (
+            <FilterChip
+              label="Spoření"
+              active={activeFilter === "savings"}
+              onClick={() => onFilterChange("savings")}
+              count={summary.savingsRows}
+            />
+          )}
 
           <FilterChip
             label="Vyřazené"

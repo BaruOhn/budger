@@ -6,7 +6,10 @@ import type { ImportBankId } from "../constants";
 
 export type { DateOnlyString } from "@/lib/dateOnly";
 
-import type { TransactionType } from "@/lib/transaction-type";
+import type {
+  SavingsMovementType,
+  TransactionType,
+} from "@/lib/transaction-type";
 
 // Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
 export type { TransactionType };
@@ -32,12 +35,18 @@ export interface BankParser {
 }
 
 export type ReviewFilter =
-  "all" | "missing-category" | "income" | "expense" | "excluded";
+  "all" | "missing-category" | "income" | "expense" | "savings" | "excluded";
 
 export interface ImportReviewCategoryOption {
   value: string;
   label: string;
   type: TransactionType;
+}
+
+// Cíl spoření, do kterého jde řádek zařadit jako vklad nebo výběr.
+export interface ImportReviewSavingsGoalOption {
+  value: string;
+  label: string;
 }
 
 export interface ImportReviewTagOption {
@@ -63,7 +72,7 @@ export interface ImportReviewRow {
   tagIds: string[];
   repeat: RepeatValue;
 
-  // Stejné datum, typ a částka jako existující transakce peněženky.
+  // Stejné datum, směr peněz a částka jako existující pohyb peněženky.
   possibleDuplicate: boolean;
 }
 
@@ -86,6 +95,8 @@ export interface ImportReviewData {
   options: {
     categories: ImportReviewCategoryOption[];
 
+    savingsGoals: ImportReviewSavingsGoalOption[];
+
     tags: ImportReviewTagOption[];
 
     repeats: ImportReviewRepeatOption[];
@@ -96,13 +107,40 @@ export interface EditableImportRow {
   id: string;
   date: DateOnlyString;
   amount: string;
+  // Směr peněz: výdaj = odchozí platba, příjem = příchozí.
   type: TransactionType;
   note: string;
   categoryId: string;
+  // Vyplněný cíl mění řádek na vklad (výdaj) nebo výběr (příjem).
+  savingsGoalId: string;
   tagIds: string[];
   repeat: RepeatValue;
   included: boolean;
   possibleDuplicate: boolean;
+}
+
+interface ConfirmImportRowBase {
+  id: string;
+  amount: number;
+  date: DateOnlyString;
+  note?: string;
+}
+
+// Příjem nebo výdaj s kategorií (případně se štítky a opakováním).
+export interface ConfirmCategorizedImportRowInput extends ConfirmImportRowBase {
+  type: TransactionType;
+  categoryId: string;
+  tagIds: string[];
+  repeat: RepeatValue;
+}
+
+/*
+ * Vklad do cíle nebo výběr z cíle: bez kategorie, štítků
+ * i opakování – stejně jako pohyb zadaný na stránce Spoření.
+ */
+export interface ConfirmSavingsImportRowInput extends ConfirmImportRowBase {
+  type: SavingsMovementType;
+  savingsGoalId: string;
 }
 
 /**
@@ -111,16 +149,8 @@ export interface EditableImportRow {
  *
  * Server musí všechny hodnoty znovu ověřit.
  */
-export interface ConfirmTransactionImportRowInput {
-  id: string;
-  amount: number;
-  type: TransactionType;
-  date: DateOnlyString;
-  note?: string;
-  categoryId: string;
-  tagIds: string[];
-  repeat: RepeatValue;
-}
+export type ConfirmTransactionImportRowInput =
+  ConfirmCategorizedImportRowInput | ConfirmSavingsImportRowInput;
 
 export interface ImportReviewSummary {
   totalRows: number;
@@ -131,6 +161,7 @@ export interface ImportReviewSummary {
   missingCategories: number;
   expenseRows: number;
   incomeRows: number;
+  savingsRows: number;
 }
 
 export interface ImportReviewClientPageProps {

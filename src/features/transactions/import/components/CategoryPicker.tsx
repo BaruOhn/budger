@@ -1,10 +1,18 @@
 import { ChevronDown, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ImportReviewCategoryOption } from "../types";
+import type {
+  ImportReviewCategoryOption,
+  ImportReviewSavingsGoalOption,
+  TransactionType,
+} from "../types";
+import { SavingsGoalOptions } from "./SavingsGoalOptions";
 
 interface CategoryPickerProps {
   value: string;
   categories: ImportReviewCategoryOption[];
+  // Cíle spoření nabízené pod kategoriemi (vklad / výběr podle směru).
+  savingsGoals: ImportReviewSavingsGoalOption[];
+  direction: TransactionType;
   missing: boolean;
   disabled: boolean;
   onChange: (value: string) => void;
@@ -13,10 +21,18 @@ interface CategoryPickerProps {
 export function CategoryPicker({
   value,
   categories,
+  savingsGoals,
+  direction,
   missing,
   disabled,
   onChange,
 }: CategoryPickerProps) {
+  const categoryOptions = categories.map((category) => (
+    <option key={category.value} value={category.value}>
+      {category.label}
+    </option>
+  ));
+
   return (
     <label
       className={cn(
@@ -51,6 +67,7 @@ export function CategoryPicker({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
+        aria-label="Kategorie nebo cíl spoření"
         className={cn(
           "w-full appearance-none",
           "bg-transparent pr-6 outline-none",
@@ -62,11 +79,14 @@ export function CategoryPicker({
           {missing ? "Vyberte kategorii!" : "Bez kategorie"}
         </option>
 
-        {categories.map((category) => (
-          <option key={category.value} value={category.value}>
-            {category.label}
-          </option>
-        ))}
+        {/* Skupiny jen tehdy, když jsou i cíle – jinak seznam jako dřív. */}
+        {savingsGoals.length > 0 ? (
+          <optgroup label="Kategorie">{categoryOptions}</optgroup>
+        ) : (
+          categoryOptions
+        )}
+
+        <SavingsGoalOptions goals={savingsGoals} direction={direction} />
       </select>
 
       <ChevronDown

@@ -1,4 +1,7 @@
-import { parseTransactionType } from "@/lib/transaction-type";
+import {
+  isSavingsMovementType,
+  parseTransactionKind,
+} from "@/lib/transaction-type";
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 import { isDateOnlyString } from "@/lib/dateOnly";
@@ -6,6 +9,7 @@ import { isDateOnlyString } from "@/lib/dateOnly";
 import type { ImportBankId } from "../constants";
 
 import type {
+  ConfirmSavingsImportRowInput,
   ConfirmTransactionImportRowInput,
   RepeatValue,
   TransactionImportStatus,
@@ -67,6 +71,13 @@ export function parseTransactionImportStatus(
   throw new ActionError(`Neplatný stav importu: ${String(value)}.`);
 }
 
+// Řádek importu, který se uloží jako vklad do cíle nebo výběr z cíle.
+export function isSavingsImportRow(
+  row: ConfirmTransactionImportRowInput,
+): row is ConfirmSavingsImportRowInput {
+  return isSavingsMovementType(row.type);
+}
+
 export function validateConfirmTransactionImportRows(
   value: unknown,
 ): ConfirmTransactionImportRowInput[] {
@@ -105,26 +116,6 @@ export function validateConfirmTransactionImportRows(
       );
     }
 
-    const categoryId = parseRequiredString(
-      rawRow.categoryId,
-      "kategorie",
-      rowNumber,
-    );
-
-    if (!Array.isArray(rawRow.tagIds)) {
-      throw new ActionError(
-        `Štítky na řádku ${rowNumber} nemají platný formát.`,
-      );
-    }
-
-    const tagIds = Array.from(
-      new Set(
-        rawRow.tagIds.map((tagId) =>
-          parseRequiredString(tagId, "štítek", rowNumber),
-        ),
-      ),
-    );
-
     if (rawRow.note !== undefined && typeof rawRow.note !== "string") {
       throw new ActionError(
         `Poznámka na řádku ${rowNumber} nemá platný formát.`,
@@ -134,22 +125,78 @@ export function validateConfirmTransactionImportRows(
     const normalizedNote =
       typeof rawRow.note === "string" ? rawRow.note.trim() : "";
 
-    return {
+    const base = {
       id,
 
       amount: rawRow.amount,
 
-      type: parseTransactionType(rawRow.type),
-
       date: rawRow.date,
 
       note: normalizedNote || undefined,
+    };
 
-      categoryId,
+    const type = parseTransactionKind(rawRow.type);
 
-      tagIds,
+    /*
+     * Vklad a výběr mají cíl spoření a nic z kategorizované
+     * transakce – stejné pravidlo hlídá CHECK v databázi.
+     */
+    if (isSavingsMovementType(type)) {
+      if (
+        rawRow.categoryId !== undefined ||
+        rawRow.tagIds !== undefined ||
+        rawRow.repeat !== undefined
+      ) {
+        throw new ActionError(
+          `Vklad nebo výběr na řádku ${rowNumber} nemůže mít kategorii, štítky ani opakování.`,
+        );
+      }
+
+      return {
+        ...base,
+
+        type,
+
+        savingsGoalId: parseRequiredString(
+          rawRow.savingsGoalId,
+          "cíl spoření",
+          rowNumber,
+        ),
+      };
+    }
+
+    if (rawRow.savingsGoalId !== undefined) {
+      throw new ActionError(
+        `Příjem nebo výdaj na řádku ${rowNumber} nemůže mít cíl spoření.`,
+      );
+    }
+
+    return {
+      ...base,
+
+      type,
+
+      categoryId: parseRequiredString(
+        rawRow.categoryId,
+        "kategorie",
+        rowNumber,
+      ),
+
+      tagIds: parseTagIds(rawRow.tagIds, rowNumber),
 
       repeat: parseRepeatValue(rawRow.repeat),
     };
   });
+}
+
+function parseTagIds(value: unknown, rowNumber: number): string[] {
+  if (!Array.isArray(value)) {
+    throw new ActionError(`Štítky na řádku ${rowNumber} nemají platný formát.`);
+  }
+
+  return Array.from(
+    new Set(
+      value.map((tagId) => parseRequiredString(tagId, "štítek", rowNumber)),
+    ),
+  );
 }

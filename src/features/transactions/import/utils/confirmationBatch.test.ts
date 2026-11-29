@@ -4,13 +4,13 @@ import test from "node:test";
 
 import { utcDateToDateOnly } from "@/lib/dateOnly";
 
-import type { ConfirmTransactionImportRowInput } from "../types";
+import type { ConfirmCategorizedImportRowInput } from "../types";
 
 import { buildImportConfirmationBatch } from "./confirmationBatch";
 
 function row(
-  overrides: Partial<ConfirmTransactionImportRowInput> & { id: string },
-): ConfirmTransactionImportRowInput {
+  overrides: Partial<ConfirmCategorizedImportRowInput> & { id: string },
+): ConfirmCategorizedImportRowInput {
   return {
     amount: 100,
     type: "expense",
@@ -151,4 +151,66 @@ test("opakovaný řádek bez poznámky dostane výchozí název plánu", () => {
   );
 
   assert.equal(batch.recurringTransactions[0]?.name, "Opakovaná transakce");
+});
+
+test("vklad a výběr patří k cíli a nemají kategorii, štítky ani plán", () => {
+  const batch = buildImportConfirmationBatch(
+    [
+      row({ id: "row-1", tagIds: ["tag-a"] }),
+      {
+        id: "row-2",
+        amount: 2000,
+        type: "deposit",
+        date: "2026-11-05",
+        note: "Převod na spořicí účet",
+        savingsGoalId: "goal-1",
+      },
+      {
+        id: "row-3",
+        amount: 500,
+        type: "withdrawal",
+        date: "2026-11-12",
+        savingsGoalId: "goal-1",
+      },
+    ],
+    { ...OPTIONS, createId: sequentialIds() },
+  );
+
+  assert.deepEqual(
+    batch.transactions
+      .slice(1)
+      .map((transaction) => ({
+        id: transaction.id,
+        type: transaction.type,
+        amount: transaction.amount,
+        note: transaction.note,
+        categoryId: transaction.categoryId,
+        savingsGoalId: transaction.savingsGoalId,
+      })),
+    [
+      {
+        id: "id-2",
+        type: "deposit",
+        amount: 2000,
+        note: "Převod na spořicí účet",
+        categoryId: undefined,
+        savingsGoalId: "goal-1",
+      },
+      {
+        id: "id-3",
+        type: "withdrawal",
+        amount: 500,
+        note: undefined,
+        categoryId: undefined,
+        savingsGoalId: "goal-1",
+      },
+    ],
+  );
+
+  // Štítek má jen kategorizovaný řádek, plány nevznikly.
+  assert.deepEqual(Object.fromEntries(batch.transactionIdsByTagId), {
+    "tag-a": ["id-1"],
+  });
+
+  assert.equal(batch.recurringTransactions.length, 0);
 });
