@@ -1,7 +1,7 @@
 "use server";
 
 import { ActionError, runAction } from "@/lib/action-result";
-import { isMoneyAmount } from "@/lib/amount";
+import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
 
 import { revalidatePath } from "next/cache";
 
@@ -77,7 +77,8 @@ function normalizeCategoryLimits(
 
     normalized.push({ categoryId, amount });
 
-    allocatedAmount += amount;
+    // Bez zaokrouhlení by součet 0,1 + 0,2 překročil rozpočet 0,3.
+    allocatedAmount = roundMoneyAmount(allocatedAmount + amount);
   });
 
   if (allocatedAmount > totalAmount) {

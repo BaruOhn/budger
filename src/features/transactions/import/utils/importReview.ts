@@ -1,3 +1,4 @@
+import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import type {
@@ -13,7 +14,7 @@ export function createEditableImportRow(
   return {
     id: row.id,
     date: row.date,
-    amount: String(Math.abs(row.amount)),
+    amount: formatAmountInput(Math.abs(row.amount)),
     type: row.type === "income" ? "income" : "expense",
     note: row.note ?? row.counterparty ?? "",
     categoryId: row.categoryId ?? "",
@@ -77,7 +78,7 @@ export function buildConfirmRowPayload(row: EditableImportRow) {
   const base = {
     id: row.id,
 
-    amount: parseAmount(row.amount),
+    amount: parseAmountInput(row.amount) ?? 0,
 
     date: row.date,
 
@@ -106,18 +107,6 @@ export function buildConfirmRowPayload(row: EditableImportRow) {
 
     repeat: row.repeat,
   };
-}
-
-export function parseAmount(value: string): number {
-  const normalizedValue = value.trim().replace(/\s/g, "").replace(",", ".");
-
-  const parsedValue = Number(normalizedValue);
-
-  if (Number.isNaN(parsedValue)) {
-    return 0;
-  }
-
-  return Math.abs(parsedValue);
 }
 
 function isRepeatValue(value: string): value is RepeatValue {

@@ -15,6 +15,14 @@ export function formatCurrency(
 }
 
 /**
+ * Měna s haléři jen tam, kde částka nějaké má
+ * (aby se „0,50 Kč“ neukázalo jako „1 Kč“).
+ */
+export function formatExactCurrency(value: number): string {
+  return formatCurrency(value, { decimals: !Number.isInteger(value) });
+}
+
+/**
  * Vypočítá procentuální podíl a ošetří mezní stavy.
  * $$ \text{result} = \min\left(\text{round}\left(\frac{\text{current}}{\text{target}} \times 100\right), 100\right) $$
  */

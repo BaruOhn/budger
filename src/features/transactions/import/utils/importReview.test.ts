@@ -6,6 +6,7 @@ import type { EditableImportRow } from "../types";
 
 import {
   buildConfirmRowPayload,
+  createEditableImportRow,
   getRowPickerValue,
   parsePickerValue,
   toSavingsGoalPickerValue,
@@ -73,4 +74,28 @@ test("odchozí platba do cíle je vklad, příchozí výběr", () => {
     buildConfirmRowPayload({ ...savingsRow, type: "income" }).type,
     "withdrawal",
   );
+});
+
+test("částka se v kontrole importu ukazuje s desetinnou čárkou", () => {
+  const row = createEditableImportRow({
+    id: "row-1",
+    date: "2026-11-05",
+    amount: 250.5,
+    type: "expense",
+    note: null,
+    counterparty: null,
+    variableSymbol: null,
+    categoryId: null,
+    tagIds: [],
+    repeat: "none",
+    possibleDuplicate: false,
+  });
+
+  assert.equal(row.amount, "250,5");
+});
+
+test("neplatná částka se odešle jako 0, aby ji validace odmítla", () => {
+  for (const amount of ["", "12,345", "1,2,3"]) {
+    assert.equal(buildConfirmRowPayload({ ...expenseRow, amount }).amount, 0);
+  }
 });

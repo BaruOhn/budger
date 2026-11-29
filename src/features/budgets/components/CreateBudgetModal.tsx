@@ -6,7 +6,13 @@ import { Grid2x2 } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
-import { formatCurrency } from "@/lib/formatters";
+import {
+  formatAmountInput,
+  INVALID_AMOUNT_MESSAGE,
+  parseAmountInput,
+  roundMoneyAmount,
+} from "@/lib/amount";
+import { formatExactCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { BudgetCategoryOption, BudgetEditData } from "../types";
@@ -14,16 +20,11 @@ import { BudgetCategoryOption, BudgetEditData } from "../types";
 import type { MonthKey } from "@/lib/history/period";
 
 import Modal from "@/components/modals/Modal";
+import AmountInput from "@/components/ui/AmountInput";
 import { Button } from "@/components/ui/Button";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { createBudget, updateBudget } from "../actions";
-
-const parseAmount = (value: string) => {
-  const digits = value.replace(/[^\d]/g, "");
-
-  return digits ? Number(digits) : 0;
-};
 
 export default function CreateBudgetModal({
   isOpen,
@@ -45,7 +46,7 @@ export default function CreateBudgetModal({
   const [name, setName] = useState(() => budgetToEdit?.name ?? "");
 
   const [totalAmount, setTotalAmount] = useState(() =>
-    budgetToEdit ? String(budgetToEdit.totalAmount) : "",
+    budgetToEdit ? formatAmountInput(budgetToEdit.totalAmount) : "",
   );
 
   const [useCategories, setUseCategories] = useState(() =>
@@ -57,7 +58,7 @@ export default function CreateBudgetModal({
   >(() =>
     Object.fromEntries(
       Object.entries(budgetToEdit?.categoryLimits ?? {}).map(
-        ([categoryId, amount]) => [categoryId, String(amount)],
+        ([categoryId, amount]) => [categoryId, formatAmountInput(amount)],
       ),
     ),
   );
@@ -77,16 +78,18 @@ export default function CreateBudgetModal({
   }, [categories, budgetToEdit]);
 
   const stats = useMemo(() => {
-    const total = parseAmount(totalAmount);
+    // Rozepsaná nebo neplatná částka se do průběžného součtu nepočítá.
+    const total = parseAmountInput(totalAmount) ?? 0;
 
     const allocated = useCategories
       ? Object.values(categoryAmounts).reduce(
-          (sum, value) => sum + parseAmount(value),
+          (sum, value) =>
+            roundMoneyAmount(sum + (parseAmountInput(value) ?? 0)),
           0,
         )
       : 0;
 
-    const balance = total - allocated;
+    const balance = roundMoneyAmount(total - allocated);
 
     return {
       total,
@@ -126,13 +129,24 @@ export default function CreateBudgetModal({
     const finalCategoryLimits: Record<string, number> = {};
 
     if (useCategories) {
-      Object.entries(categoryAmounts).forEach(([id, value]) => {
-        const amount = parseAmount(value);
+      for (const [id, value] of Object.entries(categoryAmounts)) {
+        // Prázdné pole znamená kategorii bez limitu.
+        if (!value.trim()) {
+          continue;
+        }
+
+        const amount = parseAmountInput(value);
+
+        if (amount === null) {
+          setError(INVALID_AMOUNT_MESSAGE);
+
+          return;
+        }
 
         if (amount > 0) {
           finalCategoryLimits[id] = amount;
         }
-      });
+      }
     }
 
     startTransition(async () => {
@@ -225,20 +239,11 @@ export default function CreateBudgetModal({
               Kč
             </span>
 
-            <input
+            <AmountInput
               id="budget-total"
-              inputMode="numeric"
               value={totalAmount}
-              onChange={(event) => setTotalAmount(event.target.value)}
-              className={cn(
-                "h-20 flex-1",
-                "bg-transparent px-4",
-                "text-right text-3xl font-black",
-                "text-foreground",
-                "outline-none",
-                "placeholder:text-foreground-disabled",
-              )}
-              placeholder="0"
+              onValueChange={setTotalAmount}
+              className="h-20 flex-1 px-4 text-3xl"
               required
             />
           </div>
@@ -359,24 +364,16 @@ export default function CreateBudgetModal({
                       Kč
                     </span>
 
-                    <input
-                      inputMode="numeric"
+                    <AmountInput
+                      aria-label={`Limit kategorie ${category.name}`}
                       value={categoryAmounts[category.id] ?? ""}
-                      onChange={(event) =>
+                      onValueChange={(value) =>
                         setCategoryAmounts((current) => ({
                           ...current,
-                          [category.id]: event.target.value,
+                          [category.id]: value,
                         }))
                       }
-                      className={cn(
-                        "h-full w-full",
-                        "bg-transparent px-2",
-                        "text-right text-base font-black",
-                        "text-foreground",
-                        "outline-none",
-                        "placeholder:text-foreground-disabled",
-                      )}
-                      placeholder="0"
+                      className="h-full px-2 text-base"
                     />
                   </div>
                 </div>
@@ -398,7 +395,7 @@ export default function CreateBudgetModal({
                   <>
                     Limity překračují rozpočet o{" "}
                     <span className="font-black text-danger">
-                      {formatCurrency(stats.overAllocated)}
+                      {formatExactCurrency(stats.overAllocated)}
                     </span>
                   </>
                 ) : (
@@ -410,9 +407,9 @@ export default function CreateBudgetModal({
                         stats.remaining === 0 ? "text-success" : "text-primary",
                       )}
                     >
-                      {formatCurrency(stats.remaining)}
+                      {formatExactCurrency(stats.remaining)}
                     </span>{" "}
-                    z {formatCurrency(stats.total)}
+                    z {formatExactCurrency(stats.total)}
                   </>
                 )}
               </p>

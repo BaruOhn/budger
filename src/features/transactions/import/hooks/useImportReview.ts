@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useDialog } from "@/components/modals/DialogProvider";
+import { parseAmountInput } from "@/lib/amount";
 import { cancelTransactionImport, confirmTransactionImport } from "../actions";
 import type {
   EditableImportRow,
@@ -16,7 +17,6 @@ import type {
 import {
   buildConfirmRowPayload,
   createEditableImportRow,
-  parseAmount,
   parsePickerValue,
 } from "../utils/importReview";
 import { PAGE_SIZE } from "../../constants";
@@ -74,7 +74,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     let savingsRows = 0;
 
     for (const row of includedRows) {
-      const amount = parseAmount(row.amount);
+      const amount = parseAmountInput(row.amount) ?? 0;
 
       // Vklad ani výběr není příjem ani výdaj a kategorii nepotřebuje.
       if (row.savingsGoalId) {

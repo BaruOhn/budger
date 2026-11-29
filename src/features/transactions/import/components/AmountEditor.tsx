@@ -1,3 +1,4 @@
+import AmountInput from "@/components/ui/AmountInput";
 import { cn } from "@/lib/utils";
 import type { TransactionType } from "../types";
 
@@ -46,21 +47,15 @@ export function AmountEditor({
           {isExpense ? "−" : "+"}
         </button>
 
-        <input
-          type="text"
-          inputMode="decimal"
+        <AmountInput
           value={value}
           disabled={disabled}
-          onChange={(event) => onAmountChange(event.target.value)}
+          onValueChange={onAmountChange}
           aria-label="Částka transakce"
           className={cn(
-            "w-24 rounded-3xl bg-transparent px-1",
-            "text-right text-xl font-black",
-            "outline-none transition-colors",
+            "w-24 rounded-3xl px-1 text-xl transition-colors",
             "hover:bg-surface-hover",
             "focus:bg-surface-hover",
-            "disabled:cursor-not-allowed",
-            "disabled:opacity-60",
 
             isExpense ? "text-danger" : "text-success",
           )}
