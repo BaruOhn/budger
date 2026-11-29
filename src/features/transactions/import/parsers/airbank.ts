@@ -39,6 +39,15 @@ export const airbankParser: BankParser = {
 
       const rawAmount = parseCzechAmount(rawAmountValue);
 
+      /*
+       * Rozhoduje měna, ve které je importovaná částka. U platby
+       * kartou v cizině je částka v měně účtu v korunách, i když
+       * výpis uvádí i původní cizí měnu.
+       */
+      const currency = row["Částka v měně účtu"]
+        ? row["Měna účtu"]
+        : firstNonEmpty(row["Měna"], row["currency"]);
+
       const note = firstNonEmpty(
         row["Poznámka pro mne"],
         row["Zpráva pro příjemce"],
@@ -61,6 +70,7 @@ export const airbankParser: BankParser = {
             row["Obchodní místo"],
           ) || undefined,
         variableSymbol: firstNonEmpty(row["Variabilní symbol"]) || undefined,
+        currency: currency || undefined,
         rawData: row,
       };
     });

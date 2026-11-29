@@ -62,6 +62,7 @@ export const csasParser: BankParser = {
         variableSymbol:
           getRowValue(row, "Variabilní symbol", "VS", "variableSymbol") ||
           undefined,
+        currency: getRowValue(row, "Měna", "currency") || undefined,
         rawData: row,
       };
     });

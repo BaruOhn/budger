@@ -1,5 +1,6 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { ImportReviewClientPageProps } from "../types";
 import { useImportReview } from "../hooks/useImportReview";
@@ -15,6 +16,31 @@ export default function ImportReviewClientPage({
 
   return (
     <div className="flex flex-col gap-4">
+      {data.importBatch.skippedForeignRows > 0 && (
+        <p
+          role="status"
+          className="
+            flex items-start gap-3
+            rounded-3xl
+            border border-warning/30
+            bg-warning-subtle
+            px-5 py-4
+            text-sm font-bold
+            text-foreground
+          "
+        >
+          <TriangleAlert
+            size={18}
+            aria-hidden="true"
+            className="shrink-0 text-warning"
+          />
+          Přeskočené transakce v cizí měně:{" "}
+          {data.importBatch.skippedForeignRows} (
+          {data.importBatch.skippedCurrencies.join(", ")}). Aplikace eviduje jen
+          koruny, proto v importu nejsou.
+        </p>
+      )}
+
       <ImportReviewToolbar
         fileName={data.importBatch.fileName}
         summary={review.summary}

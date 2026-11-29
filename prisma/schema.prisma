@@ -218,6 +218,10 @@ model TransactionImport {
   fileName String
   status   String @default("pending") // pending | confirmed | cancelled
 
+  // Řádky v cizí měně, které se z výpisu nenahrály.
+  skippedForeignRows Int      @default(0)
+  skippedCurrencies  String[] @default([])
+
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 

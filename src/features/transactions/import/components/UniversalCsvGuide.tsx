@@ -72,6 +72,11 @@ export default function UniversalCsvGuide() {
             />
 
             <CsvRow name="variableSymbol" description="Variabilní symbol." />
+
+            <CsvRow
+              name="currency"
+              description="Měna, například CZK. Řádky v jiné měně se přeskočí; bez sloupce se počítá s korunami."
+            />
           </tbody>
         </table>
       </div>

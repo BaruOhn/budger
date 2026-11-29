@@ -71,6 +71,7 @@ export const universalParser: BankParser = {
         note: note || undefined,
         counterparty: counterparty || undefined,
         variableSymbol: variableSymbol || undefined,
+        currency: getRowValue(row, "currency", "mena") || undefined,
         rawData: row,
       };
     });

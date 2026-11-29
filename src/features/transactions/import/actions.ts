@@ -39,6 +39,8 @@ import { autoCategorizeImportRow } from "./utils/autoCategorize";
 
 import { decodeUploadedFile } from "./utils/decodeFile";
 
+import { splitByCurrency } from "./utils/currency";
+
 import { buildImportConfirmationBatch } from "./utils/confirmationBatch";
 
 import type {
@@ -139,6 +141,22 @@ export async function createTransactionImport(
     }
 
     /*
+     * Řádky v cizí měně se nenahrávají; jejich počet a měny
+     * se uloží k importu, aby je kontrola importu oznámila.
+     */
+    const {
+      rows: czkRows,
+      skippedCount,
+      skippedCurrencies,
+    } = splitByCurrency(parsedRows);
+
+    if (czkRows.length === 0) {
+      throw new ActionError(
+        `Soubor obsahuje jen transakce v cizí měně (${skippedCurrencies.join(", ")}). Aplikace eviduje jen koruny, takže není co importovat.`,
+      );
+    }
+
+    /*
      * Opuštěné rozpracované importy se uklízejí líně,
      * při dalším nahrání (stejně jako pravidelné platby
      * se generují až při otevření peněženky).
@@ -165,8 +183,12 @@ export async function createTransactionImport(
 
         fileName: file.name,
 
+        skippedForeignRows: skippedCount,
+
+        skippedCurrencies,
+
         rows: {
-          create: parsedRows.map((row) => ({
+          create: czkRows.map((row) => ({
             date: dateOnlyToUtcDate(row.date),
 
             // Výpis může obsahovat částku na víc desetinných míst.

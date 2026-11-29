@@ -42,6 +42,10 @@ export async function getTransactionImportReviewData(
 
         status: true,
 
+        skippedForeignRows: true,
+
+        skippedCurrencies: true,
+
         rows: {
           orderBy: { date: "desc" },
 
@@ -146,6 +150,10 @@ export async function getTransactionImportReviewData(
       fileName: importBatch.fileName,
 
       status: parseTransactionImportStatus(importBatch.status),
+
+      skippedForeignRows: importBatch.skippedForeignRows,
+
+      skippedCurrencies: importBatch.skippedCurrencies,
 
       rows: rows.map((row) => ({
         ...row,

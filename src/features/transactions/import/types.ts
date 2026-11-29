@@ -25,6 +25,8 @@ export interface ParsedImportTransaction {
   note?: string;
   counterparty?: string;
   variableSymbol?: string;
+  // Měna účtu podle výpisu; bez sloupce s měnou chybí (bere se CZK).
+  currency?: string;
   rawData?: Prisma.InputJsonObject;
 }
 
@@ -90,6 +92,10 @@ export interface ImportReviewData {
     fileName: string;
     status: TransactionImportStatus;
     rows: ImportReviewRow[];
+
+    // Řádky v cizí měně, které se z výpisu nenahrály.
+    skippedForeignRows: number;
+    skippedCurrencies: string[];
   };
 
   options: {
