@@ -356,15 +356,23 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     setVisibleCount((currentCount) => currentCount + PAGE_SIZE);
   };
 
+  // Proč import zatím nejde dokončit (nebo proč ho server odmítl).
+  const showImportError = (description: string) =>
+    dialog.alert({
+      title: "Import nejde dokončit",
+      description,
+      tone: "danger",
+    });
+
   const confirmImport = () => {
     if (includedRows.length === 0) {
-      window.alert("Vyberte alespoň jednu transakci k uložení.");
+      void showImportError("Vyberte alespoň jednu transakci k uložení.");
 
       return;
     }
 
     if (summary.missingCategories > 0) {
-      window.alert(
+      void showImportError(
         "Všechny ukládané transakce musí mít vybranou kategorii nebo cíl spoření.",
       );
 
@@ -383,7 +391,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
        */
       payload = validateConfirmTransactionImportRows(rawPayload);
     } catch (error) {
-      window.alert(
+      void showImportError(
         error instanceof Error
           ? error.message
           : "Některá importovaná transakce obsahuje neplatné údaje.",
@@ -404,7 +412,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
        * výsledek se tedy vrátí pouze při chybě.
        */
       if (!result.ok) {
-        window.alert(result.error);
+        await showImportError(result.error);
       }
     });
   };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useDialog } from "@/components/modals/DialogProvider";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import BudgetListItem from "./BudgetListItem";
@@ -26,6 +27,8 @@ export default function BudgetsClientPage({
   monthKey,
   monthLabel,
 }: BudgetsClientPageProps) {
+  const dialog = useDialog();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [budgetToEdit, setBudgetToEdit] = useState<BudgetEditData | null>(null);
@@ -51,9 +54,13 @@ export default function BudgetsClientPage({
   };
 
   const handleDelete = async (budgetId: string) => {
-    const confirmed = confirm(
-      "Opravdu chcete tento rozpočet smazat? Přijdete o historii limitů.",
-    );
+    const confirmed = await dialog.confirm({
+      title: "Smazat rozpočet?",
+      description: "Přijdete o nastavené limity. Transakce zůstanou zachované.",
+      tone: "danger",
+      confirmLabel: "Smazat rozpočet",
+      cancelLabel: "Ponechat rozpočet",
+    });
 
     if (!confirmed) {
       return;
@@ -62,7 +69,11 @@ export default function BudgetsClientPage({
     const result = await deleteBudget(walletId, budgetId);
 
     if (!result.ok) {
-      alert(result.error);
+      await dialog.alert({
+        title: "Rozpočet se nepodařilo smazat",
+        description: result.error,
+        tone: "danger",
+      });
     }
   };
 

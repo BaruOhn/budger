@@ -15,6 +15,7 @@ import type { MonthKey } from "@/lib/history/period";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { createBudget, updateBudget } from "../actions";
 
@@ -61,6 +62,8 @@ export default function CreateBudgetModal({
     ),
   );
 
+  const [error, setError] = useState<string | null>(null);
+
   const [isPending, startTransition] = useTransition();
 
   const visibleCategories = useMemo(() => {
@@ -98,22 +101,24 @@ export default function CreateBudgetModal({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
+    setError(null);
+
     const normalizedName = name.trim();
 
     if (!normalizedName) {
-      alert("Zadejte název rozpočtu.");
+      setError("Zadejte název rozpočtu.");
 
       return;
     }
 
     if (stats.total <= 0) {
-      alert("Zadejte platnou celkovou částku rozpočtu.");
+      setError("Zadejte platnou celkovou částku rozpočtu.");
 
       return;
     }
 
     if (stats.overAllocated > 0) {
-      alert("Součet limitů kategorií nesmí překročit celkový rozpočet.");
+      setError("Součet limitů kategorií nesmí překročit celkový rozpočet.");
 
       return;
     }
@@ -145,7 +150,7 @@ export default function CreateBudgetModal({
           });
 
       if (!result.ok) {
-        alert(result.error);
+        setError(result.error);
 
         return;
       }
@@ -413,6 +418,12 @@ export default function CreateBudgetModal({
               </p>
             </div>
           </div>
+        )}
+
+        {error && (
+          <InlineAlert tone="danger" title="Rozpočet se nepodařilo uložit">
+            {error}
+          </InlineAlert>
         )}
 
         <div className="pt-4">

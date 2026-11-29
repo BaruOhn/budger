@@ -8,6 +8,7 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
@@ -132,6 +133,8 @@ function ContributionForm({
     () => contributionToEdit?.rawDate ?? getDefaultContributionDate(monthKey),
   );
 
+  const [error, setError] = useState<string | null>(null);
+
   const [isPending, startTransition] = useTransition();
 
   const dateBounds = useMemo(
@@ -142,16 +145,18 @@ function ContributionForm({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    setError(null);
+
     const numericAmount = parseAmountInput(amount);
 
     if (numericAmount === null || numericAmount <= 0) {
-      alert(texts.invalidAmount);
+      setError(texts.invalidAmount);
 
       return;
     }
 
     if (!isDateOnlyString(contributionDate)) {
-      alert(texts.invalidDate);
+      setError(texts.invalidDate);
 
       return;
     }
@@ -164,7 +169,7 @@ function ContributionForm({
         : await createSavingsMovement(walletId, goalId, { ...payload, type });
 
       if (!result.ok) {
-        alert(result.error);
+        setError(result.error);
 
         return;
       }
@@ -223,6 +228,12 @@ function ContributionForm({
           "
         />
       </Field>
+
+      {error && (
+        <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">
+          {error}
+        </InlineAlert>
+      )}
 
       <div className="pt-2">
         <Button

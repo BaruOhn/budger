@@ -6,6 +6,7 @@ import { Check, Copy, PackageOpen, Sparkles, Wallet } from "lucide-react";
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
 
@@ -66,6 +67,8 @@ function WalletModalContent({
     () => sourceWallets[0]?.id ?? "",
   );
 
+  const [error, setError] = useState<string | null>(null);
+
   const [isPending, startTransition] = useTransition();
 
   const isEditing = Boolean(wallet);
@@ -85,6 +88,8 @@ function WalletModalContent({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    setError(null);
+
     const trimmedName = name.trim();
 
     if (!trimmedName) {
@@ -103,7 +108,7 @@ function WalletModalContent({
           : { mode: "empty" };
 
     if (!wallet && setup.mode === "copy" && !setup.sourceWalletId) {
-      alert("Vyberte zdrojovou peněženku.");
+      setError("Vyberte zdrojovou peněženku.");
 
       return;
     }
@@ -114,7 +119,7 @@ function WalletModalContent({
         : await createWallet({ name: trimmedName, color, setup });
 
       if (!result.ok) {
-        alert(result.error);
+        setError(result.error);
 
         return;
       }
@@ -313,6 +318,12 @@ function WalletModalContent({
               </Field>
             )}
           </fieldset>
+        )}
+
+        {error && (
+          <InlineAlert tone="danger" title="Peněženku se nepodařilo uložit">
+            {error}
+          </InlineAlert>
         )}
 
         <Button

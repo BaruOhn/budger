@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MessageSquare, Plus } from "lucide-react";
 
+import { useDialog } from "@/components/modals/DialogProvider";
 import PageHeader from "@/components/ui/PageHeader";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,8 @@ export default function AssistantClientPage({
 }: {
   walletId: string;
 }) {
+  const dialog = useDialog();
+
   const [conversations, setConversations] = useState<
     AssistantConversationListItem[]
   >([]);
@@ -222,7 +225,11 @@ export default function AssistantClientPage({
     } catch (error) {
       console.error("[ASSISTANT_CONVERSATION_DETAIL_CLIENT]", error);
 
-      window.alert("Konverzaci se nepodařilo načíst.");
+      await dialog.alert({
+        title: "Konverzaci se nepodařilo načíst",
+        description: "Zkuste to prosím znovu.",
+        tone: "danger",
+      });
     } finally {
       setIsLoadingConversation(false);
     }
@@ -231,12 +238,13 @@ export default function AssistantClientPage({
   const handleRenameConversation = async (
     conversation: AssistantConversationListItem,
   ) => {
-    const title = window.prompt(
-      "Zadejte nový název konverzace:",
-      conversation.title,
-    );
-
-    const normalizedTitle = title?.trim();
+    const normalizedTitle = await dialog.prompt({
+      title: "Přejmenovat konverzaci",
+      label: "Název konverzace",
+      defaultValue: conversation.title,
+      maxLength: 80,
+      confirmLabel: "Přejmenovat",
+    });
 
     if (!normalizedTitle) {
       return;
@@ -276,14 +284,22 @@ export default function AssistantClientPage({
     } catch (error) {
       console.error("[ASSISTANT_RENAME_CLIENT]", error);
 
-      window.alert("Konverzaci se nepodařilo přejmenovat.");
+      await dialog.alert({
+        title: "Konverzaci se nepodařilo přejmenovat",
+        description: "Zkuste to prosím znovu.",
+        tone: "danger",
+      });
     }
   };
 
   const handleDeleteConversation = async (conversationId: string) => {
-    const shouldDelete = window.confirm(
-      "Opravdu chcete tuto konverzaci smazat?",
-    );
+    const shouldDelete = await dialog.confirm({
+      title: "Smazat konverzaci?",
+      description: "Konverzace i se všemi zprávami bude trvale odstraněna.",
+      tone: "danger",
+      confirmLabel: "Smazat konverzaci",
+      cancelLabel: "Ponechat konverzaci",
+    });
 
     if (!shouldDelete) {
       return;
@@ -320,7 +336,11 @@ export default function AssistantClientPage({
     } catch (error) {
       console.error("[ASSISTANT_DELETE_CLIENT]", error);
 
-      window.alert("Konverzaci se nepodařilo smazat.");
+      await dialog.alert({
+        title: "Konverzaci se nepodařilo smazat",
+        description: "Zkuste to prosím znovu.",
+        tone: "danger",
+      });
     }
   };
 

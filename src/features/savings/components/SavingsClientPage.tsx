@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Edit2, PiggyBank, Trash2 } from "lucide-react";
 
+import { useDialog } from "@/components/modals/DialogProvider";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
@@ -33,6 +34,8 @@ export default function SavingsClientPage({
   monthKey: MonthKey;
   monthLabel: string;
 }) {
+  const dialog = useDialog();
+
   const [activeIndex, setActiveIndex] = useState(0);
 
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
@@ -79,9 +82,14 @@ export default function SavingsClientPage({
   };
 
   const handleDeleteGoal = async (goalId: string) => {
-    const confirmed = confirm(
-      "Opravdu chcete smazat tento cíl i všechny jeho vklady a výběry? Naspořená částka se vrátí mezi volné peníze peněženky.",
-    );
+    const confirmed = await dialog.confirm({
+      title: "Smazat cíl spoření?",
+      description:
+        "Smaže se cíl i všechny jeho vklady a výběry. Naspořená částka se vrátí mezi volné peníze peněženky.",
+      tone: "danger",
+      confirmLabel: "Smazat cíl",
+      cancelLabel: "Ponechat cíl",
+    });
 
     if (!confirmed) {
       return;
@@ -90,7 +98,11 @@ export default function SavingsClientPage({
     const result = await deleteSavingsGoal(walletId, goalId);
 
     if (!result.ok) {
-      alert(result.error);
+      await dialog.alert({
+        title: "Cíl se nepodařilo smazat",
+        description: result.error,
+        tone: "danger",
+      });
 
       return;
     }
@@ -103,7 +115,13 @@ export default function SavingsClientPage({
   };
 
   const handleDeleteContribution = async (contributionId: string) => {
-    const confirmed = confirm("Opravdu chcete tento záznam smazat?");
+    const confirmed = await dialog.confirm({
+      title: "Smazat záznam?",
+      description: "Vklad nebo výběr bude trvale odstraněn.",
+      tone: "danger",
+      confirmLabel: "Smazat záznam",
+      cancelLabel: "Ponechat záznam",
+    });
 
     if (!confirmed) {
       return;
@@ -112,7 +130,11 @@ export default function SavingsClientPage({
     const result = await deleteSavingsMovement(walletId, contributionId);
 
     if (!result.ok) {
-      alert(result.error);
+      await dialog.alert({
+        title: "Záznam se nepodařilo smazat",
+        description: result.error,
+        tone: "danger",
+      });
     }
   };
 

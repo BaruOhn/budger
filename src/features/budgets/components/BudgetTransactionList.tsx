@@ -8,6 +8,8 @@ import { EyeOff, RotateCcw } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
+import { useDialog } from "@/components/modals/DialogProvider";
+
 import SectionHeading from "@/components/ui/SectionHeading";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
@@ -58,6 +60,8 @@ export default function BudgetTransactionList({
 }: BudgetTransactionListProps) {
   const router = useRouter();
 
+  const dialog = useDialog();
+
   const [pendingTransactionId, setPendingTransactionId] = useState<
     string | null
   >(null);
@@ -68,14 +72,20 @@ export default function BudgetTransactionList({
    * Zahrnutí i vyřazení volá stejnou serverovou akci. Vyřazení se
    * potvrzuje, vrácení ne – nic se jím neztratí a jde vzít zpět.
    */
-  const setIncluded = (transactionId: string, included: boolean) => {
-    if (
-      !included &&
-      !window.confirm(
-        "Transakce bude odstraněna pouze z tohoto rozpočtu. Samotný záznam transakce zůstane zachovaný. Pokračovat?",
-      )
-    ) {
-      return;
+  const setIncluded = async (transactionId: string, included: boolean) => {
+    if (!included) {
+      const confirmed = await dialog.confirm({
+        title: "Vyřadit z rozpočtu?",
+        description:
+          "Transakce se odebere pouze z tohoto rozpočtu. Samotný záznam transakce zůstane zachovaný.",
+        tone: "warning",
+        confirmLabel: "Vyřadit",
+        cancelLabel: "Ponechat",
+      });
+
+      if (!confirmed) {
+        return;
+      }
     }
 
     setPendingTransactionId(transactionId);
@@ -91,7 +101,11 @@ export default function BudgetTransactionList({
       setPendingTransactionId(null);
 
       if (!result.ok) {
-        alert(result.error);
+        await dialog.alert({
+          title: "Rozpočet se nepodařilo upravit",
+          description: result.error,
+          tone: "danger",
+        });
 
         return;
       }

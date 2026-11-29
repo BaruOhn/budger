@@ -8,6 +8,7 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
@@ -84,6 +85,8 @@ function SavingsGoalForm({
     getDefaultContributionDate(monthKey),
   );
 
+  const [error, setError] = useState<string | null>(null);
+
   const [isPending, startTransition] = useTransition();
 
   const dateBounds = useMemo(
@@ -93,6 +96,8 @@ function SavingsGoalForm({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    setError(null);
 
     const normalizedName = name.trim();
 
@@ -104,19 +109,19 @@ function SavingsGoalForm({
       : 0;
 
     if (!normalizedName || numericTarget === null || numericTarget <= 0) {
-      alert("Zadejte platný název a cílovou částku.");
+      setError("Zadejte platný název a cílovou částku.");
 
       return;
     }
 
     if (numericInitialDeposit === null) {
-      alert("Zadejte platnou částku počátečního vkladu.");
+      setError("Zadejte platnou částku počátečního vkladu.");
 
       return;
     }
 
     if (numericInitialDeposit > 0 && !isDateOnlyString(initialDepositDate)) {
-      alert("Vyberte platné datum počátečního vkladu.");
+      setError("Vyberte platné datum počátečního vkladu.");
 
       return;
     }
@@ -137,7 +142,7 @@ function SavingsGoalForm({
           });
 
       if (!result.ok) {
-        alert(result.error);
+        setError(result.error);
 
         return;
       }
@@ -237,6 +242,12 @@ function SavingsGoalForm({
             </Field>
           )}
         </>
+      )}
+
+      {error && (
+        <InlineAlert tone="danger" title="Cíl se nepodařilo uložit">
+          {error}
+        </InlineAlert>
       )}
 
       <div className="pt-2">

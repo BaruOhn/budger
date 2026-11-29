@@ -182,6 +182,8 @@ export default function SystemDialog({
             placeholder={placeholder}
             maxLength={maxLength}
             data-autofocus
+            // Předvyplněná hodnota se označí, aby šla rovnou přepsat.
+            onFocus={(event) => event.target.select()}
             aria-required={required}
             aria-invalid={Boolean(promptError)}
             aria-describedby={

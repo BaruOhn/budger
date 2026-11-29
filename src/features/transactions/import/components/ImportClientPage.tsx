@@ -6,6 +6,7 @@ import { ChevronDown, Lightbulb } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import FileDropzone from "./FileDropzone";
 import UniversalCsvGuide from "./UniversalCsvGuide";
@@ -19,19 +20,34 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
 
   const [file, setFile] = useState<File | null>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   const [isPending, startTransition] = useTransition();
 
   const bankName =
     SUPPORTED_IMPORT_BANKS.find((bank) => bank.id === selectedBank)?.name || "";
 
+  // Chyba patří k vybrané bance a souboru, po změně se skryje.
+  const changeBank = (bankId: ImportBankId | "") => {
+    setSelectedBank(bankId);
+    setError(null);
+  };
+
+  const changeFile = (nextFile: File | null) => {
+    setFile(nextFile);
+    setError(null);
+  };
+
   const handleSubmit = () => {
+    setError(null);
+
     if (!selectedBank) {
-      alert("Vyberte banku.");
+      setError("Vyberte banku.");
       return;
     }
 
     if (!file) {
-      alert("Vyberte soubor.");
+      setError("Vyberte soubor.");
       return;
     }
 
@@ -49,7 +65,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
        * výsledek se tedy vrátí pouze při chybě.
        */
       if (!result.ok) {
-        alert(result.error);
+        setError(result.error);
       }
     });
   };
@@ -97,7 +113,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
             id="bank-select"
             value={selectedBank}
             onChange={(event) => {
-              setSelectedBank(event.target.value as ImportBankId);
+              changeBank(event.target.value as ImportBankId);
 
               /*
                * The selected parser changed,
@@ -141,10 +157,20 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
           />
         </Field>
 
-        <FileDropzone bankName={bankName} file={file} onFileChange={setFile} />
+        <FileDropzone
+          bankName={bankName}
+          file={file}
+          onFileChange={changeFile}
+        />
 
         {selectedBank === "universal" && <UniversalCsvGuide />}
       </section>
+
+      {error && (
+        <InlineAlert tone="danger" title="Soubor se nepodařilo nahrát">
+          {error}
+        </InlineAlert>
+      )}
 
       <div className="flex justify-end">
         <Button
