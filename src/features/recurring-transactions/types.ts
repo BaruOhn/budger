@@ -9,7 +9,8 @@ export type { TransactionType };
 
 export type RecurrenceFrequency = "daily" | "weekly" | "monthly" | "yearly";
 
-export type RecurringTransactionStatus = "ACTIVE" | "PAUSED" | "ENDED";
+// Skončený plán se smaže, stav „ukončeno“ proto není.
+export type RecurringTransactionStatus = "ACTIVE" | "PAUSED";
 
 export interface RecurringTransaction {
   id: string;
@@ -39,14 +40,6 @@ export interface RecurringTransaction {
    * Poslední povolený výskyt včetně.
    */
   endsAt: DateOnlyString | null;
-
-  /**
-   * Plán lze fyzicky smazat pouze tehdy,
-   * pokud ještě nemá žádnou occurrence.
-   *
-   * Server tuto podmínku vždy znovu ověří.
-   */
-  canDelete: boolean;
 }
 
 export interface CategorySelectOption {

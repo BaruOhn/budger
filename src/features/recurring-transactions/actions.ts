@@ -221,10 +221,6 @@ export async function updateRecurringTransaction(
         throw new ActionError("Pravidelná transakce nebyla nalezena.");
       }
 
-      if (existing.status === RecurringTransactionStatus.ENDED) {
-        throw new ActionError("Ukončenou pravidelnou transakci nelze upravit.");
-      }
-
       await requireUsableCategories(tx, walletId, [
         { categoryId: validated.categoryId, type: validated.type },
       ]);
@@ -275,9 +271,18 @@ export async function updateRecurringTransaction(
         ? validated.nextDate
         : existing.nextDate;
 
-      const hasNoRemainingOccurrence =
+      /*
+       * Plán bez dalšího termínu by se hned smazal. Úpravou ho
+       * neodstraníme potichu – na to slouží tlačítko Odstranit.
+       */
+      if (
         nextEndsAt !== null &&
-        nextEndsAt.getTime() < effectiveNextDate.getTime();
+        nextEndsAt.getTime() < effectiveNextDate.getTime()
+      ) {
+        throw new ActionError(
+          "Do tohoto data ukončení už žádná platba nezbývá. Pokud ji už nechcete, pravidelnou platbu odstraňte.",
+        );
+      }
 
       return tx.recurringTransaction.update({
         where: { id: existing.id },
@@ -306,10 +311,6 @@ export async function updateRecurringTransaction(
           ...(validated.endsAt !== undefined
             ? { endsAt: validated.endsAt }
             : {}),
-
-          ...(hasNoRemainingOccurrence
-            ? { status: RecurringTransactionStatus.ENDED }
-            : {}),
         },
       });
     });
@@ -328,12 +329,6 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
 
     if (!existing) {
       throw new ActionError("Pravidelná transakce nebyla nalezena.");
-    }
-
-    if (existing.status === RecurringTransactionStatus.ENDED) {
-      throw new ActionError(
-        "Ukončenou pravidelnou transakci nelze pozastavit.",
-      );
     }
 
     /*
@@ -405,15 +400,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
        * je idempotentní.
        */
       if (existing.status === RecurringTransactionStatus.ACTIVE) {
-        return {
-          status: RecurringTransactionStatus.ACTIVE,
-
-          skippedCount: 0,
-        };
-      }
-
-      if (existing.status === RecurringTransactionStatus.ENDED) {
-        throw new ActionError("Ukončenou pravidelnou transakci nelze obnovit.");
+        return { deleted: false, skippedCount: 0 };
       }
 
       /*
@@ -434,6 +421,29 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
 
         endsAt: existing.endsAt,
       });
+
+      /*
+       * Plánu skončilo datum ukončení během pauzy (dnes): žádný
+       * další termín nezbývá, takže se smaže jako po posledním
+       * termínu. Podmínka na stav a nextDate chrání před souběžnou
+       * změnou stejně jako u obnovení níže.
+       */
+      if (schedule.hasEnded) {
+        const deleteResult = await tx.recurringTransaction.deleteMany({
+          where: {
+            id: existing.id,
+            walletId,
+            status: RecurringTransactionStatus.PAUSED,
+            nextDate: existing.nextDate,
+          },
+        });
+
+        if (deleteResult.count !== 1) {
+          throw new ActionError("Pravidelná transakce byla souběžně změněna.");
+        }
+
+        return { deleted: true, skippedCount: 0 };
+      }
 
       /*
        * Během pauzy nevznikají finanční
@@ -464,10 +474,6 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
             })
           : { count: 0 };
 
-      const nextStatus = schedule.hasEnded
-        ? RecurringTransactionStatus.ENDED
-        : RecurringTransactionStatus.ACTIVE;
-
       /*
        * Podmínka na původní status a nextDate
        * zabraňuje přepsání změny, kterou mezitím
@@ -487,7 +493,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
         data: {
           nextDate: schedule.nextDate,
 
-          status: nextStatus,
+          status: RecurringTransactionStatus.ACTIVE,
         },
       });
 
@@ -495,11 +501,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
         throw new ActionError("Pravidelná transakce byla souběžně změněna.");
       }
 
-      return {
-        status: nextStatus,
-
-        skippedCount: skippedResult.count,
-      };
+      return { deleted: false, skippedCount: skippedResult.count };
     });
 
     revalidateRecurringViews(walletId);
@@ -508,69 +510,21 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
   });
 }
 
-export async function endRecurringTransaction(walletId: string, id: string) {
-  return runAction(async () => {
-    await requireWalletAccess(walletId);
-
-    const existing = await prisma.recurringTransaction.findFirst({
-      where: { id, walletId },
-    });
-
-    if (!existing) {
-      throw new ActionError("Pravidelná transakce nebyla nalezena.");
-    }
-
-    /*
-     * Opakované ukončení není chyba.
-     */
-    if (existing.status === RecurringTransactionStatus.ENDED) {
-      return existing;
-    }
-
-    await prisma.recurringTransaction.update({
-      where: { id: existing.id },
-
-      data: { status: RecurringTransactionStatus.ENDED },
-    });
-
-    revalidateRecurringViews(walletId);
-  });
-}
-
 export async function deleteRecurringTransaction(walletId: string, id: string) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
     /*
-     * Plán s historií lze smazat až po ukončení, aby uživatel
-     * aktivní platbu nesmazal omylem. Vytvořené transakce zůstanou –
-     * smaže se jen plán a jeho záznamy výskytů, protože vazba
-     * vede od výskytu k transakci.
-     *
-     * Podmínka je přímo v dotazu, takže mezi kontrolou
-     * a smazáním nemůže souběžně vzniknout nový výskyt.
+     * Odstraněním platba končí (rozhodnuto 30. 11. 2026). Vytvořené
+     * transakce zůstanou – smaže se jen plán a záznamy jeho termínů,
+     * protože vazba vede od termínu k transakci.
      */
     const { count } = await prisma.recurringTransaction.deleteMany({
-      where: {
-        id,
-        walletId,
-        OR: [
-          { status: RecurringTransactionStatus.ENDED },
-          { occurrences: { none: {} } },
-        ],
-      },
+      where: { id, walletId },
     });
 
     if (count === 0) {
-      const exists = await prisma.recurringTransaction.count({
-        where: { id, walletId },
-      });
-
-      throw new ActionError(
-        exists > 0
-          ? "Pravidelnou platbu s historií nejprve ukončete."
-          : "Pravidelná transakce nebyla nalezena.",
-      );
+      throw new ActionError("Pravidelná transakce nebyla nalezena.");
     }
 
     revalidateRecurringViews(walletId);

@@ -1,4 +1,4 @@
-import { CalendarDays, Edit2, Pause, Play, Square, Trash2 } from "lucide-react";
+import { CalendarDays, Edit2, Pause, Play, Trash2 } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
@@ -14,7 +14,7 @@ import type {
   RecurringTransactionStatus,
 } from "../types";
 
-export type RecurringRowAction = "pause" | "resume" | "end" | "delete";
+export type RecurringRowAction = "pause" | "resume" | "delete";
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
   daily: "Denně",
@@ -30,8 +30,6 @@ const statusLabels: Record<RecurringTransactionStatus, string> = {
   ACTIVE: "Aktivní",
 
   PAUSED: "Pozastaveno",
-
-  ENDED: "Ukončeno",
 };
 
 function formatDateOnly(value: DateOnlyString): string {
@@ -52,7 +50,6 @@ export default function RecurringRow({
   onEdit,
   onPause,
   onResume,
-  onEnd,
   onDelete,
 }: {
   item: RecurringTransaction;
@@ -62,29 +59,15 @@ export default function RecurringRow({
   onEdit: () => void;
   onPause: () => void;
   onResume: () => void;
-  onEnd: () => void;
   onDelete: () => void;
 }) {
   const isIncome = item.type === "income";
 
   const isPending = pendingAction !== null;
 
-  const canEdit = item.status !== "ENDED";
-
   const canPause = item.status === "ACTIVE";
 
   const canResume = item.status === "PAUSED";
-
-  /*
-   * Plán bez historie lze smazat.
-   * Plán s historií se nejprve ukončuje
-   * a smazat ho lze až z archivu.
-   */
-  const canEnd = !item.canDelete && item.status !== "ENDED";
-
-  const canDelete = item.canDelete;
-
-  const hasActions = canEdit || canPause || canResume || canEnd || canDelete;
 
   const nextPaymentDate = formatDateOnly(item.nextDate);
 
@@ -93,11 +76,7 @@ export default function RecurringRow({
   const scheduleLabel =
     item.status === "ACTIVE"
       ? `Příště ${nextPaymentDate}`
-      : item.status === "PAUSED"
-        ? `Další termín ${nextPaymentDate}`
-        : endDate
-          ? `Ukončeno k ${endDate}`
-          : "Ukončeno";
+      : `Další termín ${nextPaymentDate}`;
 
   return (
     <div
@@ -116,9 +95,9 @@ export default function RecurringRow({
           "items-center gap-4",
           "transition-[padding]",
 
-          hasActions && "md:group-hover:pr-36",
+          "md:group-hover:pr-36",
 
-          hasActions && "md:group-focus-within:pr-36",
+          "md:group-focus-within:pr-36",
         )}
       >
         <CategoryIcon
@@ -158,9 +137,6 @@ export default function RecurringRow({
                 item.status === "ACTIVE" && "bg-success-subtle text-success",
 
                 item.status === "PAUSED" && "bg-primary-subtle text-primary",
-
-                item.status === "ENDED" &&
-                  "bg-surface-subtle text-foreground-muted",
               )}
             >
               {statusLabels[item.status]}
@@ -176,7 +152,7 @@ export default function RecurringRow({
               {scheduleLabel}
             </span>
 
-            {item.status !== "ENDED" && endDate && (
+            {endDate && (
               <span className="text-xs font-bold text-foreground-muted">
                 Do {endDate}
               </span>
@@ -200,156 +176,125 @@ export default function RecurringRow({
         </div>
       </div>
 
-      {hasActions && (
-        <div
+      <div
+        className={cn(
+          /*
+           * Na dotykových zařízeních jsou
+           * akce viditelné v běžném toku.
+           */
+          "flex shrink-0 items-center gap-1",
+          "rounded-3xl",
+          "bg-surface p-1",
+
+          /*
+           * Na větších obrazovkách se zobrazí
+           * při hoveru nebo práci s klávesnicí.
+           */
+          "md:absolute md:right-4 md:top-1/2 md:z-10",
+          "md:-translate-y-1/2",
+          "md:opacity-0",
+          "md:transition-opacity",
+          "md:group-hover:opacity-100",
+          "md:group-focus-within:opacity-100",
+        )}
+        aria-busy={isPending}
+      >
+        <button
+          type="button"
+          onClick={onEdit}
+          disabled={isPending}
           className={cn(
-            /*
-             * Na dotykových zařízeních jsou
-             * akce viditelné v běžném toku.
-             */
-            "flex shrink-0 items-center gap-1",
+            "flex size-9 items-center justify-center",
             "rounded-3xl",
-            "bg-surface p-1",
-
-            /*
-             * Na větších obrazovkách se zobrazí
-             * při hoveru nebo práci s klávesnicí.
-             */
-            "md:absolute md:right-4 md:top-1/2 md:z-10",
-            "md:-translate-y-1/2",
-            "md:opacity-0",
-            "md:transition-opacity",
-            "md:group-hover:opacity-100",
-            "md:group-focus-within:opacity-100",
+            "text-foreground-muted",
+            "transition-colors",
+            "hover:bg-primary-subtle",
+            "hover:text-primary",
+            "focus-visible:outline-none",
+            "focus-visible:ring-2",
+            "focus-visible:ring-focus-ring",
+            "disabled:cursor-not-allowed",
+            "disabled:opacity-50",
           )}
-          aria-busy={isPending}
+          aria-label={`Upravit platbu ${item.label}`}
+          title="Upravit"
         >
-          {canEdit && (
-            <button
-              type="button"
-              onClick={onEdit}
-              disabled={isPending}
-              className={cn(
-                "flex size-9 items-center justify-center",
-                "rounded-3xl",
-                "text-foreground-muted",
-                "transition-colors",
-                "hover:bg-primary-subtle",
-                "hover:text-primary",
-                "focus-visible:outline-none",
-                "focus-visible:ring-2",
-                "focus-visible:ring-focus-ring",
-                "disabled:cursor-not-allowed",
-                "disabled:opacity-50",
-              )}
-              aria-label={`Upravit platbu ${item.label}`}
-              title="Upravit"
-            >
-              <Edit2 size={16} aria-hidden />
-            </button>
-          )}
+          <Edit2 size={16} aria-hidden />
+        </button>
 
-          {canPause && (
-            <button
-              type="button"
-              onClick={onPause}
-              disabled={isPending}
-              className={cn(
-                "flex size-9 items-center justify-center",
-                "rounded-3xl",
-                "text-foreground-muted",
-                "transition-colors",
-                "hover:bg-primary-subtle",
-                "hover:text-primary",
-                "focus-visible:outline-none",
-                "focus-visible:ring-2",
-                "focus-visible:ring-focus-ring",
-                "disabled:cursor-not-allowed",
-                "disabled:opacity-50",
-              )}
-              aria-label={`Pozastavit platbu ${item.label}`}
-              title="Pozastavit"
-            >
-              <Pause size={16} aria-hidden />
-            </button>
-          )}
+        {canPause && (
+          <button
+            type="button"
+            onClick={onPause}
+            disabled={isPending}
+            className={cn(
+              "flex size-9 items-center justify-center",
+              "rounded-3xl",
+              "text-foreground-muted",
+              "transition-colors",
+              "hover:bg-primary-subtle",
+              "hover:text-primary",
+              "focus-visible:outline-none",
+              "focus-visible:ring-2",
+              "focus-visible:ring-focus-ring",
+              "disabled:cursor-not-allowed",
+              "disabled:opacity-50",
+            )}
+            aria-label={`Pozastavit platbu ${item.label}`}
+            title="Pozastavit"
+          >
+            <Pause size={16} aria-hidden />
+          </button>
+        )}
 
-          {canResume && (
-            <button
-              type="button"
-              onClick={onResume}
-              disabled={isPending}
-              className={cn(
-                "flex size-9 items-center justify-center",
-                "rounded-3xl",
-                "text-foreground-muted",
-                "transition-colors",
-                "hover:bg-success-subtle",
-                "hover:text-success",
-                "focus-visible:outline-none",
-                "focus-visible:ring-2",
-                "focus-visible:ring-focus-ring",
-                "disabled:cursor-not-allowed",
-                "disabled:opacity-50",
-              )}
-              aria-label={`Obnovit platbu ${item.label}`}
-              title="Obnovit"
-            >
-              <Play size={16} aria-hidden />
-            </button>
-          )}
+        {canResume && (
+          <button
+            type="button"
+            onClick={onResume}
+            disabled={isPending}
+            className={cn(
+              "flex size-9 items-center justify-center",
+              "rounded-3xl",
+              "text-foreground-muted",
+              "transition-colors",
+              "hover:bg-success-subtle",
+              "hover:text-success",
+              "focus-visible:outline-none",
+              "focus-visible:ring-2",
+              "focus-visible:ring-focus-ring",
+              "disabled:cursor-not-allowed",
+              "disabled:opacity-50",
+            )}
+            aria-label={`Obnovit platbu ${item.label}`}
+            title="Obnovit"
+          >
+            <Play size={16} aria-hidden />
+          </button>
+        )}
 
-          {canEnd && (
-            <button
-              type="button"
-              onClick={onEnd}
-              disabled={isPending}
-              className={cn(
-                "flex size-9 items-center justify-center",
-                "rounded-3xl",
-                "text-foreground-muted",
-                "transition-colors",
-                "hover:bg-danger-subtle",
-                "hover:text-danger",
-                "focus-visible:outline-none",
-                "focus-visible:ring-2",
-                "focus-visible:ring-danger/40",
-                "disabled:cursor-not-allowed",
-                "disabled:opacity-50",
-              )}
-              aria-label={`Ukončit platbu ${item.label}`}
-              title="Ukončit"
-            >
-              <Square size={15} aria-hidden />
-            </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={isPending}
+          className={cn(
+            "flex size-9 items-center justify-center",
+            "rounded-3xl",
+            "text-foreground-muted",
+            "transition-colors",
+            "hover:bg-danger-subtle",
+            "hover:text-danger",
+            "focus-visible:outline-none",
+            "focus-visible:ring-2",
+            "focus-visible:ring-danger/40",
+            "disabled:cursor-not-allowed",
+            "disabled:opacity-50",
           )}
-
-          {canDelete && (
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={isPending}
-              className={cn(
-                "flex size-9 items-center justify-center",
-                "rounded-3xl",
-                "text-foreground-muted",
-                "transition-colors",
-                "hover:bg-danger-subtle",
-                "hover:text-danger",
-                "focus-visible:outline-none",
-                "focus-visible:ring-2",
-                "focus-visible:ring-danger/40",
-                "disabled:cursor-not-allowed",
-                "disabled:opacity-50",
-              )}
-              aria-label={`Smazat platbu ${item.label}`}
-              title="Smazat"
-            >
-              <Trash2 size={16} aria-hidden />
-            </button>
-          )}
-        </div>
-      )}
+          aria-label={`Odstranit platbu ${item.label}`}
+          title="Odstranit"
+        >
+          <Trash2 size={16} aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }

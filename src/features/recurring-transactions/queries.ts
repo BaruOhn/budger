@@ -20,7 +20,7 @@ import type {
 function parseRecurringTransactionStatus(
   value: string,
 ): RecurringTransactionStatus {
-  if (value === "ACTIVE" || value === "PAUSED" || value === "ENDED") {
+  if (value === "ACTIVE" || value === "PAUSED") {
     return value;
   }
 
@@ -53,8 +53,6 @@ export async function getRecurringPageData(
         categoryId: true,
 
         category: { select: { name: true, icon: true, color: true } },
-
-        _count: { select: { occurrences: true } },
       },
     }),
 
@@ -96,12 +94,6 @@ export async function getRecurringPageData(
       nextDate: utcDateToDateOnly(item.nextDate),
 
       endsAt: item.endsAt ? utcDateToDateOnly(item.endsAt) : null,
-
-      /*
-       * Plán bez historie lze smazat vždy, plán s historií
-       * až po ukončení (vytvořené transakce zůstanou).
-       */
-      canDelete: item._count.occurrences === 0 || item.status === "ENDED",
     };
   });
 

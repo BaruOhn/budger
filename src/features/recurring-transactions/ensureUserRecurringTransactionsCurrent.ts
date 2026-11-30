@@ -35,6 +35,10 @@ interface DuePlan {
  * původní hodnotu. Souběžný požadavek na stejném řádku počká,
  * podmínka už pro něj neplatí a plán přeskočí – každý termín
  * tak vznikne právě jednou bez zámků a serializovatelné izolace.
+ *
+ * Plán, kterému po posledním termínu nezbývá žádný další, se
+ * smaže (rozhodnuto 30. 11. 2026). Vytvořené transakce zůstanou,
+ * smažou se jen záznamy termínů, protože vazba vede od nich.
  */
 async function generateDueOccurrences(plan: DuePlan, today: Date) {
   const schedule = getDueOccurrenceSchedule({
@@ -52,12 +56,7 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
         status: RecurringTransactionStatus.ACTIVE,
         nextDate: plan.nextDate,
       },
-      data: {
-        nextDate: schedule.nextDate,
-        status: schedule.hasEnded
-          ? RecurringTransactionStatus.ENDED
-          : RecurringTransactionStatus.ACTIVE,
-      },
+      data: { nextDate: schedule.nextDate },
     });
 
     if (claimed.count === 0) {
@@ -83,6 +82,10 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
         },
       });
     }
+
+    if (schedule.hasEnded) {
+      await tx.recurringTransaction.delete({ where: { id: plan.id } });
+    }
   });
 }
 
@@ -100,6 +103,19 @@ export async function ensureUserRecurringTransactionsCurrent(
   const today = dateOnlyToUtcDate(
     dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
   );
+
+  /*
+   * Pozastavený plán, jehož datum ukončení už uplynulo, nemá žádný
+   * další termín (při obnovení by se všechny přeskočily) – smaže se
+   * stejně jako aktivní plán po posledním termínu.
+   */
+  await prisma.recurringTransaction.deleteMany({
+    where: {
+      status: RecurringTransactionStatus.PAUSED,
+      endsAt: { lt: today },
+      wallet: { userId },
+    },
+  });
 
   const duePlans = await prisma.recurringTransaction.findMany({
     where: {

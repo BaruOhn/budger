@@ -6,10 +6,10 @@ datasource db {
   provider = "postgresql"
 }
 
+// Plán, který skončí, se smaže (transakce zůstanou), proto stav „ukončeno“ není.
 enum RecurringTransactionStatus {
   ACTIVE
   PAUSED
-  ENDED
 }
 
 enum RecurringOccurrenceStatus {

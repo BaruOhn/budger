@@ -1,4 +1,4 @@
-import { RecurringTransactionStatus, type Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { roundMoneyAmount } from "@/lib/amount";
@@ -130,15 +130,8 @@ export async function getAssistantWalletContext(
     }),
 
     prisma.recurringTransaction.findMany({
-      where: {
-        walletId,
-        status: {
-          in: [
-            RecurringTransactionStatus.ACTIVE,
-            RecurringTransactionStatus.PAUSED,
-          ],
-        },
-      },
+      // Skončené plány se mažou, v databázi jsou jen aktivní a pozastavené.
+      where: { walletId },
       select: {
         name: true,
         amount: true,

@@ -24,7 +24,6 @@ import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 
 import {
   deleteRecurringTransaction,
-  endRecurringTransaction,
   pauseRecurringTransaction,
   resumeRecurringTransaction,
 } from "../actions";
@@ -55,7 +54,6 @@ const STATUS_GROUPS = [
 const recurringActions = {
   pause: pauseRecurringTransaction,
   resume: resumeRecurringTransaction,
-  end: endRecurringTransaction,
   delete: deleteRecurringTransaction,
 } satisfies Record<RecurringRowAction, unknown>;
 
@@ -64,9 +62,7 @@ const actionErrorMessages: Record<RecurringRowAction, string> = {
 
   resume: "Pravidelnou platbu se nepodařilo obnovit.",
 
-  end: "Pravidelnou platbu se nepodařilo ukončit.",
-
-  delete: "Pravidelnou platbu se nepodařilo smazat.",
+  delete: "Pravidelnou platbu se nepodařilo odstranit.",
 };
 
 interface ModalState {
@@ -99,35 +95,21 @@ function getActionConfirmation(
         cancelLabel: "Ponechat pozastavenou",
       };
 
-    case "end":
-      return {
-        title: "Ukončit pravidelnou platbu?",
-        description:
-          `Platba „${item.label}“ už nebude vytvářet další transakce. ` +
-          "Dosavadní historie zůstane zachována.",
-        tone: "warning",
-        confirmLabel: "Ukončit platbu",
-        cancelLabel: "Ponechat aktivní",
-      };
-
+    /*
+     * Odstraněním platba končí (rozhodnuto 30. 11. 2026); ukončené
+     * platby se nikde nezobrazují, protože je nelze obnovit.
+     */
     case "delete":
       return {
-        title: "Trvale smazat pravidelnou platbu?",
+        title: "Odstranit pravidelnou platbu?",
         description:
-          item.status === "ENDED"
-            ? `Platba „${item.label}“ bude odstraněna z archivu. ` +
-              "Transakce, které vytvořila, zůstanou v historii."
-            : `Platba „${item.label}“ bude trvale odstraněna. ` +
-              "Tuto akci nelze vrátit zpět.",
+          `Platba „${item.label}“ už nebude vytvářet další transakce. ` +
+          "Transakce, které už vytvořila, zůstanou v historii.",
         tone: "danger",
-        confirmLabel: "Trvale smazat",
+        confirmLabel: "Odstranit platbu",
         cancelLabel: "Ponechat platbu",
       };
   }
-}
-
-function noop(): void {
-  // Ukončené řádky lze pouze smazat, ostatní akce nemají.
 }
 
 export default function RecurringClientPage({
@@ -141,8 +123,6 @@ export default function RecurringClientPage({
 
   const dialog = useDialog();
 
-  const [showEnded, setShowEnded] = useState(false);
-
   const [modalState, setModalState] = useState<ModalState>({
     isOpen: false,
 
@@ -153,11 +133,7 @@ export default function RecurringClientPage({
     null,
   );
 
-  const currentItems = data.items.filter((item) => item.status !== "ENDED");
-
-  const endedItems = data.items.filter((item) => item.status === "ENDED");
-
-  const hasCurrentItems = currentItems.length > 0;
+  const hasItems = data.items.length > 0;
 
   const openAdd = () => {
     setModalState({
@@ -238,10 +214,10 @@ export default function RecurringClientPage({
       />
 
       <div className="pb-24">
-        {hasCurrentItems ? (
+        {hasItems ? (
           <div className="space-y-8">
             {STATUS_GROUPS.map((group) => {
-              const groupItems = currentItems.filter(
+              const groupItems = data.items.filter(
                 (item) => item.status === group.status,
               );
 
@@ -277,7 +253,6 @@ export default function RecurringClientPage({
                           onEdit={() => openEdit(item)}
                           onPause={() => handleAction(item, "pause")}
                           onResume={() => handleAction(item, "resume")}
-                          onEnd={() => handleAction(item, "end")}
                           onDelete={() => handleAction(item, "delete")}
                         />
                       ))}
@@ -289,63 +264,9 @@ export default function RecurringClientPage({
           </div>
         ) : (
           <BudgerEmptyState
-            title="Žádné aktivní pravidelné platby"
-            description="Přidejte ho tlačítkem Nová pravidelná platba. Ukončené plány zůstávají dostupné v archivu."
+            title="Zatím žádné pravidelné platby"
+            description="Přidejte ji tlačítkem Nová pravidelná platba."
           />
-        )}
-
-        {endedItems.length > 0 && (
-          <section className="mt-8">
-            <button
-              type="button"
-              onClick={() => setShowEnded((current) => !current)}
-              className="
-              px-4 py-3
-              text-sm font-black
-              text-foreground-muted
-              transition-colors
-              hover:text-foreground
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-focus-ring
-              md:px-6
-            "
-              aria-expanded={showEnded}
-            >
-              {showEnded
-                ? "Skrýt ukončené platby"
-                : `Zobrazit ukončené platby (${endedItems.length})`}
-            </button>
-
-            {showEnded && (
-              <div
-                className="
-                overflow-hidden
-                rounded-l-3xl
-                bg-surface
-              "
-              >
-                <div className="divide-y divide-border">
-                  {endedItems.map((item) => (
-                    <RecurringRow
-                      key={item.id}
-                      item={item}
-                      pendingAction={
-                        pendingAction?.itemId === item.id
-                          ? pendingAction.action
-                          : null
-                      }
-                      onEdit={noop}
-                      onPause={noop}
-                      onResume={noop}
-                      onEnd={noop}
-                      onDelete={() => handleAction(item, "delete")}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
         )}
 
         <FloatingActionButton
