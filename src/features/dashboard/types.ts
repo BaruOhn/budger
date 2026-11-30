@@ -1,4 +1,5 @@
 import type { DashboardCardId } from "./dashboardCards";
+import type { TrendMonth } from "./trend";
 
 /**
  * Příjmy a výdaje vybraného měsíce (kladné částky).
@@ -51,6 +52,9 @@ export interface DashboardData {
   monthLabel: string;
   visibleCards: DashboardCardId[];
   summary: DashboardSummary | null;
+
+  // Posledních 12 měsíců končících aktuálním měsícem (od nejstaršího).
+  trend: TrendMonth[] | null;
   budget: DashboardBudget | null;
   savingsGoal: DashboardSavingsGoal | null;
   tip: string | null;

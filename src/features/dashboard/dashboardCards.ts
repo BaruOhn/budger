@@ -7,6 +7,11 @@
  */
 export const DASHBOARD_CARDS = [
   {
+    id: "trend",
+    name: "Příjmy a výdaje",
+    description: "Vývoj příjmů, výdajů a bilance po měsících.",
+  },
+  {
     id: "month-summary",
     name: "Bilance měsíce",
     description: "Příjmy, výdaje a jejich rozdíl ve vybraném měsíci.",

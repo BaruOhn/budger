@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
 
+import { IncomeExpenseTrendCard } from "@/features/dashboard/components/IncomeExpenseTrendCard";
 import { MonthSummary } from "@/features/dashboard/components/MonthSummary";
 
 import { BudgetOverview } from "@/features/dashboard/components/BudgetOverview";
@@ -58,8 +59,12 @@ export default async function HomePage({
 
   const isVisible = (id: DashboardCardId) => data.visibleCards.includes(id);
 
-  // Skryté karty se nevykreslí a rozložení se podle nich přizpůsobí.
-  const leftColumn = [
+  /*
+   * Nahoře vedle sebe Bilance a graf vývoje, stejně vysoké
+   * (rozhodnuto 30. 11. 2026). Skryté karty se nevykreslí
+   * a rozložení se podle nich přizpůsobí.
+   */
+  const topRow = [
     data.summary && (
       <MonthSummary
         key="month-summary"
@@ -69,6 +74,18 @@ export default async function HomePage({
       />
     ),
 
+    data.trend && (
+      <IncomeExpenseTrendCard
+        key="trend"
+        months={data.trend}
+        selectedMonth={period.key}
+        availableMonths={period.availableMonths.map((option) => option.value)}
+        searchParams={resolvedSearchParams}
+      />
+    ),
+  ].filter(Boolean);
+
+  const leftColumn = [
     isVisible("savings-goal") && (
       <SavingsGoalCard
         key="savings-goal"
@@ -88,6 +105,8 @@ export default async function HomePage({
 
   const visibleCardElements = [...leftColumn, ...rightColumn];
 
+  const hasAnyCard = topRow.length > 0 || visibleCardElements.length > 0;
+
   return (
     <div className="relative flex flex-col pb-12">
       <PageHeader
@@ -102,9 +121,15 @@ export default async function HomePage({
         }
       />
 
+      {topRow.length > 0 && (
+        <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {topRow}
+        </div>
+      )}
+
       {leftColumn.length > 0 && rightColumn.length > 0 ? (
         /*
-         * Vlevo souhrn měsíce a cíl spoření, vpravo rozpočet
+         * Vlevo cíl spoření, vpravo rozpočet
          * i s kategoriemi (bývá nejdelší) a pod ním tip.
          */
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
@@ -129,7 +154,7 @@ export default async function HomePage({
         )
       )}
 
-      {visibleCardElements.length === 0 && (
+      {!hasAnyCard && (
         <Card className="text-center">
           <p className="font-bold text-foreground">
             Na Přehledu nemáš zobrazené žádné karty

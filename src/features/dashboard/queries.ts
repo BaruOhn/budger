@@ -10,15 +10,26 @@ import { netSavedAmount } from "@/features/savings/goal-balance";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
+import {
+  buildTrendMonths,
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  shiftMonthKey,
+  TREND_MAX_MONTHS,
+  type TrendMonth,
+} from "./trend";
 
-import type { HistoryPeriod } from "@/lib/history/period";
+import type { HistoryPeriod, MonthKey } from "@/lib/history/period";
 
 import type { DashboardData } from "./types";
 
 interface GetDashboardDataInput {
   walletId: string;
 
-  period: Pick<HistoryPeriod, "start" | "endExclusive" | "label">;
+  period: Pick<
+    HistoryPeriod,
+    "key" | "start" | "endExclusive" | "label" | "availableMonths"
+  >;
 }
 
 export async function getDashboardData({
@@ -37,6 +48,7 @@ export async function getDashboardData({
   const showSummary = visibleCards.includes("month-summary");
   const showBudget = visibleCards.includes("budget");
   const showSavingsGoal = visibleCards.includes("savings-goal");
+  const showTrend = visibleCards.includes("trend");
 
   const monthWhere = {
     walletId,
@@ -48,7 +60,7 @@ export async function getDashboardData({
    * Součty počítá databáze (SUM podle typu), do aplikace se nepřenáší
    * jednotlivé transakce (BE-P5). Data skrytých karet se nenačítají.
    */
-  const [monthTotals, walletTotals, activeBudget, latestGoal] =
+  const [monthTotals, walletTotals, activeBudget, latestGoal, trend] =
     await Promise.all([
       showSummary
         ? prisma.transaction.groupBy({
@@ -108,6 +120,14 @@ export async function getDashboardData({
 
             orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
           })
+        : null,
+
+      // Osa grafu končí aktuálním měsícem (první v nabídce měsíců).
+      showTrend
+        ? getTrendMonths(
+            walletId,
+            period.availableMonths[0]?.value ?? period.key,
+          )
         : null,
     ]);
 
@@ -244,6 +264,8 @@ export async function getDashboardData({
 
     visibleCards,
 
+    trend,
+
     summary: showSummary
       ? {
           // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
@@ -266,4 +288,43 @@ export async function getDashboardData({
       ? "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější."
       : null,
   };
+}
+
+/**
+ * Příjmy a výdaje po měsících pro graf vývoje (rozhodnutí 18),
+ * 12 měsíců končících aktuálním měsícem bez ohledu na vybraný
+ * měsíc (osa se při výběru měsíce nemění, jen zvýraznění).
+ * Přepnutí na 6 měsíců už jen vybere část
+ * v prohlížeči, takže se nemusí znovu načítat.
+ *
+ * Seskupení podle měsíce Prisma v groupBy neumí, proto SQL dotaz.
+ * Hodnoty se předávají jako parametry (${…} v $queryRaw), ne
+ * vložením do textu dotazu, takže nehrozí SQL injection.
+ */
+async function getTrendMonths(
+  walletId: string,
+  endMonth: MonthKey,
+): Promise<TrendMonth[]> {
+  const monthKeys = getTrailingMonthKeys(endMonth, TREND_MAX_MONTHS);
+
+  const rows = await prisma.$queryRaw<
+    { month: string; type: string; amount: Prisma.Decimal }[]
+  >`
+    SELECT to_char("date", 'YYYY-MM') AS "month", "type", SUM("amount") AS "amount"
+    FROM "Transaction"
+    WHERE "walletId" = ${walletId}
+      AND "date" >= ${monthKeyToUtcStart(monthKeys[0])}
+      AND "date" < ${monthKeyToUtcStart(shiftMonthKey(endMonth, 1))}
+      AND "type" IN ('income', 'expense')
+    GROUP BY 1, 2
+  `;
+
+  return buildTrendMonths(
+    monthKeys,
+    rows.map((row) => ({
+      month: row.month,
+      type: row.type,
+      amount: toNumber(row.amount),
+    })),
+  );
 }
