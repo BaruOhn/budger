@@ -14,7 +14,7 @@ import { SavingsGoalCard } from "@/features/dashboard/components/SavingsGoalCard
 
 import { TipCard } from "@/features/dashboard/components/TipCard";
 
-import { DashboardInteractivity } from "@/features/dashboard/components/DashboardInteractivity";
+import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 
 import { getDashboardData } from "@/features/dashboard/queries";
 
@@ -84,7 +84,13 @@ export default async function HomePage({
   return (
     <div className="relative flex flex-col pb-12">
       <PageHeader
-        title={data.monthLabel}
+        title="Přehled"
+        rightContent={
+          <AddTransactionAction
+            walletId={walletId}
+            formOptions={data.formOptions}
+          />
+        }
         titleAddon={
           <MonthDropdown
             value={period.key}
@@ -140,11 +146,6 @@ export default async function HomePage({
           </Link>
         </Card>
       )}
-
-      <DashboardInteractivity
-        walletId={walletId}
-        formOptions={data.formOptions}
-      />
     </div>
   );
 }

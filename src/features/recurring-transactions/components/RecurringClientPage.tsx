@@ -4,9 +4,13 @@ import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { Plus } from "lucide-react";
+
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import { PageActionButton } from "@/components/ui/PageActions";
+import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
 
 import RecurringRow, { type RecurringRowAction } from "./RecurringRow";
 
@@ -222,69 +226,80 @@ export default function RecurringClientPage({
   };
 
   return (
-    <div className="pb-24">
-      {hasCurrentItems ? (
-        <div className="space-y-8">
-          {STATUS_GROUPS.map((group) => {
-            const groupItems = currentItems.filter(
-              (item) => item.status === group.status,
-            );
+    <>
+      {/* Záložka stránky Transakce (rozhodnutí 16) s akcí v hlavičce. */}
+      <TransactionsPageHeader
+        walletId={walletId}
+        actions={
+          <PageActionButton icon={Plus} onClick={openAdd}>
+            Nová pravidelná platba
+          </PageActionButton>
+        }
+      />
 
-            if (groupItems.length === 0) {
-              return null;
-            }
+      <div className="pb-24">
+        {hasCurrentItems ? (
+          <div className="space-y-8">
+            {STATUS_GROUPS.map((group) => {
+              const groupItems = currentItems.filter(
+                (item) => item.status === group.status,
+              );
 
-            return (
-              <section key={group.status}>
-                <div className="px-4 py-3 md:px-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-                    {group.title}
-                  </p>
-                </div>
+              if (groupItems.length === 0) {
+                return null;
+              }
 
-                <div
-                  className="
+              return (
+                <section key={group.status}>
+                  <div className="px-4 py-3 md:px-6">
+                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
+                      {group.title}
+                    </p>
+                  </div>
+
+                  <div
+                    className="
                       overflow-hidden
                       rounded-l-3xl
                       bg-surface
                     "
-                >
-                  <div className="divide-y divide-border">
-                    {groupItems.map((item) => (
-                      <RecurringRow
-                        key={item.id}
-                        item={item}
-                        pendingAction={
-                          pendingAction?.itemId === item.id
-                            ? pendingAction.action
-                            : null
-                        }
-                        onEdit={() => openEdit(item)}
-                        onPause={() => handleAction(item, "pause")}
-                        onResume={() => handleAction(item, "resume")}
-                        onEnd={() => handleAction(item, "end")}
-                        onDelete={() => handleAction(item, "delete")}
-                      />
-                    ))}
+                  >
+                    <div className="divide-y divide-border">
+                      {groupItems.map((item) => (
+                        <RecurringRow
+                          key={item.id}
+                          item={item}
+                          pendingAction={
+                            pendingAction?.itemId === item.id
+                              ? pendingAction.action
+                              : null
+                          }
+                          onEdit={() => openEdit(item)}
+                          onPause={() => handleAction(item, "pause")}
+                          onResume={() => handleAction(item, "resume")}
+                          onEnd={() => handleAction(item, "end")}
+                          onDelete={() => handleAction(item, "delete")}
+                        />
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      ) : (
-        <BudgerEmptyState
-          title="Žádné aktivní pravidelné platby"
-          description="Přidejte nový plán tlačítkem níže. Ukončené plány zůstávají dostupné v archivu."
-        />
-      )}
+                </section>
+              );
+            })}
+          </div>
+        ) : (
+          <BudgerEmptyState
+            title="Žádné aktivní pravidelné platby"
+            description="Přidejte ho tlačítkem Nová pravidelná platba. Ukončené plány zůstávají dostupné v archivu."
+          />
+        )}
 
-      {endedItems.length > 0 && (
-        <section className="mt-8">
-          <button
-            type="button"
-            onClick={() => setShowEnded((current) => !current)}
-            className="
+        {endedItems.length > 0 && (
+          <section className="mt-8">
+            <button
+              type="button"
+              onClick={() => setShowEnded((current) => !current)}
+              className="
               px-4 py-3
               text-sm font-black
               text-foreground-muted
@@ -295,63 +310,64 @@ export default function RecurringClientPage({
               focus-visible:ring-focus-ring
               md:px-6
             "
-            aria-expanded={showEnded}
-          >
-            {showEnded
-              ? "Skrýt ukončené platby"
-              : `Zobrazit ukončené platby (${endedItems.length})`}
-          </button>
+              aria-expanded={showEnded}
+            >
+              {showEnded
+                ? "Skrýt ukončené platby"
+                : `Zobrazit ukončené platby (${endedItems.length})`}
+            </button>
 
-          {showEnded && (
-            <div
-              className="
+            {showEnded && (
+              <div
+                className="
                 overflow-hidden
                 rounded-l-3xl
                 bg-surface
               "
-            >
-              <div className="divide-y divide-border">
-                {endedItems.map((item) => (
-                  <RecurringRow
-                    key={item.id}
-                    item={item}
-                    pendingAction={
-                      pendingAction?.itemId === item.id
-                        ? pendingAction.action
-                        : null
-                    }
-                    onEdit={noop}
-                    onPause={noop}
-                    onResume={noop}
-                    onEnd={noop}
-                    onDelete={() => handleAction(item, "delete")}
-                  />
-                ))}
+              >
+                <div className="divide-y divide-border">
+                  {endedItems.map((item) => (
+                    <RecurringRow
+                      key={item.id}
+                      item={item}
+                      pendingAction={
+                        pendingAction?.itemId === item.id
+                          ? pendingAction.action
+                          : null
+                      }
+                      onEdit={noop}
+                      onPause={noop}
+                      onResume={noop}
+                      onEnd={noop}
+                      onDelete={() => handleAction(item, "delete")}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </section>
-      )}
+            )}
+          </section>
+        )}
 
-      <FloatingActionButton
-        actions={ACTIONS}
-        onAction={(id) => {
-          if (id === "add-recurring") {
-            openAdd();
-          }
-        }}
-      />
-
-      {modalState.isOpen && (
-        <RecurringModal
-          key={modalState.item?.id ?? "new"}
-          isOpen
-          onClose={closeModal}
-          item={modalState.item}
-          walletId={walletId}
-          categories={data.categories}
+        <FloatingActionButton
+          actions={ACTIONS}
+          onAction={(id) => {
+            if (id === "add-recurring") {
+              openAdd();
+            }
+          }}
         />
-      )}
-    </div>
+
+        {modalState.isOpen && (
+          <RecurringModal
+            key={modalState.item?.id ?? "new"}
+            isOpen
+            onClose={closeModal}
+            item={modalState.item}
+            walletId={walletId}
+            categories={data.categories}
+          />
+        )}
+      </div>
+    </>
   );
 }

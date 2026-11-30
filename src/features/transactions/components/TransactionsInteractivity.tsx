@@ -2,12 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 
-import FloatingActionButton from "@/components/ui/FloatingActionButton";
-
 import AddTransactionModal from "./AddTransactionModal";
 import TransactionList from "./TransactionList";
-
-import { getTransactionActions } from "@/features/transactions/constants";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 
@@ -39,15 +35,6 @@ export default function TransactionsInteractivity({
 
   const [transactionToEdit, setTransactionToEdit] =
     useState<CategorizedTransactionItem | null>(null);
-
-  const transactionActions = getTransactionActions(walletId);
-
-  const handleFabAction = (actionId: string) => {
-    if (actionId === "manual") {
-      setTransactionToEdit(null);
-      setIsModalOpen(true);
-    }
-  };
 
   const handleEdit = (transaction: TransactionItem) => {
     // Vklad a výběr se upravují na stránce Spoření (tlačítko u nich chybí).
@@ -100,11 +87,6 @@ export default function TransactionsInteractivity({
         onEdit={handleEdit}
         onDelete={handleDelete}
         emptyState={emptyState}
-      />
-
-      <FloatingActionButton
-        actions={transactionActions}
-        onAction={handleFabAction}
       />
 
       {isModalOpen && (

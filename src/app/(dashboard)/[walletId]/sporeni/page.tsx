@@ -1,5 +1,4 @@
 import MonthDropdown from "@/components/ui/MonthDropdown";
-import PageHeader from "@/components/ui/PageHeader";
 
 import SavingsClientPage from "@/features/savings/components/SavingsClientPage";
 
@@ -37,18 +36,15 @@ export default async function SavingsPage({
 
   return (
     <div className="relative flex flex-col gap-6">
-      <PageHeader
-        title={period.label}
-        titleAddon={
+      <SavingsClientPage
+        // Nadpis „Spoření“ i tlačítka akcí vykreslí klientská část.
+        monthDropdown={
           <MonthDropdown
             value={period.key}
             options={period.availableMonths}
             searchParams={resolvedSearchParams}
           />
         }
-      />
-
-      <SavingsClientPage
         data={savingsData}
         walletId={walletId}
         monthKey={period.key}

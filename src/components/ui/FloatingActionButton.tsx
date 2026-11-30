@@ -86,6 +86,8 @@ export default function FloatingActionButton({
       ref={containerRef}
       className={cn(
         "fixed bottom-8 right-8 z-50",
+        // Jen na mobilu; na větší obrazovce jsou akce vedle nadpisu stránky.
+        "md:hidden",
         "flex flex-col items-end gap-3",
         className,
       )}

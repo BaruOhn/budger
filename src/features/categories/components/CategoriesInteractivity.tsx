@@ -8,7 +8,10 @@ import { Archive, ChevronDown } from "lucide-react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
+import { Plus } from "lucide-react";
+
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import { PageActionButton } from "@/components/ui/PageActions";
 
 import ViewModeToggle, { type ViewMode } from "@/components/ui/ViewModeToggle";
 
@@ -221,6 +224,13 @@ export default function CategoriesInteractivity({
 
   return (
     <div className="flex flex-col gap-8 pb-24">
+      {/* Akce záložky nastavení; na mobilu je v plovoucím „+“. */}
+      <div className="hidden justify-end md:flex">
+        <PageActionButton icon={Plus} onClick={openAddModal}>
+          Nová kategorie
+        </PageActionButton>
+      </div>
+
       {hasActiveCategories ? (
         <>
           <CategorySection
@@ -249,7 +259,7 @@ export default function CategoriesInteractivity({
       ) : (
         <BudgerEmptyState
           title="Zatím žádné aktivní kategorie"
-          description="Vytvořte novou kategorii tlačítkem níže. Dříve odstraněné kategorie zůstávají dostupné v archivu."
+          description="Vytvořte ji tlačítkem Nová kategorie. Dříve odstraněné kategorie zůstávají dostupné v archivu."
         />
       )}
 

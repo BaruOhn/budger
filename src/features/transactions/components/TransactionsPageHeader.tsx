@@ -5,6 +5,7 @@ import { Upload } from "lucide-react";
 
 import { buttonClasses } from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
+import { PageActions } from "@/components/ui/PageActions";
 import PageTabs from "@/components/ui/PageTabs";
 
 /**
@@ -14,8 +15,12 @@ import PageTabs from "@/components/ui/PageTabs";
 export default function TransactionsPageHeader({
   walletId,
   titleAddon,
+  actions,
 }: {
   walletId: string;
+
+  // Hlavní akce záložky (přidat transakci, novou pravidelnou platbu).
+  actions?: ReactNode;
 
   // Výběr měsíce u záložky Pohyby; pravidelné platby měsíc nemají.
   titleAddon?: ReactNode;
@@ -27,16 +32,21 @@ export default function TransactionsPageHeader({
       title="Transakce"
       titleAddon={titleAddon}
       rightContent={
-        <Link
-          href={`${base}/import`}
-          className={buttonClasses({
-            variant: "secondary",
-            className: "w-auto gap-2 px-5",
-          })}
-        >
-          <Upload size={17} aria-hidden="true" />
-          Nahrát soubor
-        </Link>
+        <PageActions>
+          <Link
+            href={`${base}/import`}
+            className={buttonClasses({
+              variant: "secondary",
+              // Na mobilu je nahrání v plovoucím „+“.
+              className: "hidden w-auto gap-2 px-5 md:inline-flex",
+            })}
+          >
+            <Upload size={17} aria-hidden="true" />
+            Nahrát soubor
+          </Link>
+
+          {actions}
+        </PageActions>
       }
     >
       <PageTabs

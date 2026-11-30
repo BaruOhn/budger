@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+
+import { Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
+import { PageActionButton, PageActions } from "@/components/ui/PageActions";
+import PageHeader from "@/components/ui/PageHeader";
 
 import BudgetListItem from "./BudgetListItem";
 import BudgetsInteractivity from "./BudgetsInteractivity";
@@ -19,6 +23,9 @@ interface BudgetsClientPageProps {
   walletId: string;
   monthKey: MonthKey;
   monthLabel: string;
+
+  // Výběr měsíce vedle nadpisu (vykresluje ho server).
+  monthDropdown: ReactNode;
 }
 
 export default function BudgetsClientPage({
@@ -26,6 +33,7 @@ export default function BudgetsClientPage({
   walletId,
   monthKey,
   monthLabel,
+  monthDropdown,
 }: BudgetsClientPageProps) {
   const dialog = useDialog();
 
@@ -81,6 +89,18 @@ export default function BudgetsClientPage({
 
   return (
     <>
+      <PageHeader
+        title="Rozpočty"
+        titleAddon={monthDropdown}
+        rightContent={
+          <PageActions>
+            <PageActionButton icon={Plus} onClick={openCreate}>
+              Nový rozpočet
+            </PageActionButton>
+          </PageActions>
+        }
+      />
+
       {hasBudgets ? (
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
           {data.budgets.map((budget) => (

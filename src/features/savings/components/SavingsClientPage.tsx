@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import { Edit2, PiggyBank, Trash2 } from "lucide-react";
+import { Edit2, Minus, PiggyBank, Plus, Target, Trash2 } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
+import { PageActionButton, PageActions } from "@/components/ui/PageActions";
+import PageHeader from "@/components/ui/PageHeader";
 
 import SavingsContributionList from "./SavingsContributionList";
 import SavingsSummary from "./SavingsSummary";
@@ -28,11 +30,15 @@ export default function SavingsClientPage({
   walletId,
   monthKey,
   monthLabel,
+  monthDropdown,
 }: {
   data: SavingsPageData[];
   walletId: string;
   monthKey: MonthKey;
   monthLabel: string;
+
+  // Výběr měsíce vedle nadpisu (vykresluje ho server).
+  monthDropdown: ReactNode;
 }) {
   const dialog = useDialog();
 
@@ -148,9 +154,51 @@ export default function SavingsClientPage({
     setContributionToEdit(null);
   };
 
-  if (data.length === 0) {
+  const hasGoals = data.length > 0;
+
+  // Akce v řádku nadpisu; bez cíle jde jen založit nový.
+  const header = (
+    <PageHeader
+      title="Spoření"
+      titleAddon={monthDropdown}
+      rightContent={
+        <PageActions>
+          {hasGoals && (
+            <PageActionButton
+              icon={Minus}
+              variant="secondary"
+              onClick={() => handleFabAction("add-withdrawal")}
+            >
+              Vybrat peníze
+            </PageActionButton>
+          )}
+
+          <PageActionButton
+            icon={Target}
+            variant={hasGoals ? "secondary" : "primary"}
+            onClick={() => handleFabAction("create-saving-goal")}
+          >
+            Nový cíl
+          </PageActionButton>
+
+          {hasGoals && (
+            <PageActionButton
+              icon={Plus}
+              onClick={() => handleFabAction("add-contribution")}
+            >
+              Přidat vklad
+            </PageActionButton>
+          )}
+        </PageActions>
+      }
+    />
+  );
+
+  if (!hasGoals) {
     return (
       <>
+        {header}
+
         <div className="mx-auto flex w-full max-w-7xl flex-col">
           <BudgerEmptyState
             title="Zatím nespoříte"
@@ -183,6 +231,8 @@ export default function SavingsClientPage({
 
   return (
     <>
+      {header}
+
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 mb-12">
         {/* Goal controls */}
         <div className="flex items-center justify-end gap-2 px-2">

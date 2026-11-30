@@ -10,7 +10,10 @@ import { Archive, ChevronDown } from "lucide-react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
+import { Plus } from "lucide-react";
+
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import { PageActionButton } from "@/components/ui/PageActions";
 
 import ViewModeToggle, { type ViewMode } from "@/components/ui/ViewModeToggle";
 
@@ -193,6 +196,13 @@ export default function TagsInteractivity({
 
   return (
     <div className="flex flex-col gap-8 pb-24">
+      {/* Akce záložky nastavení; na mobilu je v plovoucím „+“. */}
+      <div className="hidden justify-end md:flex">
+        <PageActionButton icon={Plus} onClick={openAddModal}>
+          Nový štítek
+        </PageActionButton>
+      </div>
+
       {data.tags.length === 0 ? (
         <BudgerEmptyState
           title="Žádné aktivní štítky"

@@ -16,18 +16,12 @@ interface MonthDropdownProps {
   options: HistoryMonthOption[];
   searchParams?: SearchParamsSnapshot;
   className?: string;
-
-  /*
-   * Ukázat i název vybraného měsíce. Potřeba, když nadpisem stránky
-   * není měsíc, ale název stránky (rozhodnutí 16).
-   */
-  showLabel?: boolean;
 }
 
 /**
  * Kompaktní výběr měsíce vedle nadpisu stránky.
  *
- * Viditelné je jen kulaté tlačítko se šipkou. Přes něj je položený
+ * Viditelné je tlačítko s vybraným měsícem a šipkou. Přes něj je položený
  * průhledný nativní <select>, takže kliknutí otevře systémový seznam
  * měsíců a ovládání klávesnicí i čtečkou obrazovky funguje bez
  * vlastní implementace rozbalovacího menu.
@@ -37,7 +31,6 @@ export default function MonthDropdown({
   options,
   searchParams = {},
   className,
-  showLabel = false,
 }: MonthDropdownProps) {
   const { isPending, navigateToMonth } = useMonthNavigation(
     value,
@@ -51,7 +44,8 @@ export default function MonthDropdown({
       className={cn(
         "relative inline-flex h-10 shrink-0",
         "items-center justify-center gap-1.5",
-        showLabel ? "pl-4 pr-3 text-sm font-bold" : "w-10",
+        // Nadpisem je název stránky, měsíc je vidět v tlačítku (rozhodnutí 16).
+        "pl-4 pr-3 text-sm font-bold",
         "rounded-full bg-surface text-foreground-muted",
         "transition-colors",
         "hover:bg-surface-hover hover:text-foreground",
@@ -61,7 +55,7 @@ export default function MonthDropdown({
       )}
       aria-busy={isPending}
     >
-      {showLabel && <span aria-hidden="true">{selectedLabel}</span>}
+      <span aria-hidden="true">{selectedLabel}</span>
 
       <ChevronDown size={20} aria-hidden="true" />
 

@@ -1,5 +1,4 @@
 import MonthDropdown from "@/components/ui/MonthDropdown";
-import PageHeader from "@/components/ui/PageHeader";
 
 import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 
@@ -37,18 +36,15 @@ export default async function BudgetPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title={period.label}
-        titleAddon={
+      <BudgetsClientPage
+        // Nadpis „Rozpočty“ i tlačítka akcí vykreslí klientská část.
+        monthDropdown={
           <MonthDropdown
             value={period.key}
             options={period.availableMonths}
             searchParams={resolvedSearchParams}
           />
         }
-      />
-
-      <BudgetsClientPage
         data={data}
         walletId={walletId}
         monthKey={period.key}

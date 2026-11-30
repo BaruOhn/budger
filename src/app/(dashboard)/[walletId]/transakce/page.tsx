@@ -1,6 +1,7 @@
 import MonthDropdown from "@/components/ui/MonthDropdown";
 
 import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
+import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 import TransactionsView from "@/features/transactions/components/TransactionsView";
 
 import { getTransactionsPageData } from "@/features/transactions/queries";
@@ -35,12 +36,17 @@ export default async function TransactionsPage({
       <div className="mx-auto flex w-full max-w-7xl flex-col">
         <TransactionsPageHeader
           walletId={walletId}
+          actions={
+            <AddTransactionAction
+              walletId={walletId}
+              formOptions={data.formOptions}
+            />
+          }
           titleAddon={
             <MonthDropdown
               value={period.key}
               options={period.availableMonths}
               searchParams={resolvedSearchParams}
-              showLabel
             />
           }
         />
