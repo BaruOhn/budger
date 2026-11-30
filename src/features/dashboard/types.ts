@@ -1,5 +1,3 @@
-import { AddTransactionFormOptions } from "../transactions/types";
-
 import type { DashboardCardId } from "./dashboardCards";
 
 /**
@@ -12,6 +10,9 @@ export interface DashboardSummary {
 
   // Odloženo do spoření (vklady − výběry); může být i záporné.
   saved: number;
+
+  // Volné peníze peněženky za celou dobu (bez peněz ve spoření).
+  walletBalance: number;
 }
 
 export interface DashboardBudgetCategory {
@@ -53,5 +54,4 @@ export interface DashboardData {
   budget: DashboardBudget | null;
   savingsGoal: DashboardSavingsGoal | null;
   tip: string | null;
-  formOptions: AddTransactionFormOptions;
 }

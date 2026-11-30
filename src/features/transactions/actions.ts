@@ -11,6 +11,8 @@ import { dateOnlyToUtcDate } from "@/lib/dateOnly";
 
 import type { SaveTransactionInput } from "./types";
 
+import { getAddTransactionFormOptions } from "./getAddTransactionFormOptions";
+
 import { requireUsableCategories } from "@/features/categories/usable-categories";
 
 import { requireUsableTags } from "@/features/tags/usable-tags";
@@ -267,5 +269,18 @@ export async function deleteTransaction(
     });
 
     revalidateTransactionViews(walletId, affectedBudgetIds);
+  });
+}
+
+/**
+ * Možnosti formuláře nové transakce (kategorie, štítky, rozpočty).
+ * Přehled je načte až při otevření formuláře, ne při každém
+ * zobrazení stránky (BE-P5).
+ */
+export async function loadAddTransactionFormOptions(walletId: string) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    return getAddTransactionFormOptions(walletId);
   });
 }

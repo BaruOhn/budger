@@ -60,7 +60,14 @@ export default async function HomePage({
 
   // Skryté karty se nevykreslí a rozložení se podle nich přizpůsobí.
   const leftColumn = [
-    data.summary && <MonthSummary key="month-summary" data={data.summary} />,
+    data.summary && (
+      <MonthSummary
+        key="month-summary"
+        data={data.summary}
+        walletId={walletId}
+        monthKey={period.key}
+      />
+    ),
 
     isVisible("savings-goal") && (
       <SavingsGoalCard
@@ -85,12 +92,7 @@ export default async function HomePage({
     <div className="relative flex flex-col pb-12">
       <PageHeader
         title="Přehled"
-        rightContent={
-          <AddTransactionAction
-            walletId={walletId}
-            formOptions={data.formOptions}
-          />
-        }
+        rightContent={<AddTransactionAction walletId={walletId} />}
         titleAddon={
           <MonthDropdown
             value={period.key}

@@ -1,4 +1,11 @@
-import { ArrowDownRight, ArrowUpRight, PiggyBank } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronRight,
+  PiggyBank,
+  WalletIcon,
+} from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -13,14 +20,37 @@ import type { DashboardSummary } from "../types";
  * Dřív to byly tři samostatné karty se stejnou váhou. Bilance je
  * ale výsledek příjmů a výdajů, proto je nahoře a obě složky pod ní.
  */
-export function MonthSummary({ data }: { data: DashboardSummary }) {
+const linkClassName =
+  "inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover";
+
+export function MonthSummary({
+  data,
+  walletId,
+  monthKey,
+}: {
+  data: DashboardSummary;
+  walletId: string;
+
+  // Odkaz vede na transakce stejného měsíce.
+  monthKey: string;
+}) {
   const spentShare = calculatePercentage(data.expenses, data.income);
 
   return (
     <Card>
-      <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-        Bilance měsíce
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
+          Bilance měsíce
+        </p>
+
+        <Link
+          href={`/${walletId}/transakce?month=${monthKey}`}
+          className={linkClassName}
+        >
+          Transakce
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
 
       <p
         className={cn(
@@ -96,6 +126,23 @@ export function MonthSummary({ data }: { data: DashboardSummary }) {
             : `Vybráno ze spoření ${formatCurrency(-data.saved)}`}
         </p>
       )}
+
+      {/* Celkový zůstatek peněženky (FE-5): volné peníze bez spoření. */}
+      <p className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4 text-sm font-bold text-foreground-muted">
+        <span className="flex items-center gap-1.5">
+          <WalletIcon size={16} aria-hidden="true" />
+          Zůstatek peněženky
+        </span>
+
+        <span
+          className={cn(
+            "font-black",
+            data.walletBalance < 0 ? "text-danger" : "text-foreground",
+          )}
+        >
+          {formatCurrency(data.walletBalance)}
+        </span>
+      </p>
     </Card>
   );
 }

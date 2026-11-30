@@ -1,12 +1,13 @@
+import type { Prisma } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { roundMoneyAmount } from "@/lib/amount";
-import { toNumber, withNumberAmounts } from "@/lib/decimal";
+import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { getAddTransactionFormOptions } from "@/features/transactions/getAddTransactionFormOptions";
-import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
 import { netSavedAmount } from "@/features/savings/goal-balance";
+import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
 
@@ -37,32 +38,32 @@ export async function getDashboardData({
   const showBudget = visibleCards.includes("budget");
   const showSavingsGoal = visibleCards.includes("savings-goal");
 
-  const [transactions, activeBudget, latestGoal, formOptions] =
+  const monthWhere = {
+    walletId,
+
+    date: { gte: period.start, lt: period.endExclusive },
+  };
+
+  /*
+   * Součty počítá databáze (SUM podle typu), do aplikace se nepřenáší
+   * jednotlivé transakce (BE-P5). Data skrytých karet se nenačítají.
+   */
+  const [monthTotals, walletTotals, activeBudget, latestGoal] =
     await Promise.all([
-      /*
-       * Všechny transakce vybraného měsíce
-       * slouží pro příjmy, výdaje a bilanci.
-       *
-       * Výjimky potřebujeme pro samostatný
-       * výpočet aktivního rozpočtu.
-       */
-      showSummary || showBudget
-        ? prisma.transaction.findMany({
-            where: {
-              walletId,
+      showSummary
+        ? prisma.transaction.groupBy({
+            by: ["type"],
+            where: monthWhere,
+            _sum: { amount: true },
+          })
+        : [],
 
-              date: { gte: period.start, lt: period.endExclusive },
-            },
-
-            select: {
-              amount: true,
-              type: true,
-              categoryId: true,
-
-              category: { select: { name: true } },
-
-              budgetExclusions: { select: { budgetId: true } },
-            },
+      // Zůstatek peněženky za celou dobu (volné peníze, bez spoření).
+      showSummary
+        ? prisma.transaction.groupBy({
+            by: ["type"],
+            where: { walletId },
+            _sum: { amount: true },
           })
         : [],
 
@@ -103,85 +104,79 @@ export async function getDashboardData({
         ? prisma.savingsGoal.findFirst({
             where: { walletId },
 
-            // Vklady a výběry cíle jsou jeho transakce.
-            include: { transactions: { select: { type: true, amount: true } } },
+            select: { id: true, name: true, targetAmount: true },
 
             orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
           })
         : null,
-
-      getAddTransactionFormOptions(walletId),
     ]);
 
-  let totalIncome = 0;
-  let totalExpenses = 0;
+  // Součty z groupBy jako { typ, částka } pro společné výpočty.
+  const toTotals = (
+    rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
+  ) =>
+    rows.map((row) => ({
+      walletId,
+      type: row.type,
+      amount: toNumber(row._sum.amount),
+    }));
 
-  // Vklady a výběry ze spoření za měsíc – nejsou to příjmy ani výdaje.
-  const savingsMovements: { type: string; amount: number }[] = [];
+  const monthByType = new Map(
+    toTotals(monthTotals).map((total) => [total.type, total.amount]),
+  );
 
-  /*
-   * Do rozpočtové karty se započítají výdaje kategorií aktivního
-   * rozpočtu; rozpočet bez kategorií sleduje všechny výdaje.
-   */
+  const totalIncome = monthByType.get("income") ?? 0;
+  const totalExpenses = monthByType.get("expense") ?? 0;
+
   const activeBudgetCategoryIds =
     activeBudget?.categoryLimits.map((limit) => limit.categoryId) ?? [];
 
+  /*
+   * Útrata rozpočtu podle kategorií: výdaje měsíce sledovaných
+   * kategorií (rozpočet bez kategorií sleduje všechny, rozhodnutí 3)
+   * bez transakcí vyřazených z tohoto rozpočtu – vše v databázi.
+   */
+  const [budgetSpentRows, goalTotals] = await Promise.all([
+    activeBudget
+      ? prisma.transaction.groupBy({
+          by: ["categoryId"],
+          where: {
+            ...monthWhere,
+
+            type: "expense",
+
+            ...(activeBudgetCategoryIds.length > 0 && {
+              categoryId: { in: activeBudgetCategoryIds },
+            }),
+
+            budgetExclusions: { none: { budgetId: activeBudget.id } },
+          },
+          _sum: { amount: true },
+        })
+      : [],
+
+    // Naspořeno = vklady − výběry cíle.
+    latestGoal
+      ? prisma.transaction.groupBy({
+          by: ["type"],
+          where: { savingsGoalId: latestGoal.id },
+          _sum: { amount: true },
+        })
+      : [],
+  ]);
+
   const budgetSpentByCategory = new Map<string, number>();
 
-  let activeBudgetSpent = 0;
-
-  transactions.forEach((transaction) => {
-    const amount = Math.abs(toNumber(transaction.amount));
-
-    if (transaction.type === "income") {
-      totalIncome += amount;
-      return;
+  for (const row of budgetSpentRows) {
+    if (row.categoryId !== null) {
+      budgetSpentByCategory.set(row.categoryId, toNumber(row._sum.amount));
     }
+  }
 
-    if (transaction.type !== "expense") {
-      savingsMovements.push({ type: transaction.type, amount });
-      return;
-    }
-
-    /*
-     * Celkové výdaje dashboardu zahrnují
-     * všechny výdaje vybraného měsíce.
-     */
-    totalExpenses += amount;
-
-    // Výdaj má kategorii vždy (CHECK v databázi); kontrola je pro TypeScript.
-    if (!activeBudget || transaction.categoryId === null) {
-      return;
-    }
-
-    if (
-      !budgetTracksCategory(activeBudgetCategoryIds, transaction.categoryId)
-    ) {
-      return;
-    }
-
-    const isExcluded = transaction.budgetExclusions.some(
-      (exclusion) => exclusion.budgetId === activeBudget.id,
-    );
-
-    if (isExcluded) {
-      return;
-    }
-
-    /*
-     * Tato transakce odpovídá pravidlům
-     * aktivního rozpočtu.
-     */
-    activeBudgetSpent += amount;
-
-    const currentCategorySpent =
-      budgetSpentByCategory.get(transaction.categoryId) ?? 0;
-
-    budgetSpentByCategory.set(
-      transaction.categoryId,
-      currentCategorySpent + amount,
-    );
-  });
+  const activeBudgetSpent = [...budgetSpentByCategory.values()].reduce(
+    (sum, amount) => sum + amount,
+    0,
+  );
 
   /*
    * Kategorie vycházejí přímo z limitů aktivního rozpočtu.
@@ -239,7 +234,7 @@ export async function getDashboardData({
   const savingsGoal = latestGoal
     ? {
         name: latestGoal.name,
-        savedAmount: netSavedAmount(withNumberAmounts(latestGoal.transactions)),
+        savedAmount: netSavedAmount(toTotals(goalTotals)),
         targetAmount: toNumber(latestGoal.targetAmount),
       }
     : null;
@@ -256,7 +251,10 @@ export async function getDashboardData({
           expenses: roundMoneyAmount(totalExpenses),
           // Bilance je příjmy − výdaje; odložené peníze se ukazují zvlášť.
           balance: roundMoneyAmount(totalIncome - totalExpenses),
-          saved: netSavedAmount(savingsMovements),
+          // Vklady a výběry měsíce – nejsou to příjmy ani výdaje.
+          saved: netSavedAmount(toTotals(monthTotals)),
+          walletBalance:
+            sumWalletBalances(toTotals(walletTotals)).get(walletId) ?? 0,
         }
       : null,
 
@@ -267,7 +265,5 @@ export async function getDashboardData({
     tip: visibleCards.includes("tip")
       ? "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější."
       : null,
-
-    formOptions,
   };
 }
