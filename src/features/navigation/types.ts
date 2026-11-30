@@ -11,8 +11,3 @@ export interface NavItem {
    */
   preserveMonth?: boolean;
 }
-
-export interface NavGroup {
-  title: string;
-  items: NavItem[];
-}

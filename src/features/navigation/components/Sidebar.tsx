@@ -11,7 +11,6 @@ import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { UserMenu, type UserMenuUser } from "@/components/ui/UserMenu";
 import {
   PRIMARY_NAV,
-  SETTINGS_GROUPS,
   SETTINGS_NAV_ITEM,
 } from "@/features/navigation/constants";
 import type { WalletData } from "@/features/wallets/types";
@@ -149,53 +148,6 @@ export const Sidebar = ({
               );
             })}
           </ul>
-
-          <div className="mt-6 space-y-6 pb-2">
-            {SETTINGS_GROUPS.map((group) => (
-              <section key={group.title}>
-                {/* Ve sbaleném menu skupinu odděluje jen čára. */}
-                <h3
-                  className={cn(
-                    collapsed
-                      ? "sr-only"
-                      : "mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-foreground-disabled",
-                  )}
-                >
-                  {group.title}
-                </h3>
-
-                {collapsed && (
-                  <div
-                    aria-hidden="true"
-                    className="mx-auto mb-2 h-px w-8 bg-border"
-                  />
-                )}
-
-                <ul className="space-y-1">
-                  {group.items.map((item) => {
-                    const fullPath = buildPath(item.href);
-
-                    const fullHref = addSelectedMonth(
-                      fullPath,
-                      item.preserveMonth,
-                    );
-
-                    return (
-                      <li key={item.name}>
-                        <SidebarLink
-                          item={item}
-                          fullHref={fullHref}
-                          variant="secondary"
-                          collapsed={collapsed}
-                          isActive={isItemActive(fullPath, pathname, walletId)}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </div>
 
           {/* Nastavení je oddělené od běžně používaných stránek. */}
           <div className="mt-6 border-t border-border pt-4">

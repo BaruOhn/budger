@@ -16,6 +16,12 @@ interface MonthDropdownProps {
   options: HistoryMonthOption[];
   searchParams?: SearchParamsSnapshot;
   className?: string;
+
+  /*
+   * Ukázat i název vybraného měsíce. Potřeba, když nadpisem stránky
+   * není měsíc, ale název stránky (rozhodnutí 16).
+   */
+  showLabel?: boolean;
 }
 
 /**
@@ -31,17 +37,21 @@ export default function MonthDropdown({
   options,
   searchParams = {},
   className,
+  showLabel = false,
 }: MonthDropdownProps) {
   const { isPending, navigateToMonth } = useMonthNavigation(
     value,
     searchParams,
   );
 
+  const selectedLabel = options.find((option) => option.value === value)?.label;
+
   return (
     <div
       className={cn(
-        "relative inline-flex size-10 shrink-0",
-        "items-center justify-center",
+        "relative inline-flex h-10 shrink-0",
+        "items-center justify-center gap-1.5",
+        showLabel ? "pl-4 pr-3 text-sm font-bold" : "w-10",
         "rounded-full bg-surface text-foreground-muted",
         "transition-colors",
         "hover:bg-surface-hover hover:text-foreground",
@@ -51,6 +61,8 @@ export default function MonthDropdown({
       )}
       aria-busy={isPending}
     >
+      {showLabel && <span aria-hidden="true">{selectedLabel}</span>}
+
       <ChevronDown size={20} aria-hidden="true" />
 
       <select

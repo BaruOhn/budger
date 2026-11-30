@@ -117,11 +117,11 @@ function revalidateCategoryViews(walletId: string): void {
 
   revalidatePath(`/${walletId}/transakce`);
 
-  revalidatePath(`/${walletId}/pravidelne`);
+  revalidatePath(`/${walletId}/transakce/pravidelne`);
 
   revalidatePath(`/${walletId}/rozpocty`);
 
-  revalidatePath(`/${walletId}/import`);
+  revalidatePath(`/${walletId}/transakce/import`);
 }
 
 export async function createCategory(walletId: string, input: CategoryInput) {

@@ -20,8 +20,13 @@ test("z detailu rozpočtu nebo importu vede přepnutí na jeho sekci", () => {
   );
 
   assert.equal(
-    getWalletSwitchHref("/w1/import/import-1", "w2", null),
-    "/w2/import",
+    getWalletSwitchHref("/w1/transakce/import/import-1", "w2", null),
+    "/w2/transakce/import",
+  );
+
+  assert.equal(
+    getWalletSwitchHref("/w1/transakce/pravidelne", "w2", "2026-10"),
+    "/w2/transakce/pravidelne?month=2026-10",
   );
 });
 

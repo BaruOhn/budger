@@ -3,8 +3,14 @@
  * (konkrétní rozpočet, import) v jiné peněžence neexistuje, proto
  * se při přepnutí otevře jen jeho sekce.
  */
-// Záložky Nastavení peněženky, které existují v každé peněžence.
-const SETTINGS_TABS = new Set(["kategorie", "stitky", "prehled"]);
+/*
+ * Podstránky, které existují v každé peněžence: záložky Nastavení
+ * a Transakcí a nahrání výpisu (kontrola konkrétního importu ne).
+ */
+const SECTION_SUBPAGES: Record<string, ReadonlySet<string>> = {
+  nastaveni: new Set(["kategorie", "stitky", "prehled"]),
+  transakce: new Set(["pravidelne", "import"]),
+};
 
 const WALLET_SECTIONS = new Set([
   "transakce",
@@ -12,8 +18,6 @@ const WALLET_SECTIONS = new Set([
   "sporeni",
   "asistent",
   "nastaveni",
-  "pravidelne",
-  "import",
 ]);
 
 /**
@@ -33,8 +37,8 @@ export function getWalletSwitchHref(
     ? `/${targetWalletId}/${section}`
     : `/${targetWalletId}`;
 
-  // Záložka nastavení zůstane otevřená i v jiné peněžence.
-  if (section === "nastaveni" && SETTINGS_TABS.has(subpage)) {
+  // Záložka (nastavení, pravidelné platby…) zůstane otevřená.
+  if (WALLET_SECTIONS.has(section) && SECTION_SUBPAGES[section]?.has(subpage)) {
     path += `/${subpage}`;
   }
 

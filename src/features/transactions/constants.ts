@@ -5,7 +5,7 @@ export function getTransactionActions(walletId: string) {
       id: "import",
       label: "Nahrát soubor",
       icon: "upload",
-      href: `/${walletId}/import`,
+      href: `/${walletId}/transakce/import`,
     },
   ] as const;
 }

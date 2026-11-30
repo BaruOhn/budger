@@ -125,7 +125,7 @@ export function PendingImports({
               </button>
 
               <Link
-                href={`/${walletId}/import/${importBatch.id}`}
+                href={`/${walletId}/transakce/import/${importBatch.id}`}
                 className="rounded-full px-3 py-2 text-sm font-black text-primary transition-colors hover:bg-primary-subtle"
               >
                 Pokračovat

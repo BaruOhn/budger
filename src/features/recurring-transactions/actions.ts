@@ -114,7 +114,7 @@ function validateInput(
 }
 
 function revalidateRecurringViews(walletId: string): void {
-  revalidatePath(`/${walletId}/pravidelne`);
+  revalidatePath(`/${walletId}/transakce/pravidelne`);
 }
 
 /** Dnešní datum v časovém pásmu aplikace. */

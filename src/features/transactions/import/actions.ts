@@ -110,7 +110,7 @@ function revalidateImportViews(walletId: string): void {
 
   revalidatePath(`/${walletId}/sporeni`);
 
-  revalidatePath(`/${walletId}/pravidelne`);
+  revalidatePath(`/${walletId}/transakce/pravidelne`);
 
   revalidatePath(`/${walletId}/rozpocty`);
 }
@@ -210,7 +210,7 @@ export async function createTransactionImport(
       },
     });
 
-    redirect(`/${walletId}/import/${importBatch.id}`);
+    redirect(`/${walletId}/transakce/import/${importBatch.id}`);
   });
 }
 
@@ -404,6 +404,6 @@ export async function cancelTransactionImport(
       throw new ActionError("Import už byl potvrzen nebo zrušen.");
     }
 
-    revalidatePath(`/${walletId}/import`);
+    revalidatePath(`/${walletId}/transakce/import`);
   });
 }

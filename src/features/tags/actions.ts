@@ -52,7 +52,7 @@ function revalidateTagViews(walletId: string): void {
 
   revalidatePath(`/${walletId}/transakce`);
 
-  revalidatePath(`/${walletId}/import`);
+  revalidatePath(`/${walletId}/transakce/import`);
 }
 
 async function getTagUsage(

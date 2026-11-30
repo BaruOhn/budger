@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+
+import Link from "next/link";
+import { Upload } from "lucide-react";
+
+import { buttonClasses } from "@/components/ui/Button";
+import PageHeader from "@/components/ui/PageHeader";
+import PageTabs from "@/components/ui/PageTabs";
+
+/**
+ * Hlavička stránky Transakce se záložkami Pohyby a Pravidelné platby
+ * a tlačítkem pro nahrání výpisu (rozhodnutí 16 a 17).
+ */
+export default function TransactionsPageHeader({
+  walletId,
+  titleAddon,
+}: {
+  walletId: string;
+
+  // Výběr měsíce u záložky Pohyby; pravidelné platby měsíc nemají.
+  titleAddon?: ReactNode;
+}) {
+  const base = `/${walletId}/transakce`;
+
+  return (
+    <PageHeader
+      title="Transakce"
+      titleAddon={titleAddon}
+      rightContent={
+        <Link
+          href={`${base}/import`}
+          className={buttonClasses({
+            variant: "secondary",
+            className: "w-auto gap-2 px-5",
+          })}
+        >
+          <Upload size={17} aria-hidden="true" />
+          Nahrát soubor
+        </Link>
+      }
+    >
+      <PageTabs
+        label="Sekce transakcí"
+        tabs={[
+          { href: base, label: "Pohyby" },
+          { href: `${base}/pravidelne`, label: "Pravidelné platby" },
+        ]}
+      />
+    </PageHeader>
+  );
+}

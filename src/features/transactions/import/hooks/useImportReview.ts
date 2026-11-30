@@ -447,7 +447,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
         return;
       }
 
-      router.push(`/${walletId}/import`);
+      router.push(`/${walletId}/transakce/import`);
     });
   };
 
