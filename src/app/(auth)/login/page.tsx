@@ -68,7 +68,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/penezenky");
+      router.push("/");
       router.refresh();
       return;
     }
@@ -96,7 +96,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/penezenky");
+    router.push("/");
     router.refresh();
   };
 

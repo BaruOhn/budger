@@ -4,6 +4,8 @@ import DashboardCardsSettings from "@/features/dashboard/components/DashboardCar
 
 import { isDashboardCardId } from "@/features/dashboard/dashboardCards";
 
+import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 export default async function WalletSettingsPage({
@@ -25,6 +27,14 @@ export default async function WalletSettingsPage({
   return (
     <div className="flex flex-col gap-6 pb-12">
       <PageHeader title="Nastavení peněženky" />
+
+      {/* Klíč: po přepnutí peněženky se formulář naplní jejími údaji. */}
+      <WalletGeneralSettings
+        key={wallet.id}
+        walletId={wallet.id}
+        initialName={wallet.name}
+        initialColor={wallet.color}
+      />
 
       <DashboardCardsSettings
         walletId={walletId}

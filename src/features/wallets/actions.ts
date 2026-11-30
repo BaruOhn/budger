@@ -167,7 +167,8 @@ export async function createWallet(data: CreateWalletInput) {
       return createdWallet;
     });
 
-    revalidatePath("/penezenky");
+    // Názvy a zůstatky peněženek jsou v menu všech stránek.
+    revalidatePath("/", "layout");
 
     return wallet;
   });
@@ -193,7 +194,8 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
       throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
     }
 
-    revalidatePath("/penezenky");
+    // Názvy a zůstatky peněženek jsou v menu všech stránek.
+    revalidatePath("/", "layout");
   });
 }
 
@@ -217,6 +219,7 @@ export async function deleteWallet(walletId: string) {
       }
     });
 
-    revalidatePath("/penezenky");
+    // Názvy a zůstatky peněženek jsou v menu všech stránek.
+    revalidatePath("/", "layout");
   });
 }

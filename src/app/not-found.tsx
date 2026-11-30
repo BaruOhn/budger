@@ -13,8 +13,8 @@ export default function NotFound() {
         title="Stránka nenalezena"
         description="Tahle stránka neexistuje nebo byla přesunuta."
       >
-        <Link href="/penezenky" className={buttonClasses()}>
-          Zpět na peněženky
+        <Link href="/" className={buttonClasses()}>
+          Zpět do aplikace
         </Link>
       </BudgerEmptyState>
     </main>

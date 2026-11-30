@@ -20,8 +20,8 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
       >
         <Button onClick={reset}>Zkusit znovu</Button>
 
-        <Link href="/penezenky" className={buttonClasses({ variant: "ghost" })}>
-          Zpět na peněženky
+        <Link href="/" className={buttonClasses({ variant: "ghost" })}>
+          Zpět do aplikace
         </Link>
       </BudgerEmptyState>
     </main>

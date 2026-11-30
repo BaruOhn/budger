@@ -27,7 +27,11 @@ model User {
 
   passwordResetTokens PasswordResetToken[]
 
-  wallets Wallet[]
+  wallets Wallet[] @relation("UserWallets")
+
+  // Naposledy otevřená peněženka – otevře se po přihlášení a na adrese /.
+  lastWalletId String?
+  lastWallet   Wallet? @relation("LastWallet", fields: [lastWalletId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -54,7 +58,10 @@ model Wallet {
   hiddenDashboardCards String[] @default([])
 
   userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation("UserWallets", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Uživatelé, kteří mají tuto peněženku jako naposledy otevřenou.
+  lastUsedBy User[] @relation("LastWallet")
 
   transactions           Transaction[]
   recurringTransactions  RecurringTransaction[]

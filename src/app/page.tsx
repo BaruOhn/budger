@@ -1,26 +1,16 @@
 import { redirect } from "next/navigation";
-import { requireUserId } from "@/lib/auth-utils";
-import { prisma } from "@/lib/prisma";
 
+import { requireUserId } from "@/lib/auth-utils";
+import { findHomeWalletId } from "@/features/wallets/last-wallet";
+
+/**
+ * Vstup do aplikace (i po přihlášení): naposledy otevřená peněženka,
+ * bez peněženky úvod s jejím vytvořením.
+ */
 export default async function RootPage() {
   const userId = await requireUserId();
 
-  /*
-   * Použijeme naposledy upravenou peněženku.
-   * Aktivita uvnitř peněženky nemusí měnit
-   * její vlastní updatedAt.
-   */
-  const userWallet = await prisma.wallet.findFirst({
-    where: { userId },
+  const walletId = await findHomeWalletId(userId);
 
-    orderBy: { updatedAt: "desc" },
-
-    select: { id: true },
-  });
-
-  if (userWallet) {
-    redirect(`/${userWallet.id}`);
-  }
-
-  redirect("/penezenky");
+  redirect(walletId ? `/${walletId}` : "/penezenky");
 }

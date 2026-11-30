@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 
 import Link from "next/link";
 
@@ -18,6 +18,7 @@ import { signOut } from "next-auth/react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
+import { useDismiss } from "@/components/ui/useDismiss";
 
 import { cn } from "@/lib/utils";
 
@@ -63,33 +64,10 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
 
   const isSidebar = variant === "sidebar";
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+  const close = useCallback(() => setIsOpen(false), []);
 
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    // Escape zavře nabídku a vrátí fokus na tlačítko (FE-8).
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  // Klik mimo nabídku nebo Escape ji zavře (FE-8).
+  useDismiss(isOpen, close, containerRef, triggerRef);
 
   const showAbout = () => {
     setIsOpen(false);

@@ -84,7 +84,7 @@ export const requireUserId = cache(async (): Promise<string> => {
 
 /**
  * Ověří vlastnictví peněženky. Nepřihlášeného uživatele
- * přesměruje na přihlášení, cizí peněženku na jejich přehled.
+ * přesměruje na přihlášení, z cizí peněženky do jeho vlastní.
  */
 export const requireWalletAccess = cache(async (walletId: string) => {
   await requireUserId();
@@ -92,7 +92,7 @@ export const requireWalletAccess = cache(async (walletId: string) => {
   const access = await findWalletAccess(walletId);
 
   if (!access) {
-    redirect("/penezenky");
+    redirect("/");
   }
 
   return access;

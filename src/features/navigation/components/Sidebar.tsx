@@ -4,12 +4,13 @@ import { useState } from "react";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import Brand from "@/components/ui/Brand";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { UserMenu, type UserMenuUser } from "@/components/ui/UserMenu";
 import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
+import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
@@ -18,9 +19,13 @@ import { saveSidebarCollapsed } from "../sidebar-state";
 
 import type { NavItem } from "../types";
 
+import { WalletSwitcher } from "./WalletSwitcher";
+
 type SidebarProps = {
   walletId: string;
-  walletName: string;
+
+  // Všechny peněženky uživatele pro přepínač.
+  wallets: WalletData[];
   user: UserMenuUser;
 
   // Výchozí stav z cookie, aby server vykreslil správnou šířku.
@@ -29,7 +34,7 @@ type SidebarProps = {
 
 export const Sidebar = ({
   walletId,
-  walletName,
+  wallets,
   user,
   initialCollapsed,
 }: SidebarProps) => {
@@ -111,33 +116,13 @@ export const Sidebar = ({
           </button>
         </div>
 
-        {collapsed ? (
-          <Link
-            href="/penezenky"
-            aria-label="Zpět na peněženky"
-            title={`Zpět na peněženky (${walletName})`}
-            className="mx-auto mt-3 flex size-10 items-center justify-center rounded-3xl text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
-          >
-            <ArrowLeft size={18} aria-hidden="true" />
-          </Link>
-        ) : (
-          <div className="mt-5 ml-3 min-w-0">
-            <Link
-              href="/penezenky"
-              className="-ml-2 inline-flex h-9 items-center gap-2 rounded-3xl px-2 text-sm font-medium text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
-            >
-              <ArrowLeft size={17} className="shrink-0" aria-hidden="true" />
-              <span>Zpět na peněženky</span>
-            </Link>
-
-            <h2
-              className="mt-2 truncate text-lg font-bold leading-tight text-foreground"
-              title={walletName}
-            >
-              {walletName}
-            </h2>
-          </div>
-        )}
+        <div className="mt-4">
+          <WalletSwitcher
+            wallets={wallets}
+            currentWalletId={walletId}
+            collapsed={collapsed}
+          />
+        </div>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">

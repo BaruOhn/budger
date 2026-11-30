@@ -10,22 +10,23 @@ import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
 
-import { createWallet, updateWallet } from "../actions";
+import { createWallet } from "../actions";
 import { MAX_WALLET_NAME_LENGTH } from "../validation";
 
-import type {
-  WalletCopySource,
-  WalletData,
-  WalletSetup,
-  WalletSetupMode,
-} from "../types";
+import type { WalletCopySource, WalletSetup, WalletSetupMode } from "../types";
 
 import { DEFAULT_COLOR, DEFAULT_COLORS } from "@/lib/defaultColors";
 
+/*
+ * Formulář nové peněženky. Název, barva a smazání existující
+ * peněženky jsou v Nastavení peněženky > Obecné (rozhodnutí 16).
+ */
 interface WalletModalProps {
   isOpen: boolean;
   onClose: () => void;
-  wallet: WalletData | null;
+
+  // Po vytvoření se otevře nová peněženka.
+  onCreated: (walletId: string) => void;
 
   sourceWallets: readonly WalletCopySource[];
 }
@@ -33,7 +34,7 @@ interface WalletModalProps {
 export default function WalletModal({
   isOpen,
   onClose,
-  wallet,
+  onCreated,
   sourceWallets,
 }: WalletModalProps) {
   if (!isOpen) {
@@ -42,9 +43,8 @@ export default function WalletModal({
 
   return (
     <WalletModalContent
-      key={wallet?.id ?? "new-wallet"}
       onClose={onClose}
-      wallet={wallet}
+      onCreated={onCreated}
       sourceWallets={sourceWallets}
     />
   );
@@ -52,14 +52,12 @@ export default function WalletModal({
 
 function WalletModalContent({
   onClose,
-  wallet,
+  onCreated,
   sourceWallets,
 }: Omit<WalletModalProps, "isOpen">) {
-  const [name, setName] = useState(() => wallet?.name ?? "");
+  const [name, setName] = useState("");
 
-  const [color, setColor] = useState<string>(
-    () => wallet?.color || DEFAULT_COLOR,
-  );
+  const [color, setColor] = useState<string>(() => DEFAULT_COLOR);
 
   const [setupMode, setSetupMode] = useState<WalletSetupMode>("defaults");
 
@@ -70,8 +68,6 @@ function WalletModalContent({
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
-
-  const isEditing = Boolean(wallet);
 
   const changeSetupMode = (mode: WalletSetupMode) => {
     if (mode === "copy" && sourceWallets.length === 0) {
@@ -107,16 +103,14 @@ function WalletModalContent({
           ? { mode: "defaults" }
           : { mode: "empty" };
 
-    if (!wallet && setup.mode === "copy" && !setup.sourceWalletId) {
+    if (setup.mode === "copy" && !setup.sourceWalletId) {
       setError("Vyberte zdrojovou peněženku.");
 
       return;
     }
 
     startTransition(async () => {
-      const result = wallet
-        ? await updateWallet(wallet.id, { name: trimmedName, color })
-        : await createWallet({ name: trimmedName, color, setup });
+      const result = await createWallet({ name: trimmedName, color, setup });
 
       if (!result.ok) {
         setError(result.error);
@@ -125,6 +119,7 @@ function WalletModalContent({
       }
 
       onClose();
+      onCreated(result.data.id);
     });
   };
 
@@ -138,13 +133,11 @@ function WalletModalContent({
         <div className="flex flex-col items-center gap-3 text-center">
           <div>
             <h2 className="text-2xl font-black tracking-tight text-foreground">
-              {isEditing ? "Upravit peněženku" : "Nová peněženka"}
+              Nová peněženka
             </h2>
 
             <p className="mt-2 text-sm font-medium text-foreground-muted">
-              {isEditing
-                ? "Uprav název nebo barvu peněženky."
-                : "Vytvoř nový prostor pro své finance."}
+              Vytvoř nový prostor pro své finance.
             </p>
           </div>
         </div>
@@ -248,56 +241,55 @@ function WalletModalContent({
         </fieldset>
 
         {/* Initial setup */}
-        {!wallet && (
-          <fieldset className="space-y-3">
-            <legend className="text-sm font-extrabold text-foreground-muted">
-              Počáteční nastavení
-            </legend>
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-extrabold text-foreground-muted">
+            Počáteční nastavení
+          </legend>
 
-            <div
-              role="radiogroup"
-              aria-label="Počáteční nastavení peněženky"
-              className="grid gap-2"
-            >
-              <SetupOption
-                checked={setupMode === "defaults"}
-                title="Výchozí sada"
-                description="Vytvoří standardní kategorie a štítky Budgeru."
-                icon={<Sparkles size={18} aria-hidden />}
-                onClick={() => changeSetupMode("defaults")}
-              />
+          <div
+            role="radiogroup"
+            aria-label="Počáteční nastavení peněženky"
+            className="grid gap-2"
+          >
+            <SetupOption
+              checked={setupMode === "defaults"}
+              title="Výchozí sada"
+              description="Vytvoří standardní kategorie a štítky Budgeru."
+              icon={<Sparkles size={18} aria-hidden />}
+              onClick={() => changeSetupMode("defaults")}
+            />
 
-              <SetupOption
-                checked={setupMode === "copy"}
-                title="Zkopírovat z peněženky"
-                description={
-                  sourceWallets.length > 0
-                    ? "Přenese aktivní kategorie a štítky včetně názvů, ikon a barev."
-                    : "Nejdřív musí existovat jiná peněženka."
-                }
-                icon={<Copy size={18} aria-hidden />}
-                disabled={sourceWallets.length === 0}
-                onClick={() => changeSetupMode("copy")}
-              />
+            <SetupOption
+              checked={setupMode === "copy"}
+              title="Zkopírovat z peněženky"
+              description={
+                sourceWallets.length > 0
+                  ? "Přenese aktivní kategorie a štítky včetně názvů, ikon a barev."
+                  : "Nejdřív musí existovat jiná peněženka."
+              }
+              icon={<Copy size={18} aria-hidden />}
+              disabled={sourceWallets.length === 0}
+              onClick={() => changeSetupMode("copy")}
+            />
 
-              <SetupOption
-                checked={setupMode === "empty"}
-                title="Prázdná peněženka"
-                description="Kategorie a štítky si vytvoříte později ručně."
-                icon={<PackageOpen size={18} aria-hidden />}
-                onClick={() => changeSetupMode("empty")}
-              />
-            </div>
+            <SetupOption
+              checked={setupMode === "empty"}
+              title="Prázdná peněženka"
+              description="Kategorie a štítky si vytvoříte později ručně."
+              icon={<PackageOpen size={18} aria-hidden />}
+              onClick={() => changeSetupMode("empty")}
+            />
+          </div>
 
-            {setupMode === "copy" && (
-              <Field label="Zdrojová peněženka" htmlFor="source-wallet">
-                <select
-                  id="source-wallet"
-                  value={sourceWalletId}
-                  onChange={(event) => setSourceWalletId(event.target.value)}
-                  disabled={isPending}
-                  required
-                  className="
+          {setupMode === "copy" && (
+            <Field label="Zdrojová peněženka" htmlFor="source-wallet">
+              <select
+                id="source-wallet"
+                value={sourceWalletId}
+                onChange={(event) => setSourceWalletId(event.target.value)}
+                disabled={isPending}
+                required
+                className="
             w-full
             cursor-pointer
             bg-transparent
@@ -308,17 +300,16 @@ function WalletModalContent({
             disabled:cursor-not-allowed
             disabled:opacity-60
           "
-                >
-                  {sourceWallets.map((sourceWallet) => (
-                    <option key={sourceWallet.id} value={sourceWallet.id}>
-                      {sourceWallet.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-          </fieldset>
-        )}
+              >
+                {sourceWallets.map((sourceWallet) => (
+                  <option key={sourceWallet.id} value={sourceWallet.id}>
+                    {sourceWallet.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+        </fieldset>
 
         {error && (
           <InlineAlert tone="danger" title="Peněženku se nepodařilo uložit">
@@ -333,15 +324,11 @@ function WalletModalContent({
           disabled={
             isPending ||
             !name.trim() ||
-            (!wallet && setupMode === "copy" && !sourceWalletId)
+            (setupMode === "copy" && !sourceWalletId)
           }
           className="mt-2 h-16"
         >
-          {isPending
-            ? "Ukládám..."
-            : isEditing
-              ? "Uložit změny"
-              : "Vytvořit peněženku"}
+          {isPending ? "Ukládám..." : "Vytvořit peněženku"}
         </Button>
       </form>
     </Modal>

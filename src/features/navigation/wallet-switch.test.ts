@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+
+import test from "node:test";
+
+import { getWalletSwitchHref } from "./wallet-switch";
+
+test("přepnutí peněženky zachová sekci i vybraný měsíc", () => {
+  assert.equal(
+    getWalletSwitchHref("/w1/transakce", "w2", "2026-10"),
+    "/w2/transakce?month=2026-10",
+  );
+
+  assert.equal(getWalletSwitchHref("/w1", "w2", null), "/w2");
+});
+
+test("z detailu rozpočtu nebo importu vede přepnutí na jeho sekci", () => {
+  assert.equal(
+    getWalletSwitchHref("/w1/rozpocty/budget-1", "w2", null),
+    "/w2/rozpocty",
+  );
+
+  assert.equal(
+    getWalletSwitchHref("/w1/import/import-1", "w2", null),
+    "/w2/import",
+  );
+});
+
+test("neznámá cesta vede na Přehled", () => {
+  assert.equal(getWalletSwitchHref("/w1/neco", "w2", null), "/w2");
+});

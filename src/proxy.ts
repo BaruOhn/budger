@@ -27,9 +27,9 @@ export default auth((req) => {
     return NextResponse.redirect(new URL("/login", nextUrl));
   }
 
-  // Pokud JE přihlášený a snaží se jít na stránku /login, přesměrujeme ho rovnou do aplikace
+  // Přihlášeného uživatele vrátíme z /login rovnou do jeho poslední peněženky.
   if (isLoggedIn && isPublicRoute) {
-    return NextResponse.redirect(new URL("/penezenky", nextUrl));
+    return NextResponse.redirect(new URL("/", nextUrl));
   }
 
   /*
