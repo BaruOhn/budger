@@ -1,5 +1,11 @@
+import { cookies } from "next/headers";
+
 import { Sidebar } from "@/features/navigation/components/Sidebar";
-import { Header } from "@/features/navigation/components/Header";
+import {
+  isSidebarCollapsed,
+  SIDEBAR_COOKIE_NAME,
+} from "@/features/navigation/sidebar-state";
+import { getUserMenuData } from "@/features/profile/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 export default async function DashboardLayout({
@@ -10,41 +16,47 @@ export default async function DashboardLayout({
   params: Promise<{ walletId: string }>;
 }) {
   const { walletId } = await params;
-  const { wallet } = await requireWalletAccess(walletId);
+
+  const [{ wallet }, user, cookieStore] = await Promise.all([
+    requireWalletAccess(walletId),
+    getUserMenuData(),
+    cookies(),
+  ]);
 
   return (
     <div className="flex h-dvh overflow-hidden">
-      <Sidebar walletId={walletId} walletName={wallet.name} />
+      <Sidebar
+        walletId={walletId}
+        walletName={wallet.name}
+        user={user}
+        initialCollapsed={isSidebarCollapsed(
+          cookieStore.get(SIDEBAR_COOKIE_NAME)?.value,
+        )}
+      />
 
-      <div
+      {/*
+       * Horní lišta byla zrušena (rozhodnutí 17), obsah začíná nadpisem
+       * stránky. Odsazení je stejné vlevo i vpravo (FE-9).
+       */}
+      <main
         className="
-          flex min-h-0 min-w-0
-          flex-1 flex-col
-          overflow-hidden
+          min-h-0 min-w-0 flex-1
+          overflow-y-auto
+          px-4 pb-8 pt-4
+          md:px-6
+          lg:px-8
         "
       >
-        <Header walletId={walletId} />
-
-        <main
+        <div
           className="
-            min-h-0 flex-1
-            overflow-y-auto
-            pb-8 pl-4 pt-4
-            md:pl-6
-            lg:pl-8
+            mx-auto
+            h-full min-h-0
+            max-w-7xl
           "
         >
-          <div
-            className="
-              mx-auto
-              h-full min-h-0
-              max-w-7xl
-            "
-          >
-            {children}
-          </div>
-        </main>
-      </div>
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

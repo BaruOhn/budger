@@ -82,7 +82,7 @@ export default async function HomePage({
   const visibleCardElements = [...leftColumn, ...rightColumn];
 
   return (
-    <div className="relative mr-4 flex flex-col pb-12 md:mr-6 lg:mr-8">
+    <div className="relative flex flex-col pb-12">
       <PageHeader
         title={data.monthLabel}
         titleAddon={

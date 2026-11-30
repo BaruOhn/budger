@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
 import "@/styles/globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { SessionProvider } from "next-auth/react";
 import { DialogProvider } from "@/components/modals/DialogProvider";
 
 const nunito = Nunito({
@@ -32,16 +31,14 @@ export default async function RootLayout({
   return (
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
       <body className="bg-background font-nunito text-foreground antialiased">
-        <SessionProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem={false}
-            nonce={nonce}
-          >
-            <DialogProvider>{children}</DialogProvider>
-          </ThemeProvider>
-        </SessionProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          nonce={nonce}
+        >
+          <DialogProvider>{children}</DialogProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

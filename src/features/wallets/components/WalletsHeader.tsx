@@ -1,17 +1,20 @@
-"use client";
+import Link from "next/link";
 
-import { UserMenu } from "../../../components/ui/UserMenu";
-import Brand from "../../../components/ui/Brand";
+import Brand from "@/components/ui/Brand";
+import { UserMenu, type UserMenuUser } from "@/components/ui/UserMenu";
 
-export function WalletHeader() {
+/**
+ * Horní lišta stránek mimo peněženku (úvod bez peněženky, profil).
+ */
+export function WalletHeader({ user }: { user: UserMenuUser }) {
   return (
     <header className="border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 2xl:px-0">
-        <div className="flex items-center gap-2">
+        <Link href="/" aria-label="Budger – přejít do aplikace">
           <Brand />
-        </div>
+        </Link>
 
-        <UserMenu />
+        <UserMenu user={user} variant="header" />
       </div>
     </header>
   );

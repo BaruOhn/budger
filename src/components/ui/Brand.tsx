@@ -1,6 +1,7 @@
 import Image from "next/image";
 
-export default function Brand() {
+// Ve sbaleném sidebaru se ukazuje jen logo bez názvu.
+export default function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <div className="relative flex size-12 shrink-0 items-center justify-center md:size-12">
@@ -18,10 +19,12 @@ export default function Brand() {
         />
       </div>
 
-      <span className="text-xl font-black tracking-tighter text-foreground md:text-2xl">
-        Budger
-        <span className="text-primary">.</span>
-      </span>
+      {!compact && (
+        <span className="text-xl font-black tracking-tighter text-foreground md:text-2xl">
+          Budger
+          <span className="text-primary">.</span>
+        </span>
+      )}
     </div>
   );
 }

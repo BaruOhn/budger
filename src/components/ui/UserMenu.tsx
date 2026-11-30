@@ -1,165 +1,226 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
-import { User, Moon, Sun, LogOut, ChevronRight } from "lucide-react";
+import Link from "next/link";
+
+import {
+  ChevronUp,
+  Info,
+  LogOut,
+  Moon,
+  Sun,
+  User as UserIcon,
+} from "lucide-react";
 
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
+
+import { useDialog } from "@/components/modals/DialogProvider";
+import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 
 import { cn } from "@/lib/utils";
 
-export function UserMenu() {
+// Jméno se načítá ze serveru (z databáze), ne ze session v JWT,
+// která by po úpravě profilu ukazovala staré jméno.
+export interface UserMenuUser {
+  name: string | null;
+  email: string | null;
+}
+
+interface UserMenuProps {
+  user: UserMenuUser;
+
+  // Dole v sidebaru se nabídka otevírá nahoru, v horní liště dolů.
+  variant: "sidebar" | "header";
+
+  // Ve sbaleném sidebaru je vidět jen iniciála.
+  collapsed?: boolean;
+}
+
+function getInitial(user: UserMenuUser): string {
+  const source = user.name?.trim() || user.email?.trim() || "?";
+
+  return source.charAt(0).toLocaleUpperCase("cs-CZ");
+}
+
+export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const { data: session } = useSession();
   const { resolvedTheme, setTheme } = useTheme();
 
-  const router = useRouter();
+  const dialog = useDialog();
 
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
 
-  const userName = session?.user?.name || session?.user?.email || "Uživatel";
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const displayName = user.name?.trim() || user.email || "Uživatel";
+
+  const isDark = resolvedTheme === "dark";
+
+  const isSidebar = variant === "sidebar";
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+    if (!isOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    // Escape zavře nabídku a vrátí fokus na tlačítko (FE-8).
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [isOpen]);
 
-  const isDark = resolvedTheme === "dark";
+  const showAbout = () => {
+    setIsOpen(false);
 
-  const handleSignOut = async () => {
-    await signOut({ callbackUrl: "/login", redirect: true });
+    void dialog.alert({
+      title: "O aplikaci",
+      description: (
+        <div className="space-y-3">
+          <p>Budger – aplikace pro správu osobních financí.</p>
+
+          <SolarIconsAttribution className="text-foreground-muted" />
+        </div>
+      ),
+      tone: "info",
+      confirmLabel: "Zavřít",
+    });
   };
 
+  const itemClassName = cn(
+    "flex w-full items-center gap-3",
+    "rounded-3xl px-3 py-2.5",
+    "text-sm font-bold text-foreground",
+    "transition-colors hover:bg-surface-hover",
+  );
+
   return (
-    <div ref={menuRef} className="relative cursor-pointer">
+    <div ref={containerRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => {
-          setIsOpen((current) => !current);
-        }}
-        className={cn(
-          "flex size-10 items-center justify-center",
-          "rounded-3xl",
-          "transition-[transform,background-color,color]",
-          "active:scale-95",
-          isOpen
-            ? "bg-primary-subtle text-primary"
-            : "bg-surface text-foreground hover:bg-surface-hover",
-        )}
-        aria-haspopup="menu"
+        onClick={() => setIsOpen((current) => !current)}
         aria-expanded={isOpen}
+        aria-controls={menuId}
+        aria-label={`Uživatelské menu: ${displayName}`}
+        title={collapsed ? displayName : undefined}
+        className={cn(
+          "flex items-center gap-3",
+          "rounded-3xl",
+          "transition-[background-color,color]",
+          isSidebar && !collapsed && "w-full px-2 py-2 text-left",
+          (!isSidebar || collapsed) && "justify-center p-1",
+          isOpen ? "bg-primary-subtle" : "hover:bg-surface-hover",
+        )}
       >
-        <User size={20} />
+        <span
+          aria-hidden="true"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-sm font-black text-primary"
+        >
+          {getInitial(user)}
+        </span>
+
+        {isSidebar && !collapsed && (
+          <>
+            <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
+              {displayName}
+            </span>
+
+            <ChevronUp
+              size={16}
+              aria-hidden="true"
+              className={cn(
+                "shrink-0 text-foreground-muted transition-transform",
+                !isOpen && "rotate-180",
+              )}
+            />
+          </>
+        )}
       </button>
 
       {isOpen && (
         <div
+          id={menuId}
           className={cn(
-            "absolute right-0 z-50 mt-3 w-64",
-            "origin-top-right",
+            "absolute z-50 w-64",
             "rounded-3xl border border-border",
             "bg-surface p-2 shadow-2xl",
             "animate-in fade-in zoom-in-95 duration-200",
+            isSidebar
+              ? "bottom-full left-0 mb-2 origin-bottom-left"
+              : "right-0 top-full mt-3 origin-top-right",
           )}
         >
-          <div className="px-2 py-2">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-foreground-disabled">
-              Uživatel
-            </p>
+          <Link
+            href="/profil"
+            onClick={() => setIsOpen(false)}
+            className={itemClassName}
+          >
+            <UserIcon size={18} className="text-foreground-muted" />
 
-            <button
-              type="button"
-              onClick={() => {
-                router.push("/profil");
-                setIsOpen(false);
-              }}
-              className={cn(
-                "flex w-full items-center justify-between",
-                "rounded-3xl px-1 py-2.5",
-                "text-sm font-bold text-foreground",
-                "transition-colors hover:bg-surface-hover",
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <div className="flex size-8 shrink-0 items-center justify-center text-primary">
-                  <User size={18} />
-                </div>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{displayName}</span>
 
-                <div className="flex min-w-0 flex-col items-start leading-tight">
-                  <span className="block max-w-35 truncate">{userName}</span>
-
-                  <span className="text-[10px] font-medium text-foreground-muted">
-                    Zobrazit profil
-                  </span>
-                </div>
-              </div>
-
-              <ChevronRight
-                size={14}
-                className="shrink-0 text-foreground-muted"
-              />
-            </button>
-          </div>
+              <span className="block text-xs font-medium text-foreground-muted">
+                Zobrazit profil
+              </span>
+            </span>
+          </Link>
 
           <div className="my-1 border-t border-border" />
 
-          <div className="px-2 py-2">
-            <p className="mb-1 px-2 text-[10px] font-bold uppercase tracking-widest text-foreground-disabled">
-              Nastavení
-            </p>
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className={itemClassName}
+          >
+            {isDark ? (
+              <Sun size={18} className="text-foreground-muted" />
+            ) : (
+              <Moon size={18} className="text-foreground-muted" />
+            )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setTheme(isDark ? "light" : "dark");
-              }}
-              className={cn(
-                "flex w-full items-center gap-3",
-                "rounded-3xl px-3 py-2.5",
-                "text-sm font-bold text-foreground",
-                "transition-colors hover:bg-surface-hover",
-              )}
-            >
-              {isDark ? (
-                <Sun size={18} className="text-foreground-muted" />
-              ) : (
-                <Moon size={18} className="text-foreground-muted" />
-              )}
+            <span>{isDark ? "Světlý režim" : "Tmavý režim"}</span>
+          </button>
 
-              <span>{isDark ? "Světlý režim" : "Tmavý režim"}</span>
-            </button>
-          </div>
+          <button type="button" onClick={showAbout} className={itemClassName}>
+            <Info size={18} className="text-foreground-muted" />
+
+            <span>O aplikaci</span>
+          </button>
 
           <div className="my-1 border-t border-border" />
 
-          <div className="px-2 py-2">
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className={cn(
-                "flex w-full items-center gap-3",
-                "rounded-3xl px-3 py-2.5",
-                "text-sm font-bold text-danger",
-                "transition-colors",
-                "hover:bg-danger-subtle",
-              )}
-            >
-              <LogOut size={18} />
-              <span>Odhlásit se</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/login", redirect: true })}
+            className={cn(itemClassName, "text-danger hover:bg-danger-subtle")}
+          >
+            <LogOut size={18} />
+
+            <span>Odhlásit se</span>
+          </button>
         </div>
       )}
     </div>
