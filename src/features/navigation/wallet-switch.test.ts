@@ -25,6 +25,18 @@ test("z detailu rozpočtu nebo importu vede přepnutí na jeho sekci", () => {
   );
 });
 
+test("záložka nastavení zůstane otevřená", () => {
+  assert.equal(
+    getWalletSwitchHref("/w1/nastaveni/kategorie", "w2", null),
+    "/w2/nastaveni/kategorie",
+  );
+
+  assert.equal(
+    getWalletSwitchHref("/w1/nastaveni", "w2", null),
+    "/w2/nastaveni",
+  );
+});
+
 test("neznámá cesta vede na Přehled", () => {
   assert.equal(getWalletSwitchHref("/w1/neco", "w2", null), "/w2");
 });

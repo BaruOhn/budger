@@ -113,7 +113,7 @@ async function getCategoryUsage(
 function revalidateCategoryViews(walletId: string): void {
   revalidatePath(`/${walletId}`);
 
-  revalidatePath(`/${walletId}/kategorie`);
+  revalidatePath(`/${walletId}/nastaveni/kategorie`);
 
   revalidatePath(`/${walletId}/transakce`);
 

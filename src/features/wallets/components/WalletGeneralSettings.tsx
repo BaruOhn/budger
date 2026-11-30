@@ -90,12 +90,6 @@ export default function WalletGeneralSettings({
 
   return (
     <section>
-      <div className="flex min-h-15 items-center px-4 py-4">
-        <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-          Obecné
-        </h2>
-      </div>
-
       <form
         onSubmit={handleSubmit}
         className="flex flex-col gap-6 rounded-l-3xl bg-surface px-4 py-6 md:px-6"

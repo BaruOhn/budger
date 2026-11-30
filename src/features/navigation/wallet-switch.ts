@@ -3,13 +3,14 @@
  * (konkrétní rozpočet, import) v jiné peněžence neexistuje, proto
  * se při přepnutí otevře jen jeho sekce.
  */
+// Záložky Nastavení peněženky, které existují v každé peněžence.
+const SETTINGS_TABS = new Set(["kategorie", "stitky", "prehled"]);
+
 const WALLET_SECTIONS = new Set([
   "transakce",
   "rozpocty",
   "sporeni",
   "asistent",
-  "kategorie",
-  "stitky",
   "nastaveni",
   "pravidelne",
   "import",
@@ -25,12 +26,17 @@ export function getWalletSwitchHref(
   targetWalletId: string,
   month: string | null,
 ): string {
-  // pathname = /<walletId>/<sekce>/<detail…>
-  const section = pathname.split("/")[2] ?? "";
+  // pathname = /<walletId>/<sekce>/<detail nebo záložka…>
+  const [, , section = "", subpage = ""] = pathname.split("/");
 
-  const path = WALLET_SECTIONS.has(section)
+  let path = WALLET_SECTIONS.has(section)
     ? `/${targetWalletId}/${section}`
     : `/${targetWalletId}`;
+
+  // Záložka nastavení zůstane otevřená i v jiné peněžence.
+  if (section === "nastaveni" && SETTINGS_TABS.has(subpage)) {
+    path += `/${subpage}`;
+  }
 
   return month ? `${path}?month=${encodeURIComponent(month)}` : path;
 }

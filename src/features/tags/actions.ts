@@ -48,7 +48,7 @@ function normalizeTagInput(data: TagInput): TagInput {
 function revalidateTagViews(walletId: string): void {
   revalidatePath(`/${walletId}`);
 
-  revalidatePath(`/${walletId}/stitky`);
+  revalidatePath(`/${walletId}/nastaveni/stitky`);
 
   revalidatePath(`/${walletId}/transakce`);
 

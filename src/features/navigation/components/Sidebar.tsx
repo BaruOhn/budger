@@ -9,7 +9,11 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Brand from "@/components/ui/Brand";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { UserMenu, type UserMenuUser } from "@/components/ui/UserMenu";
-import { PRIMARY_NAV, SETTINGS_GROUPS } from "@/features/navigation/constants";
+import {
+  PRIMARY_NAV,
+  SETTINGS_GROUPS,
+  SETTINGS_NAV_ITEM,
+} from "@/features/navigation/constants";
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
@@ -191,6 +195,20 @@ export const Sidebar = ({
                 </ul>
               </section>
             ))}
+          </div>
+
+          {/* Nastavení je oddělené od běžně používaných stránek. */}
+          <div className="mt-6 border-t border-border pt-4">
+            <SidebarLink
+              item={SETTINGS_NAV_ITEM}
+              fullHref={buildPath(SETTINGS_NAV_ITEM.href)}
+              collapsed={collapsed}
+              isActive={isItemActive(
+                buildPath(SETTINGS_NAV_ITEM.href),
+                pathname,
+                walletId,
+              )}
+            />
           </div>
         </nav>
       </div>

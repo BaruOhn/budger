@@ -1,4 +1,3 @@
-import PageHeader from "@/components/ui/PageHeader";
 import CategoriesInteractivity from "@/features/categories/components/CategoriesInteractivity";
 import { getCategoriesPageData } from "@/features/categories/queries";
 
@@ -9,15 +8,8 @@ export default async function CategoriesPage({
 }) {
   const { walletId } = await params;
 
-  // Načtení reálných dat z databáze
   const data = await getCategoriesPageData(walletId);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Kategorie" />
-
-      {/* Předání dat a ID peněženky do klientské komponenty */}
-      <CategoriesInteractivity data={data} walletId={walletId} />
-    </div>
-  );
+  // Záložka Nastavení peněženky (rozhodnutí 16).
+  return <CategoriesInteractivity data={data} walletId={walletId} />;
 }

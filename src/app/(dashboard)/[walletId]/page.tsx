@@ -132,7 +132,7 @@ export default async function HomePage({
           </p>
 
           <Link
-            href={`/${walletId}/nastaveni`}
+            href={`/${walletId}/nastaveni/prehled`}
             className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
           >
             Vybrat karty

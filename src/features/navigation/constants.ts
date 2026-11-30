@@ -3,8 +3,6 @@ import {
   ArrowLeftRight,
   Target,
   PiggyBank,
-  LayoutGrid,
-  Tag,
   Repeat,
   FileUp,
   MessageSquareText,
@@ -26,15 +24,11 @@ export const PRIMARY_NAV: NavItem[] = [
   { name: "Asistent", icon: MessageSquareText, href: "/asistent" },
 ];
 
+/*
+ * Pravidelné platby a import se v kroku 3 přesunou na stránku
+ * Transakce; do té doby zůstávají ve vlastní skupině.
+ */
 export const SETTINGS_GROUPS: NavGroup[] = [
-  {
-    title: "Organizace",
-    items: [
-      { name: "Kategorie", icon: LayoutGrid, href: "/kategorie" },
-      { name: "Štítky", icon: Tag, href: "/stitky" },
-      { name: "Nastavení peněženky", icon: Settings, href: "/nastaveni" },
-    ],
-  },
   {
     title: "Transakce",
     items: [
@@ -43,3 +37,10 @@ export const SETTINGS_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+// Nastavení peněženky (záložky Obecné, Kategorie, Štítky, Přehled).
+export const SETTINGS_NAV_ITEM: NavItem = {
+  name: "Nastavení",
+  icon: Settings,
+  href: "/nastaveni",
+};
