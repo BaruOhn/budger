@@ -29,6 +29,7 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 import type { MonthKey } from "@/lib/history/period";
 
 import { cn } from "@/lib/utils";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 
 export default function SavingsClientPage({
   data,
@@ -221,7 +222,7 @@ export default function SavingsClientPage({
       <>
         {header}
 
-        <div className="mx-auto flex w-full max-w-7xl flex-col">
+        <div className="flex w-full flex-col">
           <BudgerEmptyState
             title="Zatím nespoříte"
             description="Vytvoř si svůj první spořicí cíl a začni šetřit na co chceš."
@@ -255,9 +256,15 @@ export default function SavingsClientPage({
     <>
       {header}
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 mb-12">
+      <div className="mb-12 flex w-full flex-col gap-6">
         {/* Goal controls */}
-        <div className="flex items-center justify-end gap-2 px-2">
+        {/* Tlačítka cíle nemají sahat k okraji. */}
+        <div
+          className={cn(
+            "flex items-center justify-end gap-2",
+            PAGE_GUTTER_RIGHT,
+          )}
+        >
           <PinButton
             pinned={currentData.goal.pinned}
             itemName={`cíl ${currentData.goal.name}`}
@@ -330,7 +337,7 @@ export default function SavingsClientPage({
             onDeleteContribution={handleDeleteContribution}
           />
         ) : (
-          <div className="mt-4 rounded-3xl bg-surface-subtle px-6 py-8 text-center">
+          <div className="mt-4 rounded-l-3xl bg-surface-subtle px-6 py-8 text-center">
             <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-3xl bg-success-subtle text-success">
               <PiggyBank size={21} />
             </div>

@@ -22,7 +22,7 @@ export default function SavingsContributionGroup({
         </h3>
       </div>
 
-      <ul className="overflow-hidden rounded-3xl border border-border bg-surface">
+      <ul className="overflow-hidden rounded-l-3xl bg-surface">
         {group.items.map((item, index) => (
           <SavingsContributionItem
             key={item.id}

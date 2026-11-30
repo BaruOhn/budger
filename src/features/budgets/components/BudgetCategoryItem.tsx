@@ -19,13 +19,6 @@ export default function BudgetCategoryItem({
     category.total,
   );
 
-  const tone: "default" | "success" | "danger" =
-    category.status === "danger"
-      ? "danger"
-      : category.status === "safe"
-        ? "success"
-        : "default";
-
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4">
       <CategoryIcon icon={category.icon} color={category.color} size={40} />
@@ -35,7 +28,11 @@ export default function BudgetCategoryItem({
           {category.name}
         </p>
 
-        <ProgressBar value={percent} tone={tone} className="mt-2" />
+        {/*
+         * Pruh v barvě kategorie jako na Přehledu; překročení ukazuje
+         * červený popisek vpravo (rozhodnutí 19: červená jen pro problém).
+         */}
+        <ProgressBar value={percent} color={category.color} className="mt-2" />
       </div>
 
       <div className="shrink-0 text-right">

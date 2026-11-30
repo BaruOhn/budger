@@ -22,6 +22,8 @@ import { deleteCategory, restoreCategory } from "../actions";
 
 import type { CategoriesPageData, Category } from "../types";
 import { useDialog } from "@/components/modals/DialogProvider";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { cn } from "@/lib/utils";
 
 const CATEGORY_ACTIONS = [
   {
@@ -225,7 +227,7 @@ export default function CategoriesInteractivity({
   return (
     <div className="flex flex-col gap-8 pb-24">
       {/* Akce záložky nastavení; na mobilu je v plovoucím „+“. */}
-      <div className="hidden justify-end md:flex">
+      <div className={cn("hidden justify-end md:flex", PAGE_GUTTER_RIGHT)}>
         <PageActionButton icon={Plus} onClick={openAddModal}>
           Nová kategorie
         </PageActionButton>

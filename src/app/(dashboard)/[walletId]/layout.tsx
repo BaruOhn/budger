@@ -45,26 +45,19 @@ export default async function DashboardLayout({
 
       {/*
        * Horní lišta byla zrušena (rozhodnutí 17), obsah začíná nadpisem
-       * stránky. Odsazení je stejné vlevo i vpravo (FE-9).
+       * stránky. Obsah je odsazený jen zleva: seznamy a karty sahají
+       * až k pravému okraji (viz PAGE_GUTTER_RIGHT).
        */}
       <main
         className="
           min-h-0 min-w-0 flex-1
           overflow-y-auto
-          px-4 pb-8 pt-4
-          md:px-6
-          lg:px-8
+          pb-8 pl-4 pt-4
+          md:pl-6
+          lg:pl-8
         "
       >
-        <div
-          className="
-            mx-auto
-            h-full min-h-0
-            max-w-7xl
-          "
-        >
-          {children}
-        </div>
+        <div className="h-full min-h-0">{children}</div>
       </main>
     </div>
   );

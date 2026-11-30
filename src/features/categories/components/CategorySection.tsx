@@ -6,6 +6,8 @@ import type { Category } from "../types";
 
 import CategoryCard from "./CategoryCard";
 import CategoryRow from "./CategoryRow";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { cn } from "@/lib/utils";
 
 export default function CategorySection({
   label,
@@ -39,12 +41,11 @@ export default function CategorySection({
   return (
     <section>
       <div
-        className="
-          flex min-h-15
-          items-center justify-between
-          gap-4
-          px-4 py-4
-        "
+        className={cn(
+          "flex min-h-15 items-center justify-between gap-4 py-4 pl-4",
+          // Přepínač zobrazení zarovnaný s tlačítky hlavičky.
+          PAGE_GUTTER_RIGHT,
+        )}
       >
         <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
           {label}
@@ -79,15 +80,11 @@ export default function CategorySection({
         </div>
       ) : (
         <div
-          className="
-            grid
-            grid-cols-2
-            gap-3
-            px-4
-            md:grid-cols-3
-            md:px-6
-            xl:grid-cols-4
-          "
+          className={cn(
+            "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4",
+            // Mřížka karet má okraj vpravo jako dlaždice Přehledu.
+            PAGE_GUTTER_RIGHT,
+          )}
         >
           {categories.map((category) => (
             <CategoryCard

@@ -27,7 +27,7 @@ export default async function BudgetDetailPage({
   }
 
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-10 py-6">
+    <div className="flex w-full flex-col gap-10 py-6">
       <nav>
         <Link
           href={`/${walletId}/rozpocty?month=${data.monthKey}`}

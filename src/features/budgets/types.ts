@@ -30,7 +30,6 @@ export interface BudgetCategoryDetail {
   name: string;
   spent: number;
   total: number;
-  status: "safe" | "danger" | "neutral";
   icon: CategoryIconId;
   color: string;
 }

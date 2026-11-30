@@ -41,7 +41,7 @@ function formatTransactionDate(value: DateOnlyString): string {
 }
 
 const rowListClassName =
-  "flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface";
+  "flex flex-col divide-y divide-border overflow-hidden rounded-l-3xl bg-surface";
 
 const actionButtonClassName = cn(
   "inline-flex items-center gap-2",
@@ -209,7 +209,7 @@ export default function BudgetTransactionList({
         {transactions.length === 0 ? (
           <div
             className={cn(
-              "rounded-3xl border border-border",
+              "rounded-l-3xl",
               "bg-surface px-6 py-10",
               "text-center",
             )}

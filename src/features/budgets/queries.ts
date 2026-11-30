@@ -236,16 +236,6 @@ export async function getBudgetDetailData(
 
       const total = toNumber(limit.amount);
 
-      const ratio = total > 0 ? spent / total : 0;
-
-      let status: "safe" | "neutral" | "danger" = "safe";
-
-      if (ratio >= 1) {
-        status = "danger";
-      } else if (ratio >= 0.8) {
-        status = "neutral";
-      }
-
       return {
         id: limit.id,
 
@@ -253,7 +243,6 @@ export async function getBudgetDetailData(
 
         spent,
         total,
-        status,
 
         icon: parseCategoryIconId(limit.category.icon, "expense"),
 

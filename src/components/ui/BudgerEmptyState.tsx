@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { cn } from "@/lib/utils";
 
 export default function BudgerEmptyState({
   title,
@@ -13,11 +15,11 @@ export default function BudgerEmptyState({
 }) {
   return (
     <div
-      className="
-        flex flex-col
-        items-center justify-center
-        text-center
-      "
+      className={cn(
+        "flex flex-col items-center justify-center text-center",
+        // Na střed vůči nadpisu stránky, který má okraj vpravo.
+        PAGE_GUTTER_RIGHT,
+      )}
     >
       <div
         className="

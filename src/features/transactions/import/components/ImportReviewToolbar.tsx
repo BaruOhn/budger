@@ -82,7 +82,7 @@ export function ImportReviewToolbar({
       className="
         sticky top-2 z-30
         flex flex-col gap-3
-        rounded-3xl
+        rounded-l-3xl
         bg-surface
         px-4 py-3
         shadow-md

@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import Card from "@/components/ui/Card";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 
 import { ExpenseCategoriesCard } from "@/features/dashboard/components/ExpenseCategoriesCard";
 import { IncomeExpenseTrendCard } from "@/features/dashboard/components/IncomeExpenseTrendCard";
@@ -131,58 +132,64 @@ export default async function HomePage({
         }
       />
 
-      {topRow.length > 0 && (
-        <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {topRow}
-        </div>
-      )}
-
-      {leftColumn.length > 0 && rightColumn.length > 0 ? (
-        /*
-         * Vlevo výdaje podle kategorií a cíl spoření, vpravo rozpočet
-         * i s kategoriemi (bývá nejdelší) a pod ním tip.
-         */
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-6">{leftColumn}</div>
-
-          <div className="flex min-w-0 flex-col gap-6">{rightColumn}</div>
-        </div>
-      ) : (
-        /*
-         * Jeden ze sloupců je prázdný: zbylé karty se rozloží vedle
-         * sebe, samotná karta zabere celou šířku.
-         */
-        visibleCardElements.length > 0 && (
-          <div
-            className={cn(
-              "grid grid-cols-1 items-start gap-6",
-              visibleCardElements.length > 1 && "lg:grid-cols-2",
-            )}
-          >
-            {visibleCardElements}
+      {/*
+       * Dlaždice Přehledu mají okraj i vpravo (rozhodnuto 30. 11. 2026),
+       * na ostatních stránkách sahají seznamy až k pravému okraji.
+       */}
+      <div className={PAGE_GUTTER_RIGHT}>
+        {topRow.length > 0 && (
+          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {topRow}
           </div>
-        )
-      )}
+        )}
 
-      {!hasAnyCard && (
-        <Card className="text-center">
-          <p className="font-bold text-foreground">
-            Na Přehledu nemáš zobrazené žádné karty
-          </p>
+        {leftColumn.length > 0 && rightColumn.length > 0 ? (
+          /*
+           * Vlevo výdaje podle kategorií a cíl spoření, vpravo rozpočet
+           * i s kategoriemi (bývá nejdelší) a pod ním tip.
+           */
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-6">{leftColumn}</div>
 
-          <p className="mt-2 text-sm font-semibold text-foreground-muted">
-            Které karty se tu zobrazí, nastavíš v nastavení peněženky.
-          </p>
+            <div className="flex min-w-0 flex-col gap-6">{rightColumn}</div>
+          </div>
+        ) : (
+          /*
+           * Jeden ze sloupců je prázdný: zbylé karty se rozloží vedle
+           * sebe, samotná karta zabere celou šířku.
+           */
+          visibleCardElements.length > 0 && (
+            <div
+              className={cn(
+                "grid grid-cols-1 items-start gap-6",
+                visibleCardElements.length > 1 && "lg:grid-cols-2",
+              )}
+            >
+              {visibleCardElements}
+            </div>
+          )
+        )}
 
-          <Link
-            href={`/${walletId}/nastaveni/prehled`}
-            className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
-          >
-            Vybrat karty
-            <ChevronRight size={16} aria-hidden="true" />
-          </Link>
-        </Card>
-      )}
+        {!hasAnyCard && (
+          <Card className="text-center">
+            <p className="font-bold text-foreground">
+              Na Přehledu nemáš zobrazené žádné karty
+            </p>
+
+            <p className="mt-2 text-sm font-semibold text-foreground-muted">
+              Které karty se tu zobrazí, nastavíš v nastavení peněženky.
+            </p>
+
+            <Link
+              href={`/${walletId}/nastaveni/prehled`}
+              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
+            >
+              Vybrat karty
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }

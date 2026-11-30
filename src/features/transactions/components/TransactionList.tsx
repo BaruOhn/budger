@@ -9,6 +9,7 @@ import TransactionListItem from "./TransactionListItem";
 import { TransactionGroup, TransactionItem } from "../types";
 
 import { addsToWallet } from "@/lib/transaction-type";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 
 const currencyFormatter = new Intl.NumberFormat("cs-CZ", {
   style: "currency",
@@ -48,10 +49,7 @@ export default function TransactionList({
   if (groups.length === 0) {
     return (
       <div
-        className="
-          flex flex-col items-center justify-center
-          text-center
-        "
+        className={`flex flex-col items-center justify-center text-center ${PAGE_GUTTER_RIGHT}`}
       >
         <div
           className="
@@ -128,10 +126,11 @@ export default function TransactionList({
                   whitespace-nowrap
                   text-sm font-extrabold
                   ${
-                    total < 0
-                      ? "text-destructive"
-                      : total > 0
-                        ? "text-success"
+                    // Záporný součet dne není problém (rozhodnutí 19).
+                    total > 0
+                      ? "text-success"
+                      : total < 0
+                        ? "text-foreground"
                         : "text-foreground-muted"
                   }
                 `}

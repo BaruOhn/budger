@@ -14,6 +14,7 @@ import UniversalCsvGuide from "./UniversalCsvGuide";
 import { ImportBankId, SUPPORTED_IMPORT_BANKS } from "../../constants";
 
 import { createTransactionImport } from "../actions";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 
 export default function ImportClientPage({ walletId }: { walletId: string }) {
   const [selectedBank, setSelectedBank] = useState<ImportBankId | "">("");
@@ -106,22 +107,23 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
         </div>
       </div>
 
-      {/* Import form area */}
-      <section className="space-y-6">
-        <Field label="Banka nebo formát" htmlFor="bank-select">
-          <select
-            id="bank-select"
-            value={selectedBank}
-            onChange={(event) => {
-              changeBank(event.target.value as ImportBankId);
+      {/* Formulář nesahá k pravému okraji jako seznamy. */}
+      <div className={`space-y-8 ${PAGE_GUTTER_RIGHT}`}>
+        <section className="space-y-6">
+          <Field label="Banka nebo formát" htmlFor="bank-select">
+            <select
+              id="bank-select"
+              value={selectedBank}
+              onChange={(event) => {
+                changeBank(event.target.value as ImportBankId);
 
-              /*
-               * The selected parser changed,
-               * so clear the old file.
-               */
-              setFile(null);
-            }}
-            className="
+                /*
+                 * The selected parser changed,
+                 * so clear the old file.
+                 */
+                setFile(null);
+              }}
+              className="
               w-full
               cursor-pointer
               appearance-none
@@ -131,61 +133,62 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
               text-foreground
               outline-none
             "
-          >
-            <option value="" disabled>
-              Vybrat banku
-            </option>
-
-            {SUPPORTED_IMPORT_BANKS.map((bank) => (
-              <option
-                key={bank.id}
-                value={bank.id}
-                className="bg-surface text-foreground"
-              >
-                {bank.name}
+            >
+              <option value="" disabled>
+                Vybrat banku
               </option>
-            ))}
-          </select>
 
-          <ChevronDown
-            size={20}
-            className="
+              {SUPPORTED_IMPORT_BANKS.map((bank) => (
+                <option
+                  key={bank.id}
+                  value={bank.id}
+                  className="bg-surface text-foreground"
+                >
+                  {bank.name}
+                </option>
+              ))}
+            </select>
+
+            <ChevronDown
+              size={20}
+              className="
               pointer-events-none
               absolute right-4
               text-foreground-muted
             "
+            />
+          </Field>
+
+          <FileDropzone
+            bankName={bankName}
+            file={file}
+            onFileChange={changeFile}
           />
-        </Field>
 
-        <FileDropzone
-          bankName={bankName}
-          file={file}
-          onFileChange={changeFile}
-        />
+          {selectedBank === "universal" && <UniversalCsvGuide />}
+        </section>
 
-        {selectedBank === "universal" && <UniversalCsvGuide />}
-      </section>
+        {error && (
+          <InlineAlert tone="danger" title="Soubor se nepodařilo nahrát">
+            {error}
+          </InlineAlert>
+        )}
 
-      {error && (
-        <InlineAlert tone="danger" title="Soubor se nepodařilo nahrát">
-          {error}
-        </InlineAlert>
-      )}
-
-      <div className="flex justify-end">
-        <Button
-          variant="primary"
-          size="lg"
-          className="
+        <div className="flex justify-end">
+          <Button
+            variant="primary"
+            size="lg"
+            className="
             h-16 w-full
             px-12 text-lg
             md:w-auto
           "
-          disabled={!selectedBank || !file || isPending}
-          onClick={handleSubmit}
-        >
-          {isPending ? "Zpracovávám..." : "Pokračovat ke kontrole"}
-        </Button>
+            disabled={!selectedBank || !file || isPending}
+            onClick={handleSubmit}
+          >
+            {isPending ? "Zpracovávám..." : "Pokračovat ke kontrole"}
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -26,6 +26,7 @@ import TagRow from "./TagRow";
 import { deleteTag, restoreTag } from "../actions";
 
 import type { Tag, TagsPageData } from "../types";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 
 const TAG_ACTIONS = [
   {
@@ -197,7 +198,7 @@ export default function TagsInteractivity({
   return (
     <div className="flex flex-col gap-8 pb-24">
       {/* Akce záložky nastavení; na mobilu je v plovoucím „+“. */}
-      <div className="hidden justify-end md:flex">
+      <div className={cn("hidden justify-end md:flex", PAGE_GUTTER_RIGHT)}>
         <PageActionButton icon={Plus} onClick={openAddModal}>
           Nový štítek
         </PageActionButton>
@@ -211,12 +212,11 @@ export default function TagsInteractivity({
       ) : (
         <section>
           <div
-            className="
-              flex min-h-15
-              items-center justify-between
-              gap-4
-              px-4 py-4
-            "
+            className={cn(
+              "flex min-h-15 items-center justify-between gap-4 py-4 pl-4",
+              // Přepínač zobrazení zarovnaný s tlačítky hlavičky.
+              PAGE_GUTTER_RIGHT,
+            )}
           >
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
               Aktivní štítky
@@ -246,7 +246,7 @@ export default function TagsInteractivity({
               flex w-full
               items-center justify-between
               gap-4
-              rounded-3xl
+              rounded-l-3xl
               bg-surface-subtle
               px-5 py-4
               text-left
@@ -374,15 +374,11 @@ function TagCollection({
 
   return (
     <div
-      className="
-        grid
-        grid-cols-2
-        gap-3
-        px-4
-        md:grid-cols-3
-        md:px-6
-        xl:grid-cols-4
-      "
+      className={cn(
+        "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4",
+        // Mřížka karet má okraj vpravo jako dlaždice Přehledu.
+        PAGE_GUTTER_RIGHT,
+      )}
     >
       {tags.map((tag) => (
         <TagCard

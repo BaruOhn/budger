@@ -125,7 +125,7 @@ export default function BudgetsClientPage({
       />
 
       {hasBudgets ? (
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
+        <div className="flex w-full flex-col gap-4">
           {data.budgets.map((budget) => (
             <BudgetListItem
               key={budget.id}
@@ -139,7 +139,7 @@ export default function BudgetsClientPage({
           ))}
         </div>
       ) : (
-        <div className="mx-auto w-full max-w-7xl">
+        <div className="w-full">
           <BudgerEmptyState
             title={`Žádné rozpočty pro ${monthLabel}`}
             description="Vytvoř si rozpočet pro vybraný měsíc a začni mít své finance pod kontrolou."

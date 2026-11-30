@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { PAGE_GUTTER_RIGHT } from "./page-gutter";
+
 interface PageHeaderProps {
   title: string;
 
@@ -25,7 +27,8 @@ export default function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <header className={cn("px-0 py-6 md:pl-2 md:pr-4 md:py-8", className)}>
+    // Nadpis je vlevo zarovnaný s obsahem, vpravo má tlačítka odsazená.
+    <header className={cn("py-6 md:py-8", PAGE_GUTTER_RIGHT, className)}>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <h1 className="truncate text-3xl font-black tracking-tight text-foreground md:text-4xl">

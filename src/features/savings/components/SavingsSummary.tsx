@@ -22,7 +22,7 @@ export default function SavingsSummary({
   hasPrev: boolean;
 }) {
   return (
-    <div className="flex w-full flex-col items-center rounded-3xl bg-surface py-6">
+    <div className="flex w-full flex-col items-center rounded-l-3xl bg-surface py-6">
       <div className="mb-6 inline-flex items-center gap-2 rounded-3xl bg-accent-subtle px-4 py-2">
         <WalletMinimal size={18} className="text-accent" />
 

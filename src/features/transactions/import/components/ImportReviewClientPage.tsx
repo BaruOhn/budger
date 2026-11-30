@@ -21,7 +21,7 @@ export default function ImportReviewClientPage({
           role="status"
           className="
             flex items-start gap-3
-            rounded-3xl
+            rounded-l-3xl
             border border-warning/30
             bg-warning-subtle
             px-5 py-4
@@ -88,7 +88,7 @@ export default function ImportReviewClientPage({
       {review.filteredRows.length === 0 && (
         <div
           className="
-            rounded-3xl
+            rounded-l-3xl
             bg-surface/50
             p-12
             text-center
