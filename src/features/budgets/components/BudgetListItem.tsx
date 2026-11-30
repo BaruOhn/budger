@@ -1,6 +1,8 @@
 import Link from "next/link";
 
-import { ChevronRight, Edit2, Trash2 } from "lucide-react";
+import { ChevronRight, Edit2, Pin, Trash2 } from "lucide-react";
+
+import PinButton from "@/components/ui/PinButton";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
@@ -14,11 +16,15 @@ export default function BudgetListItem({
   walletId,
   onEdit,
   onDelete,
+  onTogglePin,
+  isPinPending = false,
 }: {
   budget: BudgetItem;
   walletId: string;
   onEdit?: () => void;
   onDelete?: () => void;
+  onTogglePin?: () => void;
+  isPinPending?: boolean;
 }) {
   const progress = calculatePercentage(budget.spentAmount, budget.totalAmount);
 
@@ -43,6 +49,15 @@ export default function BudgetListItem({
           "group-focus-within:opacity-100",
         )}
       >
+        {onTogglePin && (
+          <PinButton
+            pinned={budget.pinned}
+            itemName={`rozpočet ${budget.name}`}
+            disabled={isPinPending}
+            onToggle={onTogglePin}
+          />
+        )}
+
         {onEdit && (
           <button
             type="button"
@@ -89,6 +104,14 @@ export default function BudgetListItem({
             <p className="text-sm font-extrabold uppercase tracking-wider text-foreground-muted">
               {budget.name}
             </p>
+
+            {/* Připnutí je vidět stále, tlačítka jen při najetí myší. */}
+            {budget.pinned && (
+              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary">
+                <Pin size={12} aria-hidden="true" />
+                Na Přehledu
+              </p>
+            )}
 
             <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
               <p className="text-3xl font-black tracking-tight text-foreground">

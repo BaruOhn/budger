@@ -264,7 +264,10 @@ model Budget {
   id          String  @id @default(cuid())
   name        String
   totalAmount Decimal @db.Decimal(12, 2)
-  note        String? @db.Text
+
+  // Připnutý rozpočet se ukáže na Přehledu (jeden v měsíci, rozhodnutí 20).
+  pinned Boolean @default(false)
+  note   String? @db.Text
 
   startDate DateTime
   endDate   DateTime
@@ -306,6 +309,9 @@ model SavingsGoal {
   id           String  @id @default(cuid())
   name         String
   targetAmount Decimal @db.Decimal(12, 2)
+
+  // Připnutý cíl se ukáže na Přehledu (jeden v peněžence, rozhodnutí 20).
+  pinned Boolean @default(false)
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)

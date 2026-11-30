@@ -91,9 +91,9 @@ export async function getDashboardData({
       : [],
 
     /*
-     * Aktivní rozpočet je poslední rozpočet,
-     * se kterým uživatel ve vybraném měsíci
-     * interagoval.
+     * Rozpočet na Přehledu: připnutý rozpočet měsíce,
+     * jinak první (nejstarší) rozpočet měsíce
+     * (rozhodnutí 9 a 20).
      */
     showBudget
       ? prisma.budget.findFirst({
@@ -115,13 +115,14 @@ export async function getDashboardData({
             },
           },
 
-          orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
+          orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
         })
       : null,
 
     /*
      * Spořicí cíl je globální.
      * Výběr měsíce jeho celkový stav neomezuje.
+     * Připnutý cíl, jinak naposledy upravený (rozhodnutí 20).
      */
     showSavingsGoal
       ? prisma.savingsGoal.findFirst({
@@ -129,7 +130,11 @@ export async function getDashboardData({
 
           select: { id: true, name: true, targetAmount: true },
 
-          orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+          orderBy: [
+            { pinned: "desc" },
+            { updatedAt: "desc" },
+            { createdAt: "desc" },
+          ],
         })
       : null,
 

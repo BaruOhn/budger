@@ -9,6 +9,8 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
@@ -337,5 +339,59 @@ export async function deleteSavingsMovement(
     });
 
     revalidateSavingsViews(walletId);
+  });
+}
+
+/**
+ * Připne cíl spoření na Přehled, nebo ho odepne (rozhodnutí 20).
+ * V peněžence smí být připnutý jen jeden cíl: připnutí ostatní
+ * cíle odepne.
+ */
+export async function setSavingsGoalPinned(
+  walletId: string,
+  goalId: string,
+  pinned: boolean,
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    if (typeof pinned !== "boolean") {
+      throw new ActionError("Neplatná hodnota připnutí.");
+    }
+
+    await runTransactionWithRetry(async (tx) => {
+      // Zámek všech cílů peněženky: připnutý zůstane jen jeden.
+      await tx.$queryRaw`
+        SELECT "id" FROM "SavingsGoal"
+        WHERE "walletId" = ${walletId}
+        FOR UPDATE
+      `;
+
+      /*
+       * Přímý SQL příkaz, ne Prisma update: ten by posunul i čas
+       * poslední úpravy (@updatedAt) a odepnutý cíl by se jako
+       * „naposledy upravený“ hned vrátil na Přehled. Připnutí
+       * úprava cíle není. Hodnoty jdou do dotazu jako parametry.
+       */
+      const count = await tx.$executeRaw`
+        UPDATE "SavingsGoal" SET "pinned" = ${pinned}
+        WHERE "id" = ${goalId} AND "walletId" = ${walletId}
+      `;
+
+      if (count === 0) {
+        throw new ActionError("Cíl spoření nebyl nalezen.");
+      }
+
+      if (pinned) {
+        await tx.$executeRaw`
+          UPDATE "SavingsGoal" SET "pinned" = false
+          WHERE "walletId" = ${walletId} AND "pinned" AND "id" <> ${goalId}
+        `;
+      }
+    });
+
+    revalidateSavingsViews(walletId);
+
+    revalidatePath(`/${walletId}/nastaveni/prehled`);
   });
 }

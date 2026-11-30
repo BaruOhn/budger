@@ -103,6 +103,8 @@ export async function getBudgetsPageData({
       id: budget.id,
       name: budget.name,
 
+      pinned: budget.pinned,
+
       totalAmount: toNumber(budget.totalAmount),
 
       spentAmount,

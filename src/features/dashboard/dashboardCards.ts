@@ -24,12 +24,13 @@ export const DASHBOARD_CARDS = [
   {
     id: "budget",
     name: "Rozpočet",
-    description: "Naposledy upravený rozpočet měsíce a čerpání jeho kategorií.",
+    description:
+      "Připnutý (jinak první) rozpočet měsíce a čerpání jeho kategorií.",
   },
   {
     id: "savings-goal",
     name: "Cíl spoření",
-    description: "Stav naposledy upraveného cíle spoření.",
+    description: "Stav připnutého (jinak naposledy upraveného) cíle spoření.",
   },
   { id: "tip", name: "Tip", description: "Krátká rada k hospodaření." },
 ] as const;

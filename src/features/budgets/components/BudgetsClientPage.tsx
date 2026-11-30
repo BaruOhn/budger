@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
 import { Plus } from "lucide-react";
 
@@ -16,7 +16,7 @@ import type { MonthKey } from "@/lib/history/period";
 
 import type { BudgetEditData, BudgetsPageData } from "../types";
 
-import { deleteBudget } from "../actions";
+import { deleteBudget, setBudgetPinned } from "../actions";
 
 interface BudgetsClientPageProps {
   data: BudgetsPageData;
@@ -85,6 +85,29 @@ export default function BudgetsClientPage({
     }
   };
 
+  const [pinPendingId, setPinPendingId] = useState<string | null>(null);
+
+  const [, startPinTransition] = useTransition();
+
+  // Připnutí rozpočtu na Přehled (rozhodnutí 20); jiný v měsíci se odepne.
+  const togglePin = (budgetId: string, pinned: boolean) => {
+    setPinPendingId(budgetId);
+
+    startPinTransition(async () => {
+      const result = await setBudgetPinned(walletId, budgetId, !pinned);
+
+      setPinPendingId(null);
+
+      if (!result.ok) {
+        await dialog.alert({
+          title: "Připnutí se nepodařilo změnit",
+          description: result.error,
+          tone: "danger",
+        });
+      }
+    });
+  };
+
   const hasBudgets = data.budgets.length > 0;
 
   return (
@@ -110,6 +133,8 @@ export default function BudgetsClientPage({
               walletId={walletId}
               onEdit={() => openEdit(budget.editData)}
               onDelete={() => handleDelete(budget.id)}
+              onTogglePin={() => togglePin(budget.id, budget.pinned)}
+              isPinPending={pinPendingId === budget.id}
             />
           ))}
         </div>

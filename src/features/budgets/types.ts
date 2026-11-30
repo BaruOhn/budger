@@ -7,6 +7,9 @@ import type { MonthKey } from "@/lib/history/period";
 export interface BudgetItem {
   id: string;
   name: string;
+
+  // Připnutý na Přehled (rozhodnutí 20).
+  pinned: boolean;
   spentAmount: number;
   totalAmount: number;
   note: string;

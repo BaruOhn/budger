@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
 import { Edit2, Minus, PiggyBank, Plus, Target, Trash2 } from "lucide-react";
 
@@ -9,6 +9,7 @@ import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
+import PinButton from "@/components/ui/PinButton";
 
 import SavingsContributionList from "./SavingsContributionList";
 import SavingsSummary from "./SavingsSummary";
@@ -17,7 +18,11 @@ import ContributionModal from "./ContributionModal";
 
 import { SavingsContributionItem, SavingsPageData } from "../types";
 
-import { deleteSavingsGoal, deleteSavingsMovement } from "../actions";
+import {
+  deleteSavingsGoal,
+  deleteSavingsMovement,
+  setSavingsGoalPinned,
+} from "../actions";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
@@ -144,6 +149,23 @@ export default function SavingsClientPage({
     }
   };
 
+  const [isPinPending, startPinTransition] = useTransition();
+
+  // Připnutí cíle na Přehled (rozhodnutí 20); jiný cíl se odepne.
+  const togglePin = (goalId: string, pinned: boolean) => {
+    startPinTransition(async () => {
+      const result = await setSavingsGoalPinned(walletId, goalId, !pinned);
+
+      if (!result.ok) {
+        await dialog.alert({
+          title: "Připnutí se nepodařilo změnit",
+          description: result.error,
+          tone: "danger",
+        });
+      }
+    });
+  };
+
   const closeGoalModal = () => {
     setIsGoalModalOpen(false);
     setGoalToEdit(null);
@@ -236,6 +258,15 @@ export default function SavingsClientPage({
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 mb-12">
         {/* Goal controls */}
         <div className="flex items-center justify-end gap-2 px-2">
+          <PinButton
+            pinned={currentData.goal.pinned}
+            itemName={`cíl ${currentData.goal.name}`}
+            disabled={isPinPending}
+            onToggle={() =>
+              togglePin(currentData.goal.id, currentData.goal.pinned)
+            }
+          />
+
           <button
             type="button"
             onClick={() => {

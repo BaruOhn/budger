@@ -324,3 +324,64 @@ export async function deleteBudget(walletId: string, budgetId: string) {
     revalidateBudgetViews(walletId, budgetId);
   });
 }
+
+/**
+ * Připne rozpočet na Přehled, nebo ho odepne (rozhodnutí 20).
+ * V měsíci smí být připnutý jen jeden rozpočet: připnutí ostatní
+ * rozpočty téhož měsíce odepne.
+ */
+export async function setBudgetPinned(
+  walletId: string,
+  budgetId: string,
+  pinned: boolean,
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    if (typeof pinned !== "boolean") {
+      throw new ActionError("Neplatná hodnota připnutí.");
+    }
+
+    await runTransactionWithRetry(async (tx) => {
+      const budget = await tx.budget.findFirst({
+        where: { id: budgetId, walletId },
+        select: { startDate: true },
+      });
+
+      if (!budget) {
+        throw new ActionError("Rozpočet nebyl nalezen.");
+      }
+
+      /*
+       * Zámek všech rozpočtů měsíce: dvě souběžná připnutí v témže
+       * měsíci proběhnou po sobě a připnutý zůstane jen jeden.
+       */
+      await tx.$queryRaw`
+        SELECT "id" FROM "Budget"
+        WHERE "walletId" = ${walletId} AND "startDate" = ${budget.startDate}
+        FOR UPDATE
+      `;
+
+      /*
+       * Přímý SQL příkaz jako u cílů spoření: připnutí není úprava
+       * rozpočtu, proto nemění čas poslední úpravy (@updatedAt).
+       */
+      if (pinned) {
+        await tx.$executeRaw`
+          UPDATE "Budget" SET "pinned" = false
+          WHERE "walletId" = ${walletId}
+            AND "startDate" = ${budget.startDate}
+            AND "pinned"
+        `;
+      }
+
+      await tx.$executeRaw`
+        UPDATE "Budget" SET "pinned" = ${pinned} WHERE "id" = ${budgetId}
+      `;
+    });
+
+    revalidateBudgetViews(walletId);
+
+    revalidatePath(`/${walletId}/nastaveni/prehled`);
+  });
+}

@@ -5,6 +5,9 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 export interface SavingsGoal {
   id: string;
   name: string;
+
+  // Připnutý na Přehled (rozhodnutí 20).
+  pinned: boolean;
   currentAmount: number;
   targetAmount: number;
   icon: "piggy-bank";

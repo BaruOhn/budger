@@ -39,7 +39,7 @@ export async function getSavingsPageData({
 
     orderBy: { createdAt: "asc" },
 
-    select: { id: true, name: true, targetAmount: true },
+    select: { id: true, name: true, targetAmount: true, pinned: true },
   });
 
   if (goalsDb.length === 0) {
@@ -146,6 +146,8 @@ export async function getSavingsPageData({
         id: goalDb.id,
 
         name: goalDb.name,
+
+        pinned: goalDb.pinned,
 
         /*
          * Celkový progress cíle se při změně
