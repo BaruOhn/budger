@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
 
+import { ExpenseCategoriesCard } from "@/features/dashboard/components/ExpenseCategoriesCard";
 import { IncomeExpenseTrendCard } from "@/features/dashboard/components/IncomeExpenseTrendCard";
 import { MonthSummary } from "@/features/dashboard/components/MonthSummary";
 
@@ -86,6 +87,15 @@ export default async function HomePage({
   ].filter(Boolean);
 
   const leftColumn = [
+    data.expenseCategories && (
+      <ExpenseCategoriesCard
+        key="expense-categories"
+        shares={data.expenseCategories}
+        walletId={walletId}
+        monthKey={period.key}
+      />
+    ),
+
     isVisible("savings-goal") && (
       <SavingsGoalCard
         key="savings-goal"
@@ -129,7 +139,7 @@ export default async function HomePage({
 
       {leftColumn.length > 0 && rightColumn.length > 0 ? (
         /*
-         * Vlevo cíl spoření, vpravo rozpočet
+         * Vlevo výdaje podle kategorií a cíl spoření, vpravo rozpočet
          * i s kategoriemi (bývá nejdelší) a pod ním tip.
          */
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">

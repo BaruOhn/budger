@@ -41,6 +41,7 @@ test("skryté a neznámé ID se ze zobrazených karet vynechají", () => {
   assert.deepEqual(getVisibleDashboardCards(["budget", "removed-card"]), [
     "trend",
     "month-summary",
+    "expense-categories",
     "savings-goal",
     "tip",
   ]);

@@ -20,3 +20,9 @@ export const SUPPORTED_IMPORT_BANKS = [
 export const PAGE_SIZE = 25;
 
 export type ImportBankId = (typeof SUPPORTED_IMPORT_BANKS)[number]["id"];
+
+/*
+ * Parametr adresy s kategorií, podle které se má seznam transakcí
+ * po otevření vyfiltrovat (proklik z karty Výdaje podle kategorií).
+ */
+export const TRANSACTIONS_CATEGORY_QUERY_PARAM = "category";

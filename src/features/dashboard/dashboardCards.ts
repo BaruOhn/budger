@@ -17,6 +17,11 @@ export const DASHBOARD_CARDS = [
     description: "Příjmy, výdaje a jejich rozdíl ve vybraném měsíci.",
   },
   {
+    id: "expense-categories",
+    name: "Výdaje podle kategorií",
+    description: "Největší kategorie výdajů ve vybraném měsíci.",
+  },
+  {
     id: "budget",
     name: "Rozpočet",
     description: "Naposledy upravený rozpočet měsíce a čerpání jeho kategorií.",

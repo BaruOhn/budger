@@ -11,6 +11,10 @@ import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
 import {
+  buildExpenseCategoryShares,
+  type ExpenseCategoryShare,
+} from "./expenseCategories";
+import {
   buildTrendMonths,
   getTrailingMonthKeys,
   monthKeyToUtcStart,
@@ -49,6 +53,7 @@ export async function getDashboardData({
   const showBudget = visibleCards.includes("budget");
   const showSavingsGoal = visibleCards.includes("savings-goal");
   const showTrend = visibleCards.includes("trend");
+  const showExpenseCategories = visibleCards.includes("expense-categories");
 
   const monthWhere = {
     walletId,
@@ -60,76 +65,81 @@ export async function getDashboardData({
    * Součty počítá databáze (SUM podle typu), do aplikace se nepřenáší
    * jednotlivé transakce (BE-P5). Data skrytých karet se nenačítají.
    */
-  const [monthTotals, walletTotals, activeBudget, latestGoal, trend] =
-    await Promise.all([
-      showSummary
-        ? prisma.transaction.groupBy({
-            by: ["type"],
-            where: monthWhere,
-            _sum: { amount: true },
-          })
-        : [],
+  const [
+    monthTotals,
+    walletTotals,
+    activeBudget,
+    latestGoal,
+    trend,
+    expenseCategories,
+  ] = await Promise.all([
+    showSummary
+      ? prisma.transaction.groupBy({
+          by: ["type"],
+          where: monthWhere,
+          _sum: { amount: true },
+        })
+      : [],
 
-      // Zůstatek peněženky za celou dobu (volné peníze, bez spoření).
-      showSummary
-        ? prisma.transaction.groupBy({
-            by: ["type"],
-            where: { walletId },
-            _sum: { amount: true },
-          })
-        : [],
+    // Zůstatek peněženky za celou dobu (volné peníze, bez spoření).
+    showSummary
+      ? prisma.transaction.groupBy({
+          by: ["type"],
+          where: { walletId },
+          _sum: { amount: true },
+        })
+      : [],
 
-      /*
-       * Aktivní rozpočet je poslední rozpočet,
-       * se kterým uživatel ve vybraném měsíci
-       * interagoval.
-       */
-      showBudget
-        ? prisma.budget.findFirst({
-            where: {
-              walletId,
-              startDate: period.start,
-              endDate: period.endExclusive,
-            },
+    /*
+     * Aktivní rozpočet je poslední rozpočet,
+     * se kterým uživatel ve vybraném měsíci
+     * interagoval.
+     */
+    showBudget
+      ? prisma.budget.findFirst({
+          where: {
+            walletId,
+            startDate: period.start,
+            endDate: period.endExclusive,
+          },
 
-            include: {
-              categoryLimits: {
-                include: {
-                  /*
-                   * Název potřebujeme i pro kategorie,
-                   * které zatím nemají žádnou útratu.
-                   */
-                  category: { select: { name: true } },
-                },
+          include: {
+            categoryLimits: {
+              include: {
+                /*
+                 * Název potřebujeme i pro kategorie,
+                 * které zatím nemají žádnou útratu.
+                 */
+                category: { select: { name: true } },
               },
             },
+          },
 
-            orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
-          })
-        : null,
+          orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
+        })
+      : null,
 
-      /*
-       * Spořicí cíl je globální.
-       * Výběr měsíce jeho celkový stav neomezuje.
-       */
-      showSavingsGoal
-        ? prisma.savingsGoal.findFirst({
-            where: { walletId },
+    /*
+     * Spořicí cíl je globální.
+     * Výběr měsíce jeho celkový stav neomezuje.
+     */
+    showSavingsGoal
+      ? prisma.savingsGoal.findFirst({
+          where: { walletId },
 
-            select: { id: true, name: true, targetAmount: true },
+          select: { id: true, name: true, targetAmount: true },
 
-            orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
-          })
-        : null,
+          orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+        })
+      : null,
 
-      // Osa grafu končí aktuálním měsícem (první v nabídce měsíců).
-      showTrend
-        ? getTrendMonths(
-            walletId,
-            period.availableMonths[0]?.value ?? period.key,
-          )
-        : null,
-    ]);
+    // Osa grafu končí aktuálním měsícem (první v nabídce měsíců).
+    showTrend
+      ? getTrendMonths(walletId, period.availableMonths[0]?.value ?? period.key)
+      : null,
+
+    showExpenseCategories ? getExpenseCategoryShares(monthWhere) : null,
+  ]);
 
   // Součty z groupBy jako { typ, částka } pro společné výpočty.
   const toTotals = (
@@ -266,6 +276,8 @@ export async function getDashboardData({
 
     trend,
 
+    expenseCategories,
+
     summary: showSummary
       ? {
           // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
@@ -326,5 +338,47 @@ async function getTrendMonths(
       type: row.type,
       amount: toNumber(row.amount),
     })),
+  );
+}
+
+/**
+ * Útrata vybraného měsíce podle kategorií pro kartu „Výdaje podle
+ * kategorií“. Sčítá databáze; názvy a barvy se načtou jen pro
+ * kategorie, které v měsíci mají výdaj.
+ */
+async function getExpenseCategoryShares(monthWhere: {
+  walletId: string;
+  date: { gte: Date; lt: Date };
+}): Promise<ExpenseCategoryShare[]> {
+  const totals = await prisma.transaction.groupBy({
+    by: ["categoryId"],
+    where: { ...monthWhere, type: "expense" },
+    _sum: { amount: true },
+  });
+
+  const categoryIds = totals.flatMap((total) =>
+    total.categoryId ? [total.categoryId] : [],
+  );
+
+  const categories =
+    categoryIds.length > 0
+      ? await prisma.category.findMany({
+          where: { id: { in: categoryIds } },
+          select: { id: true, name: true, color: true, icon: true },
+        })
+      : [];
+
+  return buildExpenseCategoryShares(
+    totals.flatMap((total) =>
+      total.categoryId
+        ? [
+            {
+              categoryId: total.categoryId,
+              amount: toNumber(total._sum.amount),
+            },
+          ]
+        : [],
+    ),
+    categories,
   );
 }

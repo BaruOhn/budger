@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import {
+  ChartBarBig,
   ChartColumn,
   CheckCircle2,
   Eye,
@@ -25,6 +26,7 @@ import { DASHBOARD_CARDS, type DashboardCardId } from "../dashboardCards";
 // Rozpočet a Cíl spoření mají stejnou ikonu jako v menu.
 const CARD_ICONS: Record<DashboardCardId, LucideIcon> = {
   trend: ChartColumn,
+  "expense-categories": ChartBarBig,
   "month-summary": Scale,
   budget: Target,
   "savings-goal": PiggyBank,

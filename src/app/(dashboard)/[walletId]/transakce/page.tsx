@@ -4,11 +4,17 @@ import TransactionsPageHeader from "@/features/transactions/components/Transacti
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 import TransactionsView from "@/features/transactions/components/TransactionsView";
 
+import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
 import { getTransactionsPageData } from "@/features/transactions/queries";
 
 import { resolveHistoryPeriod } from "@/lib/history/period";
 
 type TransactionsSearchParams = Record<string, string | string[] | undefined>;
+
+// Parametr adresy může přijít i vícekrát; použije se první hodnota.
+function firstParam(value: string | string[] | undefined): string | null {
+  return (Array.isArray(value) ? value[0] : value) ?? null;
+}
 
 interface TransactionsPageProps {
   params: Promise<{ walletId: string }>;
@@ -55,6 +61,9 @@ export default async function TransactionsPage({
           groups={data.groups}
           formOptions={data.formOptions}
           walletId={walletId}
+          initialCategoryId={firstParam(
+            resolvedSearchParams[TRANSACTIONS_CATEGORY_QUERY_PARAM],
+          )}
         />
       </div>
     </div>

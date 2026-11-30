@@ -1,4 +1,5 @@
 import type { DashboardCardId } from "./dashboardCards";
+import type { ExpenseCategoryShare } from "./expenseCategories";
 import type { TrendMonth } from "./trend";
 
 /**
@@ -55,6 +56,9 @@ export interface DashboardData {
 
   // Posledních 12 měsíců končících aktuálním měsícem (od nejstaršího).
   trend: TrendMonth[] | null;
+
+  // Největší kategorie výdajů vybraného měsíce a souhrn ostatních.
+  expenseCategories: ExpenseCategoryShare[] | null;
   budget: DashboardBudget | null;
   savingsGoal: DashboardSavingsGoal | null;
   tip: string | null;

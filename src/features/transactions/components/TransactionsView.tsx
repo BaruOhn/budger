@@ -24,6 +24,9 @@ interface TransactionsViewProps {
   groups: TransactionGroup[];
   formOptions: AddTransactionFormOptions;
   walletId: string;
+
+  // Kategorie z adresy (proklik z Přehledu), podle které se má filtrovat.
+  initialCategoryId?: string | null;
 }
 
 function toggle(ids: string[], id: string): string[] {
@@ -42,10 +45,25 @@ export default function TransactionsView({
   groups,
   formOptions,
   walletId,
+  initialCategoryId,
 }: TransactionsViewProps) {
-  const [filters, setFilters] = useState<TransactionFilters>(EMPTY_FILTERS);
+  /*
+   * Kategorie z adresy se použije, jen když v peněžence existuje;
+   * graf se přepne na její typ (výdaje / příjmy).
+   */
+  const initialCategory = formOptions.categories.find(
+    (category) => category.value === initialCategoryId,
+  );
 
-  const [chartType, setChartType] = useState<TransactionType>("expense");
+  const [filters, setFilters] = useState<TransactionFilters>(() =>
+    initialCategory
+      ? { ...EMPTY_FILTERS, categoryIds: [initialCategory.value] }
+      : EMPTY_FILTERS,
+  );
+
+  const [chartType, setChartType] = useState<TransactionType>(
+    () => initialCategory?.type ?? "expense",
+  );
 
   const allItems = useMemo(
     () => groups.flatMap((group) => group.items),
