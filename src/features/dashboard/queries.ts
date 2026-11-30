@@ -110,7 +110,7 @@ export async function getDashboardData({
                  * Název potřebujeme i pro kategorie,
                  * které zatím nemají žádnou útratu.
                  */
-                category: { select: { name: true } },
+                category: { select: { name: true, color: true, icon: true } },
               },
             },
           },
@@ -235,25 +235,14 @@ export async function getDashboardData({
                   ? 100
                   : 0;
 
-            let status: "safe" | "warning" | "danger" | "neutral" = "neutral";
-
-            if (limitAmount > 0) {
-              if (rawProgress >= 100) {
-                status = "danger";
-              } else if (rawProgress >= 80) {
-                status = "warning";
-              } else {
-                status = "safe";
-              }
-            }
-
             return {
               id: limit.categoryId,
               name: limit.category.name,
+              color: limit.category.color,
+              icon: limit.category.icon,
               spentAmount,
               limitAmount,
               progressPercent: Math.min(rawProgress, 100),
-              status,
             };
           })
           .sort((a, b) => b.spentAmount - a.spentAmount)

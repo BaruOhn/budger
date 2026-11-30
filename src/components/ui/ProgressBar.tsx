@@ -5,10 +5,14 @@ type ProgressTone = "default" | "success" | "danger";
 export default function ProgressBar({
   value,
   tone = "default",
+  color,
   className,
 }: {
   value: number;
   tone?: ProgressTone;
+
+  // Vlastní barva (např. barva kategorie); má přednost před tónem.
+  color?: string;
   className?: string;
 }) {
   const tones: Record<ProgressTone, string> = {
@@ -29,9 +33,9 @@ export default function ProgressBar({
       <div
         className={cn(
           "h-full rounded-full transition-[width] duration-500 ease-out",
-          tones[tone],
+          !color && tones[tone],
         )}
-        style={{ width: `${normalizedValue}%` }}
+        style={{ width: `${normalizedValue}%`, backgroundColor: color }}
       />
     </div>
   );

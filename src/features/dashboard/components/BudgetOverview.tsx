@@ -3,6 +3,8 @@ import { ChevronRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import {
   calculatePercentage,
   capitalizeFirstLetter,
@@ -10,6 +12,7 @@ import {
 } from "@/lib/formatters";
 
 import { getBudgetRemainingLabel } from "@/features/budgets/budgetRemainingLabel";
+import { cn } from "@/lib/utils";
 
 import type { DashboardBudget, DashboardBudgetCategory } from "../types";
 
@@ -121,34 +124,43 @@ export function BudgetOverview({
   );
 }
 
+/*
+ * Řádek kategorie má barvu a ikonu kategorie jako karta Výdaje podle
+ * kategorií. Překročený limit ukazuje červená částka (rozhodnutí 19:
+ * červená jen pro problém), pruh zůstává v barvě kategorie.
+ */
 function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
-  const tone =
-    category.status === "danger"
-      ? "danger"
-      : category.status === "safe"
-        ? "success"
-        : "default";
+  // Přesně vyčerpaný limit není problém, překročený ano.
+  const isOver = category.spentAmount > category.limitAmount;
 
   return (
-    <li>
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="truncate text-sm font-bold text-foreground">
-          {category.name}
-        </p>
-
-        <p className="shrink-0 text-sm font-bold text-foreground-muted">
-          <span className="text-foreground">
-            {formatCurrency(category.spentAmount)}
-          </span>{" "}
-          / {formatCurrency(category.limitAmount)}
-        </p>
-      </div>
-
-      <ProgressBar
-        value={category.progressPercent}
-        tone={tone}
-        className="mt-2 h-1.5"
+    <li className="flex items-center gap-3">
+      <CategoryIcon
+        icon={parseCategoryIconId(category.icon, "expense")}
+        color={category.color}
+        size={36}
       />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="truncate text-sm font-bold text-foreground">
+            {category.name}
+          </p>
+
+          <p className="shrink-0 text-sm font-bold text-foreground-muted">
+            <span className={cn(isOver ? "text-danger" : "text-foreground")}>
+              {formatCurrency(category.spentAmount)}
+            </span>{" "}
+            / {formatCurrency(category.limitAmount)}
+          </p>
+        </div>
+
+        <ProgressBar
+          value={category.progressPercent}
+          color={category.color}
+          className="mt-1.5 h-2"
+        />
+      </div>
     </li>
   );
 }

@@ -20,10 +20,13 @@ export interface DashboardSummary {
 export interface DashboardBudgetCategory {
   id: string;
   name: string;
+
+  // Barva a ikona kategorie, stejně jako v kartě Výdaje podle kategorií.
+  color: string;
+  icon: string;
   spentAmount: number;
   limitAmount: number;
   progressPercent: number;
-  status: "safe" | "warning" | "danger" | "neutral";
 }
 
 /**
