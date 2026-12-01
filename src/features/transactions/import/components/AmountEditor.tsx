@@ -39,8 +39,9 @@ export function AmountEditor({
             "disabled:cursor-not-allowed",
             "disabled:opacity-50",
 
+            // Výdaj běžnou barvou, zelená jen pro příjem (rozhodnutí 19).
             isExpense
-              ? "text-danger hover:bg-danger-subtle"
+              ? "text-foreground hover:bg-surface-hover"
               : "text-success hover:bg-success-subtle",
           )}
         >
@@ -57,14 +58,14 @@ export function AmountEditor({
             "hover:bg-surface-hover",
             "focus:bg-surface-hover",
 
-            isExpense ? "text-danger" : "text-success",
+            isExpense ? "text-foreground" : "text-success",
           )}
         />
 
         <span
           className={cn(
             "ml-1 text-sm font-bold",
-            isExpense ? "text-danger/70" : "text-success/70",
+            isExpense ? "text-foreground-muted" : "text-success/70",
           )}
         >
           Kč

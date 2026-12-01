@@ -126,9 +126,10 @@ export default function TransactionListItem({
               isIncome ? "text-success" : "text-foreground",
             )}
           >
-            {isIncome && "+ "}
+            {/* Výdaj má běžnou barvu, od příjmu ho odliší znaménko. */}
+            {isIncome ? "+ " : "− "}
 
-            {formatCurrency(transaction.amount)}
+            {formatCurrency(Math.abs(transaction.amount))}
           </p>
         </div>
       </div>

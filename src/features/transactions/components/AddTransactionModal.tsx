@@ -737,9 +737,8 @@ function TypeButton({
         !active &&
           "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
 
-        active &&
-          type === "expense" &&
-          "bg-danger-subtle text-danger shadow-sm",
+        // Výdaj běžnou barvou, zelená jen pro příjem (rozhodnutí 19).
+        active && type === "expense" && "bg-surface text-foreground shadow-sm",
 
         active &&
           type === "income" &&

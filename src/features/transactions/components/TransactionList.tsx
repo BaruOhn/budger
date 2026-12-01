@@ -135,8 +135,9 @@ export default function TransactionList({
                   }
                 `}
               >
-                {total > 0 && "+"}
-                {currencyFormatter.format(total)}
+                {/* Znaménko jako u transakcí: „+ 1 000 Kč“, „− 500 Kč“. */}
+                {total > 0 ? "+ " : total < 0 ? "− " : ""}
+                {currencyFormatter.format(Math.abs(total))}
               </span>
             </div>
 

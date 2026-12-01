@@ -5,7 +5,7 @@ interface FilterChipProps {
   count: number;
   active: boolean;
   onClick: () => void;
-  tone?: "default" | "warning" | "expense" | "income";
+  tone?: "default" | "warning" | "income";
 }
 
 export function FilterChip({
@@ -28,10 +28,6 @@ export function FilterChip({
         !active &&
           tone === "warning" &&
           "bg-warning-subtle text-warning hover:bg-warning-subtle",
-
-        !active &&
-          tone === "expense" &&
-          "bg-danger-subtle text-danger hover:bg-danger-subtle",
 
         !active &&
           tone === "income" &&

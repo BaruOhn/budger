@@ -379,9 +379,10 @@ export default function RecurringModal({
                       !isActive &&
                         "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
 
+                      // Výdaj běžnou barvou, zelená jen pro příjem (rozhodnutí 19).
                       isActive &&
                         itemType === "expense" &&
-                        "bg-danger-subtle text-danger shadow-sm",
+                        "bg-surface text-foreground shadow-sm",
 
                       isActive &&
                         itemType === "income" &&

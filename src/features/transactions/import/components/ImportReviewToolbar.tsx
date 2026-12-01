@@ -290,7 +290,6 @@ export function ImportReviewToolbar({
             active={activeFilter === "expense"}
             onClick={() => onFilterChange("expense")}
             count={summary.expenseRows}
-            tone="expense"
           />
 
           <FilterChip
