@@ -64,6 +64,9 @@ export default async function TransactionsPage({
           initialCategoryId={firstParam(
             resolvedSearchParams[TRANSACTIONS_CATEGORY_QUERY_PARAM],
           )}
+          selectedMonth={period.key}
+          availableMonths={period.availableMonths.map((month) => month.value)}
+          searchParams={resolvedSearchParams}
         />
       </div>
     </div>

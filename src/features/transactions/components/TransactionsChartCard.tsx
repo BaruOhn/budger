@@ -4,12 +4,16 @@ import { useMemo } from "react";
 import { X } from "lucide-react";
 
 import DoughnutChart from "@/components/charts/DoughnutChart";
+import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
 
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import type { MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
 import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
 import type { TransactionType } from "../types";
+
+import CategoryTrendChart from "./CategoryTrendChart";
 
 export interface TagFilterOption {
   id: string;
@@ -18,6 +22,7 @@ export interface TagFilterOption {
 }
 
 interface TransactionsChartCardProps {
+  walletId: string;
   type: TransactionType;
   onTypeChange: (type: TransactionType) => void;
 
@@ -32,6 +37,11 @@ interface TransactionsChartCardProps {
 
   shownCount: number;
   totalCount: number;
+
+  // Pro graf vybraných kategorií po měsících.
+  selectedMonth: MonthKey;
+  availableMonths: readonly MonthKey[];
+  searchParams: SearchParamsSnapshot;
 }
 
 const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
@@ -46,8 +56,10 @@ const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
  *   dané kategorie (další kliknutí přidá/odebere další kategorii).
  * - Štítky pod grafem zúží graf i seznam na transakce s vybraným
  *   štítkem. Kategorie a štítky se kombinují přes „a zároveň“.
+ * - Při výběru kategorie se pod grafem ukáže její útrata po měsících.
  */
 export default function TransactionsChartCard({
+  walletId,
   type,
   onTypeChange,
   items,
@@ -58,6 +70,9 @@ export default function TransactionsChartCard({
   onReset,
   shownCount,
   totalCount,
+  selectedMonth,
+  availableMonths,
+  searchParams,
 }: TransactionsChartCardProps) {
   const total = items.reduce((sum, item) => sum + item.amount, 0);
 
@@ -211,6 +226,18 @@ export default function TransactionsChartCard({
             })}
           </ul>
         </div>
+      )}
+
+      {hasCategorySelection && (
+        <CategoryTrendChart
+          walletId={walletId}
+          type={type}
+          categoryIds={filters.categoryIds}
+          tagIds={filters.tagIds}
+          selectedMonth={selectedMonth}
+          availableMonths={availableMonths}
+          searchParams={searchParams}
+        />
       )}
 
       <div className="mt-6 space-y-4 border-t border-border pt-5">

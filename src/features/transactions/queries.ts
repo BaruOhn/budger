@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
 
@@ -9,7 +11,14 @@ import { capitalizeFirstLetter } from "@/lib/formatters";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 
-import type { HistoryPeriod } from "@/lib/history/period";
+import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/history/period";
+
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  shiftMonthKey,
+  TREND_MAX_MONTHS,
+} from "@/features/dashboard/trend";
 
 import {
   addsToWallet,
@@ -22,6 +31,12 @@ import {
   SAVINGS_MOVEMENT_ICON,
   SAVINGS_MOVEMENT_LABELS,
 } from "@/features/savings/savings-display";
+
+import {
+  buildCategoryTrend,
+  type CategoryTrend,
+  type CategoryTrendInput,
+} from "./categoryTrend";
 
 import type {
   TransactionGroup,
@@ -168,4 +183,65 @@ export async function getTransactionsPageData({
 
     formOptions,
   };
+}
+
+/**
+ * Útrata (nebo příjmy) vybraných kategorií po měsících pro graf
+ * na stránce Transakce (rozhodnutí 18). Období je 12 měsíců končících
+ * aktuálním měsícem jako graf vývoje na Přehledu – při přepnutí
+ * měsíce se osa nemění, jen zvýraznění.
+ *
+ * Vybrané štítky zúží součty stejně jako seznam: transakce musí mít
+ * aspoň jeden z nich. Sčítá databáze; hodnoty jdou do dotazu jako
+ * parametry (${…} v $queryRaw), takže nehrozí SQL injection.
+ * Podmínka na peněženku platí pro transakce i kategorie, cizí ID
+ * proto nic nevrátí.
+ */
+export async function getCategoryTrend(
+  walletId: string,
+  input: CategoryTrendInput,
+): Promise<CategoryTrend> {
+  const currentMonth = resolveHistoryPeriod(undefined).key;
+
+  const monthKeys = getTrailingMonthKeys(currentMonth, TREND_MAX_MONTHS);
+
+  const tagCondition =
+    input.tagIds.length > 0
+      ? Prisma.sql`AND EXISTS (
+          SELECT 1 FROM "_TagToTransaction" AS tt
+          WHERE tt."B" = t."id" AND tt."A" IN (${Prisma.join(input.tagIds)})
+        )`
+      : Prisma.empty;
+
+  const [rows, categories] = await Promise.all([
+    prisma.$queryRaw<
+      { month: string; categoryId: string; amount: Prisma.Decimal }[]
+    >`
+      SELECT to_char(t."date", 'YYYY-MM') AS "month", t."categoryId", SUM(t."amount") AS "amount"
+      FROM "Transaction" AS t
+      WHERE t."walletId" = ${walletId}
+        AND t."type" = ${input.type}
+        AND t."categoryId" IN (${Prisma.join(input.categoryIds)})
+        AND t."date" >= ${monthKeyToUtcStart(monthKeys[0])}
+        AND t."date" < ${monthKeyToUtcStart(shiftMonthKey(currentMonth, 1))}
+        ${tagCondition}
+      GROUP BY 1, 2
+    `,
+
+    // I archivovaná kategorie může mít v historii transakce.
+    prisma.category.findMany({
+      where: { walletId, id: { in: input.categoryIds } },
+      select: { id: true, name: true, color: true },
+    }),
+  ]);
+
+  return buildCategoryTrend(
+    monthKeys,
+    categories,
+    rows.map((row) => ({
+      month: row.month,
+      categoryId: row.categoryId,
+      amount: toNumber(row.amount),
+    })),
+  );
 }

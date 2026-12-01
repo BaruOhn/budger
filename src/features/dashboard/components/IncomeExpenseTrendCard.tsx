@@ -10,6 +10,10 @@ import {
   useMonthNavigation,
   type SearchParamsSnapshot,
 } from "@/components/ui/useMonthNavigation";
+import {
+  dimChartColor as dim,
+  formatMonthKey as formatMonth,
+} from "@/lib/charts/monthChartFormat";
 import { registerTrendChart } from "@/lib/charts/registerTrendChart";
 import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
@@ -18,7 +22,6 @@ import { cn } from "@/lib/utils";
 import {
   TREND_MONTH_OPTIONS,
   getEffectiveTrendMonthCount,
-  monthKeyToUtcStart,
   type TrendMonth,
   type TrendMonthCount,
 } from "../trend";
@@ -26,17 +29,6 @@ import {
 registerTrendChart();
 
 type TrendChartType = "bar" | "line";
-
-// Ostatní měsíce jsou ztlumené, vybraný je v plné barvě (alfa 66 ≈ 40 %).
-function dim(color: string, dimmed: boolean): string {
-  return dimmed && /^#[0-9a-f]{6}$/i.test(color) ? `${color}66` : color;
-}
-
-function formatMonth(key: MonthKey, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("cs-CZ", { ...options, timeZone: "UTC" })
-    .format(monthKeyToUtcStart(key))
-    .replace(".", "");
-}
 
 /**
  * Karta „Příjmy a výdaje“ (rozhodnutí 18): sloupce příjmů a výdajů

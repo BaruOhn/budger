@@ -13,6 +13,10 @@ import type { SaveTransactionInput } from "./types";
 
 import { getAddTransactionFormOptions } from "./getAddTransactionFormOptions";
 
+import { parseCategoryTrendInput } from "./categoryTrend";
+
+import { getCategoryTrend } from "./queries";
+
 import { requireUsableCategories } from "@/features/categories/usable-categories";
 
 import { requireUsableTags } from "@/features/tags/usable-tags";
@@ -282,5 +286,24 @@ export async function loadAddTransactionFormOptions(walletId: string) {
     await requireWalletAccess(walletId);
 
     return getAddTransactionFormOptions(walletId);
+  });
+}
+
+/**
+ * Součty vybraných kategorií po měsících pro graf na stránce
+ * Transakce. Načítají se až při výběru kategorie, protože závisí
+ * na výběru kategorií a štítků (rozhodnuto 30. 11. 2026).
+ */
+export async function loadCategoryTrend(walletId: string, input: unknown) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    const parsedInput = parseCategoryTrendInput(input);
+
+    if (!parsedInput) {
+      throw new ActionError("Neplatný výběr kategorií pro graf.");
+    }
+
+    return getCategoryTrend(walletId, parsedInput);
   });
 }

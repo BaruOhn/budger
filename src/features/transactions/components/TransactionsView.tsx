@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 
+import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
+import type { MonthKey } from "@/lib/history/period";
+
 import {
   EMPTY_FILTERS,
   filterTransactionGroups,
@@ -27,6 +30,11 @@ interface TransactionsViewProps {
 
   // Kategorie z adresy (proklik z Přehledu), podle které se má filtrovat.
   initialCategoryId?: string | null;
+
+  // Zobrazený měsíc a měsíce, na které jde přepnout (graf po měsících).
+  selectedMonth: MonthKey;
+  availableMonths: readonly MonthKey[];
+  searchParams: SearchParamsSnapshot;
 }
 
 function toggle(ids: string[], id: string): string[] {
@@ -46,6 +54,9 @@ export default function TransactionsView({
   formOptions,
   walletId,
   initialCategoryId,
+  selectedMonth,
+  availableMonths,
+  searchParams,
 }: TransactionsViewProps) {
   /*
    * Kategorie z adresy se použije, jen když v peněžence existuje;
@@ -124,6 +135,7 @@ export default function TransactionsView({
   return (
     <div className="flex flex-col gap-6">
       <TransactionsChartCard
+        walletId={walletId}
         type={chartType}
         onTypeChange={(type) => {
           setChartType(type);
@@ -149,6 +161,9 @@ export default function TransactionsView({
         onReset={() => setFilters(EMPTY_FILTERS)}
         shownCount={shownCount}
         totalCount={allItems.length}
+        selectedMonth={selectedMonth}
+        availableMonths={availableMonths}
+        searchParams={searchParams}
       />
 
       <TransactionsInteractivity

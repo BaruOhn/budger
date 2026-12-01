@@ -30,7 +30,7 @@ export interface TrendMonth {
  * delší období, aby bylo jeho zvýraznění vidět.
  */
 export function getEffectiveTrendMonthCount(
-  months: readonly TrendMonth[],
+  months: readonly { month: MonthKey }[],
   selectedMonth: MonthKey,
   chosenCount: TrendMonthCount,
 ): TrendMonthCount {
