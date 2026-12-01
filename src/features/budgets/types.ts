@@ -4,6 +4,8 @@ import type { DateOnlyString } from "@/lib/dateOnly";
 
 import type { MonthKey } from "@/lib/history/period";
 
+import type { BudgetCarryOverItem } from "./budgetCarryOver";
+
 export interface BudgetItem {
   id: string;
   name: string;
@@ -48,6 +50,9 @@ export interface BudgetTransactionDetail {
 export interface BudgetsPageData {
   budgets: BudgetItem[];
   categories: BudgetCategoryOption[];
+
+  // Rozpočty minulého měsíce, které jde převést (NEW-5).
+  carryOver: { monthLabel: string; items: BudgetCarryOverItem[] };
 }
 
 export interface BudgetDetailData {

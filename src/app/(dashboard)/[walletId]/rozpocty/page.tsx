@@ -35,7 +35,8 @@ export default async function BudgetPage({
   const data = await getBudgetsPageData({ walletId, period });
 
   return (
-    <div className="flex flex-col gap-6">
+    // Odsazení pod posledním rozpočtem jako na ostatních stránkách.
+    <div className="flex flex-col gap-6 pb-12">
       <BudgetsClientPage
         // Nadpis „Rozpočty“ i tlačítka akcí vykreslí klientská část.
         monthDropdown={

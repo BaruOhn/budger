@@ -12,6 +12,10 @@ import { utcDateToDateOnly } from "@/lib/dateOnly";
 
 import { hasCategory } from "@/lib/transaction-type";
 
+import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
+import { formatMonthKey } from "@/lib/charts/monthChartFormat";
+
+import { buildBudgetCarryOver } from "./budgetCarryOver";
 import { calculateBudgetSpentAmount } from "./budgetSpending";
 
 import type {
@@ -44,48 +48,76 @@ export async function getBudgetsPageData({
 }: GetBudgetsPageDataInput): Promise<BudgetsPageData> {
   await requireWalletAccess(walletId);
 
-  const [categoriesDb, budgetsDb, transactionsDb] = await Promise.all([
-    prisma.category.findMany({
-      where: { walletId, type: "expense" },
+  // Předchozí měsíc kvůli převodu rozpočtů (NEW-5).
+  const previousMonthKey = shiftMonthKey(utcDateToMonthKey(period.start), -1);
 
-      orderBy: { name: "asc" },
-    }),
+  const [categoriesDb, budgetsDb, transactionsDb, previousBudgetsDb] =
+    await Promise.all([
+      prisma.category.findMany({
+        where: { walletId, type: "expense" },
 
-    prisma.budget.findMany({
-      where: {
-        walletId,
-        startDate: period.start,
-        endDate: period.endExclusive,
-      },
+        orderBy: { name: "asc" },
+      }),
 
-      include: { categoryLimits: true },
+      prisma.budget.findMany({
+        where: {
+          walletId,
+          startDate: period.start,
+          endDate: period.endExclusive,
+        },
 
-      orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
-    }),
+        include: { categoryLimits: true },
 
-    /*
-     * Transakce načteme pouze jednou.
-     *
-     * Při sestavení každého rozpočtu je
-     * vyfiltrujeme podle jeho kategorií
-     * a jeho explicitních výjimek.
-     */
-    prisma.transaction.findMany({
-      where: {
-        walletId,
-        type: "expense",
+        orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
+      }),
 
-        date: { gte: period.start, lt: period.endExclusive },
-      },
+      /*
+       * Transakce načteme pouze jednou.
+       *
+       * Při sestavení každého rozpočtu je
+       * vyfiltrujeme podle jeho kategorií
+       * a jeho explicitních výjimek.
+       */
+      prisma.transaction.findMany({
+        where: {
+          walletId,
+          type: "expense",
 
-      select: {
-        amount: true,
-        categoryId: true,
+          date: { gte: period.start, lt: period.endExclusive },
+        },
 
-        budgetExclusions: { select: { budgetId: true } },
-      },
-    }),
-  ]);
+        select: {
+          amount: true,
+          categoryId: true,
+
+          budgetExclusions: { select: { budgetId: true } },
+        },
+      }),
+
+      prisma.budget.findMany({
+        where: {
+          walletId,
+          startDate: monthKeyToUtcStart(previousMonthKey),
+          endDate: period.start,
+        },
+
+        select: {
+          id: true,
+          name: true,
+          totalAmount: true,
+          pinned: true,
+          categoryLimits: {
+            select: {
+              categoryId: true,
+              amount: true,
+              category: { select: { name: true, archivedAt: true } },
+            },
+          },
+        },
+
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
 
   // Výdaje mají vždy kategorii; filtr to jen potvrdí TypeScriptu.
   const expenses = withNumberAmounts(transactionsDb.filter(hasCategory));
@@ -133,7 +165,33 @@ export async function getBudgetsPageData({
     archived: category.archivedAt !== null,
   }));
 
-  return { budgets, categories };
+  const carryOverItems = buildBudgetCarryOver(
+    previousBudgetsDb.map((budget) => ({
+      id: budget.id,
+      name: budget.name,
+      totalAmount: toNumber(budget.totalAmount),
+      pinned: budget.pinned,
+      limits: budget.categoryLimits.map((limit) => ({
+        categoryId: limit.categoryId,
+        categoryName: limit.category.name,
+        amount: toNumber(limit.amount),
+        archived: limit.category.archivedAt !== null,
+      })),
+    })),
+    budgetsDb.map((budget) => budget.name),
+  );
+
+  return {
+    budgets,
+    categories,
+    carryOver: {
+      monthLabel: formatMonthKey(previousMonthKey, {
+        month: "long",
+        year: "numeric",
+      }),
+      items: carryOverItems,
+    },
+  };
 }
 
 /**

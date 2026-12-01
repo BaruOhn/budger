@@ -9,14 +9,16 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 
+import BudgetCarryOverList from "./BudgetCarryOverList";
 import BudgetListItem from "./BudgetListItem";
 import BudgetsInteractivity from "./BudgetsInteractivity";
 
 import type { MonthKey } from "@/lib/history/period";
 
+import type { BudgetCarryOverItem } from "../budgetCarryOver";
 import type { BudgetEditData, BudgetsPageData } from "../types";
 
-import { deleteBudget, setBudgetPinned } from "../actions";
+import { carryOverBudget, deleteBudget, setBudgetPinned } from "../actions";
 
 interface BudgetsClientPageProps {
   data: BudgetsPageData;
@@ -85,6 +87,43 @@ export default function BudgetsClientPage({
     }
   };
 
+  // Převáděný rozpočet minulého měsíce (tlačítko je mezitím vypnuté).
+  const [carryOverPendingId, setCarryOverPendingId] = useState<string | null>(
+    null,
+  );
+
+  /*
+   * Převod z minulého měsíce (NEW-5): rozpočet se založí rovnou
+   * s původním nastavením (rozhodnuto 1. 12. 2026) a upravit ho
+   * jde jako každý jiný. Nepřevedené archivované kategorie
+   * stránka oznámí.
+   */
+  const handleCarryOver = async (item: BudgetCarryOverItem) => {
+    setCarryOverPendingId(item.id);
+
+    const result = await carryOverBudget(walletId, item.id, monthKey);
+
+    setCarryOverPendingId(null);
+
+    if (!result.ok) {
+      await dialog.alert({
+        title: "Rozpočet se nepodařilo převést",
+        description: result.error,
+        tone: "danger",
+      });
+
+      return;
+    }
+
+    if (result.data.skippedCategoryNames.length > 0) {
+      await dialog.alert({
+        title: "Rozpočet je převedený",
+        description: `Rozpočet „${item.name}“ je převedený, archivované kategorie se ale nepřevedly: ${result.data.skippedCategoryNames.join(", ")}.`,
+        tone: "warning",
+      });
+    }
+  };
+
   const [pinPendingId, setPinPendingId] = useState<string | null>(null);
 
   const [, startPinTransition] = useTransition();
@@ -146,6 +185,13 @@ export default function BudgetsClientPage({
           />
         </div>
       )}
+
+      <BudgetCarryOverList
+        monthLabel={data.carryOver.monthLabel}
+        items={data.carryOver.items}
+        onCarryOver={handleCarryOver}
+        pendingId={carryOverPendingId}
+      />
 
       <BudgetsInteractivity
         categories={data.categories}

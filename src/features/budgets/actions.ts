@@ -20,6 +20,10 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { requireHistoryPeriod, type MonthKey } from "@/lib/history/period";
 
+import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
+import { toNumber } from "@/lib/decimal";
+
+import { buildBudgetCarryOver } from "./budgetCarryOver";
 import { budgetTracksCategory } from "./budgetSpending";
 
 interface BudgetAmountsInput {
@@ -383,5 +387,140 @@ export async function setBudgetPinned(
     revalidateBudgetViews(walletId);
 
     revalidatePath(`/${walletId}/nastaveni/prehled`);
+  });
+}
+
+/**
+ * Převod rozpočtu z minulého měsíce (NEW-5, rozhodnuto 1. 12. 2026:
+ * převádí se rovnou, bez formuláře). Nový rozpočet má název, částku
+ * a limity aktivních kategorií zdroje; čerpání začíná od nuly a
+ * upravit ho jde jako každý jiný rozpočet. Archivované kategorie se
+ * vynechají a vrátí se jejich názvy, aby na ně stránka upozornila.
+ */
+export async function carryOverBudget(
+  walletId: string,
+  sourceBudgetId: string,
+  month: MonthKey,
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    const period = requireHistoryPeriod(month);
+
+    const previousMonthStart = monthKeyToUtcStart(shiftMonthKey(month, -1));
+
+    const result = await runTransactionWithRetry(async (tx) => {
+      /*
+       * Zámek zdroje: dvojklik nebo dvě okna převedou rozpočet
+       * jen jednou – druhý požadavek počká a pak už uvidí
+       * převedený rozpočet se stejným názvem.
+       */
+      await lockWalletRow(tx, "budget", walletId, sourceBudgetId);
+
+      const source = await tx.budget.findFirst({
+        where: { id: sourceBudgetId, walletId, startDate: previousMonthStart },
+        select: {
+          id: true,
+          name: true,
+          totalAmount: true,
+          pinned: true,
+          categoryLimits: {
+            select: {
+              categoryId: true,
+              amount: true,
+              category: { select: { name: true, archivedAt: true } },
+            },
+          },
+        },
+      });
+
+      if (!source) {
+        throw new ActionError("Rozpočet z minulého měsíce nebyl nalezen.");
+      }
+
+      /*
+       * Zámek rozpočtů cílového měsíce: připnutý může být jen jeden
+       * (rozhodnutí 20), stejně jako v setBudgetPinned.
+       */
+      const monthBudgets = await tx.$queryRaw<
+        { name: string; pinned: boolean }[]
+      >`
+        SELECT "name", "pinned" FROM "Budget"
+        WHERE "walletId" = ${walletId} AND "startDate" = ${period.start}
+        FOR UPDATE
+      `;
+
+      const [item] = buildBudgetCarryOver(
+        [
+          {
+            id: source.id,
+            name: source.name,
+            totalAmount: toNumber(source.totalAmount),
+            pinned: source.pinned,
+            limits: source.categoryLimits.map((limit) => ({
+              categoryId: limit.categoryId,
+              categoryName: limit.category.name,
+              amount: toNumber(limit.amount),
+              archived: limit.category.archivedAt !== null,
+            })),
+          },
+        ],
+        monthBudgets.map((budget) => budget.name),
+      );
+
+      if (!item) {
+        throw new ActionError(
+          "Rozpočet s tímto názvem už v tomto měsíci existuje.",
+        );
+      }
+
+      /*
+       * Bez limitů by rozpočet sledoval všechny výdaje měsíce
+       * (rozhodnutí 3) – to by byl jiný rozpočet, než jaký byl.
+       */
+      if (item.hadCategories && Object.keys(item.categoryLimits).length === 0) {
+        throw new ActionError(
+          "Všechny kategorie tohoto rozpočtu jsou archivované, proto ho nejde převést. Vytvořte nový rozpočet.",
+        );
+      }
+
+      const categoryLimits = normalizeCategoryLimits(
+        item.totalAmount,
+        item.categoryLimits,
+      );
+
+      await requireUsableCategories(
+        tx,
+        walletId,
+        toExpenseCategoryUses(categoryLimits),
+      );
+
+      const budget = await tx.budget.create({
+        data: {
+          walletId,
+          name: item.name,
+          totalAmount: item.totalAmount,
+          startDate: period.start,
+          endDate: period.endExclusive,
+
+          // Připnutý zdroj se připne, jen když měsíc žádný připnutý nemá.
+          pinned: item.pinned && !monthBudgets.some((budget) => budget.pinned),
+
+          categoryLimits: { create: categoryLimits },
+        },
+        select: { id: true, pinned: true },
+      });
+
+      return { budget, skippedCategoryNames: item.skippedCategoryNames };
+    });
+
+    revalidateBudgetViews(walletId, result.budget.id);
+
+    // Převedené připnutí se ukáže i v Nastavení › Přehled.
+    if (result.budget.pinned) {
+      revalidatePath(`/${walletId}/nastaveni/prehled`);
+    }
+
+    return { skippedCategoryNames: result.skippedCategoryNames };
   });
 }
