@@ -123,19 +123,19 @@ function SavingsGoalForm({
       : 0;
 
     if (!normalizedName || numericTarget === null || numericTarget <= 0) {
-      setError("Zadejte platný název a cílovou částku.");
+      setError("Zadej platný název a cílovou částku.");
 
       return;
     }
 
     if (numericInitialDeposit === null) {
-      setError("Zadejte platnou částku počátečního vkladu.");
+      setError("Zadej platnou částku počátečního vkladu.");
 
       return;
     }
 
     if (numericInitialDeposit > 0 && !isDateOnlyString(initialDepositDate)) {
-      setError("Vyberte platné datum počátečního vkladu.");
+      setError("Vyber platné datum počátečního vkladu.");
 
       return;
     }
@@ -222,8 +222,8 @@ function SavingsGoalForm({
 
           <p className="mt-2 text-sm font-medium text-foreground-muted">
             {goalToEdit
-              ? "Upravte název, vzhled nebo cílovou částku."
-              : "Dejte svému spoření konkrétní směr."}
+              ? "Uprav název, vzhled nebo cílovou částku."
+              : "Dej svému spoření konkrétní směr."}
           </p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { Lightbulb } from "lucide-react";
 
 import ProgressRing from "@/components/ui/ProgressRing";
+import { roundMoneyAmount } from "@/lib/amount";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
@@ -26,11 +27,12 @@ function describeStatus(
   forecast: GoalForecast,
 ): { title: string; detail: string | null } {
   if (forecast.isReached) {
-    const over = goal.currentAmount - goal.targetAmount;
+    // Zaokrouhlení na haléře: rozdíl desetinných čísel nesmí vyjít 200,0000001.
+    const over = roundMoneyAmount(goal.currentAmount - goal.targetAmount);
 
     return {
       title: "Cíl je splněný",
-      detail: over >= 0.005 ? `Naspořeno o ${formatCurrency(over)} víc.` : null,
+      detail: over > 0 ? `Naspořeno o ${formatExactCurrency(over)} víc.` : null,
     };
   }
 
@@ -38,8 +40,8 @@ function describeStatus(
 
   if (forecast.estimatedMonthKey !== null && forecast.monthlyAverage !== null) {
     return {
-      title: `Splníte ${formatMonthLocative(forecast.estimatedMonthKey)}`,
-      detail: `Když budete dál odkládat průměrně ${formatCurrency(forecast.monthlyAverage)} měsíčně jako ${describeWindow(forecast.monthsUsed)}. ${remaining}.`,
+      title: `Splníš ${formatMonthLocative(forecast.estimatedMonthKey)}`,
+      detail: `Když budeš dál odkládat průměrně ${formatCurrency(forecast.monthlyAverage)} měsíčně jako ${describeWindow(forecast.monthsUsed)}. ${remaining}.`,
     };
   }
 

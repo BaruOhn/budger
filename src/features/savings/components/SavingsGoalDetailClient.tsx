@@ -177,7 +177,7 @@ export default function SavingsGoalDetailClient({
             </p>
 
             <p className="mt-1 text-sm font-medium text-foreground-muted">
-              První vklad přidáte tlačítkem Přidat vklad.
+              První vklad přidáš tlačítkem Přidat vklad.
             </p>
           </div>
         )}

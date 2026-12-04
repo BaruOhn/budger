@@ -81,7 +81,7 @@ export async function withSavingsGoalsBalanceCheck<T>(
   // U jednoho cíle je jasné, o který jde; u importu ho pojmenujeme.
   if (sortedGoalIds.length === 1) {
     throw new ActionError(
-      "Výběry z cíle by převýšily naspořenou částku. Snižte výběr, nebo nejdřív upravte výběry cíle.",
+      "Výběry z cíle by převýšily naspořenou částku. Sniž výběr, nebo nejdřív uprav výběry cíle.",
     );
   }
 

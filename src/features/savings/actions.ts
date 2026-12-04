@@ -140,7 +140,7 @@ async function requireMovement(
 
   if (!movement?.savingsGoalId) {
     throw new ActionError(
-      "Vklad nebo výběr nebyl nalezen nebo k němu nemáte přístup.",
+      "Vklad nebo výběr nebyl nalezen nebo k němu nemáš přístup.",
     );
   }
 

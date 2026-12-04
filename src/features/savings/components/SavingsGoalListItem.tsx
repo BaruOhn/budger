@@ -29,7 +29,7 @@ function describeStatus({ forecast }: SavingsGoalListEntry): string {
   }
 
   if (forecast.estimatedMonthKey !== null) {
-    return `Splníte ${formatMonthLocative(forecast.estimatedMonthKey)}`;
+    return `Splníš ${formatMonthLocative(forecast.estimatedMonthKey)}`;
   }
 
   return `Zbývá ${formatCurrency(forecast.remaining)}`;
