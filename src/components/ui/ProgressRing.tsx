@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 /**
  * Kruhový ukazatel plnění (cíle spoření, rozhodnutí 23 – odlišení od
@@ -68,7 +69,7 @@ export default function ProgressRing({
             "transition-[stroke-dasharray] duration-500 ease-out",
             !color && "stroke-success",
           )}
-          style={color ? { stroke: color } : undefined}
+          style={color ? { stroke: displayColor(color) } : undefined}
         />
       </svg>
 

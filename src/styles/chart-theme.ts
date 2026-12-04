@@ -1,3 +1,5 @@
+import { chartDisplayColor } from "@/lib/displayColor";
+
 const CHART_THEME_VARIABLES = {
   background: "--background",
 
@@ -24,6 +26,9 @@ export type ChartThemeColorName = keyof typeof CHART_THEME_VARIABLES;
 
 export type ChartThemeColors = Record<ChartThemeColorName, string> & {
   data: readonly string[];
+
+  // Světlý motiv – barvy kategorií a cílů se v grafu ztmaví (displayColor).
+  isLight: boolean;
 };
 
 const CHART_THEME_FALLBACKS: Record<ChartThemeColorName, string> = {
@@ -94,7 +99,10 @@ export function readChartThemeColors(element: Element): ChartThemeColors {
     readCssVariable(styles, variable, DATA_COLOR_FALLBACKS[index]),
   );
 
-  return { ...semanticColors, data };
+  // `color-scheme` nastavuje motiv v globals.css (light / dark).
+  const isLight = styles.colorScheme !== "dark";
+
+  return { ...semanticColors, data, isLight };
 }
 
 interface ResolveChartColorOptions {
@@ -107,8 +115,9 @@ export function resolveChartColor(
   theme: ChartThemeColors,
   { color, themeColor, fallbackIndex = 0 }: ResolveChartColorOptions,
 ): string {
+  // Vlastní barva (kategorie) se ve světlém motivu ztmaví jako jinde.
   if (color) {
-    return color;
+    return chartDisplayColor(color, theme.isLight);
   }
 
   if (themeColor) {

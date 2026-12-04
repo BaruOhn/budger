@@ -71,7 +71,11 @@
   /* Neutral surfaces */
   --background: #ffffff;
   --surface: #f7f7fc;
-  --surface-subtle: #f1f1f8;
+  /*
+   * O stupeň tmavší než karta (kontrast 1,10 : 1 jako v tmavém motivu),
+   * aby pole formulářů a přepínače uvnitř karet nesplývaly s kartou.
+   */
+  --surface-subtle: #ececf4;
   --surface-hover: #ebeaff;
   --surface-active: #e2e1ed;
   --overlay: rgb(31 31 37 / 0.36);

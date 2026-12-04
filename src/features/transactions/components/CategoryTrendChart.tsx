@@ -25,6 +25,7 @@ import {
 } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
+import { chartDisplayColor, displayColor } from "@/lib/displayColor";
 
 import { loadCategoryTrend } from "../actions";
 import type { CategoryTrend, CategoryTrendInput } from "../categoryTrend";
@@ -176,7 +177,10 @@ export default function CategoryTrendChart({
             label: series.name,
             data: series.amounts,
             backgroundColor: months.map((_, index) =>
-              dimChartColor(series.color, isDimmed(index)),
+              dimChartColor(
+                chartDisplayColor(series.color, theme.isLight),
+                isDimmed(index),
+              ),
             ),
             borderRadius: 6,
             maxBarThickness: 28,
@@ -299,7 +303,7 @@ export default function CategoryTrendChart({
               <span
                 aria-hidden="true"
                 className="size-3 rounded-full"
-                style={{ backgroundColor: series.color }}
+                style={{ backgroundColor: displayColor(series.color) }}
               />
               {series.name}
             </li>

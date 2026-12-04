@@ -12,6 +12,7 @@ import type { WalletData } from "@/features/wallets/types";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 import { getWalletSwitchHref } from "../wallet-switch";
 
@@ -180,7 +181,7 @@ function WalletDot({ color }: { color: string | undefined }) {
     <span
       aria-hidden="true"
       className="size-3.5 shrink-0 rounded-full ring-2 ring-surface"
-      style={{ backgroundColor: color }}
+      style={{ backgroundColor: color ? displayColor(color) : undefined }}
     />
   );
 }

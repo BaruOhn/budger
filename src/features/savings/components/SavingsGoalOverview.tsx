@@ -5,6 +5,7 @@ import { roundMoneyAmount } from "@/lib/amount";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
+import { displayColorWithAlpha } from "@/lib/displayColor";
 import {
   calculatePercentage,
   capitalizeFirstLetter,
@@ -98,7 +99,7 @@ export default function SavingsGoalOverview({
         >
           <div
             className="flex size-37 items-center justify-center rounded-full"
-            style={{ backgroundColor: `${goal.color}33` }}
+            style={{ backgroundColor: displayColorWithAlpha(goal.color, 20) }}
           >
             <CategoryIcon icon={goal.icon} color={goal.color} size={76} />
           </div>

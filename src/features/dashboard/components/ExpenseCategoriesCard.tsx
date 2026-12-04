@@ -4,6 +4,7 @@ import Card from "@/components/ui/Card";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
+import { displayColor } from "@/lib/displayColor";
 import { formatCurrency } from "@/lib/formatters";
 
 import type { ExpenseCategoryShare } from "../expenseCategories";
@@ -84,8 +85,9 @@ export function ExpenseCategoriesCard({
                       className="block h-full rounded-full"
                       style={{
                         width: `${Math.max(share.percent, 2)}%`,
-                        backgroundColor:
-                          share.category?.color ?? "var(--foreground-muted)",
+                        backgroundColor: share.category
+                          ? displayColor(share.category.color)
+                          : "var(--foreground-muted)",
                       }}
                     />
                   </span>

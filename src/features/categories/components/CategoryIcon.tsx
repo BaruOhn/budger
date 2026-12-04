@@ -1,3 +1,4 @@
+import { displayColor } from "@/lib/displayColor";
 import { cn } from "@/lib/utils";
 
 import type { CategoryIconId } from "../category-icon-preset";
@@ -29,12 +30,16 @@ export default function CategoryIcon({
         "inline-flex shrink-0 items-center justify-center",
         className,
       )}
-      style={{ width: size, height: size }}
+      /*
+       * Barva jde přes CSS `color` obalu (ve světlém motivu tmavší
+       * odstín přes `light-dark()`), ikona ji převezme jako currentColor.
+       */
+      style={{ width: size, height: size, color: displayColor(color) }}
     >
       <Icon
         weight="BoldDuotone"
         size={size}
-        color={color}
+        color="currentColor"
         alt={label}
         aria-hidden={label ? undefined : true}
         focusable="false"

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 type ProgressTone = "default" | "success" | "danger";
 
@@ -35,7 +36,10 @@ export default function ProgressBar({
           "h-full rounded-full transition-[width] duration-500 ease-out",
           !color && tones[tone],
         )}
-        style={{ width: `${normalizedValue}%`, backgroundColor: color }}
+        style={{
+          width: `${normalizedValue}%`,
+          backgroundColor: color ? displayColor(color) : undefined,
+        }}
       />
     </div>
   );

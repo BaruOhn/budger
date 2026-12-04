@@ -11,6 +11,7 @@ import {
 } from "@/features/dashboard/trend";
 import { formatMonthKey } from "@/lib/charts/monthChartFormat";
 import { registerTrendChart } from "@/lib/charts/registerTrendChart";
+import { chartDisplayColor, displayColor } from "@/lib/displayColor";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
@@ -64,7 +65,7 @@ export default function SavingsGoalHistoryCard({
             type: "bar",
             label: "Naspořeno",
             data: visible.map((month) => month.saved),
-            backgroundColor: color,
+            backgroundColor: chartDisplayColor(color, theme.isLight),
             borderRadius: 6,
             maxBarThickness: 28,
             order: 2,
@@ -175,7 +176,7 @@ export default function SavingsGoalHistoryCard({
           <span
             aria-hidden="true"
             className="size-3 rounded-full"
-            style={{ backgroundColor: color }}
+            style={{ backgroundColor: displayColor(color) }}
           />
           Naspořeno na konci měsíce
         </li>

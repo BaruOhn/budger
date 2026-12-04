@@ -2,6 +2,7 @@
 
 import { DEFAULT_COLORS } from "@/lib/defaultColors";
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 interface ColorPickerProps {
   value: string;
@@ -68,7 +69,7 @@ export function ColorPicker({
             >
               <span
                 aria-hidden="true"
-                style={{ backgroundColor: itemColor }}
+                style={{ backgroundColor: displayColor(itemColor) }}
                 className={cn(
                   "block size-8 rounded-full",
                   "transition-[transform,opacity]",

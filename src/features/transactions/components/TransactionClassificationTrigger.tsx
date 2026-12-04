@@ -4,6 +4,7 @@ import { forwardRef } from "react";
 import { ChevronRight } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import { displayColor } from "@/lib/displayColor";
 
 import type { TransactionCategoryOption, TransactionTagOption } from "../types";
 
@@ -97,7 +98,7 @@ const TransactionClassificationTrigger = forwardRef<
               {tags.slice(0, 4).map((tag) => (
                 <span
                   key={tag.id}
-                  style={{ backgroundColor: tag.color }}
+                  style={{ backgroundColor: displayColor(tag.color) }}
                   className="
                           size-3 rounded-full
                           ring-2 ring-surface-subtle

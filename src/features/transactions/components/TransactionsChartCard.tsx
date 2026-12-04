@@ -9,6 +9,7 @@ import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
 import type { TransactionType } from "../types";
@@ -206,7 +207,9 @@ export default function TransactionsChartCard({
                     <span
                       aria-hidden="true"
                       className="size-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.categoryColor }}
+                      style={{
+                        backgroundColor: displayColor(item.categoryColor),
+                      }}
                     />
 
                     <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
@@ -270,7 +273,7 @@ export default function TransactionsChartCard({
                     <span
                       aria-hidden="true"
                       className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: tag.color }}
+                      style={{ backgroundColor: displayColor(tag.color) }}
                     />
 
                     {tag.label}

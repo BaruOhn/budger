@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 import { createWallet } from "../actions";
 import { MAX_WALLET_NAME_LENGTH } from "../validation";
@@ -176,7 +177,7 @@ function WalletModalContent({
                   rounded-3xl
                   text-white
                 "
-                style={{ backgroundColor: color }}
+                style={{ backgroundColor: displayColor(color) }}
               >
                 <Wallet size={21} />
               </div>
@@ -209,7 +210,7 @@ function WalletModalContent({
                   key={walletColor}
                   type="button"
                   onClick={() => setColor(walletColor)}
-                  style={{ backgroundColor: walletColor }}
+                  style={{ backgroundColor: displayColor(walletColor) }}
                   aria-label={`Vybrat barvu ${walletColor}`}
                   aria-pressed={isSelected}
                   className={cn(

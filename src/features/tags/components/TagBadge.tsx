@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { displayColor } from "@/lib/displayColor";
 
 interface TagBadgeProps {
   label: string;
@@ -41,7 +42,7 @@ export default function TagBadge({
 
         className,
       )}
-      style={{ backgroundColor: color }}
+      style={{ backgroundColor: displayColor(color) }}
     >
       <span
         aria-hidden="true"
