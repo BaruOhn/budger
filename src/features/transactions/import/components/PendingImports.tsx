@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 import { cancelTransactionImport } from "../actions";
 
@@ -81,11 +83,11 @@ export function PendingImports({
 
   return (
     <section>
-      <div className="flex min-h-15 items-center px-4 py-4">
-        <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-          Rozpracované importy
-        </h2>
-      </div>
+      {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
+      <SectionHeading
+        title="Rozpracované importy"
+        className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
+      />
 
       <ul className="divide-y divide-border overflow-hidden rounded-l-3xl bg-surface">
         {imports.map((importBatch) => (

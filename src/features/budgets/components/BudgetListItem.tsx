@@ -150,7 +150,7 @@ export default function BudgetListItem({
         </div>
 
         <div className="mt-6">
-          <div className="mb-2 flex justify-between text-xs font-black uppercase tracking-wide text-foreground-muted">
+          <div className="mb-2 flex justify-between text-xs font-bold text-foreground-muted">
             <span>Stav čerpání</span>
 
             <span className={cn(isOverLimit && "text-danger")}>

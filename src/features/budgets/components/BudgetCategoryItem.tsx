@@ -42,7 +42,7 @@ export default function BudgetCategoryItem({
 
         <p
           className={cn(
-            "text-xs font-bold uppercase",
+            "text-xs font-bold",
             remainingLabel.isOver ? "text-danger" : "text-foreground-muted",
           )}
         >

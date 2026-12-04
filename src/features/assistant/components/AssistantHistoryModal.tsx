@@ -54,15 +54,10 @@ export default function AssistantHistoryModal({
           "pr-16 md:pr-16",
         )}
       >
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-            Historie
-          </p>
-
-          <h2 className="truncate text-xl font-black text-foreground">
-            Předchozí konverzace
-          </h2>
-        </div>
+        {/* Jen nadpis bez nadtitulku, jako ostatní okna. */}
+        <h2 className="min-w-0 truncate text-xl font-black text-foreground">
+          Předchozí konverzace
+        </h2>
       </header>
 
       <div

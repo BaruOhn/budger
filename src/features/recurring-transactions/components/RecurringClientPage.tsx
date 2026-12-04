@@ -10,6 +10,8 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SectionHeading from "@/components/ui/SectionHeading";
 import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
 
 import RecurringRow, { type RecurringRowAction } from "./RecurringRow";
@@ -42,12 +44,12 @@ const STATUS_GROUPS = [
   {
     status: "ACTIVE" as const,
 
-    title: "Aktivní trvalé příkazy a vklady",
+    title: "Aktivní",
   },
   {
     status: "PAUSED" as const,
 
-    title: "Pozastavené pravidelné platby",
+    title: "Pozastavené",
   },
 ];
 
@@ -227,11 +229,11 @@ export default function RecurringClientPage({
 
               return (
                 <section key={group.status}>
-                  <div className="px-4 py-3 md:px-6">
-                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-                      {group.title}
-                    </p>
-                  </div>
+                  {/* Nadpis sekce jako v Kategoriích (rozhodnutí 19). */}
+                  <SectionHeading
+                    title={group.title}
+                    className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
+                  />
 
                   <div
                     className="

@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 import { normalizeEmail } from "@/features/auth/validation";
 import { cn } from "@/lib/utils";
@@ -90,11 +91,7 @@ export default function ProfileForm({
 
   return (
     <section>
-      <div className="mb-3 px-1">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-          Osobní údaje
-        </p>
-      </div>
+      <SectionHeading title="Osobní údaje" />
 
       <form
         onSubmit={handleSubmit}

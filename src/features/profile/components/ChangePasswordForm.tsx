@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 
@@ -53,11 +54,7 @@ export default function ChangePasswordForm() {
 
   return (
     <section>
-      <div className="mb-3 px-1">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-          Změna hesla
-        </p>
-      </div>
+      <SectionHeading title="Změna hesla" />
 
       <form
         onSubmit={handleSubmit}

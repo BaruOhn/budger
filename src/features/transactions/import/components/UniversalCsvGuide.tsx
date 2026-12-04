@@ -36,7 +36,7 @@ export default function UniversalCsvGuide() {
       {/* Column documentation */}
       <div className="mt-5 overflow-x-auto rounded-t-3xl">
         <table className="min-w-180 w-full text-left text-sm">
-          <thead className="bg-primary text-xs uppercase text-foreground-muted">
+          <thead className="bg-primary text-foreground-muted">
             <tr>
               <th className="px-4 py-3 font-black">Sloupec</th>
 
