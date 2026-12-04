@@ -2,6 +2,7 @@ import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { describeCategoryUsage } from "../categoryUsage";
 import type { Category } from "../types";
 
 import CategoryIcon from "./CategoryIcon";
@@ -64,6 +65,10 @@ export default function CategoryCard({
             {category.name}
           </p>
 
+          <p className="mt-1 text-xs font-semibold text-foreground-muted">
+            {describeCategoryUsage(category.usage)}
+          </p>
+
           <button
             type="button"
             onClick={() => onRestore?.(category)}
@@ -107,16 +112,16 @@ export default function CategoryCard({
     >
       <CategoryIcon icon={category.icon} color={category.color} size={42} />
 
-      <p
-        className="
-          mt-5
-          wrap-break-word
-          text-base font-bold
-          text-foreground
-        "
-      >
-        {category.name}
-      </p>
+      <div className="mt-5">
+        <p className="wrap-break-word text-base font-bold text-foreground">
+          {category.name}
+        </p>
+
+        {/* Kolik ji toho používá (N1). */}
+        <p className="mt-1 text-xs font-semibold text-foreground-muted">
+          {describeCategoryUsage(category.usage)}
+        </p>
+      </div>
 
       <div
         className={cn(

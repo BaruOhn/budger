@@ -94,7 +94,7 @@ export default function TagModal({
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      setErrors({ name: "Zadejte název štítku." });
+      setErrors({ name: "Zadej název štítku." });
 
       window.requestAnimationFrame(() => {
         document.getElementById("tag-name")?.focus();

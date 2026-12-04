@@ -128,7 +128,7 @@ export default function CategoryModal({
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      setErrors({ name: "Zadejte název kategorie." });
+      setErrors({ name: "Zadej název kategorie." });
 
       window.requestAnimationFrame(() => {
         document.getElementById("cat-name")?.focus();

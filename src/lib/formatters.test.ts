@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { capitalizeFirstLetter } from "./formatters";
+import { capitalizeFirstLetter, pluralize } from "./formatters";
 
 test("první písmeno je velké i u českých znaků", () => {
   assert.equal(
@@ -17,4 +17,15 @@ test("první písmeno je velké i u českých znaků", () => {
 
 test("prázdný text zůstane prázdný", () => {
   assert.equal(capitalizeFirstLetter(""), "");
+});
+
+test("tvar slova podle počtu", () => {
+  const word = (count: number) =>
+    pluralize(count, "transakce", "transakce", "transakcí");
+
+  assert.equal(word(1), "transakce");
+  assert.equal(word(3), "transakce");
+  assert.equal(word(0), "transakcí");
+  assert.equal(word(5), "transakcí");
+  assert.equal(pluralize(4, "rozpočet", "rozpočty", "rozpočtů"), "rozpočty");
 });

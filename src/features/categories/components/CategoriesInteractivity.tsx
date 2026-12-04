@@ -118,8 +118,8 @@ export default function CategoriesInteractivity({
         title: "Kategorii nelze odstranit",
         description:
           activeRecurringCount === 1
-            ? `Kategorie „${category.name}“ je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdříve jí vyberte jinou kategorii nebo pravidelnou platbu ukončete.`
-            : `Kategorie „${category.name}“ je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdříve jim vyberte jinou kategorii nebo pravidelné platby ukončete.`,
+            ? `Kategorie „${category.name}“ je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo pravidelnou platbu odstraň.`
+            : `Kategorie „${category.name}“ je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo pravidelné platby odstraň.`,
         tone: "warning",
         confirmLabel: "Rozumím",
       });
@@ -261,7 +261,7 @@ export default function CategoriesInteractivity({
       ) : (
         <BudgerEmptyState
           title="Zatím žádné aktivní kategorie"
-          description="Vytvořte ji tlačítkem Nová kategorie. Dříve odstraněné kategorie zůstávají dostupné v archivu."
+          description="Vytvoř ji tlačítkem Nová kategorie. Dříve odstraněné kategorie zůstávají dostupné v archivu."
         />
       )}
 

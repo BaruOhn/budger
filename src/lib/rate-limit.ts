@@ -9,6 +9,8 @@
  * Soubor neimportuje nic z Next.js ani Prismy, aby šel testovat samostatně.
  */
 
+import { pluralize } from "@/lib/formatters";
+
 export interface RateLimitRule {
   // Kolik pokusů je v jednom okně povoleno.
   limit: number;
@@ -197,19 +199,6 @@ function formatWait(seconds: number): string {
   const hours = Math.ceil(minutes / 60);
 
   return `${hours} ${pluralize(hours, "hodinu", "hodiny", "hodin")}`;
-}
-
-function pluralize(
-  count: number,
-  one: string,
-  few: string,
-  many: string,
-): string {
-  if (count === 1) {
-    return one;
-  }
-
-  return count >= 2 && count <= 4 ? few : many;
 }
 
 /**

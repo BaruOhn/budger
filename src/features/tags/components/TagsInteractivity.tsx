@@ -27,6 +27,7 @@ import { deleteTag, restoreTag } from "../actions";
 
 import type { Tag, TagsPageData } from "../types";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 const TAG_ACTIONS = [
   {
@@ -207,23 +208,16 @@ export default function TagsInteractivity({
       {data.tags.length === 0 ? (
         <BudgerEmptyState
           title="Žádné aktivní štítky"
-          description="Vytvořte si barevné štítky a označujte jimi své příjmy a výdaje."
+          description="Vytvoř si barevné štítky a označuj jimi své příjmy a výdaje."
         />
       ) : (
         <section>
-          <div
-            className={cn(
-              "flex min-h-15 items-center justify-between gap-4 py-4 pl-4",
-              // Přepínač zobrazení zarovnaný s tlačítky hlavičky.
-              PAGE_GUTTER_RIGHT,
-            )}
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-              Aktivní štítky
-            </p>
-
-            <ViewModeToggle value={viewMode} onChange={setViewMode} />
-          </div>
+          {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
+          <SectionHeading
+            title="Aktivní štítky"
+            action={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
+            className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+          />
 
           <TagCollection
             tags={data.tags}

@@ -109,7 +109,7 @@ export async function createTag(walletId: string, data: TagInput) {
     if (existing) {
       if (existing.archivedAt) {
         throw new ActionError(
-          "Štítek s tímto názvem je archivovaný. Obnovte jej místo vytváření nového.",
+          "Štítek s tímto názvem je archivovaný. Obnov ho místo vytváření nového.",
         );
       }
 
@@ -169,7 +169,7 @@ export async function updateTag(
     }
 
     if (existing.archivedAt) {
-      throw new ActionError("Archivovaný štítek nejprve obnovte.");
+      throw new ActionError("Archivovaný štítek nejdřív obnov.");
     }
 
     try {

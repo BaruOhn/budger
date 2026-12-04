@@ -139,7 +139,7 @@ export async function createCategory(walletId: string, input: CategoryInput) {
     if (existing) {
       if (existing.archivedAt) {
         throw new ActionError(
-          "Kategorie se stejným názvem je archivovaná. Obnovte původní kategorii.",
+          "Kategorie se stejným názvem je archivovaná. Obnov původní kategorii.",
         );
       }
 
@@ -220,7 +220,7 @@ export async function updateCategory(
         if (duplicate) {
           if (duplicate.archivedAt) {
             throw new ActionError(
-              "Kategorie se stejným názvem je archivovaná. Obnovte původní kategorii nebo zvolte jiný název.",
+              "Kategorie se stejným názvem je archivovaná. Obnov původní kategorii, nebo zvol jiný název.",
             );
           }
 
@@ -240,7 +240,7 @@ export async function updateCategory(
 
           if (usage.total > 0) {
             throw new ActionError(
-              "Typ používané kategorie nelze změnit. Název, barvu a ikonu změnit můžete.",
+              "Typ používané kategorie nelze změnit. Název, barvu a ikonu změnit můžeš.",
             );
           }
 
@@ -334,8 +334,8 @@ export async function deleteCategory(
       if (usage.activeRecurringTransactions > 0) {
         throw new ActionError(
           usage.activeRecurringTransactions === 1
-            ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdříve jí vyberte jinou kategorii nebo ji ukončete."
-            : `Kategorie je používána ${usage.activeRecurringTransactions} aktivními nebo pozastavenými pravidelnými platbami. Nejdříve jim vyberte jinou kategorii nebo je ukončete.`,
+            ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo ji odstraň."
+            : `Kategorie je používána ${usage.activeRecurringTransactions} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo je odstraň.`,
         );
       }
 

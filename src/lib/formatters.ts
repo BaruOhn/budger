@@ -43,3 +43,20 @@ export function capitalizeFirstLetter(value: string): string {
 
   return value.charAt(0).toLocaleUpperCase("cs-CZ") + value.slice(1);
 }
+
+/**
+ * Tvar slova podle počtu v češtině: 1 transakce, 2–4 transakce,
+ * 0 nebo 5+ transakcí. Desetinná čísla se nepočítají.
+ */
+export function pluralize(
+  count: number,
+  one: string,
+  few: string,
+  many: string,
+): string {
+  if (count === 1) {
+    return one;
+  }
+
+  return count >= 2 && count <= 4 ? few : many;
+}

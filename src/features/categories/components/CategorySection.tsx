@@ -7,6 +7,7 @@ import type { Category } from "../types";
 import CategoryCard from "./CategoryCard";
 import CategoryRow from "./CategoryRow";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 
 export default function CategorySection({
@@ -40,19 +41,16 @@ export default function CategorySection({
 }) {
   return (
     <section>
-      <div
-        className={cn(
-          "flex min-h-15 items-center justify-between gap-4 py-4 pl-4",
-          // Přepínač zobrazení zarovnaný s tlačítky hlavičky.
-          PAGE_GUTTER_RIGHT,
-        )}
-      >
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-          {label}
-        </p>
-
-        {headerAction}
-      </div>
+      {/*
+       * Nadpis sekce jako na ostatních stránkách (rozhodnutí 19: malé
+       * verzálky jen u štítků karet); přepínač zobrazení zarovnaný
+       * s tlačítky hlavičky.
+       */}
+      <SectionHeading
+        title={label}
+        action={headerAction}
+        className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+      />
 
       {categories.length === 0 ? (
         <div className="overflow-hidden rounded-l-3xl bg-surface">

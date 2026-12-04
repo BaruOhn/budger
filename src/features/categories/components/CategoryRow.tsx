@@ -2,6 +2,7 @@ import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { describeCategoryUsage } from "../categoryUsage";
 import type { Category } from "../types";
 
 import CategoryIcon from "./CategoryIcon";
@@ -62,6 +63,10 @@ export default function CategoryRow({
             >
               Archivováno
             </span>
+
+            <span className="mt-1 block truncate text-sm font-semibold text-foreground-muted">
+              {describeCategoryUsage(category.usage)}
+            </span>
           </div>
         </div>
 
@@ -115,9 +120,16 @@ export default function CategoryRow({
       >
         <CategoryIcon icon={category.icon} color={category.color} size={38} />
 
-        <span className="truncate text-base font-bold text-foreground">
-          {category.name}
-        </span>
+        <div className="min-w-0">
+          <p className="truncate text-base font-bold text-foreground">
+            {category.name}
+          </p>
+
+          {/* Kolik ji toho používá (N1) – vidět před smazáním. */}
+          <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
+            {describeCategoryUsage(category.usage)}
+          </p>
+        </div>
       </div>
 
       <div

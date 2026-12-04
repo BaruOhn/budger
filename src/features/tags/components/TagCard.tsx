@@ -3,6 +3,8 @@ import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Tag } from "../types";
+import { describeTagUsage } from "../tagUsage";
+
 import TagBadge from "./TagBadge";
 
 export default function TagCard({
@@ -48,8 +50,13 @@ export default function TagCard({
           />
         </div>
 
+        {/*
+         * Akce v rohu mimo tok jako u karty kategorie – skrytá tlačítka
+         * jinak zabírala místo a štítek se zkracoval („Dovo…“).
+         */}
         <div
           className={cn(
+            "absolute right-3 top-3 z-10",
             "flex items-center gap-1",
             "rounded-3xl",
             "bg-surface p-1",
@@ -140,9 +147,9 @@ export default function TagCard({
       </div>
 
       <div className="mt-5">
-        <p className="text-xs font-bold text-foreground-muted">
-          Použití:{" "}
-          <span className="font-black text-foreground">{tag.usage.total}</span>
+        {/* Kolik transakcí ho používá (N1), stejně jako v řádku. */}
+        <p className="text-xs font-semibold text-foreground-muted">
+          {describeTagUsage(tag.usage)}
         </p>
 
         {tag.archived && (

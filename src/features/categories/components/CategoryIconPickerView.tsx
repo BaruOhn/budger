@@ -6,7 +6,9 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import {
+  CATEGORY_ICON_GROUP_LABELS,
   CATEGORY_ICON_PRESET,
+  type CategoryIconGroup,
   type CategoryIconId,
 } from "../category-icon-preset";
 
@@ -47,6 +49,22 @@ export default function CategoryIconPickerView({
       return searchable.includes(normalizedQuery);
     });
   }, [search]);
+
+  /*
+   * Ikony po skupinách (FE-25) v pořadí `CATEGORY_ICON_GROUP_LABELS`;
+   * při hledání zůstanou jen skupiny se shodou.
+   */
+  const iconGroups = useMemo(
+    () =>
+      (Object.keys(CATEGORY_ICON_GROUP_LABELS) as CategoryIconGroup[])
+        .map((group) => ({
+          group,
+          label: CATEGORY_ICON_GROUP_LABELS[group],
+          icons: filteredIcons.filter((item) => item.group === group),
+        }))
+        .filter((group) => group.icons.length > 0),
+    [filteredIcons],
+  );
 
   return (
     <div className="min-w-0">
@@ -98,50 +116,62 @@ export default function CategoryIconPickerView({
         <div
           role="radiogroup"
           aria-label="Ikona kategorie"
-          className="
-            grid min-w-0
-            grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))]
-            gap-2
-            pb-1
-          "
+          className="flex min-w-0 flex-col gap-5 pb-1"
         >
-          {filteredIcons.map((item) => {
-            const isSelected = value === item.id;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                aria-label={item.label}
-                title={item.label}
-                onClick={() => onChange(item.id)}
-                className={cn(
-                  "mx-auto flex size-14",
-                  "items-center justify-center",
-                  "rounded-2xl",
-                  "transition-[background-color,transform,box-shadow]",
-                  "hover:bg-surface-hover",
-                  "focus-visible:outline-none",
-                  "focus-visible:ring-2",
-                  "focus-visible:ring-inset",
-                  "focus-visible:ring-focus-ring",
-
-                  isSelected
-                    ? [
-                        "bg-primary-subtle",
-                        "ring-2",
-                        "ring-inset",
-                        "ring-primary",
-                      ]
-                    : "bg-transparent",
-                )}
+          {iconGroups.map(({ group, label, icons }) => (
+            <div
+              key={group}
+              role="group"
+              aria-labelledby={`icon-group-${group}`}
+            >
+              <h3
+                id={`icon-group-${group}`}
+                className="mb-2 px-1 text-sm font-extrabold text-foreground-muted"
               >
-                <CategoryIcon icon={item.id} color={color} size={38} />
-              </button>
-            );
-          })}
+                {label}
+              </h3>
+
+              <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-2">
+                {icons.map((item) => {
+                  const isSelected = value === item.id;
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      aria-label={item.label}
+                      title={item.label}
+                      onClick={() => onChange(item.id)}
+                      className={cn(
+                        "mx-auto flex size-14",
+                        "items-center justify-center",
+                        "rounded-2xl",
+                        "transition-[background-color,transform,box-shadow]",
+                        "hover:bg-surface-hover",
+                        "focus-visible:outline-none",
+                        "focus-visible:ring-2",
+                        "focus-visible:ring-inset",
+                        "focus-visible:ring-focus-ring",
+
+                        isSelected
+                          ? [
+                              "bg-primary-subtle",
+                              "ring-2",
+                              "ring-inset",
+                              "ring-primary",
+                            ]
+                          : "bg-transparent",
+                      )}
+                    >
+                      <CategoryIcon icon={item.id} color={color} size={38} />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       ) : (
         <p className="px-4 py-12 text-center text-sm font-bold text-foreground-muted">

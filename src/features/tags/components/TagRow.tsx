@@ -3,6 +3,8 @@ import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Tag } from "../types";
+import { describeTagUsage } from "../tagUsage";
+
 import TagBadge from "./TagBadge";
 
 export default function TagRow({
@@ -68,6 +70,11 @@ export default function TagRow({
               Archivováno
             </span>
           )}
+
+          {/* Kolik transakcí ho používá (N1) – vidět před smazáním. */}
+          <p className="mt-1 truncate text-sm font-semibold text-foreground-muted">
+            {describeTagUsage(tag.usage)}
+          </p>
         </div>
       </div>
 
