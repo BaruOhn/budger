@@ -15,9 +15,11 @@ import { getBudgetRemainingLabel } from "@/features/budgets/budgetRemainingLabel
 import { cn } from "@/lib/utils";
 
 import type { DashboardBudget, DashboardBudgetCategory } from "../types";
-
-const linkClassName =
-  "inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover";
+import {
+  DASHBOARD_CARD_LINK_CLASS,
+  DashboardCardDetailLink,
+  DASHBOARD_LINKED_CARD_CLASS,
+} from "./cardLink";
 
 /**
  * Rozpočet měsíce a čerpání jeho kategorií v jedné kartě.
@@ -45,7 +47,7 @@ export function BudgetOverview({
 
         <Link
           href={`/${walletId}/rozpocty`}
-          className={`mt-4 ${linkClassName}`}
+          className={`mt-4 ${DASHBOARD_CARD_LINK_CLASS}`}
         >
           Vytvořit rozpočet
           <ChevronRight size={16} aria-hidden="true" />
@@ -69,7 +71,7 @@ export function BudgetOverview({
   const isOverspent = remainingLabel.isOver;
 
   return (
-    <Card>
+    <Card className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
@@ -81,13 +83,10 @@ export function BudgetOverview({
           </h2>
         </div>
 
-        <Link
+        <DashboardCardDetailLink
           href={`/${walletId}/rozpocty/${budget.id}`}
-          className={`shrink-0 ${linkClassName}`}
-        >
-          Detail
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+          label={`Detail rozpočtu ${budget.name}`}
+        />
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">

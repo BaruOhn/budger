@@ -7,9 +7,11 @@ import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import type { DashboardSavingsGoal } from "../types";
-
-const linkClassName =
-  "inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover";
+import {
+  DASHBOARD_CARD_LINK_CLASS,
+  DashboardCardDetailLink,
+  DASHBOARD_LINKED_CARD_CLASS,
+} from "./cardLink";
 
 /**
  * Stav naposledy upraveného cíle spoření.
@@ -33,7 +35,10 @@ export function SavingsGoalCard({
           Zatím nemáš žádný cíl spoření.
         </p>
 
-        <Link href={`/${walletId}/sporeni`} className={`mt-4 ${linkClassName}`}>
+        <Link
+          href={`/${walletId}/sporeni`}
+          className={`mt-4 ${DASHBOARD_CARD_LINK_CLASS}`}
+        >
           Založit cíl
           <ChevronRight size={16} aria-hidden="true" />
         </Link>
@@ -44,7 +49,7 @@ export function SavingsGoalCard({
   const progress = calculatePercentage(goal.savedAmount, goal.targetAmount);
 
   return (
-    <Card>
+    <Card className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
@@ -59,13 +64,10 @@ export function SavingsGoalCard({
           </h2>
         </div>
 
-        <Link
+        <DashboardCardDetailLink
           href={`/${walletId}/sporeni/${goal.id}`}
-          className={`shrink-0 ${linkClassName}`}
-        >
-          Detail
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+          label={`Detail cíle ${goal.name}`}
+        />
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">

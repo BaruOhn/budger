@@ -1,18 +1,24 @@
-import Link from "next/link";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  ChevronRight,
   PiggyBank,
   WalletIcon,
 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import {
+  calculatePercentage,
+  formatCurrency,
+  formatSignedCurrency,
+} from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import type { DashboardSummary } from "../types";
+import {
+  DashboardCardDetailLink,
+  DASHBOARD_LINKED_CARD_CLASS,
+} from "./cardLink";
 
 /**
  * Příjmy, výdaje a bilance měsíce v jedné kartě.
@@ -20,9 +26,6 @@ import type { DashboardSummary } from "../types";
  * Dřív to byly tři samostatné karty se stejnou váhou. Bilance je
  * ale výsledek příjmů a výdajů, proto je nahoře a obě složky pod ní.
  */
-const linkClassName =
-  "inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover";
-
 export function MonthSummary({
   data,
   walletId,
@@ -37,19 +40,16 @@ export function MonthSummary({
   const spentShare = calculatePercentage(data.expenses, data.income);
 
   return (
-    <Card>
+    <Card className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Bilance měsíce
         </p>
 
-        <Link
+        <DashboardCardDetailLink
           href={`/${walletId}/transakce?month=${monthKey}`}
-          className={linkClassName}
-        >
-          Transakce
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+          label="Zobrazit transakce měsíce"
+        />
       </div>
 
       <p
@@ -58,8 +58,8 @@ export function MonthSummary({
           data.balance < 0 ? "text-danger" : "text-foreground",
         )}
       >
-        {data.balance > 0 && "+"}
-        {formatCurrency(data.balance)}
+        {/* Znaménko jako v seznamech („+ 1 000 Kč“, „− 550,50 Kč“). */}
+        {formatSignedCurrency(data.balance)}
       </p>
 
       {data.income > 0 ? (
@@ -99,10 +99,11 @@ export function MonthSummary({
 
         <div>
           <dt className="flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
+            {/* Výdaj není problém, šipka je šedá (rozhodnutí 19). */}
             <ArrowDownRight
               size={16}
               aria-hidden="true"
-              className="text-danger"
+              className="text-foreground-muted"
             />
             Výdaje
           </dt>
@@ -116,7 +117,11 @@ export function MonthSummary({
       {/* Odložené peníze nejsou výdaj, proto jsou mimo bilanci (rozhodnutí 2). */}
       {data.saved !== 0 && (
         <p className="mt-4 flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
-          <PiggyBank size={16} aria-hidden="true" className="text-primary" />
+          <PiggyBank
+            size={16}
+            aria-hidden="true"
+            className="text-foreground-muted"
+          />
           {data.saved > 0
             ? `Odloženo do spoření ${formatCurrency(data.saved)}${
                 data.income > 0
@@ -140,7 +145,10 @@ export function MonthSummary({
             data.walletBalance < 0 ? "text-danger" : "text-foreground",
           )}
         >
-          {formatCurrency(data.walletBalance)}
+          {/* Záporný zůstatek s pravým minus jako jinde; červeně je problém. */}
+          {data.walletBalance < 0
+            ? formatSignedCurrency(data.walletBalance)
+            : formatCurrency(data.walletBalance)}
         </span>
       </p>
     </Card>

@@ -9,7 +9,7 @@ import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useDismiss } from "@/components/ui/useDismiss";
 import WalletModal from "@/features/wallets/components/WalletsModal";
 import type { WalletData } from "@/features/wallets/types";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
@@ -129,7 +129,10 @@ export function WalletSwitcher({
                             : "text-foreground-muted",
                         )}
                       >
-                        {formatCurrency(wallet.balance)}
+                        {/* Záporný zůstatek s pravým minus jako na Přehledu. */}
+                        {wallet.balance < 0
+                          ? formatSignedCurrency(wallet.balance)
+                          : formatCurrency(wallet.balance)}
                       </span>
                     </span>
 

@@ -6,6 +6,7 @@ import {
   capitalizeFirstLetter,
   formatAxisCurrency,
   formatCurrency,
+  formatSignedCurrency,
   pluralize,
 } from "./formatters";
 
@@ -49,4 +50,10 @@ test("částka s haléři jen tehdy, když nějaké má", () => {
 
 test("popisek osy grafu je vždy bez haléřů", () => {
   assert.equal(plain(formatAxisCurrency(10000)), "10 000 Kč");
+});
+
+test("částka se znaménkem jako v seznamech", () => {
+  assert.equal(plain(formatSignedCurrency(1000)), "+ 1 000 Kč");
+  assert.equal(plain(formatSignedCurrency(-550.5)), "− 550,50 Kč");
+  assert.equal(plain(formatSignedCurrency(0)), "0 Kč");
 });

@@ -26,6 +26,16 @@ export function formatCurrency(value: number): string {
 }
 
 /**
+ * Částka se znaménkem jako v seznamech: „+ 1 000 Kč“, „− 550,50 Kč“
+ * (pravé minus a mezera). Nula je bez znaménka.
+ */
+export function formatSignedCurrency(value: number): string {
+  const sign = value > 0 ? "+ " : value < 0 ? "− " : "";
+
+  return `${sign}${formatCurrency(Math.abs(value))}`;
+}
+
+/**
  * Popisek osy grafu bez haléřů („10 000 Kč“) – jediná výjimka, aby
  * osa nebyla přeplněná; jde o zaokrouhlené značky, ne o částky.
  */

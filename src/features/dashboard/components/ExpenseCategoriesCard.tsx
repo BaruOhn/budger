@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { ChevronRight } from "lucide-react";
-
 import Card from "@/components/ui/Card";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -9,9 +7,10 @@ import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/const
 import { formatCurrency } from "@/lib/formatters";
 
 import type { ExpenseCategoryShare } from "../expenseCategories";
-
-const linkClassName =
-  "inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover";
+import {
+  DashboardCardDetailLink,
+  DASHBOARD_LINKED_CARD_CLASS,
+} from "./cardLink";
 
 /**
  * Karta „Výdaje podle kategorií“ (rozhodnutí 18): největší kategorie
@@ -30,16 +29,16 @@ export function ExpenseCategoriesCard({
   const transactionsHref = `/${walletId}/transakce?month=${monthKey}`;
 
   return (
-    <Card>
+    <Card className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Výdaje podle kategorií
         </p>
 
-        <Link href={transactionsHref} className={linkClassName}>
-          Transakce
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+        <DashboardCardDetailLink
+          href={transactionsHref}
+          label="Zobrazit transakce měsíce"
+        />
       </div>
 
       {shares.length === 0 ? (
@@ -97,10 +96,11 @@ export function ExpenseCategoriesCard({
             return (
               <li key={share.category?.id ?? "rest"}>
                 {share.category ? (
+                  // relative z-10: nad vrstvou odkazu celé karty, jde kliknout zvlášť.
                   <Link
                     href={`${transactionsHref}&${TRANSACTIONS_CATEGORY_QUERY_PARAM}=${share.category.id}`}
                     aria-label={`${share.category.name}: ${formatCurrency(share.amount)}, ${share.percent} % výdajů. Zobrazit transakce kategorie`}
-                    className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-hover"
+                    className="relative z-10 -mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-active"
                   >
                     {content}
                   </Link>
