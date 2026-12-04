@@ -8,9 +8,11 @@ import {
   ChevronUp,
   Info,
   LogOut,
+  Monitor,
   Moon,
   Sun,
   User as UserIcon,
+  type LucideIcon,
 } from "lucide-react";
 
 import { useTheme } from "next-themes";
@@ -39,6 +41,25 @@ interface UserMenuProps {
   collapsed?: boolean;
 }
 
+/*
+ * Volba motivu (FE-13): „Systém“ se řídí nastavením zařízení. Položka
+ * v menu ukazuje aktuální volbu a kliknutí přepne na další v pořadí
+ * Systém → Světlý → Tmavý → Systém.
+ */
+const THEME_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
+  { value: "system", label: "Systém", icon: Monitor },
+  { value: "light", label: "Světlý", icon: Sun },
+  { value: "dark", label: "Tmavý", icon: Moon },
+];
+
+function getThemeOptionIndex(theme: string | undefined): number {
+  // Neznámá nebo ještě nenačtená volba se bere jako „Systém“ (výchozí).
+  return Math.max(
+    0,
+    THEME_OPTIONS.findIndex((option) => option.value === theme),
+  );
+}
+
 function getInitial(user: UserMenuUser): string {
   const source = user.name?.trim() || user.email?.trim() || "?";
 
@@ -48,7 +69,20 @@ function getInitial(user: UserMenuUser): string {
 export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const { resolvedTheme, setTheme } = useTheme();
+  /*
+   * `theme` je uložená volba (i „system“), ne skutečně použitý motiv.
+   * Nabídka se vykreslí až po kliknutí, takže na serveru (kde volba
+   * není známá) se nikdy nevykresluje – nehrozí nesoulad hydratace.
+   */
+  const { theme, setTheme } = useTheme();
+
+  const themeIndex = getThemeOptionIndex(theme);
+
+  const currentTheme = THEME_OPTIONS[themeIndex];
+
+  const nextTheme = THEME_OPTIONS[(themeIndex + 1) % THEME_OPTIONS.length];
+
+  const ThemeIcon = currentTheme.icon;
 
   const dialog = useDialog();
 
@@ -59,8 +93,6 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const displayName = user.name?.trim() || user.email || "Uživatel";
-
-  const isDark = resolvedTheme === "dark";
 
   const isSidebar = variant === "sidebar";
 
@@ -168,18 +200,19 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
 
           <div className="my-1 border-t border-border" />
 
+          {/*
+           * Jedna položka s aktuální volbou; menu zůstane otevřené,
+           * takže je hned vidět nový text i změna na stránce.
+           */}
           <button
             type="button"
-            onClick={() => setTheme(isDark ? "light" : "dark")}
+            onClick={() => setTheme(nextTheme.value)}
+            aria-label={`Motiv: ${currentTheme.label}. Přepnout na ${nextTheme.label}`}
             className={itemClassName}
           >
-            {isDark ? (
-              <Sun size={18} className="text-foreground-muted" />
-            ) : (
-              <Moon size={18} className="text-foreground-muted" />
-            )}
+            <ThemeIcon size={18} className="text-foreground-muted" />
 
-            <span>{isDark ? "Světlý režim" : "Tmavý režim"}</span>
+            <span>Motiv: {currentTheme.label}</span>
           </button>
 
           <button type="button" onClick={showAbout} className={itemClassName}>

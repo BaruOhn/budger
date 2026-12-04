@@ -31,10 +31,16 @@ export default async function RootLayout({
   return (
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
       <body className="bg-background font-nunito text-foreground antialiased">
+        {/*
+         * Výchozí motiv podle nastavení systému (FE-13, rozhodnutí 19);
+         * volba Systém / Světlý / Tmavý je v uživatelském menu a ukládá
+         * se v prohlížeči. Přechody barev při přepnutí motivu jsou
+         * záměrné, proto bez `disableTransitionOnChange`.
+         */}
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
+          defaultTheme="system"
+          enableSystem
           nonce={nonce}
         >
           <DialogProvider>{children}</DialogProvider>
