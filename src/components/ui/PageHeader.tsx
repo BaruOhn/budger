@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 
+import Link from "next/link";
+
+import { ChevronLeft } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
 import { PAGE_GUTTER_RIGHT } from "./page-gutter";
@@ -13,6 +17,9 @@ interface PageHeaderProps {
   rightContent?: ReactNode;
   children?: ReactNode;
   className?: string;
+
+  // Odkaz zpět před nadpisem (podstránky, např. detail rozpočtu).
+  back?: { href: string; label: string };
 }
 
 /**
@@ -25,12 +32,24 @@ export default function PageHeader({
   rightContent,
   children,
   className,
+  back,
 }: PageHeaderProps) {
   return (
     // Nadpis je vlevo zarovnaný s obsahem, vpravo má tlačítka odsazená.
     <header className={cn("py-6 md:py-8", PAGE_GUTTER_RIGHT, className)}>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
+          {back && (
+            <Link
+              href={back.href}
+              aria-label={back.label}
+              title={back.label}
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <ChevronLeft size={22} aria-hidden="true" />
+            </Link>
+          )}
+
           <h1 className="truncate text-3xl font-black tracking-tight text-foreground md:text-4xl">
             {title}
           </h1>

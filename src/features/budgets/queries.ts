@@ -6,9 +6,13 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 
-import { utcDateToMonthKey, type HistoryPeriod } from "@/lib/history/period";
+import {
+  HISTORY_TIME_ZONE,
+  utcDateToMonthKey,
+  type HistoryPeriod,
+} from "@/lib/history/period";
 
-import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/dateOnly";
 
 import { hasCategory } from "@/lib/transaction-type";
 
@@ -16,6 +20,7 @@ import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
 import { formatMonthKey } from "@/lib/charts/monthChartFormat";
 
 import { buildBudgetCarryOver } from "./budgetCarryOver";
+import { buildBudgetPace } from "./budgetPace";
 import { calculateBudgetSpentAmount } from "./budgetSpending";
 
 import type {
@@ -26,6 +31,31 @@ import type {
   BudgetsPageData,
   BudgetTransactionDetail,
 } from "./types";
+
+/**
+ * Výdajové kategorie peněženky pro formulář rozpočtu (i archivované,
+ * formulář je ukáže jen u rozpočtu, který je už má).
+ */
+async function getBudgetCategoryOptions(
+  walletId: string,
+): Promise<BudgetCategoryOption[]> {
+  const categories = await prisma.category.findMany({
+    where: { walletId, type: "expense" },
+
+    orderBy: { name: "asc" },
+  });
+
+  return categories.map((category) => ({
+    id: category.id,
+    name: category.name,
+
+    icon: parseCategoryIconId(category.icon, "expense"),
+
+    color: category.color,
+
+    archived: category.archivedAt !== null,
+  }));
+}
 
 interface GetBudgetsPageDataInput {
   walletId: string;
@@ -51,13 +81,9 @@ export async function getBudgetsPageData({
   // Předchozí měsíc kvůli převodu rozpočtů (NEW-5).
   const previousMonthKey = shiftMonthKey(utcDateToMonthKey(period.start), -1);
 
-  const [categoriesDb, budgetsDb, transactionsDb, previousBudgetsDb] =
+  const [categories, budgetsDb, transactionsDb, previousBudgetsDb] =
     await Promise.all([
-      prisma.category.findMany({
-        where: { walletId, type: "expense" },
-
-        orderBy: { name: "asc" },
-      }),
+      getBudgetCategoryOptions(walletId),
 
       prisma.budget.findMany({
         where: {
@@ -154,17 +180,6 @@ export async function getBudgetsPageData({
     };
   });
 
-  const categories: BudgetCategoryOption[] = categoriesDb.map((category) => ({
-    id: category.id,
-    name: category.name,
-
-    icon: parseCategoryIconId(category.icon, "expense"),
-
-    color: category.color,
-
-    archived: category.archivedAt !== null,
-  }));
-
   const carryOverItems = buildBudgetCarryOver(
     previousBudgetsDb.map((budget) => ({
       id: budget.id,
@@ -212,11 +227,16 @@ export async function getBudgetDetailData(
 ): Promise<BudgetDetailData | null> {
   await requireWalletAccess(walletId);
 
-  const budgetDb = await prisma.budget.findFirst({
-    where: { id: budgetId, walletId },
+  const [budgetDb, categoryOptions] = await Promise.all([
+    prisma.budget.findFirst({
+      where: { id: budgetId, walletId },
 
-    include: { categoryLimits: { include: { category: true } } },
-  });
+      include: { categoryLimits: { include: { category: true } } },
+    }),
+
+    // Pro formulář úpravy přímo v detailu.
+    getBudgetCategoryOptions(walletId),
+  ]);
 
   if (!budgetDb) {
     return null;
@@ -327,12 +347,24 @@ export async function getBudgetDetailData(
     categoryColor: transaction.category.color,
   });
 
+  const monthKey = utcDateToMonthKey(budgetDb.startDate);
+
+  const total = toNumber(budgetDb.totalAmount);
+
+  const transactions = transactionsDb.map(toTransactionDetail);
+
   return {
+    id: budgetDb.id,
+
     name: budgetDb.name,
 
-    monthKey: utcDateToMonthKey(budgetDb.startDate),
+    pinned: budgetDb.pinned,
 
-    total: toNumber(budgetDb.totalAmount),
+    monthKey,
+
+    monthLabel: formatMonthKey(monthKey, { month: "long", year: "numeric" }),
+
+    total,
 
     spent: roundMoneyAmount(totalSpent),
 
@@ -340,8 +372,29 @@ export async function getBudgetDetailData(
 
     categories: categoryDetails,
 
-    transactions: transactionsDb.map(toTransactionDetail),
+    transactions,
 
     excludedTransactions: excludedTransactionsDb.map(toTransactionDetail),
+
+    pace: buildBudgetPace({
+      monthKey,
+      total,
+      transactions,
+      today: dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
+    }),
+
+    editData: {
+      id: budgetDb.id,
+      name: budgetDb.name,
+      totalAmount: total,
+      categoryLimits: Object.fromEntries(
+        budgetDb.categoryLimits.map((limit) => [
+          limit.categoryId,
+          toNumber(limit.amount),
+        ]),
+      ),
+    },
+
+    categoryOptions,
   };
 }

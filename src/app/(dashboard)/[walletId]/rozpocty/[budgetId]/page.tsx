@@ -1,15 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ChevronLeft } from "lucide-react";
-
-import BudgetSummaryChart from "@/features/budgets/components/BudgetSummaryChart";
 import BudgetCategoryList from "@/features/budgets/components/BudgetCategoryList";
+import BudgetDetailHeader from "@/features/budgets/components/BudgetDetailHeader";
+import BudgetPaceCard from "@/features/budgets/components/BudgetPaceCard";
 import BudgetTransactionList from "@/features/budgets/components/BudgetTransactionList";
 
 import { getBudgetDetailData } from "@/features/budgets/queries";
-
-import { buttonClasses } from "@/components/ui/Button";
 
 interface BudgetDetailPageProps {
   params: Promise<{ walletId: string; budgetId: string }>;
@@ -27,27 +23,11 @@ export default async function BudgetDetailPage({
   }
 
   return (
-    <div className="flex w-full flex-col gap-10 py-6">
-      <nav>
-        <Link
-          href={`/${walletId}/rozpocty?month=${data.monthKey}`}
-          className={buttonClasses({
-            variant: "ghost",
-            className: "-ml-4 w-auto gap-2 hover:text-primary",
-          })}
-        >
-          <ChevronLeft size={20} />
-          Zpět na rozpočty
-        </Link>
-      </nav>
+    // Hlavička jako na ostatních stránkách, dole odsazení pod seznamem.
+    <div className="flex w-full flex-col gap-10 pb-12">
+      <BudgetDetailHeader walletId={walletId} data={data} />
 
-      <header>
-        <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
-          {data.name}
-        </h1>
-      </header>
-
-      <BudgetSummaryChart total={data.total} spent={data.spent} />
+      <BudgetPaceCard total={data.total} spent={data.spent} pace={data.pace} />
 
       {data.showCategories && data.categories && data.categories.length > 0 && (
         <BudgetCategoryList categories={data.categories} />

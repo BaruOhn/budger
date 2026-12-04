@@ -5,6 +5,7 @@ import type { DateOnlyString } from "@/lib/dateOnly";
 import type { MonthKey } from "@/lib/history/period";
 
 import type { BudgetCarryOverItem } from "./budgetCarryOver";
+import type { BudgetPace } from "./budgetPace";
 
 export interface BudgetItem {
   id: string;
@@ -56,8 +57,15 @@ export interface BudgetsPageData {
 }
 
 export interface BudgetDetailData {
+  id: string;
   name: string;
+
+  // Připnutý na Přehled (rozhodnutí 20).
+  pinned: boolean;
   monthKey: MonthKey;
+
+  // Měsíc rozpočtu, např. „prosinec 2026“.
+  monthLabel: string;
 
   total: number;
   spent: number;
@@ -69,6 +77,13 @@ export interface BudgetDetailData {
 
   // Transakce, které by rozpočet sledoval, ale uživatel je vyřadil.
   excludedTransactions: BudgetTransactionDetail[];
+
+  // Čerpání po dnech oproti rovnoměrnému tempu (graf v detailu).
+  pace: BudgetPace;
+
+  // Úprava rozpočtu přímo v detailu.
+  editData: BudgetEditData;
+  categoryOptions: BudgetCategoryOption[];
 }
 
 export interface BudgetEditData {
