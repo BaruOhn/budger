@@ -2,13 +2,22 @@
 
 import type { FormEvent } from "react";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+
+import { ArrowLeft } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { ColorPicker } from "@/components/ui/ColorPicker";
+
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import CategoryIconPicker from "@/features/categories/components/CategoryIconPicker";
+import CategoryIconPickerView from "@/features/categories/components/CategoryIconPickerView";
+
+import { getDefaultColor } from "@/lib/defaultColors";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
@@ -68,6 +77,20 @@ function SavingsGoalForm({
 }: SavingsGoalFormProps) {
   const [name, setName] = useState(() => goalToEdit?.name ?? "");
 
+  // Vzhled cíle (S1b): nový cíl začíná ikonou spoření a zelenou.
+  const [icon, setIcon] = useState<CategoryIconId>(
+    () => goalToEdit?.icon ?? "savings",
+  );
+
+  const [color, setColor] = useState(
+    () => goalToEdit?.color ?? getDefaultColor("green"),
+  );
+
+  // Výběr ikony nahradí formulář ve stejném okně (jako u kategorie).
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+
+  const iconPickerTriggerRef = useRef<HTMLButtonElement>(null);
+
   const [targetAmount, setTargetAmount] = useState(() =>
     goalToEdit ? formatAmountInput(goalToEdit.targetAmount) : "",
   );
@@ -122,10 +145,14 @@ function SavingsGoalForm({
         ? await updateSavingsGoal(walletId, goalToEdit.id, {
             name: normalizedName,
             targetAmount: numericTarget,
+            icon,
+            color,
           })
         : await createSavingsGoal(walletId, {
             name: normalizedName,
             targetAmount: numericTarget,
+            icon,
+            color,
             initialContribution:
               numericInitialDeposit > 0
                 ? { amount: numericInitialDeposit, date: initialDepositDate }
@@ -142,6 +169,46 @@ function SavingsGoalForm({
     });
   };
 
+  const closeIconPicker = () => {
+    setIsIconPickerOpen(false);
+
+    // Fokus zpět na tlačítko výběru ikony.
+    window.requestAnimationFrame(() => {
+      iconPickerTriggerRef.current?.focus();
+    });
+  };
+
+  // Stav formuláře zůstává v této komponentě, výběr ikony ho nesmaže.
+  if (isIconPickerOpen) {
+    return (
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
+        <div className="relative flex min-h-10 items-center justify-center">
+          <button
+            type="button"
+            onClick={closeIconPicker}
+            aria-label="Zpět do formuláře cíle"
+            className="absolute left-0 flex size-10 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+          >
+            <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+
+          <h2 className="text-xl font-black tracking-tight text-foreground">
+            Vybrat ikonu
+          </h2>
+        </div>
+
+        <CategoryIconPickerView
+          value={icon}
+          color={color}
+          onChange={(nextIcon) => {
+            setIcon(nextIcon);
+            closeIconPicker();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -155,7 +222,7 @@ function SavingsGoalForm({
 
           <p className="mt-2 text-sm font-medium text-foreground-muted">
             {goalToEdit
-              ? "Upravte název nebo cílovou částku."
+              ? "Upravte název, vzhled nebo cílovou částku."
               : "Dejte svému spoření konkrétní směr."}
           </p>
         </div>
@@ -178,6 +245,22 @@ function SavingsGoalForm({
           "
         />
       </Field>
+
+      {/* Ikona a barva jako u kategorie (S1b). */}
+      <CategoryIconPicker
+        ref={iconPickerTriggerRef}
+        value={icon}
+        color={color}
+        disabled={isPending}
+        onOpen={() => setIsIconPickerOpen(true)}
+      />
+
+      <ColorPicker
+        value={color}
+        onChange={setColor}
+        label="Barva"
+        disabled={isPending}
+      />
 
       <Field label="Cílová částka" htmlFor="target-amount">
         <span className="mr-3 text-2xl font-black text-foreground-muted">

@@ -756,6 +756,10 @@ async function main() {
         data: {
           name: "Dovolená",
 
+          // Ikona a barva cíle jsou povinné (S1b).
+          icon: "beach",
+          color: getSeedColor("sky"),
+
           targetAmount: 60000,
 
           walletId: wallet.id,
@@ -765,6 +769,9 @@ async function main() {
       const reserveGoal = await tx.savingsGoal.create({
         data: {
           name: "Finanční rezerva",
+
+          icon: "savings",
+          color: getSeedColor("green"),
 
           targetAmount: 120000,
 

@@ -21,6 +21,8 @@ import {
   parseTransactionKind,
 } from "@/lib/transaction-type";
 
+import { isCategoryIconId } from "@/features/categories/category-icon-preset";
+
 import { buildGoalForecast } from "./goalForecast";
 
 import type {
@@ -38,6 +40,8 @@ interface SignedMovement {
 interface GoalRow {
   id: string;
   name: string;
+  icon: string;
+  color: string;
   pinned: boolean;
   targetAmount: Parameters<typeof toNumber>[0];
   createdAt: Date;
@@ -46,6 +50,8 @@ interface GoalRow {
 const GOAL_SELECT = {
   id: true,
   name: true,
+  icon: true,
+  color: true,
   targetAmount: true,
   pinned: true,
   createdAt: true,
@@ -87,6 +93,10 @@ function summarizeGoal(
     goal: {
       id: goalDb.id,
       name: goalDb.name,
+
+      // Neznámá ikona (např. odebraná ze sady) se nahradí ikonou spoření.
+      icon: isCategoryIconId(goalDb.icon) ? goalDb.icon : "savings",
+      color: goalDb.color,
       pinned: goalDb.pinned,
       currentAmount,
       targetAmount,

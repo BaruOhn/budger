@@ -1,6 +1,7 @@
-import { Lightbulb, PiggyBank } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 
 import ProgressRing from "@/components/ui/ProgressRing";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
 import {
@@ -84,16 +85,21 @@ export default function SavingsGoalOverview({
           PAGE_GUTTER_RIGHT,
         )}
       >
-        {/* Ikona cíle; vlastní barva a ikona přijdou v S1b. */}
-        <ProgressRing value={progress} size={208} strokeWidth={14}>
-          <div className="flex size-37 items-center justify-center rounded-full bg-success-subtle text-success">
-            {/* Kresba prasátka má střed o půl jednotky výš, posun ji vyrovná. */}
-            <PiggyBank
-              size={68}
-              strokeWidth={1.75}
-              className="translate-y-0.5"
-              aria-hidden="true"
-            />
+        {/*
+         * Kruh a ikona v barvě cíle (S1b); podklad ikony je barva cíle
+         * s průhledností 20 % (hex „33“), aby ikona vynikla.
+         */}
+        <ProgressRing
+          value={progress}
+          size={208}
+          strokeWidth={14}
+          color={goal.color}
+        >
+          <div
+            className="flex size-37 items-center justify-center rounded-full"
+            style={{ backgroundColor: `${goal.color}33` }}
+          >
+            <CategoryIcon icon={goal.icon} color={goal.color} size={76} />
           </div>
         </ProgressRing>
 

@@ -1,3 +1,5 @@
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+
 import type { DashboardCardId } from "./dashboardCards";
 import type { ExpenseCategoryShare } from "./expenseCategories";
 import type { TrendMonth } from "./trend";
@@ -45,6 +47,10 @@ export interface DashboardSavingsGoal {
   // Odkaz „Detail“ vede do detailu cíle (rozhodnutí 23).
   id: string;
   name: string;
+
+  // Vzhled cíle (S1b): ikona u názvu, lišta v barvě cíle.
+  icon: CategoryIconId;
+  color: string;
   savedAmount: number;
   targetAmount: number;
 }

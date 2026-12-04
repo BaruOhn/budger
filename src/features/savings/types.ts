@@ -1,5 +1,7 @@
 import type { DateOnlyString } from "@/lib/dateOnly";
 
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+
 import type { GoalForecast } from "./goalForecast";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
@@ -12,6 +14,10 @@ export interface SavingsGoal {
   pinned: boolean;
   currentAmount: number;
   targetAmount: number;
+
+  // Vzhled cíle jako u kategorie (rozhodnutí 23, S1b).
+  icon: CategoryIconId;
+  color: string;
 }
 
 // Vklad nebo výběr v seznamu pohybů cíle.
@@ -57,14 +63,15 @@ export interface CreateSavingsMovementInput extends SaveSavingsContributionInput
   type: SavingsMovementType;
 }
 
-export interface CreateSavingsGoalInput {
-  name: string;
-  targetAmount: number;
-
-  initialContribution?: { amount: number; date: DateOnlyString };
-}
-
 export interface UpdateSavingsGoalInput {
   name: string;
   targetAmount: number;
+
+  // Ikona ze sady kategorií a barva z palety (ověří server).
+  icon: string;
+  color: string;
+}
+
+export interface CreateSavingsGoalInput extends UpdateSavingsGoalInput {
+  initialContribution?: { amount: number; date: DateOnlyString };
 }

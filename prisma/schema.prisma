@@ -310,6 +310,10 @@ model SavingsGoal {
   name         String
   targetAmount Decimal @db.Decimal(12, 2)
 
+  // Vzhled cíle jako u kategorie (rozhodnutí 23): ikona ze sady Solar, barva z palety.
+  icon  String @default("savings")
+  color String
+
   // Připnutý cíl se ukáže na Přehledu (jeden v peněžence, rozhodnutí 20).
   pinned Boolean @default(false)
 

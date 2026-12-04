@@ -4,6 +4,7 @@ import { Check, Edit2, Pin, Trash2 } from "lucide-react";
 
 import PinButton from "@/components/ui/PinButton";
 import ProgressRing from "@/components/ui/ProgressRing";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import {
   calculatePercentage,
   formatCurrency,
@@ -113,13 +114,14 @@ export default function SavingsGoalListItem({
         href={`/${walletId}/sporeni/${goal.id}`}
         className="flex h-full flex-col gap-4 p-5 md:p-6"
       >
-        <ProgressRing value={progress}>
+        {/* Kruh v barvě cíle (S1b). */}
+        <ProgressRing value={progress} color={goal.color}>
           {/* Procenta přečte čtečka z textu dlaždice, kruh je skrytý. */}
           {forecast.isReached ? (
             <Check
               size={30}
               strokeWidth={3}
-              className="text-success"
+              color={goal.color}
               aria-hidden="true"
             />
           ) : (
@@ -130,8 +132,11 @@ export default function SavingsGoalListItem({
         </ProgressRing>
 
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-black text-foreground">
-            {goal.name}
+          {/* Ikona cíle u názvu (S1b). */}
+          <h2 className="flex min-w-0 items-center gap-2 text-lg font-black text-foreground">
+            <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
+
+            <span className="truncate">{goal.name}</span>
           </h2>
 
           {/* Připnutí je vidět stále, tlačítka jen při najetí myší. */}

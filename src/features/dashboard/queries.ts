@@ -7,6 +7,7 @@ import { toNumber } from "@/lib/decimal";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { netSavedAmount } from "@/features/savings/goal-balance";
+import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
@@ -128,7 +129,13 @@ export async function getDashboardData({
       ? prisma.savingsGoal.findFirst({
           where: { walletId },
 
-          select: { id: true, name: true, targetAmount: true },
+          select: {
+            id: true,
+            name: true,
+            icon: true,
+            color: true,
+            targetAmount: true,
+          },
 
           orderBy: [
             { pinned: "desc" },
@@ -259,6 +266,9 @@ export async function getDashboardData({
     ? {
         id: latestGoal.id,
         name: latestGoal.name,
+        // Neznámá ikona se nahradí ikonou spoření (jako na stránce Spoření).
+        icon: isCategoryIconId(latestGoal.icon) ? latestGoal.icon : "savings",
+        color: latestGoal.color,
         savedAmount: netSavedAmount(toTotals(goalTotals)),
         targetAmount: toNumber(latestGoal.targetAmount),
       }

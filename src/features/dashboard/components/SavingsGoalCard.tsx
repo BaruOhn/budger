@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import type { DashboardSavingsGoal } from "../types";
@@ -50,8 +51,11 @@ export function SavingsGoalCard({
             Cíl spoření
           </p>
 
-          <h2 className="mt-1 truncate text-lg font-black tracking-tight text-foreground">
-            {goal.name}
+          {/* Ikona cíle u názvu (S1b). */}
+          <h2 className="mt-1 flex min-w-0 items-center gap-2 text-lg font-black tracking-tight text-foreground">
+            <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
+
+            <span className="truncate">{goal.name}</span>
           </h2>
         </div>
 
@@ -74,7 +78,8 @@ export function SavingsGoalCard({
         </p>
       </div>
 
-      <ProgressBar value={progress} tone="success" className="mt-4" />
+      {/* Lišta v barvě cíle (S1b). */}
+      <ProgressBar value={progress} color={goal.color} className="mt-4" />
 
       <p className="mt-2 text-xs font-bold text-foreground-muted">
         {progress >= 100 ? "Cíl je splněný" : `Naspořeno ${progress} %`}

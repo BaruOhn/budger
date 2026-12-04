@@ -24,6 +24,10 @@ import {
 
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
 
+import { isCategoryIconId } from "@/features/categories/category-icon-preset";
+
+import { parsePaletteColor } from "@/lib/defaultColors";
+
 import type {
   CreateSavingsGoalInput,
   CreateSavingsMovementInput,
@@ -44,6 +48,21 @@ function normalizeGoalName(name: string): string {
   }
 
   return normalized;
+}
+
+/**
+ * Ikona a barva cíle (rozhodnutí 23, S1b): ikona ze sady kategorií,
+ * barva jen z palety – stejně jako u kategorie.
+ */
+function parseGoalAppearance(data: { icon: string; color: string }): {
+  icon: string;
+  color: string;
+} {
+  if (!isCategoryIconId(data.icon)) {
+    throw new ActionError("Neplatná ikona cíle.");
+  }
+
+  return { icon: data.icon, color: parsePaletteColor(data.color) };
 }
 
 function validatePositiveAmount(amount: number, message: string): void {
@@ -150,6 +169,8 @@ export async function createSavingsGoal(
 
     const name = normalizeGoalName(data.name);
 
+    const appearance = parseGoalAppearance(data);
+
     validatePositiveAmount(
       data.targetAmount,
       "Cílová částka musí být kladné číslo.",
@@ -167,6 +188,7 @@ export async function createSavingsGoal(
         data: {
           walletId,
           name,
+          ...appearance,
 
           targetAmount: data.targetAmount,
         },
@@ -199,6 +221,8 @@ export async function updateSavingsGoal(
 
     const name = normalizeGoalName(data.name);
 
+    const appearance = parseGoalAppearance(data);
+
     validatePositiveAmount(
       data.targetAmount,
       "Cílová částka musí být kladné číslo.",
@@ -219,6 +243,7 @@ export async function updateSavingsGoal(
 
       data: {
         name,
+        ...appearance,
 
         targetAmount: data.targetAmount,
       },
