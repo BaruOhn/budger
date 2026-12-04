@@ -9,6 +9,7 @@ import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
 import Card from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 
@@ -133,11 +134,13 @@ export default function TransactionsChartCard({
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-3xl bg-surface-subtle px-5 py-10 text-center text-sm font-medium text-foreground-muted">
-          {type === "expense"
-            ? "V tomto výběru nejsou žádné výdaje."
-            : "V tomto výběru nejsou žádné příjmy."}
-        </p>
+        <EmptyState
+          description={
+            type === "expense"
+              ? "V tomto výběru nejsou žádné výdaje."
+              : "V tomto výběru nejsou žádné příjmy."
+          }
+        />
       ) : (
         <div className="grid items-center gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <div className="relative mx-auto size-60">

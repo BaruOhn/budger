@@ -1,7 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Shapes } from "lucide-react";
 
+import EmptyState from "@/components/ui/EmptyState";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import TagBadge from "@/features/tags/components/TagBadge";
 
@@ -137,18 +138,12 @@ export default function TransactionClassificationView({
             })}
           </div>
         ) : (
-          <p
-            className="
-              rounded-3xl
-              bg-surface-subtle
-              px-4 py-8
-              text-center
-              text-sm font-bold
-              text-foreground-muted
-            "
-          >
-            Pro tento typ transakce nejsou dostupné žádné kategorie.
-          </p>
+          // Stejně jako ve formuláři pravidelné platby.
+          <EmptyState
+            icon={Shapes}
+            title="Žádné dostupné kategorie"
+            description="Pro tento typ transakce zatím není vytvořená žádná aktivní kategorie."
+          />
         )}
       </section>
 
@@ -228,7 +223,7 @@ export default function TransactionClassificationView({
             })}
           </div>
         ) : (
-          <p className="text-sm font-semibold text-foreground-muted">
+          <p className="text-sm font-medium text-foreground-muted">
             V peněžence zatím nejsou žádné aktivní štítky.
           </p>
         )}

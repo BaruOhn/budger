@@ -2,14 +2,13 @@
 
 import type { ReactNode } from "react";
 
-import Image from "next/image";
+import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import TransactionListItem from "./TransactionListItem";
 
 import { TransactionGroup, TransactionItem } from "../types";
 
 import { addsToWallet } from "@/lib/transaction-type";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
 
@@ -46,57 +45,10 @@ export default function TransactionList({
 
   if (groups.length === 0) {
     return (
-      <div
-        className={`flex flex-col items-center justify-center text-center ${PAGE_GUTTER_RIGHT}`}
-      >
-        <div
-          className="
-            relative mb-6
-            flex size-80
-            items-center justify-center
-            sm:size-96
-            md:size-112
-          "
-        >
-          {/* Background blob */}
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              left-1/2 top-1/2
-              h-[88%] w-[96%]
-              -translate-x-1/2
-              -translate-y-1/2
-              rotate-[-4deg]
-              rounded-[45%_55%_48%_52%/55%_44%_56%_45%]
-              bg-secondary-subtle
-            "
-          />
-
-          {/* Mascot */}
-          <Image
-            src="/images/budger_sad.png"
-            alt="Budger"
-            width={600}
-            height={600}
-            priority
-            className="
-              relative z-10
-              h-auto w-[78%]
-              object-contain
-              drop-shadow-xl
-            "
-          />
-        </div>
-
-        <h2 className="text-2xl font-black text-foreground">Žádné transakce</h2>
-
-        <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
-          Zaznamenej svou první transakci a získej dokonalý přehled o svých
-          financích.
-        </p>
-      </div>
+      <BudgerEmptyState
+        title="Žádné transakce"
+        description="Zaznamenej svou první transakci a získej dokonalý přehled o svých financích."
+      />
     );
   }
 

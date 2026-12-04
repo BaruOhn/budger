@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { cn } from "@/lib/utils";
 
 import {
@@ -174,9 +175,7 @@ export default function CategoryIconPickerView({
           ))}
         </div>
       ) : (
-        <p className="px-4 py-12 text-center text-sm font-bold text-foreground-muted">
-          Žádná odpovídající ikona.
-        </p>
+        <EmptyState description="Žádná odpovídající ikona." />
       )}
     </div>
   );

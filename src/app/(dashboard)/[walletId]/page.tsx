@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, LayoutGrid } from "lucide-react";
 
-import Card from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
@@ -171,23 +171,21 @@ export default async function HomePage({
         )}
 
         {!hasAnyCard && (
-          <Card className="text-center">
-            <p className="font-bold text-foreground">
-              Na Přehledu nemáš zobrazené žádné karty
-            </p>
-
-            <p className="mt-2 text-sm font-semibold text-foreground-muted">
-              Které karty se tu zobrazí, nastavíš v nastavení peněženky.
-            </p>
-
+          <EmptyState
+            variant="card"
+            edge="full"
+            icon={LayoutGrid}
+            title="Na Přehledu nemáš zobrazené žádné karty"
+            description="Které karty se tu zobrazí, nastavíš v nastavení peněženky."
+          >
             <Link
               href={`/${walletId}/nastaveni/prehled`}
-              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
+              className="inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
             >
               Vybrat karty
               <ChevronRight size={16} aria-hidden="true" />
             </Link>
-          </Card>
+          </EmptyState>
         )}
       </div>
     </div>

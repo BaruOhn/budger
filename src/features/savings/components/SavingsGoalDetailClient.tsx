@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Edit2, Minus, PiggyBank, Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import EmptyState from "@/components/ui/EmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
@@ -167,19 +168,12 @@ export default function SavingsGoalDetailClient({
             onDeleteContribution={handleDeleteMovement}
           />
         ) : (
-          <div className="rounded-l-3xl bg-surface px-6 py-8 text-center">
-            <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-3xl bg-success-subtle text-success">
-              <PiggyBank size={21} aria-hidden="true" />
-            </div>
-
-            <p className="font-bold text-foreground">
-              Zatím žádné vklady ani výběry
-            </p>
-
-            <p className="mt-1 text-sm font-medium text-foreground-muted">
-              První vklad přidáš tlačítkem Přidat vklad.
-            </p>
-          </div>
+          <EmptyState
+            variant="card"
+            icon={PiggyBank}
+            title="Zatím žádné vklady ani výběry"
+            description="První vklad přidáš tlačítkem Přidat vklad."
+          />
         )}
       </section>
 

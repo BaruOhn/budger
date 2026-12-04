@@ -4,12 +4,13 @@ import { useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { EyeOff, RotateCcw } from "lucide-react";
+import { EyeOff, Receipt, RotateCcw } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 
+import EmptyState from "@/components/ui/EmptyState";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
@@ -209,22 +210,12 @@ export default function BudgetTransactionList({
         <SectionHeading title="Zahrnuté transakce" />
 
         {transactions.length === 0 ? (
-          <div
-            className={cn(
-              "rounded-l-3xl",
-              "bg-surface px-6 py-10",
-              "text-center",
-            )}
-          >
-            <p className="font-bold text-foreground">
-              Žádné zahrnuté transakce
-            </p>
-
-            <p className="mt-2 text-sm font-semibold text-foreground-muted">
-              Do rozpočtu se automaticky zahrnují výdaje měsíce, které rozpočet
-              sleduje.
-            </p>
-          </div>
+          <EmptyState
+            variant="card"
+            icon={Receipt}
+            title="Žádné zahrnuté transakce"
+            description="Do rozpočtu se automaticky zahrnují výdaje měsíce, které rozpočet sleduje."
+          />
         ) : (
           <div className={rowListClassName}>
             {transactions.map((transaction) => renderRow(transaction, false))}

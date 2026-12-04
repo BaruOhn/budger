@@ -6,6 +6,7 @@ import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import Card from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
@@ -253,9 +254,10 @@ export function IncomeExpenseTrendCard({
           createConfig={createConfig}
         />
       ) : (
-        <p className="mt-3 flex flex-1 items-center justify-center rounded-3xl bg-surface-subtle px-5 py-10 text-center text-sm font-medium text-foreground-muted">
-          Za zvolené období zatím nejsou žádné příjmy ani výdaje.
-        </p>
+        <EmptyState
+          className="mt-3 flex-1"
+          description="Za zvolené období zatím nejsou žádné příjmy ani výdaje."
+        />
       )}
     </Card>
   );

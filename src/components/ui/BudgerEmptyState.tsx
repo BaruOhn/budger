@@ -3,22 +3,34 @@ import Image from "next/image";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
 
+/**
+ * Celostránkový prázdný stav s jezevcem (prázdná stránka, chyby).
+ * Menší prázdný stav na místě seznamu nebo v kartě je `EmptyState`.
+ */
 export default function BudgerEmptyState({
   title,
   description,
   children,
+  headingLevel = "h2",
+  withPageGutter = true,
 }: {
   title: string;
   description: string;
   /** Akce zobrazené pod popisem (např. tlačítka). */
   children?: ReactNode;
+  /** `h1`, když je prázdný stav jediným obsahem stránky (Peněženky). */
+  headingLevel?: "h1" | "h2";
+  /** Bez okraje vpravo na stránce bez postranního panelu. */
+  withPageGutter?: boolean;
 }) {
+  const Heading = headingLevel;
+
   return (
     <div
       className={cn(
         "flex flex-col items-center justify-center text-center",
         // Na střed vůči nadpisu stránky, který má okraj vpravo.
-        PAGE_GUTTER_RIGHT,
+        withPageGutter && PAGE_GUTTER_RIGHT,
       )}
     >
       <div
@@ -62,7 +74,7 @@ export default function BudgerEmptyState({
         />
       </div>
 
-      <h2 className="text-2xl font-black text-foreground">{title}</h2>
+      <Heading className="text-2xl font-black text-foreground">{title}</Heading>
 
       <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
         {description}

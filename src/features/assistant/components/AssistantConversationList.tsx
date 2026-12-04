@@ -2,6 +2,8 @@
 
 import { Edit2, MessageSquare, Trash2 } from "lucide-react";
 
+import EmptyState from "@/components/ui/EmptyState";
+
 import type { AssistantConversationListItem } from "../types";
 
 import { cn } from "@/lib/utils";
@@ -33,34 +35,11 @@ export default function AssistantConversationList({
 
   if (conversations.length === 0) {
     return (
-      <div
-        className={cn(
-          "rounded-3xl",
-          "border border-dashed border-border-strong",
-          "bg-surface-subtle p-6",
-          "text-center",
-        )}
-      >
-        <div
-          className={cn(
-            "mx-auto mb-3 flex size-11",
-            "items-center justify-center",
-            "rounded-3xl bg-primary-subtle",
-            "text-primary",
-          )}
-        >
-          <MessageSquare size={22} />
-        </div>
-
-        <p className="text-sm font-black text-foreground">
-          Zatím žádné konverzace
-        </p>
-
-        <p className="mt-1 text-xs font-medium leading-relaxed text-foreground-muted">
-          Vyber jeden z předpřipravených dotazů nebo napiš vlastní a nechej
-          Budgera, aby ti poradil.
-        </p>
-      </div>
+      <EmptyState
+        icon={MessageSquare}
+        title="Zatím žádné konverzace"
+        description="Vyber jeden z předpřipravených dotazů nebo napiš vlastní a nechej Budgera, aby ti poradil."
+      />
     );
   }
 

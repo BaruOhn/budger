@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import EmptyState from "@/components/ui/EmptyState";
+
 import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
 import type { MonthKey } from "@/lib/history/period";
 
@@ -171,9 +173,7 @@ export default function TransactionsView({
         formOptions={formOptions}
         walletId={walletId}
         emptyState={
-          <p className="rounded-3xl bg-surface-subtle px-5 py-10 text-center text-sm font-medium text-foreground-muted">
-            Výběru neodpovídá žádná transakce.
-          </p>
+          <EmptyState description="Výběru neodpovídá žádná transakce." />
         }
       />
     </div>

@@ -1,7 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Shapes } from "lucide-react";
 
+import EmptyState from "@/components/ui/EmptyState";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
 import { cn } from "@/lib/utils";
@@ -23,21 +24,11 @@ export default function RecurringCategoryView({
 }: RecurringCategoryViewProps) {
   if (categories.length === 0) {
     return (
-      <div
-        className="
-          rounded-3xl
-          bg-surface-subtle
-          px-5 py-12
-          text-center
-        "
-      >
-        <p className="font-black text-foreground">Žádné dostupné kategorie</p>
-
-        <p className="mt-2 text-sm font-medium text-foreground-muted">
-          Pro tento typ pravidelné platby zatím není vytvořená žádná aktivní
-          kategorie.
-        </p>
-      </div>
+      <EmptyState
+        icon={Shapes}
+        title="Žádné dostupné kategorie"
+        description="Pro tento typ pravidelné platby zatím není vytvořená žádná aktivní kategorie."
+      />
     );
   }
 

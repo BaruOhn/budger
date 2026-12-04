@@ -7,6 +7,7 @@ import type { Category } from "../types";
 import CategoryCard from "./CategoryCard";
 import CategoryRow from "./CategoryRow";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import EmptyState from "@/components/ui/EmptyState";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 
@@ -53,13 +54,7 @@ export default function CategorySection({
       />
 
       {categories.length === 0 ? (
-        <div className="overflow-hidden rounded-l-3xl bg-surface">
-          <div className="m-4 rounded-3xl bg-surface-subtle px-6 py-8 text-center">
-            <p className="text-sm font-medium text-foreground-muted">
-              {emptyMessage}
-            </p>
-          </div>
-        </div>
+        <EmptyState variant="card" description={emptyMessage} />
       ) : viewMode === "list" ? (
         <div className="overflow-hidden rounded-l-3xl bg-surface">
           <div className="divide-y divide-border">

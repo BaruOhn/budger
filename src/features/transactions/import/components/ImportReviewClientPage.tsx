@@ -1,7 +1,8 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { SearchX, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 import type { ImportReviewClientPageProps } from "../types";
 import { useImportReview } from "../hooks/useImportReview";
 import { ImportReviewToolbar } from "./ImportReviewToolbar";
@@ -86,39 +87,17 @@ export default function ImportReviewClientPage({
       </div>
 
       {review.filteredRows.length === 0 && (
-        <div
-          className="
-            rounded-l-3xl
-            bg-surface/50
-            p-12
-            text-center
-            shadow-sm
-          "
+        <EmptyState
+          variant="card"
+          icon={SearchX}
+          title="Žádné transakce neodpovídají filtrům"
+          description="Zkus zrušit hledání, změnit kategorii nebo resetovat filtry."
         >
-          <p
-            className="
-              text-xl font-bold
-              text-foreground
-            "
-          >
-            Žádné transakce neodpovídají filtrům.
-          </p>
-
-          <p
-            className="
-              mt-2
-              text-sm
-              text-foreground-muted
-            "
-          >
-            Zkus zrušit hledání, změnit kategorii nebo resetovat filtry.
-          </p>
-
           <Button
             variant="outline"
             onClick={review.resetFilters}
             className="
-              mt-5 h-9
+              h-9
               rounded-full
               px-5
               text-sm font-bold
@@ -126,7 +105,7 @@ export default function ImportReviewClientPage({
           >
             Resetovat filtry
           </Button>
-        </div>
+        </EmptyState>
       )}
 
       {review.hasMoreRows && (

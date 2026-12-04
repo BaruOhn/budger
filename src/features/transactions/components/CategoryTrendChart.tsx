@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import EmptyState from "@/components/ui/EmptyState";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
@@ -335,9 +336,7 @@ export default function CategoryTrendChart({
             createConfig={createConfig}
           />
         ) : (
-          <p className="flex h-full items-center justify-center rounded-3xl bg-surface-subtle px-5 text-center text-sm font-medium text-foreground-muted">
-            {noDataMessage}
-          </p>
+          <EmptyState className="h-full py-0" description={noDataMessage} />
         )}
       </div>
     </div>
