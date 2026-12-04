@@ -3,7 +3,7 @@ import { CopyPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { formatCurrency } from "@/lib/formatters";
+import { formatExactCurrency } from "@/lib/formatters";
 
 import type { BudgetCarryOverItem } from "../budgetCarryOver";
 
@@ -71,7 +71,8 @@ export default function BudgetCarryOverList({
               <p className="truncate font-black text-foreground">{item.name}</p>
 
               <p className="mt-0.5 text-sm font-semibold text-foreground-muted">
-                {formatCurrency(item.totalAmount)} · {describeCategories(item)}
+                {formatExactCurrency(item.totalAmount)} ·{" "}
+                {describeCategories(item)}
               </p>
             </div>
 

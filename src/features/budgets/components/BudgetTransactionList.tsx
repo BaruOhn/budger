@@ -14,7 +14,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
 
-import { formatCurrency } from "@/lib/formatters";
+import { formatExactCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 
@@ -159,10 +159,12 @@ export default function BudgetTransactionList({
           <p
             className={cn(
               "whitespace-nowrap font-black",
-              isExcluded ? "text-foreground-muted" : "text-danger",
+              // Výdaj běžnou barvou se znaménkem jako v seznamu transakcí
+              // (rozhodnutí 19), částka s haléři, když nějaké má (R3).
+              isExcluded ? "text-foreground-muted" : "text-foreground",
             )}
           >
-            − {formatCurrency(transaction.amount)}
+            − {formatExactCurrency(transaction.amount)}
           </p>
 
           {isExcluded ? (

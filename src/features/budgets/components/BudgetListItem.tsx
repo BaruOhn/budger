@@ -6,7 +6,12 @@ import PinButton from "@/components/ui/PinButton";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
-import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import { roundMoneyAmount } from "@/lib/amount";
+import {
+  calculatePercentage,
+  formatCurrency,
+  formatExactCurrency,
+} from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 import { BudgetItem } from "../types";
@@ -28,7 +33,12 @@ export default function BudgetListItem({
 }) {
   const progress = calculatePercentage(budget.spentAmount, budget.totalAmount);
 
-  const isNearOrOverLimit = progress > 90;
+  /*
+   * Červená jen pro problém (rozhodnutí 19): až překročený limit, ne už
+   * blízko něj. Procenta jsou oříznutá na 100, proto se porovnávají částky.
+   */
+  const isOverLimit =
+    roundMoneyAmount(budget.spentAmount - budget.totalAmount) > 0;
 
   return (
     <article
@@ -101,9 +111,10 @@ export default function BudgetListItem({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-extrabold uppercase tracking-wider text-foreground-muted">
+            {/* Název jako nadpis karty, ne verzálkami (R3). */}
+            <h2 className="truncate text-lg font-black text-foreground">
               {budget.name}
-            </p>
+            </h2>
 
             {/* Připnutí je vidět stále, tlačítka jen při najetí myší. */}
             {budget.pinned && (
@@ -118,9 +129,12 @@ export default function BudgetListItem({
                 {formatCurrency(budget.spentAmount)}
               </p>
 
-              {/* Velké číslo je utracená částka, ne zbývající. */}
+              {/*
+               * Velké číslo je utracená částka, ne zbývající. Součet je
+               * zaokrouhlený, zadaný limit s haléři, když nějaké má (R3).
+               */}
               <p className="text-sm font-bold text-foreground-muted">
-                utraceno z {formatCurrency(budget.totalAmount)}
+                utraceno z {formatExactCurrency(budget.totalAmount)}
               </p>
             </div>
           </div>
@@ -144,14 +158,14 @@ export default function BudgetListItem({
           <div className="mb-2 flex justify-between text-xs font-black uppercase tracking-wide text-foreground-muted">
             <span>Stav čerpání</span>
 
-            <span className={cn(isNearOrOverLimit && "text-danger")}>
+            <span className={cn(isOverLimit && "text-danger")}>
               {progress} %
             </span>
           </div>
 
           <ProgressBar
             value={progress}
-            tone={isNearOrOverLimit ? "danger" : "default"}
+            tone={isOverLimit ? "danger" : "default"}
             className="h-3"
           />
         </div>

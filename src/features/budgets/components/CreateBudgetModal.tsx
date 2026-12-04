@@ -22,6 +22,7 @@ import type { MonthKey } from "@/lib/history/period";
 import Modal from "@/components/modals/Modal";
 import AmountInput from "@/components/ui/AmountInput";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { createBudget, updateBudget } from "../actions";
@@ -183,77 +184,51 @@ export default function CreateBudgetModal({
         onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-2xl flex-col gap-8"
       >
-        <div className="space-y-3">
-          <label
-            htmlFor="budget-name"
-            className="text-sm font-extrabold uppercase tracking-wider text-foreground-muted"
-          >
-            Název rozpočtu
-          </label>
-
+        {/*
+         * Popisky a pole přes `Field` jako v ostatních formulářích (R3):
+         * popisek bez verzálek, pole bez rámečku, stejný stav při zaměření.
+         */}
+        <Field label="Název rozpočtu" htmlFor="budget-name">
           <input
             id="budget-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Např. Rodinný rozpočet"
             required
-            className={cn(
-              "h-14 w-full",
-              "rounded-3xl",
-              "border border-border",
-              "bg-surface-subtle px-5",
-              "font-bold text-foreground",
-              "outline-none",
-              "placeholder:text-foreground-disabled",
-              "focus:border-primary",
-              "focus:bg-surface",
-              "focus:ring-4",
-              "focus:ring-focus-ring/20",
-            )}
+            className="
+              w-full
+              bg-transparent
+              font-bold
+              text-foreground
+              outline-none
+              placeholder:text-foreground-disabled
+            "
           />
-        </div>
+        </Field>
 
-        {/* Celková částka */}
-        <div className="space-y-3">
-          <label
-            htmlFor="budget-total"
-            className="text-sm font-extrabold uppercase tracking-wider text-foreground-muted"
-          >
-            Celkový rozpočet ({monthLabel})
-          </label>
+        <Field
+          label={`Celkový rozpočet (${monthLabel})`}
+          htmlFor="budget-total"
+          controlClassName="min-h-20"
+        >
+          <span className="mr-3 text-3xl font-black text-foreground-muted">
+            Kč
+          </span>
 
-          <div
-            className={cn(
-              "flex items-center",
-              "rounded-3xl",
-              "border border-border",
-              "bg-surface-subtle px-6",
-              "transition-[background-color,border-color,box-shadow]",
-              "focus-within:border-primary",
-              "focus-within:bg-surface",
-              "focus-within:ring-4",
-              "focus-within:ring-focus-ring/20",
-            )}
-          >
-            <span className="text-3xl font-black text-foreground-disabled md:text-4xl">
-              Kč
-            </span>
+          <AmountInput
+            id="budget-total"
+            value={totalAmount}
+            onValueChange={setTotalAmount}
+            className="text-3xl"
+            required
+          />
+        </Field>
 
-            <AmountInput
-              id="budget-total"
-              value={totalAmount}
-              onValueChange={setTotalAmount}
-              className="h-20 flex-1 px-4 text-3xl"
-              required
-            />
-          </div>
-        </div>
-
-        {/* Toggle kategorií */}
+        {/* Přepínač kategorií – plocha bez rámečku jako pole nad ním. */}
         <div
           className={cn(
             "flex items-center justify-between gap-4",
-            "rounded-3xl border border-border",
+            "rounded-3xl",
             "bg-surface-subtle p-5",
           )}
         >
@@ -270,11 +245,17 @@ export default function CreateBudgetModal({
             </div>
 
             <div>
-              <p className="text-lg font-black text-foreground">
+              <p
+                id="budget-categories-label"
+                className="text-lg font-black text-foreground"
+              >
                 Detailní kategorie
               </p>
 
-              <p className="text-balance text-sm font-bold text-foreground-muted">
+              <p
+                id="budget-categories-description"
+                className="text-balance text-sm font-bold text-foreground-muted"
+              >
                 {useCategories
                   ? "Nastavit specifické limity pro každou kategorii"
                   : "Bez kategorií rozpočet sleduje všechny výdaje měsíce"}
@@ -282,10 +263,16 @@ export default function CreateBudgetModal({
             </div>
           </div>
 
+          {/*
+           * Přepínač nemá vlastní text – čtečka by oznámila jen „přepínač,
+           * vypnuto“. Jméno a popis si proto bere z textů vlevo (FE-22).
+           */}
           <button
             type="button"
             role="switch"
             aria-checked={useCategories}
+            aria-labelledby="budget-categories-label"
+            aria-describedby="budget-categories-description"
             onClick={() => setUseCategories((current) => !current)}
             className={cn(
               "relative h-9 w-16 shrink-0",
@@ -346,17 +333,17 @@ export default function CreateBudgetModal({
                     )}
                   </div>
 
+                  {/* Stejný vzhled a zaměření jako `Field`, jen menší. */}
                   <div
                     className={cn(
                       "flex h-12 w-32 items-center",
                       "rounded-3xl",
-                      "border border-border",
                       "bg-surface-subtle px-3",
-                      "transition-[background-color,border-color,box-shadow]",
-                      "focus-within:border-primary",
+                      "transition-[background-color,box-shadow]",
                       "focus-within:bg-surface",
-                      "focus-within:ring-4",
-                      "focus-within:ring-focus-ring/20",
+                      "focus-within:ring-2",
+                      "focus-within:ring-inset",
+                      "focus-within:ring-focus-ring/60",
                       "md:w-48",
                     )}
                   >
