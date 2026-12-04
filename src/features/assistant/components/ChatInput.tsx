@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { Paperclip, SendHorizontal } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,11 +11,15 @@ export default function ChatInput({
   onChange,
   onSend,
   isLoading,
+  isDisabled = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
   isLoading: boolean;
+
+  // Asistent není nastavený – psát nejde (vysvětlení je na stránce).
+  isDisabled?: boolean;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -43,26 +47,17 @@ export default function ChatInput({
             "focus-within:ring-focus-ring/20",
           )}
         >
-          <button
-            type="button"
-            disabled
-            aria-label="Přílohy zatím nejsou podporované"
-            title="Přílohy zatím nejsou podporované"
-            className={cn(
-              "mb-1 p-2",
-              "text-foreground-disabled",
-              "disabled:cursor-not-allowed",
-            )}
-          >
-            <Paperclip size={20} />
-          </button>
-
           <textarea
             ref={textareaRef}
             rows={1}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            placeholder="Zeptejte se Budgera na cokoliv..."
+            aria-label="Zpráva pro Budgera"
+            placeholder={
+              isDisabled
+                ? "Asistent zatím není zapnutý"
+                : "Zeptej se Budgera na cokoliv…"
+            }
             className={cn(
               "max-h-60 w-full resize-none",
               "bg-transparent py-2",
@@ -70,7 +65,7 @@ export default function ChatInput({
               "outline-none",
               "placeholder:text-foreground-disabled",
             )}
-            disabled={isLoading}
+            disabled={isLoading || isDisabled}
             onKeyDown={(event) => {
               if (
                 event.key === "Enter" &&
@@ -85,7 +80,7 @@ export default function ChatInput({
 
           <button
             type="button"
-            disabled={!value.trim() || isLoading}
+            disabled={!value.trim() || isLoading || isDisabled}
             onClick={onSend}
             aria-label="Odeslat zprávu"
             className={cn(
@@ -107,7 +102,7 @@ export default function ChatInput({
 
         <p className="mt-3 text-center text-[11px] font-medium text-foreground-disabled">
           Budger je asistent, nikoliv finanční poradce. Může chybovat, proto si
-          důležité informace a výstupy vždy ověřte.
+          důležité informace a výstupy vždy ověř.
         </p>
       </div>
     </div>

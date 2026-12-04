@@ -51,6 +51,15 @@ function getAiConfig(): AiConfig | null {
 }
 
 /**
+ * Jestli je asistent zapnutý (v .env je adresa i model). Stránka asistenta
+ * podle toho rovnou ukáže informaci a vypne pole pro zprávu; do prohlížeče
+ * jde jen ano/ne, adresa ani klíč ne.
+ */
+export function isAssistantConfigured(): boolean {
+  return getAiConfig() !== null;
+}
+
+/**
  * Pošle konverzaci modelu a vrátí text odpovědi.
  *
  * Chyby převádí na ApiError se srozumitelnou zprávou pro uživatele.

@@ -1,7 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
-
 import Modal from "@/components/modals/Modal";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +33,7 @@ export default function AssistantHistoryModal({
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel="Historie konverzací"
+      closeButtonLabel="Zavřít historii"
       className="
         lg:max-h-[min(80dvh,44rem)]
         lg:w-[min(640px,calc(100vw-2rem))]
@@ -51,6 +50,8 @@ export default function AssistantHistoryModal({
           "items-center justify-between gap-4",
           "border-b border-border",
           "px-5 py-4 md:px-6 md:py-5",
+          // Vpravo místo pro zavírací tlačítko okna (jediné, FE-26).
+          "pr-16 md:pr-16",
         )}
       >
         <div className="min-w-0">
@@ -62,24 +63,6 @@ export default function AssistantHistoryModal({
             Předchozí konverzace
           </h2>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className={cn(
-            "flex size-10 shrink-0",
-            "items-center justify-center",
-            "rounded-3xl",
-            "bg-surface-subtle",
-            "text-foreground-muted",
-            "transition-colors",
-            "hover:bg-surface-hover",
-            "hover:text-foreground",
-          )}
-          aria-label="Zavřít historii"
-        >
-          <X size={18} />
-        </button>
       </header>
 
       <div

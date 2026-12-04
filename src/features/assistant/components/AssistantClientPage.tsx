@@ -7,10 +7,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MessageSquare, Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import { cn } from "@/lib/utils";
 
-import { CHAT_SUGGESTIONS } from "../constants";
+import { CHAT_SUGGESTIONS, CONVERSATION_QUERY_PARAM } from "../constants";
 
 import type {
   AssistantChatMessage,
@@ -42,10 +43,56 @@ function moveConversationToTop(
   ];
 }
 
+/*
+ * Otevřená konverzace v adrese (?konverzace=…), aby ji obnovení stránky
+ * znovu otevřelo (rozhodnuto 4. 12. 2026). replaceState jen přepíše
+ * adresu – stránka se znovu nenačítá a tlačítko Zpět vede ze stránky.
+ */
+function syncConversationUrl(conversationId: string | null) {
+  const url = new URL(window.location.href);
+
+  if (conversationId) {
+    url.searchParams.set(CONVERSATION_QUERY_PARAM, conversationId);
+  } else {
+    url.searchParams.delete(CONVERSATION_QUERY_PARAM);
+  }
+
+  window.history.replaceState(window.history.state, "", url);
+}
+
+async function fetchConversation(
+  conversationId: string,
+  signal?: AbortSignal,
+): Promise<AssistantConversationDetail> {
+  const response = await fetch(
+    `/api/assistant/conversations/${encodeURIComponent(conversationId)}`,
+    { signal },
+  );
+
+  const data = (await response.json()) as {
+    conversation?: AssistantConversationDetail;
+    error?: string;
+  };
+
+  if (!response.ok || !data.conversation) {
+    throw new Error(data.error || "Nepodařilo se načíst konverzaci.");
+  }
+
+  return data.conversation;
+}
+
 export default function AssistantClientPage({
   walletId,
+  isAvailable,
+  initialConversationId,
 }: {
   walletId: string;
+
+  // AI je nastavené v .env (bez něj jen informace a vypnuté pole).
+  isAvailable: boolean;
+
+  // Konverzace z adresy stránky.
+  initialConversationId: string | null;
 }) {
   const dialog = useDialog();
 
@@ -69,14 +116,17 @@ export default function AssistantClientPage({
    * indikátor „Budger přemýšlí…“
    *
    * isLoadingConversation:
-   * načítáme již existující konverzaci
+   * načítáme již existující konverzaci (i tu z adresy
+   * hned po otevření stránky)
    *
    * isConversationsLoading:
    * načítáme seznam historie
    */
   const [isSendingMessage, setIsSendingMessage] = useState(false);
 
-  const [isLoadingConversation, setIsLoadingConversation] = useState(false);
+  const [isLoadingConversation, setIsLoadingConversation] = useState(
+    initialConversationId !== null,
+  );
 
   const [isConversationsLoading, setIsConversationsLoading] = useState(true);
 
@@ -88,15 +138,16 @@ export default function AssistantClientPage({
 
   const isChatBusy = isSendingMessage || isLoadingConversation;
 
+  // Název otevřené konverzace vedle nadpisu; nová konverzace žádný nemá.
   const activeConversationTitle = useMemo(() => {
     if (!activeConversationId) {
-      return "Nová konverzace";
+      return null;
     }
 
     return (
       conversations.find(
         (conversation) => conversation.id === activeConversationId,
-      )?.title ?? "Konverzace"
+      )?.title ?? null
     );
   }, [activeConversationId, conversations]);
 
@@ -175,6 +226,41 @@ export default function AssistantClientPage({
     };
   }, [walletId]);
 
+  /*
+   * Konverzace z adresy se otevře jen jednou při načtení stránky.
+   * Cizí nebo smazaná konverzace (server ji nevrátí) tiše vede na
+   * novou konverzaci a parametr z adresy zmizí.
+   */
+  useEffect(() => {
+    if (!initialConversationId) {
+      return;
+    }
+
+    const abortController = new AbortController();
+
+    fetchConversation(initialConversationId, abortController.signal)
+      .then((conversation) => {
+        setActiveConversationId(conversation.id);
+        setMessages(conversation.messages);
+      })
+      .catch((error) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+
+        syncConversationUrl(null);
+      })
+      .finally(() => {
+        if (!abortController.signal.aborted) {
+          setIsLoadingConversation(false);
+        }
+      });
+
+    return () => {
+      abortController.abort();
+    };
+  }, [initialConversationId]);
+
   const handleNewConversation = () => {
     if (isChatBusy) {
       return;
@@ -184,6 +270,7 @@ export default function AssistantClientPage({
     setMessages([]);
     setInputValue("");
     setIsHistoryOpen(false);
+    syncConversationUrl(null);
   };
 
   const handleSelectConversation = async (conversationId: string) => {
@@ -203,22 +290,12 @@ export default function AssistantClientPage({
     setIsLoadingConversation(true);
 
     try {
-      const response = await fetch(
-        `/api/assistant/conversations/${encodeURIComponent(conversationId)}`,
-      );
+      const conversation = await fetchConversation(conversationId);
 
-      const data = (await response.json()) as {
-        conversation?: AssistantConversationDetail;
-        error?: string;
-      };
+      setActiveConversationId(conversation.id);
+      syncConversationUrl(conversation.id);
 
-      if (!response.ok || !data.conversation) {
-        throw new Error(data.error || "Nepodařilo se načíst konverzaci.");
-      }
-
-      setActiveConversationId(data.conversation.id);
-
-      setMessages(data.conversation.messages);
+      setMessages(conversation.messages);
 
       setInputValue("");
       setIsHistoryOpen(false);
@@ -227,7 +304,7 @@ export default function AssistantClientPage({
 
       await dialog.alert({
         title: "Konverzaci se nepodařilo načíst",
-        description: "Zkuste to prosím znovu.",
+        description: "Zkus to prosím znovu.",
         tone: "danger",
       });
     } finally {
@@ -286,7 +363,7 @@ export default function AssistantClientPage({
 
       await dialog.alert({
         title: "Konverzaci se nepodařilo přejmenovat",
-        description: "Zkuste to prosím znovu.",
+        description: "Zkus to prosím znovu.",
         tone: "danger",
       });
     }
@@ -332,13 +409,14 @@ export default function AssistantClientPage({
         setActiveConversationId(null);
         setMessages([]);
         setInputValue("");
+        syncConversationUrl(null);
       }
     } catch (error) {
       console.error("[ASSISTANT_DELETE_CLIENT]", error);
 
       await dialog.alert({
         title: "Konverzaci se nepodařilo smazat",
-        description: "Zkuste to prosím znovu.",
+        description: "Zkus to prosím znovu.",
         tone: "danger",
       });
     }
@@ -347,7 +425,7 @@ export default function AssistantClientPage({
   const sendMessage = async (content: string) => {
     const trimmedContent = content.trim();
 
-    if (!trimmedContent || isChatBusy) {
+    if (!trimmedContent || isChatBusy || !isAvailable) {
       return;
     }
 
@@ -395,6 +473,7 @@ export default function AssistantClientPage({
       }
 
       setActiveConversationId(data.conversationId);
+      syncConversationUrl(data.conversationId);
 
       setMessages((currentMessages) => [
         ...currentMessages.filter(
@@ -447,71 +526,45 @@ export default function AssistantClientPage({
       )}
     >
       {/*
-       * PageHeader není součástí scrollovací
-       * oblasti.
-       *
-       * Používáme již existující rightContent,
-       * takže není potřeba přidávat nový prop
-       * actions.
+       * PageHeader není součástí scrollovací oblasti.
+       * Nadpis je název stránky (rozhodnutí 16), název
+       * otevřené konverzace je vedle něj.
        */}
       <div className="shrink-0">
         <PageHeader
-          title={activeConversationTitle}
+          title="Asistent"
+          titleAddon={
+            activeConversationTitle && (
+              <span className="min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-sm font-bold text-foreground-muted">
+                {activeConversationTitle}
+              </span>
+            )
+          }
           rightContent={
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
+            /*
+             * Stránka nemá plovoucí tlačítko, proto jsou akce vidět
+             * i na úzkém displeji (`inline-flex` přepíše skrytí).
+             */
+            <PageActions>
+              <PageActionButton
+                icon={MessageSquare}
+                variant="secondary"
                 onClick={() => setIsHistoryOpen(true)}
                 disabled={isChatBusy}
-                aria-label="Otevřít historii konverzací"
-                className={cn(
-                  "flex items-center gap-2",
-                  "rounded-3xl",
-                  "border border-border",
-                  "bg-surface-subtle",
-                  "px-4 py-3",
-                  "text-sm font-black",
-                  "text-foreground",
-                  "transition-[background-color,border-color,opacity]",
-                  "hover:border-primary/20",
-                  "hover:bg-primary-subtle",
-                  "disabled:cursor-not-allowed",
-                  "disabled:opacity-50",
-                  "disabled:hover:border-border",
-                  "disabled:hover:bg-surface-subtle",
-                )}
+                className="inline-flex"
               >
-                <MessageSquare size={18} aria-hidden="true" />
+                Historie
+              </PageActionButton>
 
-                <span className="hidden sm:inline">Historie</span>
-              </button>
-
-              <button
-                type="button"
+              <PageActionButton
+                icon={Plus}
                 onClick={handleNewConversation}
                 disabled={isChatBusy}
-                aria-label="Vytvořit novou konverzaci"
-                className={cn(
-                  "flex items-center gap-2",
-                  "rounded-3xl",
-                  "bg-primary",
-                  "px-4 py-3",
-                  "text-sm font-black",
-                  "text-primary-foreground",
-                  "transition-[transform,background-color,opacity]",
-                  "hover:bg-primary-hover",
-                  "active:scale-95",
-                  "disabled:cursor-not-allowed",
-                  "disabled:opacity-50",
-                  "disabled:active:scale-100",
-                  "disabled:hover:bg-primary",
-                )}
+                className="inline-flex"
               >
-                <Plus size={18} aria-hidden="true" />
-
-                <span className="hidden sm:inline">Nová konverzace</span>
-              </button>
-            </div>
+                Nová konverzace
+              </PageActionButton>
+            </PageActions>
           }
         />
       </div>
@@ -533,7 +586,34 @@ export default function AssistantClientPage({
         )}
       >
         <div className="mx-auto max-w-3xl">
-          {!hasMessages && (
+          {!hasMessages && !isLoadingConversation && !isAvailable && (
+            /*
+             * Bez nastaveného AI rovnou vysvětlení místo návrhů
+             * (dřív se to uživatel dozvěděl až po odeslání otázky).
+             */
+            <div className="mt-8 flex flex-col items-center text-center md:mt-12">
+              <Image
+                src="/images/budger_sad.png"
+                alt=""
+                width={1448}
+                height={1086}
+                priority
+                className="h-auto w-40 md:w-48"
+              />
+
+              <h2 className="mt-6 max-w-xl text-3xl font-black tracking-tight text-foreground md:text-4xl">
+                Asistent zatím není zapnutý
+              </h2>
+
+              <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-foreground-muted">
+                Budger odpovídá pomocí jazykového modelu, který správce aplikace
+                zatím nenastavil. Ostatní části aplikace fungují normálně a
+                starší konverzace najdeš v Historii.
+              </p>
+            </div>
+          )}
+
+          {!hasMessages && !isLoadingConversation && isAvailable && (
             <>
               <div className="mb-12 mt-8 flex flex-col items-center text-center md:mt-12">
                 <div className="relative mb-6">
@@ -576,12 +656,13 @@ export default function AssistantClientPage({
                   />
                 </div>
 
+                {/* Tykání podle rozhodnutí 24. */}
                 <h2 className="max-w-xl text-3xl font-black tracking-tight text-foreground md:text-4xl">
-                  S čím vám dnes mohu pomoci?
+                  S čím ti dnes můžu pomoct?
                 </h2>
 
                 <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-foreground-muted">
-                  Zeptejte se na rozpočet, výdaje, úspory nebo své finanční
+                  Zeptej se na rozpočet, výdaje, úspory nebo své finanční
                   návyky.
                 </p>
               </div>
@@ -642,6 +723,7 @@ export default function AssistantClientPage({
           onChange={setInputValue}
           onSend={() => void sendMessage(inputValue)}
           isLoading={isChatBusy}
+          isDisabled={!isAvailable}
         />
       </div>
 
