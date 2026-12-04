@@ -90,7 +90,7 @@ export async function createWallet(data: CreateWalletInput) {
 
       if (data.setup.mode === "copy" && !sourceWallet) {
         throw new ActionError(
-          "Zdrojová peněženka nebyla nalezena nebo k ní nemáte přístup.",
+          "Zdrojová peněženka nebyla nalezena nebo k ní nemáš přístup.",
         );
       }
 

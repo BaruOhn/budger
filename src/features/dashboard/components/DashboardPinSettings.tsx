@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ChevronDown } from "lucide-react";
 
 import { Field } from "@/components/ui/Field";
+import SectionHeading from "@/components/ui/SectionHeading";
 import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
 import type { ActionResult } from "@/lib/action-result";
@@ -74,16 +75,29 @@ export default function DashboardPinSettings({
     });
   };
 
+  /*
+   * Vlastní šipka místo šipky prohlížeče: dlouhý text („Automaticky
+   * (naposledy upravený)“) pod ni vjížděl. Text má vpravo místo
+   * a zkrátí se na „…“ (N2).
+   */
   const selectClassName =
-    "w-full cursor-pointer bg-transparent py-1 font-bold text-foreground outline-none disabled:cursor-wait disabled:opacity-60";
+    "w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-1 pr-8 font-bold text-foreground outline-none disabled:cursor-wait disabled:opacity-60";
+
+  const selectChevron = (
+    <ChevronDown
+      size={18}
+      aria-hidden="true"
+      className="pointer-events-none -ml-6 shrink-0 text-foreground-muted"
+    />
+  );
 
   return (
     <section>
-      <div className="flex min-h-15 items-center px-4 py-4">
-        <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground-muted">
-          Připnuto na Přehled
-        </h2>
-      </div>
+      {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
+      <SectionHeading
+        title="Připnuto na Přehled"
+        className="mb-0 min-h-15 py-4"
+      />
 
       <div className="grid gap-4 rounded-l-3xl bg-surface px-4 py-6 md:grid-cols-2 md:px-6">
         <Field
@@ -114,6 +128,8 @@ export default function DashboardPinSettings({
               </option>
             ))}
           </select>
+
+          {selectChevron}
         </Field>
 
         <Field
@@ -144,6 +160,8 @@ export default function DashboardPinSettings({
               </option>
             ))}
           </select>
+
+          {selectChevron}
         </Field>
 
         <p

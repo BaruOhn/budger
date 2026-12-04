@@ -104,7 +104,7 @@ function WalletModalContent({
           : { mode: "empty" };
 
     if (setup.mode === "copy" && !setup.sourceWalletId) {
-      setError("Vyberte zdrojovou peněženku.");
+      setError("Vyber zdrojovou peněženku.");
 
       return;
     }
@@ -275,7 +275,7 @@ function WalletModalContent({
             <SetupOption
               checked={setupMode === "empty"}
               title="Prázdná peněženka"
-              description="Kategorie a štítky si vytvoříte později ručně."
+              description="Kategorie a štítky si vytvoříš později ručně."
               icon={<PackageOpen size={18} aria-hidden />}
               onClick={() => changeSetupMode("empty")}
             />

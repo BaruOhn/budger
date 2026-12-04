@@ -22,7 +22,7 @@ export function parseWalletInput(input: { name: unknown; color: unknown }): {
   const name = typeof input.name === "string" ? input.name.trim() : "";
 
   if (!name) {
-    throw new ActionError("Zadejte název peněženky.");
+    throw new ActionError("Zadej název peněženky.");
   }
 
   if (name.length > MAX_WALLET_NAME_LENGTH) {

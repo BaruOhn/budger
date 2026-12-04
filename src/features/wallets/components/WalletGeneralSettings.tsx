@@ -57,7 +57,7 @@ export default function WalletGeneralSettings({
     event.preventDefault();
 
     if (!trimmedName) {
-      setFeedback({ type: "error", message: "Zadejte název peněženky." });
+      setFeedback({ type: "error", message: "Zadej název peněženky." });
 
       return;
     }
