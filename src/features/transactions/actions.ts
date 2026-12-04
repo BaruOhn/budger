@@ -51,7 +51,8 @@ function revalidateTransactionViews(
   revalidatePath(`/${walletId}/rozpocty`);
 
   // Smazaná transakce mohla být vkladem nebo výběrem ze spoření.
-  revalidatePath(`/${walletId}/sporeni`);
+  // „layout“ obnoví i detaily cílů pod /sporeni (rozhodnutí 23).
+  revalidatePath(`/${walletId}/sporeni`, "layout");
 
   budgetIds.forEach((budgetId) => {
     revalidatePath(`/${walletId}/rozpocty/${budgetId}`);

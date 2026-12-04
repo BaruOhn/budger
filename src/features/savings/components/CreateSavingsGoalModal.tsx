@@ -14,8 +14,6 @@ import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
 import { isDateOnlyString } from "@/lib/dateOnly";
 
-import type { MonthKey } from "@/lib/history/period";
-
 import {
   getContributionDateBounds,
   getDefaultContributionDate,
@@ -29,7 +27,6 @@ interface CreateSavingsGoalModalProps {
   isOpen: boolean;
   onClose: () => void;
   walletId: string;
-  monthKey: MonthKey;
   goalToEdit?: SavingsGoal | null;
 }
 
@@ -39,19 +36,17 @@ export default function CreateSavingsGoalModal({
   isOpen,
   onClose,
   walletId,
-  monthKey,
   goalToEdit,
 }: CreateSavingsGoalModalProps) {
   /*
    * Změna klíče vytvoří novou instanci
    * formuláře při každém otevření, změně
-   * cíle, měsíce nebo peněženky.
+   * cíle nebo peněženky.
    */
   const formKey = [
     isOpen ? "open" : "closed",
     goalToEdit?.id ?? "new",
     walletId,
-    monthKey,
   ].join(":");
 
   return (
@@ -60,7 +55,6 @@ export default function CreateSavingsGoalModal({
         key={formKey}
         onClose={onClose}
         walletId={walletId}
-        monthKey={monthKey}
         goalToEdit={goalToEdit}
       />
     </Modal>
@@ -70,7 +64,6 @@ export default function CreateSavingsGoalModal({
 function SavingsGoalForm({
   onClose,
   walletId,
-  monthKey,
   goalToEdit,
 }: SavingsGoalFormProps) {
   const [name, setName] = useState(() => goalToEdit?.name ?? "");
@@ -82,17 +75,15 @@ function SavingsGoalForm({
   const [initialDeposit, setInitialDeposit] = useState("");
 
   const [initialDepositDate, setInitialDepositDate] = useState(() =>
-    getDefaultContributionDate(monthKey),
+    getDefaultContributionDate(),
   );
 
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
-  const dateBounds = useMemo(
-    () => getContributionDateBounds(monthKey),
-    [monthKey],
-  );
+  // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
+  const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

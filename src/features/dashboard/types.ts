@@ -42,6 +42,8 @@ export interface DashboardBudget {
 }
 
 export interface DashboardSavingsGoal {
+  // Odkaz „Detail“ vede do detailu cíle (rozhodnutí 23).
+  id: string;
   name: string;
   savedAmount: number;
   targetAmount: number;

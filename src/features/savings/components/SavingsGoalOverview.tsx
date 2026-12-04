@@ -1,0 +1,135 @@
+import { Lightbulb, PiggyBank } from "lucide-react";
+
+import ProgressRing from "@/components/ui/ProgressRing";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { cn } from "@/lib/utils";
+import {
+  calculatePercentage,
+  capitalizeFirstLetter,
+  formatCurrency,
+  formatExactCurrency,
+} from "@/lib/formatters";
+
+import { formatMonthLocative, type GoalForecast } from "../goalForecast";
+import type { SavingsGoal } from "../types";
+
+function describeWindow(monthsUsed: number): string {
+  return monthsUsed === 1
+    ? "za poslední měsíc"
+    : `za poslední ${monthsUsed} měsíce`;
+}
+
+// Nadpis a vysvětlení řádku stavu podle odhadu splnění.
+function describeStatus(
+  goal: SavingsGoal,
+  forecast: GoalForecast,
+): { title: string; detail: string | null } {
+  if (forecast.isReached) {
+    const over = goal.currentAmount - goal.targetAmount;
+
+    return {
+      title: "Cíl je splněný",
+      detail: over >= 0.005 ? `Naspořeno o ${formatCurrency(over)} víc.` : null,
+    };
+  }
+
+  const remaining = `Zbývá naspořit ${formatCurrency(forecast.remaining)}`;
+
+  if (forecast.estimatedMonthKey !== null && forecast.monthlyAverage !== null) {
+    return {
+      title: `Splníte ${formatMonthLocative(forecast.estimatedMonthKey)}`,
+      detail: `Když budete dál odkládat průměrně ${formatCurrency(forecast.monthlyAverage)} měsíčně jako ${describeWindow(forecast.monthsUsed)}. ${remaining}.`,
+    };
+  }
+
+  if (forecast.monthsUsed > 0) {
+    return {
+      title: remaining,
+      detail: `${capitalizeFirstLetter(describeWindow(forecast.monthsUsed))} se do cíle nic neodložilo, proto odhad splnění chybí.`,
+    };
+  }
+
+  return {
+    title: remaining,
+    detail: "Odhad splnění bude po prvním celém měsíci spoření.",
+  };
+}
+
+/**
+ * Horní část detailu cíle (rozhodnutí 23, podle předlohy uživatelky):
+ * velký kruh plnění s ikonou cíle uprostřed, pod ním naspořená částka
+ * z cíle a řádek stavu s odhadem splnění.
+ */
+export default function SavingsGoalOverview({
+  goal,
+  forecast,
+}: {
+  goal: SavingsGoal;
+  forecast: GoalForecast;
+}) {
+  const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
+
+  const status = describeStatus(goal, forecast);
+
+  return (
+    <section aria-label="Stav cíle" className="flex flex-col gap-8">
+      {/*
+       * Stejný pravý okraj jako hlavička – kruh je na středu pod nadpisem
+       * a tlačítky, ne posunutý k okraji obrazovky (karty pod ním sahají
+       * k okraji, T1).
+       */}
+      <div
+        className={cn(
+          "flex flex-col items-center text-center",
+          PAGE_GUTTER_RIGHT,
+        )}
+      >
+        {/* Ikona cíle; vlastní barva a ikona přijdou v S1b. */}
+        <ProgressRing value={progress} size={208} strokeWidth={14}>
+          <div className="flex size-37 items-center justify-center rounded-full bg-success-subtle text-success">
+            {/* Kresba prasátka má střed o půl jednotky výš, posun ji vyrovná. */}
+            <PiggyBank
+              size={68}
+              strokeWidth={1.75}
+              className="translate-y-0.5"
+              aria-hidden="true"
+            />
+          </div>
+        </ProgressRing>
+
+        <p className="mt-6 text-base font-bold text-foreground-muted">
+          Naspořeno {progress} %
+        </p>
+
+        {/* Součet zaokrouhleně, zadaný cíl s haléři (rozhodnutí 22). */}
+        <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
+          <span className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
+            {formatCurrency(goal.currentAmount)}
+          </span>
+
+          <span className="text-lg font-bold text-foreground-muted">
+            / {formatExactCurrency(goal.targetAmount)}
+          </span>
+        </p>
+      </div>
+
+      {/* Řádek stavu: odhad splnění jako informační tip. */}
+      <div className="flex items-center gap-4 rounded-l-3xl bg-surface px-5 py-4 md:px-6">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-primary-subtle text-primary">
+          {/* Žárovka – řádek je informační tip (přání uživatelky). */}
+          <Lightbulb size={22} aria-hidden="true" />
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-lg font-black text-foreground">{status.title}</p>
+
+          {status.detail && (
+            <p className="mt-0.5 text-sm font-bold text-foreground-muted">
+              {status.detail}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

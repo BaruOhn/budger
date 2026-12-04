@@ -108,7 +108,8 @@ function revalidateImportViews(walletId: string): void {
 
   revalidatePath(`/${walletId}/transakce`);
 
-  revalidatePath(`/${walletId}/sporeni`);
+  // „layout“ obnoví i detaily cílů pod /sporeni (rozhodnutí 23).
+  revalidatePath(`/${walletId}/sporeni`, "layout");
 
   revalidatePath(`/${walletId}/transakce/pravidelne`);
 

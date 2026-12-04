@@ -18,7 +18,8 @@ export const PRIMARY_NAV: NavItem[] = [
     preserveMonth: true,
   },
   { name: "Rozpočty", icon: Target, href: "/rozpocty", preserveMonth: true },
-  { name: "Spoření", icon: PiggyBank, href: "/sporeni", preserveMonth: true },
+  // Spoření nemá výběr měsíce (rozhodnutí 23).
+  { name: "Spoření", icon: PiggyBank, href: "/sporeni" },
   { name: "Asistent", icon: MessageSquareText, href: "/asistent" },
 ];
 

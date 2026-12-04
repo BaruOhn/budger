@@ -56,7 +56,7 @@ export function SavingsGoalCard({
         </div>
 
         <Link
-          href={`/${walletId}/sporeni`}
+          href={`/${walletId}/sporeni/${goal.id}`}
           className={`shrink-0 ${linkClassName}`}
         >
           Detail

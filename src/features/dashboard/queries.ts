@@ -257,6 +257,7 @@ export async function getDashboardData({
 
   const savingsGoal = latestGoal
     ? {
+        id: latestGoal.id,
         name: latestGoal.name,
         savedAmount: netSavedAmount(toTotals(goalTotals)),
         targetAmount: toNumber(latestGoal.targetAmount),

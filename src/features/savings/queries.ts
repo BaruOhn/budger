@@ -1,37 +1,114 @@
 import { prisma } from "@/lib/prisma";
+import { roundMoneyAmount } from "@/lib/amount";
 import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { capitalizeFirstLetter } from "@/lib/formatters";
 
-import type { HistoryPeriod } from "@/lib/history/period";
+import { formatMonthKey } from "@/lib/charts/monthChartFormat";
+
+import {
+  dateToDateOnlyInTimeZone,
+  utcDateToDateOnly,
+  type DateOnlyString,
+} from "@/lib/dateOnly";
+
+import { HISTORY_TIME_ZONE, type MonthKey } from "@/lib/history/period";
 
 import {
   isSavingsMovementType,
   parseTransactionKind,
 } from "@/lib/transaction-type";
 
-import { netSavedByGoal } from "./goal-balance";
+import { buildGoalForecast } from "./goalForecast";
 
-import type { SavingsContributionItem, SavingsPageData } from "./types";
+import type {
+  SavingsContributionGroup,
+  SavingsGoalDetailData,
+  SavingsGoalListEntry,
+} from "./types";
 
-interface GetSavingsPageDataInput {
-  walletId: string;
+// Vklad kladně, výběr záporně.
+interface SignedMovement {
+  date: DateOnlyString;
+  amount: number;
+}
 
-  period: Pick<HistoryPeriod, "start" | "endExclusive" | "key" | "label">;
+interface GoalRow {
+  id: string;
+  name: string;
+  pinned: boolean;
+  targetAmount: Parameters<typeof toNumber>[0];
+  createdAt: Date;
+}
+
+const GOAL_SELECT = {
+  id: true,
+  name: true,
+  targetAmount: true,
+  pinned: true,
+  createdAt: true,
+} as const;
+
+function currentMonthKey(): MonthKey {
+  return dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE).slice(0, 7);
 }
 
 /**
- * Cíle a jejich celkový progress jsou globální.
- *
- * Seznam obsahuje pouze vklady a výběry
- * z právě vybraného měsíce.
+ * Naspořená částka a odhad splnění cíle – stejně pro seznam i detail.
  */
-export async function getSavingsPageData({
-  walletId,
-  period,
-}: GetSavingsPageDataInput): Promise<SavingsPageData[]> {
+function summarizeGoal(
+  goalDb: GoalRow,
+  movements: readonly SignedMovement[],
+  nowMonthKey: MonthKey,
+): SavingsGoalListEntry {
+  // Naspořeno = vklady − výběry (výběry jsou záporné).
+  const currentAmount = roundMoneyAmount(
+    movements.reduce((sum, movement) => sum + movement.amount, 0),
+  );
+
+  const targetAmount = toNumber(goalDb.targetAmount);
+
+  // Cíl vznikl v měsíci založení, nebo dřív, má-li starší vklad.
+  const createdMonthKey = dateToDateOnlyInTimeZone(
+    goalDb.createdAt,
+    HISTORY_TIME_ZONE,
+  ).slice(0, 7);
+
+  const oldestMovementMonthKey = movements
+    .map((movement) => movement.date.slice(0, 7))
+    .reduce(
+      (oldest, monthKey) => (monthKey < oldest ? monthKey : oldest),
+      createdMonthKey,
+    );
+
+  return {
+    goal: {
+      id: goalDb.id,
+      name: goalDb.name,
+      pinned: goalDb.pinned,
+      currentAmount,
+      targetAmount,
+    },
+
+    forecast: buildGoalForecast({
+      targetAmount,
+      currentAmount,
+      movements,
+      firstMonthKey: oldestMovementMonthKey,
+      currentMonthKey: nowMonthKey,
+    }),
+  };
+}
+
+/**
+ * Cíle peněženky s naspořenou částkou a odhadem splnění pro stránku
+ * Spoření (rozhodnutí 23: dlaždice cílů, výběr měsíce na ni nepůsobí).
+ */
+export async function getSavingsGoals(
+  walletId: string,
+): Promise<SavingsGoalListEntry[]> {
   await requireWalletAccess(walletId);
 
   const goalsDb = await prisma.savingsGoal.findMany({
@@ -39,143 +116,136 @@ export async function getSavingsPageData({
 
     orderBy: { createdAt: "asc" },
 
-    select: { id: true, name: true, targetAmount: true, pinned: true },
+    select: GOAL_SELECT,
   });
 
   if (goalsDb.length === 0) {
     return [];
   }
 
-  const goalIds = goalsDb.map((goal) => goal.id);
+  /*
+   * Vklady a výběry jsou transakce s vyplněným cílem (rozhodnutí 2).
+   * Odhad potřebuje data pohybů, proto se načtou celé (u spoření jich
+   * bývá málo), ne jen součty.
+   */
+  const movementsDb = await prisma.transaction.findMany({
+    where: { walletId, savingsGoalId: { in: goalsDb.map((goal) => goal.id) } },
 
-  const [totalsDb, monthlyContributionsDb] = await Promise.all([
-    /*
-     * Globální součet vkladů a výběrů (vklady a výběry jsou
-     * transakce s vyplněným cílem). Není omezen vybraným měsícem.
-     */
-    prisma.transaction.groupBy({
-      by: ["savingsGoalId", "type"],
+    select: { savingsGoalId: true, type: true, amount: true, date: true },
+  });
 
-      where: { walletId, savingsGoalId: { in: goalIds } },
+  const movementsByGoal = new Map<string, SignedMovement[]>();
 
-      _sum: { amount: true },
-    }),
+  movementsDb.forEach((movement) => {
+    const type = parseTransactionKind(movement.type);
 
-    /*
-     * Historický seznam pouze pro
-     * právě zvolený měsíc.
-     */
-    prisma.transaction.findMany({
-      where: {
-        walletId,
+    if (!movement.savingsGoalId || !isSavingsMovementType(type)) {
+      return;
+    }
 
-        savingsGoalId: { in: goalIds },
+    const amount = toNumber(movement.amount);
 
-        date: {
-          gte: period.start,
+    const goalMovements = movementsByGoal.get(movement.savingsGoalId) ?? [];
 
-          lt: period.endExclusive,
-        },
-      },
+    goalMovements.push({
+      date: utcDateToDateOnly(movement.date),
+      amount: type === "deposit" ? amount : -amount,
+    });
 
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    movementsByGoal.set(movement.savingsGoalId, goalMovements);
+  });
 
-      select: {
-        id: true,
-        type: true,
-        amount: true,
-        date: true,
-        savingsGoalId: true,
-      },
-    }),
-  ]);
+  const nowMonthKey = currentMonthKey();
 
-  // Naspořeno = vklady − výběry.
-  const totalByGoal = netSavedByGoal(
-    totalsDb.map((row) => ({
-      savingsGoalId: row.savingsGoalId,
-      type: row.type,
-      amount: toNumber(row._sum.amount),
-    })),
+  return goalsDb.map((goalDb) =>
+    summarizeGoal(goalDb, movementsByGoal.get(goalDb.id) ?? [], nowMonthKey),
   );
+}
 
-  const contributionsByGoal = new Map<string, SavingsContributionItem[]>();
+/**
+ * Detail cíle: všechny vklady a výběry po měsících (od nejnovějšího)
+ * a odhad splnění. Cizí nebo neexistující cíl vrátí null.
+ */
+export async function getSavingsGoalDetail(
+  walletId: string,
+  goalId: string,
+): Promise<SavingsGoalDetailData | null> {
+  await requireWalletAccess(walletId);
 
-  monthlyContributionsDb.forEach((contribution) => {
-    const type = parseTransactionKind(contribution.type);
+  const goalDb = await prisma.savingsGoal.findFirst({
+    where: { id: goalId, walletId },
 
-    // Dotaz vrací jen pohyby cílů; kontrola zúží typy pro TypeScript.
-    if (!contribution.savingsGoalId || !isSavingsMovementType(type)) {
+    select: GOAL_SELECT,
+  });
+
+  if (!goalDb) {
+    return null;
+  }
+
+  const movementsDb = await prisma.transaction.findMany({
+    where: { walletId, savingsGoalId: goalDb.id },
+
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+
+    select: { id: true, type: true, amount: true, date: true },
+  });
+
+  const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+
+  const groups: SavingsContributionGroup[] = [];
+
+  const signedMovements: SignedMovement[] = [];
+
+  movementsDb.forEach((movement) => {
+    const type = parseTransactionKind(movement.type);
+
+    // Dotaz vrací jen pohyby cíle; kontrola zúží typy pro TypeScript.
+    if (!isSavingsMovementType(type)) {
       return;
     }
 
-    const itemDate = new Intl.DateTimeFormat("cs-CZ", {
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-    }).format(contribution.date);
+    const amount = toNumber(movement.amount);
 
-    const item: SavingsContributionItem = {
-      id: contribution.id,
+    const rawDate = utcDateToDateOnly(movement.date);
 
+    const monthKey: MonthKey = rawDate.slice(0, 7);
+
+    signedMovements.push({
+      date: rawDate,
+      amount: type === "deposit" ? amount : -amount,
+    });
+
+    // Pohyby jsou seřazené od nejnovějšího, skupina měsíce je vždy poslední.
+    let group = groups.at(-1);
+
+    if (group?.id !== monthKey) {
+      group = {
+        id: monthKey,
+        monthLabel: capitalizeFirstLetter(
+          formatMonthKey(monthKey, { month: "long", year: "numeric" }),
+        ),
+        items: [],
+      };
+
+      groups.push(group);
+    }
+
+    group.items.push({
+      id: movement.id,
       type,
-
-      label: `${type === "deposit" ? "Vklad" : "Výběr"} (${itemDate})`,
-
-      amount: toNumber(contribution.amount),
-
-      rawDate: utcDateToDateOnly(contribution.date),
-    };
-
-    const existingItems = contributionsByGoal.get(contribution.savingsGoalId);
-
-    if (existingItems) {
-      existingItems.push(item);
-
-      return;
-    }
-
-    contributionsByGoal.set(contribution.savingsGoalId, [item]);
+      dateLabel: dayFormatter.format(movement.date),
+      amount,
+      rawDate,
+    });
   });
 
-  return goalsDb.map((goalDb) => {
-    const monthlyItems = contributionsByGoal.get(goalDb.id) ?? [];
+  return {
+    ...summarizeGoal(goalDb, signedMovements, currentMonthKey()),
 
-    return {
-      goal: {
-        id: goalDb.id,
-
-        name: goalDb.name,
-
-        pinned: goalDb.pinned,
-
-        /*
-         * Celkový progress cíle se při změně
-         * měsíce nemění.
-         */
-        currentAmount: totalByGoal.get(goalDb.id) ?? 0,
-
-        targetAmount: toNumber(goalDb.targetAmount),
-
-        icon: "piggy-bank",
-      },
-
-      /*
-       * Protože query obsahuje pouze jeden
-       * měsíc, vznikne maximálně jedna skupina.
-       */
-      groups:
-        monthlyItems.length > 0
-          ? [
-              {
-                id: period.key,
-
-                monthLabel: period.label,
-
-                items: monthlyItems,
-              },
-            ]
-          : [],
-    };
-  });
+    groups,
+  };
 }

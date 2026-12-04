@@ -1,5 +1,7 @@
 import type { DateOnlyString } from "@/lib/dateOnly";
 
+import type { GoalForecast } from "./goalForecast";
+
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 export interface SavingsGoal {
@@ -10,14 +12,15 @@ export interface SavingsGoal {
   pinned: boolean;
   currentAmount: number;
   targetAmount: number;
-  icon: "piggy-bank";
 }
 
 // Vklad nebo výběr v seznamu pohybů cíle.
 export interface SavingsContributionItem {
   id: string;
   type: SavingsMovementType;
-  label: string;
+
+  // Den pohybu do podtitulku řádku, např. „2. prosince“.
+  dateLabel: string;
   amount: number;
 
   /*
@@ -33,8 +36,14 @@ export interface SavingsContributionGroup {
   items: SavingsContributionItem[];
 }
 
-export interface SavingsPageData {
+// Cíl s odhadem splnění – dlaždice na stránce Spoření (rozhodnutí 23).
+export interface SavingsGoalListEntry {
   goal: SavingsGoal;
+  forecast: GoalForecast;
+}
+
+// Detail cíle: navíc všechny pohyby po měsících.
+export interface SavingsGoalDetailData extends SavingsGoalListEntry {
   groups: SavingsContributionGroup[];
 }
 

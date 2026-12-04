@@ -1,35 +1,45 @@
-import { Edit2, MinusCircle, PlusCircle, Trash2 } from "lucide-react";
+import { Edit2, Trash2 } from "lucide-react";
 
-import { formatCurrency } from "@/lib/formatters";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import { formatExactCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
+import {
+  SAVINGS_MOVEMENT_COLOR,
+  SAVINGS_MOVEMENT_ICON,
+} from "../savings-display";
 import { SavingsContributionItem as ItemType } from "../types";
 
+const actionButtonClassName = cn(
+  "flex size-9 items-center justify-center",
+  "rounded-3xl",
+  "text-foreground-muted",
+  "transition-colors",
+);
+
+/**
+ * Vklad nebo výběr v detailu cíle – stejný řádek jako transakce
+ * v seznamu Transakcí (ikona spoření, nadpis, podtitulek, částka).
+ * Částka je z pohledu cíle: vklad ho zvětší (+, zeleně), výběr zmenší.
+ */
 export default function SavingsContributionItem({
   item,
-  isLast,
   onEdit,
   onDelete,
 }: {
   item: ItemType;
-  isLast: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const isDeposit = item.type === "deposit";
 
-  const kindLabel = isDeposit ? "vklad" : "výběr";
+  const title = isDeposit ? "Vklad" : "Výběr";
+
+  // Pro čtečky celé označení, např. „vklad 2. prosince“.
+  const itemName = `${title.toLowerCase()} ${item.dateLabel}`;
 
   return (
-    <li
-      className={cn(
-        "group relative",
-        "bg-surface",
-        "transition-colors",
-        "hover:bg-surface-hover",
-      )}
-    >
-      {/* Quick actions */}
+    <li className="group relative bg-surface transition-colors hover:bg-surface-hover">
       <div
         className={cn(
           "absolute right-4 top-1/2 z-10",
@@ -46,14 +56,10 @@ export default function SavingsContributionItem({
           type="button"
           onClick={onEdit}
           className={cn(
-            "flex size-9 items-center justify-center",
-            "rounded-3xl",
-            "text-foreground-muted",
-            "transition-colors",
-            "hover:bg-primary-subtle",
-            "hover:text-primary",
+            actionButtonClassName,
+            "hover:bg-primary-subtle hover:text-primary",
           )}
-          aria-label={`Upravit ${kindLabel} ${item.label}`}
+          aria-label={`Upravit ${itemName}`}
         >
           <Edit2 size={16} />
         </button>
@@ -62,14 +68,10 @@ export default function SavingsContributionItem({
           type="button"
           onClick={onDelete}
           className={cn(
-            "flex size-9 items-center justify-center",
-            "rounded-3xl",
-            "text-foreground-muted",
-            "transition-colors",
-            "hover:bg-danger-subtle",
-            "hover:text-danger",
+            actionButtonClassName,
+            "hover:bg-danger-subtle hover:text-danger",
           )}
-          aria-label={`Smazat ${kindLabel} ${item.label}`}
+          aria-label={`Smazat ${itemName}`}
         >
           <Trash2 size={16} />
         </button>
@@ -86,43 +88,36 @@ export default function SavingsContributionItem({
           "group-focus-within:pr-28",
         )}
       >
-        <div
-          className={cn(
-            "flex size-11 items-center justify-center rounded-3xl",
-            isDeposit
-              ? "bg-success-subtle text-success"
-              : "bg-surface-subtle text-foreground-muted",
-          )}
-        >
-          {isDeposit ? (
-            <PlusCircle size={22} strokeWidth={2.5} />
-          ) : (
-            <MinusCircle size={22} strokeWidth={2.5} />
-          )}
-        </div>
+        {/* Stejná ikona jako u vkladů a výběrů v seznamu Transakcí. */}
+        <CategoryIcon
+          icon={SAVINGS_MOVEMENT_ICON}
+          color={SAVINGS_MOVEMENT_COLOR}
+          size={40}
+        />
 
         <div className="min-w-0">
           <p className="truncate text-base font-extrabold text-foreground">
-            {item.label}
+            {title}
+          </p>
+
+          <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
+            {item.dateLabel}
           </p>
         </div>
 
         <div className="shrink-0 text-right">
+          {/* Jednotlivá částka s haléři, když nějaké má (rozhodnutí 22). */}
           <p
             className={cn(
-              "text-base font-black md:text-lg",
+              "whitespace-nowrap text-base font-black md:text-lg",
               isDeposit ? "text-success" : "text-foreground",
             )}
           >
             {isDeposit ? "+ " : "− "}
-            {formatCurrency(item.amount)}
+            {formatExactCurrency(item.amount)}
           </p>
         </div>
       </div>
-
-      {!isLast && (
-        <div className="absolute bottom-0 left-4 right-0 h-px bg-border md:left-6" />
-      )}
     </li>
   );
 }

@@ -37,7 +37,11 @@ export default function PageHeader({
   return (
     // Nadpis je vlevo zarovnaný s obsahem, vpravo má tlačítka odsazená.
     <header className={cn("py-6 md:py-8", PAGE_GUTTER_RIGHT, className)}>
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      {/*
+       * Když se nadpis a tlačítka nevejdou vedle sebe, tlačítka se
+       * zalomí pod nadpis – jinak by se nadpis zkrátil třeba na „Do…“.
+       */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           {back && (
             <Link

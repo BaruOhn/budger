@@ -14,8 +14,6 @@ import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
 import { isDateOnlyString } from "@/lib/dateOnly";
 
-import type { MonthKey } from "@/lib/history/period";
-
 import {
   getContributionDateBounds,
   getDefaultContributionDate,
@@ -32,7 +30,6 @@ interface ContributionModalProps {
   onClose: () => void;
   walletId: string;
   goalId: string;
-  monthKey: MonthKey;
 
   // Typ nového pohybu; při úpravě se bere z upravovaného záznamu.
   movementType: SavingsMovementType;
@@ -81,7 +78,6 @@ export default function ContributionModal({
   onClose,
   walletId,
   goalId,
-  monthKey,
   movementType,
   contributionToEdit,
 }: ContributionModalProps) {
@@ -95,7 +91,6 @@ export default function ContributionModal({
     isOpen ? "open" : "closed",
     contributionToEdit?.id ?? `new-${movementType}`,
     goalId,
-    monthKey,
   ].join(":");
 
   return (
@@ -105,7 +100,6 @@ export default function ContributionModal({
         onClose={onClose}
         walletId={walletId}
         goalId={goalId}
-        monthKey={monthKey}
         movementType={movementType}
         contributionToEdit={contributionToEdit}
       />
@@ -117,7 +111,6 @@ function ContributionForm({
   onClose,
   walletId,
   goalId,
-  monthKey,
   movementType,
   contributionToEdit,
 }: ContributionFormProps) {
@@ -130,17 +123,15 @@ function ContributionForm({
   );
 
   const [contributionDate, setContributionDate] = useState(
-    () => contributionToEdit?.rawDate ?? getDefaultContributionDate(monthKey),
+    () => contributionToEdit?.rawDate ?? getDefaultContributionDate(),
   );
 
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
-  const dateBounds = useMemo(
-    () => getContributionDateBounds(monthKey),
-    [monthKey],
-  );
+  // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
+  const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

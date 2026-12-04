@@ -1,36 +1,37 @@
 import { localDateToDateOnly, type DateOnlyString } from "@/lib/dateOnly";
 
-import type { MonthKey } from "@/lib/history/period";
+import { resolveHistoryPeriod } from "@/lib/history/period";
 
 export interface ContributionDateBounds {
   min: DateOnlyString;
   max: DateOnlyString;
 }
 
+/**
+ * Rozsah data vkladu a výběru: celá podporovaná historie (12 měsíců
+ * do konce aktuálního měsíce), stejně jako kontroluje server.
+ * Spoření nemá výběr měsíce (rozhodnutí 23), proto se datum
+ * neomezuje na jeden měsíc.
+ */
 export function getContributionDateBounds(
-  monthKey: MonthKey,
+  now = new Date(),
 ): ContributionDateBounds {
-  const [yearValue, monthValue] = monthKey.split("-");
+  const period = resolveHistoryPeriod(undefined, now);
 
-  const year = Number(yearValue);
+  // Měsíce jsou seřazené od aktuálního po nejstarší.
+  const oldestMonthKey = period.availableMonths.at(-1)?.value ?? period.key;
 
-  const month = Number(monthValue);
+  const [year, month] = period.key.split("-").map(Number);
 
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   return {
-    min: `${monthKey}-01`,
+    min: `${oldestMonthKey}-01`,
 
-    max: `${monthKey}-${String(lastDay).padStart(2, "0")}`,
+    max: `${period.key}-${String(lastDay).padStart(2, "0")}`,
   };
 }
 
-export function getDefaultContributionDate(monthKey: MonthKey): DateOnlyString {
-  const today = localDateToDateOnly(new Date());
-
-  if (today.slice(0, 7) === monthKey) {
-    return today;
-  }
-
-  return `${monthKey}-01`;
+export function getDefaultContributionDate(): DateOnlyString {
+  return localDateToDateOnly(new Date());
 }
