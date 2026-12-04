@@ -92,9 +92,10 @@ export default function ProfileForm({
 
   return (
     <section>
-      <SectionHeading title="Osobní údaje" />
+      {/* Nadpis a karta jako v Nastavení peněženky (PR1). */}
+      <SectionHeading title="Osobní údaje" className="mb-0 min-h-15 py-4" />
 
-      <Card as="form" onSubmit={handleSubmit}>
+      <Card as="form" edge="bleed" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Jméno" htmlFor="firstName">
             <input

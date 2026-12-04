@@ -55,9 +55,10 @@ export default function ChangePasswordForm() {
 
   return (
     <section>
-      <SectionHeading title="Změna hesla" />
+      {/* Nadpis a karta jako v Nastavení peněženky (PR1). */}
+      <SectionHeading title="Změna hesla" className="mb-0 min-h-15 py-4" />
 
-      <Card as="form" onSubmit={handleSubmit}>
+      <Card as="form" edge="bleed" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Současné heslo" htmlFor="changeCurrentPassword">
             <input

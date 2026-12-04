@@ -7,6 +7,10 @@ function getInitial(value: string) {
   return value.trim().charAt(0).toLocaleUpperCase("cs-CZ");
 }
 
+/**
+ * Iniciály uživatele v kruhu – stejně jako v uživatelském menu,
+ * jen větší (karta identity v Profilu).
+ */
 export default function UserAvatar({ firstName, lastName }: UserAvatarProps) {
   const initials =
     [getInitial(firstName), getInitial(lastName)].filter(Boolean).join("") ||
@@ -16,17 +20,7 @@ export default function UserAvatar({ firstName, lastName }: UserAvatarProps) {
     <div
       role="img"
       aria-label={`Iniciály uživatele ${initials}`}
-      className="
-        flex size-24 shrink-0
-        items-center justify-center
-        rounded-3xl
-        bg-primary-subtle
-        text-4xl font-black
-        text-primary
-        ring-1 ring-border
-        md:size-28
-        md:text-5xl
-      "
+      className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-2xl font-black text-primary"
     >
       {initials}
     </div>

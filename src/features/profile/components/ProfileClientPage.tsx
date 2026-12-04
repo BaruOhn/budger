@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronLeft, Mail, Trash2 } from "lucide-react";
+import { CalendarDays, Mail, Trash2 } from "lucide-react";
 
 import { signOut } from "next-auth/react";
 
-import PageHeader from "@/components/ui/PageHeader";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import { HEADING } from "@/components/ui/headings";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { cn } from "@/lib/utils";
 
 import ChangePasswordForm from "./ChangePasswordForm";
 import ProfileForm from "./ProfileForm";
@@ -19,15 +21,16 @@ import UserAvatar from "./UserAvatar";
 import { deleteAccount } from "../actions";
 
 import type { UserProfileData } from "../types";
-import { HEADING } from "@/components/ui/headings";
 
+/**
+ * Profil jako ostatní podstránky (PR1): nadpis stránky, sekce
+ * s nadpisem a kartami k pravému okraji jako v Nastavení peněženky.
+ */
 export default function ProfileClientPage({
   initialData,
 }: {
   initialData: UserProfileData;
 }) {
-  const router = useRouter();
-
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const [deletePassword, setDeletePassword] = useState("");
@@ -54,110 +57,30 @@ export default function ProfileClientPage({
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-24">
-      <button
-        type="button"
-        onClick={() => router.back()}
-        className="
-          group
-          flex w-fit items-center gap-2
-          rounded-full
-          py-1 pr-3
-          text-sm font-extrabold
-          text-foreground-muted
-          transition-colors
-          hover:bg-surface-hover
-          hover:text-primary
-          focus-visible:outline-none
-          focus-visible:ring-2
-          focus-visible:ring-focus-ring
-        "
-        aria-label="Zpět na předchozí stránku"
-      >
-        <span
-          className="
-            flex size-9
-            items-center justify-center
-            rounded-full
-            bg-surface-subtle
-            transition-colors
-            group-hover:bg-primary-subtle
-          "
-        >
-          <ChevronLeft size={18} strokeWidth={2.5} aria-hidden />
-        </span>
-        Zpět
-      </button>
-
+    <div className="flex flex-col gap-6 pb-12">
       <PageHeader title="Můj profil" />
 
-      {/* Identita */}
-      <Card className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="
-            absolute inset-y-0 left-0
-            w-1.5
-            bg-primary
-          "
+      {/* Identita: bez ozdob, jako ostatní karty (PR1). */}
+      <Card edge="bleed" className="flex items-center gap-5">
+        <UserAvatar
+          firstName={initialData.firstName}
+          lastName={initialData.lastName}
         />
 
-        <div
-          aria-hidden
-          className="
-            pointer-events-none
-            absolute -right-14 -top-20
-            size-52
-            rounded-full
-            bg-primary-subtle
-          "
-        />
+        <div className="min-w-0 flex-1">
+          <h2 className={cn(HEADING.card, "truncate")}>{fullName}</h2>
 
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <UserAvatar
-            firstName={initialData.firstName}
-            lastName={initialData.lastName}
-          />
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-foreground-muted">
+            <span className="flex min-w-0 items-center gap-2">
+              <Mail size={16} aria-hidden className="shrink-0" />
 
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-2xl font-black tracking-tight text-foreground md:text-3xl">
-              {fullName}
-            </h2>
+              <span className="truncate">{initialData.email}</span>
+            </span>
 
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-foreground-muted">
-              <span className="flex min-w-0 items-center gap-2">
-                <Mail size={16} aria-hidden className="shrink-0 text-primary" />
-
-                <span className="truncate">{initialData.email}</span>
-              </span>
-
-              <span className="flex items-center gap-2">
-                <CalendarDays
-                  size={16}
-                  aria-hidden
-                  className="shrink-0 text-primary"
-                />
-                Členem od {memberSince}
-              </span>
-            </div>
-          </div>
-
-          <div
-            className="
-              flex shrink-0
-              items-center gap-2
-              self-start
-              rounded-full
-              bg-primary-subtle
-              px-3 py-2
-              text-xs font-black
-              uppercase tracking-wider
-              text-primary
-              sm:self-center
-            "
-            title="Aplikace pracuje pouze s českými korunami"
-          >
-            Měna · CZK
+            <span className="flex items-center gap-2">
+              <CalendarDays size={16} aria-hidden className="shrink-0" />
+              Členem od {memberSince}
+            </span>
           </div>
         </div>
       </Card>
@@ -166,43 +89,33 @@ export default function ProfileClientPage({
 
       <ChangePasswordForm />
 
-      {/* Nebezpečná zóna */}
-      <section
-        className="
-          rounded-3xl
-          border border-danger/20
-          bg-danger-subtle
-          p-5
-          md:p-6
-        "
-      >
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="flex max-w-xl gap-4">
-            <Trash2
-              size={22}
-              aria-hidden
-              className="mt-0.5 shrink-0 text-danger"
-            />
+      {/* Stejně jako smazání peněženky v Nastavení › Obecné. */}
+      <section>
+        <SectionHeading
+          title="Odstranění účtu"
+          className="mb-0 min-h-15 py-4"
+        />
 
-            <div>
-              <h2 className={HEADING.card}>Odstranění účtu</h2>
-
-              <p className="mt-1 text-sm font-medium leading-relaxed text-foreground-muted">
-                Účet včetně peněženek, transakcí, rozpočtů a ostatních dat bude
-                trvale odstraněn.
-              </p>
-            </div>
-          </div>
+        <Card
+          edge="bleed"
+          as="div"
+          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="text-sm font-medium text-foreground-muted">
+            Smazáním účtu se trvale odstraní i všechny peněženky, transakce,
+            rozpočty a další data.
+          </p>
 
           <Button
             type="button"
             variant="danger"
             onClick={() => setIsDeleteModalOpen(true)}
-            className="w-full md:w-auto"
+            className="w-full shrink-0 gap-2 sm:w-auto"
           >
-            Odstranit účet
+            <Trash2 size={17} aria-hidden="true" />
+            Smazat účet
           </Button>
-        </div>
+        </Card>
       </section>
 
       <ConfirmationModal
