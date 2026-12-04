@@ -103,7 +103,8 @@ export function ImportReviewToolbar({
           </div>
 
           <div>
-            <h1
+            {/* Název souboru není nadpis – h1 je nadpis stránky (PageHeader). */}
+            <p
               className="
                 text-sm font-bold
                 leading-tight
@@ -111,7 +112,7 @@ export function ImportReviewToolbar({
               "
             >
               {fileName}
-            </h1>
+            </p>
 
             <p
               className="

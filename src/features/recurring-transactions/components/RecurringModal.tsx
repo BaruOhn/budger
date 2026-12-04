@@ -46,6 +46,7 @@ import type {
 import RecurringCategoryTrigger from "./RecurringCategoryTrigger";
 
 import RecurringCategoryView from "./RecurringCategoryView";
+import { HEADING } from "@/components/ui/headings";
 
 interface RecurringModalProps {
   isOpen: boolean;
@@ -341,14 +342,7 @@ export default function RecurringModal({
         view === "form" ? (
           <div className="space-y-5">
             <div className="pr-12 text-center">
-              <h2
-                id={titleId}
-                className="
-                  text-2xl font-black
-                  tracking-tight
-                  text-foreground
-                "
-              >
+              <h2 id={titleId} className={HEADING.modal}>
                 {isEditing ? "Upravit platbu" : "Nová pravidelná platba"}
               </h2>
 
@@ -420,14 +414,7 @@ export default function RecurringModal({
               <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
             </button>
 
-            <h2
-              id={titleId}
-              className="
-                text-xl font-black
-                tracking-tight
-                text-foreground
-              "
-            >
+            <h2 id={titleId} className={HEADING.modal}>
               Vybrat kategorii
             </h2>
           </div>

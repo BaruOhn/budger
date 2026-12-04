@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { AssistantConversationListItem } from "../types";
 
 import AssistantConversationList from "./AssistantConversationList";
+import { HEADING } from "@/components/ui/headings";
 
 interface AssistantHistoryModalProps {
   isOpen: boolean;
@@ -55,7 +56,7 @@ export default function AssistantHistoryModal({
         )}
       >
         {/* Jen nadpis bez nadtitulku, jako ostatní okna. */}
-        <h2 className="min-w-0 truncate text-xl font-black text-foreground">
+        <h2 className={cn(HEADING.modal, "min-w-0 truncate")}>
           Předchozí konverzace
         </h2>
       </header>

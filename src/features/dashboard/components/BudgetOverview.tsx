@@ -20,6 +20,7 @@ import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
 } from "./cardLink";
+import { HEADING } from "@/components/ui/headings";
 
 /**
  * Rozpočet měsíce a čerpání jeho kategorií v jedné kartě.
@@ -37,9 +38,7 @@ export function BudgetOverview({
   if (!budget) {
     return (
       <Card>
-        <h2 className="text-lg font-black tracking-tight text-foreground">
-          Rozpočet
-        </h2>
+        <h2 className={HEADING.card}>Rozpočet</h2>
 
         <p className="mt-2 text-sm font-medium text-foreground-muted">
           Pro tento měsíc nemáš nastavený rozpočet.
@@ -78,9 +77,7 @@ export function BudgetOverview({
             Rozpočet
           </p>
 
-          <h2 className="mt-1 truncate text-lg font-black tracking-tight text-foreground">
-            {budget.name}
-          </h2>
+          <h2 className={cn(HEADING.card, "mt-1 truncate")}>{budget.name}</h2>
         </div>
 
         <DashboardCardDetailLink

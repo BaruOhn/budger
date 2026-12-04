@@ -7,6 +7,7 @@ import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { PAGE_GUTTER_RIGHT } from "./page-gutter";
+import { HEADING } from "@/components/ui/headings";
 
 interface PageHeaderProps {
   title: string;
@@ -54,9 +55,7 @@ export default function PageHeader({
             </Link>
           )}
 
-          <h1 className="truncate text-3xl font-black tracking-tight text-foreground md:text-4xl">
-            {title}
-          </h1>
+          <h1 className={cn(HEADING.page, "truncate")}>{title}</h1>
 
           {titleAddon}
         </div>

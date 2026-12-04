@@ -16,6 +16,7 @@ import { createTag, updateTag } from "../actions";
 import { MAX_TAG_NAME_LENGTH } from "../constants";
 
 import type { Tag } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 interface TagModalProps {
   isOpen: boolean;
@@ -150,14 +151,7 @@ export default function TagModal({
       "
       header={
         <div className="text-center">
-          <h2
-            id={titleId}
-            className="
-              text-2xl font-black
-              tracking-tight
-              text-foreground
-            "
-          >
+          <h2 id={titleId} className={HEADING.modal}>
             {isEditing ? "Upravit štítek" : "Nový štítek"}
           </h2>
 

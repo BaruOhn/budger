@@ -12,6 +12,8 @@ import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
 } from "./cardLink";
+import { HEADING } from "@/components/ui/headings";
+import { cn } from "@/lib/utils";
 
 /**
  * Stav naposledy upraveného cíle spoření.
@@ -27,9 +29,7 @@ export function SavingsGoalCard({
   if (!goal) {
     return (
       <Card>
-        <h2 className="text-lg font-black tracking-tight text-foreground">
-          Cíl spoření
-        </h2>
+        <h2 className={HEADING.card}>Cíl spoření</h2>
 
         <p className="mt-2 text-sm font-medium text-foreground-muted">
           Zatím nemáš žádný cíl spoření.
@@ -57,7 +57,9 @@ export function SavingsGoalCard({
           </p>
 
           {/* Ikona cíle u názvu (S1b). */}
-          <h2 className="mt-1 flex min-w-0 items-center gap-2 text-lg font-black tracking-tight text-foreground">
+          <h2
+            className={cn(HEADING.card, "mt-1 flex min-w-0 items-center gap-2")}
+          >
             <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
 
             <span className="truncate">{goal.name}</span>

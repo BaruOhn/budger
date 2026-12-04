@@ -27,6 +27,7 @@ import type { Category, TransactionType } from "../types";
 import CategoryIconPicker from "./CategoryIconPicker";
 
 import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
+import { HEADING } from "@/components/ui/headings";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -207,14 +208,7 @@ export default function CategoryModal({
       header={
         view === "form" ? (
           <div className="text-center">
-            <h2
-              id={titleId}
-              className="
-          text-2xl font-black
-          tracking-tight
-          text-foreground
-        "
-            >
+            <h2 id={titleId} className={HEADING.modal}>
               {isEditing ? "Upravit kategorii" : "Nová kategorie"}
             </h2>
 
@@ -248,14 +242,7 @@ export default function CategoryModal({
               <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
             </button>
 
-            <h2
-              id={titleId}
-              className="
-          text-xl font-black
-          tracking-tight
-          text-foreground
-        "
-            >
+            <h2 id={titleId} className={HEADING.modal}>
               Vybrat ikonu
             </h2>
           </div>

@@ -33,6 +33,7 @@ import InlineAlert from "@/components/ui/InlineAlert";
 
 import TransactionClassificationTrigger from "./TransactionClassificationTrigger";
 import TransactionClassificationView from "./TransactionClassificationView";
+import { HEADING } from "@/components/ui/headings";
 
 interface TransactionFormErrors {
   amount?: string;
@@ -440,10 +441,7 @@ export default function AddTransactionModal({
         view === "form" ? (
           <div className="space-y-5">
             <div className="pr-12 text-center">
-              <h2
-                id={titleId}
-                className="text-2xl font-black tracking-tight text-foreground"
-              >
+              <h2 id={titleId} className={HEADING.modal}>
                 {transactionToEdit ? "Upravit transakci" : "Nová transakce"}
               </h2>
             </div>
@@ -491,14 +489,7 @@ export default function AddTransactionModal({
               <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
             </button>
 
-            <h2
-              id={titleId}
-              className="
-          text-xl font-black
-          tracking-tight
-          text-foreground
-        "
-            >
+            <h2 id={titleId} className={HEADING.modal}>
               Kategorie a štítky
             </h2>
           </div>

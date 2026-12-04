@@ -31,6 +31,7 @@ import { chartDisplayColor, displayColor } from "@/lib/displayColor";
 import { loadCategoryTrend } from "../actions";
 import type { CategoryTrend, CategoryTrendInput } from "../categoryTrend";
 import type { TransactionType } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 registerTrendChart();
 
@@ -271,7 +272,7 @@ export default function CategoryTrendChart({
   return (
     <div className="mt-6 border-t border-border pt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-base font-black text-foreground">{title}</h3>
+        <h3 className={HEADING.card}>{title}</h3>
 
         <div
           role="group"

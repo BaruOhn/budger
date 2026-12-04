@@ -24,6 +24,7 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 import { createSavingsMovement, updateSavingsMovement } from "../actions";
 
 import type { SavingsContributionItem } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 interface ContributionModalProps {
   isOpen: boolean;
@@ -176,7 +177,7 @@ function ContributionForm({
     >
       <div className="flex flex-col items-center gap-3 text-center">
         <div>
-          <h2 className="text-2xl font-black tracking-tight text-foreground">
+          <h2 className={HEADING.modal}>
             {contributionToEdit ? texts.editTitle : texts.newTitle}
           </h2>
 

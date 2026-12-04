@@ -8,6 +8,7 @@ import InlineAlert from "@/components/ui/InlineAlert";
 import { cn } from "@/lib/utils";
 
 import type { DialogTone } from "./dialog.types";
+import { HEADING } from "@/components/ui/headings";
 
 interface DialogModalProps {
   isOpen: boolean;
@@ -73,15 +74,7 @@ export default function DialogModal({
     "
       header={
         <>
-          <h2
-            id={titleId}
-            className="
-            text-center
-            text-xl font-black
-            tracking-tight
-            text-foreground
-          "
-          >
+          <h2 id={titleId} className={cn(HEADING.modal, "text-center")}>
             {title}
           </h2>
 

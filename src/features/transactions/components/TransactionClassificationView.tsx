@@ -9,6 +9,7 @@ import TagBadge from "@/features/tags/components/TagBadge";
 import { cn } from "@/lib/utils";
 
 import type { TransactionCategoryOption, TransactionTagOption } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 interface TransactionClassificationViewProps {
   categories: readonly TransactionCategoryOption[];
@@ -36,7 +37,7 @@ export default function TransactionClassificationView({
     <div className="min-w-0 space-y-8">
       <section>
         <div className="mb-3 flex items-center justify-between gap-4">
-          <h3 className="text-sm font-extrabold text-foreground-muted">
+          <h3 className={HEADING.group}>
             Kategorie{" "}
             <span aria-hidden="true" className="text-danger">
               *
@@ -149,9 +150,7 @@ export default function TransactionClassificationView({
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-4">
-          <h3 className="text-sm font-extrabold text-foreground-muted">
-            Štítky
-          </h3>
+          <h3 className={HEADING.group}>Štítky</h3>
 
           <span className="text-xs font-semibold text-foreground-muted">
             Volitelné

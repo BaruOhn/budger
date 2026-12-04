@@ -19,6 +19,7 @@ import UserAvatar from "./UserAvatar";
 import { deleteAccount } from "../actions";
 
 import type { UserProfileData } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 export default function ProfileClientPage({
   initialData,
@@ -184,7 +185,7 @@ export default function ProfileClientPage({
             />
 
             <div>
-              <h2 className="font-black text-foreground">Odstranění účtu</h2>
+              <h2 className={HEADING.card}>Odstranění účtu</h2>
 
               <p className="mt-1 text-sm font-medium leading-relaxed text-foreground-muted">
                 Účet včetně peněženek, transakcí, rozpočtů a ostatních dat bude

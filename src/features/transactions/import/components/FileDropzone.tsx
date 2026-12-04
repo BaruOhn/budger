@@ -5,6 +5,7 @@ import { FileText, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { HEADING } from "@/components/ui/headings";
 
 export default function FileDropzone({
   bankName,
@@ -117,9 +118,7 @@ export default function FileDropzone({
           </>
         ) : (
           <>
-            <h3 className="text-lg font-black text-foreground">
-              Přetáhni nebo vyber CSV soubor
-            </h3>
+            <h3 className={HEADING.card}>Přetáhni nebo vyber CSV soubor</h3>
 
             <p className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted">
               Nahraj CSV soubor ve formátu{" "}

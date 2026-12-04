@@ -17,6 +17,7 @@ import { MAX_WALLET_NAME_LENGTH } from "../validation";
 import type { WalletCopySource, WalletSetup, WalletSetupMode } from "../types";
 
 import { DEFAULT_COLOR, DEFAULT_COLORS } from "@/lib/defaultColors";
+import { HEADING } from "@/components/ui/headings";
 
 /*
  * Formulář nové peněženky. Název, barva a smazání existující
@@ -133,9 +134,7 @@ function WalletModalContent({
         {/* Header */}
         <div className="flex flex-col items-center gap-3 text-center">
           <div>
-            <h2 className="text-2xl font-black tracking-tight text-foreground">
-              Nová peněženka
-            </h2>
+            <h2 className={HEADING.modal}>Nová peněženka</h2>
 
             <p className="mt-2 text-sm font-medium text-foreground-muted">
               Vytvoř nový prostor pro své finance.

@@ -8,6 +8,7 @@ import {
   SavingsContributionGroup as SavingsContributionGroupType,
   SavingsContributionItem as SavingsContributionItemType,
 } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 /**
  * Pohyby jednoho měsíce – stejně jako den v seznamu Transakcí:
@@ -34,9 +35,7 @@ export default function SavingsContributionGroup({
   return (
     <section>
       <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <h2 className="text-sm font-extrabold text-foreground-muted">
-          {group.monthLabel}
-        </h2>
+        <h2 className={HEADING.group}>{group.monthLabel}</h2>
 
         {/*
          * Součet jen u dvou a více pohybů – u jediného by opakoval jeho

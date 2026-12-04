@@ -24,6 +24,7 @@ import AssistantMessageBubble from "./AssistantMessageBubble";
 import AssistantThinkingIndicator from "./AssistantThinkingIndicator";
 import ChatInput from "./ChatInput";
 import SuggestionButton from "./SuggestionButton";
+import { HEADING } from "@/components/ui/headings";
 
 interface AssistantSendResponse {
   conversationId: string;
@@ -601,7 +602,7 @@ export default function AssistantClientPage({
                 className="h-auto w-40 md:w-48"
               />
 
-              <h2 className="mt-6 max-w-xl text-3xl font-black tracking-tight text-foreground md:text-4xl">
+              <h2 className={cn(HEADING.emptyState, "mt-6 max-w-xl")}>
                 Asistent zatím není zapnutý
               </h2>
 
@@ -657,7 +658,7 @@ export default function AssistantClientPage({
                 </div>
 
                 {/* Tykání podle rozhodnutí 24. */}
-                <h2 className="max-w-xl text-3xl font-black tracking-tight text-foreground md:text-4xl">
+                <h2 className={cn(HEADING.emptyState, "max-w-xl")}>
                   S čím ti dnes můžu pomoct?
                 </h2>
 

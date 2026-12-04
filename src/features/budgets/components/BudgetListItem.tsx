@@ -12,6 +12,7 @@ import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { BudgetItem } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 export default function BudgetListItem({
   budget,
@@ -107,9 +108,7 @@ export default function BudgetListItem({
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             {/* Název jako nadpis karty, ne verzálkami (R3). */}
-            <h2 className="truncate text-lg font-black text-foreground">
-              {budget.name}
-            </h2>
+            <h2 className={cn(HEADING.card, "truncate")}>{budget.name}</h2>
 
             {/* Připnutí je vidět stále, tlačítka jen při najetí myší. */}
             {budget.pinned && (

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { formatMonthLocative } from "../goalForecast";
 import type { SavingsGoalListEntry } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 const actionButtonClassName = cn(
   "flex size-9 items-center justify-center",
@@ -122,7 +123,7 @@ export default function SavingsGoalListItem({
 
         <div className="min-w-0">
           {/* Ikona cíle u názvu (S1b). */}
-          <h2 className="flex min-w-0 items-center gap-2 text-lg font-black text-foreground">
+          <h2 className={cn(HEADING.card, "flex min-w-0 items-center gap-2")}>
             <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
 
             <span className="truncate">{goal.name}</span>

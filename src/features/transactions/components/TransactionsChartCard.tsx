@@ -17,6 +17,7 @@ import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
 import type { TransactionType } from "../types";
 
 import CategoryTrendChart from "./CategoryTrendChart";
+import { HEADING } from "@/components/ui/headings";
 
 export interface TagFilterOption {
   id: string;
@@ -105,9 +106,7 @@ export default function TransactionsChartCard({
     // Sahá k pravému okraji stránky, proto je zaoblená jen vlevo.
     <Card edge="bleed">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-black tracking-tight text-foreground md:text-xl">
-          Podle kategorií
-        </h2>
+        <h2 className={HEADING.section}>Podle kategorií</h2>
 
         <div
           role="group"

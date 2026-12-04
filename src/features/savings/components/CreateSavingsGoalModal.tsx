@@ -31,6 +31,7 @@ import {
 import { createSavingsGoal, updateSavingsGoal } from "../actions";
 
 import type { SavingsGoal } from "../types";
+import { HEADING } from "@/components/ui/headings";
 
 interface CreateSavingsGoalModalProps {
   isOpen: boolean;
@@ -192,9 +193,7 @@ function SavingsGoalForm({
             <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
           </button>
 
-          <h2 className="text-xl font-black tracking-tight text-foreground">
-            Vybrat ikonu
-          </h2>
+          <h2 className={HEADING.modal}>Vybrat ikonu</h2>
         </div>
 
         <CategoryIconPickerView
@@ -216,7 +215,7 @@ function SavingsGoalForm({
     >
       <div className="flex flex-col items-center gap-3 text-center">
         <div>
-          <h2 className="text-2xl font-black tracking-tight text-foreground">
+          <h2 className={HEADING.modal}>
             {goalToEdit ? "Upravit cíl spoření" : "Nový cíl spoření"}
           </h2>
 
