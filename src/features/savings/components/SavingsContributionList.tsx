@@ -15,7 +15,8 @@ export default function SavingsContributionList({
   onDeleteContribution: (id: string) => void;
 }) {
   return (
-    <section className="space-y-6 pb-24">
+    // Dolní odsazení přidává stránka detailu (pb-12).
+    <section className="space-y-6">
       {groups.map((group) => (
         <SavingsContributionGroup
           key={group.id}

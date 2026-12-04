@@ -3,6 +3,7 @@ import type { DateOnlyString } from "@/lib/dateOnly";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
 import type { GoalForecast } from "./goalForecast";
+import type { GoalHistoryMonth } from "./goalHistory";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
@@ -48,9 +49,10 @@ export interface SavingsGoalListEntry {
   forecast: GoalForecast;
 }
 
-// Detail cíle: navíc všechny pohyby po měsících.
+// Detail cíle: navíc všechny pohyby po měsících a stav na konci měsíců (graf).
 export interface SavingsGoalDetailData extends SavingsGoalListEntry {
   groups: SavingsContributionGroup[];
+  history: GoalHistoryMonth[];
 }
 
 export interface SaveSavingsContributionInput {

@@ -25,6 +25,8 @@ import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 
 import { buildGoalForecast } from "./goalForecast";
 
+import { buildGoalHistory } from "./goalHistory";
+
 import type {
   SavingsContributionGroup,
   SavingsGoalDetailData,
@@ -253,9 +255,16 @@ export async function getSavingsGoalDetail(
     });
   });
 
+  const nowMonthKey = currentMonthKey();
+
   return {
-    ...summarizeGoal(goalDb, signedMovements, currentMonthKey()),
+    ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
 
     groups,
+
+    history: buildGoalHistory({
+      movements: signedMovements,
+      currentMonthKey: nowMonthKey,
+    }),
   };
 }

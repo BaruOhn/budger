@@ -17,6 +17,7 @@ import type { SavingsContributionItem, SavingsGoalDetailData } from "../types";
 import ContributionModal from "./ContributionModal";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
 import SavingsContributionList from "./SavingsContributionList";
+import SavingsGoalHistoryCard from "./SavingsGoalHistoryCard";
 import SavingsGoalOverview from "./SavingsGoalOverview";
 
 /**
@@ -143,6 +144,16 @@ export default function SavingsGoalDetailClient({
       />
 
       <SavingsGoalOverview goal={goal} forecast={data.forecast} />
+
+      {/* Graf vývoje nad seznamem vkladů (přání uživatelky); bez pohybů
+          by ukazoval jen nuly. */}
+      {data.groups.length > 0 && (
+        <SavingsGoalHistoryCard
+          history={data.history}
+          targetAmount={goal.targetAmount}
+          color={goal.color}
+        />
+      )}
 
       {/* Bez viditelného nadpisu (přání uživatelky), název jen pro čtečky. */}
       <section aria-label="Vklady a výběry">
