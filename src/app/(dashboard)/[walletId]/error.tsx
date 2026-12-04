@@ -17,7 +17,7 @@ export default function WalletError({ reset }: { reset: () => void }) {
     <div className="flex h-full items-center justify-center py-8">
       <BudgerEmptyState
         title="Něco se pokazilo"
-        description="Stránku se nepodařilo načíst. Zkuste to prosím znovu."
+        description="Stránku se nepodařilo načíst. Zkus to prosím znovu."
       >
         <Button onClick={reset}>Zkusit znovu</Button>
 

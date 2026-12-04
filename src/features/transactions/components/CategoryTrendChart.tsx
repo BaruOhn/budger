@@ -98,7 +98,7 @@ export default function CategoryTrendChart({
           setResult({
             key: requestKey,
             trend: null,
-            error: "Graf se nepodařilo načíst. Zkuste to prosím znovu.",
+            error: "Graf se nepodařilo načíst. Zkus to prosím znovu.",
           });
         }
       });
@@ -321,7 +321,7 @@ export default function CategoryTrendChart({
           <div className="h-full animate-pulse rounded-3xl bg-surface-subtle" />
         ) : hasData ? (
           <ChartCanvas
-            ariaLabel={`${title} za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíte daný měsíc.`}
+            ariaLabel={`${title} za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
             className="h-full"
             createConfig={createConfig}
           />

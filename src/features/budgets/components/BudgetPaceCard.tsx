@@ -35,14 +35,14 @@ function PaceComparison({ aheadOfPace }: { aheadOfPace: number }) {
   if (Math.round(aheadOfPace) === 0) {
     return (
       <>
-        Utrácíte <Highlight>přesně podle plánu</Highlight>.
+        Utrácíš <Highlight>přesně podle plánu</Highlight>.
       </>
     );
   }
 
   return (
     <>
-      Zatím utrácíte{" "}
+      Zatím utrácíš{" "}
       <Highlight>{aheadOfPace > 0 ? "rychleji" : "pomaleji"}</Highlight>, než je
       plán k dnešku.
     </>

@@ -50,8 +50,7 @@ export default function ForgotPasswordPage() {
           </h1>
 
           <p className="mt-2 font-medium leading-relaxed text-foreground-muted">
-            Zadejte svůj e-mail a my vám zašleme odkaz pro vytvoření nového
-            hesla.
+            Zadej svůj e-mail a my ti pošleme odkaz pro vytvoření nového hesla.
           </p>
         </div>
 
@@ -99,7 +98,7 @@ export default function ForgotPasswordPage() {
         </form>
 
         <p className="text-center text-sm font-bold text-foreground-muted">
-          Vzpomněli jste si?{" "}
+          Heslo si pamatuješ?{" "}
           <Link
             href="/login"
             className="text-primary transition-colors hover:text-primary-hover hover:underline"

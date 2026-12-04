@@ -179,10 +179,10 @@ export function resetRateLimit(name: RateLimitName, subject: string): void {
 }
 
 /**
- * Text pro uživatele, např. „Příliš mnoho pokusů. Zkuste to znovu za 5 minut.“
+ * Text pro uživatele, např. „Příliš mnoho pokusů. Zkus to znovu za 5 minut.“
  */
 export function rateLimitMessage(retryAfterSeconds: number): string {
-  return `Příliš mnoho pokusů. Zkuste to znovu za ${formatWait(retryAfterSeconds)}.`;
+  return `Příliš mnoho pokusů. Zkus to znovu za ${formatWait(retryAfterSeconds)}.`;
 }
 
 function formatWait(seconds: number): string {

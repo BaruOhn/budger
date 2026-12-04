@@ -16,7 +16,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
     <main className="flex min-h-dvh items-center justify-center p-6">
       <BudgerEmptyState
         title="Něco se pokazilo"
-        description="Stránku se nepodařilo načíst. Zkuste to prosím znovu."
+        description="Stránku se nepodařilo načíst. Zkus to prosím znovu."
       >
         <Button onClick={reset}>Zkusit znovu</Button>
 

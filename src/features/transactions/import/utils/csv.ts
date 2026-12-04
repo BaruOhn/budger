@@ -69,10 +69,10 @@ function describeCsvError(error: Papa.ParseError): string {
 
   switch (error.code) {
     case "TooManyFields":
-      return `${line}má víc sloupců než záhlaví souboru. Zkontrolujte, že jste vybrali správnou banku a nahráváte CSV export pohybů.`;
+      return `${line}má víc sloupců než záhlaví souboru. Zkontroluj, že máš vybranou správnou banku a nahráváš CSV export pohybů.`;
 
     case "TooFewFields":
-      return `${line}má méně sloupců než záhlaví souboru. Zkontrolujte, že jste vybrali správnou banku a nahráváte CSV export pohybů.`;
+      return `${line}má méně sloupců než záhlaví souboru. Zkontroluj, že máš vybranou správnou banku a nahráváš CSV export pohybů.`;
 
     case "MissingQuotes":
     case "InvalidQuotes":

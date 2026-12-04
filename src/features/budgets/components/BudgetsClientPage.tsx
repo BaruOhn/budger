@@ -66,7 +66,7 @@ export default function BudgetsClientPage({
   const handleDelete = async (budgetId: string) => {
     const confirmed = await dialog.confirm({
       title: "Smazat rozpočet?",
-      description: "Přijdete o nastavené limity. Transakce zůstanou zachované.",
+      description: "Přijdeš o nastavené limity. Transakce zůstanou zachované.",
       tone: "danger",
       confirmLabel: "Smazat rozpočet",
       cancelLabel: "Ponechat rozpočet",

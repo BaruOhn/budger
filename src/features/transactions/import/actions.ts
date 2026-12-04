@@ -98,7 +98,7 @@ async function requireWalletSavingsGoals(
 
   if (count !== goalIds.length) {
     throw new ActionError(
-      "Některý cíl spoření už neexistuje. Načtěte kontrolu importu znovu.",
+      "Některý cíl spoření už neexistuje. Načti kontrolu importu znovu.",
     );
   }
 }

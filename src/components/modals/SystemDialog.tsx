@@ -130,7 +130,7 @@ export default function SystemDialog({
     const value = trim ? promptValue.trim() : promptValue;
 
     if (required && !value) {
-      setPromptError("Vyplňte prosím toto pole.");
+      setPromptError("Vyplň prosím toto pole.");
 
       return;
     }

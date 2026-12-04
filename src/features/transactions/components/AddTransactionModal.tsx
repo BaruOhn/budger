@@ -347,15 +347,15 @@ export default function AddTransactionModal({
     if (numericAmount === null) {
       nextErrors.amount = INVALID_AMOUNT_MESSAGE;
     } else if (numericAmount <= 0) {
-      nextErrors.amount = "Zadejte částku vyšší než nula.";
+      nextErrors.amount = "Zadej částku vyšší než nula.";
     }
 
     if (!categoryId) {
-      nextErrors.category = "Vyberte kategorii transakce.";
+      nextErrors.category = "Vyber kategorii transakce.";
     }
 
     if (!isDateOnlyString(transactionDate)) {
-      nextErrors.date = "Vyberte platné datum.";
+      nextErrors.date = "Vyber platné datum.";
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -627,7 +627,7 @@ export default function AddTransactionModal({
           {currentArchivedCategory &&
             categoryId === currentArchivedCategory.value && (
               <p className="-mt-6 text-xs font-medium text-foreground-muted">
-                Tato kategorie je archivovaná. U historické transakce ji můžete
+                Tato kategorie je archivovaná. U historické transakce ji můžeš
                 ponechat, ale nelze ji přiřadit nové transakci.
               </p>
             )}

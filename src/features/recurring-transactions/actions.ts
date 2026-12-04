@@ -280,7 +280,7 @@ export async function updateRecurringTransaction(
         nextEndsAt.getTime() < effectiveNextDate.getTime()
       ) {
         throw new ActionError(
-          "Do tohoto data ukončení už žádná platba nezbývá. Pokud ji už nechcete, pravidelnou platbu odstraňte.",
+          "Do tohoto data ukončení už žádná platba nezbývá. Pokud ji už nechceš, pravidelnou platbu odstraň.",
         );
       }
 
@@ -391,7 +391,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
 
       if (existing.category.archivedAt) {
         throw new ActionError(
-          "Pravidelnou transakci nelze obnovit, protože její kategorie je archivovaná. Nejprve kategorii obnovte nebo plánu vyberte jinou aktivní kategorii.",
+          "Pravidelnou transakci nelze obnovit, protože její kategorie je archivovaná. Nejdřív kategorii obnov, nebo plánu vyber jinou aktivní kategorii.",
         );
       }
 

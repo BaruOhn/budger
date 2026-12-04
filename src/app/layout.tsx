@@ -14,7 +14,7 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   title: "Budger | Správa osobních financí",
   description:
-    "Mějte své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
+    "Měj své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
 };
 
 export default async function RootLayout({

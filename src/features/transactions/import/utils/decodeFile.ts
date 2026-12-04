@@ -19,7 +19,7 @@ export async function decodeUploadedFile(file: File): Promise<string> {
 
   if (unsupportedFormat) {
     throw new ActionError(
-      `Soubor je ve formátu ${unsupportedFormat}. Nahrajte export pohybů ve formátu CSV.`,
+      `Soubor je ve formátu ${unsupportedFormat}. Nahraj export pohybů ve formátu CSV.`,
     );
   }
 

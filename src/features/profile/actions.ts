@@ -37,11 +37,11 @@ export async function updateProfile(input: UpdateProfileInput) {
     const lastName = normalizeNamePart(input.lastName);
 
     if (firstName.length === 0 || firstName.length > 80) {
-      throw new ActionError("Zadejte platné jméno.");
+      throw new ActionError("Zadej platné jméno.");
     }
 
     if (lastName.length === 0 || lastName.length > 80) {
-      throw new ActionError("Zadejte platné příjmení.");
+      throw new ActionError("Zadej platné příjmení.");
     }
 
     const email = parseEmail(input.email);

@@ -43,7 +43,7 @@ export default function TransactionClassificationView({
           </h3>
 
           <span className="text-xs font-semibold text-foreground-muted">
-            Vyberte jednu
+            Vyber jednu
           </span>
         </div>
 

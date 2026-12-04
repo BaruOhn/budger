@@ -28,7 +28,7 @@ export async function requireApiUserId(): Promise<string> {
   const userId = await getCurrentUserId();
 
   if (!userId) {
-    throw new ApiError(401, "Pro tuto akci se musíte přihlásit.");
+    throw new ApiError(401, "Pro tuto akci se musíš přihlásit.");
   }
 
   return userId;

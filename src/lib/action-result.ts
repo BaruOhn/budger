@@ -12,10 +12,10 @@ export type ActionResult<T = void> =
   { ok: true; data: T } | { ok: false; error: string };
 
 const UNEXPECTED_ERROR_MESSAGE =
-  "Došlo k neočekávané chybě. Zkuste to prosím znovu.";
+  "Došlo k neočekávané chybě. Zkus to prosím znovu.";
 
 const CONCURRENT_CHANGE_MESSAGE =
-  "Související záznam byl mezitím změněn nebo smazán. Obnovte stránku a zkuste to znovu.";
+  "Související záznam byl mezitím změněn nebo smazán. Obnov stránku a zkus to znovu.";
 
 /**
  * Chyba, jejíž text je určený uživateli.

@@ -20,7 +20,7 @@ export default function UniversalCsvGuide() {
         </h2>
 
         <p className="text-sm font-medium leading-relaxed text-foreground-muted">
-          Univerzální CSV použijte v případě, že vaše banka není v seznamu
+          Univerzální CSV použij v případě, že tvoje banka není v seznamu
           podporovaných bank. Soubor musí obsahovat alespoň sloupce{" "}
           <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
             date

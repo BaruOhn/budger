@@ -65,7 +65,7 @@ export function parsePaletteColor(value: unknown): string {
   const color = normalizeDefaultColor(value);
 
   if (!color) {
-    throw new ActionError("Vyberte barvu z nabízené palety.");
+    throw new ActionError("Vyber barvu z nabízené palety.");
   }
 
   return color;

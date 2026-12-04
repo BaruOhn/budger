@@ -366,7 +366,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
   const confirmImport = () => {
     if (includedRows.length === 0) {
-      void showImportError("Vyberte alespoň jednu transakci k uložení.");
+      void showImportError("Vyber alespoň jednu transakci k uložení.");
 
       return;
     }
@@ -421,7 +421,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     const confirmed = await dialog.confirm({
       title: "Zrušit import?",
       description:
-        "Nahrané řádky se zahodí a žádné transakce se nevytvoří. Výpis můžete později nahrát znovu.",
+        "Nahrané řádky se zahodí a žádné transakce se nevytvoří. Výpis můžeš později nahrát znovu.",
       tone: "danger",
       confirmLabel: "Zrušit import",
       cancelLabel: "Pokračovat v kontrole",

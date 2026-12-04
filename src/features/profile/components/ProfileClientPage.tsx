@@ -233,7 +233,7 @@ export default function ProfileClientPage({
           </>
         }
       >
-        <Field label="Pro potvrzení zadejte heslo" htmlFor="deletePassword">
+        <Field label="Pro potvrzení zadej heslo" htmlFor="deletePassword">
           <input
             id="deletePassword"
             type="password"

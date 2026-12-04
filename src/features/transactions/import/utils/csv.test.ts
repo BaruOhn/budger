@@ -25,7 +25,7 @@ test("neprázdný sloupec navíc je chyba s číslem řádku", () => {
       ),
     {
       message:
-        "Řádek 3 má víc sloupců než záhlaví souboru. Zkontrolujte, že jste vybrali správnou banku a nahráváte CSV export pohybů.",
+        "Řádek 3 má víc sloupců než záhlaví souboru. Zkontroluj, že máš vybranou správnou banku a nahráváš CSV export pohybů.",
     },
   );
 });

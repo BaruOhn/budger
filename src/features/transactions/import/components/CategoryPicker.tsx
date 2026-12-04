@@ -76,7 +76,7 @@ export function CategoryPicker({
         )}
       >
         <option value="">
-          {missing ? "Vyberte kategorii!" : "Bez kategorie"}
+          {missing ? "Vyber kategorii!" : "Bez kategorie"}
         </option>
 
         {/* Skupiny jen tehdy, když jsou i cíle – jinak seznam jako dřív. */}

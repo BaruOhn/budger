@@ -34,6 +34,6 @@ test("parsePaletteColor odmítne barvu mimo paletu srozumitelnou chybou", () => 
   assert.equal(parsePaletteColor(paletteColor.toLowerCase()), paletteColor);
 
   assert.throws(() => parsePaletteColor("#123456"), {
-    message: "Vyberte barvu z nabízené palety.",
+    message: "Vyber barvu z nabízené palety.",
   });
 });

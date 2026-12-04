@@ -238,7 +238,7 @@ export function IncomeExpenseTrendCard({
 
       {hasData ? (
         <ChartCanvas
-          ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíte daný měsíc.`}
+          ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
           className="mt-3 min-h-44 flex-1"
           createConfig={createConfig}
         />

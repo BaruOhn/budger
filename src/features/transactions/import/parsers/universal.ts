@@ -97,7 +97,7 @@ function resolveTransactionType(
 
   throw new ActionError(
     `Na řádku ${index + 2} má sloupec type neplatnou hodnotu. ` +
-      "Použijte income nebo expense.",
+      "Použij income nebo expense.",
   );
 }
 

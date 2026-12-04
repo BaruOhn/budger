@@ -480,7 +480,7 @@ export async function carryOverBudget(
        */
       if (item.hadCategories && Object.keys(item.categoryLimits).length === 0) {
         throw new ActionError(
-          "Všechny kategorie tohoto rozpočtu jsou archivované, proto ho nejde převést. Vytvořte nový rozpočet.",
+          "Všechny kategorie tohoto rozpočtu jsou archivované, proto ho nejde převést. Vytvoř nový rozpočet.",
         );
       }
 

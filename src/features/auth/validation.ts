@@ -38,7 +38,7 @@ export function parseEmail(value: FormDataEntryValue | null): string {
     email.length > EMAIL_MAX_LENGTH ||
     !EMAIL_PATTERN.test(email)
   ) {
-    throw new ActionError("Zadejte platnou e-mailovou adresu.");
+    throw new ActionError("Zadej platnou e-mailovou adresu.");
   }
 
   return email;

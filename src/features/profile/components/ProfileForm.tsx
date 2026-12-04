@@ -61,7 +61,7 @@ export default function ProfileForm({
     const currentPassword = isEmailChanged ? form.currentPassword : undefined;
 
     if (!firstName || !lastName || !email) {
-      setFeedback({ type: "error", message: "Vyplňte všechna povinná pole." });
+      setFeedback({ type: "error", message: "Vyplň všechna povinná pole." });
 
       return;
     }

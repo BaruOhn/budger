@@ -169,7 +169,7 @@ export async function updateTransaction(
       // Vklad a výběr nemají kategorii a upravují se na stránce Spoření.
       if (existing.savingsGoalId !== null || existing.categoryId === null) {
         throw new ActionError(
-          "Vklad nebo výběr ze spoření upravte na stránce Spoření.",
+          "Vklad nebo výběr ze spoření uprav na stránce Spoření.",
         );
       }
 

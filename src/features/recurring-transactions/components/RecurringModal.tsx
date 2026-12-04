@@ -218,7 +218,7 @@ export default function RecurringModal({
     const nextErrors: RecurringFormErrors = {};
 
     if (!normalizedName) {
-      nextErrors.name = "Zadejte název pravidelné platby.";
+      nextErrors.name = "Zadej název pravidelné platby.";
     } else if (normalizedName.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
       nextErrors.name = `Název může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`;
     }
@@ -226,19 +226,19 @@ export default function RecurringModal({
     if (numericAmount === null) {
       nextErrors.amount = INVALID_AMOUNT_MESSAGE;
     } else if (numericAmount <= 0) {
-      nextErrors.amount = "Zadejte částku vyšší než nula.";
+      nextErrors.amount = "Zadej částku vyšší než nula.";
     }
 
     if (!categoryId) {
-      nextErrors.category = "Vyberte kategorii pravidelné platby.";
+      nextErrors.category = "Vyber kategorii pravidelné platby.";
     }
 
     const normalizedNextDate = isDateOnlyString(nextDate) ? nextDate : null;
 
     if (!normalizedNextDate) {
       nextErrors.nextDate = isEditing
-        ? "Vyberte platné datum dalšího výskytu."
-        : "Vyberte platné datum prvního výskytu.";
+        ? "Vyber platné datum dalšího výskytu."
+        : "Vyber platné datum prvního výskytu.";
     }
 
     if (
@@ -254,7 +254,7 @@ export default function RecurringModal({
     const normalizedEndsAt = endsAt && isDateOnlyString(endsAt) ? endsAt : null;
 
     if (endsAt && !normalizedEndsAt) {
-      nextErrors.endsAt = "Vyberte platné datum ukončení.";
+      nextErrors.endsAt = "Vyber platné datum ukončení.";
     }
 
     const minimumEndDateForValidation = item
@@ -354,8 +354,8 @@ export default function RecurringModal({
 
               <p className="mt-2 text-sm font-medium leading-relaxed text-foreground-muted">
                 {isEditing
-                  ? "Upravte údaje, interval a další výskyt platby."
-                  : "Nastavte částku, interval a první výskyt platby."}
+                  ? "Uprav údaje, interval a další výskyt platby."
+                  : "Nastav částku, interval a první výskyt platby."}
               </p>
             </div>
 

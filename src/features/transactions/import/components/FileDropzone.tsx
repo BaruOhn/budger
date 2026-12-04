@@ -118,11 +118,11 @@ export default function FileDropzone({
         ) : (
           <>
             <h3 className="text-lg font-black text-foreground">
-              Přetáhněte nebo vyberte CSV soubor
+              Přetáhni nebo vyber CSV soubor
             </h3>
 
             <p className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted">
-              Nahrajte CSV soubor ve formátu{" "}
+              Nahraj CSV soubor ve formátu{" "}
               <span className="font-black text-foreground">
                 {bankName || "vybrané banky"}
               </span>

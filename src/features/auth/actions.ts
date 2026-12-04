@@ -54,7 +54,7 @@ const PASSWORD_RESET_REQUESTED_MESSAGE =
   "Pokud je e-mail registrovaný, poslali jsme na něj odkaz pro obnovu hesla.";
 
 const INVALID_RESET_LINK_MESSAGE =
-  "Odkaz pro obnovu hesla je neplatný nebo vypršel. Požádejte o nový.";
+  "Odkaz pro obnovu hesla je neplatný nebo vypršel. Požádej o nový.";
 
 /**
  * Vrací text potvrzení, který se zobrazí uživateli.
@@ -142,6 +142,6 @@ export async function resetPassword(formData: FormData) {
       });
     });
 
-    return "Heslo bylo úspěšně změněno. Můžete se přihlásit.";
+    return "Heslo bylo úspěšně změněno. Můžeš se přihlásit.";
   });
 }

@@ -110,13 +110,13 @@ export default function CreateBudgetModal({
     const normalizedName = name.trim();
 
     if (!normalizedName) {
-      setError("Zadejte název rozpočtu.");
+      setError("Zadej název rozpočtu.");
 
       return;
     }
 
     if (stats.total <= 0) {
-      setError("Zadejte platnou celkovou částku rozpočtu.");
+      setError("Zadej platnou celkovou částku rozpočtu.");
 
       return;
     }

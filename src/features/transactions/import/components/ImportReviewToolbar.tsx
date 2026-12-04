@@ -237,7 +237,7 @@ export function ImportReviewToolbar({
                 "
               >
                 <AlertCircle size={14} className="mr-1" />
-                Pro hromadné přiřazení kategorie vyberte pouze příjmy nebo pouze
+                Pro hromadné přiřazení kategorie vyber pouze příjmy nebo pouze
                 výdaje.
               </span>
             )}

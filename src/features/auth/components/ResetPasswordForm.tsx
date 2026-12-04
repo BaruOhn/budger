@@ -61,7 +61,7 @@ export default function ResetPasswordForm({
           </h1>
 
           <p className="mt-2 font-medium text-foreground-muted">
-            Zadejte své nové silné heslo.
+            Zadej své nové silné heslo.
           </p>
         </div>
 

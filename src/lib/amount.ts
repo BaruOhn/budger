@@ -7,7 +7,7 @@
  */
 
 // Hláška pro text, který `parseAmountInput` odmítne.
-export const INVALID_AMOUNT_MESSAGE = "Zadejte platnou částku, např. 1250,50.";
+export const INVALID_AMOUNT_MESSAGE = "Zadej platnou částku, např. 1250,50.";
 
 // Celá část a nejvýše dvě desetinná místa (haléře), oddělená čárkou nebo tečkou.
 const AMOUNT_PATTERN = /^\d+(?:[.,]\d{1,2})?$/;

@@ -102,7 +102,7 @@ export default function ChangePasswordForm() {
           >
             {error ?? (
               <span className="font-medium text-foreground-muted">
-                Po změně hesla budete odhlášeni ze všech zařízení.
+                Po změně hesla se odhlásíš ze všech zařízení.
               </span>
             )}
           </p>

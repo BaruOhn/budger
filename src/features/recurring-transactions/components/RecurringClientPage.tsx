@@ -265,7 +265,7 @@ export default function RecurringClientPage({
         ) : (
           <BudgerEmptyState
             title="Zatím žádné pravidelné platby"
-            description="Přidejte ji tlačítkem Nová pravidelná platba."
+            description="Přidej ji tlačítkem Nová pravidelná platba."
           />
         )}
 

@@ -43,12 +43,12 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
     setError(null);
 
     if (!selectedBank) {
-      setError("Vyberte banku.");
+      setError("Vyber banku.");
       return;
     }
 
     if (!file) {
-      setError("Vyberte soubor.");
+      setError("Vyber soubor.");
       return;
     }
 
@@ -97,11 +97,11 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
 
         <div className="space-y-2">
           <p className="text-sm font-bold leading-relaxed text-foreground">
-            Pro nahrání souboru transakcí vyberte jednu z podporovaných bank.
+            Pro nahrání souboru transakcí vyber jednu z podporovaných bank.
           </p>
 
           <p className="text-sm font-medium leading-relaxed text-foreground-muted">
-            Pokud svou banku v seznamu nenajdete, můžete použít univerzální CSV
+            Pokud svou banku v seznamu nenajdeš, můžeš použít univerzální CSV
             formát.
           </p>
         </div>

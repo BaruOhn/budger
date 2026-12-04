@@ -76,10 +76,10 @@ test("XLSX a PDF se odmítnou s návodem nahrát CSV", async () => {
 
   await assert.rejects(decodeUploadedFile(xlsx), {
     message:
-      "Soubor je ve formátu Excel (XLSX). Nahrajte export pohybů ve formátu CSV.",
+      "Soubor je ve formátu Excel (XLSX). Nahraj export pohybů ve formátu CSV.",
   });
 
   await assert.rejects(decodeUploadedFile(pdf), {
-    message: "Soubor je ve formátu PDF. Nahrajte export pohybů ve formátu CSV.",
+    message: "Soubor je ve formátu PDF. Nahraj export pohybů ve formátu CSV.",
   });
 });
