@@ -18,7 +18,11 @@ import {
 } from "@/features/dashboard/trend";
 import { dimChartColor, formatMonthKey } from "@/lib/charts/monthChartFormat";
 import { registerTrendChart } from "@/lib/charts/registerTrendChart";
-import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
+import {
+  capitalizeFirstLetter,
+  formatAxisCurrency,
+  formatCurrency,
+} from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
@@ -220,7 +224,8 @@ export default function CategoryTrendChart({
               ticks: {
                 color: theme.foregroundMuted,
                 maxTicksLimit: 5,
-                callback: (value) => formatCurrency(Number(value)),
+                // Osa bez haléřů – zaokrouhlené značky, ne částky.
+                callback: (value) => formatAxisCurrency(Number(value)),
               },
             },
           },

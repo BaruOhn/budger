@@ -44,7 +44,7 @@ test("odmítne text, který není platná částka", () => {
 
 test("číslo pro úpravu se vypíše s desetinnou čárkou", () => {
   assert.equal(formatAmountInput(1250), "1250");
-  assert.equal(formatAmountInput(1250.5), "1250,5");
+  assert.equal(formatAmountInput(1250.5), "1250,50");
 
   // Vypsaná hodnota se musí dát znovu načíst.
   assert.equal(parseAmountInput(formatAmountInput(99.99)), 99.99);

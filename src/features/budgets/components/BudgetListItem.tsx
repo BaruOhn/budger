@@ -7,11 +7,7 @@ import PinButton from "@/components/ui/PinButton";
 import ProgressBar from "@/components/ui/ProgressBar";
 
 import { roundMoneyAmount } from "@/lib/amount";
-import {
-  calculatePercentage,
-  formatCurrency,
-  formatExactCurrency,
-} from "@/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 import { BudgetItem } from "../types";
@@ -130,11 +126,10 @@ export default function BudgetListItem({
               </p>
 
               {/*
-               * Velké číslo je utracená částka, ne zbývající. Součet je
-               * zaokrouhlený, zadaný limit s haléři, když nějaké má (R3).
+               * Velké číslo je utracená částka, ne zbývající.
                */}
               <p className="text-sm font-bold text-foreground-muted">
-                utraceno z {formatExactCurrency(budget.totalAmount)}
+                utraceno z {formatCurrency(budget.totalAmount)}
               </p>
             </div>
           </div>

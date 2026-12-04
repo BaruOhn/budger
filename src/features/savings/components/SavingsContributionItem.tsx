@@ -1,7 +1,7 @@
 import { Edit2, Trash2 } from "lucide-react";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import { formatExactCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import {
@@ -106,7 +106,6 @@ export default function SavingsContributionItem({
         </div>
 
         <div className="shrink-0 text-right">
-          {/* Jednotlivá částka s haléři, když nějaké má (rozhodnutí 22). */}
           <p
             className={cn(
               "whitespace-nowrap text-base font-black md:text-lg",
@@ -114,7 +113,7 @@ export default function SavingsContributionItem({
             )}
           >
             {isDeposit ? "+ " : "− "}
-            {formatExactCurrency(item.amount)}
+            {formatCurrency(item.amount)}
           </p>
         </div>
       </div>

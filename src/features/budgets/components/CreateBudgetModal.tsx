@@ -12,7 +12,7 @@ import {
   parseAmountInput,
   roundMoneyAmount,
 } from "@/lib/amount";
-import { formatExactCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { BudgetCategoryOption, BudgetEditData } from "../types";
@@ -382,7 +382,7 @@ export default function CreateBudgetModal({
                   <>
                     Limity překračují rozpočet o{" "}
                     <span className="font-black text-danger">
-                      {formatExactCurrency(stats.overAllocated)}
+                      {formatCurrency(stats.overAllocated)}
                     </span>
                   </>
                 ) : (
@@ -394,9 +394,9 @@ export default function CreateBudgetModal({
                         stats.remaining === 0 ? "text-success" : "text-primary",
                       )}
                     >
-                      {formatExactCurrency(stats.remaining)}
+                      {formatCurrency(stats.remaining)}
                     </span>{" "}
-                    z {formatExactCurrency(stats.total)}
+                    z {formatCurrency(stats.total)}
                   </>
                 )}
               </p>

@@ -1,5 +1,5 @@
 import { roundMoneyAmount } from "@/lib/amount";
-import { formatExactCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import SavingsContributionItem from "./SavingsContributionItem";
@@ -54,7 +54,7 @@ export default function SavingsContributionGroup({
             )}
           >
             {total > 0 ? "+ " : total < 0 ? "− " : ""}
-            {formatExactCurrency(Math.abs(total))}
+            {formatCurrency(Math.abs(total))}
           </span>
         )}
       </div>

@@ -13,8 +13,8 @@ import { formatMonthKey } from "@/lib/charts/monthChartFormat";
 import { registerTrendChart } from "@/lib/charts/registerTrendChart";
 import {
   capitalizeFirstLetter,
+  formatAxisCurrency,
   formatCurrency,
-  formatExactCurrency,
 } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -107,7 +107,7 @@ export default function SavingsGoalHistoryCard({
                 ),
               label: (item) =>
                 item.dataset.label === "Cíl"
-                  ? `Cíl: ${formatExactCurrency(targetAmount)}`
+                  ? `Cíl: ${formatCurrency(targetAmount)}`
                   : `Naspořeno na konci měsíce: ${formatCurrency(Number(item.raw))}`,
             },
           },
@@ -126,7 +126,8 @@ export default function SavingsGoalHistoryCard({
             ticks: {
               color: theme.foregroundMuted,
               maxTicksLimit: 5,
-              callback: (value) => formatCurrency(Number(value)),
+              // Osa bez haléřů – zaokrouhlené značky, ne částky.
+              callback: (value) => formatAxisCurrency(Number(value)),
             },
           },
         },
@@ -184,12 +185,12 @@ export default function SavingsGoalHistoryCard({
             aria-hidden="true"
             className="w-4 border-t-2 border-dashed border-foreground-muted"
           />
-          Cíl {formatExactCurrency(targetAmount)}
+          Cíl {formatCurrency(targetAmount)}
         </li>
       </ul>
 
       <ChartCanvas
-        ariaLabel={`Naspořeno na konci měsíce za posledních ${monthCount} měsíců, naposledy ${formatCurrency(last?.saved ?? 0)} z cíle ${formatExactCurrency(targetAmount)}.`}
+        ariaLabel={`Naspořeno na konci měsíce za posledních ${monthCount} měsíců, naposledy ${formatCurrency(last?.saved ?? 0)} z cíle ${formatCurrency(targetAmount)}.`}
         className="mt-3 h-56"
         createConfig={createConfig}
       />

@@ -91,7 +91,7 @@ test("částka se v kontrole importu ukazuje s desetinnou čárkou", () => {
     possibleDuplicate: false,
   });
 
-  assert.equal(row.amount, "250,5");
+  assert.equal(row.amount, "250,50");
 });
 
 test("neplatná částka se odešle jako 0, aby ji validace odmítla", () => {

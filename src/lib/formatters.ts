@@ -1,25 +1,36 @@
+// Formátovače se vytvoří jednou, ne při každém volání.
+const CURRENCY_FORMAT = new Intl.NumberFormat("cs-CZ", {
+  style: "currency",
+  currency: "CZK",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const WHOLE_CURRENCY_FORMAT = new Intl.NumberFormat("cs-CZ", {
+  style: "currency",
+  currency: "CZK",
+  maximumFractionDigits: 0,
+});
+
 /**
- * Formátuje číslo jako měnu (CZK).
- * @param options.decimals - Zda zobrazovat haléře (defaultně ne pro čistší UI)
+ * Částka v Kč s haléři jen tehdy, když nějaké má (rozhodnutí 22, upřesněno
+ * 4. 12. 2026): „1 250 Kč“, ale „80,50 Kč“ – jedno pravidlo v celé
+ * aplikaci, i pro součty. Nic se nezaokrouhluje na koruny, takže
+ * částky vždy sedí; „,00“ by u většiny částek byl jen šum.
  */
-export function formatCurrency(
-  value: number,
-  options: { decimals?: boolean } = {},
-): string {
-  return new Intl.NumberFormat("cs-CZ", {
-    style: "currency",
-    currency: "CZK",
-    maximumFractionDigits: options.decimals ? 2 : 0,
-    minimumFractionDigits: options.decimals ? 2 : 0,
-  }).format(value);
+export function formatCurrency(value: number): string {
+  // Porovnání v haléřích, aby 12,999999 (chyba desetinných čísel) nebylo „13,00“.
+  const hasHalere = Math.round(Math.abs(value) * 100) % 100 !== 0;
+
+  return (hasHalere ? CURRENCY_FORMAT : WHOLE_CURRENCY_FORMAT).format(value);
 }
 
 /**
- * Měna s haléři jen tam, kde částka nějaké má
- * (aby se „0,50 Kč“ neukázalo jako „1 Kč“).
+ * Popisek osy grafu bez haléřů („10 000 Kč“) – jediná výjimka, aby
+ * osa nebyla přeplněná; jde o zaokrouhlené značky, ne o částky.
  */
-export function formatExactCurrency(value: number): string {
-  return formatCurrency(value, { decimals: !Number.isInteger(value) });
+export function formatAxisCurrency(value: number): string {
+  return WHOLE_CURRENCY_FORMAT.format(value);
 }
 
 /**

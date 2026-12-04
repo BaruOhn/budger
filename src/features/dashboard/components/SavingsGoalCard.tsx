@@ -4,11 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import {
-  calculatePercentage,
-  formatCurrency,
-  formatExactCurrency,
-} from "@/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import type { DashboardSavingsGoal } from "../types";
 
@@ -78,8 +74,7 @@ export function SavingsGoalCard({
         </p>
 
         <p className="text-sm font-bold text-foreground-muted">
-          {/* Zadaný cíl s haléři, když nějaké má (rozhodnutí 22). */}z{" "}
-          {formatExactCurrency(goal.targetAmount)}
+          z {formatCurrency(goal.targetAmount)}
         </p>
       </div>
 

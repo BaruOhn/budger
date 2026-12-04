@@ -10,25 +10,23 @@ import { TransactionGroup, TransactionItem } from "../types";
 
 import { addsToWallet } from "@/lib/transaction-type";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-
-const currencyFormatter = new Intl.NumberFormat("cs-CZ", {
-  style: "currency",
-  currency: "CZK",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+import { roundMoneyAmount } from "@/lib/amount";
+import { formatCurrency } from "@/lib/formatters";
 
 function getGroupTotal(transactions: TransactionItem[]): number {
-  return transactions.reduce((total, transaction) => {
-    // Stejné zaokrouhlení jako u částky
-    // zobrazené v seznamu.
-    const roundedAmount = Math.round(Math.abs(transaction.amount));
+  /*
+   * Přesný součet – částky se zobrazují s haléři (rozhodnutí 22), dřívější
+   * zaokrouhlení každé transakce na koruny dávalo např. 120 + 80,50 = 201.
+   * Výsledek se zaokrouhlí na haléře kvůli chybě desetinných čísel.
+   */
+  return roundMoneyAmount(
+    transactions.reduce((total, transaction) => {
+      const amount = Math.abs(transaction.amount);
 
-    // Vklad do spoření ubírá volné peníze stejně jako výdaj, výběr je vrací.
-    return (
-      total + (addsToWallet(transaction.type) ? roundedAmount : -roundedAmount)
-    );
-  }, 0);
+      // Vklad do spoření ubírá volné peníze stejně jako výdaj, výběr je vrací.
+      return total + (addsToWallet(transaction.type) ? amount : -amount);
+    }, 0),
+  );
 }
 
 export default function TransactionList({
@@ -121,8 +119,13 @@ export default function TransactionList({
                 {group.dateLabel}
               </h2>
 
-              <span
-                className={`
+              {/*
+               * Součet jen u dvou a více transakcí – u jediné by opakoval
+               * její částku (rozhodnuto 4. 12. 2026).
+               */}
+              {group.items.length > 1 && (
+                <span
+                  className={`
                   whitespace-nowrap
                   text-sm font-extrabold
                   ${
@@ -134,11 +137,12 @@ export default function TransactionList({
                         : "text-foreground-muted"
                   }
                 `}
-              >
-                {/* Znaménko jako u transakcí: „+ 1 000 Kč“, „− 500 Kč“. */}
-                {total > 0 ? "+ " : total < 0 ? "− " : ""}
-                {currencyFormatter.format(Math.abs(total))}
-              </span>
+                >
+                  {/* Znaménko jako u transakcí: „+ 1 000 Kč“, „− 500 Kč“. */}
+                  {total > 0 ? "+ " : total < 0 ? "− " : ""}
+                  {formatCurrency(Math.abs(total))}
+                </span>
+              )}
             </div>
 
             <ul

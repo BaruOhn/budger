@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { capitalizeFirstLetter, pluralize } from "./formatters";
+import {
+  capitalizeFirstLetter,
+  formatAxisCurrency,
+  formatCurrency,
+  pluralize,
+} from "./formatters";
 
 test("první písmeno je velké i u českých znaků", () => {
   assert.equal(
@@ -28,4 +33,20 @@ test("tvar slova podle počtu", () => {
   assert.equal(word(0), "transakcí");
   assert.equal(word(5), "transakcí");
   assert.equal(pluralize(4, "rozpočet", "rozpočty", "rozpočtů"), "rozpočty");
+});
+
+// Intl odděluje tisíce i měnu nedělitelnou mezerou; v testu obyčejná.
+const plain = (text: string) => text.replace(/\s/g, " ");
+
+test("částka s haléři jen tehdy, když nějaké má", () => {
+  assert.equal(plain(formatCurrency(1250)), "1 250 Kč");
+  assert.equal(plain(formatCurrency(80.5)), "80,50 Kč");
+  assert.equal(plain(formatCurrency(-550.5)), "-550,50 Kč");
+
+  // Chyba desetinných čísel (0,1 + 0,2) nesmí přidat haléře.
+  assert.equal(plain(formatCurrency(0.1 + 0.2 + 99.7)), "100 Kč");
+});
+
+test("popisek osy grafu je vždy bez haléřů", () => {
+  assert.equal(plain(formatAxisCurrency(10000)), "10 000 Kč");
 });

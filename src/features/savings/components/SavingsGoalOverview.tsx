@@ -9,7 +9,6 @@ import {
   calculatePercentage,
   capitalizeFirstLetter,
   formatCurrency,
-  formatExactCurrency,
 } from "@/lib/formatters";
 
 import { formatMonthLocative, type GoalForecast } from "../goalForecast";
@@ -32,7 +31,7 @@ function describeStatus(
 
     return {
       title: "Cíl je splněný",
-      detail: over > 0 ? `Naspořeno o ${formatExactCurrency(over)} víc.` : null,
+      detail: over > 0 ? `Naspořeno o ${formatCurrency(over)} víc.` : null,
     };
   }
 
@@ -109,14 +108,13 @@ export default function SavingsGoalOverview({
           Naspořeno {progress} %
         </p>
 
-        {/* Součet zaokrouhleně, zadaný cíl s haléři (rozhodnutí 22). */}
         <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
           <span className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
             {formatCurrency(goal.currentAmount)}
           </span>
 
           <span className="text-lg font-bold text-foreground-muted">
-            / {formatExactCurrency(goal.targetAmount)}
+            / {formatCurrency(goal.targetAmount)}
           </span>
         </p>
       </div>

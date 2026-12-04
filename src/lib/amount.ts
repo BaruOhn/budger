@@ -29,10 +29,14 @@ export function parseAmountInput(value: string): number | null {
 }
 
 /**
- * Číslo jako text pro pole částky při úpravě záznamu (1250.5 → „1250,5“).
+ * Číslo jako text pro pole částky při úpravě záznamu: celé koruny bez
+ * haléřů („1250“), jinak dvě místa („1250,50“, ne „1250,5“) – stejně
+ * jako zobrazení částek (rozhodnutí 22).
  */
 export function formatAmountInput(value: number): string {
-  return String(value).replace(".", ",");
+  const hasHalere = Math.round(Math.abs(value) * 100) % 100 !== 0;
+
+  return hasHalere ? value.toFixed(2).replace(".", ",") : value.toFixed(0);
 }
 
 /**

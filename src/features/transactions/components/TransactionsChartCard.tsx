@@ -213,11 +213,12 @@ export default function TransactionsChartCard({
                       {item.categoryName}
                     </span>
 
-                    <span className="shrink-0 text-sm font-black text-foreground">
+                    <span className="shrink-0 whitespace-nowrap text-sm font-black text-foreground">
                       {formatCurrency(item.amount)}
                     </span>
 
-                    <span className="w-9 shrink-0 text-right text-xs font-bold text-foreground-muted">
+                    {/* Šířka pro „100 %“ – v užším sloupci se zalamovalo. */}
+                    <span className="w-11 shrink-0 whitespace-nowrap text-right text-xs font-bold text-foreground-muted">
                       {calculatePercentage(item.amount, total)} %
                     </span>
                   </button>

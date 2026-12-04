@@ -1,6 +1,6 @@
 import ProgressBar from "@/components/ui/ProgressBar";
 import { roundMoneyAmount } from "@/lib/amount";
-import { formatCurrency, formatExactCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import type { BudgetPace } from "../budgetPace";
@@ -66,7 +66,7 @@ function PaceSummary({
     return (
       <>
         Limit je překročený o{" "}
-        <Highlight danger>{formatExactCurrency(-remaining)}</Highlight>.
+        <Highlight danger>{formatCurrency(-remaining)}</Highlight>.
       </>
     );
   }
@@ -141,7 +141,7 @@ export default function BudgetPaceCard({
 
   // Částky místo procent: zaokrouhlená procenta se na začátku měsíce shodují.
   const barLabel =
-    `Utraceno ${formatCurrency(spent)} z ${formatExactCurrency(total)}` +
+    `Utraceno ${formatCurrency(spent)} z ${formatCurrency(total)}` +
     (pace.plannedToDate !== null
       ? `, podle plánu by k dnešku mělo být ${formatCurrency(pace.plannedToDate)}.`
       : ".");
@@ -159,7 +159,7 @@ export default function BudgetPaceCard({
         </span>
 
         <span className="text-base font-bold text-foreground-muted">
-          utraceno z {formatExactCurrency(total)}
+          utraceno z {formatCurrency(total)}
         </span>
       </p>
 

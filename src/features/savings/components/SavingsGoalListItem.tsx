@@ -5,11 +5,7 @@ import { Check, Edit2, Pin, Trash2 } from "lucide-react";
 import PinButton from "@/components/ui/PinButton";
 import ProgressRing from "@/components/ui/ProgressRing";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import {
-  calculatePercentage,
-  formatCurrency,
-  formatExactCurrency,
-} from "@/lib/formatters";
+import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { formatMonthLocative } from "../goalForecast";
@@ -147,15 +143,11 @@ export default function SavingsGoalListItem({
             </p>
           )}
 
-          {/*
-           * Součet zaokrouhleně, zadaný cíl s haléři, když nějaké
-           * má (rozhodnutí 22).
-           */}
           <p className="mt-2 text-sm font-bold text-foreground-muted">
             <span className="text-xl font-black text-foreground">
               {formatCurrency(goal.currentAmount)}
             </span>{" "}
-            z {formatExactCurrency(goal.targetAmount)}
+            z {formatCurrency(goal.targetAmount)}
           </p>
 
           <p className="mt-1 text-sm font-bold text-foreground-muted">
