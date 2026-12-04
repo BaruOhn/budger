@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import Card from "@/components/ui/Card";
+
 import { findValidPasswordResetToken } from "@/features/auth/passwordReset";
 import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
 
@@ -20,7 +22,11 @@ export default async function ResetPasswordPage({
   if (!token || !id || !key) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
-        <div className="w-full max-w-md rounded-3xl bg-surface p-8 text-center">
+        <Card
+          as="div"
+          padding="none"
+          className="w-full max-w-md p-6 text-center md:p-8"
+        >
           <div className="rounded-3xl bg-danger-subtle px-4 py-4 font-bold text-danger">
             Odkaz pro obnovu hesla je neplatný nebo vypršel.
           </div>
@@ -31,7 +37,7 @@ export default async function ResetPasswordPage({
           >
             Požádat o nový odkaz
           </Link>
-        </div>
+        </Card>
       </main>
     );
   }

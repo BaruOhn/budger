@@ -1,6 +1,7 @@
 import ProgressBar from "@/components/ui/ProgressBar";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import type { BudgetPace } from "../budgetPace";
@@ -148,7 +149,7 @@ export default function BudgetPaceCard({
 
   return (
     // Sahá k pravému okraji stránky jako ostatní karty a seznamy.
-    <section className="rounded-l-3xl bg-surface p-5 md:p-6">
+    <Card edge="bleed">
       <h2 className="text-lg font-black tracking-tight text-foreground md:text-xl">
         Čerpání
       </h2>
@@ -207,6 +208,6 @@ export default function BudgetPaceCard({
       >
         <PaceSummary remaining={remaining} pace={pace} />
       </p>
-    </section>
+    </Card>
   );
 }

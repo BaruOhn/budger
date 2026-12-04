@@ -40,7 +40,7 @@ export function MonthSummary({
   const spentShare = calculatePercentage(data.expenses, data.income);
 
   return (
-    <Card className={DASHBOARD_LINKED_CARD_CLASS}>
+    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Bilance měsíce

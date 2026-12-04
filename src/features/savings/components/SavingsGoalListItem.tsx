@@ -6,6 +6,7 @@ import PinButton from "@/components/ui/PinButton";
 import ProgressRing from "@/components/ui/ProgressRing";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import { formatMonthLocative } from "../goalForecast";
@@ -56,15 +57,7 @@ export default function SavingsGoalListItem({
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
 
   return (
-    <article
-      className={cn(
-        "group relative",
-        "rounded-3xl",
-        "bg-surface",
-        "transition-colors",
-        "hover:bg-surface-hover",
-      )}
-    >
+    <Card as="article" interactive padding="none" className="group relative">
       <div
         className={cn(
           "absolute right-3 top-3 z-10",
@@ -156,6 +149,6 @@ export default function SavingsGoalListItem({
           </p>
         </div>
       </Link>
-    </article>
+    </Card>
   );
 }

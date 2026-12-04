@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { CheckCircle2, ChevronDown } from "lucide-react";
 
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { setBudgetPinned } from "@/features/budgets/actions";
@@ -99,7 +100,7 @@ export default function DashboardPinSettings({
         className="mb-0 min-h-15 py-4"
       />
 
-      <div className="grid gap-4 rounded-l-3xl bg-surface px-4 py-6 md:grid-cols-2 md:px-6">
+      <Card as="div" edge="bleed" className="grid gap-4 md:grid-cols-2">
         <Field
           label={`Rozpočet (${monthLabel})`}
           htmlFor="pinned-budget"
@@ -178,7 +179,7 @@ export default function DashboardPinSettings({
 
           {feedback?.message}
         </p>
-      </div>
+      </Card>
     </section>
   );
 }

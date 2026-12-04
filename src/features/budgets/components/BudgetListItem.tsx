@@ -9,6 +9,7 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import { roundMoneyAmount } from "@/lib/amount";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { BudgetItem } from "../types";
 
@@ -37,14 +38,12 @@ export default function BudgetListItem({
     roundMoneyAmount(budget.spentAmount - budget.totalAmount) > 0;
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden",
-        "rounded-l-3xl",
-        "bg-surface",
-        "transition-colors",
-        "hover:bg-surface-hover",
-      )}
+    <Card
+      as="article"
+      edge="bleed"
+      interactive
+      padding="none"
+      className="group relative overflow-hidden"
     >
       <div
         className={cn(
@@ -171,6 +170,6 @@ export default function BudgetListItem({
           </p>
         )}
       </Link>
-    </article>
+    </Card>
   );
 }

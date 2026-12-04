@@ -1,5 +1,6 @@
 import { Lightbulb } from "lucide-react";
 
+import Card from "@/components/ui/Card";
 import ProgressRing from "@/components/ui/ProgressRing";
 import { roundMoneyAmount } from "@/lib/amount";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -121,7 +122,7 @@ export default function SavingsGoalOverview({
       </div>
 
       {/* Řádek stavu: odhad splnění jako informační tip. */}
-      <div className="flex items-center gap-4 rounded-l-3xl bg-surface px-5 py-4 md:px-6">
+      <Card as="div" edge="bleed" className="flex items-center gap-4">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-primary-subtle text-primary">
           {/* Žárovka – řádek je informační tip (přání uživatelky). */}
           <Lightbulb size={22} aria-hidden="true" />
@@ -136,7 +137,7 @@ export default function SavingsGoalOverview({
             </p>
           )}
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

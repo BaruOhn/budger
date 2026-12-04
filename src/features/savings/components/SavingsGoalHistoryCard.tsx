@@ -17,6 +17,7 @@ import {
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import type { GoalHistoryMonth } from "../goalHistory";
@@ -141,7 +142,7 @@ export default function SavingsGoalHistoryCard({
 
   return (
     // Sahá k pravému okraji stránky jako ostatní karty a seznamy.
-    <section className="rounded-l-3xl bg-surface p-5 md:p-6">
+    <Card edge="bleed">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-black tracking-tight text-foreground md:text-xl">
           Vývoj
@@ -195,6 +196,6 @@ export default function SavingsGoalHistoryCard({
         className="mt-3 h-56"
         createConfig={createConfig}
       />
-    </section>
+    </Card>
   );
 }

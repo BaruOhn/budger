@@ -8,6 +8,7 @@ import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
 
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 
@@ -101,7 +102,7 @@ export default function TransactionsChartCard({
 
   return (
     // Sahá k pravému okraji stránky, proto je zaoblená jen vlevo.
-    <section className="rounded-l-3xl bg-surface p-5 md:p-6">
+    <Card edge="bleed">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-black tracking-tight text-foreground md:text-xl">
           Podle kategorií
@@ -306,6 +307,6 @@ export default function TransactionsChartCard({
           )}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

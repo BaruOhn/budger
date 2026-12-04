@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 
 import { requestPasswordReset } from "@/features/auth/actions";
@@ -37,13 +38,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
-      <section
-        className={cn(
-          "w-full max-w-md space-y-10",
-          "rounded-3xl",
-          "bg-surface p-6 md:p-8",
-        )}
-      >
+      <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
         <div className="text-center">
           <h1 className="text-3xl font-black tracking-tight text-foreground">
             Zapomenuté heslo
@@ -106,7 +101,7 @@ export default function ForgotPasswordPage() {
             Zpět na přihlášení
           </Link>
         </p>
-      </section>
+      </Card>
     </main>
   );
 }

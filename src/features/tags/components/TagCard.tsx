@@ -1,5 +1,6 @@
 import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import type { Tag } from "../types";
@@ -24,18 +25,11 @@ export default function TagCard({
   onRestore?: (tag: Tag) => void;
 }) {
   return (
-    <article
-      className="
-        group relative
-        flex min-h-36
-        flex-col justify-between
-        overflow-hidden
-        rounded-3xl
-        bg-surface
-        p-4
-        transition-colors
-        hover:bg-surface-hover
-      "
+    <Card
+      as="article"
+      interactive
+      padding="compact"
+      className="group relative flex min-h-36 flex-col justify-between overflow-hidden"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -168,6 +162,6 @@ export default function TagCard({
           </span>
         )}
       </div>
-    </article>
+    </Card>
   );
 }

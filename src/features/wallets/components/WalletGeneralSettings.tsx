@@ -8,6 +8,7 @@ import { CheckCircle2, Trash2 } from "lucide-react";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 import { ColorPicker } from "@/components/ui/ColorPicker";
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
@@ -90,9 +91,11 @@ export default function WalletGeneralSettings({
 
   return (
     <section>
-      <form
+      <Card
+        as="form"
+        edge="bleed"
         onSubmit={handleSubmit}
-        className="flex flex-col gap-6 rounded-l-3xl bg-surface px-4 py-6 md:px-6"
+        className="flex flex-col gap-6"
       >
         <Field label="Název peněženky" htmlFor="wallet-name">
           <input
@@ -160,7 +163,7 @@ export default function WalletGeneralSettings({
             Smazat peněženku
           </Button>
         </div>
-      </form>
+      </Card>
 
       <ConfirmationModal
         isOpen={isDeleteOpen}

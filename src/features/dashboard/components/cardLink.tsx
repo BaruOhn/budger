@@ -12,15 +12,19 @@ import { ArrowUpRight } from "lucide-react";
 export const DASHBOARD_CARD_LINK_CLASS =
   "inline-flex shrink-0 items-center gap-1 text-sm font-bold text-foreground-muted transition-colors hover:text-foreground";
 
-// Karta s odkazem na detail: celá je kliknutelná a při najetí zesvětlí.
-export const DASHBOARD_LINKED_CARD_CLASS =
-  "group/card relative transition-colors hover:bg-surface-hover";
+/*
+ * Karta s odkazem na detail: celá je kliknutelná (skupina pro posun
+ * šipky, kotva pro vrstvu odkazu). Zesvětlení při najetí dává
+ * `<Card interactive>`.
+ */
+export const DASHBOARD_LINKED_CARD_CLASS = "group/card relative";
 
 /**
  * Odkaz na detail karty jako šipka ↗ v pravém horním rohu (místo
  * textu „Detail ›“). Kliknutelná je celá karta: odkaz má neviditelnou
  * vrstvu `after:` přes kartu („roztažený odkaz“ – vnořené odkazy HTML
- * nedovoluje). Karta musí mít `DASHBOARD_LINKED_CARD_CLASS`; vlastní
+ * nedovoluje). Karta musí být `<Card interactive>` s
+ * `DASHBOARD_LINKED_CARD_CLASS`; vlastní
  * odkazy uvnitř karty potřebují `relative z-10`, aby zůstaly nad vrstvou.
  * Při najetí na kartu se šipka lehce posune ve svém směru (bez animace
  * při `motion-reduce`). Popisek pro čtečky je v `label`.

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 
 import { resetPassword } from "@/features/auth/actions";
@@ -54,7 +55,7 @@ export default function ResetPasswordForm({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
-      <section className="w-full max-w-md space-y-10 rounded-3xl bg-surface p-6 md:p-8">
+      <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
         <div className="text-center">
           <h1 className="text-3xl font-black tracking-tight text-foreground">
             Nové heslo
@@ -124,7 +125,7 @@ export default function ResetPasswordForm({
             Zpět na přihlášení
           </Link>
         </p>
-      </section>
+      </Card>
     </main>
   );
 }

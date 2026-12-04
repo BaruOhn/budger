@@ -30,7 +30,7 @@ export function ExpenseCategoriesCard({
   const transactionsHref = `/${walletId}/transakce?month=${monthKey}`;
 
   return (
-    <Card className={DASHBOARD_LINKED_CARD_CLASS}>
+    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Výdaje podle kategorií

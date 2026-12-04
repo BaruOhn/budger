@@ -9,6 +9,7 @@ import { signOut } from "next-auth/react";
 import PageHeader from "@/components/ui/PageHeader";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 
 import ChangePasswordForm from "./ChangePasswordForm";
@@ -90,16 +91,7 @@ export default function ProfileClientPage({
       <PageHeader title="Můj profil" />
 
       {/* Identita */}
-      <section
-        className="
-          relative
-          overflow-hidden
-          rounded-3xl
-          bg-surface
-          px-5 py-6
-          md:px-8 md:py-7
-        "
-      >
+      <Card className="relative overflow-hidden">
         <div
           aria-hidden
           className="
@@ -167,7 +159,7 @@ export default function ProfileClientPage({
             Měna · CZK
           </div>
         </div>
-      </section>
+      </Card>
 
       <ProfileForm initialData={initialData} />
 

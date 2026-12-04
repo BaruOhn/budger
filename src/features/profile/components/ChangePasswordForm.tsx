@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -56,15 +57,7 @@ export default function ChangePasswordForm() {
     <section>
       <SectionHeading title="Změna hesla" />
 
-      <form
-        onSubmit={handleSubmit}
-        className="
-          rounded-3xl
-          bg-surface
-          p-5
-          md:p-7
-        "
-      >
+      <Card as="form" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Současné heslo" htmlFor="changeCurrentPassword">
             <input
@@ -114,7 +107,7 @@ export default function ChangePasswordForm() {
             {isPending ? "Měním heslo..." : "Změnit heslo"}
           </Button>
         </div>
-      </form>
+      </Card>
     </section>
   );
 }

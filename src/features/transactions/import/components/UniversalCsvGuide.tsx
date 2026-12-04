@@ -1,3 +1,5 @@
+import Card from "@/components/ui/Card";
+
 export default function UniversalCsvGuide() {
   const exampleCsv = [
     "date;amount;type;note;counterparty;variableSymbol",
@@ -6,14 +8,7 @@ export default function UniversalCsvGuide() {
   ].join("\n");
 
   return (
-    <div
-      className="
-        rounded-3xl
-        bg-surface
-        p-5
-        md:p-6
-      "
-    >
+    <Card as="div">
       <div className="space-y-2">
         <h2 className="text-base font-black text-foreground">
           Jak připravit univerzální CSV
@@ -99,7 +94,7 @@ export default function UniversalCsvGuide() {
           {exampleCsv}
         </pre>
       </div>
-    </div>
+    </Card>
   );
 }
 

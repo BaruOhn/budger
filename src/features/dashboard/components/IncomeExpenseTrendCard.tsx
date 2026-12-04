@@ -197,7 +197,12 @@ export function IncomeExpenseTrendCard({
   return (
     // Karta je stejně vysoká jako Bilance vedle ní, graf vyplní zbytek.
     <Card className="flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/*
+       * Nadpis nahoře jako v kartě Bilance (items-start); přepínač je
+       * vyšší než řádek nadpisu, proto je posunutý nahoru (-mt-3, stejně
+       * jako šipka v Bilanci), aby byl s nadpisem na jedné ose.
+       */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Příjmy a výdaje
         </p>
@@ -205,7 +210,7 @@ export function IncomeExpenseTrendCard({
         <div
           role="group"
           aria-label="Období grafu"
-          className="flex rounded-full bg-surface-subtle p-1"
+          className="-mt-3 flex rounded-full bg-surface-subtle p-1"
         >
           {TREND_MONTH_OPTIONS.map((count) => (
             <button

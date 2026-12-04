@@ -1,5 +1,6 @@
 import { Edit2, RotateCcw, Trash2 } from "lucide-react";
 
+import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import { describeCategoryUsage } from "../categoryUsage";
@@ -28,14 +29,11 @@ export default function CategoryCard({
 }) {
   if (category.archived) {
     return (
-      <article
-        className="
-          flex min-h-36
-          flex-col justify-between
-          rounded-3xl
-          bg-surface-subtle
-          p-4
-        "
+      <Card
+        as="article"
+        padding="compact"
+        // Archivovaná kategorie na tlumeném podkladu.
+        className="flex min-h-36 flex-col justify-between bg-surface-subtle"
       >
         <div className="flex items-start justify-between gap-3">
           <CategoryIcon
@@ -94,21 +92,16 @@ export default function CategoryCard({
             {isRestorePending ? "Obnovuji..." : "Obnovit"}
           </button>
         </div>
-      </article>
+      </Card>
     );
   }
 
   return (
-    <article
-      className={cn(
-        "group relative",
-        "flex min-h-36",
-        "flex-col justify-between",
-        "rounded-3xl",
-        "bg-surface p-4",
-        "transition-colors",
-        "hover:bg-surface-hover",
-      )}
+    <Card
+      as="article"
+      interactive
+      padding="compact"
+      className="group relative flex min-h-36 flex-col justify-between"
     >
       <CategoryIcon icon={category.icon} color={category.color} size={42} />
 
@@ -182,6 +175,6 @@ export default function CategoryCard({
           <Trash2 size={16} aria-hidden />
         </button>
       </div>
-    </article>
+    </Card>
   );
 }

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -93,15 +94,7 @@ export default function ProfileForm({
     <section>
       <SectionHeading title="Osobní údaje" />
 
-      <form
-        onSubmit={handleSubmit}
-        className="
-          rounded-3xl
-          bg-surface
-          p-5
-          md:p-7
-        "
-      >
+      <Card as="form" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Jméno" htmlFor="firstName">
             <input
@@ -224,7 +217,7 @@ export default function ProfileForm({
             {isPending ? "Ukládám..." : "Uložit změny"}
           </Button>
         </div>
-      </form>
+      </Card>
     </section>
   );
 }
