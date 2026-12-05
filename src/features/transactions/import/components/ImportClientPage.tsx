@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import Select from "@/components/ui/form/Select";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import FileDropzone from "./FileDropzone";
@@ -87,8 +88,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
       <div className={`space-y-8 ${PAGE_GUTTER_RIGHT}`}>
         <section className="space-y-6">
           <Field label="Banka nebo formát" htmlFor="bank-select">
-            <select
-              id="bank-select"
+            <Select
               value={selectedBank}
               onChange={(event) => {
                 changeBank(event.target.value as ImportBankId);
@@ -99,16 +99,6 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
                  */
                 setFile(null);
               }}
-              className="
-              w-full
-              cursor-pointer
-              appearance-none
-              bg-transparent
-              pr-8
-              font-bold
-              text-foreground
-              outline-none
-            "
             >
               <option value="" disabled>
                 Vybrat banku
@@ -123,7 +113,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
                   {bank.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
 
           <FileDropzone

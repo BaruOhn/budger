@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
@@ -12,7 +13,6 @@ import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions
 import CategoryIconPickerView from "./CategoryIconPickerView";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 
-import { cn } from "@/lib/utils";
 import { DEFAULT_COLOR } from "@/lib/defaultColors";
 
 import { createCategory, updateCategory } from "../actions";
@@ -291,26 +291,13 @@ export default function CategoryModal({
             error={errors.name}
             description={`${name.length}/${MAX_CATEGORY_NAME_LENGTH} znaků`}
           >
-            <input
-              id="cat-name"
+            <TextInput
               value={name}
               onChange={(event) => handleNameChange(event.target.value)}
               disabled={isPending}
               maxLength={MAX_CATEGORY_NAME_LENGTH}
               data-autofocus
               required
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={
-                errors.name ? "cat-name-error" : "cat-name-description"
-              }
-              className={cn(
-                "w-full bg-transparent",
-                "font-bold text-foreground",
-                "outline-none",
-                "placeholder:text-foreground-disabled",
-                "disabled:cursor-not-allowed",
-                "disabled:opacity-60",
-              )}
               placeholder="Např. Fitness, Mazlíčci..."
             />
           </Field>

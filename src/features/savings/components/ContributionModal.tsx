@@ -6,8 +6,9 @@ import { useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import MoneyInput from "@/components/ui/form/MoneyInput";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
@@ -187,14 +188,8 @@ function ContributionForm({
         </div>
       </div>
 
-      <Field
-        label="Částka"
-        htmlFor="contrib-amount"
-        prefix="Kč"
-        prefixClassName="text-2xl"
-      >
-        <AmountInput
-          id="contrib-amount"
+      <Field label="Částka" htmlFor="contrib-amount">
+        <MoneyInput
           value={amount}
           onValueChange={setAmount}
           required
@@ -203,22 +198,14 @@ function ContributionForm({
       </Field>
 
       <Field label={texts.dateLabel} htmlFor="contrib-date">
-        <input
-          id="contrib-date"
+        <TextInput
           type="date"
           value={contributionDate}
           min={dateBounds.min}
           max={dateBounds.max}
           onChange={(event) => setContributionDate(event.target.value)}
           required
-          className="
-            w-full
-            bg-transparent
-            py-2
-            font-semibold
-            text-foreground
-            outline-none
-          "
+          className="font-semibold"
         />
       </Field>
 

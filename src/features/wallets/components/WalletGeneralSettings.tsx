@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 
@@ -98,8 +99,7 @@ export default function WalletGeneralSettings({
         className="flex flex-col gap-6"
       >
         <Field label="Název peněženky" htmlFor="wallet-name">
-          <input
-            id="wallet-name"
+          <TextInput
             type="text"
             value={name}
             maxLength={MAX_WALLET_NAME_LENGTH}
@@ -108,7 +108,7 @@ export default function WalletGeneralSettings({
               setFeedback(null);
             }}
             required
-            className="w-full bg-transparent text-lg font-bold text-foreground outline-none placeholder:text-foreground-disabled"
+            className="text-lg"
           />
         </Field>
 

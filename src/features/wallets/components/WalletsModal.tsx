@@ -6,6 +6,8 @@ import { Check, Copy, PackageOpen, Sparkles, Wallet } from "lucide-react";
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
+import Select from "@/components/ui/form/Select";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
@@ -143,22 +145,14 @@ function WalletModalContent({
         </div>
 
         <Field label="Název" htmlFor="walletName">
-          <input
-            id="walletName"
+          <TextInput
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Např. Osobní finance"
             required
             maxLength={MAX_WALLET_NAME_LENGTH}
-            className="
-              w-full
-              bg-transparent
-              text-lg font-bold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
+            className="text-lg"
           />
         </Field>
 
@@ -283,30 +277,18 @@ function WalletModalContent({
 
           {setupMode === "copy" && (
             <Field label="Zdrojová peněženka" htmlFor="source-wallet">
-              <select
-                id="source-wallet"
+              <Select
                 value={sourceWalletId}
                 onChange={(event) => setSourceWalletId(event.target.value)}
                 disabled={isPending}
                 required
-                className="
-            w-full
-            cursor-pointer
-            bg-transparent
-            py-2
-            font-bold
-            text-foreground
-            outline-none
-            disabled:cursor-not-allowed
-            disabled:opacity-60
-          "
               >
                 {sourceWallets.map((sourceWallet) => (
                   <option key={sourceWallet.id} value={sourceWallet.id}>
                     {sourceWallet.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           )}
         </fieldset>

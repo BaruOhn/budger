@@ -9,6 +9,7 @@ import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import { HEADING } from "@/components/ui/headings";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -140,13 +141,11 @@ export default function ProfileClientPage({
         }
       >
         <Field label="Pro potvrzení zadej heslo" htmlFor="deletePassword">
-          <input
-            id="deletePassword"
+          <TextInput
             type="password"
             value={deletePassword}
             onChange={(event) => setDeletePassword(event.target.value)}
             autoComplete="current-password"
-            className="w-full bg-transparent font-bold text-foreground outline-none placeholder:text-foreground-disabled"
           />
         </Field>
       </ConfirmationModal>

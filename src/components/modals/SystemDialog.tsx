@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 
 import type { DialogRequest } from "./dialog.types";
 
@@ -175,8 +176,7 @@ export default function SystemDialog({
           required={required}
           error={promptError}
         >
-          <input
-            id={promptInputId}
+          <TextInput
             type="text"
             value={promptValue}
             placeholder={placeholder}
@@ -185,10 +185,6 @@ export default function SystemDialog({
             // Předvyplněná hodnota se označí, aby šla rovnou přepsat.
             onFocus={(event) => event.target.select()}
             aria-required={required}
-            aria-invalid={Boolean(promptError)}
-            aria-describedby={
-              promptError ? `${promptInputId}-error` : undefined
-            }
             onChange={(event) => {
               setPromptValue(event.target.value);
 
@@ -196,14 +192,6 @@ export default function SystemDialog({
                 setPromptError(null);
               }
             }}
-            className="
-              w-full
-              bg-transparent
-              font-bold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
           />
         </Field>
       </form>

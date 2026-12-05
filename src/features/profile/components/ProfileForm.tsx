@@ -7,6 +7,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 import { normalizeEmail } from "@/features/auth/validation";
@@ -98,63 +99,36 @@ export default function ProfileForm({
       <Card as="form" edge="bleed" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Jméno" htmlFor="firstName">
-            <input
-              id="firstName"
+            <TextInput
               value={form.firstName}
               onChange={(event) => updateField("firstName", event.target.value)}
               required
               maxLength={80}
               autoComplete="given-name"
-              className="
-                w-full
-                bg-transparent
-                font-bold
-                text-foreground
-                outline-none
-                placeholder:text-foreground-disabled
-              "
               placeholder="Jméno"
             />
           </Field>
 
           <Field label="Příjmení" htmlFor="lastName">
-            <input
-              id="lastName"
+            <TextInput
               value={form.lastName}
               onChange={(event) => updateField("lastName", event.target.value)}
               required
               maxLength={80}
               autoComplete="family-name"
-              className="
-                w-full
-                bg-transparent
-                font-bold
-                text-foreground
-                outline-none
-                placeholder:text-foreground-disabled
-              "
               placeholder="Příjmení"
             />
           </Field>
 
           <div className="md:col-span-2">
             <Field label="E-mailová adresa" htmlFor="email">
-              <input
-                id="email"
+              <TextInput
                 type="email"
                 value={form.email}
                 onChange={(event) => updateField("email", event.target.value)}
                 required
                 maxLength={254}
                 autoComplete="email"
-                className="
-                  w-full
-                  bg-transparent
-                  font-bold
-                  text-foreground
-                  outline-none
-                  placeholder:text-foreground-disabled
-                "
                 placeholder="uzivatel@example.cz"
               />
             </Field>
@@ -166,8 +140,7 @@ export default function ProfileForm({
                 label="Současné heslo (pro změnu e-mailu)"
                 htmlFor="currentPassword"
               >
-                <input
-                  id="currentPassword"
+                <TextInput
                   type="password"
                   value={form.currentPassword}
                   onChange={(event) =>
@@ -175,14 +148,6 @@ export default function ProfileForm({
                   }
                   required
                   autoComplete="current-password"
-                  className="
-                    w-full
-                    bg-transparent
-                    font-bold
-                    text-foreground
-                    outline-none
-                    placeholder:text-foreground-disabled
-                  "
                 />
               </Field>
             </div>

@@ -6,10 +6,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { requestPasswordReset } from "@/features/auth/actions";
-import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
 
@@ -58,18 +58,11 @@ export default function ForgotPasswordPage() {
           )}
 
           <Field label="E-mailová adresa" htmlFor="email">
-            <input
-              id="email"
+            <TextInput
               name="email"
               type="email"
               autoComplete="email"
               required
-              className={cn(
-                "w-full bg-transparent",
-                "font-bold text-foreground",
-                "outline-none",
-                "placeholder:text-foreground-disabled",
-              )}
             />
           </Field>
 

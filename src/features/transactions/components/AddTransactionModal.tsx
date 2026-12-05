@@ -13,8 +13,10 @@ import type {
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import MoneyInput from "@/components/ui/form/MoneyInput";
+import TextInput from "@/components/ui/form/TextInput";
+import TextArea from "@/components/ui/form/TextArea";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 import Switch from "@/components/ui/Switch";
@@ -506,16 +508,8 @@ export default function AddTransactionModal({
             </InlineAlert>
           )}
 
-          <Field
-            label="Částka"
-            htmlFor="amount"
-            required
-            error={errors.amount}
-            prefix="Kč"
-            prefixClassName="text-3xl"
-          >
-            <AmountInput
-              id="amount"
+          <Field label="Částka" htmlFor="amount" required error={errors.amount}>
+            <MoneyInput
               disabled={isPending}
               data-autofocus
               value={amount}
@@ -524,8 +518,6 @@ export default function AddTransactionModal({
                 clearFieldError("amount");
               }}
               required
-              aria-invalid={Boolean(errors.amount)}
-              aria-describedby={errors.amount ? "amount-error" : undefined}
               className="text-3xl"
             />
           </Field>
@@ -536,25 +528,13 @@ export default function AddTransactionModal({
             required
             error={errors.date}
           >
-            <input
-              id="transaction-date"
+            <TextInput
               disabled={isPending}
               type="date"
               value={transactionDate}
               onChange={(event) => changeTransactionDate(event.target.value)}
               required
-              aria-invalid={Boolean(errors.date)}
-              aria-describedby={
-                errors.date ? "transaction-date-error" : undefined
-              }
-              className="
-              w-full
-              bg-transparent
-              py-2
-              font-semibold
-              text-foreground
-              outline-none
-            "
+              className="font-semibold"
             />
           </Field>
 
@@ -566,13 +546,9 @@ export default function AddTransactionModal({
           >
             <TransactionClassificationTrigger
               ref={classificationTriggerRef}
-              id="transaction-classification"
               category={selectedCategory}
               tags={selectedTagOptions}
               disabled={isPending}
-              ariaDescribedBy={
-                errors.category ? "transaction-classification-error" : undefined
-              }
               onOpen={openClassification}
             />
           </Field>
@@ -625,22 +601,13 @@ export default function AddTransactionModal({
           )}
 
           <Field label="Poznámka (volitelné)" htmlFor="note">
-            <textarea
-              id="note"
+            <TextArea
               disabled={isPending}
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={2}
               placeholder="Např. oběd s kolegy..."
-              className="
-              w-full resize-none
-              bg-transparent
-              py-2
-              font-semibold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
+              className="font-semibold"
             />
           </Field>
         </form>

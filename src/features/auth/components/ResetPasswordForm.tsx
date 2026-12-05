@@ -8,11 +8,11 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { resetPassword } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
 
@@ -78,19 +78,12 @@ export default function ResetPasswordForm({
           )}
 
           <Field label="Nové heslo" htmlFor="password">
-            <input
-              id="password"
+            <TextInput
               name="password"
               type="password"
               autoComplete="new-password"
               required
               minLength={PASSWORD_MIN_LENGTH}
-              className={cn(
-                "w-full bg-transparent",
-                "font-bold text-foreground",
-                "outline-none",
-                "placeholder:text-foreground-disabled",
-              )}
             />
           </Field>
 

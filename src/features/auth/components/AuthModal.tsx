@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 import { X } from "lucide-react";
@@ -82,27 +83,23 @@ export default function AuthModal({
           {error && <InlineAlert tone="danger">{error}</InlineAlert>}
 
           <Field label="E-mailová adresa" htmlFor="email">
-            <input
-              id="email"
+            <TextInput
               name="email"
               type="email"
               autoComplete="email"
               autoFocus
               required
-              className="w-full bg-transparent font-bold text-foreground outline-none placeholder:text-foreground-disabled"
             />
           </Field>
 
           <Field label="Heslo" htmlFor="password">
-            <input
-              id="password"
+            <TextInput
               name="password"
               type="password"
               autoComplete={isLogin ? "current-password" : "new-password"}
               required
               // Při přihlášení délku nehlídáme, starší účty mohou mít kratší heslo.
               minLength={isLogin ? undefined : PASSWORD_MIN_LENGTH}
-              className="w-full bg-transparent font-bold text-foreground outline-none placeholder:text-foreground-disabled"
             />
           </Field>
 

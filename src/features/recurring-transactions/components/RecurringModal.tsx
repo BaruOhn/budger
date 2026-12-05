@@ -6,8 +6,10 @@ import Modal from "@/components/modals/Modal";
 
 import { Button } from "@/components/ui/Button";
 
-import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
+import MoneyInput from "@/components/ui/form/MoneyInput";
+import Select from "@/components/ui/form/Select";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 
@@ -422,8 +424,7 @@ export default function RecurringModal({
             error={errors.name}
             description={`${label.length}/${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků`}
           >
-            <input
-              id="r-label"
+            <TextInput
               value={label}
               onChange={(event) => {
                 setLabel(event.target.value);
@@ -434,20 +435,6 @@ export default function RecurringModal({
               maxLength={MAX_RECURRING_TRANSACTION_NAME_LENGTH}
               data-autofocus
               required
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={
-                errors.name ? "r-label-error" : "r-label-description"
-              }
-              className="
-                w-full
-                bg-transparent
-                font-bold
-                text-foreground
-                outline-none
-                placeholder:text-foreground-disabled
-                disabled:cursor-not-allowed
-                disabled:opacity-60
-              "
               placeholder="Např. Nájem, Spotify..."
             />
           </Field>
@@ -457,11 +444,8 @@ export default function RecurringModal({
             htmlFor="r-amount"
             required
             error={errors.amount}
-            prefix="Kč"
-            prefixClassName="text-xl"
           >
-            <AmountInput
-              id="r-amount"
+            <MoneyInput
               value={amount}
               onValueChange={(value) => {
                 setAmount(value);
@@ -470,8 +454,6 @@ export default function RecurringModal({
               }}
               disabled={isPending}
               required
-              aria-invalid={Boolean(errors.amount)}
-              aria-describedby={errors.amount ? "r-amount-error" : undefined}
               className="text-xl"
             />
           </Field>
@@ -484,20 +466,15 @@ export default function RecurringModal({
           >
             <RecurringCategoryTrigger
               ref={categoryTriggerRef}
-              id="r-category-selection"
               category={selectedCategory}
               disabled={isPending}
-              ariaDescribedBy={
-                errors.category ? "r-category-selection-error" : undefined
-              }
               onOpen={openCategoryView}
             />
           </Field>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Opakování" htmlFor="r-freq">
-              <select
-                id="r-freq"
+              <Select
                 value={frequency}
                 onChange={(event) => {
                   setFrequency(event.target.value as RecurrenceFrequency);
@@ -510,24 +487,13 @@ export default function RecurringModal({
                   }));
                 }}
                 disabled={isPending}
-                className="
-        w-full
-        appearance-none
-        bg-transparent
-        pr-8
-        font-bold
-        text-foreground
-        outline-none
-        disabled:cursor-not-allowed
-        disabled:opacity-60
-      "
               >
                 {RECURRENCE_FREQUENCY_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
 
             <Field
@@ -536,8 +502,7 @@ export default function RecurringModal({
               required
               error={errors.nextDate}
             >
-              <input
-                id="r-date"
+              <TextInput
                 type="date"
                 min={isEditing ? undefined : today}
                 value={nextDate}
@@ -554,17 +519,6 @@ export default function RecurringModal({
                 }}
                 disabled={isPending}
                 required
-                aria-invalid={Boolean(errors.nextDate)}
-                aria-describedby={errors.nextDate ? "r-date-error" : undefined}
-                className="
-        w-full
-        bg-transparent
-        font-bold
-        text-foreground
-        outline-none
-        disabled:cursor-not-allowed
-        disabled:opacity-60
-      "
               />
             </Field>
           </div>
@@ -574,8 +528,7 @@ export default function RecurringModal({
             htmlFor="r-ends-at"
             error={errors.endsAt}
           >
-            <input
-              id="r-ends-at"
+            <TextInput
               type="date"
               min={minimumEndDate}
               value={endsAt}
@@ -585,17 +538,6 @@ export default function RecurringModal({
                 clearFieldError("endsAt");
               }}
               disabled={isPending}
-              aria-invalid={Boolean(errors.endsAt)}
-              aria-describedby={errors.endsAt ? "r-ends-at-error" : undefined}
-              className="
-                w-full
-                bg-transparent
-                font-bold
-                text-foreground
-                outline-none
-                disabled:cursor-not-allowed
-                disabled:opacity-60
-              "
             />
           </Field>
         </form>

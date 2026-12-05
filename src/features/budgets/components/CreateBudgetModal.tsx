@@ -20,9 +20,10 @@ import { BudgetCategoryOption, BudgetEditData } from "../types";
 import type { MonthKey } from "@/lib/history/period";
 
 import Modal from "@/components/modals/Modal";
-import AmountInput from "@/components/ui/AmountInput";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Switch from "@/components/ui/Switch";
 
@@ -190,35 +191,22 @@ export default function CreateBudgetModal({
          * popisek bez verzálek, pole bez rámečku, stejný stav při zaměření.
          */}
         <Field label="Název rozpočtu" htmlFor="budget-name">
-          <input
-            id="budget-name"
+          <TextInput
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Např. Rodinný rozpočet"
             required
-            className="
-              w-full
-              bg-transparent
-              font-bold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
           />
         </Field>
 
         <Field
           label={`Celkový rozpočet (${monthLabel})`}
           htmlFor="budget-total"
-          controlClassName="min-h-20"
-          prefix="Kč"
-          prefixClassName="text-3xl"
         >
-          <AmountInput
-            id="budget-total"
+          <MoneyInput
             value={totalAmount}
             onValueChange={setTotalAmount}
-            className="text-3xl"
+            className="min-h-20 text-3xl"
             required
           />
         </Field>
@@ -311,43 +299,19 @@ export default function CreateBudgetModal({
                     )}
                   </div>
 
-                  {/*
-                   * Stejný vzhled a zaměření jako `Field`, jen menší. Obal je
-                   * popisek pole: kliknutí kamkoli do něj zaměří pole (MOD1a);
-                   * jméno pole dává `aria-label`, ne text obalu.
-                   */}
-                  <label
-                    className={cn(
-                      "flex h-12 w-32 items-center",
-                      "rounded-3xl",
-                      "bg-surface-subtle px-3",
-                      "transition-[background-color,box-shadow]",
-                      "focus-within:bg-surface",
-                      "focus-within:ring-2",
-                      "focus-within:ring-inset",
-                      "focus-within:ring-focus-ring/60",
-                      "md:w-48",
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="text-sm font-black text-foreground-muted"
-                    >
-                      Kč
-                    </span>
-
-                    <AmountInput
-                      aria-label={`Limit kategorie ${category.name}`}
-                      value={categoryAmounts[category.id] ?? ""}
-                      onValueChange={(value) =>
-                        setCategoryAmounts((current) => ({
-                          ...current,
-                          [category.id]: value,
-                        }))
-                      }
-                      className="h-full px-2 text-base"
-                    />
-                  </label>
+                  {/* Menší pole částky v seznamu limitů (MOD1f). */}
+                  <MoneyInput
+                    compact
+                    className="w-32 md:w-48"
+                    aria-label={`Limit kategorie ${category.name}`}
+                    value={categoryAmounts[category.id] ?? ""}
+                    onValueChange={(value) =>
+                      setCategoryAmounts((current) => ({
+                        ...current,
+                        [category.id]: value,
+                      }))
+                    }
+                  />
                 </div>
               ))}
             </div>

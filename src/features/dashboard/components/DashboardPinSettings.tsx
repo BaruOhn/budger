@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import Select from "@/components/ui/form/Select";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
@@ -76,14 +77,6 @@ export default function DashboardPinSettings({
     });
   };
 
-  /*
-   * Vlastní šipka místo šipky prohlížeče: dlouhý text („Automaticky
-   * (naposledy upravený)“) pod ni vjížděl. Text má vpravo místo
-   * a zkrátí se na „…“ (N2).
-   */
-  const selectClassName =
-    "w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-1 pr-8 font-bold text-foreground outline-none disabled:cursor-wait disabled:opacity-60";
-
   return (
     <section>
       {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
@@ -98,8 +91,7 @@ export default function DashboardPinSettings({
           htmlFor="pinned-budget"
           description="Bez výběru se ukáže první rozpočet měsíce. Jiný měsíc připneš na stránce Rozpočty."
         >
-          <select
-            id="pinned-budget"
+          <Select
             value={pinnedBudgetId ?? AUTOMATIC}
             disabled={isPending || budgets.length === 0}
             onChange={(event) =>
@@ -107,7 +99,6 @@ export default function DashboardPinSettings({
                 setBudgetPinned(walletId, id, pinned),
               )
             }
-            className={selectClassName}
           >
             <option value={AUTOMATIC}>
               {budgets.length === 0
@@ -120,7 +111,7 @@ export default function DashboardPinSettings({
                 {budget.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
 
         <Field
@@ -128,8 +119,7 @@ export default function DashboardPinSettings({
           htmlFor="pinned-goal"
           description="Bez výběru se ukáže naposledy upravený cíl."
         >
-          <select
-            id="pinned-goal"
+          <Select
             value={pinnedGoalId ?? AUTOMATIC}
             disabled={isPending || goals.length === 0}
             onChange={(event) =>
@@ -137,7 +127,6 @@ export default function DashboardPinSettings({
                 setSavingsGoalPinned(walletId, id, pinned),
               )
             }
-            className={selectClassName}
           >
             <option value={AUTOMATIC}>
               {goals.length === 0
@@ -150,7 +139,7 @@ export default function DashboardPinSettings({
                 {goal.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
 
         <p

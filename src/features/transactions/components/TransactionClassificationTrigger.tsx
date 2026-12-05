@@ -3,13 +3,19 @@
 import { forwardRef } from "react";
 import { ChevronRight } from "lucide-react";
 
+import {
+  FIELD_SURFACE_CLASS_NAME,
+  useFieldControlProps,
+} from "@/components/ui/form/fieldControl";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 
 import type { TransactionCategoryOption, TransactionTagOption } from "../types";
 
 interface TransactionClassificationTriggerProps {
-  id: string;
+  // Id, popis a chybu dodá `Field` (MOD1f); vlastní hodnoty mají přednost.
+  id?: string;
 
   category: TransactionCategoryOption | null;
 
@@ -44,24 +50,23 @@ const TransactionClassificationTrigger = forwardRef<
   { id, category, tags, onOpen, disabled = false, ariaDescribedBy },
   ref,
 ) {
+  const fieldProps = useFieldControlProps({
+    id,
+    "aria-describedby": ariaDescribedBy,
+  });
+
   return (
     <button
       ref={ref}
-      id={id}
+      {...fieldProps}
       type="button"
       disabled={disabled}
-      aria-describedby={ariaDescribedBy}
       onClick={onOpen}
-      className="
-            flex min-h-12 w-full min-w-0
-            items-center gap-3
-            bg-transparent
-            pr-1
-            text-left
-            outline-none
-            disabled:cursor-not-allowed
-            disabled:opacity-60
-          "
+      // Tlačítko je samo šedou plochou pole (MOD1f).
+      className={cn(
+        FIELD_SURFACE_CLASS_NAME,
+        "flex items-center gap-3 text-left",
+      )}
     >
       {category ? (
         <CategoryIcon icon={category.icon} color={category.color} size={36} />

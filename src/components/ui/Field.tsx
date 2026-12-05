@@ -1,46 +1,34 @@
-import { Children, isValidElement, type ReactNode } from "react";
+"use client";
 
-import { ChevronDown } from "lucide-react";
+import { useId, useMemo, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import {
+  FieldControlContext,
+  type FieldControlContextValue,
+} from "./form/fieldControl";
+
 interface FieldProps {
   label: string;
+
+  // Prvek pole: `TextInput`, `TextArea`, `Select`, `MoneyInput` nebo tlačítko výběru.
   children: ReactNode;
 
+  // Pevné id prvku (jinak se vytvoří samo).
   htmlFor?: string;
   description?: ReactNode;
   error?: ReactNode;
   required?: boolean;
 
-  /*
-   * Text před polem (např. „Kč“). Leží nad polem a kliknutí propouští
-   * do něj; čtečka ho nečte (jméno pole dává popisek nad plochou).
-   * Velikost písma musí být stejná jako u pole (`prefixClassName`).
-   */
-  prefix?: string;
-  prefixClassName?: string;
-
   className?: string;
-  controlClassName?: string;
 }
 
-/*
- * Pole formuláře (MOD1a): šedá plocha je přímo samotný prvek – `input`,
- * `select`, `textarea` nebo tlačítko se roztáhne přes celou plochu a
- * odsazení má uvnitř sebe. Kliknutí kamkoli do plochy tak funguje
- * nativně (zaměření, výběr textu, nabídka data i výběru) bez skriptu.
+/**
+ * Popisek, popis a chyba pole (MOD1f). Šedou plochu kreslí sám prvek
+ * pole; `Field` mu přes kontext předá id (na něj ukazuje popisek),
+ * odkaz na popis nebo chybu a stav chyby – formuláře je nepíšou ručně.
  */
-const CONTROL_FILL_CLASS_NAME = cn(
-  "[&>:is(input,select,textarea,button)]:min-w-0",
-  "[&>:is(input,select,textarea,button)]:w-full",
-  "[&>:is(input,select,textarea,button)]:self-stretch",
-  "[&>:is(input,select,textarea,button)]:px-4",
-  "[&>textarea]:py-4",
-  // Místo pro vlastní šipku výběru, prohlížečová se skryje.
-  "[&>select]:appearance-none [&>select]:pr-12",
-);
-
 export function Field({
   label,
   children,
@@ -50,26 +38,38 @@ export function Field({
   error,
   required = false,
 
-  prefix,
-  prefixClassName,
-
   className,
-  controlClassName,
 }: FieldProps) {
-  const descriptionId = htmlFor ? `${htmlFor}-description` : undefined;
+  const generatedId = useId();
 
-  const errorId = htmlFor ? `${htmlFor}-error` : undefined;
+  const id = htmlFor ?? generatedId;
 
-  // Výběr dostane jednotnou šipku (dřív tři různé, u peněženky žádná).
-  const hasSelect = Children.toArray(children).some(
-    (child) => isValidElement(child) && child.type === "select",
+  const labelId = `${id}-label`;
+
+  const descriptionId = `${id}-description`;
+
+  const errorId = `${id}-error`;
+
+  const hasError = Boolean(error);
+
+  const describedBy = hasError
+    ? errorId
+    : description
+      ? descriptionId
+      : undefined;
+
+  const control = useMemo<FieldControlContextValue>(
+    () => ({ id, labelId, describedBy, invalid: hasError }),
+    [id, labelId, describedBy, hasError],
   );
 
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
       <label
-        htmlFor={htmlFor}
+        id={labelId}
+        htmlFor={id}
         className="
+          block
           text-sm font-extrabold
           text-foreground-muted
         "
@@ -86,62 +86,9 @@ export function Field({
         )}
       </label>
 
-      <div
-        data-invalid={error ? "true" : undefined}
-        className={cn(
-          "relative flex min-h-16",
-          "min-w-0 w-full",
-          "items-center",
-          "rounded-3xl",
-          "bg-surface-subtle",
-
-          CONTROL_FILL_CLASS_NAME,
-          /*
-           * Pole začíná za předponou: odsazení 1rem + šířka „Kč“ (1,2em
-           * písmem pole, s rezervou 1,25em) + mezera 0,75rem.
-           */
-          prefix && "[&>input]:pl-[calc(1.75rem+1.25em)]",
-
-          "transition-[background-color,box-shadow]",
-
-          /*
-           * Ring se vykresluje dovnitř prvku,
-           * takže ho scrollovací viewport
-           * nemůže oříznout.
-           */
-          "focus-within:bg-surface",
-          "focus-within:ring-2",
-          "focus-within:ring-inset",
-          "focus-within:ring-focus-ring/60",
-
-          error && ["bg-danger-subtle/40", "focus-within:ring-danger/70"],
-
-          controlClassName,
-        )}
-      >
-        {prefix && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute left-4",
-              "font-black text-foreground-muted",
-              prefixClassName,
-            )}
-          >
-            {prefix}
-          </span>
-        )}
-
+      <FieldControlContext.Provider value={control}>
         {children}
-
-        {hasSelect && (
-          <ChevronDown
-            size={20}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 text-foreground-muted"
-          />
-        )}
-      </div>
+      </FieldControlContext.Provider>
 
       {error ? (
         <p

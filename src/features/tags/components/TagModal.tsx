@@ -6,9 +6,9 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
-import { cn } from "@/lib/utils";
 import { DEFAULT_COLOR } from "@/lib/defaultColors";
 
 import { createTag, updateTag } from "../actions";
@@ -183,26 +183,13 @@ export default function TagModal({
           error={errors.name}
           description={`${name.length}/${MAX_TAG_NAME_LENGTH} znaků`}
         >
-          <input
-            id="tag-name"
+          <TextInput
             value={name}
             onChange={(event) => handleNameChange(event.target.value)}
             disabled={isPending}
             maxLength={MAX_TAG_NAME_LENGTH}
             data-autofocus
             required
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={
-              errors.name ? "tag-name-error" : "tag-name-description"
-            }
-            className={cn(
-              "w-full bg-transparent",
-              "font-bold text-foreground",
-              "outline-none",
-              "placeholder:text-foreground-disabled",
-              "disabled:cursor-not-allowed",
-              "disabled:opacity-60",
-            )}
             placeholder="Např. Dovolená, Vedlejšák..."
           />
         </Field>

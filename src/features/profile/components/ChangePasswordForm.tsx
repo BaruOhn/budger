@@ -7,20 +7,12 @@ import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 
 import { changePassword } from "../actions";
-
-const inputClassName = `
-  w-full
-  bg-transparent
-  font-bold
-  text-foreground
-  outline-none
-  placeholder:text-foreground-disabled
-`;
 
 export default function ChangePasswordForm() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -61,27 +53,23 @@ export default function ChangePasswordForm() {
       <Card as="form" edge="bleed" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Současné heslo" htmlFor="changeCurrentPassword">
-            <input
-              id="changeCurrentPassword"
+            <TextInput
               type="password"
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
               required
               autoComplete="current-password"
-              className={inputClassName}
             />
           </Field>
 
           <Field label="Nové heslo" htmlFor="changeNewPassword">
-            <input
-              id="changeNewPassword"
+            <TextInput
               type="password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
               required
               minLength={PASSWORD_MIN_LENGTH}
               autoComplete="new-password"
-              className={inputClassName}
             />
           </Field>
         </div>

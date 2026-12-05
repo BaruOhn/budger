@@ -8,8 +8,9 @@ import { ArrowLeft } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import TextInput from "@/components/ui/form/TextInput";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 
@@ -228,20 +229,11 @@ function SavingsGoalForm({
       </div>
 
       <Field label="Název cíle" htmlFor="goal-name">
-        <input
-          id="goal-name"
+        <TextInput
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
           placeholder="Např. Dovolená, auto..."
-          className="
-            w-full
-            bg-transparent
-            font-bold
-            text-foreground
-            outline-none
-            placeholder:text-foreground-disabled
-          "
         />
       </Field>
 
@@ -261,14 +253,8 @@ function SavingsGoalForm({
         disabled={isPending}
       />
 
-      <Field
-        label="Cílová částka"
-        htmlFor="target-amount"
-        prefix="Kč"
-        prefixClassName="text-2xl"
-      >
-        <AmountInput
-          id="target-amount"
+      <Field label="Cílová částka" htmlFor="target-amount">
+        <MoneyInput
           value={targetAmount}
           onValueChange={setTargetAmount}
           required
@@ -278,14 +264,8 @@ function SavingsGoalForm({
 
       {!goalToEdit && (
         <>
-          <Field
-            label="Počáteční vklad (volitelné)"
-            htmlFor="initial-deposit"
-            prefix="Kč"
-            prefixClassName="text-xl"
-          >
-            <AmountInput
-              id="initial-deposit"
+          <Field label="Počáteční vklad (volitelné)" htmlFor="initial-deposit">
+            <MoneyInput
               value={initialDeposit}
               onValueChange={setInitialDeposit}
               className="text-xl"
@@ -297,22 +277,14 @@ function SavingsGoalForm({
               label="Datum počátečního vkladu"
               htmlFor="initial-deposit-date"
             >
-              <input
-                id="initial-deposit-date"
+              <TextInput
                 type="date"
                 value={initialDepositDate}
                 min={dateBounds.min}
                 max={dateBounds.max}
                 onChange={(event) => setInitialDepositDate(event.target.value)}
                 required
-                className="
-                  w-full
-                  bg-transparent
-                  py-2
-                  font-semibold
-                  text-foreground
-                  outline-none
-                "
+                className="font-semibold"
               />
             </Field>
           )}
