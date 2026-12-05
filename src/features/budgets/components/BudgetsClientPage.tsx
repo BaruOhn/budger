@@ -153,7 +153,7 @@ export default function BudgetsClientPage({
     <>
       <PageHeader
         title="Rozpočty"
-        titleAddon={monthDropdown}
+        titleMonth={monthDropdown}
         rightContent={
           <PageActions>
             <PageActionButton icon={Plus} onClick={openCreate}>

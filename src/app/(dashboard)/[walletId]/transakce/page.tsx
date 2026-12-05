@@ -48,8 +48,9 @@ export default async function TransactionsPage({
               formOptions={data.formOptions}
             />
           }
-          titleAddon={
+          titleMonth={
             <MonthDropdown
+              preposition="za"
               value={period.key}
               options={period.availableMonths}
               searchParams={resolvedSearchParams}

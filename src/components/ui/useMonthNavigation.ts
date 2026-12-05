@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/history/period";
@@ -36,6 +36,10 @@ function createUrlSearchParams(
  * Přepnutí zobrazovaného měsíce přes parametr ?month= v URL.
  * Ostatní parametry stránky (filtry, stránkování) zůstanou zachované.
  * Používá ho MonthDropdown (výběr měsíce vedle nadpisu stránky).
+ *
+ * `month` je měsíc, na který se právě přechází (`useOptimistic`): ukáže
+ * se hned, ne až po načtení stránky, a další klik na šipku počítá od
+ * něj – dvě rychlá kliknutí tak posunou o dva měsíce (UX2-3).
  */
 export function useMonthNavigation(
   value: MonthKey,
@@ -46,8 +50,10 @@ export function useMonthNavigation(
 
   const [isPending, startTransition] = useTransition();
 
-  const navigateToMonth = (month: MonthKey) => {
-    if (month === value) {
+  const [month, setOptimisticMonth] = useOptimistic(value);
+
+  const navigateToMonth = (target: MonthKey) => {
+    if (target === month) {
       return;
     }
 
@@ -57,16 +63,17 @@ export function useMonthNavigation(
      * set odstraní i případné duplicitní
      * hodnoty month z původního URL.
      */
-    params.set(HISTORY_MONTH_QUERY_PARAM, month);
+    params.set(HISTORY_MONTH_QUERY_PARAM, target);
 
     const queryString = params.toString();
 
     const href = queryString ? `${pathname}?${queryString}` : pathname;
 
     startTransition(() => {
+      setOptimisticMonth(target);
       router.replace(href, { scroll: false });
     });
   };
 
-  return { isPending, navigateToMonth };
+  return { month, isPending, navigateToMonth };
 }

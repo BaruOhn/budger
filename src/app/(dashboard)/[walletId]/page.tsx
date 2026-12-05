@@ -123,8 +123,9 @@ export default async function HomePage({
       <PageHeader
         title="Přehled"
         rightContent={<AddTransactionAction walletId={walletId} />}
-        titleAddon={
+        titleMonth={
           <MonthDropdown
+            preposition="za"
             value={period.key}
             options={period.availableMonths}
             searchParams={resolvedSearchParams}

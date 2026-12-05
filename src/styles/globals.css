@@ -197,6 +197,16 @@
     background-color: var(--background);
   }
 
+  /*
+   * Tailwind 4 tlačítkům nastavuje běžnou šipku kurzoru (jako prohlížeč).
+   * V aplikaci má ručičku každé aktivní tlačítko; třídy jako
+   * `cursor-not-allowed` nebo `cursor-wait` ji dál přebijí.
+   */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   body {
     @apply min-h-dvh bg-background text-foreground antialiased;
 

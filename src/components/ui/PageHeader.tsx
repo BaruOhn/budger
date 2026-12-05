@@ -12,8 +12,11 @@ import { HEADING } from "@/components/ui/headings";
 interface PageHeaderProps {
   title: string;
 
-  // Prvek hned vedle nadpisu (např. výběr měsíce).
+  // Prvek hned vedle nadpisu (např. název konverzace asistenta).
   titleAddon?: ReactNode;
+
+  // Měsíc jako součást nadpisu – „Přehled za prosinec“ (UX2-3).
+  titleMonth?: ReactNode;
 
   rightContent?: ReactNode;
   children?: ReactNode;
@@ -30,6 +33,7 @@ interface PageHeaderProps {
 export default function PageHeader({
   title,
   titleAddon,
+  titleMonth,
   rightContent,
   children,
   className,
@@ -55,7 +59,10 @@ export default function PageHeader({
             </Link>
           )}
 
-          <h1 className={cn(HEADING.page, "truncate")}>{title}</h1>
+          <h1 className={cn(HEADING.page, "truncate")}>
+            {title}
+            {titleMonth && <> {titleMonth}</>}
+          </h1>
 
           {titleAddon}
         </div>

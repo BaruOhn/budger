@@ -14,7 +14,7 @@ import PageTabs from "@/components/ui/PageTabs";
  */
 export default function TransactionsPageHeader({
   walletId,
-  titleAddon,
+  titleMonth,
   actions,
 }: {
   walletId: string;
@@ -22,15 +22,15 @@ export default function TransactionsPageHeader({
   // Hlavní akce záložky (přidat transakci, novou pravidelnou platbu).
   actions?: ReactNode;
 
-  // Výběr měsíce u záložky Pohyby; pravidelné platby měsíc nemají.
-  titleAddon?: ReactNode;
+  // Měsíc v nadpisu u záložky Pohyby; pravidelné platby měsíc nemají.
+  titleMonth?: ReactNode;
 }) {
   const base = `/${walletId}/transakce`;
 
   return (
     <PageHeader
       title="Transakce"
-      titleAddon={titleAddon}
+      titleMonth={titleMonth}
       rightContent={
         <PageActions>
           <Link
