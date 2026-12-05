@@ -7,7 +7,15 @@ import { toNumber } from "@/lib/decimal";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { netSavedAmount } from "@/features/savings/goal-balance";
-import { isCategoryIconId } from "@/features/categories/category-icon-preset";
+import {
+  isCategoryIconId,
+  parseCategoryIconId,
+} from "@/features/categories/category-icon-preset";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
+import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import { parseTransactionType } from "@/lib/transaction-type";
+
+import { buildUpcomingPayments } from "./upcomingPayments";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
@@ -55,6 +63,9 @@ export async function getDashboardData({
   const showSavingsGoal = visibleCards.includes("savings-goal");
   const showTrend = visibleCards.includes("trend");
   const showExpenseCategories = visibleCards.includes("expense-categories");
+  const showUpcoming = visibleCards.includes("upcoming-payments");
+
+  const todayDateOnly = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
 
   const monthWhere = {
     walletId,
@@ -73,6 +84,7 @@ export async function getDashboardData({
     latestGoal,
     trend,
     expenseCategories,
+    upcomingPlans,
   ] = await Promise.all([
     showSummary
       ? prisma.transaction.groupBy({
@@ -151,6 +163,25 @@ export async function getDashboardData({
       : null,
 
     showExpenseCategories ? getExpenseCategoryShares(monthWhere) : null,
+
+    // Aktivní pravidelné platby pro kartu Nadcházející platby.
+    showUpcoming
+      ? prisma.recurringTransaction.findMany({
+          where: { walletId, status: "ACTIVE" },
+
+          select: {
+            id: true,
+            name: true,
+            amount: true,
+            type: true,
+            frequency: true,
+            anchorDate: true,
+            nextDate: true,
+            endsAt: true,
+            category: { select: { icon: true, color: true } },
+          },
+        })
+      : [],
   ]);
 
   // Součty z groupBy jako { typ, částka } pro společné výpočty.
@@ -300,6 +331,30 @@ export async function getDashboardData({
     budget,
 
     savingsGoal,
+
+    upcomingPayments: showUpcoming
+      ? buildUpcomingPayments(
+          upcomingPlans.map((plan) => {
+            const type = parseTransactionType(plan.type);
+
+            return {
+              id: plan.id,
+              name: plan.name,
+              amount: toNumber(plan.amount),
+              type,
+              frequency: plan.frequency,
+              anchorDate: plan.anchorDate,
+              nextDate: plan.nextDate,
+              endsAt: plan.endsAt,
+              categoryIcon: parseCategoryIconId(plan.category.icon, type),
+              categoryColor: plan.category.color,
+            };
+          }),
+          dateOnlyToUtcDate(todayDateOnly),
+        )
+      : null,
+
+    today: todayDateOnly,
 
     tip: visibleCards.includes("tip")
       ? "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější."

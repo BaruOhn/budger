@@ -16,6 +16,7 @@ import { BudgetOverview } from "@/features/dashboard/components/BudgetOverview";
 import { SavingsGoalCard } from "@/features/dashboard/components/SavingsGoalCard";
 
 import { TipCard } from "@/features/dashboard/components/TipCard";
+import { UpcomingPaymentsCard } from "@/features/dashboard/components/UpcomingPaymentsCard";
 
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 
@@ -102,6 +103,16 @@ export default async function HomePage({
         key="savings-goal"
         goal={data.savingsGoal}
         walletId={walletId}
+      />
+    ),
+
+    // Vlevo pod cílem – vyrovná sloupce (rozpočet vpravo bývá dlouhý).
+    data.upcomingPayments && (
+      <UpcomingPaymentsCard
+        key="upcoming-payments"
+        upcoming={data.upcomingPayments}
+        walletId={walletId}
+        today={data.today}
       />
     ),
   ].filter(Boolean);

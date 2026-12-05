@@ -1,3 +1,4 @@
+import type { UpcomingPayments } from "./upcomingPayments";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
 import type { DashboardCardId } from "./dashboardCards";
@@ -72,5 +73,12 @@ export interface DashboardData {
   expenseCategories: ExpenseCategoryShare[] | null;
   budget: DashboardBudget | null;
   savingsGoal: DashboardSavingsGoal | null;
+
+  // Pravidelné platby v příštích 30 dnech (UX2-5).
+  upcomingPayments: UpcomingPayments | null;
+
+  // Dnešní datum v časovém pásmu aplikace (YYYY-MM-DD).
+  today: string;
+
   tip: string | null;
 }

@@ -43,6 +43,7 @@ test("skryté a neznámé ID se ze zobrazených karet vynechají", () => {
     "month-summary",
     "expense-categories",
     "savings-goal",
+    "upcoming-payments",
     "tip",
   ]);
 });

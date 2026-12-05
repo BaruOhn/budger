@@ -6,6 +6,7 @@ import {
   ChartBarBig,
   ChartColumn,
   CheckCircle2,
+  CalendarClock,
   Lightbulb,
   PiggyBank,
   Scale,
@@ -29,6 +30,7 @@ const CARD_ICONS: Record<DashboardCardId, LucideIcon> = {
   "month-summary": Scale,
   budget: Target,
   "savings-goal": PiggyBank,
+  "upcoming-payments": CalendarClock,
   tip: Lightbulb,
 };
 

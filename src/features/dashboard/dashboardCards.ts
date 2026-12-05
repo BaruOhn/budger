@@ -32,6 +32,11 @@ export const DASHBOARD_CARDS = [
     name: "Cíl spoření",
     description: "Stav připnutého (jinak naposledy upraveného) cíle spoření.",
   },
+  {
+    id: "upcoming-payments",
+    name: "Nadcházející platby",
+    description: "Pravidelné platby v příštích 30 dnech a jejich součet.",
+  },
   { id: "tip", name: "Tip", description: "Krátká rada k hospodaření." },
 ] as const;
 
