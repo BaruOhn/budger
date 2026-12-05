@@ -5,6 +5,8 @@ import { useId, useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 import {
+  FIELD_HINT_CLASS,
+  FIELD_LABEL_CLASS,
   FieldControlContext,
   type FieldControlContextValue,
 } from "./form/fieldControl";
@@ -65,15 +67,7 @@ export function Field({
 
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
-      <label
-        id={labelId}
-        htmlFor={id}
-        className="
-          block
-          text-sm font-extrabold
-          text-foreground-muted
-        "
-      >
+      <label id={labelId} htmlFor={id} className={FIELD_LABEL_CLASS}>
         {label}
 
         {required && (
@@ -94,26 +88,13 @@ export function Field({
         <p
           id={errorId}
           role="alert"
-          className="
-            px-1
-            text-xs font-bold
-            leading-relaxed
-            text-danger
-          "
+          className="px-1 text-xs font-semibold leading-relaxed text-danger"
         >
           {error}
         </p>
       ) : (
         description && (
-          <p
-            id={descriptionId}
-            className="
-              px-1
-              text-xs font-semibold
-              leading-relaxed
-              text-foreground-muted
-            "
-          >
+          <p id={descriptionId} className={cn("px-1", FIELD_HINT_CLASS)}>
             {description}
           </p>
         )

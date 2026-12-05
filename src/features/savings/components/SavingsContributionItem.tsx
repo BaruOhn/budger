@@ -1,5 +1,4 @@
-import { Edit2, Trash2 } from "lucide-react";
-
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -10,26 +9,18 @@ import {
 } from "../savings-display";
 import { SavingsContributionItem as ItemType } from "../types";
 
-const actionButtonClassName = cn(
-  "flex size-9 items-center justify-center",
-  "rounded-3xl",
-  "text-foreground-muted",
-  "transition-colors",
-);
-
 /**
  * Vklad nebo výběr v detailu cíle – stejný řádek jako transakce
  * v seznamu Transakcí (ikona spoření, nadpis, podtitulek, částka).
  * Částka je z pohledu cíle: vklad ho zvětší (+, zeleně), výběr zmenší.
+ * Klik na řádek otevře úpravu, Smazat je v okně úpravy (rozhodnutí 27).
  */
 export default function SavingsContributionItem({
   item,
   onEdit,
-  onDelete,
 }: {
   item: ItemType;
   onEdit: () => void;
-  onDelete: () => void;
 }) {
   const isDeposit = item.type === "deposit";
 
@@ -40,54 +31,7 @@ export default function SavingsContributionItem({
 
   return (
     <li className="group relative bg-surface transition-colors hover:bg-surface-hover">
-      <div
-        className={cn(
-          "absolute right-4 top-1/2 z-10",
-          "flex -translate-y-1/2 items-center gap-1",
-          "rounded-3xl",
-          "bg-surface p-1",
-          "opacity-0",
-          "transition-opacity",
-          "group-hover:opacity-100",
-          "group-focus-within:opacity-100",
-        )}
-      >
-        <button
-          type="button"
-          onClick={onEdit}
-          className={cn(
-            actionButtonClassName,
-            "hover:bg-primary-subtle hover:text-primary",
-          )}
-          aria-label={`Upravit ${itemName}`}
-        >
-          <Edit2 size={16} />
-        </button>
-
-        <button
-          type="button"
-          onClick={onDelete}
-          className={cn(
-            actionButtonClassName,
-            "hover:bg-danger-subtle hover:text-danger",
-          )}
-          aria-label={`Smazat ${itemName}`}
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
-
-      <div
-        className={cn(
-          "grid min-h-20",
-          "grid-cols-[auto_minmax(0,1fr)_auto]",
-          "items-center gap-4",
-          "px-4 py-4 md:px-6",
-          "transition-[padding]",
-          "group-hover:pr-28",
-          "group-focus-within:pr-28",
-        )}
-      >
+      <div className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 md:px-6">
         {/* Stejná ikona jako u vkladů a výběrů v seznamu Transakcí. */}
         <CategoryIcon
           icon={SAVINGS_MOVEMENT_ICON}
@@ -96,26 +40,33 @@ export default function SavingsContributionItem({
         />
 
         <div className="min-w-0">
-          <p className="truncate text-base font-extrabold text-foreground">
+          {/* Tlačítko úpravy roztažené přes celý řádek. */}
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Upravit ${itemName}`}
+            className={cn(
+              ITEM_STRETCHED_CLASS,
+              "block max-w-full truncate text-left text-base font-extrabold text-foreground",
+            )}
+          >
             {title}
-          </p>
+          </button>
 
           <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
             {item.dateLabel}
           </p>
         </div>
 
-        <div className="shrink-0 text-right">
-          <p
-            className={cn(
-              "whitespace-nowrap text-base font-black md:text-lg",
-              isDeposit ? "text-success" : "text-foreground",
-            )}
-          >
-            {isDeposit ? "+ " : "− "}
-            {formatCurrency(item.amount)}
-          </p>
-        </div>
+        <p
+          className={cn(
+            "whitespace-nowrap text-right text-base font-black md:text-lg",
+            isDeposit ? "text-success" : "text-foreground",
+          )}
+        >
+          {isDeposit ? "+ " : "− "}
+          {formatCurrency(item.amount)}
+        </p>
       </div>
     </li>
   );

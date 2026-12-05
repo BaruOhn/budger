@@ -2,6 +2,8 @@ import { Pin, PinOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { ITEM_ACTION_BUTTON_CLASS } from "./ItemActions";
+
 /**
  * Připnutí položky (rozpočtu, cíle spoření) na Přehled – stejné
  * tlačítko na stránkách Rozpočty a Spoření (rozhodnutí 20).
@@ -37,12 +39,10 @@ export default function PinButton({
       aria-pressed={pinned}
       aria-label={label}
       title={label}
+      // Stejný vzhled jako akce u položek (ItemActions).
       className={cn(
-        "flex size-10 items-center justify-center rounded-full transition-colors",
-        "disabled:cursor-wait disabled:opacity-60",
-        pinned
-          ? "bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground"
-          : "bg-surface-subtle text-foreground-muted hover:bg-primary-subtle hover:text-primary",
+        ITEM_ACTION_BUTTON_CLASS,
+        pinned ? "text-primary" : "text-foreground-muted hover:text-foreground",
         className,
       )}
     >

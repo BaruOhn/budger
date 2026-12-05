@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  FIELD_HINT_CLASS,
+  FIELD_VALUE_CLASS,
+} from "@/components/ui/form/fieldControl";
 import React, { useId, useMemo, useState, useTransition } from "react";
 
 import { Grid2x2 } from "lucide-react";
@@ -257,14 +261,14 @@ export default function CreateBudgetModal({
             <div className="min-w-0">
               <p
                 id="budget-categories-label"
-                className="font-bold leading-tight text-foreground"
+                className={cn(FIELD_VALUE_CLASS, "leading-tight")}
               >
                 Detailní kategorie
               </p>
 
               <p
                 id="budget-categories-description"
-                className="text-balance text-xs font-semibold text-foreground-muted"
+                className={cn(FIELD_HINT_CLASS, "text-balance")}
               >
                 {useCategories
                   ? "Nastavit specifické limity pro každou kategorii"
@@ -301,7 +305,7 @@ export default function CreateBudgetModal({
                   />
 
                   <div className="min-w-0">
-                    <p className="truncate text-base font-extrabold text-foreground">
+                    <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
                       {category.name}
                     </p>
 

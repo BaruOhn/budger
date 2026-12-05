@@ -80,7 +80,8 @@ export default function SavingsGoalDetailClient({
     });
   };
 
-  const handleDeleteMovement = async (movementId: string) => {
+  // Vrací, zda se smazalo – okno úpravy se pak zavře.
+  const handleDeleteMovement = async (movementId: string): Promise<boolean> => {
     const confirmed = await dialog.confirm({
       title: "Smazat záznam?",
       description: "Vklad nebo výběr bude trvale odstraněn.",
@@ -90,7 +91,7 @@ export default function SavingsGoalDetailClient({
     });
 
     if (!confirmed) {
-      return;
+      return false;
     }
 
     const result = await deleteSavingsMovement(walletId, movementId);
@@ -101,7 +102,11 @@ export default function SavingsGoalDetailClient({
         description: result.error,
         tone: "danger",
       });
+
+      return false;
     }
+
+    return true;
   };
 
   return (
@@ -166,7 +171,6 @@ export default function SavingsGoalDetailClient({
               setMovementToEdit(item);
               setIsMovementModalOpen(true);
             }}
-            onDeleteContribution={handleDeleteMovement}
           />
         ) : (
           <EmptyState
@@ -202,6 +206,15 @@ export default function SavingsGoalDetailClient({
         goalId={goal.id}
         movementType={newMovementType}
         contributionToEdit={movementToEdit}
+        onDelete={
+          movementToEdit
+            ? async () => {
+                if (await handleDeleteMovement(movementToEdit.id)) {
+                  closeMovementModal();
+                }
+              }
+            : undefined
+        }
       />
     </>
   );

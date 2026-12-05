@@ -17,11 +17,9 @@ import { HEADING } from "@/components/ui/headings";
 export default function SavingsContributionGroup({
   group,
   onEditContribution,
-  onDeleteContribution,
 }: {
   group: SavingsContributionGroupType;
   onEditContribution: (item: SavingsContributionItemType) => void;
-  onDeleteContribution: (contributionId: string) => void;
 }) {
   // Kolik se za měsíc do cíle odložilo (vklady − výběry).
   const total = roundMoneyAmount(
@@ -64,7 +62,6 @@ export default function SavingsContributionGroup({
             key={item.id}
             item={item}
             onEdit={() => onEditContribution(item)}
-            onDelete={() => onDeleteContribution(item.id)}
           />
         ))}
       </ul>

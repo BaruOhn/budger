@@ -6,10 +6,12 @@ import AddTransactionModal from "./AddTransactionModal";
 import TransactionList from "./TransactionList";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import ContributionModal from "@/features/savings/components/ContributionModal";
 
 import {
   AddTransactionFormOptions,
   CategorizedTransactionItem,
+  SavingsMovementItem,
   TransactionGroup,
   TransactionItem,
 } from "@/features/transactions/types";
@@ -36,9 +38,15 @@ export default function TransactionsInteractivity({
   const [transactionToEdit, setTransactionToEdit] =
     useState<CategorizedTransactionItem | null>(null);
 
+  // Vklad nebo výběr ze spoření – upravuje se v okně pohybu spoření.
+  const [movementToEdit, setMovementToEdit] =
+    useState<SavingsMovementItem | null>(null);
+
+  // Klik na řádek (rozhodnutí 27): úprava transakce, nebo pohybu spoření.
   const handleEdit = (transaction: TransactionItem) => {
-    // Vklad a výběr se upravují na stránce Spoření (tlačítko u nich chybí).
     if (transaction.categoryId === null) {
+      setMovementToEdit(transaction);
+
       return;
     }
 
@@ -54,7 +62,8 @@ export default function TransactionsInteractivity({
 
   const dialog = useDialog();
 
-  const handleDelete = async (transactionId: string) => {
+  // Vrací, zda se smazalo – okno úpravy se pak zavře.
+  const handleDelete = async (transactionId: string): Promise<boolean> => {
     const confirmed = await dialog.confirm({
       title: "Smazat transakci?",
       description:
@@ -65,7 +74,7 @@ export default function TransactionsInteractivity({
     });
 
     if (!confirmed) {
-      return;
+      return false;
     }
 
     const result = await deleteTransaction(walletId, transactionId);
@@ -77,7 +86,11 @@ export default function TransactionsInteractivity({
         tone: "danger",
         confirmLabel: "Zavřít",
       });
+
+      return false;
     }
+
+    return true;
   };
 
   return (
@@ -85,7 +98,6 @@ export default function TransactionsInteractivity({
       <TransactionList
         groups={groups}
         onEdit={handleEdit}
-        onDelete={handleDelete}
         emptyState={emptyState}
       />
 
@@ -97,6 +109,37 @@ export default function TransactionsInteractivity({
           options={formOptions}
           walletId={walletId}
           transactionToEdit={transactionToEdit}
+          onDelete={
+            transactionToEdit
+              ? async () => {
+                  if (await handleDelete(transactionToEdit.id)) {
+                    closeModal();
+                  }
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {movementToEdit && (
+        <ContributionModal
+          key={movementToEdit.id}
+          isOpen
+          onClose={() => setMovementToEdit(null)}
+          walletId={walletId}
+          movementType={movementToEdit.type}
+          contributionToEdit={{
+            id: movementToEdit.id,
+            type: movementToEdit.type,
+            amount: Math.abs(movementToEdit.rawAmount),
+            rawDate: movementToEdit.date,
+            dateLabel: "",
+          }}
+          onDelete={async () => {
+            if (await handleDelete(movementToEdit.id)) {
+              setMovementToEdit(null);
+            }
+          }}
         />
       )}
     </>

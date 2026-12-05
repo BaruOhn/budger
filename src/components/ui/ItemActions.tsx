@@ -51,21 +51,27 @@ export const ITEM_STRETCHED_CLASS = cn(
   "focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus-ring",
 );
 
-const ICON_BUTTON_CLASS = cn(
+/*
+ * Kulatá ikona akce: podklad v barvě karty (`bg-surface`), takže je
+ * vidět i na zesvětlené položce při najetí; při najetí na samotnou ikonu
+ * u všech akcí stejný tmavší podklad. Akce se liší jen barvou ikony –
+ * smazání červeně, zapnuté připnutí fialově.
+ */
+export const ITEM_ACTION_BUTTON_CLASS = cn(
   "flex size-10 items-center justify-center rounded-full",
-  "bg-surface-subtle text-foreground-muted transition-colors",
+  "bg-surface transition-colors hover:bg-surface-active",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
   "disabled:cursor-wait disabled:opacity-60",
 );
 
 function iconButtonTone(action: ItemAction) {
   if (action.tone === "danger") {
-    return "hover:bg-danger-subtle hover:text-danger";
+    return "text-foreground-muted hover:text-danger";
   }
 
   return action.pressed
-    ? "bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground"
-    : "hover:bg-primary-subtle hover:text-primary";
+    ? "text-primary"
+    : "text-foreground-muted hover:text-foreground";
 }
 
 /**
@@ -91,7 +97,11 @@ export function ItemActionsMenu({
           {...triggerProps}
           type="button"
           aria-label={`Další akce: ${itemName}`}
-          className={cn(ICON_BUTTON_CLASS, "hover:bg-surface-hover", className)}
+          className={cn(
+            ITEM_ACTION_BUTTON_CLASS,
+            "text-foreground-muted hover:text-foreground",
+            className,
+          )}
         >
           <MoreHorizontal size={18} aria-hidden="true" />
         </button>
@@ -194,7 +204,7 @@ export default function ItemActions({
               aria-pressed={action.pressed}
               aria-label={action.ariaLabel}
               title={action.ariaLabel}
-              className={cn(ICON_BUTTON_CLASS, iconButtonTone(action))}
+              className={cn(ITEM_ACTION_BUTTON_CLASS, iconButtonTone(action))}
             >
               <Icon size={16} aria-hidden="true" />
             </button>

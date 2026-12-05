@@ -51,7 +51,7 @@ export interface CategorizedTransactionItem extends TransactionItemBase {
   savingsGoalName: null;
 }
 
-// Vklad do cíle spoření nebo výběr z něj – bez kategorie, upravuje se na stránce Spoření.
+// Vklad do cíle spoření nebo výběr z něj – bez kategorie, upravuje se v okně pohybu spoření (i z Transakcí).
 export interface SavingsMovementItem extends TransactionItemBase {
   type: SavingsMovementType;
   categoryId: null;

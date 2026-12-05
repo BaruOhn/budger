@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  FIELD_HINT_CLASS,
+  FIELD_LABEL_CLASS,
+  FIELD_VALUE_CLASS,
+} from "@/components/ui/form/fieldControl";
 import React, { useId, useState, useTransition } from "react";
 import { Check, Copy, PackageOpen, Sparkles } from "lucide-react";
 
@@ -199,9 +204,7 @@ function WalletModalContent({
 
           {/* Initial setup */}
           <fieldset className="space-y-3">
-            <legend className="text-sm font-extrabold text-foreground-muted">
-              Počáteční nastavení
-            </legend>
+            <legend className={FIELD_LABEL_CLASS}>Počáteční nastavení</legend>
 
             <div
               role="radiogroup"
@@ -327,11 +330,9 @@ function SetupOption({
       </span>
 
       <span className="min-w-0">
-        <span className="block text-sm font-black text-foreground">
-          {title}
-        </span>
+        <span className={cn("block", FIELD_VALUE_CLASS)}>{title}</span>
 
-        <span className="mt-1 block text-xs font-medium leading-relaxed text-foreground-muted">
+        <span className={cn("mt-1 block", FIELD_HINT_CLASS)}>
           {description}
         </span>
       </span>

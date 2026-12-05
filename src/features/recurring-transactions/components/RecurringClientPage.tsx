@@ -161,22 +161,23 @@ export default function RecurringClientPage({
     });
   };
 
+  // Vrací, zda se akce provedla – okno úpravy se pak zavře.
   const handleAction = async (
     item: RecurringTransaction,
     action: RecurringRowAction,
-  ) => {
+  ): Promise<boolean> => {
     /*
      * Zabrání několika souběžným změnám
      * vyvolaným opakovaným kliknutím.
      */
     if (pendingAction) {
-      return;
+      return false;
     }
 
     const confirmation = getActionConfirmation(item, action);
 
     if (confirmation && !(await dialog.confirm(confirmation))) {
-      return;
+      return false;
     }
 
     setPendingAction({
@@ -197,10 +198,19 @@ export default function RecurringClientPage({
         confirmLabel: "Zavřít",
       });
 
-      return;
+      return false;
     }
 
     router.refresh();
+
+    return true;
+  };
+
+  // Akce z patičky okna úpravy; po provedení se okno zavře.
+  const runModalAction = async (action: RecurringRowAction) => {
+    if (modalState.item && (await handleAction(modalState.item, action))) {
+      closeModal();
+    }
   };
 
   return (
@@ -247,15 +257,7 @@ export default function RecurringClientPage({
                         <RecurringRow
                           key={item.id}
                           item={item}
-                          pendingAction={
-                            pendingAction?.itemId === item.id
-                              ? pendingAction.action
-                              : null
-                          }
                           onEdit={() => openEdit(item)}
-                          onPause={() => handleAction(item, "pause")}
-                          onResume={() => handleAction(item, "resume")}
-                          onDelete={() => handleAction(item, "delete")}
                         />
                       ))}
                     </div>
@@ -288,6 +290,10 @@ export default function RecurringClientPage({
             item={modalState.item}
             walletId={walletId}
             categories={data.categories}
+            onPause={() => runModalAction("pause")}
+            onResume={() => runModalAction("resume")}
+            onDelete={() => runModalAction("delete")}
+            actionPending={pendingAction !== null}
           />
         )}
       </div>

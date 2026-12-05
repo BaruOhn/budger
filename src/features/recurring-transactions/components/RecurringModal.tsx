@@ -2,9 +2,10 @@
 
 import { useId, useMemo, useState, type FormEvent } from "react";
 
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Pause, Play } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
+import ModalFormFooter from "@/components/modals/ModalFormFooter";
 import { useSubView } from "@/components/modals/useSubView";
 import Calendar from "@/components/ui/Calendar";
 import PickerTile from "@/components/ui/form/PickerTile";
@@ -60,6 +61,15 @@ interface RecurringModalProps {
   walletId: string;
 
   categories: CategorySelectOption[];
+
+  /*
+   * Akce s uloženou platbou v patičce okna úpravy (rozhodnutí 27):
+   * pozastavení nebo obnovení podle stavu a odstranění.
+   */
+  onPause?: () => void;
+  onResume?: () => void;
+  onDelete?: () => void;
+  actionPending?: boolean;
 }
 
 interface RecurringFormErrors {
@@ -79,6 +89,10 @@ export default function RecurringModal({
   item,
   walletId,
   categories,
+  onPause,
+  onResume,
+  onDelete,
+  actionPending = false,
 }: RecurringModalProps) {
   const formId = useId();
   // Kategorie ve vlastním dílčím pohledu (rozhodnutí 25).
@@ -398,21 +412,34 @@ export default function RecurringModal({
          * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
          */
         subView.isForm && (
-          <Button
+          <ModalFormFooter
             key="submit"
-            variant="primary"
-            size="lg"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-            className="h-16 w-full text-lg"
+            disabled={isPending || actionPending}
+            actions={
+              item?.status === "ACTIVE" && onPause
+                ? [{ label: "Pozastavit", icon: Pause, onClick: onPause }]
+                : item?.status === "PAUSED" && onResume
+                  ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
+                  : []
+            }
+            onDelete={item ? onDelete : undefined}
+            deleteLabel="Odstranit"
           >
-            {isPending
-              ? "Ukládám..."
-              : isEditing
-                ? "Uložit změny"
-                : "Přidat pravidelnou platbu"}
-          </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              type="submit"
+              form={formId}
+              disabled={isPending || actionPending}
+              className="h-16 w-full text-lg"
+            >
+              {isPending
+                ? "Ukládám..."
+                : isEditing
+                  ? "Uložit změny"
+                  : "Přidat pravidelnou platbu"}
+            </Button>
+          </ModalFormFooter>
         )
       }
     >

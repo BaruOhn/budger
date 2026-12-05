@@ -43,10 +43,23 @@ export function useFieldLabelId() {
   return useContext(FieldControlContext)?.labelId;
 }
 
+/*
+ * Písmo formulářů (jedna sada pro všechna okna a formuláře):
+ * popisek pole, hodnota (pole, dlaždice, řádek s vypínačem) a nápověda.
+ * Výjimkou je jen velká částka (`MoneyInput`).
+ */
+export const FIELD_LABEL_CLASS =
+  "block text-sm font-bold text-foreground-muted";
+
+export const FIELD_VALUE_CLASS = "text-base font-semibold text-foreground";
+
+export const FIELD_HINT_CLASS =
+  "text-xs font-medium leading-relaxed text-foreground-muted";
+
 // Společný vzhled šedé plochy pole.
 const FIELD_SURFACE_BASE = cn(
   "min-h-16 w-full min-w-0 rounded-3xl bg-surface-subtle px-4",
-  "font-bold text-foreground",
+  FIELD_VALUE_CLASS,
   "transition-[background-color,box-shadow]",
   "disabled:cursor-not-allowed disabled:opacity-60",
 );
@@ -54,11 +67,13 @@ const FIELD_SURFACE_BASE = cn(
 /*
  * Plocha, která je sama prvkem (input, select, textarea, tlačítko).
  * Ring se kreslí dovnitř, takže ho posouvaný obsah okna neořízne.
+ * Při zaměření zůstává šedý podklad – světlejší `bg-surface` splýval
+ * s pozadím okna, zaměření ukazuje jen obrys.
  */
 export const FIELD_SURFACE_CLASS_NAME = cn(
   FIELD_SURFACE_BASE,
   "outline-none placeholder:text-foreground-disabled",
-  "focus:bg-surface focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
+  "focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
   "aria-[invalid=true]:bg-danger-subtle/40 aria-[invalid=true]:focus:ring-danger/70",
 );
 
@@ -69,6 +84,6 @@ export const FIELD_SURFACE_CLASS_NAME = cn(
 export const FIELD_SURFACE_WITHIN_CLASS_NAME = cn(
   FIELD_SURFACE_BASE,
   "has-disabled:cursor-not-allowed has-disabled:opacity-60",
-  "focus-within:bg-surface focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring/60",
+  "focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring/60",
   "has-[[aria-invalid=true]]:bg-danger-subtle/40 has-[[aria-invalid=true]]:focus-within:ring-danger/70",
 );

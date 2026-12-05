@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { useId, useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
+import ModalFormFooter from "@/components/modals/ModalFormFooter";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -32,7 +33,12 @@ interface ContributionModalProps {
   isOpen: boolean;
   onClose: () => void;
   walletId: string;
-  goalId: string;
+
+  // Cíl nového pohybu; při úpravě (např. z Transakcí) není potřeba.
+  goalId?: string;
+
+  // Smazat v patičce okna úpravy (rozhodnutí 27).
+  onDelete?: () => void;
 
   // Typ nového pohybu; při úpravě se bere z upravovaného záznamu.
   movementType: SavingsMovementType;
@@ -77,6 +83,7 @@ export default function ContributionModal({
   goalId,
   movementType,
   contributionToEdit,
+  onDelete,
 }: ContributionModalProps) {
   /*
    * Při každém otevření vytvoříme novou
@@ -99,6 +106,7 @@ export default function ContributionModal({
       goalId={goalId}
       movementType={movementType}
       contributionToEdit={contributionToEdit}
+      onDelete={onDelete}
     />
   );
 }
@@ -110,6 +118,7 @@ function ContributionForm({
   goalId,
   movementType,
   contributionToEdit,
+  onDelete,
 }: ContributionFormProps) {
   const type = contributionToEdit?.type ?? movementType;
 
@@ -159,7 +168,9 @@ function ContributionForm({
 
       const result = contributionToEdit
         ? await updateSavingsMovement(walletId, contributionToEdit.id, payload)
-        : await createSavingsMovement(walletId, goalId, { ...payload, type });
+        : goalId
+          ? await createSavingsMovement(walletId, goalId, { ...payload, type })
+          : { ok: false as const, error: "Chybí cíl spoření." };
 
       if (!result.ok) {
         setError(result.error);
@@ -202,20 +213,25 @@ function ContributionForm({
       }
       footer={
         subView.isForm && (
-          <Button
-            variant="primary"
-            size="lg"
-            type="submit"
-            form={formId}
+          <ModalFormFooter
+            onDelete={contributionToEdit ? onDelete : undefined}
             disabled={isPending}
-            className="h-16 w-full text-lg"
           >
-            {isPending
-              ? "Ukládám..."
-              : contributionToEdit
-                ? "Uložit změny"
-                : texts.submit}
-          </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              type="submit"
+              form={formId}
+              disabled={isPending}
+              className="h-16 w-full text-lg"
+            >
+              {isPending
+                ? "Ukládám..."
+                : contributionToEdit
+                  ? "Uložit změny"
+                  : texts.submit}
+            </Button>
+          </ModalFormFooter>
         )
       }
     >

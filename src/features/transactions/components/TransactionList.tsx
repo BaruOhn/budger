@@ -32,12 +32,10 @@ function getGroupTotal(transactions: TransactionItem[]): number {
 export default function TransactionList({
   groups,
   onEdit,
-  onDelete,
   emptyState,
 }: {
   groups: TransactionGroup[];
   onEdit: (transaction: TransactionItem) => void;
-  onDelete: (id: string) => void;
   emptyState?: ReactNode;
 }) {
   if (groups.length === 0 && emptyState) {
@@ -109,7 +107,6 @@ export default function TransactionList({
                   key={transaction.id}
                   transaction={transaction}
                   onEdit={() => onEdit(transaction)}
-                  onDelete={() => onDelete(transaction.id)}
                 />
               ))}
             </ul>

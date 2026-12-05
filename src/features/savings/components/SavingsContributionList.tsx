@@ -8,11 +8,9 @@ import {
 export default function SavingsContributionList({
   groups,
   onEditContribution,
-  onDeleteContribution,
 }: {
   groups: GroupType[];
   onEditContribution: (item: ItemType) => void;
-  onDeleteContribution: (id: string) => void;
 }) {
   return (
     // Dolní odsazení přidává stránka detailu (pb-12).
@@ -22,7 +20,6 @@ export default function SavingsContributionList({
           key={group.id}
           group={group}
           onEditContribution={onEditContribution}
-          onDeleteContribution={onDeleteContribution}
         />
       ))}
     </section>

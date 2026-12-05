@@ -12,6 +12,12 @@ import type {
 } from "../types";
 
 import Modal from "@/components/modals/Modal";
+import ModalFormFooter from "@/components/modals/ModalFormFooter";
+import {
+  FIELD_HINT_CLASS,
+  FIELD_LABEL_CLASS,
+  FIELD_VALUE_CLASS,
+} from "@/components/ui/form/fieldControl";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -52,8 +58,11 @@ interface AddTransactionModalProps {
   onClose: () => void;
   options: AddTransactionFormOptions;
   walletId: string;
-  // Jen příjem nebo výdaj; vklad a výběr se upravují na stránce Spoření.
+  // Jen příjem nebo výdaj; vklad a výběr mají okno pohybu spoření.
   transactionToEdit?: CategorizedTransactionItem | null;
+
+  // Smazat v patičce okna úpravy (rozhodnutí 27).
+  onDelete?: () => void;
 }
 
 export default function AddTransactionModal({
@@ -62,6 +71,7 @@ export default function AddTransactionModal({
   options,
   walletId,
   transactionToEdit,
+  onDelete,
 }: AddTransactionModalProps) {
   const formId = useId();
   // Kategorie a štítky ve vlastních dílčích pohledech (rozhodnutí 25).
@@ -476,21 +486,26 @@ export default function AddTransactionModal({
          * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
          */
         subView.isForm ? (
-          <Button
+          <ModalFormFooter
             key="submit"
-            variant="primary"
-            size="lg"
-            type="submit"
-            form={formId}
+            onDelete={transactionToEdit ? onDelete : undefined}
             disabled={isPending}
-            className="h-16 w-full text-lg"
           >
-            {isPending
-              ? "Ukládám..."
-              : transactionToEdit
-                ? "Uložit změny"
-                : "Uložit transakci"}
-          </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              type="submit"
+              form={formId}
+              disabled={isPending}
+              className="h-16 w-full text-lg"
+            >
+              {isPending
+                ? "Ukládám..."
+                : transactionToEdit
+                  ? "Uložit změny"
+                  : "Uložit transakci"}
+            </Button>
+          </ModalFormFooter>
         ) : subView.view === "tags" ? (
           <Button
             key="done"
@@ -584,11 +599,11 @@ export default function AddTransactionModal({
 
           {transactionType === "expense" && eligibleBudgets.length > 0 && (
             <fieldset disabled={isPending} className="space-y-3">
-              <legend className="text-sm font-extrabold text-foreground-muted">
+              <legend className={FIELD_LABEL_CLASS}>
                 Zahrnutí do rozpočtů
               </legend>
 
-              <p className="text-sm font-semibold text-foreground-muted">
+              <p className={FIELD_HINT_CLASS}>
                 Transakce se zahrnuje automaticky podle své kategorie.
               </p>
 
@@ -600,11 +615,11 @@ export default function AddTransactionModal({
                     // Řádek s vypínačem jako jinde v aplikaci (MOD1a).
                     <div
                       key={budget.id}
-                      className="flex items-center justify-between gap-4 rounded-3xl bg-surface-subtle px-4 py-3"
+                      className="flex min-h-16 items-center justify-between gap-4 rounded-3xl bg-surface-subtle px-4 py-2"
                     >
                       <span
                         id={`budget-include-${budget.id}`}
-                        className="text-sm font-bold text-foreground"
+                        className={FIELD_VALUE_CLASS}
                       >
                         {budget.label}
                       </span>
@@ -628,7 +643,6 @@ export default function AddTransactionModal({
               onChange={(event) => setNote(event.target.value)}
               rows={2}
               placeholder="Např. oběd s kolegy..."
-              className="font-semibold"
             />
           </Field>
         </form>

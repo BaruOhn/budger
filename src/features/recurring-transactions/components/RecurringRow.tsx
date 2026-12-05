@@ -1,4 +1,6 @@
-import { CalendarDays, Edit2, Pause, Play, Trash2 } from "lucide-react";
+import { CalendarDays } from "lucide-react";
+
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
@@ -44,30 +46,19 @@ function formatDateOnly(value: DateOnlyString): string {
   });
 }
 
+/**
+ * Řádek pravidelné platby (rozhodnutí 27): klik kamkoli otevře okno
+ * úpravy; Pozastavit / Obnovit a Odstranit jsou v něm. Stav je vidět
+ * jako odznak. Řádek nemá vlastní ikony akcí.
+ */
 export default function RecurringRow({
   item,
-  pendingAction,
   onEdit,
-  onPause,
-  onResume,
-  onDelete,
 }: {
   item: RecurringTransaction;
-
-  pendingAction: RecurringRowAction | null;
-
   onEdit: () => void;
-  onPause: () => void;
-  onResume: () => void;
-  onDelete: () => void;
 }) {
   const isIncome = item.type === "income";
-
-  const isPending = pendingAction !== null;
-
-  const canPause = item.status === "ACTIVE";
-
-  const canResume = item.status === "PAUSED";
 
   const nextPaymentDate = formatDateOnly(item.nextDate);
 
@@ -89,17 +80,7 @@ export default function RecurringRow({
         "md:gap-4 md:px-6",
       )}
     >
-      <div
-        className={cn(
-          "flex min-w-0 flex-1",
-          "items-center gap-4",
-          "transition-[padding]",
-
-          "md:group-hover:pr-36",
-
-          "md:group-focus-within:pr-36",
-        )}
-      >
+      <div className={cn("flex min-w-0 flex-1", "items-center gap-4")}>
         <CategoryIcon
           icon={item.categoryIcon}
           color={item.categoryColor}
@@ -107,9 +88,18 @@ export default function RecurringRow({
         />
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-extrabold text-foreground">
+          {/* Tlačítko úpravy roztažené přes celý řádek. */}
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Upravit platbu ${item.label}`}
+            className={cn(
+              ITEM_STRETCHED_CLASS,
+              "block max-w-full truncate text-left text-base font-extrabold text-foreground",
+            )}
+          >
             {item.label}
-          </p>
+          </button>
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span
@@ -174,126 +164,6 @@ export default function RecurringRow({
             {formatCurrency(item.amount)}
           </p>
         </div>
-      </div>
-
-      <div
-        className={cn(
-          /*
-           * Na dotykových zařízeních jsou
-           * akce viditelné v běžném toku.
-           */
-          "flex shrink-0 items-center gap-1",
-          "rounded-3xl",
-          "bg-surface p-1",
-
-          /*
-           * Na větších obrazovkách se zobrazí
-           * při hoveru nebo práci s klávesnicí.
-           */
-          "md:absolute md:right-4 md:top-1/2 md:z-10",
-          "md:-translate-y-1/2",
-          "md:opacity-0",
-          "md:transition-opacity",
-          "md:group-hover:opacity-100",
-          "md:group-focus-within:opacity-100",
-        )}
-        aria-busy={isPending}
-      >
-        <button
-          type="button"
-          onClick={onEdit}
-          disabled={isPending}
-          className={cn(
-            "flex size-9 items-center justify-center",
-            "rounded-3xl",
-            "text-foreground-muted",
-            "transition-colors",
-            "hover:bg-primary-subtle",
-            "hover:text-primary",
-            "focus-visible:outline-none",
-            "focus-visible:ring-2",
-            "focus-visible:ring-focus-ring",
-            "disabled:cursor-not-allowed",
-            "disabled:opacity-50",
-          )}
-          aria-label={`Upravit platbu ${item.label}`}
-          title="Upravit"
-        >
-          <Edit2 size={16} aria-hidden />
-        </button>
-
-        {canPause && (
-          <button
-            type="button"
-            onClick={onPause}
-            disabled={isPending}
-            className={cn(
-              "flex size-9 items-center justify-center",
-              "rounded-3xl",
-              "text-foreground-muted",
-              "transition-colors",
-              "hover:bg-primary-subtle",
-              "hover:text-primary",
-              "focus-visible:outline-none",
-              "focus-visible:ring-2",
-              "focus-visible:ring-focus-ring",
-              "disabled:cursor-not-allowed",
-              "disabled:opacity-50",
-            )}
-            aria-label={`Pozastavit platbu ${item.label}`}
-            title="Pozastavit"
-          >
-            <Pause size={16} aria-hidden />
-          </button>
-        )}
-
-        {canResume && (
-          <button
-            type="button"
-            onClick={onResume}
-            disabled={isPending}
-            className={cn(
-              "flex size-9 items-center justify-center",
-              "rounded-3xl",
-              "text-foreground-muted",
-              "transition-colors",
-              "hover:bg-success-subtle",
-              "hover:text-success",
-              "focus-visible:outline-none",
-              "focus-visible:ring-2",
-              "focus-visible:ring-focus-ring",
-              "disabled:cursor-not-allowed",
-              "disabled:opacity-50",
-            )}
-            aria-label={`Obnovit platbu ${item.label}`}
-            title="Obnovit"
-          >
-            <Play size={16} aria-hidden />
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={isPending}
-          className={cn(
-            "flex size-9 items-center justify-center",
-            "rounded-3xl",
-            "text-foreground-muted",
-            "transition-colors",
-            "hover:bg-danger-subtle",
-            "hover:text-danger",
-            "focus-visible:outline-none",
-            "focus-visible:ring-2",
-            "focus-visible:ring-danger/40",
-            "disabled:cursor-not-allowed",
-            "disabled:opacity-50",
-          )}
-          aria-label={`Odstranit platbu ${item.label}`}
-          title="Odstranit"
-        >
-          <Trash2 size={16} aria-hidden />
-        </button>
       </div>
     </div>
   );
