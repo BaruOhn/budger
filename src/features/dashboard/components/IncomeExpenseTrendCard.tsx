@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import {
@@ -22,10 +23,8 @@ import {
   formatCurrency,
 } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
-import { cn } from "@/lib/utils";
 
 import {
-  TREND_MONTH_OPTIONS,
   getEffectiveTrendMonthCount,
   type TrendMonth,
   type TrendMonthCount,
@@ -208,28 +207,12 @@ export function IncomeExpenseTrendCard({
           Příjmy a výdaje
         </p>
 
-        <div
-          role="group"
-          aria-label="Období grafu"
-          className="-mt-3 flex rounded-full bg-surface-subtle p-1"
-        >
-          {TREND_MONTH_OPTIONS.map((count) => (
-            <button
-              key={count}
-              type="button"
-              aria-pressed={monthCount === count}
-              onClick={() => setMonthCount(count)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
-                monthCount === count
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-foreground-muted hover:text-foreground",
-              )}
-            >
-              {count} měsíců
-            </button>
-          ))}
-        </div>
+        <TrendPeriodControl
+          ariaLabel="Období grafu"
+          value={monthCount}
+          onChange={setMonthCount}
+          className="-mt-3"
+        />
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">

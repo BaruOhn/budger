@@ -13,12 +13,16 @@ export interface SegmentedOption<T extends string> {
 
   disabled?: boolean;
   title?: string;
+
+  // Jméno volby, která má jen ikonu (seznam / mřížka) – zároveň užší pilulka.
+  ariaLabel?: string;
 }
 
 /**
  * Přepínač mezi několika volbami (MOD1a) – Výdaj / Příjem, 6 / 12 měsíců,
  * seznam / mřížka. Vybraná volba je světlá „pilulka“ na šedém podkladu.
- * `fullWidth` rozdělí šířku rovným dílem (formuláře v oknech).
+ * `fullWidth` rozdělí šířku rovným dílem (formuláře v oknech). Používají
+ * ho okna i stránky (MOD1e), vlastní kopie přepínače už v kódu nejsou.
  */
 export default function SegmentedControl<T extends string>({
   options,
@@ -58,11 +62,16 @@ export default function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={isActive}
             disabled={isDisabled}
-            title={option.title}
+            title={option.title ?? option.ariaLabel}
+            aria-label={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
-              "rounded-full text-sm font-bold transition-[background-color,color,box-shadow]",
-              fullWidth ? "flex-1 py-2.5" : "px-4 py-1.5",
+              "inline-flex items-center justify-center rounded-full text-sm font-bold transition-[background-color,color,box-shadow]",
+              fullWidth
+                ? "flex-1 py-2.5"
+                : option.ariaLabel
+                  ? "px-2.5 py-1.5"
+                  : "px-4 py-1.5",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
               isActive

@@ -5,10 +5,8 @@ import { useCallback, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
-import {
-  TREND_MONTH_OPTIONS,
-  type TrendMonthCount,
-} from "@/features/dashboard/trend";
+import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
+import { type TrendMonthCount } from "@/features/dashboard/trend";
 import { formatMonthKey } from "@/lib/charts/monthChartFormat";
 import { registerTrendChart } from "@/lib/charts/registerTrendChart";
 import { chartDisplayColor, displayColor } from "@/lib/displayColor";
@@ -18,7 +16,6 @@ import {
   formatCurrency,
 } from "@/lib/formatters";
 import Card from "@/components/ui/Card";
-import { cn } from "@/lib/utils";
 
 import type { GoalHistoryMonth } from "../goalHistory";
 import { HEADING } from "@/components/ui/headings";
@@ -147,28 +144,11 @@ export default function SavingsGoalHistoryCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={HEADING.section}>Vývoj</h2>
 
-        <div
-          role="group"
-          aria-label="Období grafu vývoje"
-          className="flex rounded-full bg-surface-subtle p-1"
-        >
-          {TREND_MONTH_OPTIONS.map((count) => (
-            <button
-              key={count}
-              type="button"
-              aria-pressed={monthCount === count}
-              onClick={() => setMonthCount(count)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
-                monthCount === count
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-foreground-muted hover:text-foreground",
-              )}
-            >
-              {count} měsíců
-            </button>
-          ))}
-        </div>
+        <TrendPeriodControl
+          ariaLabel="Období grafu vývoje"
+          value={monthCount}
+          onChange={setMonthCount}
+        />
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">

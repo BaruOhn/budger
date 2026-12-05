@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
 import EmptyState from "@/components/ui/EmptyState";
 import InlineAlert from "@/components/ui/InlineAlert";
 import {
@@ -13,7 +14,6 @@ import {
 } from "@/components/ui/useMonthNavigation";
 import {
   TREND_MAX_MONTHS,
-  TREND_MONTH_OPTIONS,
   getEffectiveTrendMonthCount,
   getTrailingMonthKeys,
   type TrendMonthCount,
@@ -275,28 +275,11 @@ export default function CategoryTrendChart({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className={HEADING.card}>{title}</h3>
 
-        <div
-          role="group"
-          aria-label="Období grafu kategorií"
-          className="flex rounded-full bg-surface-subtle p-1"
-        >
-          {TREND_MONTH_OPTIONS.map((count) => (
-            <button
-              key={count}
-              type="button"
-              aria-pressed={monthCount === count}
-              onClick={() => setMonthCount(count)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
-                monthCount === count
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-foreground-muted hover:text-foreground",
-              )}
-            >
-              {count} měsíců
-            </button>
-          ))}
-        </div>
+        <TrendPeriodControl
+          ariaLabel="Období grafu kategorií"
+          value={monthCount}
+          onChange={setMonthCount}
+        />
       </div>
 
       {isStacked && visible && (

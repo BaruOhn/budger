@@ -1,70 +1,42 @@
 "use client";
 
-import { Grid2X2, List, type LucideIcon } from "lucide-react";
+import { Grid2X2, List } from "lucide-react";
+
+import SegmentedControl, { type SegmentedOption } from "./SegmentedControl";
 
 export type ViewMode = "list" | "grid";
 
-interface ViewModeToggleProps {
-  value: ViewMode;
-  onChange: (value: ViewMode) => void;
-}
-
-const VIEW_OPTIONS: { value: ViewMode; label: string; icon: LucideIcon }[] = [
-  { value: "list", label: "Zobrazit jako seznam", icon: List },
-  { value: "grid", label: "Zobrazit jako mřížku", icon: Grid2X2 },
+// Jen ikony – jméno volby dostane čtečka i bublina přes `ariaLabel`.
+const VIEW_OPTIONS: readonly SegmentedOption<ViewMode>[] = [
+  {
+    value: "list",
+    label: <List size={18} aria-hidden="true" />,
+    ariaLabel: "Zobrazit jako seznam",
+  },
+  {
+    value: "grid",
+    label: <Grid2X2 size={18} aria-hidden="true" />,
+    ariaLabel: "Zobrazit jako mřížku",
+  },
 ];
 
+/**
+ * Seznam / mřížka u kategorií a štítků – společný `SegmentedControl`
+ * (MOD1e), dřív vlastní přepínač s hranatými tlačítky.
+ */
 export default function ViewModeToggle({
   value,
   onChange,
-}: ViewModeToggleProps) {
+}: {
+  value: ViewMode;
+  onChange: (value: ViewMode) => void;
+}) {
   return (
-    <div
-      role="group"
-      aria-label="Způsob zobrazení"
-      className="
-        inline-flex
-        items-center
-        rounded-2xl
-        bg-surface-subtle
-        p-1
-      "
-    >
-      {VIEW_OPTIONS.map((option) => {
-        const Icon = option.icon;
-        const isActive = value === option.value;
-
-        return (
-          <button
-            key={option.value}
-            type="button"
-            title={option.label}
-            aria-label={option.label}
-            aria-pressed={isActive}
-            onClick={() => onChange(option.value)}
-            className={`
-              flex size-9
-              items-center justify-center
-              rounded-xl
-              transition-colors
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-primary/40
-              ${
-                isActive
-                  ? "bg-surface text-primary shadow-sm"
-                  : `
-                    text-foreground-muted
-                    hover:bg-surface-hover
-                    hover:text-foreground
-                  `
-              }
-            `}
-          >
-            <Icon size={18} />
-          </button>
-        );
-      })}
-    </div>
+    <SegmentedControl
+      ariaLabel="Způsob zobrazení"
+      options={VIEW_OPTIONS}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

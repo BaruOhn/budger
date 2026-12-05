@@ -10,6 +10,9 @@ import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
+import SegmentedControl, {
+  type SegmentedOption,
+} from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 
@@ -48,9 +51,10 @@ interface TransactionsChartCardProps {
   searchParams: SearchParamsSnapshot;
 }
 
-const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
+// Příjmy zeleně jako ve formulářích (rozhodnutí 19).
+const TYPE_OPTIONS: readonly SegmentedOption<TransactionType>[] = [
   { value: "expense", label: "Výdaje" },
-  { value: "income", label: "Příjmy" },
+  { value: "income", label: "Příjmy", tone: "success" },
 ];
 
 /**
@@ -108,28 +112,12 @@ export default function TransactionsChartCard({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className={HEADING.section}>Podle kategorií</h2>
 
-        <div
-          role="group"
-          aria-label="Typ transakcí v grafu"
-          className="flex rounded-full bg-surface-subtle p-1"
-        >
-          {TYPE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={type === option.value}
-              onClick={() => onTypeChange(option.value)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
-                type === option.value
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-foreground-muted hover:text-foreground",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel="Typ transakcí v grafu"
+          value={type}
+          onChange={onTypeChange}
+          options={TYPE_OPTIONS}
+        />
       </div>
 
       {items.length === 0 ? (
