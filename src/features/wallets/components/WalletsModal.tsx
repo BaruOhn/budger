@@ -9,6 +9,7 @@ import React, { useId, useState, useTransition } from "react";
 import { Check, Copy, PackageOpen, Sparkles } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -147,8 +148,12 @@ function WalletModalContent({
     });
   };
 
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({ name, color, setupMode, sourceWalletId });
+
   return (
     <Modal
+      isDirty={isDirty}
       isOpen
       onClose={onClose}
       closeOnEscape={!isPending}

@@ -2,7 +2,16 @@ import { Pin, PinOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import { ITEM_ACTION_BUTTON_CLASS } from "./ItemActions";
+/*
+ * Kulatá ikona akce v hlavičce detailu: podklad v barvě karty, při najetí
+ * tmavší; zapnuté připnutí fialovou ikonou.
+ */
+const PIN_BUTTON_CLASS = cn(
+  "flex size-10 items-center justify-center rounded-full",
+  "bg-surface transition-colors hover:bg-surface-active",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+  "disabled:cursor-wait disabled:opacity-60",
+);
 
 /**
  * Připnutí položky (rozpočtu, cíle spoření) na Přehled – stejné
@@ -39,9 +48,8 @@ export default function PinButton({
       aria-pressed={pinned}
       aria-label={label}
       title={label}
-      // Stejný vzhled jako akce u položek (ItemActions).
       className={cn(
-        ITEM_ACTION_BUTTON_CLASS,
+        PIN_BUTTON_CLASS,
         pinned ? "text-primary" : "text-foreground-muted hover:text-foreground",
         className,
       )}

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Pin } from "lucide-react";
 
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 

@@ -77,7 +77,7 @@ export default function BudgetCarryOverList({
 
             {canCarryOver(item) ? (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => onCarryOver(item)}
                 disabled={pendingId !== null}

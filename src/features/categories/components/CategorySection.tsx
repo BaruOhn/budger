@@ -16,11 +16,7 @@ export default function CategorySection({
   emptyMessage,
   categories,
   viewMode,
-  onEdit,
-  onDelete,
-  onRestore,
-  pendingDeleteId,
-  pendingRestoreId,
+  onOpen,
   headerAction,
 }: {
   label: string;
@@ -28,15 +24,8 @@ export default function CategorySection({
   categories: Category[];
   viewMode: ViewMode;
 
-  onEdit?: (category: Category) => void;
-
-  onDelete?: (category: Category) => void;
-
-  onRestore?: (category: Category) => void;
-
-  pendingDeleteId?: string | null;
-
-  pendingRestoreId?: string | null;
+  // Klik na kategorii (rozhodnutí 27): úprava, nebo obnovení archivované.
+  onOpen: (category: Category) => void;
 
   headerAction?: ReactNode;
 }) {
@@ -62,11 +51,7 @@ export default function CategorySection({
               <CategoryRow
                 key={category.id}
                 category={category}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onRestore={onRestore}
-                isDeletePending={pendingDeleteId === category.id}
-                isRestorePending={pendingRestoreId === category.id}
+                onOpen={onOpen}
               />
             ))}
           </div>
@@ -83,11 +68,7 @@ export default function CategorySection({
             <CategoryCard
               key={category.id}
               category={category}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onRestore={onRestore}
-              isDeletePending={pendingDeleteId === category.id}
-              isRestorePending={pendingRestoreId === category.id}
+              onOpen={onOpen}
             />
           ))}
         </div>

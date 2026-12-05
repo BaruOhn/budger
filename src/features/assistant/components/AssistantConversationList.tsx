@@ -1,6 +1,6 @@
 "use client";
 
-import { Edit2, MessageSquare, Trash2 } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -13,17 +13,17 @@ interface AssistantConversationListProps {
   activeConversationId: string | null;
   isLoading: boolean;
   onSelectConversation: (conversationId: string) => void;
-  onRenameConversation: (conversation: AssistantConversationListItem) => void;
-  onDeleteConversation: (conversationId: string) => void;
 }
 
+/**
+ * Historie konverzací (rozhodnutí 27): klik na konverzaci ji otevře;
+ * přejmenování a smazání jsou v okně Upravit u otevřené konverzace.
+ */
 export default function AssistantConversationList({
   conversations,
   activeConversationId,
   isLoading,
   onSelectConversation,
-  onRenameConversation,
-  onDeleteConversation,
 }: AssistantConversationListProps) {
   if (isLoading) {
     return (
@@ -96,48 +96,6 @@ export default function AssistantConversationList({
                 </div>
               </div>
             </button>
-
-            <div
-              className={cn(
-                "flex justify-end gap-1 px-3 pb-2",
-                "opacity-100 transition-opacity",
-                "sm:opacity-0",
-                "sm:group-hover:opacity-100",
-                "sm:group-focus-within:opacity-100",
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => onRenameConversation(conversation)}
-                className={cn(
-                  "flex size-8 items-center justify-center",
-                  "rounded-3xl text-foreground-muted",
-                  "transition-colors",
-                  "hover:bg-primary-subtle",
-                  "hover:text-primary",
-                )}
-                aria-label={`Přejmenovat konverzaci ${conversation.title}`}
-                title="Přejmenovat"
-              >
-                <Edit2 size={14} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onDeleteConversation(conversation.id)}
-                className={cn(
-                  "flex size-8 items-center justify-center",
-                  "rounded-3xl text-foreground-muted",
-                  "transition-colors",
-                  "hover:bg-danger-subtle",
-                  "hover:text-danger",
-                )}
-                aria-label={`Smazat konverzaci ${conversation.title}`}
-                title="Smazat"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
           </li>
         );
       })}

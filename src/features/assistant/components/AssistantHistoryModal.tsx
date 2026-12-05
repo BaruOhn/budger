@@ -13,8 +13,6 @@ interface AssistantHistoryModalProps {
   isLoading: boolean;
   onClose: () => void;
   onSelectConversation: (conversationId: string) => void;
-  onRenameConversation: (conversation: AssistantConversationListItem) => void;
-  onDeleteConversation: (conversationId: string) => void;
 }
 
 export default function AssistantHistoryModal({
@@ -24,14 +22,13 @@ export default function AssistantHistoryModal({
   isLoading,
   onClose,
   onSelectConversation,
-  onRenameConversation,
-  onDeleteConversation,
 }: AssistantHistoryModalProps) {
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Předchozí konverzace"
+      size="lg"
       closeButtonLabel="Zavřít historii"
       // Dlouhý seznam se posouvá uvnitř okna, které nepřesáhne 44rem.
       className="md:max-h-[min(80dvh,44rem)]"
@@ -41,8 +38,6 @@ export default function AssistantHistoryModal({
         activeConversationId={activeConversationId}
         isLoading={isLoading}
         onSelectConversation={onSelectConversation}
-        onRenameConversation={onRenameConversation}
-        onDeleteConversation={onDeleteConversation}
       />
     </Modal>
   );

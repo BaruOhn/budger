@@ -1,6 +1,6 @@
 "use client";
 
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import { formatCurrency } from "@/lib/formatters";
 import { addsToWallet } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";

@@ -129,7 +129,7 @@ export default function FileDropzone({
             </p>
 
             <Button
-              variant="outline"
+              variant="secondary"
               className="pointer-events-none mt-6 w-auto px-8"
             >
               Vybrat soubor

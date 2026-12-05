@@ -173,7 +173,7 @@ export function ImportReviewToolbar({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={onSelectVisibleRows}
           disabled={visibleCount === 0}
           className="

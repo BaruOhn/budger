@@ -2,7 +2,10 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 
-import Modal from "@/components/modals/Modal";
+import { Archive } from "lucide-react";
+
+import Modal, { modalItemActions } from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -39,6 +42,13 @@ interface CategoryModalProps {
   category?: Category | null;
 
   walletId: string;
+
+  /*
+   * Akce s uloženou položkou v patičce okna úpravy (rozhodnutí 27):
+   * používanou jde jen archivovat, nepoužitou trvale smazat.
+   */
+  onArchive?: () => void;
+  onDelete?: () => void;
 }
 
 interface CategoryFormErrors {
@@ -52,6 +62,8 @@ export default function CategoryModal({
   onSaved,
   category,
   walletId,
+  onArchive,
+  onDelete,
 }: CategoryModalProps) {
   const formId = useId();
   // Ikona a barva ve vlastních dílčích pohledech (rozhodnutí 25).
@@ -186,8 +198,20 @@ export default function CategoryModal({
     subView.back();
   };
 
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({ type, name, icon, color });
+
   return (
     <Modal
+      isDirty={isDirty}
+      headerActions={modalItemActions({
+        actions:
+          isEditing && onArchive
+            ? [{ label: "Archivovat", icon: Archive, onClick: onArchive }]
+            : [],
+        onDelete: isEditing ? onDelete : undefined,
+        disabled: isPending,
+      })}
       isOpen={isOpen}
       onClose={handleClose}
       size="md"

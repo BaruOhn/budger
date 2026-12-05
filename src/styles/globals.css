@@ -189,6 +189,18 @@
 }
 
 @layer base {
+  /*
+   * Podklad vedlejšího tlačítka: na stránce barva stránky, v okně barva
+   * pole (`surface-subtle`) – podklad stránky byl na okně moc tmavý.
+   */
+  :root {
+    --button-secondary-bg: var(--background);
+  }
+
+  [data-modal-root] {
+    --button-secondary-bg: var(--surface-subtle);
+  }
+
   * {
     @apply border-border;
   }

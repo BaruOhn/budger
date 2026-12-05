@@ -2,7 +2,10 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 
-import Modal from "@/components/modals/Modal";
+import { Archive } from "lucide-react";
+
+import Modal, { modalItemActions } from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -30,6 +33,13 @@ interface TagModalProps {
 
   tag?: Tag | null;
   walletId: string;
+
+  /*
+   * Akce s uloženou položkou v patičce okna úpravy (rozhodnutí 27):
+   * používanou jde jen archivovat, nepoužitou trvale smazat.
+   */
+  onArchive?: () => void;
+  onDelete?: () => void;
 }
 
 interface TagFormErrors {
@@ -43,6 +53,8 @@ export default function TagModal({
   onSaved,
   tag,
   walletId,
+  onArchive,
+  onDelete,
 }: TagModalProps) {
   const formId = useId();
   const isEditing = Boolean(tag);
@@ -144,8 +156,20 @@ export default function TagModal({
     });
   };
 
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({ name, color });
+
   return (
     <Modal
+      isDirty={isDirty}
+      headerActions={modalItemActions({
+        actions:
+          isEditing && onArchive
+            ? [{ label: "Archivovat", icon: Archive, onClick: onArchive }]
+            : [],
+        onDelete: isEditing ? onDelete : undefined,
+        disabled: isPending,
+      })}
       isOpen={isOpen}
       onClose={handleClose}
       size="sm"

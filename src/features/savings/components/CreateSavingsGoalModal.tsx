@@ -6,8 +6,8 @@ import { useId, useMemo, useState, useTransition } from "react";
 
 import { CalendarDays } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
-import ModalFormFooter from "@/components/modals/ModalFormFooter";
+import Modal, { modalItemActions } from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -195,8 +195,23 @@ function SavingsGoalForm({
   };
 
   // Stav formuláře zůstává v této komponentě, výběr ikony ho nesmaže.
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({
+    name,
+    icon,
+    color,
+    targetAmount,
+    initialDeposit,
+    initialDepositDate,
+  });
+
   return (
     <Modal
+      isDirty={isDirty}
+      headerActions={modalItemActions({
+        onDelete: goalToEdit ? onDelete : undefined,
+        disabled: isPending,
+      })}
       isOpen={isOpen}
       onClose={onClose}
       closeOnEscape={!isPending}
@@ -216,25 +231,20 @@ function SavingsGoalForm({
       backLabel="Zpět do formuláře cíle"
       footer={
         subView.isForm && (
-          <ModalFormFooter
-            onDelete={goalToEdit ? onDelete : undefined}
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
             disabled={isPending}
+            className="h-16 w-full text-lg"
           >
-            <Button
-              variant="primary"
-              size="lg"
-              type="submit"
-              form={formId}
-              disabled={isPending}
-              className="h-16 w-full text-lg"
-            >
-              {isPending
-                ? "Ukládám..."
-                : goalToEdit
-                  ? "Uložit změny"
-                  : "Vytvořit cíl"}
-            </Button>
-          </ModalFormFooter>
+            {isPending
+              ? "Ukládám..."
+              : goalToEdit
+                ? "Uložit změny"
+                : "Vytvořit cíl"}
+          </Button>
         )
       }
     >

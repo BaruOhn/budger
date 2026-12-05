@@ -106,9 +106,10 @@ export default function CategoriesInteractivity({
     router.refresh();
   };
 
-  const handleDelete = async (category: Category) => {
+  // Vrací, zda se provedlo – okno úpravy se pak zavře.
+  const handleDelete = async (category: Category): Promise<boolean> => {
     if (pendingDeleteId || pendingRestoreId) {
-      return;
+      return false;
     }
 
     const activeRecurringCount = category.usage.activeRecurringTransactions;
@@ -124,7 +125,7 @@ export default function CategoriesInteractivity({
         confirmLabel: "Rozumím",
       });
 
-      return;
+      return false;
     }
 
     const willBeArchived = category.usage.total > 0;
@@ -159,7 +160,7 @@ export default function CategoriesInteractivity({
     });
 
     if (!confirmed) {
-      return;
+      return false;
     }
 
     setPendingDeleteId(category.id);
@@ -176,10 +177,21 @@ export default function CategoriesInteractivity({
         confirmLabel: "Zavřít",
       });
 
-      return;
+      return false;
     }
 
     router.refresh();
+
+    return true;
+  };
+
+  // Archivace / smazání z okna úpravy; po provedení se okno zavře.
+  const runModalDelete = async () => {
+    const item = modalState.category;
+
+    if (item && (await handleDelete(item))) {
+      closeModal();
+    }
   };
 
   const handleRestore = async (category: Category) => {
@@ -240,9 +252,7 @@ export default function CategoriesInteractivity({
             emptyMessage="Zatím žádné kategorie výdajů."
             categories={data.expense}
             viewMode={viewMode}
-            onEdit={openEditModal}
-            onDelete={handleDelete}
-            pendingDeleteId={pendingDeleteId}
+            onOpen={openEditModal}
             headerAction={
               <ViewModeToggle value={viewMode} onChange={setViewMode} />
             }
@@ -253,9 +263,7 @@ export default function CategoriesInteractivity({
             emptyMessage="Zatím žádné kategorie příjmů."
             categories={data.income}
             viewMode={viewMode}
-            onEdit={openEditModal}
-            onDelete={handleDelete}
-            pendingDeleteId={pendingDeleteId}
+            onOpen={openEditModal}
           />
         </>
       ) : (
@@ -331,8 +339,7 @@ export default function CategoriesInteractivity({
                   emptyMessage="Žádné archivované kategorie výdajů."
                   categories={data.archivedExpense}
                   viewMode={viewMode}
-                  onRestore={handleRestore}
-                  pendingRestoreId={pendingRestoreId}
+                  onOpen={handleRestore}
                 />
               )}
 
@@ -342,8 +349,7 @@ export default function CategoriesInteractivity({
                   emptyMessage="Žádné archivované kategorie příjmů."
                   categories={data.archivedIncome}
                   viewMode={viewMode}
-                  onRestore={handleRestore}
-                  pendingRestoreId={pendingRestoreId}
+                  onOpen={handleRestore}
                 />
               )}
             </div>
@@ -368,6 +374,16 @@ export default function CategoriesInteractivity({
           onClose={closeModal}
           onSaved={handleSaved}
           walletId={walletId}
+          onArchive={
+            modalState.category && modalState.category.usage.total > 0
+              ? () => runModalDelete()
+              : undefined
+          }
+          onDelete={
+            modalState.category && modalState.category.usage.total === 0
+              ? () => runModalDelete()
+              : undefined
+          }
         />
       )}
     </div>

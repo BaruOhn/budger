@@ -1,6 +1,6 @@
 import { CalendarDays } from "lucide-react";
 
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 

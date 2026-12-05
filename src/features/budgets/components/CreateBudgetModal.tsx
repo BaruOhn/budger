@@ -23,8 +23,8 @@ import { BudgetCategoryOption, BudgetEditData } from "../types";
 
 import type { MonthKey } from "@/lib/history/period";
 
-import Modal from "@/components/modals/Modal";
-import ModalFormFooter from "@/components/modals/ModalFormFooter";
+import Modal, { modalItemActions } from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
@@ -187,8 +187,21 @@ export default function CreateBudgetModal({
     });
   };
 
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({
+    name,
+    totalAmount,
+    useCategories,
+    categoryAmounts,
+  });
+
   return (
     <Modal
+      isDirty={isDirty}
+      headerActions={modalItemActions({
+        onDelete: budgetToEdit ? onDelete : undefined,
+        disabled: isPending,
+      })}
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
@@ -198,10 +211,41 @@ export default function CreateBudgetModal({
       // Standardní hlavička a tlačítko v pevné patičce (MOD1b).
       title={budgetToEdit ? "Upravit rozpočet" : "Nový rozpočet"}
       footer={
-        <ModalFormFooter
-          onDelete={budgetToEdit ? onDelete : undefined}
-          disabled={isPending}
-        >
+        /*
+         * Stav rozdělení je v pevné patičce nad tlačítkem (rozhodnutí 28),
+         * aby byl vidět i při posouvání dlouhého seznamu limitů. Mění se při
+         * psaní, proto zdvořilé oznámení („status“), ne přerušující („alert“).
+         */
+        <div className="flex flex-col gap-4">
+          {useCategories && (
+            <InlineAlert
+              role="status"
+              tone={
+                stats.overAllocated > 0
+                  ? "danger"
+                  : stats.remaining === 0
+                    ? "success"
+                    : "info"
+              }
+            >
+              {stats.overAllocated > 0 ? (
+                <>
+                  Limity překračují rozpočet o{" "}
+                  <strong className="font-black">
+                    {formatCurrency(stats.overAllocated)}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  Zbývá rozdělit{" "}
+                  <strong className="font-black">
+                    {formatCurrency(stats.remaining)}
+                  </strong>{" "}
+                  z {formatCurrency(stats.total)}
+                </>
+              )}
+            </InlineAlert>
+          )}
           <Button
             variant="primary"
             size="lg"
@@ -216,7 +260,7 @@ export default function CreateBudgetModal({
                 ? "Uložit změny"
                 : "Vytvořit rozpočet"}
           </Button>
-        </ModalFormFooter>
+        </div>
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -302,16 +346,21 @@ export default function CreateBudgetModal({
         {/* Kategorie */}
         {useCategories && (
           <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
-            <div className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto pr-2">
+            {/*
+             * Bez vlastního posuvníku (rozhodnutí 28) – posouvá se celý
+             * obsah okna, dva posuvníky v sobě se špatně ovládaly. Řádky
+             * jsou nižší, aby se jich do okna vešlo víc.
+             */}
+            <div className="flex flex-col divide-y divide-border">
               {visibleCategories.map((category) => (
                 <div
                   key={category.id}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
                 >
                   <CategoryIcon
                     icon={category.icon}
                     color={category.color}
-                    size={40}
+                    size={32}
                   />
 
                   <div className="min-w-0">
@@ -352,38 +401,6 @@ export default function CreateBudgetModal({
                 </div>
               ))}
             </div>
-
-            {/*
-             * Stav rozdělení jako ostatní hlášky (MOD1a); mění se při psaní,
-             * proto zdvořilé oznámení (status), ne přerušující (alert).
-             */}
-            <InlineAlert
-              role="status"
-              tone={
-                stats.overAllocated > 0
-                  ? "danger"
-                  : stats.remaining === 0
-                    ? "success"
-                    : "info"
-              }
-            >
-              {stats.overAllocated > 0 ? (
-                <>
-                  Limity překračují rozpočet o{" "}
-                  <strong className="font-black">
-                    {formatCurrency(stats.overAllocated)}
-                  </strong>
-                </>
-              ) : (
-                <>
-                  Zbývá rozdělit{" "}
-                  <strong className="font-black">
-                    {formatCurrency(stats.remaining)}
-                  </strong>{" "}
-                  z {formatCurrency(stats.total)}
-                </>
-              )}
-            </InlineAlert>
           </div>
         )}
 

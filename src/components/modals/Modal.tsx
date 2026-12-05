@@ -6,9 +6,11 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, Trash2, X, type LucideIcon } from "lucide-react";
 
 import { HEADING } from "@/components/ui/headings";
+
+import { useOptionalDialog } from "./DialogProvider";
 
 const FOCUSABLE_SELECTOR = [
   "button:not([disabled])",
@@ -19,14 +21,30 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-export type ModalSize = "sm" | "md" | "lg" | "xl";
+/*
+ * Tři šířky oken (rozhodnutí 28):
+ * sm 440 px – potvrzení a okna s 1–2 poli (vklad, štítek, konverzace);
+ * md 560 px – běžné formuláře (transakce, pravidelná platba, kategorie,
+ *             cíl, peněženka, přihlášení);
+ * lg 720 px – okna se seznamem (rozpočet s limity, historie asistenta).
+ * Výška je u všech nejvýš 85 % obrazovky a 760 px, obsah mezi pevnou
+ * hlavičkou a patičkou se posouvá.
+ */
+export type ModalSize = "sm" | "md" | "lg";
 
 const MODAL_SIZE_CLASS_NAMES: Record<ModalSize, string> = {
-  sm: "w-[min(420px,calc(100vw-2rem))]",
-  md: "w-[min(620px,calc(100vw-2rem))]",
-  lg: "w-[min(760px,calc(100vw-2rem))]",
-  xl: "w-[min(960px,calc(100vw-2rem))]",
+  sm: "w-[min(440px,calc(100vw-2rem))]",
+  md: "w-[min(560px,calc(100vw-2rem))]",
+  lg: "w-[min(720px,calc(100vw-2rem))]",
 };
+
+export interface ModalHeaderAction {
+  label: string;
+  icon: LucideIcon;
+  onClick: () => void;
+  tone?: "default" | "danger";
+  disabled?: boolean;
+}
 
 // Kulaté tlačítko v hlavičce okna – křížek i zpět vypadají stejně.
 const MODAL_ICON_BUTTON_CLASS_NAME = cn(
@@ -112,6 +130,21 @@ interface ModalProps {
   // Po přepnutí na dílčí pohled se na tlačítko zpět přesune fokus.
   backButtonRef?: Ref<HTMLButtonElement>;
 
+  /*
+   * Akce s upravovanou položkou jako ikony vlevo v hlavičce (rozhodnutí
+   * 28) – Smazat, Archivovat, Pozastavit… Křížek zůstává sám vpravo, aby
+   * se Smazat nedalo kliknout místo zavření. V dílčím pohledu (zpět) se
+   * nezobrazují.
+   */
+  headerActions?: readonly ModalHeaderAction[];
+
+  /*
+   * Okno s formulářem: `true` / `false` podle rozpracovaných změn
+   * (`useIsDirty`). Klik mimo takové okno nezavře nikdy; křížek a Escape
+   * se při změnách zeptají „Zahodit změny?“.
+   */
+  isDirty?: boolean;
+
   header?: ReactNode;
   footer?: ReactNode;
 
@@ -149,6 +182,8 @@ export default function Modal({
   onBack,
   backLabel = "Zpět",
   backButtonRef,
+  headerActions = [],
+  isDirty,
 
   header,
   footer,
@@ -184,6 +219,16 @@ export default function Modal({
 
   const closeOnEscapeRef = useRef(closeOnEscape);
 
+  const dialog = useOptionalDialog();
+
+  const isDirtyRef = useRef(isDirty ?? false);
+
+  /*
+   * Zavření křížkem nebo Escapem: s rozpracovanými změnami se nejdřív
+   * zeptá (dotaz je další okno nad tímto, Escape v něm zavře jen dotaz).
+   */
+  const requestCloseRef = useRef(async () => {});
+
   const isClient = useSyncExternalStore(
     subscribeToClientEnvironment,
     getClientSnapshot,
@@ -193,7 +238,29 @@ export default function Modal({
   useEffect(() => {
     onCloseRef.current = onClose;
     closeOnEscapeRef.current = closeOnEscape;
-  }, [onClose, closeOnEscape]);
+    isDirtyRef.current = isDirty ?? false;
+
+    requestCloseRef.current = async () => {
+      if (isDirtyRef.current && dialog) {
+        const discard = await dialog.confirm({
+          title: "Zahodit změny?",
+          description: "Rozpracované změny v okně se neuloží.",
+          tone: "danger",
+          confirmLabel: "Zahodit změny",
+          cancelLabel: "Pokračovat v úpravách",
+        });
+
+        if (!discard) {
+          return;
+        }
+      }
+
+      onCloseRef.current();
+    };
+  }, [onClose, closeOnEscape, isDirty, dialog]);
+
+  // Formulář (`isDirty` zadané) se klikem mimo okno nezavírá.
+  const backdropCloses = closeOnBackdrop && isDirty === undefined;
 
   useEffect(() => {
     if (!isOpen) {
@@ -230,7 +297,7 @@ export default function Modal({
 
       if (event.key === "Escape" && closeOnEscapeRef.current) {
         event.preventDefault();
-        onCloseRef.current();
+        void requestCloseRef.current();
         return;
       }
 
@@ -284,8 +351,11 @@ export default function Modal({
 
       const focusableElements = getFocusableElements();
 
+      // Fokus nejdřív do obsahu, ne na křížek ani na Smazat v hlavičce.
       const firstContentFocusableElement = focusableElements.find(
-        (element) => !element.hasAttribute("data-modal-close"),
+        (element) =>
+          !element.hasAttribute("data-modal-close") &&
+          !element.hasAttribute("data-modal-header-action"),
       );
 
       const firstFocusableElement = focusableElements[0];
@@ -314,6 +384,9 @@ export default function Modal({
     };
   }, [isOpen, modalId]);
 
+  // V dílčím pohledu je vlevo tlačítko zpět, akce se skryjí.
+  const visibleHeaderActions = onBack ? [] : headerActions;
+
   // Se standardní hlavičkou se okno pojmenuje nadpisem.
   const labelledBy = ariaLabelledBy ?? (title ? titleId : undefined);
 
@@ -330,7 +403,7 @@ export default function Modal({
           return;
         }
 
-        onCloseRef.current();
+        void requestCloseRef.current();
       }}
       className={MODAL_ICON_BUTTON_CLASS_NAME}
     >
@@ -358,10 +431,10 @@ export default function Modal({
           "absolute inset-0",
           "bg-overlay backdrop-blur-[2px]",
           "transition-opacity",
-          !closeOnBackdrop && "cursor-default",
+          !backdropCloses && "cursor-default",
         )}
         onClick={() => {
-          if (closeOnBackdrop && isTopMostModal(modalId)) {
+          if (backdropCloses && isTopMostModal(modalId)) {
             onCloseRef.current();
           }
         }}
@@ -377,7 +450,7 @@ export default function Modal({
           "outline-none",
           "transition-all duration-300",
 
-          "max-h-[calc(100dvh-2rem)]",
+          "max-h-[min(85dvh,47.5rem)]",
           MODAL_SIZE_CLASS_NAMES[size],
           "rounded-3xl",
 
@@ -431,7 +504,44 @@ export default function Modal({
                    * Zpět vlevo, křížek vpravo, nadpis uprostřed na jedné
                    * ose; px-12 drží nadpis na středu i s tlačítky.
                    */}
-                  <div className="relative flex min-h-10 items-center justify-center px-12">
+                  <div
+                    className={cn(
+                      "relative flex min-h-10 items-center justify-center",
+                      // Nadpis zůstává na středu i s ikonami vlevo.
+                      visibleHeaderActions.length > 1 ? "px-24" : "px-12",
+                    )}
+                  >
+                    {visibleHeaderActions.length > 0 && (
+                      <div className="absolute left-0 top-0 flex gap-1">
+                        {visibleHeaderActions.map((action) => {
+                          const Icon = action.icon;
+
+                          return (
+                            <button
+                              key={action.label}
+                              type="button"
+                              data-modal-header-action
+                              onClick={action.onClick}
+                              disabled={action.disabled}
+                              aria-label={action.label}
+                              title={action.label}
+                              className={cn(
+                                MODAL_ICON_BUTTON_CLASS_NAME,
+                                action.tone === "danger" &&
+                                  "hover:bg-danger-subtle hover:text-danger",
+                              )}
+                            >
+                              <Icon
+                                size={18}
+                                strokeWidth={2.25}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     {onBack && (
                       <button
                         ref={backButtonRef}
@@ -497,4 +607,35 @@ export default function Modal({
     </div>,
     document.body,
   );
+}
+
+/**
+ * Akce s upravovanou položkou pro `headerActions` v jednotném pořadí:
+ * nejdřív vedlejší akce (Pozastavit, Archivovat…), nakonec Smazat.
+ */
+export function modalItemActions({
+  actions = [],
+  onDelete,
+  deleteLabel = "Smazat",
+  disabled = false,
+}: {
+  actions?: readonly Omit<ModalHeaderAction, "tone" | "disabled">[];
+  onDelete?: () => void;
+  deleteLabel?: string;
+  disabled?: boolean;
+}): ModalHeaderAction[] {
+  return [
+    ...actions.map((action) => ({ ...action, disabled })),
+    ...(onDelete
+      ? [
+          {
+            label: deleteLabel,
+            icon: Trash2,
+            onClick: onDelete,
+            tone: "danger" as const,
+            disabled,
+          },
+        ]
+      : []),
+  ];
 }

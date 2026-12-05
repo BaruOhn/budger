@@ -2,13 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "outline"
-  | "ghost"
-  | "danger"
-  | "dangerSolid"
-  | "icon";
+  "primary" | "secondary" | "ghost" | "danger" | "dangerSolid" | "icon";
 
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -20,9 +14,6 @@ interface ButtonStyleOptions {
 
 interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleOptions {}
-
-const dangerStyles =
-  "border-2 border-danger bg-transparent text-danger hover:bg-danger-subtle";
 
 const baseStyles = cn(
   "inline-flex items-center justify-center font-bold",
@@ -42,19 +33,18 @@ const variants: Record<ButtonVariant, string> = {
     "hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl",
   ),
 
+  /*
+   * Vedlejší tlačítko – jediný vzhled v aplikaci (vzor „Nahrát soubor“):
+   * tenký rámeček, podklad stránky (v okně podklad pole, viz `globals.css`)
+   * a barevný text. Varianta `danger` je
+   * totéž tlačítko s červeným textem. Dřívější `outline` (silný šedý
+   * rámeček) a obrysové `danger` (silný červený rámeček) zrušeny.
+   */
   secondary: cn(
     "w-full rounded-3xl",
     "border border-border",
-    "bg-background text-primary",
+    "bg-(--button-secondary-bg) text-primary",
     "hover:-translate-y-0.5 hover:bg-surface-hover",
-  ),
-
-  outline: cn(
-    "w-full rounded-3xl",
-    "border-2 border-border-strong bg-transparent",
-    "text-foreground",
-    "hover:-translate-y-0.5",
-    "hover:border-primary hover:bg-primary-subtle hover:text-primary",
   ),
 
   ghost: cn(
@@ -63,7 +53,12 @@ const variants: Record<ButtonVariant, string> = {
     "hover:bg-surface-hover hover:text-foreground",
   ),
 
-  danger: cn("w-full rounded-3xl", dangerStyles),
+  danger: cn(
+    "w-full rounded-3xl",
+    "border border-border",
+    "bg-(--button-secondary-bg) text-danger",
+    "hover:-translate-y-0.5 hover:bg-danger-subtle",
+  ),
 
   /*
    * Plné červené tlačítko pro potvrzení smazání v dialogu (MOD1b).

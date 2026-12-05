@@ -82,7 +82,7 @@ export default function ImportReviewClientPage({
           description="Zkus zrušit hledání, změnit kategorii nebo resetovat filtry."
         >
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={review.resetFilters}
             className="
               h-9
@@ -99,7 +99,7 @@ export default function ImportReviewClientPage({
       {review.hasMoreRows && (
         <div className="flex justify-center pb-8 pt-4">
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={review.loadMoreRows}
             className="
               h-10 rounded-full

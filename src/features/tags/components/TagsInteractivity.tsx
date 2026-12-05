@@ -97,9 +97,10 @@ export default function TagsInteractivity({
     router.refresh();
   };
 
-  const handleDelete = async (tag: Tag) => {
+  // Vrací, zda se provedlo – okno úpravy se pak zavře.
+  const handleDelete = async (tag: Tag): Promise<boolean> => {
     if (pendingDeleteId || pendingRestoreId) {
-      return;
+      return false;
     }
 
     const willArchive = tag.usage.total > 0;
@@ -131,7 +132,7 @@ export default function TagsInteractivity({
     });
 
     if (!confirmed) {
-      return;
+      return false;
     }
 
     setPendingDeleteId(tag.id);
@@ -148,10 +149,21 @@ export default function TagsInteractivity({
         confirmLabel: "Zavřít",
       });
 
-      return;
+      return false;
     }
 
     router.refresh();
+
+    return true;
+  };
+
+  // Archivace / smazání z okna úpravy; po provedení se okno zavře.
+  const runModalDelete = async () => {
+    const item = modalState.tag;
+
+    if (item && (await handleDelete(item))) {
+      closeModal();
+    }
   };
 
   const handleRestore = async (tag: Tag) => {
@@ -222,10 +234,7 @@ export default function TagsInteractivity({
           <TagCollection
             tags={data.tags}
             viewMode={viewMode}
-            pendingDeleteId={pendingDeleteId}
-            pendingRestoreId={pendingRestoreId}
-            onEdit={openEditModal}
-            onDelete={handleDelete}
+            onOpen={openEditModal}
           />
         </section>
       )}
@@ -291,9 +300,7 @@ export default function TagsInteractivity({
               <TagCollection
                 tags={data.archivedTags}
                 viewMode={viewMode}
-                pendingDeleteId={pendingDeleteId}
-                pendingRestoreId={pendingRestoreId}
-                onRestore={handleRestore}
+                onOpen={handleRestore}
               />
             </div>
           )}
@@ -317,6 +324,16 @@ export default function TagsInteractivity({
           onClose={closeModal}
           onSaved={handleSaved}
           walletId={walletId}
+          onArchive={
+            modalState.tag && modalState.tag.usage.total > 0
+              ? () => runModalDelete()
+              : undefined
+          }
+          onDelete={
+            modalState.tag && modalState.tag.usage.total === 0
+              ? () => runModalDelete()
+              : undefined
+          }
         />
       )}
     </div>
@@ -326,40 +343,20 @@ export default function TagsInteractivity({
 function TagCollection({
   tags,
   viewMode,
-  pendingDeleteId,
-  pendingRestoreId,
-  onEdit,
-  onDelete,
-  onRestore,
+  onOpen,
 }: {
   tags: Tag[];
   viewMode: ViewMode;
 
-  pendingDeleteId: string | null;
-
-  pendingRestoreId: string | null;
-
-  onEdit?: (tag: Tag) => void;
-
-  onDelete?: (tag: Tag) => void;
-
-  onRestore?: (tag: Tag) => void;
+  // Klik na štítek (rozhodnutí 27): úprava, nebo obnovení archivovaného.
+  onOpen: (tag: Tag) => void;
 }) {
   if (viewMode === "list") {
     return (
       <div className="overflow-hidden rounded-l-3xl bg-surface">
         <div className="divide-y divide-border">
           {tags.map((tag) => (
-            <TagRow
-              key={tag.id}
-              tag={tag}
-              pending={
-                pendingDeleteId === tag.id || pendingRestoreId === tag.id
-              }
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onRestore={onRestore}
-            />
+            <TagRow key={tag.id} tag={tag} onOpen={onOpen} />
           ))}
         </div>
       </div>
@@ -375,14 +372,7 @@ function TagCollection({
       )}
     >
       {tags.map((tag) => (
-        <TagCard
-          key={tag.id}
-          tag={tag}
-          pending={pendingDeleteId === tag.id || pendingRestoreId === tag.id}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onRestore={onRestore}
-        />
+        <TagCard key={tag.id} tag={tag} onOpen={onOpen} />
       ))}
     </div>
   );

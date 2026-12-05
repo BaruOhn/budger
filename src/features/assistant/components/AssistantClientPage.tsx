@@ -4,7 +4,7 @@ import Image from "next/image";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { MessageSquare, Plus } from "lucide-react";
+import { Edit2, MessageSquare, Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
@@ -19,6 +19,7 @@ import type {
   AssistantConversationListItem,
 } from "../types";
 
+import AssistantConversationModal from "./AssistantConversationModal";
 import AssistantHistoryModal from "./AssistantHistoryModal";
 import AssistantMessageBubble from "./AssistantMessageBubble";
 import AssistantThinkingIndicator from "./AssistantThinkingIndicator";
@@ -138,6 +139,9 @@ export default function AssistantClientPage({
   const hasMessages = messages.length > 0;
 
   const isChatBusy = isSendingMessage || isLoadingConversation;
+
+  // Okno Upravit u otevřené konverzace (přejmenování, smazání).
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   // Název otevřené konverzace vedle nadpisu; nová konverzace žádný nemá.
   const activeConversationTitle = useMemo(() => {
@@ -313,24 +317,17 @@ export default function AssistantClientPage({
     }
   };
 
-  const handleRenameConversation = async (
-    conversation: AssistantConversationListItem,
-  ) => {
-    const normalizedTitle = await dialog.prompt({
-      title: "Přejmenovat konverzaci",
-      label: "Název konverzace",
-      defaultValue: conversation.title,
-      maxLength: 80,
-      confirmLabel: "Přejmenovat",
-    });
-
-    if (!normalizedTitle) {
-      return;
+  // Přejmenování z okna Upravit; vrací chybu k zobrazení, nebo null.
+  const renameActiveConversation = async (
+    normalizedTitle: string,
+  ): Promise<string | null> => {
+    if (!activeConversationId) {
+      return "Není otevřená žádná konverzace.";
     }
 
     try {
       const response = await fetch(
-        `/api/assistant/conversations/${encodeURIComponent(conversation.id)}`,
+        `/api/assistant/conversations/${encodeURIComponent(activeConversationId)}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -359,18 +356,19 @@ export default function AssistantClientPage({
             : currentConversation,
         ),
       );
+
+      return null;
     } catch (error) {
       console.error("[ASSISTANT_RENAME_CLIENT]", error);
 
-      await dialog.alert({
-        title: "Konverzaci se nepodařilo přejmenovat",
-        description: "Zkus to prosím znovu.",
-        tone: "danger",
-      });
+      return "Konverzaci se nepodařilo přejmenovat. Zkus to prosím znovu.";
     }
   };
 
-  const handleDeleteConversation = async (conversationId: string) => {
+  // Vrací, zda se smazalo – okno úpravy se pak zavře.
+  const handleDeleteConversation = async (
+    conversationId: string,
+  ): Promise<boolean> => {
     const shouldDelete = await dialog.confirm({
       title: "Smazat konverzaci?",
       description: "Konverzace i se všemi zprávami bude trvale odstraněna.",
@@ -380,7 +378,7 @@ export default function AssistantClientPage({
     });
 
     if (!shouldDelete) {
-      return;
+      return false;
     }
 
     try {
@@ -400,11 +398,8 @@ export default function AssistantClientPage({
       );
 
       /*
-       * Pokud mažeme právě otevřenou
-       * konverzaci, resetujeme chat.
-       *
-       * Historii zde nezavíráme, aby uživatel
-       * mohl rovnou vybrat jinou konverzaci.
+       * Mažeme otevřenou konverzaci (okno Upravit) – chat se vrátí
+       * na začátek nové konverzace.
        */
       if (activeConversationId === conversationId) {
         setActiveConversationId(null);
@@ -412,6 +407,8 @@ export default function AssistantClientPage({
         setInputValue("");
         syncConversationUrl(null);
       }
+
+      return true;
     } catch (error) {
       console.error("[ASSISTANT_DELETE_CLIENT]", error);
 
@@ -420,6 +417,8 @@ export default function AssistantClientPage({
         description: "Zkus to prosím znovu.",
         tone: "danger",
       });
+
+      return false;
     }
   };
 
@@ -556,6 +555,19 @@ export default function AssistantClientPage({
               >
                 Historie
               </PageActionButton>
+
+              {/* Úprava otevřené konverzace (rozhodnutí 27). */}
+              {activeConversationId && activeConversationTitle && (
+                <PageActionButton
+                  icon={Edit2}
+                  variant="secondary"
+                  onClick={() => setIsEditOpen(true)}
+                  disabled={isChatBusy}
+                  className="inline-flex"
+                >
+                  Upravit
+                </PageActionButton>
+              )}
 
               <PageActionButton
                 icon={Plus}
@@ -735,9 +747,20 @@ export default function AssistantClientPage({
         isLoading={isConversationsLoading}
         onClose={() => setIsHistoryOpen(false)}
         onSelectConversation={handleSelectConversation}
-        onRenameConversation={handleRenameConversation}
-        onDeleteConversation={handleDeleteConversation}
       />
+
+      {isEditOpen && activeConversationId && activeConversationTitle && (
+        <AssistantConversationModal
+          title={activeConversationTitle}
+          onClose={() => setIsEditOpen(false)}
+          onRename={renameActiveConversation}
+          onDelete={async () => {
+            if (await handleDeleteConversation(activeConversationId)) {
+              setIsEditOpen(false);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

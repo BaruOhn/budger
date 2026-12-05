@@ -11,8 +11,8 @@ import type {
   TransactionType,
 } from "../types";
 
-import Modal from "@/components/modals/Modal";
-import ModalFormFooter from "@/components/modals/ModalFormFooter";
+import Modal, { modalItemActions } from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import {
   FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
@@ -434,8 +434,24 @@ export default function AddTransactionModal({
     onClose();
   };
 
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({
+    transactionType,
+    amount,
+    categoryId,
+    note,
+    transactionDate,
+    selectedTags,
+    excludedBudgetIds,
+  });
+
   return (
     <Modal
+      isDirty={isDirty}
+      headerActions={modalItemActions({
+        onDelete: transactionToEdit ? onDelete : undefined,
+        disabled: isPending,
+      })}
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
@@ -486,26 +502,21 @@ export default function AddTransactionModal({
          * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
          */
         subView.isForm ? (
-          <ModalFormFooter
+          <Button
             key="submit"
-            onDelete={transactionToEdit ? onDelete : undefined}
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
             disabled={isPending}
+            className="h-16 w-full text-lg"
           >
-            <Button
-              variant="primary"
-              size="lg"
-              type="submit"
-              form={formId}
-              disabled={isPending}
-              className="h-16 w-full text-lg"
-            >
-              {isPending
-                ? "Ukládám..."
-                : transactionToEdit
-                  ? "Uložit změny"
-                  : "Uložit transakci"}
-            </Button>
-          </ModalFormFooter>
+            {isPending
+              ? "Ukládám..."
+              : transactionToEdit
+                ? "Uložit změny"
+                : "Uložit transakci"}
+          </Button>
         ) : subView.view === "tags" ? (
           <Button
             key="done"

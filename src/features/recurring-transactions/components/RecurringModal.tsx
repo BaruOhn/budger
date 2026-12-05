@@ -4,8 +4,8 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { CalendarDays, Pause, Play } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
-import ModalFormFooter from "@/components/modals/ModalFormFooter";
+import Modal, { modalItemActions } from "@/components/modals/Modal";
+import { useIsDirty } from "@/components/modals/useIsDirty";
 import { useSubView } from "@/components/modals/useSubView";
 import Calendar from "@/components/ui/Calendar";
 import PickerTile from "@/components/ui/form/PickerTile";
@@ -374,8 +374,31 @@ export default function RecurringModal({
     onClose();
   };
 
+  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
+  const isDirty = useIsDirty({
+    label,
+    amount,
+    type,
+    frequency,
+    categoryId,
+    nextDate,
+    endsAt,
+  });
+
   return (
     <Modal
+      isDirty={isDirty}
+      headerActions={modalItemActions({
+        actions:
+          item?.status === "ACTIVE" && onPause
+            ? [{ label: "Pozastavit", icon: Pause, onClick: onPause }]
+            : item?.status === "PAUSED" && onResume
+              ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
+              : [],
+        onDelete: item ? onDelete : undefined,
+        deleteLabel: "Odstranit",
+        disabled: isPending || actionPending,
+      })}
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
@@ -412,34 +435,21 @@ export default function RecurringModal({
          * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
          */
         subView.isForm && (
-          <ModalFormFooter
+          <Button
             key="submit"
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
             disabled={isPending || actionPending}
-            actions={
-              item?.status === "ACTIVE" && onPause
-                ? [{ label: "Pozastavit", icon: Pause, onClick: onPause }]
-                : item?.status === "PAUSED" && onResume
-                  ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
-                  : []
-            }
-            onDelete={item ? onDelete : undefined}
-            deleteLabel="Odstranit"
+            className="h-16 w-full text-lg"
           >
-            <Button
-              variant="primary"
-              size="lg"
-              type="submit"
-              form={formId}
-              disabled={isPending || actionPending}
-              className="h-16 w-full text-lg"
-            >
-              {isPending
-                ? "Ukládám..."
-                : isEditing
-                  ? "Uložit změny"
-                  : "Přidat pravidelnou platbu"}
-            </Button>
-          </ModalFormFooter>
+            {isPending
+              ? "Ukládám..."
+              : isEditing
+                ? "Uložit změny"
+                : "Přidat pravidelnou platbu"}
+          </Button>
         )
       }
     >
@@ -503,30 +513,33 @@ export default function RecurringModal({
             />
           </Field>
 
-          <Field
-            label="Kategorie"
-            htmlFor="r-category"
-            required
-            error={errors.category}
-          >
-            <PickerTile
-              disabled={isPending}
-              onOpen={openCategoryView}
-              leading={
-                selectedCategory && (
-                  <CategoryIcon
-                    icon={selectedCategory.icon}
-                    color={selectedCategory.color}
-                    size={32}
-                  />
-                )
-              }
-            >
-              {selectedCategory?.name ?? "Vybrat kategorii"}
-            </PickerTile>
-          </Field>
-
+          {/*
+           * Dvojice vedle sebe (rozhodnutí 28) – okno je nižší: Kategorie
+           * | Opakování a termíny První výskyt | Konec.
+           */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field
+              label="Kategorie"
+              htmlFor="r-category"
+              required
+              error={errors.category}
+            >
+              <PickerTile
+                disabled={isPending}
+                onOpen={openCategoryView}
+                leading={
+                  selectedCategory && (
+                    <CategoryIcon
+                      icon={selectedCategory.icon}
+                      color={selectedCategory.color}
+                      size={32}
+                    />
+                  )
+                }
+              >
+                {selectedCategory?.name ?? "Vybrat kategorii"}
+              </PickerTile>
+            </Field>
             <Field label="Opakování" htmlFor="r-freq">
               <Select
                 value={frequency}
@@ -549,7 +562,9 @@ export default function RecurringModal({
                 ))}
               </Select>
             </Field>
+          </div>
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               label={isEditing ? "Další výskyt" : "První výskyt"}
               htmlFor="r-date"
@@ -564,21 +579,20 @@ export default function RecurringModal({
                 {formatDateOnlyLabel(nextDate, today)}
               </PickerTile>
             </Field>
-          </div>
-
-          <Field
-            label="Datum ukončení (volitelné)"
-            htmlFor="r-ends-at"
-            error={errors.endsAt}
-          >
-            <PickerTile
-              disabled={isPending}
-              onOpen={() => openDateView("endsAt")}
-              leading={<CalendarDays size={22} aria-hidden="true" />}
+            <Field
+              label="Konec (volitelné)"
+              htmlFor="r-ends-at"
+              error={errors.endsAt}
             >
-              {endsAt ? formatDateOnlyLabel(endsAt, today) : "Bez ukončení"}
-            </PickerTile>
-          </Field>
+              <PickerTile
+                disabled={isPending}
+                onOpen={() => openDateView("endsAt")}
+                leading={<CalendarDays size={22} aria-hidden="true" />}
+              >
+                {endsAt ? formatDateOnlyLabel(endsAt, today) : "Bez ukončení"}
+              </PickerTile>
+            </Field>
+          </div>
         </form>
       ) : subView.view === "nextDate" ? (
         <Calendar

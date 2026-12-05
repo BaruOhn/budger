@@ -196,3 +196,12 @@ export function useDialog(): DialogApi {
 
   return context;
 }
+
+/**
+ * Dialogy, pokud je okno uvnitř `DialogProvider` – jinak `null`.
+ * Používá ho `Modal` pro dotaz „Zahodit změny?“, který nesmí spadnout,
+ * když se okno vykreslí mimo poskytovatele (např. samotné dialogy).
+ */
+export function useOptionalDialog(): DialogApi | null {
+  return useContext(DialogContext);
+}
