@@ -226,7 +226,6 @@ export default function CreateBudgetModal({
           <MoneyInput
             value={totalAmount}
             onValueChange={setTotalAmount}
-            className="text-3xl"
             required
           />
         </Field>

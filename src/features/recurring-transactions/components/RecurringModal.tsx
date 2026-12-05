@@ -1,8 +1,12 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 
 import Modal from "@/components/modals/Modal";
+import { useSubView } from "@/components/modals/useSubView";
+import PickerTile from "@/components/ui/form/PickerTile";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 
 import { Button } from "@/components/ui/Button";
 
@@ -43,10 +47,6 @@ import type {
   SaveRecurringTransactionInput,
 } from "../types";
 
-import RecurringCategoryTrigger from "./RecurringCategoryTrigger";
-
-import RecurringCategoryView from "./RecurringCategoryView";
-
 interface RecurringModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -69,8 +69,6 @@ interface RecurringFormErrors {
 
 type RecurringField = Exclude<keyof RecurringFormErrors, "form">;
 
-type RecurringModalView = "form" | "category";
-
 export default function RecurringModal({
   isOpen,
   onClose,
@@ -79,11 +77,8 @@ export default function RecurringModal({
   categories,
 }: RecurringModalProps) {
   const formId = useId();
-  const categoryTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const categoryBackRef = useRef<HTMLButtonElement>(null);
-
-  const [view, setView] = useState<RecurringModalView>("form");
+  // Kategorie ve vlastním dílčím pohledu (rozhodnutí 25).
+  const subView = useSubView<"category">();
 
   const isEditing = item !== null && item !== undefined;
 
@@ -157,7 +152,7 @@ export default function RecurringModal({
     }
 
     setErrors({});
-    setView("form");
+    subView.reset();
     onClose();
   };
 
@@ -183,24 +178,29 @@ export default function RecurringModal({
   };
 
   const openCategoryView = () => {
-    if (isPending) {
-      return;
+    if (!isPending) {
+      subView.open("category");
     }
-
-    setView("category");
-
-    window.requestAnimationFrame(() => {
-      categoryBackRef.current?.focus();
-    });
   };
 
-  const returnToForm = () => {
-    setView("form");
+  // Po výběru kategorie se okno samo vrátí do formuláře.
+  const pickCategory = (nextCategoryId: string) => {
+    changeCategory(nextCategoryId);
 
-    window.requestAnimationFrame(() => {
-      categoryTriggerRef.current?.focus();
-    });
+    subView.back();
   };
+
+  // Seznam kategorií ve tvaru společného výběru (CategoryOptionList).
+  const categoryOptions = useMemo(
+    () =>
+      availableCategories.map((category) => ({
+        value: category.id,
+        label: category.name,
+        icon: category.icon,
+        color: category.color,
+      })),
+    [availableCategories],
+  );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -281,7 +281,7 @@ export default function RecurringModal({
         : nextErrors.amount
           ? "r-amount"
           : nextErrors.category
-            ? "r-category-selection"
+            ? "r-category"
             : nextErrors.nextDate
               ? "r-date"
               : "r-ends-at";
@@ -335,17 +335,17 @@ export default function RecurringModal({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       title={
-        view === "form"
+        subView.isForm
           ? isEditing
             ? "Upravit platbu"
             : "Nová pravidelná platba"
           : "Vybrat kategorii"
       }
-      onBack={view === "form" ? undefined : returnToForm}
+      onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře pravidelné platby"
-      backButtonRef={categoryBackRef}
+      backButtonRef={subView.backButtonRef}
       header={
-        view === "form" && (
+        subView.isForm && (
           <SegmentedControl
             ariaLabel="Typ platby"
             fullWidth
@@ -361,7 +361,7 @@ export default function RecurringModal({
          * Různé key zajistí, že React tlačítka nezamění. Bez nich by
          * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
          */
-        view === "form" ? (
+        subView.isForm && (
           <Button
             key="submit"
             variant="primary"
@@ -377,22 +377,10 @@ export default function RecurringModal({
                 ? "Uložit změny"
                 : "Přidat pravidelnou platbu"}
           </Button>
-        ) : (
-          <Button
-            key="done"
-            variant="primary"
-            size="lg"
-            type="button"
-            disabled={!categoryId}
-            onClick={returnToForm}
-            className="h-16 w-full text-lg"
-          >
-            Hotovo
-          </Button>
         )
       }
     >
-      {view === "form" ? (
+      {subView.isForm ? (
         <form
           id={formId}
           noValidate
@@ -449,22 +437,30 @@ export default function RecurringModal({
               }}
               disabled={isPending}
               required
-              className="text-xl"
             />
           </Field>
 
           <Field
             label="Kategorie"
-            htmlFor="r-category-selection"
+            htmlFor="r-category"
             required
             error={errors.category}
           >
-            <RecurringCategoryTrigger
-              ref={categoryTriggerRef}
-              category={selectedCategory}
+            <PickerTile
               disabled={isPending}
               onOpen={openCategoryView}
-            />
+              leading={
+                selectedCategory && (
+                  <CategoryIcon
+                    icon={selectedCategory.icon}
+                    color={selectedCategory.color}
+                    size={32}
+                  />
+                )
+              }
+            >
+              {selectedCategory?.name ?? "Vybrat kategorii"}
+            </PickerTile>
           </Field>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -537,10 +533,12 @@ export default function RecurringModal({
           </Field>
         </form>
       ) : (
-        <RecurringCategoryView
-          categories={availableCategories}
+        <CategoryOptionList
+          ariaLabel="Kategorie pravidelné platby"
+          categories={categoryOptions}
           value={categoryId}
-          onChange={changeCategory}
+          onChange={pickCategory}
+          emptyDescription="Pro tento typ pravidelné platby zatím není vytvořená žádná aktivní kategorie."
         />
       )}
     </Modal>

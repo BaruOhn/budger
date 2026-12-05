@@ -3,12 +3,15 @@
 import { DEFAULT_COLORS } from "@/lib/defaultColors";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
+import { getColorName } from "@/lib/colorNames";
 
 interface ColorPickerProps {
   value: string;
   onChange: (color: string) => void;
 
   label?: string;
+  // V dílčím pohledu okna nadpis „Barva“ nahrazuje nadpis okna.
+  legendHidden?: boolean;
   disabled?: boolean;
 }
 
@@ -16,11 +19,17 @@ export function ColorPicker({
   value,
   onChange,
   label = "Barva",
+  legendHidden = false,
   disabled = false,
 }: ColorPickerProps) {
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="text-sm font-extrabold text-foreground-muted">
+      <legend
+        className={cn(
+          "text-sm font-extrabold text-foreground-muted",
+          legendHidden && "sr-only",
+        )}
+      >
         {label}
       </legend>
 
@@ -40,7 +49,8 @@ export function ColorPicker({
               key={itemColor}
               type="button"
               onClick={() => onChange(itemColor)}
-              aria-label={`Vybrat barvu ${itemColor}`}
+              aria-label={getColorName(itemColor)}
+              title={getColorName(itemColor)}
               aria-pressed={isSelected}
               className={cn(
                 "group",

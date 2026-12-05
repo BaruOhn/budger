@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
 
@@ -12,11 +12,16 @@ import type {
 } from "../types";
 
 import Modal from "@/components/modals/Modal";
+import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import TextArea from "@/components/ui/form/TextArea";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
+import PickerTile from "@/components/ui/form/PickerTile";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
+import TagOptionList from "@/features/tags/components/TagOptionList";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 import Switch from "@/components/ui/Switch";
@@ -32,9 +37,6 @@ import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
 
 import InlineAlert from "@/components/ui/InlineAlert";
 
-import TransactionClassificationTrigger from "./TransactionClassificationTrigger";
-import TransactionClassificationView from "./TransactionClassificationView";
-
 interface TransactionFormErrors {
   amount?: string;
   category?: string;
@@ -43,8 +45,6 @@ interface TransactionFormErrors {
 }
 
 type TransactionField = Exclude<keyof TransactionFormErrors, "form">;
-
-type TransactionModalView = "form" | "classification";
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -63,11 +63,8 @@ export default function AddTransactionModal({
   transactionToEdit,
 }: AddTransactionModalProps) {
   const formId = useId();
-  const classificationTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const classificationBackRef = useRef<HTMLButtonElement>(null);
-
-  const [view, setView] = useState<TransactionModalView>("form");
+  // Kategorie a štítky ve vlastních dílčích pohledech (rozhodnutí 25).
+  const subView = useSubView<"category" | "tags">();
 
   const [transactionType, setTransactionType] = useState<TransactionType>(
     () => transactionToEdit?.type ?? "expense",
@@ -312,24 +309,17 @@ export default function AddTransactionModal({
     );
   };
 
-  const openClassification = () => {
-    if (isPending) {
-      return;
+  const openSubView = (next: "category" | "tags") => {
+    if (!isPending) {
+      subView.open(next);
     }
-
-    setView("classification");
-
-    window.requestAnimationFrame(() => {
-      classificationBackRef.current?.focus();
-    });
   };
 
-  const returnToForm = () => {
-    setView("form");
+  // Kategorie je jedna – po výběru se okno samo vrátí do formuláře.
+  const pickCategory = (value: string) => {
+    changeCategory(value);
 
-    window.requestAnimationFrame(() => {
-      classificationTriggerRef.current?.focus();
-    });
+    subView.back();
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -364,7 +354,7 @@ export default function AddTransactionModal({
         ? "amount"
         : nextErrors.date
           ? "transaction-date"
-          : "transaction-classification";
+          : "transaction-category";
 
       window.requestAnimationFrame(() => {
         document.getElementById(firstInvalidField)?.focus();
@@ -422,7 +412,7 @@ export default function AddTransactionModal({
       return;
     }
 
-    setView("form");
+    subView.reset();
     onClose();
   };
 
@@ -435,18 +425,20 @@ export default function AddTransactionModal({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       title={
-        view === "form"
-          ? transactionToEdit
-            ? "Upravit transakci"
-            : "Nová transakce"
-          : "Kategorie a štítky"
+        subView.view === "category"
+          ? "Vybrat kategorii"
+          : subView.view === "tags"
+            ? "Vybrat štítky"
+            : transactionToEdit
+              ? "Upravit transakci"
+              : "Nová transakce"
       }
-      onBack={view === "form" ? undefined : returnToForm}
+      onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře transakce"
-      backButtonRef={classificationBackRef}
+      backButtonRef={subView.backButtonRef}
       // Datum těsně pod nadpisem místo samostatného pole (MOD1b).
       subtitle={
-        view === "form" && (
+        subView.isForm && (
           <HeaderDatePicker
             id="transaction-date"
             value={transactionDate}
@@ -457,7 +449,7 @@ export default function AddTransactionModal({
         )
       }
       header={
-        view === "form" && (
+        subView.isForm && (
           <SegmentedControl
             ariaLabel="Typ transakce"
             fullWidth
@@ -473,7 +465,7 @@ export default function AddTransactionModal({
          * Různé key zajistí, že React tlačítka nezamění. Bez nich by
          * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
          */
-        view === "form" ? (
+        subView.isForm ? (
           <Button
             key="submit"
             variant="primary"
@@ -489,22 +481,21 @@ export default function AddTransactionModal({
                 ? "Uložit změny"
                 : "Uložit transakci"}
           </Button>
-        ) : (
+        ) : subView.view === "tags" ? (
           <Button
             key="done"
             variant="primary"
             size="lg"
             type="button"
-            disabled={!categoryId}
-            onClick={returnToForm}
+            onClick={subView.back}
             className="h-16 w-full text-lg"
           >
             Hotovo
           </Button>
-        )
+        ) : undefined
       }
     >
-      {view === "form" ? (
+      {subView.isForm ? (
         <form
           id={formId}
           noValidate
@@ -531,24 +522,47 @@ export default function AddTransactionModal({
                 clearFieldError("amount");
               }}
               required
-              className="text-3xl"
             />
           </Field>
 
-          <Field
-            label="Kategorie a štítky"
-            htmlFor="transaction-classification"
-            required
-            error={errors.category}
-          >
-            <TransactionClassificationTrigger
-              ref={classificationTriggerRef}
-              category={selectedCategory}
-              tags={selectedTagOptions}
-              disabled={isPending}
-              onOpen={openClassification}
-            />
-          </Field>
+          {/* Kategorie a štítky vedle sebe, každý s vlastním výběrem. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Kategorie"
+              htmlFor="transaction-category"
+              required
+              error={errors.category}
+            >
+              <PickerTile
+                disabled={isPending}
+                onOpen={() => openSubView("category")}
+                leading={
+                  selectedCategory && (
+                    <CategoryIcon
+                      icon={selectedCategory.icon}
+                      color={selectedCategory.color}
+                      size={32}
+                    />
+                  )
+                }
+              >
+                {selectedCategory?.label ?? "Vybrat"}
+              </PickerTile>
+            </Field>
+
+            <Field label="Štítky (volitelné)" htmlFor="transaction-tags">
+              <PickerTile
+                disabled={isPending}
+                onOpen={() => openSubView("tags")}
+              >
+                {selectedTagOptions.length === 0
+                  ? "Bez štítků"
+                  : selectedTagOptions.length === 1
+                    ? selectedTagOptions[0].label
+                    : `${selectedTagOptions[0].label} +${selectedTagOptions.length - 1}`}
+              </PickerTile>
+            </Field>
+          </div>
 
           {currentArchivedCategory &&
             categoryId === currentArchivedCategory.value && (
@@ -608,14 +622,19 @@ export default function AddTransactionModal({
             />
           </Field>
         </form>
-      ) : (
-        <TransactionClassificationView
+      ) : subView.view === "category" ? (
+        <CategoryOptionList
+          ariaLabel="Kategorie transakce"
           categories={availableCategories}
-          categoryId={categoryId}
+          value={categoryId}
+          onChange={pickCategory}
+          emptyDescription="Pro tento typ transakce zatím není vytvořená žádná aktivní kategorie."
+        />
+      ) : (
+        <TagOptionList
           tags={visibleTags}
-          selectedTagIds={selectedTags}
-          onCategoryChange={changeCategory}
-          onTagToggle={toggleTag}
+          selectedIds={selectedTags}
+          onToggle={toggleTag}
         />
       )}
     </Modal>

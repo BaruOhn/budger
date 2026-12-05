@@ -1,0 +1,98 @@
+"use client";
+
+import { Check, Shapes } from "lucide-react";
+
+import EmptyState from "@/components/ui/EmptyState";
+import { cn } from "@/lib/utils";
+
+import type { CategoryPickerOption } from "../types";
+import CategoryIcon from "./CategoryIcon";
+
+/**
+ * Seznam kategorií k výběru (rozhodnutí 25, MOD1c) – stejný v okně
+ * transakce i pravidelné platby. Výběr jedné kategorie; okno se po
+ * výběru samo vrátí do formuláře.
+ */
+export default function CategoryOptionList({
+  categories,
+  value,
+  onChange,
+  ariaLabel,
+  emptyDescription,
+}: {
+  categories: readonly CategoryPickerOption[];
+  value: string;
+  onChange: (value: string) => void;
+  ariaLabel: string;
+  emptyDescription: string;
+}) {
+  if (categories.length === 0) {
+    return (
+      <EmptyState
+        icon={Shapes}
+        title="Žádné dostupné kategorie"
+        description={emptyDescription}
+      />
+    );
+  }
+
+  return (
+    <div role="radiogroup" aria-label={ariaLabel} className="space-y-2">
+      {categories.map((category) => {
+        const isSelected = category.value === value;
+
+        return (
+          <button
+            key={category.value}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            disabled={category.disabled}
+            onClick={() => onChange(category.value)}
+            className={cn(
+              "flex min-h-16 w-full items-center gap-3 rounded-3xl px-4 py-3 text-left",
+              "transition-[background-color,box-shadow,opacity] hover:bg-surface-hover",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+              isSelected
+                ? "bg-primary-subtle ring-2 ring-inset ring-primary"
+                : "bg-surface-subtle",
+            )}
+          >
+            <CategoryIcon
+              icon={category.icon}
+              color={category.color}
+              size={38}
+            />
+
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-extrabold text-foreground">
+                {category.label}
+              </span>
+
+              {category.description && (
+                <span className="mt-0.5 block truncate text-xs font-semibold text-foreground-muted">
+                  {category.description}
+                </span>
+              )}
+
+              {category.archived && (
+                <span className="mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-foreground-muted">
+                  Archivováno
+                </span>
+              )}
+            </span>
+
+            {isSelected && (
+              <Check
+                size={20}
+                aria-hidden="true"
+                className="shrink-0 text-primary"
+              />
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

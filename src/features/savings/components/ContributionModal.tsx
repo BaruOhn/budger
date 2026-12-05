@@ -205,12 +205,7 @@ function ContributionForm({
     >
       <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
         <Field label="Částka" htmlFor="contrib-amount">
-          <MoneyInput
-            value={amount}
-            onValueChange={setAmount}
-            required
-            className="text-2xl"
-          />
+          <MoneyInput value={amount} onValueChange={setAmount} required />
         </Field>
 
         {error && (

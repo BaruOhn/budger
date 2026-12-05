@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 
 import Modal from "@/components/modals/Modal";
+import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
@@ -10,8 +11,12 @@ import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 
-import CategoryIconPickerView from "./CategoryIconPickerView";
-import { ColorPicker } from "@/components/ui/ColorPicker";
+import {
+  APPEARANCE_VIEW_TITLES,
+  AppearanceSubView,
+  AppearanceTiles,
+  type AppearanceView,
+} from "./AppearancePicker";
 
 import { DEFAULT_COLOR } from "@/lib/defaultColors";
 
@@ -23,8 +28,6 @@ import {
 } from "../category-icon-preset";
 
 import type { Category, TransactionType } from "../types";
-
-import CategoryIconPicker from "./CategoryIconPicker";
 
 import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
 
@@ -43,8 +46,6 @@ interface CategoryFormErrors {
   form?: string;
 }
 
-type CategoryModalView = "form" | "icon-picker";
-
 export default function CategoryModal({
   isOpen,
   onClose,
@@ -53,9 +54,8 @@ export default function CategoryModal({
   walletId,
 }: CategoryModalProps) {
   const formId = useId();
-  const iconPickerTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const [view, setView] = useState<CategoryModalView>("form");
+  // Ikona a barva ve vlastních dílčích pohledech (rozhodnutí 25).
+  const subView = useSubView<AppearanceView>();
 
   const isEditing = category !== null && category !== undefined;
 
@@ -85,7 +85,7 @@ export default function CategoryModal({
     }
 
     setErrors({});
-    setView("form");
+    subView.reset();
     onClose();
   };
 
@@ -114,6 +114,7 @@ export default function CategoryModal({
   const handleColorChange = (nextColor: string) => {
     clearFormError();
     setColor(nextColor);
+    subView.back();
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -179,18 +180,10 @@ export default function CategoryModal({
     }
   };
 
-  const returnToForm = () => {
-    setView("form");
-
-    window.requestAnimationFrame(() => {
-      iconPickerTriggerRef.current?.focus();
-    });
-  };
-
   const handleIconChange = (nextIcon: CategoryIconId) => {
     clearFormError();
     setIcon(nextIcon);
-    returnToForm();
+    subView.back();
   };
 
   return (
@@ -202,16 +195,17 @@ export default function CategoryModal({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       title={
-        view === "form"
+        subView.isForm
           ? isEditing
             ? "Upravit kategorii"
             : "Nová kategorie"
-          : "Vybrat ikonu"
+          : APPEARANCE_VIEW_TITLES[subView.view as AppearanceView]
       }
-      onBack={view === "form" ? undefined : returnToForm}
+      onBack={subView.isForm ? undefined : subView.back}
+      backButtonRef={subView.backButtonRef}
       backLabel="Zpět do formuláře kategorie"
       footer={
-        view === "form" ? (
+        subView.isForm ? (
           <Button
             variant="primary"
             size="lg"
@@ -229,7 +223,7 @@ export default function CategoryModal({
         ) : undefined
       }
     >
-      {view === "form" ? (
+      {subView.isForm ? (
         <form
           id={formId}
           noValidate
@@ -296,26 +290,21 @@ export default function CategoryModal({
             />
           </Field>
 
-          <CategoryIconPicker
-            ref={iconPickerTriggerRef}
-            value={icon}
+          <AppearanceTiles
+            idPrefix="category"
+            icon={icon}
             color={color}
             disabled={isPending}
-            onOpen={() => setView("icon-picker")}
-          />
-
-          <ColorPicker
-            value={color}
-            onChange={handleColorChange}
-            label="Barva"
-            disabled={isPending}
+            onOpen={subView.open}
           />
         </form>
       ) : (
-        <CategoryIconPickerView
-          value={icon}
+        <AppearanceSubView
+          view={subView.view as AppearanceView}
+          icon={icon}
           color={color}
-          onChange={handleIconChange}
+          onIconChange={handleIconChange}
+          onColorChange={handleColorChange}
         />
       )}
     </Modal>

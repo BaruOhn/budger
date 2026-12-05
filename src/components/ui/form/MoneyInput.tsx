@@ -17,8 +17,8 @@ import {
  * Jméno pole je popisek nad plochou (`aria-labelledby`), nebo vlastní
  * `aria-label` (limity kategorií rozpočtu), „Kč“ se do něj nepočítá.
  *
- * Velikost písma nastavuje `className` na ploše (např. `text-3xl`),
- * „Kč“ i číslo ji zdědí. `compact` je nižší plocha v seznamu limitů.
+ * Velikost písma je ve všech oknech stejná (`text-3xl`), „Kč“ i číslo
+ * ji zdědí. `compact` je nižší plocha v seznamu limitů.
  *
  * `negative` (výdaj) ukáže „−“ těsně před číslem (MOD1b). Pole je proto
  * jen tak široké jako jeho obsah (`ch` + číslice stejné šířky), volné
@@ -48,7 +48,8 @@ export default function MoneyInput({
     <label
       className={cn(
         FIELD_SURFACE_WITHIN_CLASS_NAME,
-        "flex cursor-text items-center gap-3 font-black",
+        // Jedna velikost částky ve všech oknech (rozhodnutí 25).
+        "flex cursor-text items-center gap-3 text-3xl font-black",
         compact && "min-h-12 px-3 text-base",
         className,
       )}

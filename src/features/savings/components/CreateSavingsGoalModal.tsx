@@ -2,19 +2,23 @@
 
 import type { FormEvent } from "react";
 
-import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
+import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-import { ColorPicker } from "@/components/ui/ColorPicker";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-import CategoryIconPicker from "@/features/categories/components/CategoryIconPicker";
-import CategoryIconPickerView from "@/features/categories/components/CategoryIconPickerView";
+import {
+  APPEARANCE_VIEW_TITLES,
+  AppearanceSubView,
+  AppearanceTiles,
+  type AppearanceView,
+} from "@/features/categories/components/AppearancePicker";
 
 import { getDefaultColor } from "@/lib/defaultColors";
 
@@ -85,10 +89,8 @@ function SavingsGoalForm({
     () => goalToEdit?.color ?? getDefaultColor("green"),
   );
 
-  // Výběr ikony nahradí formulář ve stejném okně (jako u kategorie).
-  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
-
-  const iconPickerTriggerRef = useRef<HTMLButtonElement>(null);
+  // Ikona a barva ve vlastních dílčích pohledech (rozhodnutí 25).
+  const subView = useSubView<AppearanceView>();
 
   const [targetAmount, setTargetAmount] = useState(() =>
     goalToEdit ? formatAmountInput(goalToEdit.targetAmount) : "",
@@ -170,13 +172,14 @@ function SavingsGoalForm({
     });
   };
 
-  const closeIconPicker = () => {
-    setIsIconPickerOpen(false);
+  const pickIcon = (nextIcon: CategoryIconId) => {
+    setIcon(nextIcon);
+    subView.back();
+  };
 
-    // Fokus zpět na tlačítko výběru ikony.
-    window.requestAnimationFrame(() => {
-      iconPickerTriggerRef.current?.focus();
-    });
+  const pickColor = (nextColor: string) => {
+    setColor(nextColor);
+    subView.back();
   };
 
   // Stav formuláře zůstává v této komponentě, výběr ikony ho nesmaže.
@@ -187,18 +190,18 @@ function SavingsGoalForm({
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
-      // Standardní hlavička, výběr ikony jako dílčí pohled (MOD1b).
       title={
-        isIconPickerOpen
-          ? "Vybrat ikonu"
-          : goalToEdit
+        subView.isForm
+          ? goalToEdit
             ? "Upravit cíl spoření"
             : "Nový cíl spoření"
+          : APPEARANCE_VIEW_TITLES[subView.view as AppearanceView]
       }
-      onBack={isIconPickerOpen ? closeIconPicker : undefined}
+      onBack={subView.isForm ? undefined : subView.back}
+      backButtonRef={subView.backButtonRef}
       backLabel="Zpět do formuláře cíle"
       footer={
-        !isIconPickerOpen && (
+        subView.isForm && (
           <Button
             variant="primary"
             size="lg"
@@ -216,14 +219,13 @@ function SavingsGoalForm({
         )
       }
     >
-      {isIconPickerOpen ? (
-        <CategoryIconPickerView
-          value={icon}
+      {!subView.isForm ? (
+        <AppearanceSubView
+          view={subView.view as AppearanceView}
+          icon={icon}
           color={color}
-          onChange={(nextIcon) => {
-            setIcon(nextIcon);
-            closeIconPicker();
-          }}
+          onIconChange={pickIcon}
+          onColorChange={pickColor}
         />
       ) : (
         <form
@@ -240,30 +242,22 @@ function SavingsGoalForm({
             />
           </Field>
 
-          {/* Ikona a barva jako u kategorie (S1b). */}
-          <CategoryIconPicker
-            ref={iconPickerTriggerRef}
-            value={icon}
-            color={color}
-            disabled={isPending}
-            onOpen={() => setIsIconPickerOpen(true)}
-          />
-
-          <ColorPicker
-            value={color}
-            onChange={setColor}
-            label="Barva"
-            disabled={isPending}
-          />
-
           <Field label="Cílová částka" htmlFor="target-amount">
             <MoneyInput
               value={targetAmount}
               onValueChange={setTargetAmount}
               required
-              className="text-2xl"
             />
           </Field>
+
+          {/* Ikona | Barva za částkou (rozhodnutí 25). */}
+          <AppearanceTiles
+            idPrefix="goal"
+            icon={icon}
+            color={color}
+            disabled={isPending}
+            onOpen={subView.open}
+          />
 
           {!goalToEdit && (
             <>
@@ -274,7 +268,6 @@ function SavingsGoalForm({
                 <MoneyInput
                   value={initialDeposit}
                   onValueChange={setInitialDeposit}
-                  className="text-xl"
                 />
               </Field>
 

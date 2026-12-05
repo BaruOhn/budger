@@ -3,8 +3,8 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 
 import Modal from "@/components/modals/Modal";
+import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
-import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
@@ -16,6 +16,12 @@ import { createTag, updateTag } from "../actions";
 import { MAX_TAG_NAME_LENGTH } from "../constants";
 
 import type { Tag } from "../types";
+import {
+  APPEARANCE_VIEW_TITLES,
+  AppearanceSubView,
+  AppearanceTiles,
+  type AppearanceView,
+} from "@/features/categories/components/AppearancePicker";
 
 interface TagModalProps {
   isOpen: boolean;
@@ -49,12 +55,16 @@ export default function TagModal({
 
   const [isPending, startTransition] = useTransition();
 
+  // Barva ve vlastním dílčím pohledu (rozhodnutí 25).
+  const subView = useSubView<AppearanceView>();
+
   const handleClose = () => {
     if (isPending) {
       return;
     }
 
     setErrors({});
+    subView.reset();
     onClose();
   };
 
@@ -72,6 +82,7 @@ export default function TagModal({
 
   const handleColorChange = (nextColor: string) => {
     setColor(nextColor);
+    subView.back();
 
     setErrors((current) => {
       if (!current.form) {
@@ -142,64 +153,82 @@ export default function TagModal({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       fitContent
-      title={isEditing ? "Upravit štítek" : "Nový štítek"}
+      title={
+        subView.isForm
+          ? isEditing
+            ? "Upravit štítek"
+            : "Nový štítek"
+          : APPEARANCE_VIEW_TITLES.color
+      }
+      onBack={subView.isForm ? undefined : subView.back}
+      backButtonRef={subView.backButtonRef}
       footer={
-        <Button
-          variant="primary"
-          size="lg"
-          type="submit"
-          form={formId}
-          disabled={isPending}
-          className="h-16 w-full text-lg"
-        >
-          {isPending
-            ? "Ukládám..."
-            : isEditing
-              ? "Uložit změny"
-              : "Vytvořit štítek"}
-        </Button>
+        subView.isForm && (
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
+            disabled={isPending}
+            className="h-16 w-full text-lg"
+          >
+            {isPending
+              ? "Ukládám..."
+              : isEditing
+                ? "Uložit změny"
+                : "Vytvořit štítek"}
+          </Button>
+        )
       }
     >
-      <form
-        id={formId}
-        noValidate
-        onSubmit={handleSubmit}
-        className="
+      {subView.isForm ? (
+        <form
+          id={formId}
+          noValidate
+          onSubmit={handleSubmit}
+          className="
           flex min-w-0 w-full
           flex-col gap-6
         "
-      >
-        {errors.form && (
-          <InlineAlert tone="danger" title="Štítek se nepodařilo uložit">
-            {errors.form}
-          </InlineAlert>
-        )}
-
-        <Field
-          label="Název štítku"
-          htmlFor="tag-name"
-          required
-          error={errors.name}
-          description={`${name.length}/${MAX_TAG_NAME_LENGTH} znaků`}
         >
-          <TextInput
-            value={name}
-            onChange={(event) => handleNameChange(event.target.value)}
-            disabled={isPending}
-            maxLength={MAX_TAG_NAME_LENGTH}
-            data-autofocus
-            required
-            placeholder="Např. Dovolená, Vedlejšák..."
-          />
-        </Field>
+          {errors.form && (
+            <InlineAlert tone="danger" title="Štítek se nepodařilo uložit">
+              {errors.form}
+            </InlineAlert>
+          )}
 
-        <ColorPicker
-          value={color}
-          onChange={handleColorChange}
-          label="Barva štítku"
-          disabled={isPending}
+          <Field
+            label="Název štítku"
+            htmlFor="tag-name"
+            required
+            error={errors.name}
+            description={`${name.length}/${MAX_TAG_NAME_LENGTH} znaků`}
+          >
+            <TextInput
+              value={name}
+              onChange={(event) => handleNameChange(event.target.value)}
+              disabled={isPending}
+              maxLength={MAX_TAG_NAME_LENGTH}
+              data-autofocus
+              required
+              placeholder="Např. Dovolená, Vedlejšák..."
+            />
+          </Field>
+
+          <AppearanceTiles
+            idPrefix="tag"
+            color={color}
+            disabled={isPending}
+            onOpen={subView.open}
+          />
+        </form>
+      ) : (
+        <AppearanceSubView
+          view="color"
+          color={color}
+          onColorChange={handleColorChange}
         />
-      </form>
+      )}
     </Modal>
   );
 }
