@@ -97,13 +97,15 @@ interface ModalProps {
   children: ReactNode;
 
   /*
-   * Standardní hlavička (MOD1a): nadpis uprostřed, pod ním popis,
+   * Standardní hlavička (MOD1a): jen nadpis uprostřed (textový podnadpis
+   * se nepoužívá, MOD1b); `subtitle` je jen pro ovládací prvek těsně pod
+   * nadpisem (datum s výběrem data),
    * u dílčích pohledů tlačítko zpět vlevo. `header` přidá další obsah
    * pod nadpis (např. přepínač Výdaj / Příjem). Hlavička i patička
    * stojí pevně, posouvá se jen obsah mezi nimi.
    */
   title?: ReactNode;
-  description?: ReactNode;
+  subtitle?: ReactNode;
   onBack?: () => void;
   backLabel?: string;
 
@@ -143,7 +145,7 @@ export default function Modal({
   children,
 
   title,
-  description,
+  subtitle,
   onBack,
   backLabel = "Zpět",
   backButtonRef,
@@ -175,8 +177,6 @@ export default function Modal({
   const modalId = useId();
 
   const titleId = useId();
-
-  const descriptionId = useId();
 
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -314,14 +314,10 @@ export default function Modal({
     };
   }, [isOpen, modalId]);
 
-  // Se standardní hlavičkou se okno pojmenuje nadpisem a popisem.
+  // Se standardní hlavičkou se okno pojmenuje nadpisem.
   const labelledBy = ariaLabelledBy ?? (title ? titleId : undefined);
 
-  // Popis z hlavičky a k němu případně další prvek (např. chyba).
-  const describedBy =
-    [title && description ? descriptionId : null, ariaDescribedBy]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const describedBy = ariaDescribedBy;
 
   const closeButton = (
     <button
@@ -469,13 +465,9 @@ export default function Modal({
                     )}
                   </div>
 
-                  {description && (
-                    <div
-                      id={descriptionId}
-                      className="mt-2 text-center text-sm font-medium leading-relaxed text-foreground-muted"
-                    >
-                      {description}
-                    </div>
+                  {/* Těsně pod nadpisem (datum s výběrem data). */}
+                  {subtitle && (
+                    <div className="mt-1 flex justify-center">{subtitle}</div>
                   )}
                 </div>
               )}

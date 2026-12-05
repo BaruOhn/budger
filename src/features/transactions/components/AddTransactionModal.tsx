@@ -15,8 +15,8 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
-import TextInput from "@/components/ui/form/TextInput";
 import TextArea from "@/components/ui/form/TextArea";
+import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 import Switch from "@/components/ui/Switch";
@@ -444,6 +444,18 @@ export default function AddTransactionModal({
       onBack={view === "form" ? undefined : returnToForm}
       backLabel="Zpět do formuláře transakce"
       backButtonRef={classificationBackRef}
+      // Datum těsně pod nadpisem místo samostatného pole (MOD1b).
+      subtitle={
+        view === "form" && (
+          <HeaderDatePicker
+            id="transaction-date"
+            value={transactionDate}
+            onChange={changeTransactionDate}
+            disabled={isPending}
+            error={errors.date}
+          />
+        )
+      }
       header={
         view === "form" && (
           <SegmentedControl
@@ -510,6 +522,7 @@ export default function AddTransactionModal({
 
           <Field label="Částka" htmlFor="amount" required error={errors.amount}>
             <MoneyInput
+              negative={transactionType === "expense"}
               disabled={isPending}
               data-autofocus
               value={amount}
@@ -519,22 +532,6 @@ export default function AddTransactionModal({
               }}
               required
               className="text-3xl"
-            />
-          </Field>
-
-          <Field
-            label="Datum"
-            htmlFor="transaction-date"
-            required
-            error={errors.date}
-          >
-            <TextInput
-              disabled={isPending}
-              type="date"
-              value={transactionDate}
-              onChange={(event) => changeTransactionDate(event.target.value)}
-              required
-              className="font-semibold"
             />
           </Field>
 

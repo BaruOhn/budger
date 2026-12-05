@@ -11,8 +11,8 @@ export const HEADING = {
   // Prázdný stav s jezevcem a úvodní nadpisy asistenta.
   emptyState: "text-2xl font-black tracking-tight text-foreground",
 
-  // Nadpis okna – hlavní formulář, dílčí pohled i potvrzení.
-  modal: "text-xl font-black tracking-tight text-foreground",
+  // Nadpis okna – hlavní formulář, dílčí pohled i potvrzení (24 px, MOD1b).
+  modal: "text-2xl font-black tracking-tight text-foreground",
 
   // Nadpis sekce stránky a velké karty (Čerpání, Vývoj, Podle kategorií).
   section: "text-lg font-black tracking-tight text-foreground md:text-xl",

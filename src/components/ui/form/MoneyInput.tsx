@@ -19,16 +19,30 @@ import {
  *
  * Velikost písma nastavuje `className` na ploše (např. `text-3xl`),
  * „Kč“ i číslo ji zdědí. `compact` je nižší plocha v seznamu limitů.
+ *
+ * `negative` (výdaj) ukáže „−“ těsně před číslem (MOD1b). Pole je proto
+ * jen tak široké jako jeho obsah (`ch` + číslice stejné šířky), volné
+ * místo vlevo je dál součástí popisku a kliknutí do něj zaměří pole.
  */
 export default function MoneyInput({
   className,
   compact = false,
+  negative = false,
   "aria-label": ariaLabel,
   ...props
-}: ComponentProps<typeof AmountInput> & { compact?: boolean }) {
+}: ComponentProps<typeof AmountInput> & {
+  compact?: boolean;
+  negative?: boolean;
+}) {
   const fieldProps = useFieldControlProps(props);
 
   const labelId = useFieldLabelId();
+
+  // Šířka podle obsahu: zadaná částka, jinak zástupný text („0“).
+  const characters = Math.max(
+    props.value.length || (props.placeholder ?? "0").length,
+    1,
+  );
 
   return (
     <label
@@ -43,13 +57,22 @@ export default function MoneyInput({
         Kč
       </span>
 
-      <AmountInput
-        {...props}
-        {...fieldProps}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabel ? undefined : labelId}
-        className="min-w-0 flex-1 self-stretch"
-      />
+      <span className="flex min-w-0 flex-1 items-center justify-end self-stretch">
+        {negative && (
+          <span aria-hidden="true" className="shrink-0 pr-1">
+            −
+          </span>
+        )}
+
+        <AmountInput
+          {...props}
+          {...fieldProps}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabel ? undefined : labelId}
+          className="min-w-0 max-w-full self-stretch tabular-nums"
+          style={{ width: `${characters + 0.5}ch` }}
+        />
+      </span>
     </label>
   );
 }

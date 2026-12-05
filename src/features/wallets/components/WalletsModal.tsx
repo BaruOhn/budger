@@ -1,25 +1,24 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
-import { Check, Copy, PackageOpen, Sparkles, Wallet } from "lucide-react";
+import React, { useId, useState, useTransition } from "react";
+import { Check, Copy, PackageOpen, Sparkles } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import Select from "@/components/ui/form/Select";
+import { ColorPicker } from "@/components/ui/ColorPicker";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/displayColor";
 
 import { createWallet } from "../actions";
 import { MAX_WALLET_NAME_LENGTH } from "../validation";
 
 import type { WalletCopySource, WalletSetup, WalletSetupMode } from "../types";
 
-import { DEFAULT_COLOR, DEFAULT_COLORS } from "@/lib/defaultColors";
-import { HEADING } from "@/components/ui/headings";
+import { DEFAULT_COLOR } from "@/lib/defaultColors";
 
 /*
  * Formulář nové peněženky. Název, barva a smazání existující
@@ -72,6 +71,8 @@ function WalletModalContent({
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  const formId = useId();
 
   const changeSetupMode = (mode: WalletSetupMode) => {
     if (mode === "copy" && sourceWallets.length === 0) {
@@ -128,22 +129,32 @@ function WalletModalContent({
   };
 
   return (
-    <Modal isOpen onClose={onClose}>
-      <form
-        onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-sm flex-col gap-7"
-      >
-        {/* Header */}
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div>
-            <h2 className={HEADING.modal}>Nová peněženka</h2>
-
-            <p className="mt-2 text-sm font-medium text-foreground-muted">
-              Vytvoř nový prostor pro své finance.
-            </p>
-          </div>
-        </div>
-
+    <Modal
+      isOpen
+      onClose={onClose}
+      closeOnEscape={!isPending}
+      closeOnBackdrop={!isPending}
+      closeButtonDisabled={isPending}
+      // Standardní hlavička a tlačítko v pevné patičce (MOD1b).
+      title="Nová peněženka"
+      footer={
+        <Button
+          variant="primary"
+          size="lg"
+          type="submit"
+          form={formId}
+          disabled={
+            isPending ||
+            !name.trim() ||
+            (setupMode === "copy" && !sourceWalletId)
+          }
+          className="h-16 w-full text-lg"
+        >
+          {isPending ? "Ukládám..." : "Vytvořit peněženku"}
+        </Button>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
         <Field label="Název" htmlFor="walletName">
           <TextInput
             type="text"
@@ -156,83 +167,8 @@ function WalletModalContent({
           />
         </Field>
 
-        {/* Preview */}
-        <div className="space-y-3">
-          <p className="text-sm font-extrabold text-foreground-muted">Náhled</p>
-
-          <div className="rounded-3xl bg-surface-subtle p-4">
-            <div className="flex items-center gap-3">
-              <div
-                className="
-                  flex size-11
-                  shrink-0
-                  items-center justify-center
-                  rounded-3xl
-                  text-white
-                "
-                style={{ backgroundColor: displayColor(color) }}
-              >
-                <Wallet size={21} />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-foreground-muted">
-                  Peněženka
-                </p>
-
-                <p className="truncate font-black text-foreground">
-                  {name.trim() || "Název peněženky"}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Color */}
-        <fieldset className="space-y-3">
-          <legend className="text-sm font-extrabold text-foreground-muted">
-            Barva
-          </legend>
-
-          <div className="flex flex-wrap gap-3">
-            {DEFAULT_COLORS.map((walletColor) => {
-              const isSelected = color === walletColor;
-
-              return (
-                <button
-                  key={walletColor}
-                  type="button"
-                  onClick={() => setColor(walletColor)}
-                  style={{ backgroundColor: displayColor(walletColor) }}
-                  aria-label={`Vybrat barvu ${walletColor}`}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    "relative size-10 rounded-full",
-                    "transition-[transform,box-shadow,opacity]",
-                    "focus-visible:outline-none",
-                    "focus-visible:ring-4",
-                    "focus-visible:ring-focus-ring/30",
-
-                    isSelected
-                      ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-surface"
-                      : "opacity-75 hover:scale-110 hover:opacity-100",
-                  )}
-                >
-                  {isSelected && (
-                    <Check
-                      size={17}
-                      className="
-                          absolute inset-0
-                          m-auto
-                          text-white
-                        "
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        {/* Náhled zrušen (MOD1b), barva přes společný výběr. */}
+        <ColorPicker value={color} onChange={setColor} disabled={isPending} />
 
         {/* Initial setup */}
         <fieldset className="space-y-3">
@@ -298,99 +234,87 @@ function WalletModalContent({
             {error}
           </InlineAlert>
         )}
-
-        <Button
-          variant="primary"
-          size="lg"
-          type="submit"
-          disabled={
-            isPending ||
-            !name.trim() ||
-            (setupMode === "copy" && !sourceWalletId)
-          }
-          className="mt-2 h-16"
-        >
-          {isPending ? "Ukládám..." : "Vytvořit peněženku"}
-        </Button>
       </form>
     </Modal>
   );
-  function SetupOption({
-    checked,
-    title,
-    description,
-    icon,
-    disabled = false,
-    onClick,
-  }: {
-    checked: boolean;
-    title: string;
-    description: string;
-    icon: React.ReactNode;
-    disabled?: boolean;
-    onClick: () => void;
-  }) {
-    return (
-      <button
-        type="button"
-        role="radio"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={onClick}
+}
+
+/** Volba počátečního nastavení peněženky (kategorie a štítky). */
+function SetupOption({
+  checked,
+  title,
+  description,
+  icon,
+  disabled = false,
+  onClick,
+}: {
+  checked: boolean;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-start gap-4",
+        "rounded-3xl border p-4",
+        "text-left",
+        "transition-colors",
+        "focus-visible:outline-none",
+        "focus-visible:ring-2",
+        "focus-visible:ring-focus-ring",
+        "disabled:cursor-not-allowed",
+        "disabled:opacity-50",
+
+        checked
+          ? "border-primary/20 bg-primary-subtle"
+          : "border-border bg-surface-subtle hover:bg-surface-hover",
+      )}
+    >
+      <span
         className={cn(
-          "flex w-full items-start gap-4",
-          "rounded-3xl border p-4",
-          "text-left",
-          "transition-colors",
-          "focus-visible:outline-none",
-          "focus-visible:ring-2",
-          "focus-visible:ring-focus-ring",
-          "disabled:cursor-not-allowed",
-          "disabled:opacity-50",
+          "flex size-10 shrink-0",
+          "items-center justify-center",
+          "rounded-3xl",
 
           checked
-            ? "border-primary/20 bg-primary-subtle"
-            : "border-border bg-surface-subtle hover:bg-surface-hover",
+            ? "bg-primary text-primary-foreground"
+            : "bg-surface-active text-foreground-muted",
         )}
       >
-        <span
-          className={cn(
-            "flex size-10 shrink-0",
-            "items-center justify-center",
-            "rounded-3xl",
+        {icon}
+      </span>
 
-            checked
-              ? "bg-primary text-primary-foreground"
-              : "bg-surface-active text-foreground-muted",
-          )}
-        >
-          {icon}
+      <span className="min-w-0">
+        <span className="block text-sm font-black text-foreground">
+          {title}
         </span>
 
-        <span className="min-w-0">
-          <span className="block text-sm font-black text-foreground">
-            {title}
-          </span>
-
-          <span className="mt-1 block text-xs font-medium leading-relaxed text-foreground-muted">
-            {description}
-          </span>
+        <span className="mt-1 block text-xs font-medium leading-relaxed text-foreground-muted">
+          {description}
         </span>
+      </span>
 
-        <span
-          aria-hidden
-          className={cn(
-            "ml-auto mt-1",
-            "flex size-5 shrink-0",
-            "items-center justify-center",
-            "rounded-full border-2",
+      <span
+        aria-hidden
+        className={cn(
+          "ml-auto mt-1",
+          "flex size-5 shrink-0",
+          "items-center justify-center",
+          "rounded-full border-2",
 
-            checked ? "border-primary bg-primary" : "border-border-strong",
-          )}
-        >
-          {checked && <Check size={12} className="text-primary-foreground" />}
-        </span>
-      </button>
-    );
-  }
+          checked ? "border-primary bg-primary" : "border-border-strong",
+        )}
+      >
+        {checked && <Check size={12} className="text-primary-foreground" />}
+      </span>
+    </button>
+  );
 }

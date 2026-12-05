@@ -143,7 +143,6 @@ export default function TagModal({
       closeButtonDisabled={isPending}
       fitContent
       title={isEditing ? "Upravit štítek" : "Nový štítek"}
-      description="Štítky pomáhají seskupovat související transakce."
       footer={
         <Button
           variant="primary"

@@ -87,7 +87,8 @@ export default function ConfirmationModal({
         <>
           <Button
             type="button"
-            variant={confirmVariant}
+            // Potvrzení smazání plným červeným tlačítkem (MOD1b).
+            variant={confirmVariant === "danger" ? "dangerSolid" : "primary"}
             disabled={isPending}
             aria-busy={isPending}
             onClick={() => {

@@ -5,7 +5,6 @@ import { useId } from "react";
 
 import Modal from "@/components/modals/Modal";
 import InlineAlert from "@/components/ui/InlineAlert";
-import { cn } from "@/lib/utils";
 
 import type { DialogTone } from "./dialog.types";
 
@@ -45,7 +44,15 @@ export default function DialogModal({
   closeOnBackdrop = true,
   closeButtonDisabled = false,
 }: DialogModalProps) {
+  const descriptionId = useId();
+
   const errorId = useId();
+
+  // Sdělení i chyba popisují dialog (čtečka je přečte s nadpisem).
+  const describedBy =
+    [description ? descriptionId : null, error ? errorId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <Modal
@@ -53,16 +60,28 @@ export default function DialogModal({
       onClose={onClose}
       size="sm"
       role={role}
-      ariaDescribedBy={error ? errorId : undefined}
+      ariaDescribedBy={describedBy}
       closeOnEscape={closeOnEscape}
       closeOnBackdrop={closeOnBackdrop}
       closeButtonDisabled={closeButtonDisabled}
       fitContent
       title={title}
-      description={description}
       footer={<div className="flex flex-col gap-3">{footer}</div>}
-      contentClassName={cn("space-y-5", !children && !error && "hidden")}
+      contentClassName="space-y-5"
     >
+      {/*
+       * Sdělení dialogu je v obsahu, ne jako podnadpis – hlavička okna
+       * má jen nadpis (MOD1b).
+       */}
+      {description && (
+        <div
+          id={descriptionId}
+          className="text-center text-sm font-medium leading-relaxed text-foreground-muted"
+        >
+          {description}
+        </div>
+      )}
+
       {children}
 
       {error && (

@@ -88,7 +88,7 @@ export default function SystemDialog({
           <>
             <Button
               type="button"
-              variant={tone === "danger" ? "danger" : "primary"}
+              variant={tone === "danger" ? "dangerSolid" : "primary"}
               onClick={() => onConfirmResolve(true)}
             >
               {confirmLabel}

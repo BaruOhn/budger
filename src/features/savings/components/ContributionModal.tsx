@@ -2,13 +2,13 @@
 
 import type { FormEvent } from "react";
 
-import { useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
-import TextInput from "@/components/ui/form/TextInput";
+import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
@@ -25,7 +25,6 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 import { createSavingsMovement, updateSavingsMovement } from "../actions";
 
 import type { SavingsContributionItem } from "../types";
-import { HEADING } from "@/components/ui/headings";
 
 interface ContributionModalProps {
   isOpen: boolean;
@@ -43,8 +42,6 @@ const TEXTS: Record<
   {
     newTitle: string;
     editTitle: string;
-    newHint: string;
-    editHint: string;
     dateLabel: string;
     submit: string;
     invalidAmount: string;
@@ -54,8 +51,6 @@ const TEXTS: Record<
   deposit: {
     newTitle: "Nový vklad",
     editTitle: "Upravit vklad",
-    newHint: "Každý krok tě posouvá blíž k cíli.",
-    editHint: "Uprav částku nebo datum uloženého vkladu.",
     dateLabel: "Datum vkladu",
     submit: "Přidat peníze",
     invalidAmount: "Zadej platnou částku vkladu.",
@@ -64,8 +59,6 @@ const TEXTS: Record<
   withdrawal: {
     newTitle: "Výběr ze spoření",
     editTitle: "Upravit výběr",
-    newHint: "Peníze se vrátí mezi volné peníze peněženky.",
-    editHint: "Uprav částku nebo datum uloženého výběru.",
     dateLabel: "Datum výběru",
     submit: "Vybrat peníze",
     invalidAmount: "Zadej platnou částku výběru.",
@@ -73,7 +66,7 @@ const TEXTS: Record<
   },
 };
 
-type ContributionFormProps = Omit<ContributionModalProps, "isOpen">;
+type ContributionFormProps = ContributionModalProps;
 
 export default function ContributionModal({
   isOpen,
@@ -96,20 +89,20 @@ export default function ContributionModal({
   ].join(":");
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <ContributionForm
-        key={formKey}
-        onClose={onClose}
-        walletId={walletId}
-        goalId={goalId}
-        movementType={movementType}
-        contributionToEdit={contributionToEdit}
-      />
-    </Modal>
+    <ContributionForm
+      key={formKey}
+      isOpen={isOpen}
+      onClose={onClose}
+      walletId={walletId}
+      goalId={goalId}
+      movementType={movementType}
+      contributionToEdit={contributionToEdit}
+    />
   );
 }
 
 function ContributionForm({
+  isOpen,
   onClose,
   walletId,
   goalId,
@@ -131,6 +124,8 @@ function ContributionForm({
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  const formId = useId();
 
   // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
@@ -172,54 +167,31 @@ function ContributionForm({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-lg flex-col gap-8"
-    >
-      <div className="flex flex-col items-center gap-3 text-center">
-        <div>
-          <h2 className={HEADING.modal}>
-            {contributionToEdit ? texts.editTitle : texts.newTitle}
-          </h2>
-
-          <p className="mt-2 text-sm font-medium text-foreground-muted">
-            {contributionToEdit ? texts.editHint : texts.newHint}
-          </p>
-        </div>
-      </div>
-
-      <Field label="Částka" htmlFor="contrib-amount">
-        <MoneyInput
-          value={amount}
-          onValueChange={setAmount}
-          required
-          className="text-2xl"
-        />
-      </Field>
-
-      <Field label={texts.dateLabel} htmlFor="contrib-date">
-        <TextInput
-          type="date"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      fitContent
+      closeOnEscape={!isPending}
+      closeOnBackdrop={!isPending}
+      closeButtonDisabled={isPending}
+      title={contributionToEdit ? texts.editTitle : texts.newTitle}
+      // Datum těsně pod nadpisem místo samostatného pole (MOD1b).
+      subtitle={
+        <HeaderDatePicker
+          label={texts.dateLabel}
           value={contributionDate}
           min={dateBounds.min}
           max={dateBounds.max}
-          onChange={(event) => setContributionDate(event.target.value)}
-          required
-          className="font-semibold"
+          onChange={setContributionDate}
+          disabled={isPending}
         />
-      </Field>
-
-      {error && (
-        <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">
-          {error}
-        </InlineAlert>
-      )}
-
-      <div className="pt-2">
+      }
+      footer={
         <Button
           variant="primary"
           size="lg"
           type="submit"
+          form={formId}
           disabled={isPending}
           className="h-16 w-full text-lg"
         >
@@ -229,7 +201,24 @@ function ContributionForm({
               ? "Uložit změny"
               : texts.submit}
         </Button>
-      </div>
-    </form>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <Field label="Částka" htmlFor="contrib-amount">
+          <MoneyInput
+            value={amount}
+            onValueChange={setAmount}
+            required
+            className="text-2xl"
+          />
+        </Field>
+
+        {error && (
+          <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">
+            {error}
+          </InlineAlert>
+        )}
+      </form>
+    </Modal>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import React, { useId, useMemo, useState, useTransition } from "react";
 
 import { Grid2x2 } from "lucide-react";
 
@@ -69,6 +69,8 @@ export default function CreateBudgetModal({
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  const formId = useId();
 
   const visibleCategories = useMemo(() => {
     const existingCategoryIds = new Set(
@@ -180,12 +182,30 @@ export default function CreateBudgetModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      className="w-[min(760px,calc(100vw-2rem))]"
+      size="lg"
+      closeOnEscape={!isPending}
+      closeOnBackdrop={!isPending}
+      closeButtonDisabled={isPending}
+      // Standardní hlavička a tlačítko v pevné patičce (MOD1b).
+      title={budgetToEdit ? "Upravit rozpočet" : "Nový rozpočet"}
+      footer={
+        <Button
+          variant="primary"
+          size="lg"
+          type="submit"
+          form={formId}
+          disabled={isPending}
+          className="h-16 w-full text-lg"
+        >
+          {isPending
+            ? "Ukládám..."
+            : budgetToEdit
+              ? "Upravit rozpočet"
+              : "Vytvořit rozpočet"}
+        </Button>
+      }
     >
-      <form
-        onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-2xl flex-col gap-8"
-      >
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
         {/*
          * Popisky a pole přes `Field` jako v ostatních formulářích (R3):
          * popisek bez verzálek, pole bez rámečku, stejný stav při zaměření.
@@ -206,7 +226,7 @@ export default function CreateBudgetModal({
           <MoneyInput
             value={totalAmount}
             onValueChange={setTotalAmount}
-            className="min-h-20 text-3xl"
+            className="text-3xl"
             required
           />
         </Field>
@@ -355,22 +375,6 @@ export default function CreateBudgetModal({
             {error}
           </InlineAlert>
         )}
-
-        <div className="pt-4">
-          <Button
-            variant="primary"
-            size="lg"
-            type="submit"
-            disabled={isPending}
-            className="h-16 w-full text-lg"
-          >
-            {isPending
-              ? "Ukládám..."
-              : budgetToEdit
-                ? "Upravit rozpočet"
-                : "Vytvořit rozpočet"}
-          </Button>
-        </div>
       </form>
     </Modal>
   );

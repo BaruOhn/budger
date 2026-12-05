@@ -2,7 +2,13 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant =
-  "primary" | "secondary" | "outline" | "ghost" | "danger" | "icon";
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "danger"
+  | "dangerSolid"
+  | "icon";
 
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -58,6 +64,18 @@ const variants: Record<ButtonVariant, string> = {
   ),
 
   danger: cn("w-full rounded-3xl", dangerStyles),
+
+  /*
+   * Plné červené tlačítko pro potvrzení smazání v dialogu (MOD1b).
+   * Text v barvě „inverzního“ popředí: bílý ve světlém motivu, tmavý
+   * v tmavém, kde je červená světlá a bílý text by měl nízký kontrast.
+   */
+  dangerSolid: cn(
+    "w-full rounded-3xl",
+    "bg-danger text-foreground-inverse",
+    "shadow-lg",
+    "hover:-translate-y-0.5 hover:bg-danger/90 hover:shadow-xl",
+  ),
 
   icon: cn(
     "shrink-0 rounded-full",

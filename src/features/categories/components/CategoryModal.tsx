@@ -208,12 +208,6 @@ export default function CategoryModal({
             : "Nová kategorie"
           : "Vybrat ikonu"
       }
-      description={
-        view === "form" &&
-        isEditing &&
-        hasUsage &&
-        "Název, ikona a barva se změní také v historických záznamech."
-      }
       onBack={view === "form" ? undefined : returnToForm}
       backLabel="Zpět do formuláře kategorie"
       footer={

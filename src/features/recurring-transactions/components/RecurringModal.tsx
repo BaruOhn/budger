@@ -341,12 +341,6 @@ export default function RecurringModal({
             : "Nová pravidelná platba"
           : "Vybrat kategorii"
       }
-      description={
-        view === "form" &&
-        (isEditing
-          ? "Uprav údaje, interval a další výskyt platby."
-          : "Nastav částku, interval a první výskyt platby.")
-      }
       onBack={view === "form" ? undefined : returnToForm}
       backLabel="Zpět do formuláře pravidelné platby"
       backButtonRef={categoryBackRef}
@@ -446,6 +440,7 @@ export default function RecurringModal({
             error={errors.amount}
           >
             <MoneyInput
+              negative={type === "expense"}
               value={amount}
               onValueChange={(value) => {
                 setAmount(value);

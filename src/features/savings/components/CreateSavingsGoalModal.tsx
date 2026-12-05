@@ -2,9 +2,7 @@
 
 import type { FormEvent } from "react";
 
-import { useMemo, useRef, useState, useTransition } from "react";
-
-import { ArrowLeft } from "lucide-react";
+import { useId, useMemo, useRef, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
@@ -32,7 +30,6 @@ import {
 import { createSavingsGoal, updateSavingsGoal } from "../actions";
 
 import type { SavingsGoal } from "../types";
-import { HEADING } from "@/components/ui/headings";
 
 interface CreateSavingsGoalModalProps {
   isOpen: boolean;
@@ -41,7 +38,7 @@ interface CreateSavingsGoalModalProps {
   goalToEdit?: SavingsGoal | null;
 }
 
-type SavingsGoalFormProps = Omit<CreateSavingsGoalModalProps, "isOpen">;
+type SavingsGoalFormProps = CreateSavingsGoalModalProps;
 
 export default function CreateSavingsGoalModal({
   isOpen,
@@ -61,18 +58,18 @@ export default function CreateSavingsGoalModal({
   ].join(":");
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <SavingsGoalForm
-        key={formKey}
-        onClose={onClose}
-        walletId={walletId}
-        goalToEdit={goalToEdit}
-      />
-    </Modal>
+    <SavingsGoalForm
+      key={formKey}
+      isOpen={isOpen}
+      onClose={onClose}
+      walletId={walletId}
+      goalToEdit={goalToEdit}
+    />
   );
 }
 
 function SavingsGoalForm({
+  isOpen,
   onClose,
   walletId,
   goalToEdit,
@@ -106,6 +103,8 @@ function SavingsGoalForm({
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  const formId = useId();
 
   // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
@@ -181,22 +180,43 @@ function SavingsGoalForm({
   };
 
   // Stav formuláře zůstává v této komponentě, výběr ikony ho nesmaže.
-  if (isIconPickerOpen) {
-    return (
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-        <div className="relative flex min-h-10 items-center justify-center">
-          <button
-            type="button"
-            onClick={closeIconPicker}
-            aria-label="Zpět do formuláře cíle"
-            className="absolute left-0 flex size-10 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      closeOnEscape={!isPending}
+      closeOnBackdrop={!isPending}
+      closeButtonDisabled={isPending}
+      // Standardní hlavička, výběr ikony jako dílčí pohled (MOD1b).
+      title={
+        isIconPickerOpen
+          ? "Vybrat ikonu"
+          : goalToEdit
+            ? "Upravit cíl spoření"
+            : "Nový cíl spoření"
+      }
+      onBack={isIconPickerOpen ? closeIconPicker : undefined}
+      backLabel="Zpět do formuláře cíle"
+      footer={
+        !isIconPickerOpen && (
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
+            disabled={isPending}
+            className="h-16 w-full text-lg"
           >
-            <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
-          </button>
-
-          <h2 className={HEADING.modal}>Vybrat ikonu</h2>
-        </div>
-
+            {isPending
+              ? "Ukládám..."
+              : goalToEdit
+                ? "Uložit změny"
+                : "Vytvořit cíl"}
+          </Button>
+        )
+      }
+    >
+      {isIconPickerOpen ? (
         <CategoryIconPickerView
           value={icon}
           color={color}
@@ -205,113 +225,87 @@ function SavingsGoalForm({
             closeIconPicker();
           }}
         />
-      </div>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-lg flex-col gap-8"
-    >
-      <div className="flex flex-col items-center gap-3 text-center">
-        <div>
-          <h2 className={HEADING.modal}>
-            {goalToEdit ? "Upravit cíl spoření" : "Nový cíl spoření"}
-          </h2>
-
-          <p className="mt-2 text-sm font-medium text-foreground-muted">
-            {goalToEdit
-              ? "Uprav název, vzhled nebo cílovou částku."
-              : "Dej svému spoření konkrétní směr."}
-          </p>
-        </div>
-      </div>
-
-      <Field label="Název cíle" htmlFor="goal-name">
-        <TextInput
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          placeholder="Např. Dovolená, auto..."
-        />
-      </Field>
-
-      {/* Ikona a barva jako u kategorie (S1b). */}
-      <CategoryIconPicker
-        ref={iconPickerTriggerRef}
-        value={icon}
-        color={color}
-        disabled={isPending}
-        onOpen={() => setIsIconPickerOpen(true)}
-      />
-
-      <ColorPicker
-        value={color}
-        onChange={setColor}
-        label="Barva"
-        disabled={isPending}
-      />
-
-      <Field label="Cílová částka" htmlFor="target-amount">
-        <MoneyInput
-          value={targetAmount}
-          onValueChange={setTargetAmount}
-          required
-          className="text-2xl"
-        />
-      </Field>
-
-      {!goalToEdit && (
-        <>
-          <Field label="Počáteční vklad (volitelné)" htmlFor="initial-deposit">
-            <MoneyInput
-              value={initialDeposit}
-              onValueChange={setInitialDeposit}
-              className="text-xl"
+      ) : (
+        <form
+          id={formId}
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-6"
+        >
+          <Field label="Název cíle" htmlFor="goal-name">
+            <TextInput
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+              placeholder="Např. Dovolená, auto..."
             />
           </Field>
 
-          {(parseAmountInput(initialDeposit) ?? 0) > 0 && (
-            <Field
-              label="Datum počátečního vkladu"
-              htmlFor="initial-deposit-date"
-            >
-              <TextInput
-                type="date"
-                value={initialDepositDate}
-                min={dateBounds.min}
-                max={dateBounds.max}
-                onChange={(event) => setInitialDepositDate(event.target.value)}
-                required
-                className="font-semibold"
-              />
-            </Field>
+          {/* Ikona a barva jako u kategorie (S1b). */}
+          <CategoryIconPicker
+            ref={iconPickerTriggerRef}
+            value={icon}
+            color={color}
+            disabled={isPending}
+            onOpen={() => setIsIconPickerOpen(true)}
+          />
+
+          <ColorPicker
+            value={color}
+            onChange={setColor}
+            label="Barva"
+            disabled={isPending}
+          />
+
+          <Field label="Cílová částka" htmlFor="target-amount">
+            <MoneyInput
+              value={targetAmount}
+              onValueChange={setTargetAmount}
+              required
+              className="text-2xl"
+            />
+          </Field>
+
+          {!goalToEdit && (
+            <>
+              <Field
+                label="Počáteční vklad (volitelné)"
+                htmlFor="initial-deposit"
+              >
+                <MoneyInput
+                  value={initialDeposit}
+                  onValueChange={setInitialDeposit}
+                  className="text-xl"
+                />
+              </Field>
+
+              {(parseAmountInput(initialDeposit) ?? 0) > 0 && (
+                <Field
+                  label="Datum počátečního vkladu"
+                  htmlFor="initial-deposit-date"
+                >
+                  <TextInput
+                    type="date"
+                    value={initialDepositDate}
+                    min={dateBounds.min}
+                    max={dateBounds.max}
+                    onChange={(event) =>
+                      setInitialDepositDate(event.target.value)
+                    }
+                    required
+                    className="font-semibold"
+                  />
+                </Field>
+              )}
+            </>
           )}
-        </>
-      )}
 
-      {error && (
-        <InlineAlert tone="danger" title="Cíl se nepodařilo uložit">
-          {error}
-        </InlineAlert>
+          {error && (
+            <InlineAlert tone="danger" title="Cíl se nepodařilo uložit">
+              {error}
+            </InlineAlert>
+          )}
+        </form>
       )}
-
-      <div className="pt-2">
-        <Button
-          variant="primary"
-          size="lg"
-          type="submit"
-          disabled={isPending}
-          className="h-16 w-full text-lg"
-        >
-          {isPending
-            ? "Ukládám..."
-            : goalToEdit
-              ? "Uložit změny"
-              : "Vytvořit cíl"}
-        </Button>
-      </div>
-    </form>
+    </Modal>
   );
 }
