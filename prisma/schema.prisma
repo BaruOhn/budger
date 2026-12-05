@@ -19,7 +19,9 @@ enum RecurringOccurrenceStatus {
 
 model User {
   id             String  @id @default(cuid())
-  name           String?
+  /// Jméno a příjmení jsou volitelné; bez nich aplikace zobrazí e-mail.
+  firstName      String?
+  lastName       String?
   email          String? @unique
   password       String
   /// Zvyšuje se při změně hesla; přihlášení se starší verzí přestanou platit.

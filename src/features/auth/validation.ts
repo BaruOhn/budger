@@ -63,3 +63,24 @@ export function parseNewPassword(value: FormDataEntryValue | null): string {
 
   return password;
 }
+
+export const NAME_MAX_LENGTH = 80;
+
+/**
+ * Jméno nebo příjmení (MOD1d): volitelné při registraci i v profilu.
+ * Sjednotí mezery; prázdná hodnota je `null` – aplikace pak místo
+ * jména zobrazí e-mail. Delší než `NAME_MAX_LENGTH` vyhodí `ActionError`.
+ */
+export function parseOptionalName(
+  value: FormDataEntryValue | null | undefined,
+  label: "Jméno" | "Příjmení",
+): string | null {
+  const name =
+    typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+
+  if (name.length > NAME_MAX_LENGTH) {
+    throw new ActionError(`${label} může mít nejvýš ${NAME_MAX_LENGTH} znaků.`);
+  }
+
+  return name || null;
+}

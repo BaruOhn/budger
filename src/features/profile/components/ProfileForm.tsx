@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 
-import { normalizeEmail } from "@/features/auth/validation";
+import { NAME_MAX_LENGTH, normalizeEmail } from "@/features/auth/validation";
 import { cn } from "@/lib/utils";
 
 import { updateProfile } from "../actions";
@@ -63,8 +63,9 @@ export default function ProfileForm({
 
     const currentPassword = isEmailChanged ? form.currentPassword : undefined;
 
-    if (!firstName || !lastName || !email) {
-      setFeedback({ type: "error", message: "Vyplň všechna povinná pole." });
+    // Jméno a příjmení jsou volitelné (MOD1d), povinný je jen e-mail.
+    if (!email) {
+      setFeedback({ type: "error", message: "Vyplň e-mailovou adresu." });
 
       return;
     }
@@ -98,23 +99,21 @@ export default function ProfileForm({
 
       <Card as="form" edge="bleed" onSubmit={handleSubmit}>
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Jméno" htmlFor="firstName">
+          <Field label="Jméno (volitelné)" htmlFor="firstName">
             <TextInput
               value={form.firstName}
               onChange={(event) => updateField("firstName", event.target.value)}
-              required
-              maxLength={80}
+              maxLength={NAME_MAX_LENGTH}
               autoComplete="given-name"
               placeholder="Jméno"
             />
           </Field>
 
-          <Field label="Příjmení" htmlFor="lastName">
+          <Field label="Příjmení (volitelné)" htmlFor="lastName">
             <TextInput
               value={form.lastName}
               onChange={(event) => updateField("lastName", event.target.value)}
-              required
-              maxLength={80}
+              maxLength={NAME_MAX_LENGTH}
               autoComplete="family-name"
               placeholder="Příjmení"
             />

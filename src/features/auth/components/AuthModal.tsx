@@ -1,12 +1,27 @@
+"use client";
+
+import { useId } from "react";
+
+import Link from "next/link";
+
+import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { X } from "lucide-react";
-import Link from "next/link";
-import { useEffect } from "react";
+import {
+  NAME_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "@/features/auth/validation";
 
+/**
+ * Přihlášení a registrace (MOD1d) ve společném okně `Modal` – stejná
+ * hlavička, zavírání (Escape, klik mimo, křížek), zachycení fokusu
+ * a mobilní podoba jako ostatní okna. Dřív mělo vlastní překryv.
+ *
+ * Registrace má volitelné Jméno a Příjmení; bez nich aplikace místo
+ * jména zobrazuje e-mail.
+ */
 export default function AuthModal({
   mode,
   error,
@@ -24,101 +39,26 @@ export default function AuthModal({
 }) {
   const isLogin = mode === "login";
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isLoading) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isLoading, onClose]);
+  const formId = useId();
 
   return (
-    <section
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="auth-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-    >
-      {/* Backdrop */}
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Zavřít"
-        onClick={onClose}
-        className="auth-backdrop-enter absolute inset-0 cursor-default bg-overlay backdrop-blur-[3px]"
-      />
-
-      {/* Modal card */}
-      <div className="auth-modal-enter relative z-10 w-full max-w-md rounded-3xl border border-border bg-background p-6 shadow-[0_32px_90px_rgb(0_0_0/0.28)] sm:p-8">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={isLoading}
-          aria-label="Zavřít"
-          className="absolute right-5 top-5 flex size-9 items-center justify-center rounded-3xl text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-        >
-          <X size={18} />
-        </button>
-
-        <h2
-          id="auth-title"
-          className="text-3xl font-black tracking-tight text-foreground"
-        >
-          {isLogin ? "Vítej zpátky." : "Pojďme na to."}
-        </h2>
-
-        <p className="mt-2 font-medium leading-relaxed text-foreground-muted">
-          {isLogin
-            ? "Přihlas se a mrkni, co se ve tvých financích změnilo."
-            : "Vytvoř si účet a Budger tě provede prvními kroky."}
-        </p>
-
-        <form className="mt-8 space-y-6" onSubmit={onSubmit}>
-          {error && <InlineAlert tone="danger">{error}</InlineAlert>}
-
-          <Field label="E-mailová adresa" htmlFor="email">
-            <TextInput
-              name="email"
-              type="email"
-              autoComplete="email"
-              autoFocus
-              required
-            />
-          </Field>
-
-          <Field label="Heslo" htmlFor="password">
-            <TextInput
-              name="password"
-              type="password"
-              autoComplete={isLogin ? "current-password" : "new-password"}
-              required
-              // Při přihlášení délku nehlídáme, starší účty mohou mít kratší heslo.
-              minLength={isLogin ? undefined : PASSWORD_MIN_LENGTH}
-            />
-          </Field>
-
-          {isLogin && (
-            <div className="flex justify-end">
-              <Link
-                href="/forgot-password"
-                className="text-sm font-bold text-primary transition-colors hover:text-primary-hover hover:underline"
-              >
-                Nepamatuješ si heslo?
-              </Link>
-            </div>
-          )}
-
+    <Modal
+      isOpen
+      onClose={onClose}
+      size="md"
+      fitContent
+      title={isLogin ? "Vítej zpátky." : "Pojďme na to."}
+      closeOnEscape={!isLoading}
+      closeOnBackdrop={!isLoading}
+      closeButtonDisabled={isLoading}
+      closeButtonLabel="Zavřít"
+      footer={
+        <div className="space-y-4">
           <Button
             type="submit"
+            form={formId}
             variant="primary"
             size="lg"
-            disabled={isLoading}
             className="h-16 w-full text-lg"
           >
             {isLoading
@@ -129,20 +69,78 @@ export default function AuthModal({
                 ? "Přihlásit se"
                 : "Vytvořit účet"}
           </Button>
-        </form>
 
-        <p className="mt-7 text-center text-sm font-bold text-foreground-muted">
-          {isLogin ? "Jsi tu poprvé?" : "Už účet máš?"}{" "}
-          <button
-            type="button"
-            onClick={onModeChange}
-            disabled={isLoading}
-            className="text-primary transition-colors hover:text-primary-hover hover:underline disabled:pointer-events-none disabled:opacity-50"
-          >
-            {isLogin ? "Vytvoř si účet" : "Přihlas se"}
-          </button>
-        </p>
-      </div>
-    </section>
+          <p className="text-center text-sm font-bold text-foreground-muted">
+            {isLogin ? "Jsi tu poprvé?" : "Už účet máš?"}{" "}
+            <button
+              type="button"
+              onClick={onModeChange}
+              disabled={isLoading}
+              className="text-primary transition-colors hover:text-primary-hover hover:underline disabled:pointer-events-none disabled:opacity-50"
+            >
+              {isLogin ? "Vytvoř si účet" : "Přihlas se"}
+            </button>
+          </p>
+        </div>
+      }
+    >
+      {/* E-mail a heslo zůstanou vyplněné i po přepnutí režimu. */}
+      <form id={formId} className="flex flex-col gap-6" onSubmit={onSubmit}>
+        {error && <InlineAlert tone="danger">{error}</InlineAlert>}
+
+        {!isLogin && (
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field label="Jméno (volitelné)" htmlFor="firstName">
+              <TextInput
+                name="firstName"
+                autoComplete="given-name"
+                maxLength={NAME_MAX_LENGTH}
+              />
+            </Field>
+
+            <Field label="Příjmení (volitelné)" htmlFor="lastName">
+              <TextInput
+                name="lastName"
+                autoComplete="family-name"
+                maxLength={NAME_MAX_LENGTH}
+              />
+            </Field>
+          </div>
+        )}
+
+        <Field label="E-mailová adresa" htmlFor="email">
+          <TextInput
+            name="email"
+            type="email"
+            autoComplete="email"
+            // Při přihlášení začíná uživatel e-mailem.
+            data-autofocus={isLogin || undefined}
+            required
+          />
+        </Field>
+
+        <Field label="Heslo" htmlFor="password">
+          <TextInput
+            name="password"
+            type="password"
+            autoComplete={isLogin ? "current-password" : "new-password"}
+            required
+            // Při přihlášení délku nehlídáme, starší účty mohou mít kratší heslo.
+            minLength={isLogin ? undefined : PASSWORD_MIN_LENGTH}
+          />
+        </Field>
+
+        {isLogin && (
+          <div className="-mt-2 flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-sm font-bold text-primary transition-colors hover:text-primary-hover hover:underline"
+            >
+              Nepamatuješ si heslo?
+            </Link>
+          </div>
+        )}
+      </form>
+    </Modal>
   );
 }

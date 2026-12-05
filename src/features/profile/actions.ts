@@ -8,15 +8,15 @@ import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { requireUserId } from "@/lib/auth-utils";
 
-import { parseEmail, parseNewPassword } from "@/features/auth/validation";
+import {
+  parseEmail,
+  parseNewPassword,
+  parseOptionalName,
+} from "@/features/auth/validation";
 import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
 import { deleteWalletBlockingData } from "@/features/wallets/deleteWalletData";
 
 import type { UpdateProfileInput } from "./types";
-
-function normalizeNamePart(value: string): string {
-  return value.trim().replace(/\s+/g, " ");
-}
 
 function revalidateProfile() {
   revalidatePath("/profil");
@@ -32,21 +32,12 @@ export async function updateProfile(input: UpdateProfileInput) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    const firstName = normalizeNamePart(input.firstName);
+    // Volitelné jako při registraci (MOD1d); prázdné se uloží jako null.
+    const firstName = parseOptionalName(input.firstName, "Jméno");
 
-    const lastName = normalizeNamePart(input.lastName);
-
-    if (firstName.length === 0 || firstName.length > 80) {
-      throw new ActionError("Zadej platné jméno.");
-    }
-
-    if (lastName.length === 0 || lastName.length > 80) {
-      throw new ActionError("Zadej platné příjmení.");
-    }
+    const lastName = parseOptionalName(input.lastName, "Příjmení");
 
     const email = parseEmail(input.email);
-
-    const fullName = `${firstName} ${lastName}`;
 
     const currentUser = await prisma.user.findUnique({
       where: { id: userId },
@@ -71,7 +62,7 @@ export async function updateProfile(input: UpdateProfileInput) {
       await prisma.$transaction(async (tx) => {
         await tx.user.update({
           where: { id: userId },
-          data: { name: fullName, email },
+          data: { firstName, lastName, email },
         });
 
         // Odkaz pro obnovu hesla mohl odejít na starou adresu.

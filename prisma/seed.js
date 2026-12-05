@@ -173,7 +173,9 @@ async function main() {
 
       const user = await tx.user.create({
         data: {
-          name: "Demo uživatel",
+          firstName: "Demo",
+
+          lastName: "Uživatel",
 
           email,
 

@@ -4,7 +4,12 @@ import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
 
-import { parseEmail, parseNewPassword } from "./validation";
+import {
+  NAME_MAX_LENGTH,
+  parseEmail,
+  parseNewPassword,
+  parseOptionalName,
+} from "./validation";
 
 test("e-mail se ořízne a převede na malá písmena", () => {
   assert.equal(
@@ -39,4 +44,22 @@ test("heslo delší než 72 bajtů se odmítne", () => {
 
   // „ř“ zabírá v UTF-8 dva bajty, 37 znaků = 74 bajtů.
   assert.throws(() => parseNewPassword("ř".repeat(37)), ActionError);
+});
+
+test("jméno je volitelné a sjednotí mezery", () => {
+  assert.equal(parseOptionalName("  Anna   Marie ", "Jméno"), "Anna Marie");
+  assert.equal(parseOptionalName("   ", "Jméno"), null);
+  assert.equal(parseOptionalName(null, "Příjmení"), null);
+  assert.equal(parseOptionalName(undefined, "Příjmení"), null);
+});
+
+test("příliš dlouhé jméno se odmítne", () => {
+  assert.throws(
+    () => parseOptionalName("a".repeat(NAME_MAX_LENGTH + 1), "Příjmení"),
+    ActionError,
+  );
+  assert.equal(
+    parseOptionalName("a".repeat(NAME_MAX_LENGTH), "Příjmení")?.length,
+    NAME_MAX_LENGTH,
+  );
 });

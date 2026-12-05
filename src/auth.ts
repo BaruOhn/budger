@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { normalizeEmail } from "@/features/auth/validation";
+import { formatUserName } from "@/lib/userName";
 import {
   consumeRateLimit,
   getClientIp,
@@ -78,7 +79,8 @@ export const { handlers, auth } = NextAuth({
           select: {
             id: true,
             email: true,
-            name: true,
+            firstName: true,
+            lastName: true,
             password: true,
             sessionVersion: true,
           },
@@ -100,7 +102,7 @@ export const { handlers, auth } = NextAuth({
         return {
           id: user.id,
           email: user.email,
-          name: user.name,
+          name: formatUserName(user),
           sessionVersion: user.sessionVersion,
         };
       },

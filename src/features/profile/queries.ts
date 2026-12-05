@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
+import { formatUserName } from "@/lib/userName";
 
 import type { UserProfileData } from "./types";
 import type { UserMenuUser } from "@/components/ui/UserMenu";
@@ -9,29 +10,17 @@ export async function getUserProfile(): Promise<UserProfileData> {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { name: true, email: true, createdAt: true },
+    select: { firstName: true, lastName: true, email: true, createdAt: true },
   });
 
   if (!user) {
     throw new Error("Uživatel nenalezen.");
   }
 
-  /*
-   * Prisma ukládá celé jméno do jednoho sloupce.
-   * První část používáme jako jméno a zbytek
-   * jako příjmení.
-   */
-  const normalizedName = user.name?.trim().replace(/\s+/g, " ") ?? "";
-
-  const nameParts = normalizedName ? normalizedName.split(" ") : [];
-
-  const firstName = nameParts.shift() ?? "";
-
-  const lastName = nameParts.join(" ");
-
+  // Jméno a příjmení mají vlastní sloupce (MOD1d), obě jsou volitelné.
   return {
-    firstName,
-    lastName,
+    firstName: user.firstName ?? "",
+    lastName: user.lastName ?? "",
     email: user.email ?? "",
     memberSince: user.createdAt.toISOString(),
   };
@@ -46,8 +35,11 @@ export async function getUserMenuData(): Promise<UserMenuUser> {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { name: true, email: true },
+    select: { firstName: true, lastName: true, email: true },
   });
 
-  return { name: user?.name?.trim() || null, email: user?.email ?? null };
+  return {
+    name: user ? formatUserName(user) : null,
+    email: user?.email ?? null,
+  };
 }

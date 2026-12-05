@@ -16,7 +16,7 @@ import {
   rateLimitMessage,
   type RateLimitName,
 } from "@/lib/rate-limit";
-import { parseEmail, parseNewPassword } from "./validation";
+import { parseEmail, parseNewPassword, parseOptionalName } from "./validation";
 
 /*
  * Tyto akce volá nepřihlášený návštěvník, proto se pokusy počítají
@@ -36,6 +36,10 @@ export async function registerUser(formData: FormData) {
     const email = parseEmail(formData.get("email"));
     const password = parseNewPassword(formData.get("password"));
 
+    // Jméno a příjmení jsou volitelné (MOD1d), bez nich se zobrazí e-mail.
+    const firstName = parseOptionalName(formData.get("firstName"), "Jméno");
+    const lastName = parseOptionalName(formData.get("lastName"), "Příjmení");
+
     await enforceIpRateLimit("registerPerIp");
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -46,7 +50,9 @@ export async function registerUser(formData: FormData) {
 
     const hashedPassword = await hashPassword(password);
 
-    await prisma.user.create({ data: { email, password: hashedPassword } });
+    await prisma.user.create({
+      data: { email, password: hashedPassword, firstName, lastName },
+    });
   });
 }
 
