@@ -2,8 +2,11 @@
 
 import { useId, useMemo, useState, type FormEvent } from "react";
 
+import { CalendarDays } from "lucide-react";
+
 import Modal from "@/components/modals/Modal";
 import { useSubView } from "@/components/modals/useSubView";
+import Calendar from "@/components/ui/Calendar";
 import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
@@ -25,6 +28,7 @@ import {
 
 import InlineAlert from "@/components/ui/InlineAlert";
 
+import { formatDateOnlyLabel } from "@/lib/dateLabel";
 import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/dateOnly";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
@@ -78,7 +82,7 @@ export default function RecurringModal({
 }: RecurringModalProps) {
   const formId = useId();
   // Kategorie ve vlastním dílčím pohledu (rozhodnutí 25).
-  const subView = useSubView<"category">();
+  const subView = useSubView<"category" | "nextDate" | "endsAt">();
 
   const isEditing = item !== null && item !== undefined;
 
@@ -186,6 +190,36 @@ export default function RecurringModal({
   // Po výběru kategorie se okno samo vrátí do formuláře.
   const pickCategory = (nextCategoryId: string) => {
     changeCategory(nextCategoryId);
+
+    subView.back();
+  };
+
+  // Data se vybírají v kalendáři v dílčím pohledu okna (MOD1g).
+  const openDateView = (view: "nextDate" | "endsAt") => {
+    if (!isPending) {
+      subView.open(view);
+    }
+  };
+
+  const pickNextDate = (value: string) => {
+    setNextDate(value);
+
+    clearFieldError("nextDate");
+
+    setErrors((current) => ({
+      ...current,
+      endsAt: undefined,
+      form: undefined,
+    }));
+
+    subView.back();
+  };
+
+  // Prázdný řetězec = bez data ukončení.
+  const pickEndsAt = (value: string) => {
+    setEndsAt(value);
+
+    clearFieldError("endsAt");
 
     subView.back();
   };
@@ -339,7 +373,9 @@ export default function RecurringModal({
           ? isEditing
             ? "Upravit platbu"
             : "Nová pravidelná platba"
-          : "Vybrat kategorii"
+          : subView.view === "category"
+            ? "Vybrat kategorii"
+            : "Vybrat datum"
       }
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře pravidelné platby"
@@ -493,24 +529,13 @@ export default function RecurringModal({
               required
               error={errors.nextDate}
             >
-              <TextInput
-                type="date"
-                min={isEditing ? undefined : today}
-                value={nextDate}
-                onChange={(event) => {
-                  setNextDate(event.target.value);
-
-                  clearFieldError("nextDate");
-
-                  setErrors((current) => ({
-                    ...current,
-                    endsAt: undefined,
-                    form: undefined,
-                  }));
-                }}
+              <PickerTile
                 disabled={isPending}
-                required
-              />
+                onOpen={() => openDateView("nextDate")}
+                leading={<CalendarDays size={22} aria-hidden="true" />}
+              >
+                {formatDateOnlyLabel(nextDate, today)}
+              </PickerTile>
             </Field>
           </div>
 
@@ -519,19 +544,31 @@ export default function RecurringModal({
             htmlFor="r-ends-at"
             error={errors.endsAt}
           >
-            <TextInput
-              type="date"
-              min={minimumEndDate}
-              value={endsAt}
-              onChange={(event) => {
-                setEndsAt(event.target.value);
-
-                clearFieldError("endsAt");
-              }}
+            <PickerTile
               disabled={isPending}
-            />
+              onOpen={() => openDateView("endsAt")}
+              leading={<CalendarDays size={22} aria-hidden="true" />}
+            >
+              {endsAt ? formatDateOnlyLabel(endsAt, today) : "Bez ukončení"}
+            </PickerTile>
           </Field>
         </form>
+      ) : subView.view === "nextDate" ? (
+        <Calendar
+          today={today}
+          value={nextDate}
+          min={isEditing ? undefined : today}
+          onSelect={pickNextDate}
+        />
+      ) : subView.view === "endsAt" ? (
+        <Calendar
+          today={today}
+          value={endsAt}
+          min={minimumEndDate}
+          onSelect={pickEndsAt}
+          onClear={() => pickEndsAt("")}
+          clearLabel="Bez ukončení"
+        />
       ) : (
         <CategoryOptionList
           ariaLabel="Kategorie pravidelné platby"

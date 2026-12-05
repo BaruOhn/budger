@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Copy, EyeOff } from "lucide-react";
+import { Check, Copy, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   EditableImportRow,
@@ -13,6 +13,7 @@ import { AmountEditor } from "./AmountEditor";
 import { CategoryPicker } from "./CategoryPicker";
 import { CompactTagPicker } from "../../../tags/components/CompactTagPicker";
 import { RepeatPicker } from "./RepeatPicker";
+import { RowDatePicker } from "./RowDatePicker";
 
 interface ImportTransactionCardProps {
   row: EditableImportRow;
@@ -156,33 +157,11 @@ export function ImportTransactionCard({
             text-foreground-muted
           "
         >
-          <label
-            className="
-              flex cursor-pointer
-              items-center gap-1.5
-              transition-colors
-              hover:text-foreground
-            "
-          >
-            <CalendarDays size={13} />
-
-            <input
-              type="date"
-              value={row.date}
-              disabled={!row.included}
-              onChange={(event) =>
-                updateRow(row.id, "date", event.target.value)
-              }
-              aria-label="Datum transakce"
-              className="
-                cursor-pointer
-                bg-transparent
-                font-medium
-                outline-none
-                disabled:cursor-not-allowed
-              "
-            />
-          </label>
+          <RowDatePicker
+            value={row.date}
+            disabled={!row.included}
+            onChange={(value) => updateRow(row.id, "date", value)}
+          />
 
           {/* Vklad ani výběr se jako pravidelná platba opakovat nedá. */}
           {!isSavingsRow && (

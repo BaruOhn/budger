@@ -4,10 +4,14 @@ import type { FormEvent } from "react";
 
 import { useId, useMemo, useState, useTransition } from "react";
 
+import { CalendarDays } from "lucide-react";
+
 import Modal from "@/components/modals/Modal";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import Calendar from "@/components/ui/Calendar";
+import PickerTile from "@/components/ui/form/PickerTile";
 import TextInput from "@/components/ui/form/TextInput";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
@@ -24,7 +28,8 @@ import { getDefaultColor } from "@/lib/defaultColors";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
-import { isDateOnlyString } from "@/lib/dateOnly";
+import { formatDateOnlyLabel } from "@/lib/dateLabel";
+import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
 
 import {
   getContributionDateBounds,
@@ -90,7 +95,7 @@ function SavingsGoalForm({
   );
 
   // Ikona a barva ve vlastních dílčích pohledech (rozhodnutí 25).
-  const subView = useSubView<AppearanceView>();
+  const subView = useSubView<AppearanceView | "depositDate">();
 
   const [targetAmount, setTargetAmount] = useState(() =>
     goalToEdit ? formatAmountInput(goalToEdit.targetAmount) : "",
@@ -195,7 +200,9 @@ function SavingsGoalForm({
           ? goalToEdit
             ? "Upravit cíl spoření"
             : "Nový cíl spoření"
-          : APPEARANCE_VIEW_TITLES[subView.view as AppearanceView]
+          : subView.view === "depositDate"
+            ? "Vybrat datum"
+            : APPEARANCE_VIEW_TITLES[subView.view as AppearanceView]
       }
       onBack={subView.isForm ? undefined : subView.back}
       backButtonRef={subView.backButtonRef}
@@ -219,7 +226,17 @@ function SavingsGoalForm({
         )
       }
     >
-      {!subView.isForm ? (
+      {subView.view === "depositDate" ? (
+        <Calendar
+          value={initialDepositDate}
+          min={dateBounds.min}
+          max={dateBounds.max}
+          onSelect={(value) => {
+            setInitialDepositDate(value);
+            subView.back();
+          }}
+        />
+      ) : !subView.isForm ? (
         <AppearanceSubView
           view={subView.view as AppearanceView}
           icon={icon}
@@ -276,17 +293,16 @@ function SavingsGoalForm({
                   label="Datum počátečního vkladu"
                   htmlFor="initial-deposit-date"
                 >
-                  <TextInput
-                    type="date"
-                    value={initialDepositDate}
-                    min={dateBounds.min}
-                    max={dateBounds.max}
-                    onChange={(event) =>
-                      setInitialDepositDate(event.target.value)
-                    }
-                    required
-                    className="font-semibold"
-                  />
+                  <PickerTile
+                    disabled={isPending}
+                    onOpen={() => subView.open("depositDate")}
+                    leading={<CalendarDays size={22} aria-hidden="true" />}
+                  >
+                    {formatDateOnlyLabel(
+                      initialDepositDate,
+                      localDateToDateOnly(new Date()),
+                    )}
+                  </PickerTile>
                 </Field>
               )}
             </>

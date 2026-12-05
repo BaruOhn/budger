@@ -128,12 +128,22 @@ export default function InlinePicker({
     window.addEventListener("resize", place);
     window.addEventListener("scroll", handleScroll, true);
 
+    // Fokus na vybranou položku (den v kalendáři, kategorie), jinak na
+    // první tlačítko. Selektory se zkoušejí postupně – jeden seznam
+    // selektorů by vrátil první shodu v pořadí dokumentu.
     const frame = window.requestAnimationFrame(() => {
-      panelRef.current
-        ?.querySelector<HTMLElement>(
-          '[aria-checked="true"], [aria-pressed="true"], button:not([disabled])',
-        )
-        ?.focus();
+      const panel = panelRef.current;
+
+      const target = [
+        "[data-autofocus]",
+        '[aria-checked="true"]',
+        '[aria-pressed="true"]',
+        "button:not([disabled])",
+      ]
+        .map((selector) => panel?.querySelector<HTMLElement>(selector))
+        .find(Boolean);
+
+      target?.focus();
     });
 
     return () => {

@@ -5,10 +5,12 @@ import type { FormEvent } from "react";
 import { useId, useMemo, useState, useTransition } from "react";
 
 import Modal from "@/components/modals/Modal";
+import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
+import Calendar from "@/components/ui/Calendar";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
@@ -127,6 +129,9 @@ function ContributionForm({
 
   const formId = useId();
 
+  // Výběr data v kalendáři jako dílčí pohled okna (MOD1g).
+  const subView = useSubView<"date">();
+
   // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
@@ -174,46 +179,74 @@ function ContributionForm({
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
-      title={contributionToEdit ? texts.editTitle : texts.newTitle}
+      title={
+        subView.isForm
+          ? contributionToEdit
+            ? texts.editTitle
+            : texts.newTitle
+          : "Vybrat datum"
+      }
+      onBack={subView.isForm ? undefined : subView.back}
+      backLabel="Zpět do formuláře"
+      backButtonRef={subView.backButtonRef}
       // Datum těsně pod nadpisem místo samostatného pole (MOD1b).
       subtitle={
-        <HeaderDatePicker
-          label={texts.dateLabel}
+        subView.isForm && (
+          <HeaderDatePicker
+            label={texts.dateLabel}
+            value={contributionDate}
+            onOpen={() => subView.open("date")}
+            disabled={isPending}
+          />
+        )
+      }
+      footer={
+        subView.isForm && (
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
+            disabled={isPending}
+            className="h-16 w-full text-lg"
+          >
+            {isPending
+              ? "Ukládám..."
+              : contributionToEdit
+                ? "Uložit změny"
+                : texts.submit}
+          </Button>
+        )
+      }
+    >
+      {subView.isForm ? (
+        <form
+          id={formId}
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-6"
+        >
+          <Field label="Částka" htmlFor="contrib-amount">
+            <MoneyInput value={amount} onValueChange={setAmount} required />
+          </Field>
+
+          {error && (
+            <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">
+              {error}
+            </InlineAlert>
+          )}
+        </form>
+      ) : (
+        <Calendar
           value={contributionDate}
           min={dateBounds.min}
           max={dateBounds.max}
-          onChange={setContributionDate}
-          disabled={isPending}
-        />
-      }
-      footer={
-        <Button
-          variant="primary"
-          size="lg"
-          type="submit"
-          form={formId}
-          disabled={isPending}
-          className="h-16 w-full text-lg"
-        >
-          {isPending
-            ? "Ukládám..."
-            : contributionToEdit
-              ? "Uložit změny"
-              : texts.submit}
-        </Button>
-      }
-    >
-      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <Field label="Částka" htmlFor="contrib-amount">
-          <MoneyInput value={amount} onValueChange={setAmount} required />
-        </Field>
+          onSelect={(value) => {
+            setContributionDate(value);
 
-        {error && (
-          <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">
-            {error}
-          </InlineAlert>
-        )}
-      </form>
+            subView.back();
+          }}
+        />
+      )}
     </Modal>
   );
 }

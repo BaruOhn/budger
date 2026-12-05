@@ -230,37 +230,41 @@ export default function CreateBudgetModal({
           />
         </Field>
 
-        {/* Přepínač kategorií – plocha bez rámečku jako pole nad ním. */}
+        {/*
+         * Přepínač kategorií – plocha stejně vysoká a odsazená jako pole
+         * nad ním (`min-h-16`, `px-4`); delší popis na úzkém displeji
+         * ji může zvětšit.
+         */}
         <div
           className={cn(
-            "flex items-center justify-between gap-4",
+            "flex min-h-16 items-center justify-between gap-3",
             "rounded-3xl",
-            "bg-surface-subtle p-5",
+            "bg-surface-subtle px-4 py-2",
           )}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-3">
             <div
               className={cn(
-                "flex size-12 shrink-0",
+                "flex size-9 shrink-0",
                 "items-center justify-center",
-                "rounded-3xl",
+                "rounded-full",
                 "bg-primary-subtle text-primary",
               )}
             >
-              <Grid2x2 size={22} />
+              <Grid2x2 size={18} aria-hidden="true" />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <p
                 id="budget-categories-label"
-                className="text-lg font-black text-foreground"
+                className="font-bold leading-tight text-foreground"
               >
                 Detailní kategorie
               </p>
 
               <p
                 id="budget-categories-description"
-                className="text-balance text-sm font-bold text-foreground-muted"
+                className="text-balance text-xs font-semibold text-foreground-muted"
               >
                 {useCategories
                   ? "Nastavit specifické limity pro každou kategorii"

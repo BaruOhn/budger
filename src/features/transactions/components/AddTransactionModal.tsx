@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import TextArea from "@/components/ui/form/TextArea";
+import Calendar from "@/components/ui/Calendar";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -64,7 +65,7 @@ export default function AddTransactionModal({
 }: AddTransactionModalProps) {
   const formId = useId();
   // Kategorie a štítky ve vlastních dílčích pohledech (rozhodnutí 25).
-  const subView = useSubView<"category" | "tags">();
+  const subView = useSubView<"category" | "tags" | "date">();
 
   const [transactionType, setTransactionType] = useState<TransactionType>(
     () => transactionToEdit?.type ?? "expense",
@@ -309,10 +310,17 @@ export default function AddTransactionModal({
     );
   };
 
-  const openSubView = (next: "category" | "tags") => {
+  const openSubView = (next: "category" | "tags" | "date") => {
     if (!isPending) {
       subView.open(next);
     }
+  };
+
+  // Den v kalendáři – po výběru se okno vrátí do formuláře.
+  const pickDate = (value: string) => {
+    changeTransactionDate(value);
+
+    subView.back();
   };
 
   // Kategorie je jedna – po výběru se okno samo vrátí do formuláře.
@@ -429,9 +437,11 @@ export default function AddTransactionModal({
           ? "Vybrat kategorii"
           : subView.view === "tags"
             ? "Vybrat štítky"
-            : transactionToEdit
-              ? "Upravit transakci"
-              : "Nová transakce"
+            : subView.view === "date"
+              ? "Vybrat datum"
+              : transactionToEdit
+                ? "Upravit transakci"
+                : "Nová transakce"
       }
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře transakce"
@@ -442,7 +452,7 @@ export default function AddTransactionModal({
           <HeaderDatePicker
             id="transaction-date"
             value={transactionDate}
-            onChange={changeTransactionDate}
+            onOpen={() => openSubView("date")}
             disabled={isPending}
             error={errors.date}
           />
@@ -622,6 +632,8 @@ export default function AddTransactionModal({
             />
           </Field>
         </form>
+      ) : subView.view === "date" ? (
+        <Calendar value={transactionDate} onSelect={pickDate} />
       ) : subView.view === "category" ? (
         <CategoryOptionList
           ariaLabel="Kategorie transakce"

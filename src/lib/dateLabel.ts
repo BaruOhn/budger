@@ -15,6 +15,20 @@ const RELATIVE_DAYS: Record<number, string> = {
   1: "Zítra",
 };
 
+const shortDateFormatter = new Intl.DateTimeFormat("cs-CZ", {
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Krátké datum v řádku importu (MOD1g): „5. 12. 2026“. */
+export function formatDateOnlyShort(value: string): string {
+  return isDateOnlyString(value)
+    ? shortDateFormatter.format(dateOnlyToUtcDate(value))
+    : "Vyber datum";
+}
+
 /**
  * Datum pod nadpisem okna (MOD1b): „Dnes, 5. prosince 2026“, „Včera, …“,
  * „Zítra, …“, jinak jen „5. prosince 2026“. Obě data jsou YYYY-MM-DD,
