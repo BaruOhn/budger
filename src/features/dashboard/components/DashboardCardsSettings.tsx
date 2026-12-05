@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import {
   ChartBarBig,
   ChartColumn,
   CheckCircle2,
-  Eye,
-  EyeOff,
   Lightbulb,
   PiggyBank,
   Scale,
@@ -16,6 +14,7 @@ import {
 } from "lucide-react";
 
 import SectionHeading from "@/components/ui/SectionHeading";
+import Switch from "@/components/ui/Switch";
 
 import { cn } from "@/lib/utils";
 
@@ -45,8 +44,14 @@ interface DashboardCardsSettingsProps {
  * Výběr karet zobrazených na Přehledu.
  *
  * Seznam vypadá stejně jako seznamy na stránkách Kategorie a Štítky.
- * Kliknutí na oko se uloží hned, stejně jako připnutí nad ním
+ * Přepnutí vypínače se uloží hned, stejně jako připnutí nad ním
  * (rozhodnuto 4. 12. 2026, N2 – dřív se ukládalo tlačítkem).
+ *
+ * Vypínače se během ukládání nevypínají (dřív všechny na chvíli
+ * zprůhledněly). Rychlé kliknutí za sebou proto ukládání řadí do fronty:
+ * každé uloží celý výběr platný v okamžiku kliknutí a čeká na předchozí,
+ * takže v databázi skončí vždy poslední stav. Hláška pod seznamem se
+ * mezi kliknutími nemaže, mění se až s dalším výsledkem.
  */
 export default function DashboardCardsSettings({
   walletId,
@@ -56,34 +61,57 @@ export default function DashboardCardsSettings({
 
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  const [isPending, startTransition] = useTransition();
+  // Poslední výběr (i ještě neuložený) a poslední uložený výběr.
+  const latestRef = useRef(initialHiddenCards);
 
-  const toggleCard = (id: DashboardCardId) => {
-    const previous = hiddenCards;
+  const savedRef = useRef(initialHiddenCards);
 
-    const next = previous.includes(id)
-      ? previous.filter((hiddenId) => hiddenId !== id)
-      : [...previous, id];
+  // Fronta ukládání – další uložení začne až po dokončení předchozího.
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
 
-    // Přepne se hned; při chybě se vrátí zpět.
-    setHiddenCards(next);
-    setFeedback(null);
+  const save = async (next: DashboardCardId[]) => {
+    const result = await updateHiddenDashboardCards(walletId, next);
 
-    startTransition(async () => {
-      const result = await updateHiddenDashboardCards(walletId, next);
-
-      if (!result.ok) {
-        setHiddenCards(previous);
-        setFeedback({ type: "error", message: result.error });
-
-        return;
+    if (!result.ok) {
+      // Vrátí se uložený stav, pokud mezitím nepřišlo další kliknutí.
+      if (latestRef.current === next) {
+        latestRef.current = savedRef.current;
+        setHiddenCards(savedRef.current);
       }
 
-      setFeedback({
-        type: "success",
-        message: "Karty na Přehledu byly uloženy.",
-      });
+      setFeedback({ type: "error", message: result.error });
+
+      return;
+    }
+
+    savedRef.current = next;
+
+    setFeedback({
+      type: "success",
+      message: "Karty na Přehledu byly uloženy.",
     });
+  };
+
+  const toggleCard = (id: DashboardCardId) => {
+    const current = latestRef.current;
+
+    const next = current.includes(id)
+      ? current.filter((hiddenId) => hiddenId !== id)
+      : [...current, id];
+
+    // Přepne se hned, uloží se na pozadí.
+    latestRef.current = next;
+    setHiddenCards(next);
+
+    // Výpadek spojení nesmí frontu zastavit – další kliknutí se uloží.
+    queueRef.current = queueRef.current
+      .then(() => save(next))
+      .catch(() =>
+        setFeedback({
+          type: "error",
+          message: "Karty se nepodařilo uložit. Zkus to znovu.",
+        }),
+      );
   };
 
   return (
@@ -100,7 +128,10 @@ export default function DashboardCardsSettings({
 
           const CardIcon = CARD_ICONS[card.id];
 
-          const ToggleIcon = isVisible ? Eye : EyeOff;
+          // Jméno a popis vypínače z textů v řádku.
+          const nameId = `dashboard-card-${card.id}-name`;
+
+          const descriptionId = `dashboard-card-${card.id}-description`;
 
           return (
             <li
@@ -129,6 +160,7 @@ export default function DashboardCardsSettings({
 
                 <div className="min-w-0">
                   <p
+                    id={nameId}
                     className={cn(
                       "truncate text-base font-bold",
                       isVisible ? "text-foreground" : "text-foreground-muted",
@@ -137,43 +169,25 @@ export default function DashboardCardsSettings({
                     {card.name}
                   </p>
 
-                  <p className="mt-0.5 text-sm font-medium text-foreground-muted">
+                  <p
+                    id={descriptionId}
+                    className="mt-0.5 text-sm font-medium text-foreground-muted"
+                  >
                     {card.description}
                   </p>
                 </div>
               </div>
 
               {/*
-               * aria-pressed: čtečka obrazovky oznámí, zda je karta
-               * zapnutá (zobrazená), stejně jako u přepínače. Během
-               * ukládání jsou přepínače vypnuté, aby rychlé kliknutí
-               * za sebou neposlalo zastaralý stav.
+               * Vypínač jako v okně rozpočtu (MOD1e): zapnuto = karta je
+               * na Přehledu. Čtečka slyší název karty a „zapnuto / vypnuto“.
                */}
-              <button
-                type="button"
-                aria-pressed={isVisible}
-                aria-label={`Zobrazit na Přehledu: ${card.name}`}
-                disabled={isPending}
-                onClick={() => toggleCard(card.id)}
-                className={cn(
-                  "flex shrink-0 items-center gap-2",
-                  "rounded-full px-3 py-2",
-                  "text-sm font-black",
-                  "transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                  "disabled:cursor-wait disabled:opacity-60",
-                  isVisible
-                    ? "text-primary hover:bg-primary-subtle"
-                    : "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
-                )}
-              >
-                <ToggleIcon size={18} aria-hidden="true" />
-
-                {/* Na úzké obrazovce zůstane jen ikona oka. */}
-                <span className="hidden sm:inline">
-                  {isVisible ? "Zobrazeno" : "Skryto"}
-                </span>
-              </button>
+              <Switch
+                checked={isVisible}
+                onChange={() => toggleCard(card.id)}
+                ariaLabelledBy={nameId}
+                ariaDescribedBy={descriptionId}
+              />
             </li>
           );
         })}
