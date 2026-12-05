@@ -11,7 +11,8 @@ import CategoryIcon from "./CategoryIcon";
 /**
  * Seznam kategorií k výběru (rozhodnutí 25, MOD1c) – stejný v okně
  * transakce i pravidelné platby. Výběr jedné kategorie; okno se po
- * výběru samo vrátí do formuláře.
+ * výběru samo vrátí do formuláře. `compact` je menší řádek pro nabídku
+ * v řádku importu (MOD1c2).
  */
 export default function CategoryOptionList({
   categories,
@@ -19,12 +20,14 @@ export default function CategoryOptionList({
   onChange,
   ariaLabel,
   emptyDescription,
+  compact = false,
 }: {
   categories: readonly CategoryPickerOption[];
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
   emptyDescription: string;
+  compact?: boolean;
 }) {
   if (categories.length === 0) {
     return (
@@ -37,7 +40,11 @@ export default function CategoryOptionList({
   }
 
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="space-y-2">
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className={compact ? "space-y-1" : "space-y-2"}
+    >
       {categories.map((category) => {
         const isSelected = category.value === value;
 
@@ -50,7 +57,10 @@ export default function CategoryOptionList({
             disabled={category.disabled}
             onClick={() => onChange(category.value)}
             className={cn(
-              "flex min-h-16 w-full items-center gap-3 rounded-3xl px-4 py-3 text-left",
+              "flex w-full items-center text-left",
+              compact
+                ? "min-h-10 gap-2 rounded-2xl px-3 py-1.5 text-sm"
+                : "min-h-16 gap-3 rounded-3xl px-4 py-3",
               "transition-[background-color,box-shadow,opacity] hover:bg-surface-hover",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
@@ -62,11 +72,16 @@ export default function CategoryOptionList({
             <CategoryIcon
               icon={category.icon}
               color={category.color}
-              size={38}
+              size={compact ? 24 : 38}
             />
 
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-extrabold text-foreground">
+              <span
+                className={cn(
+                  "block truncate text-foreground",
+                  compact ? "font-bold" : "font-extrabold",
+                )}
+              >
                 {category.label}
               </span>
 
@@ -85,7 +100,7 @@ export default function CategoryOptionList({
 
             {isSelected && (
               <Check
-                size={20}
+                size={compact ? 16 : 20}
                 aria-hidden="true"
                 className="shrink-0 text-primary"
               />

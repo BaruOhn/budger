@@ -3,6 +3,7 @@ import {
   parseTransactionType,
 } from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -85,6 +86,10 @@ export async function getTransactionImportReviewData(
         name: true,
 
         type: true,
+
+        icon: true,
+
+        color: true,
       },
     }),
 
@@ -94,7 +99,7 @@ export async function getTransactionImportReviewData(
 
       orderBy: { name: "asc" },
 
-      select: { id: true, name: true },
+      select: { id: true, name: true, icon: true, color: true },
     }),
 
     prisma.tag.findMany({
@@ -169,12 +174,23 @@ export async function getTransactionImportReviewData(
         label: category.name,
 
         type: parseTransactionType(category.type),
+
+        icon: parseCategoryIconId(
+          category.icon,
+          parseTransactionType(category.type),
+        ),
+
+        color: category.color,
       })),
 
       savingsGoals: savingsGoals.map((goal) => ({
         value: goal.id,
 
         label: goal.name,
+
+        icon: parseCategoryIconId(goal.icon, "expense"),
+
+        color: goal.color,
       })),
 
       tags: tags.map((tag) => ({

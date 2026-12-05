@@ -1,11 +1,19 @@
+"use client";
+
 import { ChevronDown, Tag } from "lucide-react";
+
+import { HEADING } from "@/components/ui/headings";
+import InlinePicker from "@/components/ui/InlinePicker";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { cn } from "@/lib/utils";
+
 import type {
   ImportReviewCategoryOption,
   ImportReviewSavingsGoalOption,
   TransactionType,
 } from "../types";
-import { SavingsGoalOptions } from "./SavingsGoalOptions";
+import { toSavingsGoalPickerValue } from "../utils/importReview";
 
 interface CategoryPickerProps {
   value: string;
@@ -18,6 +26,11 @@ interface CategoryPickerProps {
   onChange: (value: string) => void;
 }
 
+/**
+ * Kategorie nebo cíl spoření v řádku kontroly importu (MOD1c2): kompaktní
+ * tlačítko v řádku, po kliknutí nabídka se stejným seznamem kategorií
+ * jako v oknech a pod ním skupina „Spoření“ (vklad do / výběr z cíle).
+ */
 export function CategoryPicker({
   value,
   categories,
@@ -27,72 +40,119 @@ export function CategoryPicker({
   disabled,
   onChange,
 }: CategoryPickerProps) {
-  const categoryOptions = categories.map((category) => (
-    <option key={category.value} value={category.value}>
-      {category.label}
-    </option>
-  ));
+  const goalPrefix = direction === "expense" ? "Vklad do" : "Výběr z";
+
+  const categoryOptions = categories.map((category) => ({
+    value: category.value,
+    label: category.label,
+    icon: category.icon,
+    color: category.color,
+  }));
+
+  const goalOptions = savingsGoals.map((goal) => ({
+    value: toSavingsGoalPickerValue(goal.value),
+    label: `${goalPrefix}: ${goal.label}`,
+    icon: goal.icon,
+    color: goal.color,
+  }));
+
+  const selected = [...categoryOptions, ...goalOptions].find(
+    (option) => option.value === value,
+  );
 
   return (
-    <label
-      className={cn(
-        "relative flex h-8 items-center",
-        "rounded-3xl border px-2.5",
-        "text-xs font-bold",
-        "transition-[background-color,border-color]",
+    <InlinePicker
+      label="Kategorie nebo cíl spoření"
+      renderTrigger={(triggerProps) => (
+        // Tlačítko v řádku – vzhled zůstává kompaktní jako dřív.
+        <button
+          {...triggerProps}
+          type="button"
+          disabled={disabled}
+          aria-label={`Kategorie nebo cíl spoření: ${selected?.label ?? "nevybráno"}`}
+          className={cn(
+            "flex h-8 w-full min-w-0 items-center gap-2 rounded-3xl border px-2.5",
+            "text-left text-xs font-bold",
+            "transition-[background-color,border-color]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            "disabled:cursor-not-allowed disabled:opacity-60",
+            missing
+              ? "border-warning/20 bg-warning-subtle text-warning hover:border-warning"
+              : "border-border bg-surface-subtle text-foreground hover:bg-surface-hover",
+          )}
+        >
+          {selected ? (
+            <CategoryIcon
+              icon={selected.icon}
+              color={selected.color}
+              size={18}
+            />
+          ) : (
+            <Tag size={12} aria-hidden="true" className="shrink-0" />
+          )}
 
-        missing
-          ? [
-              "border-warning/20",
-              "bg-warning-subtle",
-              "text-warning",
-              "hover:border-warning",
-            ]
-          : [
-              "border-border",
-              "bg-surface-subtle",
-              "text-foreground",
-              "hover:bg-surface-hover",
-            ],
+          <span className="min-w-0 flex-1 truncate">
+            {selected?.label ??
+              (missing ? "Vyber kategorii!" : "Bez kategorie")}
+          </span>
 
-        disabled && "opacity-60",
+          <ChevronDown
+            size={12}
+            aria-hidden="true"
+            className="shrink-0 opacity-50"
+          />
+        </button>
       )}
     >
-      <Tag
-        size={12}
-        className={cn("mr-2 shrink-0", missing ? "opacity-100" : "opacity-50")}
-      />
+      {(close) => {
+        const pick = (next: string) => {
+          onChange(next);
+          close();
+        };
 
-      <select
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label="Kategorie nebo cíl spoření"
-        className={cn(
-          "w-full appearance-none",
-          "bg-transparent pr-6 outline-none",
-          "cursor-pointer",
-          "disabled:cursor-not-allowed",
-        )}
-      >
-        <option value="">
-          {missing ? "Vyber kategorii!" : "Bez kategorie"}
-        </option>
+        return (
+          <div className="space-y-4 p-1">
+            <section className="space-y-2">
+              <h3 className={HEADING.group}>Kategorie</h3>
 
-        {/* Skupiny jen tehdy, když jsou i cíle – jinak seznam jako dřív. */}
-        {savingsGoals.length > 0 ? (
-          <optgroup label="Kategorie">{categoryOptions}</optgroup>
-        ) : (
-          categoryOptions
-        )}
+              <CategoryOptionList
+                ariaLabel="Kategorie"
+                compact
+                categories={categoryOptions}
+                value={value}
+                onChange={pick}
+                emptyDescription="Pro tento směr platby zatím není vytvořená žádná aktivní kategorie."
+              />
+            </section>
 
-        <SavingsGoalOptions goals={savingsGoals} direction={direction} />
-      </select>
+            {goalOptions.length > 0 && (
+              <section className="space-y-2">
+                <h3 className={HEADING.group}>Spoření</h3>
 
-      <ChevronDown
-        size={12}
-        className="pointer-events-none absolute right-2.5 opacity-50"
-      />
-    </label>
+                <CategoryOptionList
+                  ariaLabel="Cíle spoření"
+                  compact
+                  categories={goalOptions}
+                  value={value}
+                  onChange={pick}
+                  emptyDescription=""
+                />
+              </section>
+            )}
+
+            {/* Dřív volba „Bez kategorie“ v seznamu. */}
+            {value && (
+              <button
+                type="button"
+                onClick={() => pick("")}
+                className="w-full rounded-3xl px-4 py-2 text-sm font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+              >
+                Zrušit výběr
+              </button>
+            )}
+          </div>
+        );
+      }}
+    </InlinePicker>
   );
 }

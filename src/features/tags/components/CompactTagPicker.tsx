@@ -1,7 +1,12 @@
+"use client";
+
 import { Plus, X } from "lucide-react";
 import type { ImportReviewTagOption } from "../../transactions/import/types";
 
+import InlinePicker from "@/components/ui/InlinePicker";
 import TagBadge from "@/features/tags/components/TagBadge";
+
+import TagOptionList from "./TagOptionList";
 
 interface CompactTagPickerProps {
   selectedTagIds: string[];
@@ -21,8 +26,6 @@ export function CompactTagPicker({
   }
 
   const selectedTags = tags.filter((tag) => selectedTagIds.includes(tag.id));
-
-  const unselectedTags = tags.filter((tag) => !selectedTagIds.includes(tag.id));
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -48,7 +51,7 @@ export function CompactTagPicker({
       disabled:opacity-60
     "
         >
-          <TagBadge label={tag.label} color={tag.color} />
+          <TagBadge label={tag.label} color={tag.color} size="xs" />
 
           <span
             aria-hidden
@@ -70,52 +73,42 @@ export function CompactTagPicker({
         </button>
       ))}
 
-      {unselectedTags.length > 0 && (
-        <label
-          className="
-            relative
-            inline-flex h-6 items-center
-            rounded-3xl
-            bg-surface-hover
-            px-2
-            text-[11px] font-bold
-            text-foreground-muted
-            transition-colors
-            hover:text-foreground
-          "
-        >
-          <Plus size={10} className="mr-1 shrink-0" />
-
-          <select
-            value=""
+      {/*
+       * Přidání štítku: nabídka se stejným výběrem jako v okně transakce
+       * (MOD1c2), zůstává otevřená pro více štítků.
+       */}
+      <InlinePicker
+        label="Štítky řádku"
+        renderTrigger={(triggerProps) => (
+          <button
+            {...triggerProps}
+            type="button"
             disabled={disabled}
-            onChange={(event) => {
-              const tagId = event.target.value;
-
-              if (tagId) {
-                onToggle(tagId);
-              }
-            }}
-            className="
-              w-14
-              cursor-pointer
-              appearance-none
-              bg-transparent
-              pr-4
-              outline-none
-              disabled:cursor-not-allowed
-            "
+            className="inline-flex h-6 items-center gap-1 rounded-3xl bg-surface-hover px-2 text-[11px] font-bold text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <option value="">Přidat</option>
+            <Plus size={10} aria-hidden="true" className="shrink-0" />
+            {selectedTags.length > 0 ? "Upravit" : "Přidat štítek"}
+          </button>
+        )}
+      >
+        {(close) => (
+          <div className="space-y-3 p-2">
+            <TagOptionList
+              tags={tags.map((tag) => ({ ...tag, archived: false }))}
+              selectedIds={selectedTagIds}
+              onToggle={onToggle}
+            />
 
-            {unselectedTags.map((tag) => (
-              <option key={tag.id} value={tag.id}>
-                {tag.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+            <button
+              type="button"
+              onClick={close}
+              className="w-full rounded-3xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
+            >
+              Hotovo
+            </button>
+          </div>
+        )}
+      </InlinePicker>
     </div>
   );
 }

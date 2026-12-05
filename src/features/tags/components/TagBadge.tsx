@@ -5,7 +5,8 @@ interface TagBadgeProps {
   label: string;
   color: string;
 
-  size?: "sm" | "md";
+  // `xs` pro přiřazené štítky v řádku importu (MOD1c2).
+  size?: "xs" | "sm" | "md";
 
   archived?: boolean;
 
@@ -34,6 +35,12 @@ export default function TagBadge({
         "font-extrabold",
         "text-primary-foreground",
 
+        size === "xs" && [
+          "min-h-5 gap-1.5",
+          "py-0.5 pl-2 pr-2.5",
+          "text-[11px]",
+        ],
+
         size === "sm" && ["min-h-7 gap-2", "py-1 pl-2.5 pr-3", "text-xs"],
 
         size === "md" && ["min-h-9 gap-2.5", "py-2 pl-3 pr-4", "text-sm"],
@@ -50,6 +57,7 @@ export default function TagBadge({
           "shrink-0 rounded-full",
           "bg-surface",
 
+          size === "xs" && "size-1",
           size === "sm" && "size-1.5",
           size === "md" && "size-2",
 

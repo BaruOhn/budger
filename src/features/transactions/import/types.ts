@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { DateOnlyString } from "@/lib/dateOnly";
 
 import type { ImportBankId } from "../constants";
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
 export type { DateOnlyString } from "@/lib/dateOnly";
 
@@ -43,12 +44,17 @@ export interface ImportReviewCategoryOption {
   value: string;
   label: string;
   type: TransactionType;
+  // Vzhled pro seznam stejný jako v oknech (MOD1c2).
+  icon: CategoryIconId;
+  color: string;
 }
 
 // Cíl spoření, do kterého jde řádek zařadit jako vklad nebo výběr.
 export interface ImportReviewSavingsGoalOption {
   value: string;
   label: string;
+  icon: CategoryIconId;
+  color: string;
 }
 
 export interface ImportReviewTagOption {
