@@ -7,6 +7,7 @@ import { useId, useMemo, useState, useTransition } from "react";
 import { CalendarDays } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
+import ModalFormFooter from "@/components/modals/ModalFormFooter";
 import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -45,6 +46,9 @@ interface CreateSavingsGoalModalProps {
   onClose: () => void;
   walletId: string;
   goalToEdit?: SavingsGoal | null;
+
+  // Smazat v patičce okna úpravy (rozhodnutí 27, z detailu cíle).
+  onDelete?: () => void;
 }
 
 type SavingsGoalFormProps = CreateSavingsGoalModalProps;
@@ -54,6 +58,7 @@ export default function CreateSavingsGoalModal({
   onClose,
   walletId,
   goalToEdit,
+  onDelete,
 }: CreateSavingsGoalModalProps) {
   /*
    * Změna klíče vytvoří novou instanci
@@ -73,6 +78,7 @@ export default function CreateSavingsGoalModal({
       onClose={onClose}
       walletId={walletId}
       goalToEdit={goalToEdit}
+      onDelete={onDelete}
     />
   );
 }
@@ -82,6 +88,7 @@ function SavingsGoalForm({
   onClose,
   walletId,
   goalToEdit,
+  onDelete,
 }: SavingsGoalFormProps) {
   const [name, setName] = useState(() => goalToEdit?.name ?? "");
 
@@ -209,20 +216,25 @@ function SavingsGoalForm({
       backLabel="Zpět do formuláře cíle"
       footer={
         subView.isForm && (
-          <Button
-            variant="primary"
-            size="lg"
-            type="submit"
-            form={formId}
+          <ModalFormFooter
+            onDelete={goalToEdit ? onDelete : undefined}
             disabled={isPending}
-            className="h-16 w-full text-lg"
           >
-            {isPending
-              ? "Ukládám..."
-              : goalToEdit
-                ? "Uložit změny"
-                : "Vytvořit cíl"}
-          </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              type="submit"
+              form={formId}
+              disabled={isPending}
+              className="h-16 w-full text-lg"
+            >
+              {isPending
+                ? "Ukládám..."
+                : goalToEdit
+                  ? "Uložit změny"
+                  : "Vytvořit cíl"}
+            </Button>
+          </ModalFormFooter>
         )
       }
     >

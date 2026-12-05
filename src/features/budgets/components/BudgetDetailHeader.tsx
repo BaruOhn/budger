@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { Edit2 } from "lucide-react";
 
@@ -10,7 +11,7 @@ import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PinButton from "@/components/ui/PinButton";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 
-import { setBudgetPinned } from "../actions";
+import { deleteBudget, setBudgetPinned } from "../actions";
 import type { BudgetDetailData } from "../types";
 
 import CreateBudgetModal from "./CreateBudgetModal";
@@ -42,6 +43,46 @@ export default function BudgetDetailHeader({
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   const [isPinPending, startPinTransition] = useTransition();
+
+  const router = useRouter();
+
+  const [, startDeleteTransition] = useTransition();
+
+  /*
+   * Smazání z okna úpravy (rozhodnutí 27). Smazání i přechod na seznam
+   * běží v jednom přechodu, aby se mezitím neukázala stránka „nenalezeno“
+   * smazaného rozpočtu.
+   */
+  const handleDelete = async () => {
+    const confirmed = await dialog.confirm({
+      title: "Smazat rozpočet?",
+      description: "Přijdeš o nastavené limity. Transakce zůstanou zachované.",
+      tone: "danger",
+      confirmLabel: "Smazat rozpočet",
+      cancelLabel: "Ponechat rozpočet",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    startDeleteTransition(async () => {
+      const result = await deleteBudget(walletId, data.id);
+
+      if (!result.ok) {
+        await dialog.alert({
+          title: "Rozpočet se nepodařilo smazat",
+          description: result.error,
+          tone: "danger",
+        });
+
+        return;
+      }
+
+      setIsEditOpen(false);
+      router.replace(`/${walletId}/rozpocty?month=${data.monthKey}`);
+    });
+  };
 
   const monthLabel = capitalizeFirstLetter(data.monthLabel);
 
@@ -102,6 +143,7 @@ export default function BudgetDetailHeader({
           monthKey={data.monthKey}
           monthLabel={monthLabel}
           budgetToEdit={data.editData}
+          onDelete={handleDelete}
         />
       )}
     </>

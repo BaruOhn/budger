@@ -1,11 +1,8 @@
 import Link from "next/link";
 
-import { Edit2, Pin, PinOff, Trash2 } from "lucide-react";
+import { Pin } from "lucide-react";
 
-import ItemActions, {
-  ITEM_STRETCHED_CLASS,
-  type ItemAction,
-} from "@/components/ui/ItemActions";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
@@ -20,17 +17,9 @@ import { HEADING } from "@/components/ui/headings";
 export default function BudgetListItem({
   budget,
   walletId,
-  onEdit,
-  onDelete,
-  onTogglePin,
-  isPinPending = false,
 }: {
   budget: BudgetItem;
   walletId: string;
-  onEdit?: () => void;
-  onDelete?: () => void;
-  onTogglePin?: () => void;
-  isPinPending?: boolean;
 }) {
   const progress = calculatePercentage(budget.spentAmount, budget.totalAmount);
 
@@ -40,41 +29,6 @@ export default function BudgetListItem({
    */
   const isOverLimit =
     roundMoneyAmount(budget.spentAmount - budget.totalAmount) > 0;
-
-  // Pořadí akcí podle rozhodnutí 27; každá jen tam, kde ji stránka nabízí.
-  const actions: ItemAction[] = [];
-
-  if (onTogglePin) {
-    actions.push({
-      label: budget.pinned ? "Odepnout z Přehledu" : "Připnout na Přehled",
-      ariaLabel: budget.pinned
-        ? `Odepnout rozpočet ${budget.name} z Přehledu`
-        : `Připnout rozpočet ${budget.name} na Přehled`,
-      icon: budget.pinned ? PinOff : Pin,
-      onSelect: onTogglePin,
-      pressed: budget.pinned,
-      disabled: isPinPending,
-    });
-  }
-
-  if (onEdit) {
-    actions.push({
-      label: "Upravit",
-      ariaLabel: `Upravit rozpočet ${budget.name}`,
-      icon: Edit2,
-      onSelect: onEdit,
-    });
-  }
-
-  if (onDelete) {
-    actions.push({
-      label: "Smazat",
-      ariaLabel: `Smazat rozpočet ${budget.name}`,
-      icon: Trash2,
-      onSelect: onDelete,
-      tone: "danger",
-    });
-  }
 
   return (
     <Card
@@ -121,8 +75,6 @@ export default function BudgetListItem({
               </p>
             </div>
           </div>
-
-          <ItemActions actions={actions} itemName={`rozpočet ${budget.name}`} />
         </div>
 
         <div className="mt-6">

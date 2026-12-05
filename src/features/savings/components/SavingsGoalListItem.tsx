@@ -1,11 +1,8 @@
 import Link from "next/link";
 
-import { Check, Edit2, Pin, PinOff, Trash2 } from "lucide-react";
+import { Check, Pin } from "lucide-react";
 
-import ItemActions, {
-  ITEM_STRETCHED_CLASS,
-  type ItemAction,
-} from "@/components/ui/ItemActions";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/ItemActions";
 import ProgressRing from "@/components/ui/ProgressRing";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
@@ -32,53 +29,19 @@ function describeStatus({ forecast }: SavingsGoalListEntry): string {
 /**
  * Dlaždice cíle na stránce Spoření (rozhodnutí 23). Kruh místo
  * vodorovné lišty odlišuje cíle (plní se) od rozpočtů (čerpají se).
- * Klik otevře detail cíle; akce podle rozhodnutí 27 (`ItemActions`).
+ * Klik otevře detail cíle; připnutí, úprava a smazání jsou v detailu
+ * (rozhodnutí 27).
  */
 export default function SavingsGoalListItem({
   entry,
   walletId,
-  onEdit,
-  onDelete,
-  onTogglePin,
-  isPinPending = false,
 }: {
   entry: SavingsGoalListEntry;
   walletId: string;
-  onEdit: () => void;
-  onDelete: () => void;
-  onTogglePin: () => void;
-  isPinPending?: boolean;
 }) {
   const { goal, forecast } = entry;
 
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
-
-  // Pořadí akcí podle rozhodnutí 27.
-  const actions: ItemAction[] = [
-    {
-      label: goal.pinned ? "Odepnout z Přehledu" : "Připnout na Přehled",
-      ariaLabel: goal.pinned
-        ? `Odepnout cíl ${goal.name} z Přehledu`
-        : `Připnout cíl ${goal.name} na Přehled`,
-      icon: goal.pinned ? PinOff : Pin,
-      onSelect: onTogglePin,
-      pressed: goal.pinned,
-      disabled: isPinPending,
-    },
-    {
-      label: "Upravit",
-      ariaLabel: `Upravit cíl ${goal.name}`,
-      icon: Edit2,
-      onSelect: onEdit,
-    },
-    {
-      label: "Smazat",
-      ariaLabel: `Smazat cíl ${goal.name}`,
-      icon: Trash2,
-      onSelect: onDelete,
-      tone: "danger",
-    },
-  ];
 
   return (
     <Card
@@ -105,8 +68,6 @@ export default function SavingsGoalListItem({
               </span>
             )}
           </ProgressRing>
-
-          <ItemActions actions={actions} itemName={`cíl ${goal.name}`} />
         </div>
 
         <div className="min-w-0">

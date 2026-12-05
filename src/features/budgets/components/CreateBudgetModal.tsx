@@ -24,6 +24,7 @@ import { BudgetCategoryOption, BudgetEditData } from "../types";
 import type { MonthKey } from "@/lib/history/period";
 
 import Modal from "@/components/modals/Modal";
+import ModalFormFooter from "@/components/modals/ModalFormFooter";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
@@ -41,6 +42,7 @@ export default function CreateBudgetModal({
   monthKey,
   monthLabel,
   budgetToEdit,
+  onDelete,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -49,6 +51,9 @@ export default function CreateBudgetModal({
   monthKey: MonthKey;
   monthLabel: string;
   budgetToEdit?: BudgetEditData | null;
+
+  // Smazat v patičce okna úpravy (rozhodnutí 27, z detailu rozpočtu).
+  onDelete?: () => void;
 }) {
   const [name, setName] = useState(() => budgetToEdit?.name ?? "");
 
@@ -193,20 +198,25 @@ export default function CreateBudgetModal({
       // Standardní hlavička a tlačítko v pevné patičce (MOD1b).
       title={budgetToEdit ? "Upravit rozpočet" : "Nový rozpočet"}
       footer={
-        <Button
-          variant="primary"
-          size="lg"
-          type="submit"
-          form={formId}
+        <ModalFormFooter
+          onDelete={budgetToEdit ? onDelete : undefined}
           disabled={isPending}
-          className="h-16 w-full text-lg"
         >
-          {isPending
-            ? "Ukládám..."
-            : budgetToEdit
-              ? "Upravit rozpočet"
-              : "Vytvořit rozpočet"}
-        </Button>
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            form={formId}
+            disabled={isPending}
+            className="h-16 w-full text-lg"
+          >
+            {isPending
+              ? "Ukládám..."
+              : budgetToEdit
+                ? "Uložit změny"
+                : "Vytvořit rozpočet"}
+          </Button>
+        </ModalFormFooter>
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">

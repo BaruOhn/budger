@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Plus } from "lucide-react";
 
@@ -16,9 +16,9 @@ import BudgetsInteractivity from "./BudgetsInteractivity";
 import type { MonthKey } from "@/lib/history/period";
 
 import type { BudgetCarryOverItem } from "../budgetCarryOver";
-import type { BudgetEditData, BudgetsPageData } from "../types";
+import type { BudgetsPageData } from "../types";
 
-import { carryOverBudget, deleteBudget, setBudgetPinned } from "../actions";
+import { carryOverBudget } from "../actions";
 
 interface BudgetsClientPageProps {
   data: BudgetsPageData;
@@ -41,51 +41,13 @@ export default function BudgetsClientPage({
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [budgetToEdit, setBudgetToEdit] = useState<BudgetEditData | null>(null);
+  /*
+   * Z karty se otevírá detail (rozhodnutí 27); úprava, smazání
+   * a připnutí jsou v detailu. Okno zde jen vytváří nový rozpočet.
+   */
+  const openCreate = () => setIsModalOpen(true);
 
-  const openCreate = () => {
-    /*
-     * Při vytváření musíme odstranit
-     * případný starý editační stav.
-     */
-    setBudgetToEdit(null);
-    setIsModalOpen(true);
-  };
-
-  const openEdit = (budgetData: BudgetEditData) => {
-    setBudgetToEdit(budgetData);
-
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setBudgetToEdit(null);
-  };
-
-  const handleDelete = async (budgetId: string) => {
-    const confirmed = await dialog.confirm({
-      title: "Smazat rozpočet?",
-      description: "Přijdeš o nastavené limity. Transakce zůstanou zachované.",
-      tone: "danger",
-      confirmLabel: "Smazat rozpočet",
-      cancelLabel: "Ponechat rozpočet",
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    const result = await deleteBudget(walletId, budgetId);
-
-    if (!result.ok) {
-      await dialog.alert({
-        title: "Rozpočet se nepodařilo smazat",
-        description: result.error,
-        tone: "danger",
-      });
-    }
-  };
+  const closeModal = () => setIsModalOpen(false);
 
   // Převáděný rozpočet minulého měsíce (tlačítko je mezitím vypnuté).
   const [carryOverPendingId, setCarryOverPendingId] = useState<string | null>(
@@ -124,29 +86,6 @@ export default function BudgetsClientPage({
     }
   };
 
-  const [pinPendingId, setPinPendingId] = useState<string | null>(null);
-
-  const [, startPinTransition] = useTransition();
-
-  // Připnutí rozpočtu na Přehled (rozhodnutí 20); jiný v měsíci se odepne.
-  const togglePin = (budgetId: string, pinned: boolean) => {
-    setPinPendingId(budgetId);
-
-    startPinTransition(async () => {
-      const result = await setBudgetPinned(walletId, budgetId, !pinned);
-
-      setPinPendingId(null);
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Připnutí se nepodařilo změnit",
-          description: result.error,
-          tone: "danger",
-        });
-      }
-    });
-  };
-
   const hasBudgets = data.budgets.length > 0;
 
   return (
@@ -170,10 +109,6 @@ export default function BudgetsClientPage({
               key={budget.id}
               budget={budget}
               walletId={walletId}
-              onEdit={() => openEdit(budget.editData)}
-              onDelete={() => handleDelete(budget.id)}
-              onTogglePin={() => togglePin(budget.id, budget.pinned)}
-              isPinPending={pinPendingId === budget.id}
             />
           ))}
         </div>
@@ -201,7 +136,7 @@ export default function BudgetsClientPage({
         isModalOpen={isModalOpen}
         onCreate={openCreate}
         onClose={closeModal}
-        budgetToEdit={budgetToEdit}
+        budgetToEdit={null}
       />
     </>
   );

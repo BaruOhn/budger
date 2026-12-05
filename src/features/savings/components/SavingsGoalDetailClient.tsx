@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { Edit2, Minus, PiggyBank, Plus } from "lucide-react";
 
@@ -12,7 +13,11 @@ import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
-import { deleteSavingsMovement, setSavingsGoalPinned } from "../actions";
+import {
+  deleteSavingsGoal,
+  deleteSavingsMovement,
+  setSavingsGoalPinned,
+} from "../actions";
 import type { SavingsContributionItem, SavingsGoalDetailData } from "../types";
 
 import ContributionModal from "./ContributionModal";
@@ -49,6 +54,47 @@ export default function SavingsGoalDetailClient({
     useState<SavingsContributionItem | null>(null);
 
   const [isPinPending, startPinTransition] = useTransition();
+
+  const router = useRouter();
+
+  const [, startDeleteTransition] = useTransition();
+
+  /*
+   * Smazání cíle z okna úpravy (rozhodnutí 27). Smazání i přechod na
+   * Spoření běží v jednom přechodu, aby se mezitím neukázala stránka
+   * „nenalezeno“ smazaného cíle.
+   */
+  const handleDeleteGoal = async () => {
+    const confirmed = await dialog.confirm({
+      title: "Smazat cíl spoření?",
+      description:
+        "Smaže se cíl i všechny jeho vklady a výběry. Naspořená částka se vrátí mezi volné peníze peněženky.",
+      tone: "danger",
+      confirmLabel: "Smazat cíl",
+      cancelLabel: "Ponechat cíl",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    startDeleteTransition(async () => {
+      const result = await deleteSavingsGoal(walletId, goal.id);
+
+      if (!result.ok) {
+        await dialog.alert({
+          title: "Cíl se nepodařilo smazat",
+          description: result.error,
+          tone: "danger",
+        });
+
+        return;
+      }
+
+      setIsGoalModalOpen(false);
+      router.replace(`/${walletId}/sporeni`);
+    });
+  };
 
   const openNewMovement = (type: SavingsMovementType) => {
     setMovementToEdit(null);
@@ -197,6 +243,7 @@ export default function SavingsGoalDetailClient({
         onClose={() => setIsGoalModalOpen(false)}
         walletId={walletId}
         goalToEdit={goal}
+        onDelete={handleDeleteGoal}
       />
 
       <ContributionModal
