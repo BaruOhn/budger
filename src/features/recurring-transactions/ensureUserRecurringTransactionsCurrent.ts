@@ -26,6 +26,7 @@ interface DuePlan {
   endsAt: Date | null;
   walletId: string;
   categoryId: string;
+  tagIds: string[];
 }
 
 /**
@@ -77,6 +78,8 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
               type: plan.type,
               date: scheduledDate,
               note: plan.name,
+              // Štítky plánu dostane každá vytvořená transakce.
+              tags: { connect: plan.tagIds.map((id) => ({ id })) },
             },
           },
         },
@@ -134,6 +137,7 @@ export async function ensureUserRecurringTransactionsCurrent(
       endsAt: true,
       walletId: true,
       categoryId: true,
+      tags: { select: { id: true } },
     },
   });
 
@@ -144,7 +148,11 @@ export async function ensureUserRecurringTransactionsCurrent(
      */
     try {
       await generateDueOccurrences(
-        { ...plan, amount: toNumber(plan.amount) },
+        {
+          ...plan,
+          amount: toNumber(plan.amount),
+          tagIds: plan.tags.map((tag) => tag.id),
+        },
         today,
       );
     } catch (error) {

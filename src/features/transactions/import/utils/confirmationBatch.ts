@@ -15,6 +15,9 @@ export interface ImportConfirmationBatch {
   // ID transakcí podle štítku – štítek se propojí jedním dotazem.
   transactionIdsByTagId: Map<string, string[]>;
 
+  // Pravidelné platby z opakovaných řádků dostanou stejné štítky.
+  recurringIdsByTagId: Map<string, string[]>;
+
   recurringTransactions: Prisma.RecurringTransactionCreateManyInput[];
 
   recurringOccurrences: Prisma.RecurringTransactionOccurrenceCreateManyInput[];
@@ -39,6 +42,7 @@ export function buildImportConfirmationBatch(
   const batch: ImportConfirmationBatch = {
     transactions: [],
     transactionIdsByTagId: new Map(),
+    recurringIdsByTagId: new Map(),
     recurringTransactions: [],
     recurringOccurrences: [],
   };
@@ -102,6 +106,14 @@ export function buildImportConfirmationBatch(
       nextDate: schedule.nextDate,
       categoryId: row.categoryId,
     });
+
+    for (const tagId of row.tagIds) {
+      const recurringIds = batch.recurringIdsByTagId.get(tagId) ?? [];
+
+      recurringIds.push(recurringTransactionId);
+
+      batch.recurringIdsByTagId.set(tagId, recurringIds);
+    }
 
     // Importovaná transakce je již vytvořený výskyt plánu.
     batch.recurringOccurrences.push({

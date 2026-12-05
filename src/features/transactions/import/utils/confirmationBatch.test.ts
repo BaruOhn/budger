@@ -214,3 +214,19 @@ test("vklad a výběr patří k cíli a nemají kategorii, štítky ani plán", 
 
   assert.equal(batch.recurringTransactions.length, 0);
 });
+
+test("pravidelná platba z opakovaného řádku dostane jeho štítky", () => {
+  const batch = buildImportConfirmationBatch(
+    [
+      row({ id: "row-1", tagIds: ["tag-a"] }),
+      row({ id: "row-2", tagIds: ["tag-a", "tag-b"], repeat: "monthly" }),
+    ],
+    { ...OPTIONS, createId: sequentialIds() },
+  );
+
+  // id-1 a id-2 jsou transakce, id-3 je plán druhého řádku.
+  assert.deepEqual(Object.fromEntries(batch.recurringIdsByTagId), {
+    "tag-a": ["id-3"],
+    "tag-b": ["id-3"],
+  });
+});

@@ -32,7 +32,7 @@ export async function getRecurringPageData(
 ): Promise<RecurringPageData> {
   await requireWalletAccess(walletId);
 
-  const [itemsDb, categoriesDb] = await Promise.all([
+  const [itemsDb, categoriesDb, tagsDb] = await Promise.all([
     prisma.recurringTransaction.findMany({
       where: { walletId },
 
@@ -53,6 +53,8 @@ export async function getRecurringPageData(
         categoryId: true,
 
         category: { select: { name: true, icon: true, color: true } },
+
+        tags: { select: { id: true } },
       },
     }),
 
@@ -62,6 +64,15 @@ export async function getRecurringPageData(
       orderBy: { name: "asc" },
 
       select: { id: true, name: true, type: true, icon: true, color: true },
+    }),
+
+    // Všechny štítky; archivované se ve výběru ukážou jen u plánu, který je má.
+    prisma.tag.findMany({
+      where: { walletId },
+
+      orderBy: { name: "asc" },
+
+      select: { id: true, name: true, color: true, archivedAt: true },
     }),
   ]);
 
@@ -89,6 +100,8 @@ export async function getRecurringPageData(
 
       categoryColor: item.category.color,
 
+      tagIds: item.tags.map((tag) => tag.id),
+
       anchorDate: utcDateToDateOnly(item.anchorDate),
 
       nextDate: utcDateToDateOnly(item.nextDate),
@@ -113,5 +126,12 @@ export async function getRecurringPageData(
     };
   });
 
-  return { items, categories };
+  const tags = tagsDb.map((tag) => ({
+    id: tag.id,
+    label: tag.name,
+    color: tag.color,
+    archived: tag.archivedAt !== null,
+  }));
+
+  return { items, categories, tags };
 }

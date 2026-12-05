@@ -367,6 +367,18 @@ export async function confirmTransactionImport(
           await tx.recurringTransactionOccurrence.createMany({
             data: batch.recurringOccurrences,
           });
+
+          for (const [tagId, recurringIds] of batch.recurringIdsByTagId) {
+            await tx.tag.update({
+              where: { id: tagId },
+
+              data: {
+                recurringTransactions: {
+                  connect: recurringIds.map((id) => ({ id })),
+                },
+              },
+            });
+          }
         }
 
         /*

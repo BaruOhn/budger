@@ -113,6 +113,8 @@ model Tag {
 
   transactions Transaction[]
 
+  recurringTransactions RecurringTransaction[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -192,6 +194,9 @@ model RecurringTransaction {
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   occurrences RecurringTransactionOccurrence[]
+
+  /// Štítky se kopírují do každé vytvořené transakce.
+  tags Tag[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

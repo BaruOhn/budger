@@ -290,6 +290,7 @@ export default function RecurringClientPage({
             item={modalState.item}
             walletId={walletId}
             categories={data.categories}
+            tags={data.tags}
             onPause={() => runModalAction("pause")}
             onResume={() => runModalAction("resume")}
             onDelete={() => runModalAction("delete")}

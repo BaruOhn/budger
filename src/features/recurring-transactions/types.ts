@@ -1,3 +1,4 @@
+import type { TransactionTagOption } from "@/features/transactions/types";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
 import type { DateOnlyString } from "@/lib/dateOnly";
@@ -22,6 +23,9 @@ export interface RecurringTransaction {
 
   categoryId: string;
   categoryName: string;
+
+  // Štítky, které dostane každá vytvořená transakce.
+  tagIds: string[];
   categoryIcon: CategoryIconId;
   categoryColor: string;
 
@@ -53,6 +57,7 @@ export interface CategorySelectOption {
 export interface RecurringPageData {
   items: RecurringTransaction[];
   categories: CategorySelectOption[];
+  tags: TransactionTagOption[];
 }
 
 export interface SaveRecurringTransactionInput {
@@ -62,6 +67,9 @@ export interface SaveRecurringTransactionInput {
   frequency: RecurrenceFrequency;
   categoryId: string;
   nextDate: DateOnlyString;
+
+  // Štítky plánu; při úpravě se nahradí celým výběrem.
+  tagIds?: string[];
 
   /**
    * undefined při editaci znamená:
@@ -82,4 +90,5 @@ export type UpdateRecurringTransactionInput = Pick<
   | "categoryId"
   | "nextDate"
   | "endsAt"
+  | "tagIds"
 >;

@@ -18,6 +18,7 @@ import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lockWalletRow } from "@/lib/row-lock";
 
 import { requireUsableCategories } from "@/features/categories/usable-categories";
+import { requireUsableTags } from "@/features/tags/usable-tags";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -47,6 +48,7 @@ interface ValidatedRecurringInput {
   categoryId: string;
   nextDate: Date;
   endsAt: Date | null | undefined;
+  tagIds: string[];
 }
 
 function normalizeName(name: string): string {
@@ -110,6 +112,7 @@ function validateInput(
     categoryId: data.categoryId,
     nextDate: dateOnlyToUtcDate(data.nextDate),
     endsAt: parseOptionalEndDate(data.endsAt),
+    tagIds: Array.from(new Set(data.tagIds ?? [])),
   };
 }
 
@@ -154,6 +157,8 @@ export async function createRecurringTransaction(
         { categoryId: validated.categoryId, type: validated.type },
       ]);
 
+      await requireUsableTags(tx, walletId, validated.tagIds);
+
       return tx.recurringTransaction.create({
         data: {
           walletId,
@@ -175,6 +180,8 @@ export async function createRecurringTransaction(
           endsAt,
 
           status: RecurringTransactionStatus.ACTIVE,
+
+          tags: { connect: validated.tagIds.map((tagId) => ({ id: tagId })) },
         },
       });
     });
@@ -214,6 +221,7 @@ export async function updateRecurringTransaction(
           anchorDate: true,
           nextDate: true,
           endsAt: true,
+          tags: { select: { id: true } },
         },
       });
 
@@ -224,6 +232,11 @@ export async function updateRecurringTransaction(
       await requireUsableCategories(tx, walletId, [
         { categoryId: validated.categoryId, type: validated.type },
       ]);
+
+      // Archivovaný štítek, který plán už má, může zůstat.
+      await requireUsableTags(tx, walletId, validated.tagIds, {
+        allowArchived: new Set(existing.tags.map((tag) => tag.id)),
+      });
 
       const scheduleChanged =
         existing.frequency !== validated.frequency ||
@@ -292,6 +305,8 @@ export async function updateRecurringTransaction(
           amount: validated.amount,
           type: validated.type,
           categoryId: validated.categoryId,
+
+          tags: { set: validated.tagIds.map((tagId) => ({ id: tagId })) },
 
           ...(scheduleChanged
             ? {
