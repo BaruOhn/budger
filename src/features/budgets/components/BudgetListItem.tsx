@@ -1,8 +1,11 @@
 import Link from "next/link";
 
-import { ChevronRight, Edit2, Pin, Trash2 } from "lucide-react";
+import { Edit2, Pin, PinOff, Trash2 } from "lucide-react";
 
-import PinButton from "@/components/ui/PinButton";
+import ItemActions, {
+  ITEM_STRETCHED_CLASS,
+  type ItemAction,
+} from "@/components/ui/ItemActions";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
@@ -38,6 +41,41 @@ export default function BudgetListItem({
   const isOverLimit =
     roundMoneyAmount(budget.spentAmount - budget.totalAmount) > 0;
 
+  // Pořadí akcí podle rozhodnutí 27; každá jen tam, kde ji stránka nabízí.
+  const actions: ItemAction[] = [];
+
+  if (onTogglePin) {
+    actions.push({
+      label: budget.pinned ? "Odepnout z Přehledu" : "Připnout na Přehled",
+      ariaLabel: budget.pinned
+        ? `Odepnout rozpočet ${budget.name} z Přehledu`
+        : `Připnout rozpočet ${budget.name} na Přehled`,
+      icon: budget.pinned ? PinOff : Pin,
+      onSelect: onTogglePin,
+      pressed: budget.pinned,
+      disabled: isPinPending,
+    });
+  }
+
+  if (onEdit) {
+    actions.push({
+      label: "Upravit",
+      ariaLabel: `Upravit rozpočet ${budget.name}`,
+      icon: Edit2,
+      onSelect: onEdit,
+    });
+  }
+
+  if (onDelete) {
+    actions.push({
+      label: "Smazat",
+      ariaLabel: `Smazat rozpočet ${budget.name}`,
+      icon: Trash2,
+      onSelect: onDelete,
+      tone: "danger",
+    });
+  }
+
   return (
     <Card
       as="article"
@@ -46,71 +84,23 @@ export default function BudgetListItem({
       padding="none"
       className="group relative overflow-hidden"
     >
-      <div
-        className={cn(
-          "absolute right-4 top-4 z-10",
-          "flex gap-1",
-          "opacity-0 transition-opacity",
-          "group-hover:opacity-100",
-          "group-focus-within:opacity-100",
-        )}
-      >
-        {onTogglePin && (
-          <PinButton
-            pinned={budget.pinned}
-            itemName={`rozpočet ${budget.name}`}
-            disabled={isPinPending}
-            onToggle={onTogglePin}
-          />
-        )}
-
-        {onEdit && (
-          <button
-            type="button"
-            onClick={onEdit}
-            className={cn(
-              "flex size-10 items-center justify-center",
-              "rounded-full",
-              "bg-surface-subtle text-foreground-muted",
-              "transition-colors",
-              "hover:bg-primary-subtle",
-              "hover:text-primary",
-            )}
-            aria-label={`Upravit rozpočet ${budget.name}`}
-          >
-            <Edit2 size={16} />
-          </button>
-        )}
-
-        {onDelete && (
-          <button
-            type="button"
-            onClick={onDelete}
-            className={cn(
-              "flex size-10 items-center justify-center",
-              "rounded-full",
-              "bg-surface-subtle text-foreground-muted",
-              "transition-colors",
-              "hover:bg-danger-subtle",
-              "hover:text-danger",
-            )}
-            aria-label={`Smazat rozpočet ${budget.name}`}
-          >
-            <Trash2 size={16} />
-          </button>
-        )}
-      </div>
-
-      <Link
-        href={`/${walletId}/rozpocty/${budget.id}`}
-        className="block h-full px-5 py-6 md:px-8"
-      >
+      <div className="px-5 py-6 md:px-8">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            {/* Název jako nadpis karty, ne verzálkami (R3). */}
-            <h2 className={cn(HEADING.card, "truncate")}>{budget.name}</h2>
+            {/*
+             * Název jako nadpis karty, ne verzálkami (R3). Odkaz na detail
+             * je roztažený přes celou kartu (rozhodnutí 27).
+             */}
+            <h2 className={cn(HEADING.card, "truncate")}>
+              <Link
+                href={`/${walletId}/rozpocty/${budget.id}`}
+                className={ITEM_STRETCHED_CLASS}
+              >
+                {budget.name}
+              </Link>
+            </h2>
 
-            {/* Připnutí je vidět stále, tlačítka jen při najetí myší. */}
+            {/* Připnutí je vidět stále jako odznak. */}
             {budget.pinned && (
               <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary">
                 <Pin size={12} aria-hidden="true" />
@@ -132,19 +122,7 @@ export default function BudgetListItem({
             </div>
           </div>
 
-          <span
-            className={cn(
-              "flex size-10 shrink-0",
-              "items-center justify-center",
-              "rounded-full",
-              "text-foreground-muted",
-              "transition-[transform,color]",
-              "group-hover:translate-x-1",
-              "group-hover:text-primary",
-            )}
-          >
-            <ChevronRight size={24} />
-          </span>
+          <ItemActions actions={actions} itemName={`rozpočet ${budget.name}`} />
         </div>
 
         <div className="mt-6">
@@ -168,7 +146,7 @@ export default function BudgetListItem({
             {budget.note}
           </p>
         )}
-      </Link>
+      </div>
     </Card>
   );
 }

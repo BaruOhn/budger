@@ -121,6 +121,7 @@ export default function SavingsGoalDetailClient({
             <PageActionButton
               icon={Edit2}
               variant="secondary"
+              iconOnlyOnMobile
               onClick={() => setIsGoalModalOpen(true)}
             >
               Upravit

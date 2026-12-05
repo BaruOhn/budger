@@ -82,7 +82,11 @@ export default function BudgetDetailHeader({
               onToggle={togglePin}
             />
 
-            <PageActionButton icon={Edit2} onClick={() => setIsEditOpen(true)}>
+            <PageActionButton
+              icon={Edit2}
+              iconOnlyOnMobile
+              onClick={() => setIsEditOpen(true)}
+            >
               Upravit
             </PageActionButton>
           </PageActions>
