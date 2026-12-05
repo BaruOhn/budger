@@ -3,6 +3,10 @@ import MonthDropdown from "@/components/ui/MonthDropdown";
 import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 import TransactionsView from "@/features/transactions/components/TransactionsView";
+import {
+  TransactionSearchField,
+  TransactionSearchProvider,
+} from "@/features/transactions/components/TransactionSearch";
 
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
 import { getTransactionsPageData } from "@/features/transactions/queries";
@@ -38,38 +42,42 @@ export default async function TransactionsPage({
   const data = await getTransactionsPageData({ walletId, period });
 
   return (
-    <div className="relative">
-      <div className="flex w-full flex-col">
-        <TransactionsPageHeader
-          walletId={walletId}
-          actions={
-            <AddTransactionAction
-              walletId={walletId}
-              formOptions={data.formOptions}
-            />
-          }
-          titleMonth={
-            <MonthDropdown
-              preposition="za"
-              value={period.key}
-              options={period.availableMonths}
-              searchParams={resolvedSearchParams}
-            />
-          }
-        />
+    // Hledání sdílí pole v hlavičce a seznam pod ní (UX2-2).
+    <TransactionSearchProvider>
+      <div className="relative">
+        <div className="flex w-full flex-col">
+          <TransactionsPageHeader
+            walletId={walletId}
+            actions={
+              <AddTransactionAction
+                walletId={walletId}
+                formOptions={data.formOptions}
+              />
+            }
+            tabsAddon={<TransactionSearchField />}
+            titleMonth={
+              <MonthDropdown
+                preposition="za"
+                value={period.key}
+                options={period.availableMonths}
+                searchParams={resolvedSearchParams}
+              />
+            }
+          />
 
-        <TransactionsView
-          groups={data.groups}
-          formOptions={data.formOptions}
-          walletId={walletId}
-          initialCategoryId={firstParam(
-            resolvedSearchParams[TRANSACTIONS_CATEGORY_QUERY_PARAM],
-          )}
-          selectedMonth={period.key}
-          availableMonths={period.availableMonths.map((month) => month.value)}
-          searchParams={resolvedSearchParams}
-        />
+          <TransactionsView
+            groups={data.groups}
+            formOptions={data.formOptions}
+            walletId={walletId}
+            initialCategoryId={firstParam(
+              resolvedSearchParams[TRANSACTIONS_CATEGORY_QUERY_PARAM],
+            )}
+            selectedMonth={period.key}
+            availableMonths={period.availableMonths.map((month) => month.value)}
+            searchParams={resolvedSearchParams}
+          />
+        </div>
       </div>
-    </div>
+    </TransactionSearchProvider>
   );
 }

@@ -15,6 +15,7 @@ import PageTabs from "@/components/ui/PageTabs";
 export default function TransactionsPageHeader({
   walletId,
   titleMonth,
+  tabsAddon,
   actions,
 }: {
   walletId: string;
@@ -24,6 +25,9 @@ export default function TransactionsPageHeader({
 
   // Měsíc v nadpisu u záložky Pohyby; pravidelné platby měsíc nemají.
   titleMonth?: ReactNode;
+
+  // Obsah vpravo na řádku se záložkami (pole Hledat u záložky Pohyby).
+  tabsAddon?: ReactNode;
 }) {
   const base = `/${walletId}/transakce`;
 
@@ -49,13 +53,18 @@ export default function TransactionsPageHeader({
         </PageActions>
       }
     >
-      <PageTabs
-        label="Sekce transakcí"
-        tabs={[
-          { href: base, label: "Pohyby" },
-          { href: `${base}/pravidelne`, label: "Pravidelné platby" },
-        ]}
-      />
+      {/* Na řádku se záložkami případně pole Hledat (záložka Pohyby). */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <PageTabs
+          label="Sekce transakcí"
+          tabs={[
+            { href: base, label: "Pohyby" },
+            { href: `${base}/pravidelne`, label: "Pravidelné platby" },
+          ]}
+        />
+
+        {tabsAddon}
+      </div>
     </PageHeader>
   );
 }

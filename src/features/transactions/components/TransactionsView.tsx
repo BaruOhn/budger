@@ -24,6 +24,8 @@ import TransactionsChartCard, {
   type TagFilterOption,
 } from "./TransactionsChartCard";
 import TransactionsInteractivity from "./TransactionsInteractivity";
+import { useTransactionSearch } from "./TransactionSearch";
+import { searchTransactionGroups } from "../searchTransactions";
 
 interface TransactionsViewProps {
   groups: TransactionGroup[];
@@ -98,9 +100,13 @@ export default function TransactionsView({
       .sort((a, b) => a.label.localeCompare(b.label, "cs"));
   }, [allItems, filters.tagIds, formOptions.tags]);
 
+  // Text z pole Hledat v hlavičce (UX2-2), kombinuje se s filtrem grafu.
+  const { query } = useTransactionSearch();
+
   const filteredGroups = useMemo(
-    () => filterTransactionGroups(groups, filters),
-    [groups, filters],
+    () =>
+      searchTransactionGroups(filterTransactionGroups(groups, filters), query),
+    [groups, filters, query],
   );
 
   const shownCount = filteredGroups.reduce(
@@ -173,7 +179,13 @@ export default function TransactionsView({
         formOptions={formOptions}
         walletId={walletId}
         emptyState={
-          <EmptyState description="Výběru neodpovídá žádná transakce." />
+          <EmptyState
+            description={
+              query.trim()
+                ? `Hledání „${query.trim()}“ neodpovídá žádná transakce v tomto měsíci.`
+                : "Výběru neodpovídá žádná transakce."
+            }
+          />
         }
       />
     </div>
