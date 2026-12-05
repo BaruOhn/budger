@@ -14,7 +14,8 @@ import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
-import Select from "@/components/ui/form/Select";
+import PickerTile from "@/components/ui/form/PickerTile";
+import OptionList from "@/components/ui/OptionList";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { cn } from "@/lib/utils";
@@ -85,7 +86,12 @@ function WalletModalContent({
   const [isPending, startTransition] = useTransition();
 
   // Barva ve vlastním dílčím pohledu (rozhodnutí 25).
-  const subView = useSubView<AppearanceView>();
+  // Barva a zdrojová peněženka ve vlastním dílčím pohledu (rozhodnutí 25).
+  const subView = useSubView<AppearanceView | "source">();
+
+  const sourceWalletName =
+    sourceWallets.find((sourceWallet) => sourceWallet.id === sourceWalletId)
+      ?.name ?? "Vybrat peněženku";
 
   const pickColor = (nextColor: string) => {
     setColor(nextColor);
@@ -160,7 +166,13 @@ function WalletModalContent({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       // Standardní hlavička a tlačítko v pevné patičce (MOD1b).
-      title={subView.isForm ? "Nová peněženka" : APPEARANCE_VIEW_TITLES.color}
+      title={
+        subView.isForm
+          ? "Nová peněženka"
+          : subView.view === "source"
+            ? "Zdrojová peněženka"
+            : APPEARANCE_VIEW_TITLES.color
+      }
       onBack={subView.isForm ? undefined : subView.back}
       backButtonRef={subView.backButtonRef}
       footer={
@@ -248,18 +260,12 @@ function WalletModalContent({
 
             {setupMode === "copy" && (
               <Field label="Zdrojová peněženka" htmlFor="source-wallet">
-                <Select
-                  value={sourceWalletId}
-                  onChange={(event) => setSourceWalletId(event.target.value)}
+                <PickerTile
                   disabled={isPending}
-                  required
+                  onOpen={() => subView.open("source")}
                 >
-                  {sourceWallets.map((sourceWallet) => (
-                    <option key={sourceWallet.id} value={sourceWallet.id}>
-                      {sourceWallet.name}
-                    </option>
-                  ))}
-                </Select>
+                  {sourceWalletName}
+                </PickerTile>
               </Field>
             )}
           </fieldset>
@@ -270,6 +276,19 @@ function WalletModalContent({
             </InlineAlert>
           )}
         </form>
+      ) : subView.view === "source" ? (
+        <OptionList
+          ariaLabel="Zdrojová peněženka"
+          options={sourceWallets.map((sourceWallet) => ({
+            value: sourceWallet.id,
+            label: sourceWallet.name,
+          }))}
+          value={sourceWalletId}
+          onChange={(id) => {
+            setSourceWalletId(id);
+            subView.back();
+          }}
+        />
       ) : (
         <AppearanceSubView
           view="color"

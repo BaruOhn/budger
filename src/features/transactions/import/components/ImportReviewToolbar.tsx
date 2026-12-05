@@ -14,7 +14,10 @@ import type {
   ReviewFilter,
 } from "../types";
 import { FilterChip } from "./FilterChip";
-import { SavingsGoalOptions } from "./SavingsGoalOptions";
+import InlinePicker from "@/components/ui/InlinePicker";
+import OptionList from "@/components/ui/OptionList";
+
+import { CategoryPicker } from "./CategoryPicker";
 
 interface ImportReviewToolbarProps {
   fileName: string;
@@ -77,6 +80,10 @@ export function ImportReviewToolbar({
   onSearchChange,
   onCategoryFilterChange,
 }: ImportReviewToolbarProps) {
+  const categoryFilterLabel =
+    categories.find((category) => category.value === categoryFilter)?.label ??
+    "Všechny kategorie";
+
   return (
     <section
       className="
@@ -198,38 +205,23 @@ export function ImportReviewToolbar({
             <span className="text-xs font-bold">Vybráno {selectedCount}</span>
 
             {selectedType ? (
-              <select
-                value=""
-                onChange={(event) =>
-                  onApplyCategoryToSelectedRows(event.target.value)
-                }
-                className="
-                  h-8
-                  rounded-3xl
-                  bg-surface
-                  px-2
-                  text-xs font-bold
-                  text-foreground
-                  outline-none
-                "
-              >
-                <option value="">
-                  {savingsGoals.length > 0
-                    ? "Přiřadit kategorii nebo cíl"
-                    : "Přiřadit kategorii"}
-                </option>
-
-                {bulkCategories.map((category) => (
-                  <option key={category.value} value={category.value}>
-                    {category.label}
-                  </option>
-                ))}
-
-                <SavingsGoalOptions
-                  goals={savingsGoals}
+              // Stejná nabídka jako u řádku (kategorie a cíle spoření).
+              <div className="w-64">
+                <CategoryPicker
+                  value=""
+                  categories={bulkCategories}
+                  savingsGoals={savingsGoals}
                   direction={selectedType}
+                  missing={false}
+                  disabled={false}
+                  placeholder={
+                    savingsGoals.length > 0
+                      ? "Přiřadit kategorii nebo cíl"
+                      : "Přiřadit kategorii"
+                  }
+                  onChange={onApplyCategoryToSelectedRows}
                 />
-              </select>
+              </div>
             ) : (
               <span
                 className="
@@ -367,59 +359,48 @@ export function ImportReviewToolbar({
             />
           </label>
 
-          <label
-            className="
-              relative
-              flex h-9 items-center
-              rounded-full
-              bg-surface-hover
-              px-3
-              text-sm
-              transition-colors
-              focus-within:ring-2
-              focus-within:ring-primary/20
-            "
+          <InlinePicker
+            label="Filtr kategorie"
+            renderTrigger={(triggerProps) => (
+              <button
+                {...triggerProps}
+                type="button"
+                aria-label={`Filtrovat podle kategorie: ${categoryFilterLabel}`}
+                className="flex h-9 items-center gap-2 rounded-full bg-surface-hover px-3 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+              >
+                <Filter
+                  size={14}
+                  aria-hidden="true"
+                  className="shrink-0 text-foreground-muted"
+                />
+                <span className="truncate">{categoryFilterLabel}</span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className="shrink-0 text-foreground-muted"
+                />
+              </button>
+            )}
           >
-            <Filter
-              size={14}
-              className="
-                mr-2 shrink-0
-                text-foreground-muted
-              "
-            />
-
-            <select
-              value={categoryFilter}
-              onChange={(event) => onCategoryFilterChange(event.target.value)}
-              aria-label="Filtrovat podle kategorie"
-              className="
-                min-w-0
-                appearance-none
-                bg-transparent
-                pr-6
-                font-medium
-                text-foreground
-                outline-none
-              "
-            >
-              <option value="">Kategorie (Vše)</option>
-
-              {categories.map((category) => (
-                <option key={category.value} value={category.value}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
-
-            <ChevronDown
-              size={14}
-              className="
-                pointer-events-none
-                absolute right-3
-                text-foreground-muted
-              "
-            />
-          </label>
+            {(close) => (
+              <OptionList
+                compact
+                ariaLabel="Filtr kategorie"
+                options={[
+                  { value: "", label: "Všechny kategorie" },
+                  ...categories.map((category) => ({
+                    value: category.value,
+                    label: category.label,
+                  })),
+                ]}
+                value={categoryFilter}
+                onChange={(next) => {
+                  onCategoryFilterChange(next);
+                  close();
+                }}
+              />
+            )}
+          </InlinePicker>
         </div>
       </div>
     </section>

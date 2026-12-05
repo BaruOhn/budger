@@ -6,7 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
-import Select from "@/components/ui/form/Select";
+import SelectField from "@/components/ui/form/SelectField";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
@@ -91,27 +91,29 @@ export default function DashboardPinSettings({
           htmlFor="pinned-budget"
           description="Bez výběru se ukáže první rozpočet měsíce. Jiný měsíc připneš na stránce Rozpočty."
         >
-          <Select
+          <SelectField
+            menuLabel="Připnutý rozpočet"
             value={pinnedBudgetId ?? AUTOMATIC}
             disabled={isPending || budgets.length === 0}
-            onChange={(event) =>
-              changePin(event.target.value, pinnedBudgetId, (id, pinned) =>
+            options={[
+              {
+                value: AUTOMATIC,
+                label:
+                  budgets.length === 0
+                    ? "V tomto měsíci nemáš rozpočet"
+                    : "Automaticky (první rozpočet)",
+              },
+              ...budgets.map((budget) => ({
+                value: budget.id,
+                label: budget.name,
+              })),
+            ]}
+            onChange={(selectedId) =>
+              changePin(selectedId, pinnedBudgetId, (id, pinned) =>
                 setBudgetPinned(walletId, id, pinned),
               )
             }
-          >
-            <option value={AUTOMATIC}>
-              {budgets.length === 0
-                ? "V tomto měsíci nemáš rozpočet"
-                : "Automaticky (první rozpočet)"}
-            </option>
-
-            {budgets.map((budget) => (
-              <option key={budget.id} value={budget.id}>
-                {budget.name}
-              </option>
-            ))}
-          </Select>
+          />
         </Field>
 
         <Field
@@ -119,27 +121,26 @@ export default function DashboardPinSettings({
           htmlFor="pinned-goal"
           description="Bez výběru se ukáže naposledy upravený cíl."
         >
-          <Select
+          <SelectField
+            menuLabel="Připnutý cíl spoření"
             value={pinnedGoalId ?? AUTOMATIC}
             disabled={isPending || goals.length === 0}
-            onChange={(event) =>
-              changePin(event.target.value, pinnedGoalId, (id, pinned) =>
+            options={[
+              {
+                value: AUTOMATIC,
+                label:
+                  goals.length === 0
+                    ? "Zatím nemáš cíl spoření"
+                    : "Automaticky (naposledy upravený)",
+              },
+              ...goals.map((goal) => ({ value: goal.id, label: goal.name })),
+            ]}
+            onChange={(selectedId) =>
+              changePin(selectedId, pinnedGoalId, (id, pinned) =>
                 setSavingsGoalPinned(walletId, id, pinned),
               )
             }
-          >
-            <option value={AUTOMATIC}>
-              {goals.length === 0
-                ? "Zatím nemáš cíl spoření"
-                : "Automaticky (naposledy upravený)"}
-            </option>
-
-            {goals.map((goal) => (
-              <option key={goal.id} value={goal.id}>
-                {goal.name}
-              </option>
-            ))}
-          </Select>
+          />
         </Field>
 
         <p

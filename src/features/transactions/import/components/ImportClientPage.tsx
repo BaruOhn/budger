@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import Select from "@/components/ui/form/Select";
+import SelectField from "@/components/ui/form/SelectField";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import FileDropzone from "./FileDropzone";
@@ -88,32 +88,21 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
       <div className={`space-y-8 ${PAGE_GUTTER_RIGHT}`}>
         <section className="space-y-6">
           <Field label="Banka nebo formát" htmlFor="bank-select">
-            <Select
+            <SelectField
+              menuLabel="Banka nebo formát"
+              placeholder="Vybrat banku"
               value={selectedBank}
-              onChange={(event) => {
-                changeBank(event.target.value as ImportBankId);
+              options={SUPPORTED_IMPORT_BANKS.map((bank) => ({
+                value: bank.id,
+                label: bank.name,
+              }))}
+              onChange={(bankId: ImportBankId) => {
+                changeBank(bankId);
 
-                /*
-                 * The selected parser changed,
-                 * so clear the old file.
-                 */
+                // Jiný formát čte jiný parser – starý soubor se zahodí.
                 setFile(null);
               }}
-            >
-              <option value="" disabled>
-                Vybrat banku
-              </option>
-
-              {SUPPORTED_IMPORT_BANKS.map((bank) => (
-                <option
-                  key={bank.id}
-                  value={bank.id}
-                  className="bg-surface text-foreground"
-                >
-                  {bank.name}
-                </option>
-              ))}
-            </Select>
+            />
           </Field>
 
           <FileDropzone

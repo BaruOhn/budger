@@ -42,16 +42,26 @@ export default function InlinePicker({
   label,
   renderTrigger,
   children,
+  matchTriggerWidth = false,
+  triggerId: customTriggerId,
 }: {
   // Jméno nabídky pro čtečky („Kategorie řádku“).
   label: string;
+
+  // Nabídka široká jako tlačítko (výběr se vzhledem pole, `SelectField`).
+  matchTriggerWidth?: boolean;
+
+  // Vlastní id tlačítka (pole ve `Field`, na které ukazuje popisek).
+  triggerId?: string;
   renderTrigger: (props: TriggerProps) => ReactNode;
   // Obsah dostane funkci pro zavření (po výběru jedné položky).
   children: (close: () => void) => ReactNode;
 }) {
   const panelId = useId();
 
-  const triggerId = useId();
+  const generatedTriggerId = useId();
+
+  const triggerId = customTriggerId ?? generatedTriggerId;
 
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -64,6 +74,7 @@ export default function InlinePicker({
     top?: number;
     bottom?: number;
     left: number;
+    width: number;
     maxHeight: number;
   } | null>(null);
 
@@ -104,15 +115,24 @@ export default function InlinePicker({
         openUp ? spaceAbove : spaceBelow,
       );
 
+      const width = matchTriggerWidth
+        ? Math.max(rect.width, PANEL_WIDTH)
+        : PANEL_WIDTH;
+
       const left = Math.min(
         Math.max(GAP, rect.left),
-        window.innerWidth - PANEL_WIDTH - GAP,
+        window.innerWidth - width - GAP,
       );
 
       setPosition(
         openUp
-          ? { bottom: window.innerHeight - rect.top + GAP, left, maxHeight }
-          : { top: rect.bottom + GAP, left, maxHeight },
+          ? {
+              bottom: window.innerHeight - rect.top + GAP,
+              left,
+              width,
+              maxHeight,
+            }
+          : { top: rect.bottom + GAP, left, width, maxHeight },
       );
     };
 
@@ -151,7 +171,7 @@ export default function InlinePicker({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", handleScroll, true);
     };
-  }, [isOpen]);
+  }, [isOpen, matchTriggerWidth]);
 
   return (
     <>
@@ -172,6 +192,16 @@ export default function InlinePicker({
             id={panelId}
             role="dialog"
             aria-label={label}
+            onKeyDown={(event) => {
+              /*
+               * Escape zavře jen nabídku. Zastaví se i ostatní posluchače
+               * na dokumentu – jinak by Escape zavřel i okno pod nabídkou.
+               */
+              if (event.key === "Escape") {
+                event.nativeEvent.stopImmediatePropagation();
+                close();
+              }
+            }}
             className={cn(
               "fixed z-50 overflow-y-auto overscroll-contain",
               "rounded-3xl border border-border bg-surface p-2 shadow-2xl",
@@ -180,7 +210,7 @@ export default function InlinePicker({
               top: position.top,
               bottom: position.bottom,
               left: position.left,
-              width: PANEL_WIDTH,
+              width: position.width,
               maxHeight: position.maxHeight,
             }}
           >

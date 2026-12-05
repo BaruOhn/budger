@@ -24,6 +24,9 @@ interface CategoryPickerProps {
   missing: boolean;
   disabled: boolean;
   onChange: (value: string) => void;
+
+  // Text tlačítka bez výběru (hromadné přiřazení v liště importu).
+  placeholder?: string;
 }
 
 /**
@@ -39,6 +42,7 @@ export function CategoryPicker({
   missing,
   disabled,
   onChange,
+  placeholder,
 }: CategoryPickerProps) {
   const goalPrefix = direction === "expense" ? "Vklad do" : "Výběr z";
 
@@ -69,7 +73,11 @@ export function CategoryPicker({
           {...triggerProps}
           type="button"
           disabled={disabled}
-          aria-label={`Kategorie nebo cíl spoření: ${selected?.label ?? "nevybráno"}`}
+          aria-label={
+            placeholder && !selected
+              ? placeholder
+              : `Kategorie nebo cíl spoření: ${selected?.label ?? "nevybráno"}`
+          }
           className={cn(
             "flex h-8 w-full min-w-0 items-center gap-2 rounded-3xl border px-2.5",
             "text-left text-xs font-bold",
@@ -93,6 +101,7 @@ export function CategoryPicker({
 
           <span className="min-w-0 flex-1 truncate">
             {selected?.label ??
+              placeholder ??
               (missing ? "Vyber kategorii!" : "Bez kategorie")}
           </span>
 
