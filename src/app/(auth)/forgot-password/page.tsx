@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { requestPasswordReset } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -51,18 +52,9 @@ export default function ForgotPasswordPage() {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           {message && (
-            <div
-              role="status"
-              className={cn(
-                "rounded-3xl px-4 py-3",
-                "text-center text-sm font-bold",
-                message.type === "error"
-                  ? "bg-danger-subtle text-danger"
-                  : "bg-success-subtle text-success",
-              )}
-            >
+            <InlineAlert tone={message.type === "error" ? "danger" : "success"}>
               {message.text}
-            </div>
+            </InlineAlert>
           )}
 
           <Field label="E-mailová adresa" htmlFor="email">

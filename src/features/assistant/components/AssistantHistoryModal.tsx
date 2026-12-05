@@ -1,12 +1,10 @@
 "use client";
 
 import Modal from "@/components/modals/Modal";
-import { cn } from "@/lib/utils";
 
 import type { AssistantConversationListItem } from "../types";
 
 import AssistantConversationList from "./AssistantConversationList";
-import { HEADING } from "@/components/ui/headings";
 
 interface AssistantHistoryModalProps {
   isOpen: boolean;
@@ -33,51 +31,19 @@ export default function AssistantHistoryModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      ariaLabel="Historie konverzací"
+      title="Předchozí konverzace"
       closeButtonLabel="Zavřít historii"
-      className="
-        lg:max-h-[min(80dvh,44rem)]
-        lg:w-[min(640px,calc(100vw-2rem))]
-      "
-      contentClassName="
-        flex min-h-0 flex-col
-        overflow-hidden
-        p-0 pb-0 md:p-0
-      "
+      // Dlouhý seznam se posouvá uvnitř okna, které nepřesáhne 44rem.
+      className="md:max-h-[min(80dvh,44rem)]"
     >
-      <header
-        className={cn(
-          "flex shrink-0",
-          "items-center justify-between gap-4",
-          "border-b border-border",
-          "px-5 py-4 md:px-6 md:py-5",
-          // Vpravo místo pro zavírací tlačítko okna (jediné, FE-26).
-          "pr-16 md:pr-16",
-        )}
-      >
-        {/* Jen nadpis bez nadtitulku, jako ostatní okna. */}
-        <h2 className={cn(HEADING.modal, "min-w-0 truncate")}>
-          Předchozí konverzace
-        </h2>
-      </header>
-
-      <div
-        className={cn(
-          "min-h-0 flex-1",
-          "overflow-y-auto",
-          "overscroll-contain",
-          "p-4 md:p-5",
-        )}
-      >
-        <AssistantConversationList
-          conversations={conversations}
-          activeConversationId={activeConversationId}
-          isLoading={isLoading}
-          onSelectConversation={onSelectConversation}
-          onRenameConversation={onRenameConversation}
-          onDeleteConversation={onDeleteConversation}
-        />
-      </div>
+      <AssistantConversationList
+        conversations={conversations}
+        activeConversationId={activeConversationId}
+        isLoading={isLoading}
+        onSelectConversation={onSelectConversation}
+        onRenameConversation={onRenameConversation}
+        onDeleteConversation={onDeleteConversation}
+      />
     </Modal>
   );
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
-import { X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
+
+import { HEADING } from "@/components/ui/headings";
 
 const FOCUSABLE_SELECTOR = [
   "button:not([disabled])",
@@ -25,6 +27,17 @@ const MODAL_SIZE_CLASS_NAMES: Record<ModalSize, string> = {
   lg: "w-[min(760px,calc(100vw-2rem))]",
   xl: "w-[min(960px,calc(100vw-2rem))]",
 };
+
+// Kulaté tlačítko v hlavičce okna – křížek i zpět vypadají stejně.
+const MODAL_ICON_BUTTON_CLASS_NAME = cn(
+  "flex size-10 items-center justify-center",
+  "rounded-full bg-surface-subtle text-foreground-muted",
+  "transition-[background-color,color,opacity,transform]",
+  "hover:bg-surface-hover hover:text-foreground",
+  "active:scale-95",
+  "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus-ring/20",
+  "disabled:cursor-not-allowed disabled:opacity-40",
+);
 
 const modalStack: string[] = [];
 
@@ -82,8 +95,26 @@ interface ModalProps {
   onClose: () => void;
 
   children: ReactNode;
+
+  /*
+   * Standardní hlavička (MOD1a): nadpis uprostřed, pod ním popis,
+   * u dílčích pohledů tlačítko zpět vlevo. `header` přidá další obsah
+   * pod nadpis (např. přepínač Výdaj / Příjem). Hlavička i patička
+   * stojí pevně, posouvá se jen obsah mezi nimi.
+   */
+  title?: ReactNode;
+  description?: ReactNode;
+  onBack?: () => void;
+  backLabel?: string;
+
+  // Po přepnutí na dílčí pohled se na tlačítko zpět přesune fokus.
+  backButtonRef?: Ref<HTMLButtonElement>;
+
   header?: ReactNode;
   footer?: ReactNode;
+
+  // Na mobilu jen tak vysoké, jak je obsah (krátká okna a potvrzení).
+  fitContent?: boolean;
 
   size?: ModalSize;
 
@@ -110,8 +141,17 @@ export default function Modal({
   onClose,
 
   children,
+
+  title,
+  description,
+  onBack,
+  backLabel = "Zpět",
+  backButtonRef,
+
   header,
   footer,
+
+  fitContent = false,
 
   size = "md",
 
@@ -133,6 +173,10 @@ export default function Modal({
   closeButtonLabel = "Zavřít dialog",
 }: ModalProps) {
   const modalId = useId();
+
+  const titleId = useId();
+
+  const descriptionId = useId();
 
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -270,6 +314,34 @@ export default function Modal({
     };
   }, [isOpen, modalId]);
 
+  // Se standardní hlavičkou se okno pojmenuje nadpisem a popisem.
+  const labelledBy = ariaLabelledBy ?? (title ? titleId : undefined);
+
+  // Popis z hlavičky a k němu případně další prvek (např. chyba).
+  const describedBy =
+    [title && description ? descriptionId : null, ariaDescribedBy]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  const closeButton = (
+    <button
+      type="button"
+      data-modal-close
+      aria-label={closeButtonLabel}
+      disabled={closeButtonDisabled}
+      onClick={() => {
+        if (closeButtonDisabled || !isTopMostModal(modalId)) {
+          return;
+        }
+
+        onCloseRef.current();
+      }}
+      className={MODAL_ICON_BUTTON_CLASS_NAME}
+    >
+      <X size={20} strokeWidth={2.5} aria-hidden="true" />
+    </button>
+  );
+
   if (!isClient || !isOpen) {
     return null;
   }
@@ -280,7 +352,7 @@ export default function Modal({
         "fixed inset-0 z-50",
         "flex items-center justify-center",
         "p-4",
-        "max-lg:block max-lg:p-0",
+        "max-md:block max-md:p-0",
       )}
       data-modal-root
     >
@@ -313,23 +385,24 @@ export default function Modal({
           MODAL_SIZE_CLASS_NAMES[size],
           "rounded-3xl",
 
-          "max-lg:fixed",
-          "max-lg:bottom-0",
-          "max-lg:left-0",
-          "max-lg:right-0",
-          "max-lg:h-[85dvh]",
-          "max-lg:max-h-none",
-          "max-lg:w-full",
-          "max-lg:rounded-b-none",
-          "max-lg:rounded-t-3xl",
+          "max-md:fixed",
+          "max-md:bottom-0",
+          "max-md:left-0",
+          "max-md:right-0",
+          fitContent
+            ? ["max-md:h-auto", "max-md:max-h-[calc(100dvh-1rem)]"]
+            : ["max-md:h-[85dvh]", "max-md:max-h-none"],
+          "max-md:w-full",
+          "max-md:rounded-b-none",
+          "max-md:rounded-t-3xl",
 
           className,
         )}
         role={role}
         aria-modal="true"
-        aria-label={ariaLabelledBy ? undefined : ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        aria-describedby={ariaDescribedBy}
+        aria-label={labelledBy ? undefined : ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
       >
         <div
           aria-hidden="true"
@@ -337,44 +410,13 @@ export default function Modal({
             "mx-auto mt-3 shrink-0",
             "h-1.5 w-12",
             "rounded-full bg-border-strong",
-            "lg:hidden",
+            "md:hidden",
           )}
         />
 
-        {showCloseButton && (
-          <button
-            type="button"
-            data-modal-close
-            aria-label={closeButtonLabel}
-            disabled={closeButtonDisabled}
-            onClick={() => {
-              if (closeButtonDisabled || !isTopMostModal(modalId)) {
-                return;
-              }
-
-              onCloseRef.current();
-            }}
-            className={cn(
-              "absolute right-4 top-4 z-20",
-              "flex size-10",
-              "items-center justify-center",
-              "rounded-full",
-              "bg-surface-subtle",
-              "text-foreground-muted",
-              "transition-[background-color,color,opacity,transform]",
-              "hover:bg-surface-hover",
-              "hover:text-foreground",
-              "active:scale-95",
-              "focus-visible:outline-none",
-              "focus-visible:ring-4",
-              "focus-visible:ring-focus-ring/20",
-              "disabled:cursor-not-allowed",
-              "disabled:opacity-40",
-              "max-lg:right-4 max-lg:top-4",
-            )}
-          >
-            <X size={20} strokeWidth={2.5} aria-hidden="true" />
-          </button>
+        {/* Bez standardní hlavičky stojí křížek v rohu okna. */}
+        {showCloseButton && !title && (
+          <div className="absolute right-4 top-4 z-20">{closeButton}</div>
         )}
 
         <div
@@ -385,7 +427,62 @@ export default function Modal({
             containerClassName,
           )}
         >
-          {header && <header className="shrink-0 pb-5">{header}</header>}
+          {(title || header) && (
+            <header className="shrink-0 space-y-5 pb-5">
+              {title && (
+                <div>
+                  {/*
+                   * Zpět vlevo, křížek vpravo, nadpis uprostřed na jedné
+                   * ose; px-12 drží nadpis na středu i s tlačítky.
+                   */}
+                  <div className="relative flex min-h-10 items-center justify-center px-12">
+                    {onBack && (
+                      <button
+                        ref={backButtonRef}
+                        type="button"
+                        onClick={onBack}
+                        aria-label={backLabel}
+                        className={cn(
+                          MODAL_ICON_BUTTON_CLASS_NAME,
+                          "absolute left-0 top-0",
+                        )}
+                      >
+                        <ArrowLeft
+                          size={20}
+                          strokeWidth={2.5}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+
+                    <h2
+                      id={titleId}
+                      className={cn(HEADING.modal, "text-center")}
+                    >
+                      {title}
+                    </h2>
+
+                    {showCloseButton && (
+                      <div className="absolute right-0 top-0">
+                        {closeButton}
+                      </div>
+                    )}
+                  </div>
+
+                  {description && (
+                    <div
+                      id={descriptionId}
+                      className="mt-2 text-center text-sm font-medium leading-relaxed text-foreground-muted"
+                    >
+                      {description}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {header}
+            </header>
+          )}
 
           <div
             className={cn(

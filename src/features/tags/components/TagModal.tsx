@@ -16,7 +16,6 @@ import { createTag, updateTag } from "../actions";
 import { MAX_TAG_NAME_LENGTH } from "../constants";
 
 import type { Tag } from "../types";
-import { HEADING } from "@/components/ui/headings";
 
 interface TagModalProps {
   isOpen: boolean;
@@ -40,8 +39,6 @@ export default function TagModal({
   walletId,
 }: TagModalProps) {
   const formId = useId();
-  const titleId = useId();
-
   const isEditing = Boolean(tag);
 
   const [name, setName] = useState(() => tag?.name ?? "");
@@ -141,32 +138,12 @@ export default function TagModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="sm"
-      ariaLabelledBy={titleId}
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
-      className="
-        max-lg:h-auto
-        max-lg:max-h-[calc(100dvh-1rem)]
-      "
-      header={
-        <div className="text-center">
-          <h2 id={titleId} className={HEADING.modal}>
-            {isEditing ? "Upravit štítek" : "Nový štítek"}
-          </h2>
-
-          <p
-            className="
-              mt-2
-              text-sm font-medium
-              leading-relaxed
-              text-foreground-muted
-            "
-          >
-            Štítky pomáhají seskupovat související transakce.
-          </p>
-        </div>
-      }
+      fitContent
+      title={isEditing ? "Upravit štítek" : "Nový štítek"}
+      description="Štítky pomáhají seskupovat související transakce."
       footer={
         <Button
           variant="primary"

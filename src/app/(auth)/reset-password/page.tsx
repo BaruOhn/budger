@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import Card from "@/components/ui/Card";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { findValidPasswordResetToken } from "@/features/auth/passwordReset";
 import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
@@ -27,9 +28,9 @@ export default async function ResetPasswordPage({
           padding="none"
           className="w-full max-w-md p-6 text-center md:p-8"
         >
-          <div className="rounded-3xl bg-danger-subtle px-4 py-4 font-bold text-danger">
+          <InlineAlert tone="danger" className="text-left">
             Odkaz pro obnovu hesla je neplatný nebo vypršel.
-          </div>
+          </InlineAlert>
 
           <Link
             href="/forgot-password"

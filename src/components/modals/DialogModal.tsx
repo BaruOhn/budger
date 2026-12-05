@@ -8,7 +8,6 @@ import InlineAlert from "@/components/ui/InlineAlert";
 import { cn } from "@/lib/utils";
 
 import type { DialogTone } from "./dialog.types";
-import { HEADING } from "@/components/ui/headings";
 
 interface DialogModalProps {
   isOpen: boolean;
@@ -46,16 +45,7 @@ export default function DialogModal({
   closeOnBackdrop = true,
   closeButtonDisabled = false,
 }: DialogModalProps) {
-  const titleId = useId();
-  const descriptionId = useId();
   const errorId = useId();
-
-  const describedBy = [
-    description ? descriptionId : null,
-    error ? errorId : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   return (
     <Modal
@@ -63,37 +53,13 @@ export default function DialogModal({
       onClose={onClose}
       size="sm"
       role={role}
-      ariaLabelledBy={titleId}
-      ariaDescribedBy={describedBy || undefined}
+      ariaDescribedBy={error ? errorId : undefined}
       closeOnEscape={closeOnEscape}
       closeOnBackdrop={closeOnBackdrop}
       closeButtonDisabled={closeButtonDisabled}
-      className="
-      max-lg:h-auto
-      max-lg:max-h-[calc(100dvh-1rem)]
-    "
-      header={
-        <>
-          <h2 id={titleId} className={cn(HEADING.modal, "text-center")}>
-            {title}
-          </h2>
-
-          {description && (
-            <div
-              id={descriptionId}
-              className="
-              mt-2
-              text-center
-              text-sm font-medium
-              leading-relaxed
-              text-foreground-muted
-            "
-            >
-              {description}
-            </div>
-          )}
-        </>
-      }
+      fitContent
+      title={title}
+      description={description}
       footer={<div className="flex flex-col gap-3">{footer}</div>}
       contentClassName={cn("space-y-5", !children && !error && "hidden")}
     >

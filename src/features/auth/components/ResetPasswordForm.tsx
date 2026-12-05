@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 
 import { resetPassword } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
@@ -71,18 +72,9 @@ export default function ResetPasswordForm({
           <input type="hidden" name="key" value={linkKey} />
 
           {message && (
-            <div
-              role="status"
-              className={cn(
-                "rounded-3xl px-4 py-3",
-                "text-center text-sm font-bold",
-                message.type === "error"
-                  ? "bg-danger-subtle text-danger"
-                  : "bg-success-subtle text-success",
-              )}
-            >
+            <InlineAlert tone={message.type === "error" ? "danger" : "success"}>
               {message.text}
-            </div>
+            </InlineAlert>
           )}
 
           <Field label="Nové heslo" htmlFor="password">

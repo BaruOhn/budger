@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { CheckCircle2, ChevronDown } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
@@ -84,14 +84,6 @@ export default function DashboardPinSettings({
   const selectClassName =
     "w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-1 pr-8 font-bold text-foreground outline-none disabled:cursor-wait disabled:opacity-60";
 
-  const selectChevron = (
-    <ChevronDown
-      size={18}
-      aria-hidden="true"
-      className="pointer-events-none -ml-6 shrink-0 text-foreground-muted"
-    />
-  );
-
   return (
     <section>
       {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
@@ -129,8 +121,6 @@ export default function DashboardPinSettings({
               </option>
             ))}
           </select>
-
-          {selectChevron}
         </Field>
 
         <Field
@@ -161,8 +151,6 @@ export default function DashboardPinSettings({
               </option>
             ))}
           </select>
-
-          {selectChevron}
         </Field>
 
         <p

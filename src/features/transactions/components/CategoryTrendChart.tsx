@@ -6,6 +6,7 @@ import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import EmptyState from "@/components/ui/EmptyState";
+import InlineAlert from "@/components/ui/InlineAlert";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
@@ -321,12 +322,7 @@ export default function CategoryTrendChart({
         )}
       >
         {result?.error && !isLoading ? (
-          <p
-            role="alert"
-            className="flex h-full items-center justify-center rounded-3xl bg-danger-subtle px-5 text-center text-sm font-bold text-danger"
-          >
-            {result.error}
-          </p>
+          <InlineAlert tone="danger">{result.error}</InlineAlert>
         ) : !visible ? (
           // První načtení: místo grafu prázdná plocha stejné výšky.
           <div className="h-full animate-pulse rounded-3xl bg-surface-subtle" />

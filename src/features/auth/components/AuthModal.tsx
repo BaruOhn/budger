@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import InlineAlert from "@/components/ui/InlineAlert";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 import { X } from "lucide-react";
 import Link from "next/link";
@@ -78,14 +79,7 @@ export default function AuthModal({
         </p>
 
         <form className="mt-8 space-y-6" onSubmit={onSubmit}>
-          {error && (
-            <div
-              role="alert"
-              className="rounded-3xl bg-danger-subtle px-4 py-3 text-center text-sm font-bold text-danger"
-            >
-              {error}
-            </div>
-          )}
+          {error && <InlineAlert tone="danger">{error}</InlineAlert>}
 
           <Field label="E-mailová adresa" htmlFor="email">
             <input

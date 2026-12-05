@@ -187,11 +187,12 @@ function ContributionForm({
         </div>
       </div>
 
-      <Field label="Částka" htmlFor="contrib-amount">
-        <span className="mr-3 text-2xl font-black text-foreground-muted">
-          Kč
-        </span>
-
+      <Field
+        label="Částka"
+        htmlFor="contrib-amount"
+        prefix="Kč"
+        prefixClassName="text-2xl"
+      >
         <AmountInput
           id="contrib-amount"
           value={amount}

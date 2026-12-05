@@ -24,6 +24,7 @@ import AmountInput from "@/components/ui/AmountInput";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";
+import Switch from "@/components/ui/Switch";
 
 import { createBudget, updateBudget } from "../actions";
 
@@ -210,11 +211,9 @@ export default function CreateBudgetModal({
           label={`Celkový rozpočet (${monthLabel})`}
           htmlFor="budget-total"
           controlClassName="min-h-20"
+          prefix="Kč"
+          prefixClassName="text-3xl"
         >
-          <span className="mr-3 text-3xl font-black text-foreground-muted">
-            Kč
-          </span>
-
           <AmountInput
             id="budget-total"
             value={totalAmount}
@@ -267,33 +266,12 @@ export default function CreateBudgetModal({
            * Přepínač nemá vlastní text – čtečka by oznámila jen „přepínač,
            * vypnuto“. Jméno a popis si proto bere z textů vlevo (FE-22).
            */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={useCategories}
-            aria-labelledby="budget-categories-label"
-            aria-describedby="budget-categories-description"
-            onClick={() => setUseCategories((current) => !current)}
-            className={cn(
-              "relative h-9 w-16 shrink-0",
-              "rounded-full border-2",
-              "transition-[background-color,border-color]",
-              useCategories
-                ? "border-primary bg-primary"
-                : "border-border-strong bg-surface-active",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-1 size-6",
-                "rounded-full",
-                "bg-primary-foreground",
-                "shadow-md",
-                "transition-transform duration-300",
-                useCategories ? "translate-x-0" : "translate-x-1",
-              )}
-            />
-          </button>
+          <Switch
+            checked={useCategories}
+            onChange={setUseCategories}
+            ariaLabelledBy="budget-categories-label"
+            ariaDescribedBy="budget-categories-description"
+          />
         </div>
 
         {/* Kategorie */}
@@ -333,8 +311,12 @@ export default function CreateBudgetModal({
                     )}
                   </div>
 
-                  {/* Stejný vzhled a zaměření jako `Field`, jen menší. */}
-                  <div
+                  {/*
+                   * Stejný vzhled a zaměření jako `Field`, jen menší. Obal je
+                   * popisek pole: kliknutí kamkoli do něj zaměří pole (MOD1a);
+                   * jméno pole dává `aria-label`, ne text obalu.
+                   */}
+                  <label
                     className={cn(
                       "flex h-12 w-32 items-center",
                       "rounded-3xl",
@@ -347,7 +329,10 @@ export default function CreateBudgetModal({
                       "md:w-48",
                     )}
                   >
-                    <span className="text-sm font-black text-foreground-muted">
+                    <span
+                      aria-hidden="true"
+                      className="text-sm font-black text-foreground-muted"
+                    >
                       Kč
                     </span>
 
@@ -362,45 +347,42 @@ export default function CreateBudgetModal({
                       }
                       className="h-full px-2 text-base"
                     />
-                  </div>
+                  </label>
                 </div>
               ))}
             </div>
 
-            <div
-              className={cn(
-                "rounded-3xl p-4 text-center",
+            {/*
+             * Stav rozdělení jako ostatní hlášky (MOD1a); mění se při psaní,
+             * proto zdvořilé oznámení (status), ne přerušující (alert).
+             */}
+            <InlineAlert
+              role="status"
+              tone={
                 stats.overAllocated > 0
-                  ? "bg-danger-subtle"
+                  ? "danger"
                   : stats.remaining === 0
-                    ? "bg-success-subtle"
-                    : "bg-primary-subtle",
-              )}
+                    ? "success"
+                    : "info"
+              }
             >
-              <p className="text-sm font-bold text-foreground-muted">
-                {stats.overAllocated > 0 ? (
-                  <>
-                    Limity překračují rozpočet o{" "}
-                    <span className="font-black text-danger">
-                      {formatCurrency(stats.overAllocated)}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    Zbývá rozdělit{" "}
-                    <span
-                      className={cn(
-                        "font-black",
-                        stats.remaining === 0 ? "text-success" : "text-primary",
-                      )}
-                    >
-                      {formatCurrency(stats.remaining)}
-                    </span>{" "}
-                    z {formatCurrency(stats.total)}
-                  </>
-                )}
-              </p>
-            </div>
+              {stats.overAllocated > 0 ? (
+                <>
+                  Limity překračují rozpočet o{" "}
+                  <strong className="font-black">
+                    {formatCurrency(stats.overAllocated)}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  Zbývá rozdělit{" "}
+                  <strong className="font-black">
+                    {formatCurrency(stats.remaining)}
+                  </strong>{" "}
+                  z {formatCurrency(stats.total)}
+                </>
+              )}
+            </InlineAlert>
           </div>
         )}
 

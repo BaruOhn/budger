@@ -2,8 +2,6 @@
 
 import { useState, useTransition } from "react";
 
-import { ChevronDown, Lightbulb } from "lucide-react";
-
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";
@@ -74,37 +72,15 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
   return (
     <div className="space-y-8">
       {/* Information */}
-      <div
-        className="
-          flex gap-4
-          rounded-l-3xl
-          bg-info-subtle
-          p-5
-          md:p-6
-        "
-      >
-        <div
-          className="
-            flex size-11 shrink-0
-            items-center justify-center
-            rounded-3xl
-            bg-info
-            text-foreground-inverse
-          "
+      {/* Hláška nesahá k pravému okraji, stejně jako formulář pod ní. */}
+      <div className={PAGE_GUTTER_RIGHT}>
+        <InlineAlert
+          tone="info"
+          title="Pro nahrání souboru transakcí vyber jednu z podporovaných bank."
         >
-          <Lightbulb size={21} />
-        </div>
-
-        <div className="space-y-2">
-          <p className="text-sm font-bold leading-relaxed text-foreground">
-            Pro nahrání souboru transakcí vyber jednu z podporovaných bank.
-          </p>
-
-          <p className="text-sm font-medium leading-relaxed text-foreground-muted">
-            Pokud svou banku v seznamu nenajdeš, můžeš použít univerzální CSV
-            formát.
-          </p>
-        </div>
+          Pokud svou banku v seznamu nenajdeš, můžeš použít univerzální CSV
+          formát.
+        </InlineAlert>
       </div>
 
       {/* Formulář nesahá k pravému okraji jako seznamy. */}
@@ -148,15 +124,6 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
                 </option>
               ))}
             </select>
-
-            <ChevronDown
-              size={20}
-              className="
-              pointer-events-none
-              absolute right-4
-              text-foreground-muted
-            "
-            />
           </Field>
 
           <FileDropzone

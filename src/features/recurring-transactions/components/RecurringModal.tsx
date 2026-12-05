@@ -2,14 +2,14 @@
 
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 
-import { ArrowLeft, ChevronDown } from "lucide-react";
-
 import Modal from "@/components/modals/Modal";
 
 import { Button } from "@/components/ui/Button";
 
 import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 
 import {
   INVALID_AMOUNT_MESSAGE,
@@ -22,8 +22,6 @@ import InlineAlert from "@/components/ui/InlineAlert";
 import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/dateOnly";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
-
-import { cn } from "@/lib/utils";
 
 import {
   createRecurringTransaction,
@@ -46,7 +44,6 @@ import type {
 import RecurringCategoryTrigger from "./RecurringCategoryTrigger";
 
 import RecurringCategoryView from "./RecurringCategoryView";
-import { HEADING } from "@/components/ui/headings";
 
 interface RecurringModalProps {
   isOpen: boolean;
@@ -80,8 +77,6 @@ export default function RecurringModal({
   categories,
 }: RecurringModalProps) {
   const formId = useId();
-  const titleId = useId();
-
   const categoryTriggerRef = useRef<HTMLButtonElement>(null);
 
   const categoryBackRef = useRef<HTMLButtonElement>(null);
@@ -334,90 +329,35 @@ export default function RecurringModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
-      ariaLabelledBy={titleId}
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
+      title={
+        view === "form"
+          ? isEditing
+            ? "Upravit platbu"
+            : "Nová pravidelná platba"
+          : "Vybrat kategorii"
+      }
+      description={
+        view === "form" &&
+        (isEditing
+          ? "Uprav údaje, interval a další výskyt platby."
+          : "Nastav částku, interval a první výskyt platby.")
+      }
+      onBack={view === "form" ? undefined : returnToForm}
+      backLabel="Zpět do formuláře pravidelné platby"
+      backButtonRef={categoryBackRef}
       header={
-        view === "form" ? (
-          <div className="space-y-5">
-            <div className="pr-12 text-center">
-              <h2 id={titleId} className={HEADING.modal}>
-                {isEditing ? "Upravit platbu" : "Nová pravidelná platba"}
-              </h2>
-
-              <p className="mt-2 text-sm font-medium leading-relaxed text-foreground-muted">
-                {isEditing
-                  ? "Uprav údaje, interval a další výskyt platby."
-                  : "Nastav částku, interval a první výskyt platby."}
-              </p>
-            </div>
-
-            <div className="flex rounded-3xl bg-surface-subtle p-1">
-              {(["expense", "income"] as const).map((itemType) => {
-                const isActive = type === itemType;
-
-                return (
-                  <button
-                    key={itemType}
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => changeType(itemType)}
-                    className={cn(
-                      "flex-1 rounded-3xl py-2.5",
-                      "text-sm font-black",
-                      "transition-[background-color,color,box-shadow]",
-                      "disabled:cursor-not-allowed",
-                      "disabled:opacity-60",
-
-                      !isActive &&
-                        "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
-
-                      // Výdaj běžnou barvou, zelená jen pro příjem (rozhodnutí 19).
-                      isActive &&
-                        itemType === "expense" &&
-                        "bg-surface text-foreground shadow-sm",
-
-                      isActive &&
-                        itemType === "income" &&
-                        "bg-success-subtle text-success shadow-sm",
-                    )}
-                  >
-                    {itemType === "expense" ? "Výdaj" : "Příjem"}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <div className="relative flex min-h-10 items-center justify-center px-12">
-            <button
-              ref={categoryBackRef}
-              type="button"
-              onClick={returnToForm}
-              aria-label="Zpět do formuláře pravidelné platby"
-              className="
-                absolute left-0
-                flex size-10
-                items-center justify-center
-                rounded-full
-                text-foreground-muted
-                transition-colors
-                hover:bg-surface-hover
-                hover:text-foreground
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-inset
-                focus-visible:ring-focus-ring
-              "
-            >
-              <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
-            </button>
-
-            <h2 id={titleId} className={HEADING.modal}>
-              Vybrat kategorii
-            </h2>
-          </div>
+        view === "form" && (
+          <SegmentedControl
+            ariaLabel="Typ platby"
+            fullWidth
+            disabled={isPending}
+            value={type}
+            onChange={changeType}
+            options={TRANSACTION_TYPE_OPTIONS}
+          />
         )
       }
       footer={
@@ -517,11 +457,9 @@ export default function RecurringModal({
             htmlFor="r-amount"
             required
             error={errors.amount}
+            prefix="Kč"
+            prefixClassName="text-xl"
           >
-            <span className="mr-3 text-xl font-black text-foreground-muted">
-              Kč
-            </span>
-
             <AmountInput
               id="r-amount"
               value={amount}
@@ -590,16 +528,6 @@ export default function RecurringModal({
                   </option>
                 ))}
               </select>
-
-              <ChevronDown
-                size={20}
-                aria-hidden="true"
-                className="
-        pointer-events-none
-        absolute right-4
-        text-foreground-muted
-      "
-              />
             </Field>
 
             <Field

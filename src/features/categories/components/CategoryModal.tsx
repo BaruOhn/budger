@@ -6,8 +6,8 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";
-
-import { ArrowLeft } from "lucide-react";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
 
 import CategoryIconPickerView from "./CategoryIconPickerView";
 import { ColorPicker } from "@/components/ui/ColorPicker";
@@ -27,7 +27,6 @@ import type { Category, TransactionType } from "../types";
 import CategoryIconPicker from "./CategoryIconPicker";
 
 import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
-import { HEADING } from "@/components/ui/headings";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -54,8 +53,6 @@ export default function CategoryModal({
   walletId,
 }: CategoryModalProps) {
   const formId = useId();
-  const titleId = useId();
-
   const iconPickerTriggerRef = useRef<HTMLButtonElement>(null);
 
   const [view, setView] = useState<CategoryModalView>("form");
@@ -201,53 +198,24 @@ export default function CategoryModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
-      ariaLabelledBy={titleId}
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
-      header={
-        view === "form" ? (
-          <div className="text-center">
-            <h2 id={titleId} className={HEADING.modal}>
-              {isEditing ? "Upravit kategorii" : "Nová kategorie"}
-            </h2>
-
-            {isEditing && hasUsage && (
-              <p className="mt-2 text-sm font-medium leading-relaxed text-foreground-muted">
-                Název, ikona a barva se změní také v historických záznamech.
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="relative flex min-h-10 items-center justify-center">
-            <button
-              type="button"
-              onClick={returnToForm}
-              aria-label="Zpět do formuláře kategorie"
-              className="
-          absolute left-0
-          flex size-10
-          items-center justify-center
-          rounded-full
-          text-foreground-muted
-          transition-colors
-          hover:bg-surface-hover
-          hover:text-foreground
-          focus-visible:outline-none
-          focus-visible:ring-2
-          focus-visible:ring-inset
-          focus-visible:ring-focus-ring
-        "
-            >
-              <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
-            </button>
-
-            <h2 id={titleId} className={HEADING.modal}>
-              Vybrat ikonu
-            </h2>
-          </div>
-        )
+      title={
+        view === "form"
+          ? isEditing
+            ? "Upravit kategorii"
+            : "Nová kategorie"
+          : "Vybrat ikonu"
       }
+      description={
+        view === "form" &&
+        isEditing &&
+        hasUsage &&
+        "Název, ikona a barva se změní také v historických záznamech."
+      }
+      onBack={view === "form" ? undefined : returnToForm}
+      backLabel="Zpět do formuláře kategorie"
       footer={
         view === "form" ? (
           <Button
@@ -283,40 +251,24 @@ export default function CategoryModal({
             </InlineAlert>
           )}
 
-          <div className={cn("flex rounded-3xl", "bg-surface-subtle p-1")}>
-            {(["expense", "income"] as const).map((itemType) => {
-              const isActive = type === itemType;
-
-              return (
-                <button
-                  key={itemType}
-                  type="button"
-                  onClick={() => handleTypeChange(itemType)}
-                  disabled={isPending || typeIsLocked}
-                  title={
-                    typeIsLocked
-                      ? "Typ používané kategorie nelze změnit."
-                      : undefined
-                  }
-                  className={cn(
-                    "flex-1 rounded-3xl",
-                    "py-2.5",
-                    "text-sm font-black",
-                    "transition-[background-color,color,box-shadow]",
-                    "disabled:cursor-not-allowed",
-
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
-
-                    typeIsLocked && !isActive && "opacity-50",
-                  )}
-                >
-                  {itemType === "expense" ? "Výdaj" : "Příjem"}
-                </button>
-              );
-            })}
-          </div>
+          {/*
+           * Typ používané kategorie nejde změnit: druhá volba je vypnutá,
+           * vybraná zůstává vidět (MOD1a – společný přepínač).
+           */}
+          <SegmentedControl
+            ariaLabel="Typ kategorie"
+            fullWidth
+            disabled={isPending}
+            value={type}
+            onChange={handleTypeChange}
+            options={TRANSACTION_TYPE_OPTIONS.map((option) => ({
+              ...option,
+              disabled: typeIsLocked && option.value !== type,
+              title: typeIsLocked
+                ? "Typ používané kategorie nelze změnit."
+                : undefined,
+            }))}
+          />
 
           {typeIsLocked && (
             <p

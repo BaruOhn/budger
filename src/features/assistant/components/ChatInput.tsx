@@ -36,9 +36,14 @@ export default function ChatInput({
   return (
     <div className="w-full bg-background pb-4 pt-2">
       <div className="mx-auto max-w-3xl pr-4">
-        <div
+        {/*
+         * Rámeček je popisek pole: kliknutí kamkoli do něj zaměří
+         * textové pole (MOD1a), odesílací tlačítko funguje samostatně.
+         * Jméno pole dává jeho `aria-label`, ne text rámečku.
+         */}
+        <label
           className={cn(
-            "relative flex items-end gap-2",
+            "relative flex cursor-text items-end gap-2",
             "rounded-3xl border border-border",
             "bg-surface px-4 py-3",
             "transition-[border-color,box-shadow]",
@@ -98,7 +103,7 @@ export default function ChatInput({
           >
             <SendHorizontal size={20} />
           </button>
-        </div>
+        </label>
 
         <p className="mt-3 text-center text-[11px] font-medium text-foreground-disabled">
           Budger je asistent, nikoliv finanční poradce. Může chybovat, proto si

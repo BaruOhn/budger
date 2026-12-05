@@ -261,11 +261,12 @@ function SavingsGoalForm({
         disabled={isPending}
       />
 
-      <Field label="Cílová částka" htmlFor="target-amount">
-        <span className="mr-3 text-2xl font-black text-foreground-muted">
-          Kč
-        </span>
-
+      <Field
+        label="Cílová částka"
+        htmlFor="target-amount"
+        prefix="Kč"
+        prefixClassName="text-2xl"
+      >
         <AmountInput
           id="target-amount"
           value={targetAmount}
@@ -277,11 +278,12 @@ function SavingsGoalForm({
 
       {!goalToEdit && (
         <>
-          <Field label="Počáteční vklad (volitelné)" htmlFor="initial-deposit">
-            <span className="mr-3 text-xl font-black text-foreground-muted">
-              Kč
-            </span>
-
+          <Field
+            label="Počáteční vklad (volitelné)"
+            htmlFor="initial-deposit"
+            prefix="Kč"
+            prefixClassName="text-xl"
+          >
             <AmountInput
               id="initial-deposit"
               value={initialDeposit}

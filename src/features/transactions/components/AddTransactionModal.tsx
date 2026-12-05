@@ -2,10 +2,6 @@
 
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 
-import { cn } from "@/lib/utils";
-
-import { ArrowLeft } from "lucide-react";
-
 import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
 
 import type {
@@ -19,6 +15,9 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import AmountInput from "@/components/ui/AmountInput";
 import { Field } from "@/components/ui/Field";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
+import Switch from "@/components/ui/Switch";
 
 import {
   INVALID_AMOUNT_MESSAGE,
@@ -33,7 +32,6 @@ import InlineAlert from "@/components/ui/InlineAlert";
 
 import TransactionClassificationTrigger from "./TransactionClassificationTrigger";
 import TransactionClassificationView from "./TransactionClassificationView";
-import { HEADING } from "@/components/ui/headings";
 
 interface TransactionFormErrors {
   amount?: string;
@@ -63,8 +61,6 @@ export default function AddTransactionModal({
   transactionToEdit,
 }: AddTransactionModalProps) {
   const formId = useId();
-  const titleId = useId();
-
   const classificationTriggerRef = useRef<HTMLButtonElement>(null);
 
   const classificationBackRef = useRef<HTMLButtonElement>(null);
@@ -433,66 +429,29 @@ export default function AddTransactionModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
-      ariaLabelledBy={titleId}
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
+      title={
+        view === "form"
+          ? transactionToEdit
+            ? "Upravit transakci"
+            : "Nová transakce"
+          : "Kategorie a štítky"
+      }
+      onBack={view === "form" ? undefined : returnToForm}
+      backLabel="Zpět do formuláře transakce"
+      backButtonRef={classificationBackRef}
       header={
-        view === "form" ? (
-          <div className="space-y-5">
-            <div className="pr-12 text-center">
-              <h2 id={titleId} className={HEADING.modal}>
-                {transactionToEdit ? "Upravit transakci" : "Nová transakce"}
-              </h2>
-            </div>
-
-            <div className="flex w-full rounded-3xl bg-surface-subtle p-1">
-              <TypeButton
-                label="Výdaj"
-                type="expense"
-                active={transactionType === "expense"}
-                disabled={isPending}
-                onClick={() => changeTransactionType("expense")}
-              />
-
-              <TypeButton
-                label="Příjem"
-                type="income"
-                active={transactionType === "income"}
-                disabled={isPending}
-                onClick={() => changeTransactionType("income")}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="relative flex min-h-10 items-center justify-center px-12">
-            <button
-              ref={classificationBackRef}
-              type="button"
-              onClick={returnToForm}
-              aria-label="Zpět do formuláře transakce"
-              className="
-          absolute left-0
-          flex size-10
-          items-center justify-center
-          rounded-full
-          text-foreground-muted
-          transition-colors
-          hover:bg-surface-hover
-          hover:text-foreground
-          focus-visible:outline-none
-          focus-visible:ring-2
-          focus-visible:ring-inset
-          focus-visible:ring-focus-ring
-        "
-            >
-              <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
-            </button>
-
-            <h2 id={titleId} className={HEADING.modal}>
-              Kategorie a štítky
-            </h2>
-          </div>
+        view === "form" && (
+          <SegmentedControl
+            ariaLabel="Typ transakce"
+            fullWidth
+            disabled={isPending}
+            value={transactionType}
+            onChange={changeTransactionType}
+            options={TRANSACTION_TYPE_OPTIONS}
+          />
         )
       }
       footer={
@@ -547,11 +506,14 @@ export default function AddTransactionModal({
             </InlineAlert>
           )}
 
-          <Field label="Částka" htmlFor="amount" required error={errors.amount}>
-            <span className="mr-3 text-3xl font-black text-foreground-muted">
-              Kč
-            </span>
-
+          <Field
+            label="Částka"
+            htmlFor="amount"
+            required
+            error={errors.amount}
+            prefix="Kč"
+            prefixClassName="text-3xl"
+          >
             <AmountInput
               id="amount"
               disabled={isPending}
@@ -638,27 +600,24 @@ export default function AddTransactionModal({
                   const isIncluded = !excludedBudgetIds.includes(budget.id);
 
                   return (
-                    <button
+                    // Řádek s vypínačem jako jinde v aplikaci (MOD1a).
+                    <div
                       key={budget.id}
-                      type="button"
-                      role="switch"
-                      aria-checked={isIncluded}
-                      onClick={() => toggleBudgetVisibility(budget.id)}
-                      className={cn(
-                        "flex items-center justify-between",
-                        "rounded-3xl border px-4 py-3",
-                        "text-left text-sm font-bold",
-                        "transition-colors",
-
-                        isIncluded
-                          ? "border-primary/20 bg-primary-subtle text-primary"
-                          : "border-border bg-surface-subtle text-foreground-muted",
-                      )}
+                      className="flex items-center justify-between gap-4 rounded-3xl bg-surface-subtle px-4 py-3"
                     >
-                      <span>{budget.label}</span>
+                      <span
+                        id={`budget-include-${budget.id}`}
+                        className="text-sm font-bold text-foreground"
+                      >
+                        {budget.label}
+                      </span>
 
-                      <span>{isIncluded ? "Zahrnuto" : "Nezahrnuto"}</span>
-                    </button>
+                      <Switch
+                        checked={isIncluded}
+                        onChange={() => toggleBudgetVisibility(budget.id)}
+                        ariaLabelledBy={`budget-include-${budget.id}`}
+                      />
+                    </div>
                   );
                 })}
               </div>
@@ -696,47 +655,5 @@ export default function AddTransactionModal({
         />
       )}
     </Modal>
-  );
-}
-
-function TypeButton({
-  label,
-  type,
-  active,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  type: TransactionType;
-  active: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "flex-1 rounded-3xl",
-        "py-2.5",
-        "text-sm font-black",
-        "transition-[background-color,color,box-shadow]",
-        "disabled:cursor-not-allowed",
-        "disabled:opacity-60",
-
-        !active &&
-          "text-foreground-muted hover:bg-surface-hover hover:text-foreground",
-
-        // Výdaj běžnou barvou, zelená jen pro příjem (rozhodnutí 19).
-        active && type === "expense" && "bg-surface text-foreground shadow-sm",
-
-        active &&
-          type === "income" &&
-          "bg-success-subtle text-success shadow-sm",
-      )}
-    >
-      {label}
-    </button>
   );
 }

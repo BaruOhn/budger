@@ -1,8 +1,10 @@
 "use client";
 
-import { SearchX, TriangleAlert } from "lucide-react";
+import { SearchX } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
+import InlineAlert from "@/components/ui/InlineAlert";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import type { ImportReviewClientPageProps } from "../types";
 import { useImportReview } from "../hooks/useImportReview";
 import { ImportReviewToolbar } from "./ImportReviewToolbar";
@@ -18,28 +20,14 @@ export default function ImportReviewClientPage({
   return (
     <div className="flex flex-col gap-4">
       {data.importBatch.skippedForeignRows > 0 && (
-        <p
-          role="status"
-          className="
-            flex items-start gap-3
-            rounded-l-3xl
-            border border-warning/30
-            bg-warning-subtle
-            px-5 py-4
-            text-sm font-bold
-            text-foreground
-          "
-        >
-          <TriangleAlert
-            size={18}
-            aria-hidden="true"
-            className="shrink-0 text-warning"
-          />
-          Přeskočené transakce v cizí měně:{" "}
-          {data.importBatch.skippedForeignRows} (
-          {data.importBatch.skippedCurrencies.join(", ")}). Aplikace eviduje jen
-          koruny, proto v importu nejsou.
-        </p>
+        <div className={PAGE_GUTTER_RIGHT}>
+          <InlineAlert tone="warning">
+            Přeskočené transakce v cizí měně:{" "}
+            {data.importBatch.skippedForeignRows} (
+            {data.importBatch.skippedCurrencies.join(", ")}). Aplikace eviduje
+            jen koruny, proto v importu nejsou.
+          </InlineAlert>
+        </div>
       )}
 
       <ImportReviewToolbar
