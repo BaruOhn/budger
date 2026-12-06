@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Target } from "lucide-react";
+import { Plus, Target } from "lucide-react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
@@ -15,13 +15,15 @@ import { cn } from "@/lib/utils";
 
 import type { SavingsGoalListEntry } from "../types";
 
+import ContributionModal from "./ContributionModal";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
 import SavingsGoalListItem from "./SavingsGoalListItem";
 
 /**
  * Stránka Spoření: dlaždice všech cílů (rozhodnutí 23, místo přepínání
  * jednoho cíle šipkami; dlaždice s kruhem odlišují cíle od rozpočtů).
- * Vklady, výběry a graf jsou v detailu cíle.
+ * Vklad jde přidat rovnou odsud (cíl se vybere v okně); výběry, úpravy
+ * pohybů a graf jsou v detailu cíle.
  */
 export default function SavingsClientPage({
   goals,
@@ -31,6 +33,12 @@ export default function SavingsClientPage({
   walletId: string;
 }) {
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
+
+  const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
+
+  const goalList = goals.map((entry) => entry.goal);
+
+  const hasGoals = goals.length > 0;
 
   const totalSaved = roundMoneyAmount(
     goals.reduce((sum, entry) => sum + entry.goal.currentAmount, 0),
@@ -50,9 +58,23 @@ export default function SavingsClientPage({
         title="Spoření"
         rightContent={
           <PageActions>
-            <PageActionButton icon={Target} onClick={openCreate}>
+            <PageActionButton
+              icon={Target}
+              variant={hasGoals ? "secondary" : "primary"}
+              onClick={openCreate}
+            >
               Nový cíl
             </PageActionButton>
+
+            {/* Vklad má smysl až s nějakým cílem. */}
+            {hasGoals && (
+              <PageActionButton
+                icon={Plus}
+                onClick={() => setIsDepositModalOpen(true)}
+              >
+                Přidat vklad
+              </PageActionButton>
+            )}
           </PageActions>
         }
       >
@@ -95,13 +117,18 @@ export default function SavingsClientPage({
 
       <FloatingActionButton
         actions={[
+          ...(hasGoals
+            ? [{ id: "deposit", label: "Přidat vklad", icon: "plus" } as const]
+            : []),
           {
             id: "create-saving-goal",
             label: "Nový cíl spoření",
             icon: "target",
           },
         ]}
-        onAction={openCreate}
+        onAction={(id) =>
+          id === "deposit" ? setIsDepositModalOpen(true) : openCreate()
+        }
       />
 
       <CreateSavingsGoalModal
@@ -109,6 +136,14 @@ export default function SavingsClientPage({
         onClose={closeGoalModal}
         walletId={walletId}
         goalToEdit={null}
+      />
+
+      <ContributionModal
+        isOpen={isDepositModalOpen}
+        onClose={() => setIsDepositModalOpen(false)}
+        walletId={walletId}
+        goals={goalList}
+        movementType="deposit"
       />
     </>
   );

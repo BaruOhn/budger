@@ -13,6 +13,11 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import Calendar from "@/components/ui/Calendar";
 import InlineAlert from "@/components/ui/InlineAlert";
+import OptionList from "@/components/ui/OptionList";
+import PickerTile from "@/components/ui/form/PickerTile";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
+
+import { formatCurrency } from "@/lib/formatters";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
@@ -27,7 +32,7 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import { createSavingsMovement, updateSavingsMovement } from "../actions";
 
-import type { SavingsContributionItem } from "../types";
+import type { SavingsContributionItem, SavingsGoal } from "../types";
 
 interface ContributionModalProps {
   isOpen: boolean;
@@ -36,6 +41,12 @@ interface ContributionModalProps {
 
   // Cíl nového pohybu; při úpravě (např. z Transakcí) není potřeba.
   goalId?: string;
+
+  /*
+   * Cíle na výběr, když okno neotevírá detail cíle (vklad rovnou ze
+   * stránky Spoření). Okno pak nahoře ukáže pole Cíl.
+   */
+  goals?: readonly SavingsGoal[];
 
   // Smazat v patičce okna úpravy (rozhodnutí 27).
   onDelete?: () => void;
@@ -54,6 +65,7 @@ const TEXTS: Record<
     submit: string;
     invalidAmount: string;
     invalidDate: string;
+    missingGoal: string;
   }
 > = {
   deposit: {
@@ -63,6 +75,7 @@ const TEXTS: Record<
     submit: "Přidat peníze",
     invalidAmount: "Zadej platnou částku vkladu.",
     invalidDate: "Vyber platné datum vkladu.",
+    missingGoal: "Vyber cíl, na který vklad patří.",
   },
   withdrawal: {
     newTitle: "Výběr ze spoření",
@@ -71,6 +84,7 @@ const TEXTS: Record<
     submit: "Vybrat peníze",
     invalidAmount: "Zadej platnou částku výběru.",
     invalidDate: "Vyber platné datum výběru.",
+    missingGoal: "Vyber cíl, ze kterého peníze vybíráš.",
   },
 };
 
@@ -81,6 +95,7 @@ export default function ContributionModal({
   onClose,
   walletId,
   goalId,
+  goals,
   movementType,
   contributionToEdit,
   onDelete,
@@ -104,6 +119,7 @@ export default function ContributionModal({
       onClose={onClose}
       walletId={walletId}
       goalId={goalId}
+      goals={goals}
       movementType={movementType}
       contributionToEdit={contributionToEdit}
       onDelete={onDelete}
@@ -116,6 +132,7 @@ function ContributionForm({
   onClose,
   walletId,
   goalId,
+  goals,
   movementType,
   contributionToEdit,
   onDelete,
@@ -132,14 +149,21 @@ function ContributionForm({
     () => contributionToEdit?.rawDate ?? getDefaultContributionDate(),
   );
 
+  // S jediným cílem je vybraný rovnou, jinak si ho uživatel vybere.
+  const [selectedGoalId, setSelectedGoalId] = useState(
+    () => goalId ?? (goals?.length === 1 ? goals[0].id : ""),
+  );
+
+  const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
+
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
   const formId = useId();
 
-  // Výběr data v kalendáři jako dílčí pohled okna (MOD1g).
-  const subView = useSubView<"date">();
+  // Výběr data a cíle jako dílčí pohledy okna (MOD1g, rozhodnutí 25).
+  const subView = useSubView<"date" | "goal">();
 
   // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
@@ -157,6 +181,12 @@ function ContributionForm({
       return;
     }
 
+    if (!contributionToEdit && !selectedGoalId) {
+      setError(texts.missingGoal);
+
+      return;
+    }
+
     if (!isDateOnlyString(contributionDate)) {
       setError(texts.invalidDate);
 
@@ -168,8 +198,11 @@ function ContributionForm({
 
       const result = contributionToEdit
         ? await updateSavingsMovement(walletId, contributionToEdit.id, payload)
-        : goalId
-          ? await createSavingsMovement(walletId, goalId, { ...payload, type })
+        : selectedGoalId
+          ? await createSavingsMovement(walletId, selectedGoalId, {
+              ...payload,
+              type,
+            })
           : { ok: false as const, error: "Chybí cíl spoření." };
 
       if (!result.ok) {
@@ -183,7 +216,7 @@ function ContributionForm({
   };
 
   // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
-  const isDirty = useIsDirty({ amount, contributionDate });
+  const isDirty = useIsDirty({ amount, contributionDate, selectedGoalId });
 
   return (
     <Modal
@@ -204,7 +237,9 @@ function ContributionForm({
           ? contributionToEdit
             ? texts.editTitle
             : texts.newTitle
-          : "Vybrat datum"
+          : subView.view === "goal"
+            ? "Vybrat cíl"
+            : "Vybrat datum"
       }
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře"
@@ -245,6 +280,26 @@ function ContributionForm({
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
+          {goals && (
+            <Field label="Cíl" htmlFor="contrib-goal">
+              <PickerTile
+                disabled={isPending}
+                onOpen={() => subView.open("goal")}
+                leading={
+                  selectedGoal && (
+                    <CategoryIcon
+                      icon={selectedGoal.icon}
+                      color={selectedGoal.color}
+                      size={32}
+                    />
+                  )
+                }
+              >
+                {selectedGoal?.name ?? "Vybrat"}
+              </PickerTile>
+            </Field>
+          )}
+
           <Field label="Částka" htmlFor="contrib-amount">
             <MoneyInput value={amount} onValueChange={setAmount} required />
           </Field>
@@ -255,6 +310,22 @@ function ContributionForm({
             </InlineAlert>
           )}
         </form>
+      ) : subView.view === "goal" ? (
+        <OptionList
+          ariaLabel="Cíl spoření"
+          options={(goals ?? []).map((goal) => ({
+            value: goal.id,
+            label: goal.name,
+            // Kolik už v cíli je, ať se cíle se stejným jménem rozliší.
+            hint: formatCurrency(goal.currentAmount),
+          }))}
+          value={selectedGoalId}
+          onChange={(value) => {
+            setSelectedGoalId(value);
+
+            subView.back();
+          }}
+        />
       ) : (
         <Calendar
           value={contributionDate}
