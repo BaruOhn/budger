@@ -27,6 +27,8 @@ export function buildAssistantMessages({
         "Když navrhuješ úspory, buď konkrétní: kategorie, částka, důvod, možný krok.",
         "Vklady do spoření (currentMonthSaved, currentYearSaved) nejsou výdaje: jsou to peníze odložené stranou. Odkládání pravidelné částky hodnoť jako dobrý návyk.",
         "Částky piš v Kč.",
+        // Data jsou v kontextu jako RRRR-MM-DD; bez pokynu je model občas přepsal americky (12/6/2026).
+        "Data piš česky: 6. 12. 2026, nebo slovně 6. prosince 2026. Nikdy ne 12/6/2026 ani 2026-12-06.",
         "Formátuj odpovědi v jednoduchém Markdownu: krátké odstavce, odrážky a tučné zvýraznění klíčových pojmů.",
         "Nepoužívej tabulky, nadpisy H1/H2 ani složité formátování.",
         "Uživateli tykej.",
