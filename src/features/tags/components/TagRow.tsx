@@ -36,12 +36,6 @@ export default function TagRow({
           archived={tag.archived}
           holeClassName="bg-surface group-hover:bg-surface-hover"
         />
-
-        {tag.archived && (
-          <span className="ml-2 inline-flex rounded-full bg-surface-active px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-foreground-muted">
-            Archivováno
-          </span>
-        )}
       </button>
 
       {/* Kolik transakcí ho používá (N1). */}

@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 
-import { Archive, ChevronDown } from "lucide-react";
-
+import ArchiveSection from "@/components/ui/ArchiveSection";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import { Plus } from "lucide-react";
@@ -17,6 +16,7 @@ import { PageActionButton } from "@/components/ui/PageActions";
 
 import ViewModeToggle, { type ViewMode } from "@/components/ui/ViewModeToggle";
 
+import { pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import TagCard from "./TagCard";
@@ -61,8 +61,6 @@ export default function TagsInteractivity({
 
     tag: null,
   });
-
-  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -240,71 +238,16 @@ export default function TagsInteractivity({
       )}
 
       {data.archivedTags.length > 0 && (
-        <section>
-          <button
-            type="button"
-            onClick={() => setIsArchiveOpen((current) => !current)}
-            aria-expanded={isArchiveOpen}
-            className="
-              flex w-full
-              items-center justify-between
-              gap-4
-              rounded-l-3xl
-              bg-surface-subtle
-              px-5 py-4
-              text-left
-              transition-colors
-              hover:bg-surface-hover
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-focus-ring
-            "
-          >
-            <span className="flex items-center gap-3">
-              <Archive
-                size={18}
-                aria-hidden
-                className="text-foreground-muted"
-              />
-
-              <span className="font-black text-foreground">
-                Archivované štítky
-              </span>
-
-              <span
-                className="
-                  rounded-full
-                  bg-surface-active
-                  px-2 py-0.5
-                  text-xs font-black
-                  text-foreground-muted
-                "
-              >
-                {data.archivedTags.length}
-              </span>
-            </span>
-
-            <ChevronDown
-              size={20}
-              aria-hidden
-              className={cn(
-                "text-foreground-muted",
-                "transition-transform",
-                isArchiveOpen && "rotate-180",
-              )}
-            />
-          </button>
-
-          {isArchiveOpen && (
-            <div className="mt-3">
-              <TagCollection
-                tags={data.archivedTags}
-                viewMode={viewMode}
-                onOpen={handleRestore}
-              />
-            </div>
-          )}
-        </section>
+        <ArchiveSection
+          title="Archivované štítky"
+          countLabel={`${data.archivedTags.length} ${pluralize(data.archivedTags.length, "štítek", "štítky", "štítků")}`}
+        >
+          <TagCollection
+            tags={data.archivedTags}
+            viewMode={viewMode}
+            onOpen={handleRestore}
+          />
+        </ArchiveSection>
       )}
 
       <FloatingActionButton

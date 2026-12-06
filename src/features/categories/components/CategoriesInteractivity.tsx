@@ -4,8 +4,7 @@ import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Archive, ChevronDown } from "lucide-react";
-
+import ArchiveSection from "@/components/ui/ArchiveSection";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 
 import { Plus } from "lucide-react";
@@ -23,6 +22,7 @@ import { deleteCategory, restoreCategory } from "../actions";
 import type { CategoriesPageData, Category } from "../types";
 import { useDialog } from "@/components/modals/DialogProvider";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_ACTIONS = [
@@ -53,8 +53,6 @@ export default function CategoriesInteractivity({
   const dialog = useDialog();
 
   const [viewMode, setViewMode] = useState<ViewMode>("list");
-
-  const [showArchived, setShowArchived] = useState(false);
 
   const [pendingRestoreId, setPendingRestoreId] = useState<string | null>(null);
 
@@ -274,87 +272,32 @@ export default function CategoriesInteractivity({
       )}
 
       {hasArchivedCategories && (
-        <section>
-          <button
-            type="button"
-            onClick={() => setShowArchived((current) => !current)}
-            aria-expanded={showArchived}
-            className="
-              flex w-full
-              items-center justify-between
-              gap-4
-              rounded-l-3xl
-              bg-surface-subtle
-              px-4 py-4
-              text-left
-              transition-colors
-              hover:bg-surface-hover
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-focus-ring
-              md:px-6
-            "
-          >
-            <span className="flex items-center gap-3">
-              <span
-                className="
-                  flex size-9
-                  items-center justify-center
-                  rounded-full
-                  bg-surface
-                  text-foreground-muted
-                "
-              >
-                <Archive size={17} aria-hidden />
-              </span>
+        <ArchiveSection
+          title="Archivované kategorie"
+          countLabel={`${archivedCount} ${pluralize(archivedCount, "kategorie", "kategorie", "kategorií")}`}
+        >
+          <div className="space-y-8">
+            {data.archivedExpense.length > 0 && (
+              <CategorySection
+                label="Archivované výdaje"
+                emptyMessage="Žádné archivované kategorie výdajů."
+                categories={data.archivedExpense}
+                viewMode={viewMode}
+                onOpen={handleRestore}
+              />
+            )}
 
-              <span>
-                <span className="block text-sm font-black text-foreground">
-                  Archivované kategorie
-                </span>
-
-                <span className="mt-0.5 block text-xs font-medium text-foreground-muted">
-                  {archivedCount}{" "}
-                  {archivedCount < 5 ? "kategorie" : "kategorií"}
-                </span>
-              </span>
-            </span>
-
-            <ChevronDown
-              size={19}
-              aria-hidden
-              className={
-                showArchived
-                  ? "rotate-180 text-foreground-muted transition-transform"
-                  : "text-foreground-muted transition-transform"
-              }
-            />
-          </button>
-
-          {showArchived && (
-            <div className="mt-5 space-y-8">
-              {data.archivedExpense.length > 0 && (
-                <CategorySection
-                  label="Archivované výdaje"
-                  emptyMessage="Žádné archivované kategorie výdajů."
-                  categories={data.archivedExpense}
-                  viewMode={viewMode}
-                  onOpen={handleRestore}
-                />
-              )}
-
-              {data.archivedIncome.length > 0 && (
-                <CategorySection
-                  label="Archivované příjmy"
-                  emptyMessage="Žádné archivované kategorie příjmů."
-                  categories={data.archivedIncome}
-                  viewMode={viewMode}
-                  onOpen={handleRestore}
-                />
-              )}
-            </div>
-          )}
-        </section>
+            {data.archivedIncome.length > 0 && (
+              <CategorySection
+                label="Archivované příjmy"
+                emptyMessage="Žádné archivované kategorie příjmů."
+                categories={data.archivedIncome}
+                viewMode={viewMode}
+                onOpen={handleRestore}
+              />
+            )}
+          </div>
+        </ArchiveSection>
       )}
 
       <FloatingActionButton

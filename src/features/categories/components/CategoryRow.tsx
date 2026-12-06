@@ -21,14 +21,7 @@ export default function CategoryRow({
   const { archived } = category;
 
   return (
-    <div
-      className={cn(
-        "relative flex items-center gap-4 px-4 py-4 transition-colors md:px-6",
-        archived
-          ? "bg-surface-subtle hover:bg-surface-hover"
-          : "hover:bg-surface-hover",
-      )}
-    >
+    <div className="relative flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6">
       <CategoryIcon
         icon={category.icon}
         color={category.color}
@@ -54,12 +47,6 @@ export default function CategoryRow({
         >
           {category.name}
         </button>
-
-        {archived && (
-          <span className="mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-foreground-muted">
-            Archivováno
-          </span>
-        )}
 
         {/* Kolik ji toho používá (N1). */}
         <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">

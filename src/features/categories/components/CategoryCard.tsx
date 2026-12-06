@@ -25,26 +25,14 @@ export default function CategoryCard({
       as="article"
       interactive
       padding="compact"
-      className={cn(
-        "relative flex min-h-36 flex-col justify-between overflow-hidden",
-        // Archivovaná kategorie na tlumeném podkladu.
-        archived && "bg-surface-subtle",
-      )}
+      className="relative flex min-h-36 flex-col justify-between overflow-hidden"
     >
-      <div className="flex items-start justify-between gap-3">
-        <CategoryIcon
-          icon={category.icon}
-          color={category.color}
-          size={42}
-          className={archived ? "opacity-60" : undefined}
-        />
-
-        {archived && (
-          <span className="inline-flex rounded-full bg-surface-active px-2 py-1 text-[9px] font-black uppercase tracking-wider text-foreground-muted">
-            Archivováno
-          </span>
-        )}
-      </div>
+      <CategoryIcon
+        icon={category.icon}
+        color={category.color}
+        size={42}
+        className={archived ? "opacity-60" : undefined}
+      />
 
       <div className="mt-5">
         {/* Tlačítko roztažené přes celou kartu. */}

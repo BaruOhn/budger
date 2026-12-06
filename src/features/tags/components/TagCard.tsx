@@ -48,12 +48,6 @@ export default function TagCard({
         <p className="text-xs font-semibold text-foreground-muted">
           {describeTagUsage(tag.usage)}
         </p>
-
-        {tag.archived && (
-          <span className="mt-2 inline-flex rounded-full bg-surface-active px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-foreground-muted">
-            Archivováno
-          </span>
-        )}
       </div>
     </Card>
   );
