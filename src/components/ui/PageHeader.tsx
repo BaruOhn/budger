@@ -59,7 +59,12 @@ export default function PageHeader({
             </Link>
           )}
 
-          <h1 className={cn(HEADING.page, "truncate")}>
+          {/*
+           * `truncate` ořízne vše za okrajem nadpisu; zúžené písmo
+           * (`tracking-tight`) přitom posune konec posledního znaku
+           * („í“, „t“) za něj. Malé odsazení vpravo ho nechá celý.
+           */}
+          <h1 className={cn(HEADING.page, "truncate pr-[0.1em]")}>
             {title}
             {titleMonth && <> {titleMonth}</>}
           </h1>
