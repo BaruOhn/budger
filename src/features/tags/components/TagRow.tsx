@@ -30,12 +30,7 @@ export default function TagRow({
         }
         className={`block max-w-full text-left ${ITEM_STRETCHED_CLASS}`}
       >
-        <TagBadge
-          label={tag.name}
-          color={tag.color}
-          archived={tag.archived}
-          holeClassName="bg-surface group-hover:bg-surface-hover"
-        />
+        <TagBadge label={tag.name} color={tag.color} archived={tag.archived} />
       </button>
 
       {/* Kolik transakcí ho používá (N1). */}

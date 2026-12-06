@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
-import TagBadge from "./TagBadge";
+import TagBadge, { TAG_FOCUS_CLASS } from "./TagBadge";
 
 export interface TagOption {
   id: string;
@@ -12,8 +12,10 @@ export interface TagOption {
 }
 
 /**
- * Výběr štítků (rozhodnutí 25, MOD1c): štítky jako klikací odznaky,
- * vybrané zvýrazněné rámečkem. Archivovaný štítek jde jen odebrat.
+ * Výběr štítků (rozhodnutí 25, MOD1c): štítky jako klikací visačky.
+ * Tlačítko nemá vlastní podklad – stav ukazuje sám štítek, takže
+ * zvýraznění má vždy tvar visačky: nevybraný je tlumený, při najetí
+ * zesílí, vybraný má plnou barvu. Archivovaný štítek jde jen odebrat.
  */
 export default function TagOptionList({
   tags,
@@ -47,12 +49,9 @@ export default function TagOptionList({
               tag.archived ? "Archivovaný štítek lze pouze odebrat" : undefined
             }
             className={cn(
-              "rounded-3xl p-1 transition-[background-color,box-shadow,opacity] hover:bg-surface-hover",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-              isSelected
-                ? "bg-primary-subtle ring-2 ring-inset ring-primary"
-                : "opacity-75 hover:opacity-100",
-              tag.archived && "opacity-60",
+              "transition-[opacity,filter]",
+              TAG_FOCUS_CLASS,
+              !isSelected && "opacity-50 hover:opacity-80",
             )}
           >
             <span className="flex flex-col items-start gap-1">
@@ -60,7 +59,6 @@ export default function TagOptionList({
                 label={tag.label}
                 color={tag.color}
                 archived={tag.archived}
-                holeClassName={isSelected ? "bg-primary-subtle" : "bg-surface"}
               />
 
               {tag.archived && (

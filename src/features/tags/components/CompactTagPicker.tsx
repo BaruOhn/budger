@@ -4,7 +4,9 @@ import { Plus, X } from "lucide-react";
 import type { ImportReviewTagOption } from "../../transactions/import/types";
 
 import InlinePicker from "@/components/ui/InlinePicker";
-import TagBadge from "@/features/tags/components/TagBadge";
+import TagBadge, { TAG_FOCUS_CLASS } from "@/features/tags/components/TagBadge";
+
+import { cn } from "@/lib/utils";
 
 import TagOptionList from "./TagOptionList";
 
@@ -37,19 +39,13 @@ export function CompactTagPicker({
           onClick={() => onToggle(tag.id)}
           title={`Odebrat štítek ${tag.label}`}
           aria-label={`Odebrat štítek ${tag.label}`}
-          className="
-      group relative
-      inline-flex max-w-full
-      rounded-xl
-      p-0.5
-      transition-opacity
-      hover:opacity-80
-      focus-visible:outline-none
-      focus-visible:ring-2
-      focus-visible:ring-focus-ring
-      disabled:cursor-not-allowed
-      disabled:opacity-60
-    "
+          className={cn(
+            "group relative inline-flex max-w-full p-0.5",
+            "transition-[opacity,filter] hover:opacity-80",
+            // Fokus ve tvaru visačky, ne obdélníku tlačítka.
+            TAG_FOCUS_CLASS,
+            "disabled:cursor-not-allowed disabled:opacity-60",
+          )}
         >
           <TagBadge label={tag.label} color={tag.color} size="xs" />
 

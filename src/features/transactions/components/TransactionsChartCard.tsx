@@ -19,6 +19,8 @@ import { displayColor } from "@/lib/displayColor";
 import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
 import type { TransactionType } from "../types";
 
+import TagOptionList from "@/features/tags/components/TagOptionList";
+
 import CategoryTrendChart from "./CategoryTrendChart";
 import { HEADING } from "@/components/ui/headings";
 
@@ -242,36 +244,12 @@ export default function TransactionsChartCard({
               Štítky
             </p>
 
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag) => {
-                const isSelected = filters.tagIds.includes(tag.id);
-
-                return (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onToggleTag(tag.id)}
-                    className={cn(
-                      "inline-flex items-center gap-2 rounded-full px-3 py-1.5",
-                      "text-sm font-bold transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                      isSelected
-                        ? "bg-primary-subtle text-primary"
-                        : "bg-surface-subtle text-foreground-muted hover:bg-surface-hover hover:text-foreground",
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: displayColor(tag.color) }}
-                    />
-
-                    {tag.label}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Stejné štítky a výběr jako v oknech transakcí. */}
+            <TagOptionList
+              tags={tags.map((tag) => ({ ...tag, archived: false }))}
+              selectedIds={filters.tagIds}
+              onToggle={onToggleTag}
+            />
           </div>
         )}
 
