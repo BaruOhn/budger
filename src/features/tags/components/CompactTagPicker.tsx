@@ -42,8 +42,8 @@ export function CompactTagPicker({
       inline-flex max-w-full
       rounded-xl
       p-0.5
-      transition-[opacity,transform,box-shadow]
-      hover:scale-[1.02]
+      transition-opacity
+      hover:opacity-80
       focus-visible:outline-none
       focus-visible:ring-2
       focus-visible:ring-focus-ring

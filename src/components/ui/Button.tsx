@@ -15,6 +15,11 @@ interface ButtonStyleOptions {
 interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleOptions {}
 
+/*
+ * Najetí jen změní barvu; tlačítko se nikam neposouvá (dřívější
+ * „poskok“ nahoru utíkal kurzoru u spodního okraje). Odezvou na klik
+ * je jemné stlačení (`active:scale`), které tlačítko drží na místě.
+ */
 const baseStyles = cn(
   "inline-flex items-center justify-center font-bold",
   "transition-[transform,background-color,border-color,color,box-shadow]",
@@ -30,7 +35,7 @@ const variants: Record<ButtonVariant, string> = {
     "w-full rounded-3xl",
     "bg-primary text-primary-foreground",
     "shadow-lg",
-    "hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl",
+    "hover:bg-primary-hover",
   ),
 
   /*
@@ -44,7 +49,7 @@ const variants: Record<ButtonVariant, string> = {
     "w-full rounded-3xl",
     "border border-border",
     "bg-(--button-secondary-bg) text-primary",
-    "hover:-translate-y-0.5 hover:bg-surface-hover",
+    "hover:bg-surface-hover",
   ),
 
   ghost: cn(
@@ -57,7 +62,7 @@ const variants: Record<ButtonVariant, string> = {
     "w-full rounded-3xl",
     "border border-border",
     "bg-(--button-secondary-bg) text-danger",
-    "hover:-translate-y-0.5 hover:bg-danger-subtle",
+    "hover:bg-danger-subtle",
   ),
 
   /*
@@ -69,7 +74,7 @@ const variants: Record<ButtonVariant, string> = {
     "w-full rounded-3xl",
     "bg-danger text-foreground-inverse",
     "shadow-lg",
-    "hover:-translate-y-0.5 hover:bg-danger/90 hover:shadow-xl",
+    "hover:bg-danger/90",
   ),
 
   icon: cn(
