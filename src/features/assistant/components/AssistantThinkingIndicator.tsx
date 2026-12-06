@@ -1,7 +1,14 @@
-import Image from "next/image";
-
+import { BrandMark } from "@/components/ui/Brand";
 import { cn } from "@/lib/utils";
 
+const DOT_DELAYS = ["0ms", "180ms", "360ms"];
+
+/**
+ * „Budger přemýšlí…“ během čekání na odpověď asistenta. Jezevec na
+ * skvrně jako v menu, za textem se postupně rozsvěcují tři drobné tečky
+ * („vlna“) – velikost teček se odvíjí od písma, takže k textu sedí.
+ * Animace jsou v `globals.css` a při omezení pohybu se vypnou.
+ */
 export default function AssistantThinkingIndicator() {
   return (
     <div
@@ -9,67 +16,31 @@ export default function AssistantThinkingIndicator() {
       aria-live="polite"
       aria-label="Budger připravuje odpověď"
       className={cn(
-        "mr-auto",
-        "rounded-3xl rounded-bl-lg",
-        "bg-surface",
-        "px-5 py-4",
-        "text-sm font-bold",
-        "text-foreground-muted",
+        "mr-auto flex items-center gap-3",
+        "rounded-3xl rounded-bl-lg bg-surface",
+        "py-3 pl-4 pr-5",
       )}
     >
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "relative size-5 shrink-0",
-            "animate-pulse",
-            "motion-reduce:animate-none",
-          )}
-        >
-          <Image
-            src="/images/budger_logo.png"
-            alt=""
-            fill
-            sizes="20px"
-            className="object-contain"
-          />
+      {/* Jezevec na stejné skvrně jako v menu, bez animace. */}
+      <BrandMark decorative className="size-10" imageClassName="w-8" />
+
+      <span
+        aria-hidden="true"
+        className="flex items-baseline text-base font-medium text-foreground-muted"
+      >
+        Budger přemýšlí
+        <span className="ml-0.5 inline-flex gap-[0.2em]">
+          {DOT_DELAYS.map((delay) => (
+            <span
+              key={delay}
+              className="budger-thinking-dot inline-block size-[0.22em] rounded-full bg-current"
+              style={{ animationDelay: delay }}
+            />
+          ))}
         </span>
+      </span>
 
-        <span>Budger přemýšlí</span>
-
-        <span aria-hidden="true" className="inline-flex items-center gap-1">
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              "bg-primary",
-              "animate-bounce",
-              "motion-reduce:animate-none",
-            )}
-          />
-
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              "bg-primary",
-              "animate-bounce",
-              "[animation-delay:150ms]",
-              "motion-reduce:animate-none",
-            )}
-          />
-
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              "bg-primary",
-              "animate-bounce",
-              "[animation-delay:300ms]",
-              "motion-reduce:animate-none",
-            )}
-          />
-        </span>
-
-        <span className="sr-only">Probíhá načítání odpovědi.</span>
-      </div>
+      <span className="sr-only">Probíhá načítání odpovědi.</span>
     </div>
   );
 }

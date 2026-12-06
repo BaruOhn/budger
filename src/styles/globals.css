@@ -247,6 +247,24 @@
   }
 }
 
+/*
+ * Asistent přemýšlí: tečky za textem se postupně rozsvěcují („vlna“)
+ * – klidnější než skákání teček.
+ */
+@keyframes budger-thinking-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(-0.15em);
+  }
+}
+
 /* Authentication animations */
 
 @keyframes budger-hero-enter {
@@ -286,6 +304,10 @@
     animation: budger-scene-enter 800ms 120ms cubic-bezier(0.22, 1, 0.36, 1)
       both;
   }
+
+  .budger-thinking-dot {
+    animation: budger-thinking-dot 1.4s ease-in-out infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -293,5 +315,11 @@
   .budger-hero-enter,
   .budger-scene-enter {
     animation: none !important;
+  }
+
+  /* Bez animace jsou tečky vidět celé. */
+  .budger-thinking-dot {
+    animation: none !important;
+    opacity: 1;
   }
 }
