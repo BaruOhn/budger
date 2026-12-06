@@ -31,6 +31,7 @@
   /* Secondary */
   --color-secondary: var(--secondary);
   --color-secondary-subtle: var(--secondary-subtle);
+  --color-brand-backdrop: var(--brand-backdrop);
 
   /* Accent */
   --color-accent: var(--accent);
@@ -96,6 +97,12 @@
   --secondary: #8d88c9;
   --secondary-subtle: #f1f0ff;
 
+  /*
+   * Skvrna za logem jezevce: ve světlém motivu výraznější než
+   * secondary-subtle, se kterým logo na světlém menu splývalo.
+   */
+  --brand-backdrop: #d6d3ef;
+
   /* Accent */
   --accent: #377e65;
   --accent-subtle: #e2f2eb;
@@ -155,6 +162,7 @@
   /* Secondary */
   --secondary: #b5b1e3;
   --secondary-subtle: #37354f;
+  --brand-backdrop: #37354f;
 
   /* Accent */
   --accent: #84dcc6;

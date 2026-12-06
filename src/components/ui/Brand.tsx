@@ -7,7 +7,7 @@ export default function Brand({ compact = false }: { compact?: boolean }) {
       <div className="relative flex size-12 shrink-0 items-center justify-center md:size-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[92%] -translate-x-1/2 -translate-y-1/2 rotate-[-7deg] rounded-[45%_55%_48%_52%/55%_44%_56%_45%] bg-secondary-subtle"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[92%] -translate-x-1/2 -translate-y-1/2 rotate-[-7deg] rounded-[45%_55%_48%_52%/55%_44%_56%_45%] bg-brand-backdrop"
         />
         <Image
           src="/images/budger_logo.png"
