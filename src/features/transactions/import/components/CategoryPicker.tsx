@@ -79,14 +79,14 @@ export function CategoryPicker({
               : `Kategorie nebo cíl spoření: ${selected?.label ?? "nevybráno"}`
           }
           className={cn(
-            "flex h-8 w-full min-w-0 items-center gap-2 rounded-3xl border px-2.5",
+            "flex h-8 w-full min-w-0 items-center gap-2 rounded-3xl px-2.5",
             "text-left text-xs font-bold",
             "transition-[background-color,border-color]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
             missing
-              ? "border-warning/20 bg-warning-subtle text-warning hover:border-warning"
-              : "border-border bg-surface-subtle text-foreground hover:bg-surface-hover",
+              ? "bg-warning-subtle text-warning"
+              : "bg-surface-subtle text-foreground hover:bg-surface-hover",
           )}
         >
           {selected ? (

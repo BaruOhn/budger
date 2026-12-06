@@ -91,7 +91,7 @@ export function WalletSwitcher({
           id={listId}
           className={cn(
             "absolute top-full z-50 mt-2 w-72",
-            "rounded-3xl border border-border bg-surface p-2 shadow-2xl",
+            "rounded-3xl bg-surface p-2 shadow-2xl",
             "animate-in fade-in zoom-in-95 duration-200",
             collapsed ? "left-0 origin-top-left" : "left-0 origin-top",
           )}

@@ -14,11 +14,12 @@ interface InlineAlertProps extends Omit<
   children: ReactNode;
 }
 
+// Bez rámečku – plochy v aplikaci se odlišují podkladem, ne obrysem.
 const toneStyles: Record<InlineAlertTone, string> = {
-  info: "border-info/30 bg-info-subtle text-info",
-  success: "border-success/30 bg-success-subtle text-success",
-  warning: "border-warning/30 bg-warning-subtle text-warning",
-  danger: "border-danger/30 bg-danger-subtle text-danger",
+  info: "bg-info-subtle text-info",
+  success: "bg-success-subtle text-success",
+  warning: "bg-warning-subtle text-warning",
+  danger: "bg-danger-subtle text-danger",
 };
 
 const toneIcons = {
@@ -48,7 +49,7 @@ export default function InlineAlert({
       aria-atomic="true"
       className={cn(
         "flex items-start gap-3",
-        "rounded-2xl border",
+        "rounded-2xl",
         "px-4 py-3",
         "text-sm",
         toneStyles[tone],

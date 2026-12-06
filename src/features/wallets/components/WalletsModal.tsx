@@ -325,7 +325,7 @@ function SetupOption({
       onClick={onClick}
       className={cn(
         "flex w-full items-start gap-4",
-        "rounded-3xl border p-4",
+        "rounded-3xl p-4",
         "text-left",
         "transition-colors",
         "focus-visible:outline-none",
@@ -335,8 +335,8 @@ function SetupOption({
         "disabled:opacity-50",
 
         checked
-          ? "border-primary/20 bg-primary-subtle"
-          : "border-border bg-surface-subtle hover:bg-surface-hover",
+          ? "bg-primary-subtle"
+          : "bg-surface-subtle hover:bg-surface-hover",
       )}
     >
       <span

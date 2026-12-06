@@ -253,12 +253,12 @@ export default function TransactionsChartCard({
                     aria-pressed={isSelected}
                     onClick={() => onToggleTag(tag.id)}
                     className={cn(
-                      "inline-flex items-center gap-2 rounded-full border px-3 py-1.5",
+                      "inline-flex items-center gap-2 rounded-full px-3 py-1.5",
                       "text-sm font-bold transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                       isSelected
-                        ? "border-primary/40 bg-primary-subtle text-primary"
-                        : "border-border bg-surface-subtle text-foreground-muted hover:bg-surface-hover hover:text-foreground",
+                        ? "bg-primary-subtle text-primary"
+                        : "bg-surface-subtle text-foreground-muted hover:bg-surface-hover hover:text-foreground",
                     )}
                   >
                     <span

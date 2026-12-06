@@ -52,15 +52,9 @@ export default function AssistantConversationList({
           <li
             key={conversation.id}
             className={cn(
-              "group rounded-3xl border",
-              "transition-[background-color,border-color]",
-              isActive
-                ? "border-primary/20 bg-primary-subtle"
-                : [
-                    "border-transparent",
-                    "hover:border-border",
-                    "hover:bg-surface-hover",
-                  ],
+              "group rounded-3xl",
+              "transition-colors",
+              isActive ? "bg-primary-subtle" : ["hover:bg-surface-hover"],
             )}
           >
             <button

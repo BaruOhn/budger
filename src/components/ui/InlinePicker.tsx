@@ -204,7 +204,7 @@ export default function InlinePicker({
             }}
             className={cn(
               "fixed z-50 overflow-y-auto overscroll-contain",
-              "rounded-3xl border border-border bg-surface p-2 shadow-2xl",
+              "rounded-3xl bg-surface p-2 shadow-2xl",
             )}
             style={{
               top: position.top,

@@ -96,7 +96,7 @@ export default function FloatingActionButton({
         <div
           className={cn(
             "mb-2 min-w-60 overflow-hidden",
-            "rounded-3xl border border-border",
+            "rounded-3xl",
             "bg-surface shadow-2xl",
             "animate-in fade-in slide-in-from-bottom-4",
           )}
@@ -122,7 +122,6 @@ export default function FloatingActionButton({
         size="lg"
         className={cn(
           "size-16",
-          "border border-primary",
           "bg-primary text-primary-foreground",
           "shadow-xl",
           "hover:bg-primary-hover",

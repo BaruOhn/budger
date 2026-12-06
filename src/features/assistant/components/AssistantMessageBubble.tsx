@@ -135,7 +135,6 @@ export default function AssistantMessageBubble({
       className={`
         mr-auto max-w-[85%]
         rounded-3xl rounded-bl-sm
-        border border-border
         bg-surface
         px-5 py-4
         text-sm font-medium leading-relaxed

@@ -11,7 +11,6 @@ export default function AssistantThinkingIndicator() {
       className={cn(
         "mr-auto",
         "rounded-3xl rounded-bl-lg",
-        "border border-border",
         "bg-surface",
         "px-5 py-4",
         "text-sm font-bold",

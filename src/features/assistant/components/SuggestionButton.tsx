@@ -18,7 +18,6 @@ export default function SuggestionButton({
         rounded-3xl
         bg-surface
         p-5 text-left
-        hover:border-primary/20
         hover:bg-primary-subtle
         active:scale-[0.99]
       `}

@@ -68,12 +68,12 @@ export function ImportTransactionCard({
         "md:flex-row md:items-center",
 
         row.included
-          ? ["border-border", "bg-surface", "hover:bg-surface-hover"]
-          : ["border-border", "bg-surface-subtle", "opacity-60"],
+          ? ["bg-surface", "hover:bg-surface-hover"]
+          : ["bg-surface-subtle", "opacity-60"],
 
-        isMissingCategory && "border-warning/20 bg-warning-subtle",
+        isMissingCategory && "bg-warning-subtle",
 
-        selected && "border-primary/30 bg-primary-subtle",
+        selected && "bg-primary-subtle",
       )}
     >
       <div className="flex shrink-0 items-center gap-3">

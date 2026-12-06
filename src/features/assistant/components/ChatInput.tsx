@@ -44,10 +44,9 @@ export default function ChatInput({
         <label
           className={cn(
             "relative flex cursor-text items-end gap-2",
-            "rounded-3xl border border-border",
+            "rounded-3xl",
             "bg-surface px-4 py-3",
-            "transition-[border-color,box-shadow]",
-            "focus-within:border-primary",
+            "transition-shadow",
             "focus-within:ring-4",
             "focus-within:ring-focus-ring/20",
           )}

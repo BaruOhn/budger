@@ -31,6 +31,7 @@ export default function FileDropzone({
         "flex min-h-72 flex-col",
         "items-center justify-center",
         "rounded-3xl",
+        // Čárkovaný obrys je znak plochy pro přetažení souboru – jediná výjimka z ploch bez rámečku.
         "border-2 border-dashed border-border-strong",
         "bg-surface-subtle",
         "p-8 text-center",
@@ -73,7 +74,6 @@ export default function FileDropzone({
                 "pointer-events-auto",
                 "flex max-w-full items-center gap-3",
                 "rounded-3xl",
-                "border border-border",
                 "bg-surface px-4 py-3",
               )}
             >

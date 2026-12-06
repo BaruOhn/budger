@@ -174,7 +174,7 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
           id={menuId}
           className={cn(
             "absolute z-50 w-64",
-            "rounded-3xl border border-border",
+            "rounded-3xl",
             "bg-surface p-2 shadow-2xl",
             "animate-in fade-in zoom-in-95 duration-200",
             isSidebar
