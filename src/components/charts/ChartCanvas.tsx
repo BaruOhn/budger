@@ -17,6 +17,16 @@ import {
   type ChartThemeColors,
 } from "@/styles/chart-theme";
 
+/*
+ * Písmo aplikace (Nunito) pro všechny grafy. Chart.js kreslí na canvas
+ * a CSS písmo nedědí – bez tohoto by popisky os a bubliny měly jeho
+ * výchozí Helveticu/Arial. Rodina se čte z vypočteného stylu, protože
+ * next/font jí dává vygenerované jméno (včetně záložního písma).
+ */
+function applyAppFont(canvas: HTMLCanvasElement) {
+  ChartJS.defaults.font.family = getComputedStyle(canvas).fontFamily;
+}
+
 type ChartConfigFactory<TType extends ChartType> = (
   theme: ChartThemeColors,
 ) => ChartConfiguration<TType>;
@@ -58,6 +68,8 @@ export default function ChartCanvas<TType extends ChartType>({
     if (!canvas) {
       return;
     }
+
+    applyAppFont(canvas);
 
     const buildConfig = () => createConfig(readChartThemeColors(canvas));
 
@@ -124,7 +136,22 @@ export default function ChartCanvas<TType extends ChartType>({
       attributeFilter: ["class", "style"],
     });
 
+    /*
+     * Když se graf vykreslí dřív, než se Nunito stáhne, canvas použije
+     * záložní písmo a sám se nepřekreslí. Po načtení písem se proto
+     * graf jednou překreslí (bez animace).
+     */
+    let isMounted = true;
+
+    void document.fonts?.ready.then(() => {
+      if (isMounted) {
+        chartRef.current?.update("none");
+      }
+    });
+
     return () => {
+      isMounted = false;
+
       themeObserver.disconnect();
 
       chartRef.current?.destroy();
