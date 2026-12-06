@@ -136,6 +136,7 @@ export default async function HomePage({
         rightContent={<AddTransactionAction walletId={walletId} />}
         titleMonth={
           <MonthDropdown
+            pageTitle="Přehled"
             preposition="za"
             value={period.key}
             options={period.availableMonths}

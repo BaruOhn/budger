@@ -57,6 +57,7 @@ export default async function TransactionsPage({
             tabsAddon={<TransactionSearchField />}
             titleMonth={
               <MonthDropdown
+                pageTitle="Transakce"
                 preposition="za"
                 value={period.key}
                 options={period.availableMonths}

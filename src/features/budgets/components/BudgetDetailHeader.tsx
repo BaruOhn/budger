@@ -10,6 +10,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PinButton from "@/components/ui/PinButton";
 import { capitalizeFirstLetter } from "@/lib/formatters";
+import { localDateToDateOnly } from "@/lib/dateOnly";
+import { formatMonthTitle } from "@/lib/history/monthPicker";
 
 import { deleteBudget, setBudgetPinned } from "../actions";
 import type { BudgetDetailData } from "../types";
@@ -104,16 +106,15 @@ export default function BudgetDetailHeader({
   return (
     <>
       <PageHeader
-        title={data.name}
+        // Měsíc je součástí nadpisu jako u Rozpočtů: „Jídlo na prosinec“.
+        title={`${data.name} na ${formatMonthTitle(
+          data.monthKey,
+          localDateToDateOnly(new Date()).slice(0, 7),
+        )}`}
         back={{
           href: `/${walletId}/rozpocty?month=${data.monthKey}`,
           label: `Zpět na rozpočty – ${monthLabel}`,
         }}
-        titleAddon={
-          <span className="shrink-0 rounded-full bg-surface-subtle px-3 py-1 text-sm font-bold text-foreground-muted">
-            {monthLabel}
-          </span>
-        }
         rightContent={
           <PageActions>
             <PinButton

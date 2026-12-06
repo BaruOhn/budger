@@ -65,8 +65,8 @@ export default function PageHeader({
            * („í“, „t“) za něj. Malé odsazení vpravo ho nechá celý.
            */}
           <h1 className={cn(HEADING.page, "truncate pr-[0.1em]")}>
-            {title}
-            {titleMonth && <> {titleMonth}</>}
+            {/* S měsícem je celý nadpis výběrem měsíce (obsahuje i název). */}
+            {titleMonth ?? title}
           </h1>
 
           {titleAddon}

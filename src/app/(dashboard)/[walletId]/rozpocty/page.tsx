@@ -41,6 +41,7 @@ export default async function BudgetPage({
         // Nadpis „Rozpočty“ i tlačítka akcí vykreslí klientská část.
         monthDropdown={
           <MonthDropdown
+            pageTitle="Rozpočty"
             preposition="na"
             value={period.key}
             options={period.availableMonths}
