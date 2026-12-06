@@ -13,11 +13,12 @@ import TextInput from "@/components/ui/form/TextInput";
 import { HEADING } from "@/components/ui/headings";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { formatUserName } from "@/lib/userName";
 import { cn } from "@/lib/utils";
 
 import ChangePasswordForm from "./ChangePasswordForm";
 import ProfileForm from "./ProfileForm";
-import UserAvatar from "./UserAvatar";
+import UserAvatar from "@/components/ui/UserAvatar";
 
 import { deleteAccount } from "../actions";
 
@@ -64,8 +65,9 @@ export default function ProfileClientPage({
       {/* Identita: bez ozdob, jako ostatní karty (PR1). */}
       <Card edge="bleed" className="flex items-center gap-5">
         <UserAvatar
-          firstName={initialData.firstName}
-          lastName={initialData.lastName}
+          size="lg"
+          name={formatUserName(initialData)}
+          email={initialData.email}
         />
 
         <div className="min-w-0 flex-1">

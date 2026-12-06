@@ -32,6 +32,8 @@
   --color-secondary: var(--secondary);
   --color-secondary-subtle: var(--secondary-subtle);
   --color-brand-backdrop: var(--brand-backdrop);
+  --color-avatar: var(--avatar);
+  --color-avatar-foreground: var(--avatar-foreground);
 
   /* Accent */
   --color-accent: var(--accent);
@@ -103,6 +105,13 @@
    */
   --brand-backdrop: #d6d3ef;
 
+  /*
+   * Výchozí avatar (iniciály): ve světlém motivu skvrna jezevce,
+   * odlišná od zvýraznění při najetí (surface-hover). Text 4,4 : 1.
+   */
+  --avatar: var(--brand-backdrop);
+  --avatar-foreground: var(--primary-hover);
+
   /* Accent */
   --accent: #377e65;
   --accent-subtle: #e2f2eb;
@@ -163,6 +172,13 @@
   --secondary: #b5b1e3;
   --secondary-subtle: #37354f;
   --brand-backdrop: #37354f;
+
+  /*
+   * Skvrna jezevce by v tmavém motivu splývala se zvýrazněním při
+   * najetí, proto o stupeň světlejší fialová. Text 4,3 : 1.
+   */
+  --avatar: #4a4768;
+  --avatar-foreground: var(--secondary);
 
   /* Accent */
   --accent: #84dcc6;

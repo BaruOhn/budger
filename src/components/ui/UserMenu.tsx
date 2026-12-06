@@ -20,6 +20,7 @@ import { signOut } from "next-auth/react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
+import UserAvatar from "@/components/ui/UserAvatar";
 import { useDismiss } from "@/components/ui/useDismiss";
 
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ interface UserMenuProps {
   // Dole v sidebaru se nabídka otevírá nahoru, v horní liště dolů.
   variant: "sidebar" | "header";
 
-  // Ve sbaleném sidebaru je vidět jen iniciála.
+  // Ve sbaleném sidebaru je vidět jen avatar.
   collapsed?: boolean;
 }
 
@@ -58,12 +59,6 @@ function getThemeOptionIndex(theme: string | undefined): number {
     0,
     THEME_OPTIONS.findIndex((option) => option.value === theme),
   );
-}
-
-function getInitial(user: UserMenuUser): string {
-  const source = user.name?.trim() || user.email?.trim() || "?";
-
-  return source.charAt(0).toLocaleUpperCase("cs-CZ");
 }
 
 export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
@@ -144,12 +139,7 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
           isOpen ? "bg-primary-subtle" : "hover:bg-surface-hover",
         )}
       >
-        <span
-          aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-sm font-black text-primary"
-        >
-          {getInitial(user)}
-        </span>
+        <UserAvatar decorative name={user.name} email={user.email} />
 
         {isSidebar && !collapsed && (
           <>
