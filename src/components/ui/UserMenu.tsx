@@ -5,10 +5,10 @@ import { useCallback, useId, useRef, useState } from "react";
 import Link from "next/link";
 
 import {
-  ChevronUp,
   Info,
   LogOut,
   Monitor,
+  MoreHorizontal,
   Moon,
   Sun,
   User as UserIcon,
@@ -147,13 +147,14 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
               {displayName}
             </span>
 
-            <ChevronUp
-              size={16}
+            {/*
+              Tři tečky = „další možnosti“. Šipka dřív působila, jako by
+              šla sbalit nebo skrýt (např. celé menu), ne otevřít nabídku.
+            */}
+            <MoreHorizontal
+              size={18}
               aria-hidden="true"
-              className={cn(
-                "shrink-0 text-foreground-muted transition-transform",
-                !isOpen && "rotate-180",
-              )}
+              className="shrink-0 text-foreground-muted"
             />
           </>
         )}
