@@ -7,14 +7,19 @@ import { cn } from "@/lib/utils";
 export interface OptionListItem<T extends string> {
   value: T;
   label: string;
+
+  // Drobná poznámka vpravo (např. „Aktuální“ u měsíce).
+  hint?: string;
 }
 
 /**
- * Výběr jedné z několika voleb ve stylu aplikace (místo nativního
- * `<select>`, jehož systémový seznam nejde nastylovat) – např. opakování
- * pravidelné platby. Stejné řádky jako seznam kategorií: vybraná volba
- * s obrysem a fajfkou. `compact` je menší řádek pro nabídku v řádku
- * importu.
+ * Výběr jedné z několika voleb – jediný vzhled seznamu voleb v aplikaci
+ * (výběr měsíce v nadpisu, banka v importu, opakování, zdrojová
+ * peněženka, filtr kategorie, připnutí na Přehled). Řádky bez vlastního
+ * podkladu, při najetí jemně zvýrazněné; vybraná volba fialově s fajfkou.
+ *
+ * `compact` je menší řádek pro vyskakovací nabídku, bez něj vyšší řádek
+ * pro dílčí pohled okna.
  */
 export default function OptionList<T extends string>({
   options,
@@ -30,11 +35,7 @@ export default function OptionList<T extends string>({
   compact?: boolean;
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className={compact ? "space-y-1" : "space-y-2"}
-    >
+    <div role="radiogroup" aria-label={ariaLabel} className="space-y-1">
       {options.map((option) => {
         const isSelected = option.value === value;
 
@@ -46,24 +47,26 @@ export default function OptionList<T extends string>({
             aria-checked={isSelected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex w-full items-center justify-between gap-3 text-left font-semibold text-foreground",
-              compact
-                ? "min-h-10 rounded-2xl px-3 text-sm"
-                : "min-h-16 rounded-3xl px-4 text-base",
-              "transition-[background-color,box-shadow] hover:bg-surface-hover",
+              "flex w-full items-center gap-2 rounded-2xl px-3 text-left font-semibold",
+              compact ? "min-h-10 text-sm" : "min-h-12 text-base",
+              "transition-colors hover:bg-surface-hover",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-              isSelected
-                ? "bg-primary-subtle ring-2 ring-inset ring-primary"
-                : "bg-surface-subtle",
+              isSelected ? "bg-primary-subtle text-primary" : "text-foreground",
             )}
           >
-            {option.label}
+            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+
+            {option.hint && (
+              <span className="shrink-0 text-xs font-medium text-foreground-muted">
+                {option.hint}
+              </span>
+            )}
 
             {isSelected && (
               <Check
-                size={compact ? 16 : 20}
+                size={compact ? 16 : 18}
                 aria-hidden="true"
-                className="shrink-0 text-primary"
+                className="shrink-0"
               />
             )}
           </button>

@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import InlinePicker from "@/components/ui/InlinePicker";
+import OptionList from "@/components/ui/OptionList";
 import { formatMonthTitle } from "@/lib/history/monthPicker";
 import type { HistoryMonthOption, MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
@@ -73,48 +74,21 @@ export default function MonthDropdown({
       )}
     >
       {(close) => (
-        <div
-          role="radiogroup"
-          aria-label="Měsíc"
-          className="space-y-1 p-1 text-base font-bold tracking-normal"
-        >
-          {options.map((option) => {
-            const isSelected = option.value === month;
-
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                onClick={() => {
-                  navigateToMonth(option.value);
-                  close();
-                }}
-                className={cn(
-                  "flex min-h-10 w-full items-center gap-2 rounded-2xl px-3 text-left text-sm",
-                  "transition-colors hover:bg-surface-hover",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-                  isSelected
-                    ? "bg-primary-subtle text-primary"
-                    : "text-foreground",
-                )}
-              >
-                <span className="flex-1">{option.label}</span>
-
-                {option.value === currentMonth && (
-                  <span className="text-xs font-semibold text-foreground-muted">
-                    Aktuální
-                  </span>
-                )}
-
-                {isSelected && (
-                  <Check size={16} aria-hidden="true" className="shrink-0" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+        // Stejný seznam voleb jako ostatní výběry v aplikaci.
+        <OptionList
+          compact
+          ariaLabel="Měsíc"
+          options={options.map((option) => ({
+            value: option.value,
+            label: option.label,
+            hint: option.value === currentMonth ? "Aktuální" : undefined,
+          }))}
+          value={month}
+          onChange={(next) => {
+            navigateToMonth(next);
+            close();
+          }}
+        />
       )}
     </InlinePicker>
   );

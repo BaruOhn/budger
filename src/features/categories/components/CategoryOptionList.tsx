@@ -58,15 +58,25 @@ export default function CategoryOptionList({
             onClick={() => onChange(category.value)}
             className={cn(
               "flex w-full items-center text-left",
-              compact
-                ? "min-h-10 gap-2 rounded-2xl px-3 py-1.5 text-sm"
-                : "min-h-16 gap-3 rounded-3xl px-4 py-3",
               "transition-[background-color,box-shadow,opacity] hover:bg-surface-hover",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
-              isSelected
-                ? "bg-primary-subtle ring-2 ring-inset ring-primary"
-                : "bg-surface-subtle",
+              /*
+               * Ve vyskakovací nabídce (import) stejné řádky jako ostatní
+               * seznamy voleb (`OptionList`): bez podkladu, vybraná fialově.
+               * V okně dlaždice jako pole.
+               */
+              compact
+                ? cn(
+                    "min-h-10 gap-2 rounded-2xl px-3 py-1.5 text-sm",
+                    isSelected && "bg-primary-subtle text-primary",
+                  )
+                : cn(
+                    "min-h-16 gap-3 rounded-3xl px-4 py-3",
+                    isSelected
+                      ? "bg-primary-subtle ring-2 ring-inset ring-primary"
+                      : "bg-surface-subtle",
+                  ),
             )}
           >
             <CategoryIcon
@@ -78,8 +88,10 @@ export default function CategoryOptionList({
             <span className="min-w-0 flex-1">
               <span
                 className={cn(
-                  "block truncate text-foreground",
-                  compact ? "font-bold" : "font-extrabold",
+                  "block truncate",
+                  compact
+                    ? cn("font-semibold", !isSelected && "text-foreground")
+                    : "font-extrabold text-foreground",
                 )}
               >
                 {category.label}
@@ -102,7 +114,7 @@ export default function CategoryOptionList({
               <Check
                 size={compact ? 16 : 20}
                 aria-hidden="true"
-                className="shrink-0 text-primary"
+                className={cn("shrink-0", !compact && "text-primary")}
               />
             )}
           </button>
