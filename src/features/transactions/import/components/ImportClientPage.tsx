@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 
+import { ArrowRight } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import SelectField from "@/components/ui/form/SelectField";
@@ -80,7 +82,8 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
           title="Pro nahrání souboru transakcí vyber jednu z podporovaných bank."
         >
           Pokud svou banku v seznamu nenajdeš, můžeš použít univerzální CSV
-          formát.
+          formát. Ukázku požadovaného formátu najdeš níže, když v seznamu
+          vybereš „Univerzální CSV“.
         </InlineAlert>
       </div>
 
@@ -96,12 +99,11 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
                 value: bank.id,
                 label: bank.name,
               }))}
-              onChange={(bankId: ImportBankId) => {
-                changeBank(bankId);
-
-                // Jiný formát čte jiný parser – starý soubor se zahodí.
-                setFile(null);
-              }}
+              /*
+               * Soubor zůstává – parser podle banky se volí až při
+               * odeslání, takže stačí banku jen opravit.
+               */
+              onChange={(bankId: ImportBankId) => changeBank(bankId)}
             />
           </Field>
 
@@ -109,6 +111,21 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
             bankName={bankName}
             file={file}
             onFileChange={changeFile}
+            // Soubor až po výběru banky – plocha vysvětlí proč.
+            disabled={!selectedBank}
+            // Pokračování přímo pod nahraným souborem.
+            fileAction={
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={isPending}
+                onClick={handleSubmit}
+                className="h-14 w-auto gap-2 px-8"
+              >
+                {isPending ? "Zpracovávám..." : "Pokračovat ke kontrole"}
+                <ArrowRight size={18} aria-hidden="true" />
+              </Button>
+            }
           />
 
           {selectedBank === "universal" && <UniversalCsvGuide />}
@@ -119,22 +136,6 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
             {error}
           </InlineAlert>
         )}
-
-        <div className="flex justify-end">
-          <Button
-            variant="primary"
-            size="lg"
-            className="
-            h-16 w-full
-            px-12 text-lg
-            md:w-auto
-          "
-            disabled={!selectedBank || !file || isPending}
-            onClick={handleSubmit}
-          >
-            {isPending ? "Zpracovávám..." : "Pokračovat ke kontrole"}
-          </Button>
-        </div>
       </div>
     </div>
   );

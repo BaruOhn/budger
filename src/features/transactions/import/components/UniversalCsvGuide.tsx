@@ -30,13 +30,17 @@ export default function UniversalCsvGuide() {
       {/* Column documentation */}
       <div className="mt-5 overflow-x-auto rounded-t-3xl">
         <table className="min-w-180 w-full text-left text-sm">
-          <thead className="bg-primary text-foreground-muted">
+          {/*
+           * Záhlaví na šedém podkladu jako ostatní plochy v kartách – tlumený
+           * text na fialové byl nečitelný (hlavně ve světlém motivu).
+           */}
+          <thead className="bg-surface-subtle text-foreground">
             <tr>
-              <th className="px-4 py-3 font-black">Sloupec</th>
+              <th className="px-4 py-3 font-bold">Sloupec</th>
 
-              <th className="px-4 py-3 font-black">Povinný</th>
+              <th className="px-4 py-3 font-bold">Povinný</th>
 
-              <th className="px-4 py-3 font-black">Popis</th>
+              <th className="px-4 py-3 font-bold">Popis</th>
             </tr>
           </thead>
 

@@ -1,20 +1,30 @@
 "use client";
 
-import React from "react";
+import React, { type ReactNode } from "react";
 import { FileText, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { HEADING } from "@/components/ui/headings";
 
+/**
+ * Plocha pro nahrání CSV výpisu. Dokud není vybraná banka, je vypnutá
+ * a vysvětlí proč – podle banky se pozná, jak soubor přečíst.
+ */
 export default function FileDropzone({
   bankName,
   file,
   onFileChange,
+  disabled = false,
+  fileAction,
 }: {
   bankName: string;
   file: File | null;
   onFileChange: (file: File | null) => void;
+  disabled?: boolean;
+
+  // Tlačítko pod nahraným souborem (Pokračovat ke kontrole).
+  fileAction?: ReactNode;
 }) {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -36,8 +46,9 @@ export default function FileDropzone({
         "bg-surface-subtle",
         "p-8 text-center",
         "transition-[background-color,border-color]",
-        "hover:border-primary/30",
-        "hover:bg-primary-subtle",
+        disabled
+          ? "cursor-not-allowed"
+          : "hover:border-primary/30 hover:bg-primary-subtle",
         "md:p-12",
       )}
     >
@@ -45,8 +56,10 @@ export default function FileDropzone({
         type="file"
         accept=".csv,text/csv"
         onChange={handleFileChange}
+        disabled={disabled}
         aria-label="Vybrat CSV soubor k importu"
-        className="absolute inset-0 z-10 cursor-pointer opacity-0"
+        aria-describedby={disabled ? "dropzone-disabled-reason" : undefined}
+        className="absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-not-allowed"
       />
 
       <div className="pointer-events-none relative z-20 flex w-full flex-col items-center">
@@ -55,15 +68,28 @@ export default function FileDropzone({
             "mb-5 flex size-16",
             "items-center justify-center",
             "rounded-3xl",
-            "bg-primary-subtle text-primary",
             "transition-transform",
-            "group-hover:-translate-y-1",
+            disabled
+              ? "bg-surface-active text-foreground-muted"
+              : "bg-primary-subtle text-primary group-hover:-translate-y-1",
           )}
         >
           <Upload size={31} />
         </div>
 
-        {file ? (
+        {disabled ? (
+          <>
+            <h3 className={HEADING.card}>Nejdřív vyber banku</h3>
+
+            <p
+              id="dropzone-disabled-reason"
+              className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted"
+            >
+              Každá banka exportuje transakce v jiném formátu. Podle vybrané
+              banky Budger pozná, jak soubor přečíst.
+            </p>
+          </>
+        ) : file ? (
           <>
             <p className="mb-4 text-sm font-bold text-foreground-muted">
               Soubor připraven k importu
@@ -115,6 +141,12 @@ export default function FileDropzone({
                 <X size={17} />
               </button>
             </div>
+
+            {fileAction && (
+              <div className="pointer-events-auto relative z-30 mt-6">
+                {fileAction}
+              </div>
+            )}
           </>
         ) : (
           <>
