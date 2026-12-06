@@ -12,8 +12,26 @@ export function createConversationTitle(message: string) {
   return `${trimmed.slice(0, 48)}…`;
 }
 
+/**
+ * Text zprávy bez značek Markdownu (**tučně**, odrážky, nadpisy, odkazy)
+ * – náhled v historii je obyčejný text, značky by v něm byly vidět.
+ */
+export function stripMarkdown(content: string): string {
+  return (
+    content
+      // Nadpisy, citace a odrážky na začátku řádku.
+      .replace(/^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "")
+      // Odkaz [text](adresa) → text.
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      // Tučné a kurzíva (** __ * _) a kód (`).
+      .replace(/(\*\*|__)(.+?)\1/g, "$2")
+      .replace(/(^|[^\w*])[*_]([^*_\n]+)[*_](?=[^\w*]|$)/g, "$1$2")
+      .replace(/`([^`]+)`/g, "$1")
+  );
+}
+
 export function createMessagePreview(content: string) {
-  const trimmed = content.trim().replace(/\s+/g, " ");
+  const trimmed = stripMarkdown(content).trim().replace(/\s+/g, " ");
 
   if (!trimmed) return "";
   if (trimmed.length <= 80) return trimmed;

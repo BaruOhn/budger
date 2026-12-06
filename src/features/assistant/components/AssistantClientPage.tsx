@@ -569,14 +569,20 @@ export default function AssistantClientPage({
                 </PageActionButton>
               )}
 
-              <PageActionButton
-                icon={Plus}
-                onClick={handleNewConversation}
-                disabled={isChatBusy}
-                className="inline-flex"
-              >
-                Nová konverzace
-              </PageActionButton>
+              {/*
+               * Jen když je otevřená uložená konverzace nebo už padla
+               * první zpráva – v prázdné nové konverzaci by nic nedělalo.
+               */}
+              {(activeConversationId || hasMessages) && (
+                <PageActionButton
+                  icon={Plus}
+                  onClick={handleNewConversation}
+                  disabled={isChatBusy}
+                  className="inline-flex"
+                >
+                  Nová konverzace
+                </PageActionButton>
+              )}
             </PageActions>
           }
         />
