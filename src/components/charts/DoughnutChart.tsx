@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 
-import type { ChartConfiguration } from "chart.js";
+import type { ArcElement, Chart, ChartConfiguration, Plugin } from "chart.js";
 
 import ChartCanvas from "./ChartCanvas";
 
@@ -39,6 +39,59 @@ export interface DoughnutChartSegment {
 function withDimming(color: string, dimmed: boolean | undefined): string {
   return dimmed && /^#[0-9a-f]{6}$/i.test(color) ? `${color}4D` : color;
 }
+
+/*
+ * Konec prstence: graf začíná nahoře (−90°) a jde po směru hodinových
+ * ručiček celý kruh, takže končí opět nahoře, o 360° dál.
+ */
+const RING_END_ANGLE = -Math.PI / 2 + 2 * Math.PI;
+
+// Grafy a výseče, které už byly aspoň jednou vykreslené.
+const settledCharts = new WeakSet<Chart<"doughnut">>();
+const settledArcs = new WeakSet<ArcElement>();
+
+/*
+ * Nové výseče se otevřou z konce prstence.
+ *
+ * Když má nový měsíc víc kategorií než předchozí, Chart.js přidá
+ * výseče a jejich výchozí polohu spočítá z nových částek, ale ještě ze
+ * starého součtu. U měsíce s málo výdaji (např. začátek měsíce) tak
+ * výseč začínala i několik otáček za koncem kruhu a při animaci
+ * „kroužila“ kolem grafu. Tady se nové výseče před animací nastaví na
+ * nulovou šířku na konci prstence, odkud se plynule rozevřou.
+ */
+const growNewArcsPlugin: Plugin<"doughnut"> = {
+  id: "budgerGrowNewArcs",
+
+  beforeDatasetsUpdate(chart) {
+    // První vykreslení zůstává beze změny – graf se ukáže hned hotový.
+    if (!settledCharts.has(chart)) {
+      return;
+    }
+
+    chart.data.datasets.forEach((_, index) => {
+      for (const arc of chart.getDatasetMeta(index).data as ArcElement[]) {
+        if (!settledArcs.has(arc)) {
+          Object.assign(arc, {
+            startAngle: RING_END_ANGLE,
+            endAngle: RING_END_ANGLE,
+            circumference: 0,
+          });
+        }
+      }
+    });
+  },
+
+  afterDatasetsUpdate(chart) {
+    settledCharts.add(chart);
+
+    chart.data.datasets.forEach((_, index) => {
+      for (const arc of chart.getDatasetMeta(index).data as ArcElement[]) {
+        settledArcs.add(arc);
+      }
+    });
+  },
+};
 
 interface DoughnutChartProps {
   ariaLabel: string;
@@ -112,6 +165,8 @@ export default function DoughnutChart({
 
       return {
         type: "doughnut",
+
+        plugins: [growNewArcsPlugin],
 
         data: {
           labels: safeSegments.map((segment) => segment.label),
