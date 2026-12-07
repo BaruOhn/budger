@@ -13,12 +13,16 @@ interface SavingsPageProps {
 export default async function SavingsPage({ params }: SavingsPageProps) {
   const { walletId } = await params;
 
-  const goals = await getSavingsGoals(walletId);
+  const { goals, savedThisMonth } = await getSavingsGoals(walletId);
 
   return (
     // Dole odsazení pod seznamem (layout ho při přetečení nepřidá).
     <div className="flex w-full flex-col gap-6 pb-12">
-      <SavingsClientPage goals={goals} walletId={walletId} />
+      <SavingsClientPage
+        goals={goals}
+        savedThisMonth={savedThisMonth}
+        walletId={walletId}
+      />
     </div>
   );
 }

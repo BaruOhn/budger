@@ -27,9 +27,13 @@ import SavingsGoalListItem from "./SavingsGoalListItem";
  */
 export default function SavingsClientPage({
   goals,
+  savedThisMonth,
   walletId,
 }: {
   goals: SavingsGoalListEntry[];
+
+  // Vklady − výběry v aktuálním měsíci (SAV-8).
+  savedThisMonth: number;
   walletId: string;
 }) {
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
@@ -86,6 +90,31 @@ export default function SavingsClientPage({
               {formatCurrency(totalSaved)}
             </strong>
             .
+            {/*
+             * Odložené v tomto měsíci (SAV-8) – patří ke spoření, ne do
+             * rozpočtů ani výdajů (rozhodnutí 2). Bez pohybů v měsíci
+             * se nic nepřidá.
+             */}
+            {savedThisMonth > 0 && (
+              <>
+                {" "}
+                Tento měsíc přibylo{" "}
+                <strong className="font-black text-success">
+                  {formatCurrency(savedThisMonth)}
+                </strong>
+                .
+              </>
+            )}
+            {savedThisMonth < 0 && (
+              <>
+                {" "}
+                Tento měsíc bylo vybráno{" "}
+                <strong className="font-black text-foreground">
+                  {formatCurrency(-savedThisMonth)}
+                </strong>
+                .
+              </>
+            )}
           </p>
         )}
       </PageHeader>

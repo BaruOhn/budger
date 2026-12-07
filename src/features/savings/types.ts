@@ -49,6 +49,14 @@ export interface SavingsGoalListEntry {
   forecast: GoalForecast;
 }
 
+// Stránka Spoření: cíle a kolik se do nich odložilo v aktuálním měsíci.
+export interface SavingsPageData {
+  goals: SavingsGoalListEntry[];
+
+  // Vklady − výběry s datem v aktuálním měsíci (SAV-8); záporné = víc vybráno.
+  savedThisMonth: number;
+}
+
 // Detail cíle: navíc všechny pohyby po měsících a stav na konci měsíců (graf).
 export interface SavingsGoalDetailData extends SavingsGoalListEntry {
   groups: SavingsContributionGroup[];

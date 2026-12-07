@@ -98,3 +98,19 @@ export function findFirstOverdrawnDate(
 
   return null;
 }
+
+/**
+ * Kolik se v daném měsíci odložilo do spoření: vklady − výběry
+ * s datem v měsíci (`monthKey` je YYYY-MM, `amount` se znaménkem:
+ * vklad kladně, výběr záporně). Záporné číslo = víc se vybralo.
+ */
+export function netSavedInMonth(
+  movements: readonly { date: string; amount: number }[],
+  monthKey: string,
+): number {
+  return roundMoneyAmount(
+    movements
+      .filter((movement) => movement.date.startsWith(`${monthKey}-`))
+      .reduce((sum, movement) => sum + movement.amount, 0),
+  );
+}

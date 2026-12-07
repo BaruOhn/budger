@@ -6,6 +6,7 @@ import {
   findFirstOverdrawnDate,
   netSavedAmount,
   netSavedByGoal,
+  netSavedInMonth,
 } from "./goal-balance";
 
 test("naspořeno je součet vkladů minus výběrů", () => {
@@ -101,5 +102,21 @@ test("pozdější vklad nezachrání den, kdy byl cíl v minusu", () => {
       { date: "2026-11-01", type: "deposit", amount: 9000 },
     ]),
     "2026-10-15",
+  );
+});
+
+test("odloženo v měsíci: jen pohyby s datem v měsíci, vklady − výběry", () => {
+  const movements = [
+    { date: "2026-11-30", amount: 5000 },
+    { date: "2026-12-01", amount: 2000 },
+    { date: "2026-12-15", amount: -500 },
+    { date: "2027-01-01", amount: 1000 },
+  ];
+
+  assert.equal(netSavedInMonth(movements, "2026-12"), 1500);
+  assert.equal(netSavedInMonth(movements, "2026-10"), 0);
+  assert.equal(
+    netSavedInMonth([{ date: "2026-12-02", amount: -800 }], "2026-12"),
+    -800,
   );
 });

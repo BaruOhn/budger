@@ -23,6 +23,8 @@ import {
 
 import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 
+import { netSavedInMonth } from "./goal-balance";
+
 import { buildGoalForecast } from "./goalForecast";
 
 import { buildGoalHistory } from "./goalHistory";
@@ -31,6 +33,7 @@ import type {
   SavingsContributionGroup,
   SavingsGoalDetailData,
   SavingsGoalListEntry,
+  SavingsPageData,
 } from "./types";
 
 // Vklad kladně, výběr záporně.
@@ -116,11 +119,12 @@ function summarizeGoal(
 
 /**
  * Cíle peněženky s naspořenou částkou a odhadem splnění pro stránku
- * Spoření (rozhodnutí 23: dlaždice cílů, výběr měsíce na ni nepůsobí).
+ * Spoření (rozhodnutí 23: dlaždice cílů, výběr měsíce na ni nepůsobí)
+ * a kolik se do nich odložilo v aktuálním měsíci (SAV-8).
  */
 export async function getSavingsGoals(
   walletId: string,
-): Promise<SavingsGoalListEntry[]> {
+): Promise<SavingsPageData> {
   await requireWalletAccess(walletId);
 
   const goalsDb = await prisma.savingsGoal.findMany({
@@ -132,7 +136,7 @@ export async function getSavingsGoals(
   });
 
   if (goalsDb.length === 0) {
-    return [];
+    return { goals: [], savedThisMonth: 0 };
   }
 
   /*
@@ -169,9 +173,16 @@ export async function getSavingsGoals(
 
   const nowMonthKey = currentMonthKey();
 
-  return goalsDb.map((goalDb) =>
-    summarizeGoal(goalDb, movementsByGoal.get(goalDb.id) ?? [], nowMonthKey),
-  );
+  return {
+    goals: goalsDb.map((goalDb) =>
+      summarizeGoal(goalDb, movementsByGoal.get(goalDb.id) ?? [], nowMonthKey),
+    ),
+
+    savedThisMonth: netSavedInMonth(
+      [...movementsByGoal.values()].flat(),
+      nowMonthKey,
+    ),
+  };
 }
 
 /**
