@@ -56,3 +56,45 @@ export function netSavedByGoal(
     ]),
   );
 }
+
+export interface DatedSavingsMovement extends SavingsMovementTotal {
+  // Den pohybu jako YYYY-MM-DD.
+  date: string;
+}
+
+/**
+ * První den, na jehož konci by cíl byl v minusu, jinak null.
+ *
+ * Nestačí, aby výběry celkem nepřevýšily vklady: výběr ze spořicího
+ * účtu jde až z peněz, které tam k tomu dni už jsou. Výběr datovaný
+ * před vkladem by cíl na čas poslal do minusu (graf, odhad splnění).
+ *
+ * Pořadí pohybů v rámci jednoho dne neznáme, proto se posuzuje stav
+ * na konci dne – vklad a výběr téhož dne se vzájemně vyrovnají.
+ */
+export function findFirstOverdrawnDate(
+  movements: readonly DatedSavingsMovement[],
+): string | null {
+  const byDay = new Map<string, SavingsMovementTotal[]>();
+
+  for (const movement of movements) {
+    const dayMovements = byDay.get(movement.date) ?? [];
+
+    dayMovements.push(movement);
+
+    byDay.set(movement.date, dayMovements);
+  }
+
+  let balance = 0;
+
+  // Data YYYY-MM-DD jdou řadit jako text.
+  for (const day of [...byDay.keys()].sort()) {
+    balance = roundMoneyAmount(balance + netSavedAmount(byDay.get(day) ?? []));
+
+    if (balance < 0) {
+      return day;
+    }
+  }
+
+  return null;
+}

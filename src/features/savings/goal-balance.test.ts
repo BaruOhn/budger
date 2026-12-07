@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { netSavedAmount, netSavedByGoal } from "./goal-balance";
+import {
+  findFirstOverdrawnDate,
+  netSavedAmount,
+  netSavedByGoal,
+} from "./goal-balance";
 
 test("naspořeno je součet vkladů minus výběrů", () => {
   assert.equal(
@@ -57,4 +61,45 @@ test("součty se počítají po cílech", () => {
   assert.equal(saved.get("car"), 4000);
   assert.equal(saved.get("trip"), 700);
   assert.equal(saved.has("other"), false);
+});
+
+test("výběr před vkladem pošle cíl do minusu, i když součet sedí", () => {
+  assert.equal(
+    findFirstOverdrawnDate([
+      { date: "2026-12-01", type: "deposit", amount: 5000 },
+      { date: "2026-11-01", type: "withdrawal", amount: 2000 },
+    ]),
+    "2026-11-01",
+  );
+});
+
+test("výběr po vkladu je v pořádku", () => {
+  assert.equal(
+    findFirstOverdrawnDate([
+      { date: "2026-11-01", type: "deposit", amount: 5000 },
+      { date: "2026-12-01", type: "withdrawal", amount: 5000 },
+    ]),
+    null,
+  );
+});
+
+test("vklad a výběr téhož dne se posoudí dohromady", () => {
+  assert.equal(
+    findFirstOverdrawnDate([
+      { date: "2026-11-01", type: "withdrawal", amount: 3000 },
+      { date: "2026-11-01", type: "deposit", amount: 3000 },
+    ]),
+    null,
+  );
+});
+
+test("pozdější vklad nezachrání den, kdy byl cíl v minusu", () => {
+  assert.equal(
+    findFirstOverdrawnDate([
+      { date: "2026-10-01", type: "deposit", amount: 1000 },
+      { date: "2026-10-15", type: "withdrawal", amount: 1500 },
+      { date: "2026-11-01", type: "deposit", amount: 9000 },
+    ]),
+    "2026-10-15",
+  );
 });

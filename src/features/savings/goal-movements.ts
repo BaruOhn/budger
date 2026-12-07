@@ -6,11 +6,18 @@ import { toNumber } from "@/lib/decimal";
 
 import { lockWalletRow } from "@/lib/row-lock";
 
-import { netSavedByGoal } from "./goal-balance";
+import { formatDateOnlyShort } from "@/lib/dateLabel";
+import { utcDateToDateOnly } from "@/lib/dateOnly";
+
+import {
+  findFirstOverdrawnDate,
+  type DatedSavingsMovement,
+} from "./goal-balance";
 
 /**
  * Provede změnu vkladů nebo výběrů cíle (vytvoření, úpravu, smazání)
- * a ověří, že cíl nezůstane v minusu: výběry nesmí převýšit vklady.
+ * a ověří, že cíl nebude v minusu v žádném dni: výběr nesmí převýšit
+ * to, co v cíli k jeho datu bylo naspořeno.
  *
  * Cíl se nejdřív zamkne (SELECT … FOR UPDATE), takže dvě souběžné
  * změny téhož cíle proběhnou postupně a kontrola vidí výsledek té
@@ -54,44 +61,62 @@ export async function withSavingsGoalsBalanceCheck<T>(
     return result;
   }
 
-  const totals = await tx.transaction.groupBy({
-    by: ["savingsGoalId", "type"],
-
+  /*
+   * Pohyby cílů se načtou celé (u spoření jich bývá málo), protože
+   * se kontroluje zůstatek den po dni, ne jen celkový součet.
+   */
+  const movements = await tx.transaction.findMany({
     where: { savingsGoalId: { in: sortedGoalIds } },
 
-    _sum: { amount: true },
+    select: { savingsGoalId: true, type: true, amount: true, date: true },
   });
 
-  const savedByGoal = netSavedByGoal(
-    totals.map((row) => ({
-      savingsGoalId: row.savingsGoalId,
-      type: row.type,
-      amount: toNumber(row._sum.amount),
-    })),
-  );
+  const movementsByGoal = new Map<string, DatedSavingsMovement[]>();
 
-  const overdrawnGoalId = sortedGoalIds.find(
-    (goalId) => (savedByGoal.get(goalId) ?? 0) < 0,
-  );
+  for (const movement of movements) {
+    if (movement.savingsGoalId === null) {
+      continue;
+    }
 
-  if (overdrawnGoalId === undefined) {
-    return result;
+    const goalMovements = movementsByGoal.get(movement.savingsGoalId) ?? [];
+
+    goalMovements.push({
+      date: utcDateToDateOnly(movement.date),
+      type: movement.type,
+      amount: toNumber(movement.amount),
+    });
+
+    movementsByGoal.set(movement.savingsGoalId, goalMovements);
   }
 
-  // U jednoho cíle je jasné, o který jde; u importu ho pojmenujeme.
-  if (sortedGoalIds.length === 1) {
+  for (const goalId of sortedGoalIds) {
+    const overdrawnDate = findFirstOverdrawnDate(
+      movementsByGoal.get(goalId) ?? [],
+    );
+
+    if (overdrawnDate === null) {
+      continue;
+    }
+
+    const day = formatDateOnlyShort(overdrawnDate);
+
+    // U jednoho cíle je jasné, o který jde; u importu ho pojmenujeme.
+    if (sortedGoalIds.length === 1) {
+      throw new ActionError(
+        `Cíl by byl ${day} v minusu: výběr nesmí převýšit to, co v cíli k tomu dni bylo naspořeno. Sniž výběr nebo uprav jeho datum.`,
+      );
+    }
+
+    const goal = await tx.savingsGoal.findUnique({
+      where: { id: goalId },
+
+      select: { name: true },
+    });
+
     throw new ActionError(
-      "Výběry z cíle by převýšily naspořenou částku. Sniž výběr, nebo nejdřív uprav výběry cíle.",
+      `Cíl „${goal?.name ?? goalId}“ by byl ${day} v minusu: výběr nesmí převýšit to, co v cíli k tomu dni bylo naspořeno.`,
     );
   }
 
-  const goal = await tx.savingsGoal.findUnique({
-    where: { id: overdrawnGoalId },
-
-    select: { name: true },
-  });
-
-  throw new ActionError(
-    `Výběry z cíle „${goal?.name ?? overdrawnGoalId}“ by převýšily naspořenou částku.`,
-  );
+  return result;
 }
