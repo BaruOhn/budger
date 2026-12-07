@@ -249,6 +249,7 @@ export function ImportTransactionCard({
         <AmountEditor
           value={row.amount}
           type={row.type}
+          savings={isSavingsRow}
           disabled={!row.included}
           onAmountChange={(value) => updateRow(row.id, "amount", value)}
           onTypeChange={handleTypeChange}
