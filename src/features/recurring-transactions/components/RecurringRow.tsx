@@ -10,13 +10,29 @@ import { formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 
-import type {
-  RecurrenceFrequency,
-  RecurringTransaction,
-  RecurringTransactionStatus,
-} from "../types";
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+
+import type { RecurrenceFrequency, RecurringTransactionStatus } from "../types";
 
 export type RecurringRowAction = "pause" | "resume" | "delete";
+
+/*
+ * Co řádek zobrazí – společné pro pravidelnou platbu (Transakce) i
+ * pravidelný vklad do spoření (Spoření, SAV-6). Barva částky jako
+ * v okolním seznamu: příjem zeleně se „+“, výdaj „−“ (Transakce) a vklad
+ * zeleně se „+“ jako ostatní vklady na stránce Spoření (cíl roste).
+ */
+export interface RecurringRowItem {
+  label: string;
+  amount: number;
+  tone: "income" | "expense" | "deposit";
+  frequency: RecurrenceFrequency;
+  status: RecurringTransactionStatus;
+  nextDate: DateOnlyString;
+  endsAt: DateOnlyString | null;
+  icon: CategoryIconId;
+  color: string;
+}
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
   daily: "Denně",
@@ -54,12 +70,14 @@ function formatDateOnly(value: DateOnlyString): string {
 export default function RecurringRow({
   item,
   onEdit,
+  editLabel,
 }: {
-  item: RecurringTransaction;
+  item: RecurringRowItem;
   onEdit: () => void;
-}) {
-  const isIncome = item.type === "income";
 
+  // Popisek tlačítka úpravy pro čtečky, např. „Upravit platbu Nájem“.
+  editLabel: string;
+}) {
   const nextPaymentDate = formatDateOnly(item.nextDate);
 
   const endDate = item.endsAt ? formatDateOnly(item.endsAt) : null;
@@ -81,18 +99,14 @@ export default function RecurringRow({
       )}
     >
       <div className={cn("flex min-w-0 flex-1", "items-center gap-4")}>
-        <CategoryIcon
-          icon={item.categoryIcon}
-          color={item.categoryColor}
-          size={40}
-        />
+        <CategoryIcon icon={item.icon} color={item.color} size={40} />
 
         <div className="min-w-0 flex-1">
           {/* Tlačítko úpravy roztažené přes celý řádek. */}
           <button
             type="button"
             onClick={onEdit}
-            aria-label={`Upravit platbu ${item.label}`}
+            aria-label={editLabel}
             className={cn(
               ITEM_STRETCHED_CLASS,
               "block max-w-full truncate text-left text-base font-extrabold text-foreground",
@@ -156,10 +170,12 @@ export default function RecurringRow({
               "whitespace-nowrap",
               "text-base font-black",
 
-              isIncome ? "text-success" : "text-foreground",
+              item.tone === "income" && "text-success",
+              item.tone === "expense" && "text-foreground",
+              item.tone === "deposit" && "text-success",
             )}
           >
-            {isIncome ? "+" : "− "}
+            {item.tone === "expense" ? "− " : "+ "}
 
             {formatCurrency(item.amount)}
           </p>

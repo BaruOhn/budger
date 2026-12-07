@@ -141,7 +141,8 @@ export async function getAssistantWalletContext(
 
     prisma.recurringTransaction.findMany({
       // Skončené plány se mažou, v databázi jsou jen aktivní a pozastavené.
-      where: { walletId },
+      // Pravidelné vklady do spoření se doplní v druhé části SAV-6.
+      where: { walletId, savingsGoalId: null },
       select: {
         name: true,
         amount: true,
@@ -149,6 +150,7 @@ export async function getAssistantWalletContext(
         frequency: true,
         status: true,
         nextDate: true,
+        categoryId: true,
         category: { select: { name: true } },
       },
       orderBy: { nextDate: "asc" },
@@ -263,15 +265,17 @@ export async function getAssistantWalletContext(
       };
     }),
 
-    recurringTransactions: recurringTransactions.map((transaction) => ({
-      name: transaction.name,
-      amount: toNumber(transaction.amount),
-      type: transaction.type,
-      frequency: transaction.frequency,
-      status: transaction.status,
-      nextDate: utcDateToDateOnly(transaction.nextDate),
-      categoryName: transaction.category.name,
-    })),
+    recurringTransactions: recurringTransactions
+      .filter(hasCategory)
+      .map((transaction) => ({
+        name: transaction.name,
+        amount: toNumber(transaction.amount),
+        type: transaction.type,
+        frequency: transaction.frequency,
+        status: transaction.status,
+        nextDate: utcDateToDateOnly(transaction.nextDate),
+        categoryName: transaction.category.name,
+      })),
   };
 }
 

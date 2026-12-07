@@ -167,7 +167,8 @@ export async function getDashboardData({
     // Aktivní pravidelné platby pro kartu Nadcházející platby.
     showUpcoming
       ? prisma.recurringTransaction.findMany({
-          where: { walletId, status: "ACTIVE" },
+          // Pravidelné vklady do spoření se doplní v druhé části SAV-6.
+          where: { walletId, status: "ACTIVE", savingsGoalId: null },
 
           select: {
             id: true,
@@ -338,21 +339,28 @@ export async function getDashboardData({
 
     upcomingPayments: showUpcoming
       ? buildUpcomingPayments(
-          upcomingPlans.map((plan) => {
+          // Dotaz vrací jen plány s kategorií; podmínka je pro TypeScript.
+          upcomingPlans.flatMap((plan) => {
+            if (!plan.category) {
+              return [];
+            }
+
             const type = parseTransactionType(plan.type);
 
-            return {
-              id: plan.id,
-              name: plan.name,
-              amount: toNumber(plan.amount),
-              type,
-              frequency: plan.frequency,
-              anchorDate: plan.anchorDate,
-              nextDate: plan.nextDate,
-              endsAt: plan.endsAt,
-              categoryIcon: parseCategoryIconId(plan.category.icon, type),
-              categoryColor: plan.category.color,
-            };
+            return [
+              {
+                id: plan.id,
+                name: plan.name,
+                amount: toNumber(plan.amount),
+                type,
+                frequency: plan.frequency,
+                anchorDate: plan.anchorDate,
+                nextDate: plan.nextDate,
+                endsAt: plan.endsAt,
+                categoryIcon: parseCategoryIconId(plan.category.icon, type),
+                categoryColor: plan.category.color,
+              },
+            ];
           }),
           dateOnlyToUtcDate(todayDateOnly),
         )

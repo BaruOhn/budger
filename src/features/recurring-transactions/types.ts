@@ -92,3 +92,50 @@ export type UpdateRecurringTransactionInput = Pick<
   | "endsAt"
   | "tagIds"
 >;
+
+/*
+ * Pravidelný vklad do cíle spoření (SAV-6). Je to stejný plán jako
+ * pravidelná platba, jen místo kategorie má cíl a vytváří vklady.
+ * Spravuje se ve Spoření, záložka Pravidelné vklady.
+ */
+export interface RecurringDeposit {
+  id: string;
+  amount: number;
+  frequency: RecurrenceFrequency;
+  status: RecurringTransactionStatus;
+
+  goalId: string;
+  goalName: string;
+  goalIcon: CategoryIconId;
+  goalColor: string;
+
+  anchorDate: DateOnlyString;
+  nextDate: DateOnlyString;
+  endsAt: DateOnlyString | null;
+}
+
+// Cíl ve výběru okna pravidelného vkladu.
+export interface RecurringDepositGoalOption {
+  id: string;
+  name: string;
+  icon: CategoryIconId;
+  color: string;
+
+  // Cíl už pravidelný vklad má (jeden na cíl) – ve výběru je nedostupný.
+  hasPlan: boolean;
+}
+
+export interface RecurringDepositsPageData {
+  items: RecurringDeposit[];
+  goals: RecurringDepositGoalOption[];
+}
+
+export interface SaveRecurringDepositInput {
+  goalId: string;
+  amount: number;
+  frequency: RecurrenceFrequency;
+  nextDate: DateOnlyString;
+
+  // Stejně jako u platby: undefined = beze změny, null = bez ukončení.
+  endsAt?: DateOnlyString | null;
+}

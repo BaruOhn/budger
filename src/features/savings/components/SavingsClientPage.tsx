@@ -6,8 +6,7 @@ import { Plus, Target } from "lucide-react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
-import { PageActionButton, PageActions } from "@/components/ui/PageActions";
-import PageHeader from "@/components/ui/PageHeader";
+import { PageActionButton } from "@/components/ui/PageActions";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { formatCurrency } from "@/lib/formatters";
 import { roundMoneyAmount } from "@/lib/amount";
@@ -18,6 +17,7 @@ import type { SavingsGoalListEntry } from "../types";
 import ContributionModal from "./ContributionModal";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
 import SavingsGoalListItem from "./SavingsGoalListItem";
+import SavingsPageHeader from "./SavingsPageHeader";
 
 /**
  * Stránka Spoření: dlaždice všech cílů (rozhodnutí 23, místo přepínání
@@ -58,10 +58,11 @@ export default function SavingsClientPage({
 
   return (
     <>
-      <PageHeader
-        title="Spoření"
-        rightContent={
-          <PageActions>
+      {/* Záložka Cíle stránky Spoření (SAV-6) s akcemi v hlavičce. */}
+      <SavingsPageHeader
+        walletId={walletId}
+        actions={
+          <>
             <PageActionButton
               icon={Target}
               variant={hasGoals ? "secondary" : "primary"}
@@ -79,7 +80,7 @@ export default function SavingsClientPage({
                 Přidat vklad
               </PageActionButton>
             )}
-          </PageActions>
+          </>
         }
       >
         {/* Souhrn bez počtu cílů – „ve 2 cílech“ / „v 5 cílech“ by se skloňovalo. */}
@@ -117,7 +118,7 @@ export default function SavingsClientPage({
             )}
           </p>
         )}
-      </PageHeader>
+      </SavingsPageHeader>
 
       {goals.length > 0 ? (
         <div

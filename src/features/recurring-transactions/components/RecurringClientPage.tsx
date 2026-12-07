@@ -256,7 +256,13 @@ export default function RecurringClientPage({
                       {groupItems.map((item) => (
                         <RecurringRow
                           key={item.id}
-                          item={item}
+                          item={{
+                            ...item,
+                            tone: item.type,
+                            icon: item.categoryIcon,
+                            color: item.categoryColor,
+                          }}
+                          editLabel={`Upravit platbu ${item.label}`}
                           onEdit={() => openEdit(item)}
                         />
                       ))}

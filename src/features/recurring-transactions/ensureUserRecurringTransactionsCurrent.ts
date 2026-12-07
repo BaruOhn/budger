@@ -25,7 +25,10 @@ interface DuePlan {
   nextDate: Date;
   endsAt: Date | null;
   walletId: string;
-  categoryId: string;
+  categoryId: string | null;
+
+  // Cíl pravidelného vkladu (SAV-6); u příjmu a výdaje null.
+  savingsGoalId: string | null;
   tagIds: string[];
 }
 
@@ -71,16 +74,29 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
           status: RecurringOccurrenceStatus.GENERATED,
           recurringTransaction: { connect: { id: plan.id } },
           transaction: {
-            create: {
-              walletId: plan.walletId,
-              categoryId: plan.categoryId,
-              amount: plan.amount,
-              type: plan.type,
-              date: scheduledDate,
-              note: plan.name,
-              // Štítky plánu dostane každá vytvořená transakce.
-              tags: { connect: plan.tagIds.map((id) => ({ id })) },
-            },
+            create: plan.savingsGoalId
+              ? {
+                  /*
+                   * Pravidelný vklad (SAV-6): vklad do cíle bez kategorie
+                   * a štítků jako každý jiný. Bez poznámky – v seznamu
+                   * transakcí se pak jmenuje podle cíle.
+                   */
+                  walletId: plan.walletId,
+                  savingsGoalId: plan.savingsGoalId,
+                  amount: plan.amount,
+                  type: "deposit",
+                  date: scheduledDate,
+                }
+              : {
+                  walletId: plan.walletId,
+                  categoryId: plan.categoryId,
+                  amount: plan.amount,
+                  type: plan.type,
+                  date: scheduledDate,
+                  note: plan.name,
+                  // Štítky plánu dostane každá vytvořená transakce.
+                  tags: { connect: plan.tagIds.map((id) => ({ id })) },
+                },
           },
         },
       });
@@ -137,6 +153,7 @@ export async function ensureUserRecurringTransactionsCurrent(
       endsAt: true,
       walletId: true,
       categoryId: true,
+      savingsGoalId: true,
       tags: { select: { id: true } },
     },
   });

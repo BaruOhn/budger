@@ -97,6 +97,14 @@ export async function withdrawAndDeleteSavingsGoal(
       data: { deletedAt: new Date(), pinned: false },
     });
 
+    /*
+     * Pravidelný vklad do smazaného cíle končí (SAV-6). Vklady, které
+     * už vytvořil, zůstávají v historii jako ostatní pohyby cíle.
+     */
+    await tx.recurringTransaction.deleteMany({
+      where: { savingsGoalId: goal.id },
+    });
+
     // Rozpracovaný import ho už jako cíl vkladu nenabídne.
     await tx.transactionImportRow.updateMany({
       where: { savingsGoalId: goal.id },

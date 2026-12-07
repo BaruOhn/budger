@@ -7,6 +7,7 @@ import { isMoneyAmount } from "@/lib/amount";
 import {
   RecurringOccurrenceStatus,
   RecurringTransactionStatus,
+  type Prisma,
 } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
@@ -32,6 +33,7 @@ import type {
   RecurrenceFrequency,
   TransactionType,
   SaveRecurringTransactionInput,
+  SaveRecurringDepositInput,
   UpdateRecurringTransactionInput,
 } from "./types";
 
@@ -116,8 +118,116 @@ function validateInput(
   };
 }
 
+/*
+ * Pravidelné platby jsou v Transakcích, pravidelné vklady ve Spoření
+ * (SAV-6); obě se ukazují i v Nadcházejících platbách na Přehledu.
+ */
 function revalidateRecurringViews(walletId: string): void {
   revalidatePath(`/${walletId}/transakce/pravidelne`);
+
+  revalidatePath(`/${walletId}/sporeni`, "layout");
+
+  revalidatePath(`/${walletId}`);
+}
+
+interface ScheduleInput {
+  frequency: RecurrenceFrequency;
+  nextDate: Date;
+  endsAt: Date | null | undefined;
+}
+
+/**
+ * Ověří změnu harmonogramu uloženého plánu (platby i vkladu) a vrátí
+ * data harmonogramu k uložení. Volá se uvnitř databázové transakce
+ * po zamčení plánu.
+ */
+async function resolveScheduleUpdate(
+  tx: Prisma.TransactionClient,
+  existing: {
+    id: string;
+    frequency: string;
+    anchorDate: Date;
+    nextDate: Date;
+    endsAt: Date | null;
+  },
+  validated: ScheduleInput,
+  today: Date,
+) {
+  const scheduleChanged =
+    existing.frequency !== validated.frequency ||
+    existing.nextDate.getTime() !== validated.nextDate.getTime();
+
+  const nextEndsAt =
+    validated.endsAt === undefined ? existing.endsAt : validated.endsAt;
+
+  if (scheduleChanged) {
+    if (validated.nextDate.getTime() < today.getTime()) {
+      throw new ActionError("Nový harmonogram nemůže začínat v minulosti.");
+    }
+
+    const latestOccurrence = await tx.recurringTransactionOccurrence.findFirst({
+      where: { recurringTransactionId: existing.id },
+
+      orderBy: { scheduledDate: "desc" },
+
+      select: { scheduledDate: true },
+    });
+
+    if (
+      latestOccurrence &&
+      validated.nextDate.getTime() <= latestOccurrence.scheduledDate.getTime()
+    ) {
+      throw new ActionError(
+        "Nový další výskyt musí následovat až po posledním zpracovaném termínu.",
+      );
+    }
+
+    assertEndDateNotBefore(nextEndsAt, validated.nextDate);
+  } else {
+    /*
+     * Bez změny harmonogramu zachováme
+     * původní kotvu. To je důležité
+     * například pro měsíční platbu
+     * vytvořenou 31. dne.
+     */
+    assertEndDateNotBefore(nextEndsAt, existing.anchorDate);
+  }
+
+  const effectiveNextDate = scheduleChanged
+    ? validated.nextDate
+    : existing.nextDate;
+
+  /*
+   * Plán bez dalšího termínu by se hned smazal. Úpravou ho
+   * neodstraníme potichu – na to slouží tlačítko Odstranit.
+   */
+  if (
+    nextEndsAt !== null &&
+    nextEndsAt.getTime() < effectiveNextDate.getTime()
+  ) {
+    throw new ActionError(
+      "Do tohoto data ukončení už žádný termín nezbývá. Pokud plán už nechceš, odstraň ho.",
+    );
+  }
+
+  return {
+    ...(scheduleChanged
+      ? {
+          /*
+           * Změněný další výskyt se
+           * stává novou kotvou pouze
+           * pro budoucí harmonogram.
+           */
+          frequency: validated.frequency,
+
+          anchorDate: validated.nextDate,
+
+          nextDate: validated.nextDate,
+        }
+      : {}),
+
+    ...(validated.endsAt !== undefined ? { endsAt: validated.endsAt } : {}),
+  };
 }
 
 /** Dnešní datum v časovém pásmu aplikace. */
@@ -238,64 +348,12 @@ export async function updateRecurringTransaction(
         allowArchived: new Set(existing.tags.map((tag) => tag.id)),
       });
 
-      const scheduleChanged =
-        existing.frequency !== validated.frequency ||
-        existing.nextDate.getTime() !== validated.nextDate.getTime();
-
-      const nextEndsAt =
-        validated.endsAt === undefined ? existing.endsAt : validated.endsAt;
-
-      if (scheduleChanged) {
-        if (validated.nextDate.getTime() < today.getTime()) {
-          throw new ActionError("Nový harmonogram nemůže začínat v minulosti.");
-        }
-
-        const latestOccurrence =
-          await tx.recurringTransactionOccurrence.findFirst({
-            where: { recurringTransactionId: existing.id },
-
-            orderBy: { scheduledDate: "desc" },
-
-            select: { scheduledDate: true },
-          });
-
-        if (
-          latestOccurrence &&
-          validated.nextDate.getTime() <=
-            latestOccurrence.scheduledDate.getTime()
-        ) {
-          throw new ActionError(
-            "Nový další výskyt musí následovat až po posledním zpracovaném termínu.",
-          );
-        }
-
-        assertEndDateNotBefore(nextEndsAt, validated.nextDate);
-      } else {
-        /*
-         * Bez změny harmonogramu zachováme
-         * původní kotvu. To je důležité
-         * například pro měsíční platbu
-         * vytvořenou 31. dne.
-         */
-        assertEndDateNotBefore(nextEndsAt, existing.anchorDate);
-      }
-
-      const effectiveNextDate = scheduleChanged
-        ? validated.nextDate
-        : existing.nextDate;
-
-      /*
-       * Plán bez dalšího termínu by se hned smazal. Úpravou ho
-       * neodstraníme potichu – na to slouží tlačítko Odstranit.
-       */
-      if (
-        nextEndsAt !== null &&
-        nextEndsAt.getTime() < effectiveNextDate.getTime()
-      ) {
-        throw new ActionError(
-          "Do tohoto data ukončení už žádná platba nezbývá. Pokud ji už nechceš, pravidelnou platbu odstraň.",
-        );
-      }
+      const scheduleData = await resolveScheduleUpdate(
+        tx,
+        existing,
+        validated,
+        today,
+      );
 
       return tx.recurringTransaction.update({
         where: { id: existing.id },
@@ -308,24 +366,7 @@ export async function updateRecurringTransaction(
 
           tags: { set: validated.tagIds.map((tagId) => ({ id: tagId })) },
 
-          ...(scheduleChanged
-            ? {
-                /*
-                 * Změněný další výskyt se
-                 * stává novou kotvou pouze
-                 * pro budoucí harmonogram.
-                 */
-                frequency: validated.frequency,
-
-                anchorDate: validated.nextDate,
-
-                nextDate: validated.nextDate,
-              }
-            : {}),
-
-          ...(validated.endsAt !== undefined
-            ? { endsAt: validated.endsAt }
-            : {}),
+          ...scheduleData,
         },
       });
     });
@@ -404,7 +445,8 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
         throw new ActionError("Pravidelná transakce nebyla nalezena.");
       }
 
-      if (existing.category.archivedAt) {
+      // Pravidelný vklad (SAV-6) kategorii nemá, kontroluje se jen u plateb.
+      if (existing.category?.archivedAt) {
         throw new ActionError(
           "Pravidelnou transakci nelze obnovit, protože její kategorie je archivovaná. Nejdřív kategorii obnov, nebo plánu vyber jinou aktivní kategorii.",
         );
@@ -541,6 +583,174 @@ export async function deleteRecurringTransaction(walletId: string, id: string) {
     if (count === 0) {
       throw new ActionError("Pravidelná transakce nebyla nalezena.");
     }
+
+    revalidateRecurringViews(walletId);
+  });
+}
+
+interface ValidatedDepositInput extends ScheduleInput {
+  goalId: string;
+  amount: number;
+}
+
+function validateDepositInput(
+  data: SaveRecurringDepositInput,
+): ValidatedDepositInput {
+  validateAmount(data.amount);
+
+  if (typeof data.goalId !== "string" || !data.goalId) {
+    throw new ActionError("Vyber cíl spoření.");
+  }
+
+  return {
+    goalId: data.goalId,
+    amount: data.amount,
+    frequency: parseRecurrenceFrequency(data.frequency),
+    nextDate: dateOnlyToUtcDate(data.nextDate),
+    endsAt: parseOptionalEndDate(data.endsAt),
+  };
+}
+
+/**
+ * Ověří cíl pravidelného vkladu: patří peněžence, není smazaný a nemá
+ * jiný pravidelný vklad (jeden na cíl). Cíl se zamkne, takže dva
+ * souběžné požadavky nevytvoří cíli dva plány. Vrací název cíle –
+ * plán ho má jako svůj název (v aplikaci se ale ukazuje vždy aktuální
+ * název cíle).
+ */
+async function requireDepositGoal(
+  tx: Prisma.TransactionClient,
+  walletId: string,
+  goalId: string,
+  planId: string | null,
+): Promise<string> {
+  await lockWalletRow(tx, "savingsGoal", walletId, goalId);
+
+  const goal = await tx.savingsGoal.findFirst({
+    where: { id: goalId, walletId, deletedAt: null },
+
+    select: { name: true, recurringDeposit: { select: { id: true } } },
+  });
+
+  if (!goal) {
+    throw new ActionError("Cíl spoření nebyl nalezen.");
+  }
+
+  if (goal.recurringDeposit && goal.recurringDeposit.id !== planId) {
+    throw new ActionError(
+      "Tento cíl už pravidelný vklad má. Uprav ten stávající.",
+    );
+  }
+
+  return goal.name;
+}
+
+/**
+ * Nový pravidelný vklad do cíle (SAV-6) – jako trvalý příkaz na
+ * spořicí účet. Stejná pravidla harmonogramu jako pravidelná platba.
+ */
+export async function createRecurringDeposit(
+  walletId: string,
+  data: SaveRecurringDepositInput,
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    const validated = validateDepositInput(data);
+
+    if (validated.nextDate.getTime() < getToday().getTime()) {
+      throw new ActionError("První vklad nemůže být v minulosti.");
+    }
+
+    const endsAt = validated.endsAt ?? null;
+
+    assertEndDateNotBefore(endsAt, validated.nextDate);
+
+    await runTransactionWithRetry(async (tx) => {
+      const goalName = await requireDepositGoal(
+        tx,
+        walletId,
+        validated.goalId,
+        null,
+      );
+
+      return tx.recurringTransaction.create({
+        data: {
+          walletId,
+          name: goalName,
+          amount: validated.amount,
+          type: "deposit",
+          frequency: validated.frequency,
+          savingsGoalId: validated.goalId,
+          anchorDate: validated.nextDate,
+          nextDate: validated.nextDate,
+          endsAt,
+          status: RecurringTransactionStatus.ACTIVE,
+        },
+      });
+    });
+
+    revalidateRecurringViews(walletId);
+  });
+}
+
+export async function updateRecurringDeposit(
+  walletId: string,
+  id: string,
+  data: SaveRecurringDepositInput,
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    const validated = validateDepositInput(data);
+
+    const today = getToday();
+
+    await runTransactionWithRetry(async (tx) => {
+      // Zámek plánu jako u úpravy pravidelné platby.
+      await lockWalletRow(tx, "recurringTransaction", walletId, id);
+
+      const existing = await tx.recurringTransaction.findFirst({
+        where: { id, walletId, savingsGoalId: { not: null } },
+
+        select: {
+          id: true,
+          frequency: true,
+          anchorDate: true,
+          nextDate: true,
+          endsAt: true,
+        },
+      });
+
+      if (!existing) {
+        throw new ActionError("Pravidelný vklad nebyl nalezen.");
+      }
+
+      const goalName = await requireDepositGoal(
+        tx,
+        walletId,
+        validated.goalId,
+        existing.id,
+      );
+
+      const scheduleData = await resolveScheduleUpdate(
+        tx,
+        existing,
+        validated,
+        today,
+      );
+
+      return tx.recurringTransaction.update({
+        where: { id: existing.id },
+
+        data: {
+          name: goalName,
+          amount: validated.amount,
+          savingsGoalId: validated.goalId,
+          ...scheduleData,
+        },
+      });
+    });
 
     revalidateRecurringViews(walletId);
   });

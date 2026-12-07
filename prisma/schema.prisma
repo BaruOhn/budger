@@ -191,8 +191,14 @@ model RecurringTransaction {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // Příjem a výdaj mají kategorii, pravidelný vklad do spoření (SAV-6)
+  // místo ní cíl – hlídá to CHECK v databázi jako u transakcí.
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  // Cíl pravidelného vkladu; jeden cíl má nanejvýš jeden pravidelný vklad.
+  savingsGoalId String?      @unique
+  savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
 
   occurrences RecurringTransactionOccurrence[]
 
@@ -348,6 +354,9 @@ model SavingsGoal {
 
   // Řádky rozpracovaných importů, kterým byl cíl navržen.
   importRows TransactionImportRow[]
+
+  // Pravidelný vklad do cíle (SAV-6), nanejvýš jeden.
+  recurringDeposit RecurringTransaction?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
