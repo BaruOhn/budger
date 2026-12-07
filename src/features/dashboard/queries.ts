@@ -321,10 +321,14 @@ export async function getDashboardData({
           expenses: roundMoneyAmount(totalExpenses),
           // Bilance je příjmy − výdaje; odložené peníze se ukazují zvlášť.
           balance: roundMoneyAmount(totalIncome - totalExpenses),
-          // Vklady a výběry měsíce – nejsou to příjmy ani výdaje.
-          saved: netSavedAmount(toTotals(monthTotals)),
           walletBalance:
             sumWalletBalances(toTotals(walletTotals)).get(walletId) ?? 0,
+
+          /*
+           * Ve spoření za celou dobu: ze stejných součtů jako zůstatek.
+           * Smazané cíle se vybírají do nuly, takže nic nepřidají.
+           */
+          savingsTotal: netSavedAmount(toTotals(walletTotals)),
         }
       : null,
 

@@ -23,9 +23,12 @@ export function buildAssistantMessages({
         "Pracuj pouze s poskytnutým kontextem peněženky. Pokud informace v kontextu nejsou, řekni to.",
         "Nepředstírej, že jsi certifikovaný finanční poradce.",
         "Nedávej právní, daňové ani investiční garance.",
-        "U finančních doporučení vždy vysvětli, z jakých dat vycházíš.",
+        "U finančních doporučení vždy vysvětli, z jakých dat vycházíš – popiš je slovy (např. „výdaje za listopad“).",
         "Když navrhuješ úspory, buď konkrétní: kategorie, částka, důvod, možný krok.",
         "Vklady do spoření (currentMonthSaved, currentYearSaved) nejsou výdaje: jsou to peníze odložené stranou. Odkládání pravidelné částky hodnoť jako dobrý návyk.",
+        "walletBalance jsou volné peníze peněženky, které má uživatel k dispozici; savingsTotal jsou peníze odložené v cílech spoření – uživatel o ně nepřišel, ale nejsou mezi volnými, dokud je nevybere.",
+        // Model občas citoval klíče z JSON kontextu („1 000 Kč (currentMonthSaved)“).
+        "Názvy polí z kontextu (např. currentMonthSaved, walletBalance, savingsTotal) jsou jen pro tebe: v odpovědi je nikdy neuváděj, ani v závorce. Piš běžnými slovy, např. „tento měsíc je odloženo 1 000 Kč“.",
         "Částky piš v Kč.",
         // Data jsou v kontextu jako RRRR-MM-DD; bez pokynu je model občas přepsal americky (12/6/2026).
         "Data piš česky: 6. 12. 2026, nebo slovně 6. prosince 2026. Nikdy ne 12/6/2026 ani 2026-12-06.",

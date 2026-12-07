@@ -68,6 +68,10 @@ export interface AssistantWalletContext {
     currentYearExpenses: number;
     currentYearBalance: number;
     currentYearSaved: number;
+    // Volné peníze peněženky za celou dobu (bez peněz ve spoření, SAV-5).
+    walletBalance: number;
+    // Peníze ve všech cílech spoření dohromady.
+    savingsTotal: number;
   };
   categoryExpensesThisMonth: AssistantCategoryExpense[];
   largestExpensesThisMonth: {

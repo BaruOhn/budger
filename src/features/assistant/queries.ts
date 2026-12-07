@@ -19,6 +19,8 @@ import {
   netSavedByGoal,
 } from "@/features/savings/goal-balance";
 
+import { sumWalletBalances } from "@/features/wallets/balance";
+
 import type {
   AssistantCategoryExpense,
   AssistantConversationDetail,
@@ -77,6 +79,7 @@ export async function getAssistantWalletContext(
   const [
     monthTotals,
     yearTotals,
+    allTimeTotals,
     monthExpenseRows,
     budgets,
     savingsGoals,
@@ -92,6 +95,13 @@ export async function getAssistantWalletContext(
     prisma.transaction.groupBy({
       by: ["type"],
       where: { walletId, date: { gte: yearStart, lt: nextYearStart } },
+      _sum: { amount: true },
+    }),
+
+    // Za celou dobu: volné peníze a peníze ve spoření (SAV-5).
+    prisma.transaction.groupBy({
+      by: ["type"],
+      where: { walletId },
       _sum: { amount: true },
     }),
 
@@ -194,6 +204,15 @@ export async function getAssistantWalletContext(
         currentYearIncome - currentYearExpenses,
       ),
       currentYearSaved: savedOfTotals(yearTotals),
+      walletBalance:
+        sumWalletBalances(
+          allTimeTotals.map((row) => ({
+            walletId,
+            type: row.type,
+            amount: toNumber(row._sum.amount),
+          })),
+        ).get(walletId) ?? 0,
+      savingsTotal: savedOfTotals(allTimeTotals),
     },
 
     categoryExpensesThisMonth: Array.from(categoryExpenses.values()).sort(

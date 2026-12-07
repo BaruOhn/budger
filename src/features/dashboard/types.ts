@@ -13,11 +13,11 @@ export interface DashboardSummary {
   expenses: number;
   balance: number;
 
-  // Odloženo do spoření (vklady − výběry); může být i záporné.
-  saved: number;
-
   // Volné peníze peněženky za celou dobu (bez peněz ve spoření).
   walletBalance: number;
+
+  // Peníze ve všech cílech spoření (SAV-5): vklady − výběry za celou dobu.
+  savingsTotal: number;
 }
 
 export interface DashboardBudgetCategory {

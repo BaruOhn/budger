@@ -99,11 +99,14 @@ export function MonthSummary({
 
         <div>
           <dt className="flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
-            {/* Výdaj není problém, šipka je šedá (rozhodnutí 19). */}
+            {/*
+             * Šipka červeně jako protějšek zelené u příjmů; částka
+             * zůstává běžnou barvou – výdaj není problém (rozhodnutí 19).
+             */}
             <ArrowDownRight
               size={16}
               aria-hidden="true"
-              className="text-foreground-muted"
+              className="text-danger"
             />
             Výdaje
           </dt>
@@ -114,43 +117,44 @@ export function MonthSummary({
         </div>
       </dl>
 
-      {/* Odložené peníze nejsou výdaj, proto jsou mimo bilanci (rozhodnutí 2). */}
-      {data.saved !== 0 && (
-        <p className="mt-4 flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
-          <PiggyBank
-            size={16}
-            aria-hidden="true"
-            className="text-foreground-muted"
-          />
-          {data.saved > 0
-            ? `Odloženo do spoření ${formatCurrency(data.saved)}${
-                data.income > 0
-                  ? ` (${calculatePercentage(data.saved, data.income)} % příjmů)`
-                  : ""
-              }`
-            : `Vybráno ze spoření ${formatCurrency(-data.saved)}`}
+      <div className="mt-4 space-y-2 border-t border-border pt-4">
+        {/* Celkový zůstatek peněženky (FE-5): volné peníze bez spoření. */}
+        <p className="flex items-center justify-between gap-4 text-sm font-bold text-foreground-muted">
+          <span className="flex items-center gap-1.5">
+            <WalletIcon size={16} aria-hidden="true" />
+            Zůstatek peněženky
+          </span>
+
+          <span
+            className={cn(
+              "font-black",
+              data.walletBalance < 0 ? "text-danger" : "text-foreground",
+            )}
+          >
+            {/* Záporný zůstatek s pravým minus jako jinde; červeně je problém. */}
+            {data.walletBalance < 0
+              ? formatSignedCurrency(data.walletBalance)
+              : formatCurrency(data.walletBalance)}
+          </span>
         </p>
-      )}
 
-      {/* Celkový zůstatek peněženky (FE-5): volné peníze bez spoření. */}
-      <p className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4 text-sm font-bold text-foreground-muted">
-        <span className="flex items-center gap-1.5">
-          <WalletIcon size={16} aria-hidden="true" />
-          Zůstatek peněženky
-        </span>
+        {/*
+         * Odložené peníze (SAV-5): nejsou k dispozici, ale uživatel
+         * o ně nepřišel – jako zůstatek spořicího účtu vedle běžného.
+         */}
+        {data.savingsTotal > 0 && (
+          <p className="flex items-center justify-between gap-4 text-sm font-bold text-foreground-muted">
+            <span className="flex items-center gap-1.5">
+              <PiggyBank size={16} aria-hidden="true" />
+              Ve spoření
+            </span>
 
-        <span
-          className={cn(
-            "font-black",
-            data.walletBalance < 0 ? "text-danger" : "text-foreground",
-          )}
-        >
-          {/* Záporný zůstatek s pravým minus jako jinde; červeně je problém. */}
-          {data.walletBalance < 0
-            ? formatSignedCurrency(data.walletBalance)
-            : formatCurrency(data.walletBalance)}
-        </span>
-      </p>
+            <span className="font-black text-info">
+              {formatCurrency(data.savingsTotal)}
+            </span>
+          </p>
+        )}
+      </div>
     </Card>
   );
 }
