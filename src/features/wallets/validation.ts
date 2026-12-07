@@ -11,7 +11,7 @@ export const MAX_WALLET_NAME_LENGTH = 50;
 
 // Popis pole počátečního zůstatku ve formuláři nové peněženky i v Nastavení.
 export const OPENING_BALANCE_DESCRIPTION =
-  "Kolik peněz máš teď na účtu nebo v hotovosti. Připočte se k zůstatku, ne k příjmům. Účet v mínusu zapiš s mínusem, např. -2500.";
+  "Kolik peněz máš teď na účtu nebo v hotovosti. Účet v mínusu zapiš s mínusem, např. -2500.";
 
 export const INVALID_OPENING_BALANCE_MESSAGE =
   "Zadej platný počáteční zůstatek, např. 12500.";

@@ -26,3 +26,10 @@ export type ImportBankId = (typeof SUPPORTED_IMPORT_BANKS)[number]["id"];
  * po otevření vyfiltrovat (proklik z karty Výdaje podle kategorií).
  */
 export const TRANSACTIONS_CATEGORY_QUERY_PARAM = "category";
+
+/*
+ * Parametr adresy po potvrzení importu: Transakce podle něj nabídnou
+ * nastavení počátečního zůstatku podle banky (WAL-1a).
+ */
+export const IMPORT_CONFIRMED_QUERY_PARAM = "import";
+export const IMPORT_CONFIRMED_QUERY_VALUE = "hotovo";

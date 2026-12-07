@@ -27,6 +27,11 @@ import { requireUsableTags } from "@/features/tags/usable-tags";
 
 import { getParser } from "./parsers";
 
+import {
+  IMPORT_CONFIRMED_QUERY_PARAM,
+  IMPORT_CONFIRMED_QUERY_VALUE,
+} from "../constants";
+
 import { withSavingsGoalsBalanceCheck } from "@/features/savings/goal-movements";
 
 import {
@@ -440,7 +445,10 @@ export async function confirmTransactionImport(
 
     revalidateImportViews(walletId);
 
-    redirect(`/${walletId}/transakce`);
+    // Transakce podle parametru nabídnou počáteční zůstatek (WAL-1a).
+    redirect(
+      `/${walletId}/transakce?${IMPORT_CONFIRMED_QUERY_PARAM}=${IMPORT_CONFIRMED_QUERY_VALUE}`,
+    );
   });
 }
 

@@ -40,3 +40,18 @@ export function sumWalletBalances(
 
   return balances;
 }
+
+/**
+ * Počáteční zůstatek, se kterým bude zůstatek peněženky odpovídat
+ * zůstatku v bance (WAL-1a): zůstatek v bance minus to, co k zůstatku
+ * přidávají zapsané transakce.
+ */
+export function openingBalanceForBankBalance(
+  bankBalance: number,
+  transactionsBalance: number,
+): number {
+  const opening = roundMoneyAmount(bankBalance - transactionsBalance);
+
+  // Bez záporné nuly (−0) v databázi.
+  return opening === 0 ? 0 : opening;
+}

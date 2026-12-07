@@ -18,6 +18,12 @@ import { deleteWalletBlockingData } from "./deleteWalletData";
 
 import { parseOpeningBalance, parseWalletInput } from "./validation";
 
+import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
+
+import { isSignedMoneyAmount } from "@/lib/amount";
+
+import { toNumber } from "@/lib/decimal";
+
 /*
  * Cizí peněženka vrací stejnou hlášku jako neexistující, aby nešlo
  * zkoušením ID zjistit, které peněženky existují.
@@ -206,6 +212,72 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
 
     // Názvy a zůstatky peněženek jsou v menu všech stránek.
     revalidatePath("/", "layout");
+  });
+}
+
+/**
+ * Nastaví počáteční zůstatek tak, aby zůstatek peněženky odpovídal
+ * zůstatku účtu v bance (WAL-1a) – nabízí se po importu výpisu do
+ * peněženky bez počátečního zůstatku. Počítá se ze všech zapsaných
+ * transakcí stejně jako zůstatek v menu (vklady do spoření ho snižují).
+ */
+export async function setOpeningBalanceFromBankBalance(
+  walletId: string,
+  bankBalance: number,
+) {
+  return runAction(async () => {
+    const userId = await requireUserId();
+
+    if (!isSignedMoneyAmount(bankBalance)) {
+      throw new ActionError("Zadej platný zůstatek na účtu, např. 12500.");
+    }
+
+    const id = parseWalletId(walletId);
+
+    // Přístup: peněženka musí patřit přihlášenému uživateli.
+    const wallet = await prisma.wallet.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+
+    if (!wallet) {
+      throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
+    }
+
+    const totals = await prisma.transaction.groupBy({
+      by: ["type"],
+      where: { walletId: id },
+      _sum: { amount: true },
+    });
+
+    // Zůstatek ze samotných transakcí (bez počátečního zůstatku).
+    const transactionsBalance =
+      sumWalletBalances(
+        totals.map((row) => ({
+          walletId: id,
+          type: row.type,
+          amount: toNumber(row._sum.amount),
+        })),
+      ).get(id) ?? 0;
+
+    const openingBalance = openingBalanceForBankBalance(
+      bankBalance,
+      transactionsBalance,
+    );
+
+    // Výsledek se musí vejít do sloupce Decimal(12,2).
+    if (!isSignedMoneyAmount(openingBalance)) {
+      throw new ActionError(
+        "Počáteční zůstatek by vyšel mimo povolený rozsah.",
+      );
+    }
+
+    await prisma.wallet.update({ where: { id }, data: { openingBalance } });
+
+    // Zůstatky peněženek jsou v menu všech stránek.
+    revalidatePath("/", "layout");
+
+    return { openingBalance };
   });
 }
 

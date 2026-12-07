@@ -8,10 +8,17 @@ import {
   TransactionSearchProvider,
 } from "@/features/transactions/components/TransactionSearch";
 
-import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
+import {
+  IMPORT_CONFIRMED_QUERY_PARAM,
+  IMPORT_CONFIRMED_QUERY_VALUE,
+  TRANSACTIONS_CATEGORY_QUERY_PARAM,
+} from "@/features/transactions/constants";
 import { getTransactionsPageData } from "@/features/transactions/queries";
 
 import { resolveHistoryPeriod } from "@/lib/history/period";
+import { requireWalletAccess } from "@/lib/auth-utils";
+import { toNumber } from "@/lib/decimal";
+import OpeningBalancePrompt from "@/features/wallets/components/OpeningBalancePrompt";
 
 type TransactionsSearchParams = Record<string, string | string[] | undefined>;
 
@@ -40,6 +47,17 @@ export default async function TransactionsPage({
   const period = resolveHistoryPeriod(resolvedSearchParams.month);
 
   const data = await getTransactionsPageData({ walletId, period });
+
+  // Ověření přístupu je v cache, řádek peněženky se znovu nenačítá.
+  const { wallet } = await requireWalletAccess(walletId);
+
+  /*
+   * Po potvrzení importu do peněženky bez počátečního zůstatku se
+   * nabídne jeho nastavení podle banky (WAL-1a).
+   */
+  const offerOpeningBalance =
+    firstParam(resolvedSearchParams[IMPORT_CONFIRMED_QUERY_PARAM]) ===
+      IMPORT_CONFIRMED_QUERY_VALUE && toNumber(wallet.openingBalance) === 0;
 
   return (
     // Hledání sdílí pole v hlavičce a seznam pod ní (UX2-2).
@@ -79,6 +97,8 @@ export default async function TransactionsPage({
           />
         </div>
       </div>
+
+      {offerOpeningBalance && <OpeningBalancePrompt walletId={walletId} />}
     </TransactionSearchProvider>
   );
 }

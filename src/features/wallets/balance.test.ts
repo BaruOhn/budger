@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { sumWalletBalances } from "./balance";
+import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
 
 test("zůstatek je součet příjmů minus součet výdajů", () => {
   const balances = sumWalletBalances([
@@ -69,4 +69,14 @@ test("zůstatek začíná počátečním zůstatkem peněženky", () => {
 
   // Peněženka bez transakcí má zůstatek rovný počátečnímu.
   assert.equal(balances.get("b"), -2_000);
+});
+
+test("počáteční zůstatek podle zůstatku v bance", () => {
+  // Transakce přidávají 3 200,50 Kč, v bance je 15 000 Kč.
+  assert.equal(openingBalanceForBankBalance(15_000, 3_200.5), 11_799.5);
+
+  // Účet v mínusu i transakce, které zůstatek snižují.
+  assert.equal(openingBalanceForBankBalance(-500, -2_000), 1_500);
+
+  assert.equal(Object.is(openingBalanceForBankBalance(100, 100), 0), true);
 });
