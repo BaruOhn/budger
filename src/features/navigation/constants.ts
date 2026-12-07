@@ -23,9 +23,9 @@ export const PRIMARY_NAV: NavItem[] = [
   { name: "Asistent", icon: MessageSquareText, href: "/asistent" },
 ];
 
-// Nastavení peněženky (záložky Obecné, Kategorie, Štítky, Přehled).
+// Nastavení peněženky (záložky Obecné vč. Přehledu, Kategorie, Štítky).
 export const SETTINGS_NAV_ITEM: NavItem = {
-  name: "Nastavení",
+  name: "Nastavení peněženky",
   icon: Settings,
   href: "/nastaveni",
 };

@@ -2,8 +2,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import PageTabs from "@/components/ui/PageTabs";
 
 /**
- * Nastavení peněženky se záložkami (rozhodnutí 16): Obecné,
- * Kategorie, Štítky a karty Přehledu. Každá záložka je podstránka.
+ * Nastavení peněženky se záložkami (rozhodnutí 16): Obecné (včetně
+ * nastavení Přehledu), Kategorie a Štítky. Každá záložka je podstránka.
  */
 export default async function WalletSettingsLayout({
   children,
@@ -25,7 +25,6 @@ export default async function WalletSettingsLayout({
             { href: base, label: "Obecné" },
             { href: `${base}/kategorie`, label: "Kategorie" },
             { href: `${base}/stitky`, label: "Štítky" },
-            { href: `${base}/prehled`, label: "Přehled" },
           ]}
         />
       </PageHeader>

@@ -5,11 +5,13 @@
  */
 /*
  * Podstránky, které existují v každé peněžence: záložky Nastavení
- * a Transakcí a nahrání výpisu (kontrola konkrétního importu ne).
+ * a Transakcí, nahrání výpisu (kontrola konkrétního importu ne)
+ * a pravidelné vklady na Spoření (detail cíle ne).
  */
 const SECTION_SUBPAGES: Record<string, ReadonlySet<string>> = {
-  nastaveni: new Set(["kategorie", "stitky", "prehled"]),
+  nastaveni: new Set(["kategorie", "stitky"]),
   transakce: new Set(["pravidelne", "import"]),
+  sporeni: new Set(["pravidelne"]),
 };
 
 const WALLET_SECTIONS = new Set([

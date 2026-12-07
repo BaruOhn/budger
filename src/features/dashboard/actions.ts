@@ -33,6 +33,6 @@ export async function updateHiddenDashboardCards(
     });
 
     revalidatePath(`/${wallet.id}`);
-    revalidatePath(`/${wallet.id}/nastaveni/prehled`);
+    revalidatePath(`/${wallet.id}/nastaveni`);
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Trash2 } from "lucide-react";
@@ -9,6 +9,7 @@ import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import Card from "@/components/ui/Card";
+import SectionHeading from "@/components/ui/SectionHeading";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import MoneyInput from "@/components/ui/form/MoneyInput";
@@ -30,18 +31,26 @@ interface WalletGeneralSettingsProps {
 
   // Počáteční zůstatek v korunách (WAL-1).
   initialOpeningBalance: number;
+
+  /*
+   * Oddíly mezi údaji peněženky a jejím smazáním (nastavení Přehledu).
+   * Smazání tak zůstane úplně dole, odděleně od běžných nastavení.
+   */
+  children?: ReactNode;
 }
 
 /**
- * Název, barva, počáteční zůstatek (WAL-1) a smazání peněženky
- * v Nastavení peněženky
- * (dříve na samostatné stránce Peněženky, rozhodnutí 16).
+ * Záložka Obecné v Nastavení peněženky: oddíl Peněženka (název, barva,
+ * počáteční zůstatek, ukládá se tlačítkem), pod ním `children`
+ * (nastavení Přehledu, ukládá se hned) a dole Smazání peněženky.
+ * Dříve samostatná stránka Peněženky (rozhodnutí 16).
  */
 export default function WalletGeneralSettings({
   walletId,
   initialName,
   initialColor,
   initialOpeningBalance,
+  children,
 }: WalletGeneralSettingsProps) {
   const router = useRouter();
 
@@ -130,79 +139,97 @@ export default function WalletGeneralSettings({
   };
 
   return (
-    <section>
-      <Card
-        as="form"
-        edge="bleed"
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-6"
-      >
-        <Field label="Název peněženky" htmlFor="wallet-name">
-          <TextInput
-            type="text"
-            value={name}
-            maxLength={MAX_WALLET_NAME_LENGTH}
-            onChange={(event) => {
-              setName(event.target.value);
-              setFeedback(null);
-            }}
-            required
-            className="text-lg"
-          />
-        </Field>
+    <div className="flex flex-col gap-6">
+      <section>
+        <SectionHeading title="Peněženka" className="mb-0 min-h-15 py-4" />
 
-        <ColorPicker
-          value={color}
-          onChange={(nextColor) => {
-            setColor(nextColor);
-            setFeedback(null);
-          }}
-          disabled={isPending}
-        />
-
-        <Field
-          label="Počáteční zůstatek"
-          htmlFor="wallet-opening-balance"
-          description={OPENING_BALANCE_DESCRIPTION}
+        <Card
+          as="form"
+          edge="bleed"
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-6"
         >
-          <MoneyInput
-            allowNegative
-            value={openingBalance}
-            onValueChange={(value) => {
-              setOpeningBalance(value);
+          <Field label="Název peněženky" htmlFor="wallet-name">
+            <TextInput
+              type="text"
+              value={name}
+              maxLength={MAX_WALLET_NAME_LENGTH}
+              onChange={(event) => {
+                setName(event.target.value);
+                setFeedback(null);
+              }}
+              required
+              className="text-lg"
+            />
+          </Field>
+
+          <ColorPicker
+            value={color}
+            onChange={(nextColor) => {
+              setColor(nextColor);
               setFeedback(null);
             }}
             disabled={isPending}
           />
-        </Field>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            aria-live="polite"
-            className={cn(
-              "flex min-h-6 items-center gap-2 text-sm font-bold",
-              feedback?.type === "success" && "text-success",
-              feedback?.type === "error" && "text-danger",
-            )}
+          <Field
+            label="Počáteční zůstatek"
+            htmlFor="wallet-opening-balance"
+            description={OPENING_BALANCE_DESCRIPTION}
           >
-            {feedback?.type === "success" && (
-              <CheckCircle2 size={17} aria-hidden />
-            )}
+            <MoneyInput
+              allowNegative
+              value={openingBalance}
+              onValueChange={(value) => {
+                setOpeningBalance(value);
+                setFeedback(null);
+              }}
+              disabled={isPending}
+            />
+          </Field>
 
-            {feedback?.message}
-          </p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p
+              aria-live="polite"
+              className={cn(
+                "flex min-h-6 items-center gap-2 text-sm font-bold",
+                feedback?.type === "success" && "text-success",
+                feedback?.type === "error" && "text-danger",
+              )}
+            >
+              {feedback?.type === "success" && (
+                <CheckCircle2 size={17} aria-hidden />
+              )}
 
-          <Button
-            variant="primary"
-            type="submit"
-            disabled={isPending || !isDirty}
-            className="w-full shrink-0 sm:w-auto"
-          >
-            {isPending ? "Ukládám..." : "Uložit změny"}
-          </Button>
-        </div>
+              {feedback?.message}
+            </p>
 
-        <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={isPending || !isDirty}
+              className="w-full shrink-0 sm:w-auto"
+            >
+              {isPending ? "Ukládám..." : "Uložit změny"}
+            </Button>
+          </div>
+        </Card>
+      </section>
+
+      {children}
+
+      {/* Smazání úplně dole, odděleně od běžných nastavení. */}
+      <section>
+        <SectionHeading
+          title="Smazání peněženky"
+          className="mb-0 min-h-15 py-4"
+        />
+
+        <Card
+          as="div"
+          edge="bleed"
+          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
           <p className="text-sm font-medium text-foreground-muted">
             Smazáním peněženky se odstraní i všechny její transakce, rozpočty a
             další data.
@@ -217,8 +244,8 @@ export default function WalletGeneralSettings({
             <Trash2 size={17} aria-hidden="true" />
             Smazat peněženku
           </Button>
-        </div>
-      </Card>
+        </Card>
+      </section>
 
       <ConfirmationModal
         isOpen={isDeleteOpen}
@@ -240,6 +267,6 @@ export default function WalletGeneralSettings({
           </>
         }
       />
-    </section>
+    </div>
   );
 }

@@ -149,7 +149,7 @@ export const Sidebar = ({
             })}
           </ul>
 
-          {/* Nastavení je oddělené od běžně používaných stránek. */}
+          {/* Nastavení peněženky je oddělené od běžně používaných stránek. */}
           <div className="mt-6 border-t border-border pt-4">
             <SidebarLink
               item={SETTINGS_NAV_ITEM}

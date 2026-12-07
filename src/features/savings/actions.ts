@@ -424,7 +424,7 @@ export async function setSavingsGoalPinned(
 
     revalidateSavingsViews(walletId);
 
-    revalidatePath(`/${walletId}/nastaveni/prehled`);
+    revalidatePath(`/${walletId}/nastaveni`);
   });
 }
 

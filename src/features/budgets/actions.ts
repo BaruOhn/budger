@@ -386,7 +386,7 @@ export async function setBudgetPinned(
 
     revalidateBudgetViews(walletId);
 
-    revalidatePath(`/${walletId}/nastaveni/prehled`);
+    revalidatePath(`/${walletId}/nastaveni`);
   });
 }
 
@@ -516,9 +516,9 @@ export async function carryOverBudget(
 
     revalidateBudgetViews(walletId, result.budget.id);
 
-    // Převedené připnutí se ukáže i v Nastavení › Přehled.
+    // Převedené připnutí se ukáže i v Nastavení peněženky (záložka Obecné).
     if (result.budget.pinned) {
-      revalidatePath(`/${walletId}/nastaveni/prehled`);
+      revalidatePath(`/${walletId}/nastaveni`);
     }
 
     return { skippedCategoryNames: result.skippedCategoryNames };

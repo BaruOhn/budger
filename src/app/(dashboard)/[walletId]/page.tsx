@@ -223,7 +223,7 @@ export default async function HomePage({
             description="Které karty se tu zobrazí, nastavíš v nastavení peněženky."
           >
             <Link
-              href={`/${walletId}/nastaveni/prehled`}
+              href={`/${walletId}/nastaveni`}
               className="inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
             >
               Vybrat karty
