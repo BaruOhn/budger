@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import Link from "next/link";
 
 import { ChevronRight, LayoutGrid } from "lucide-react";
@@ -23,8 +25,11 @@ import AddTransactionAction from "@/features/transactions/components/AddTransact
 import { getDashboardData } from "@/features/dashboard/queries";
 
 import type { DashboardCardId } from "@/features/dashboard/dashboardCards";
-
-import { cn } from "@/lib/utils";
+import {
+  CARD_HEIGHT,
+  splitIntoColumns,
+  type DashboardLayoutCard,
+} from "@/features/dashboard/dashboardLayout";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,
@@ -62,72 +67,111 @@ export default async function HomePage({
 
   const isVisible = (id: DashboardCardId) => data.visibleCards.includes(id);
 
+  const summaryCard = data.summary && (
+    <MonthSummary
+      key="month-summary"
+      data={data.summary}
+      walletId={walletId}
+      monthKey={period.key}
+    />
+  );
+
+  const trendCard = data.trend && (
+    <IncomeExpenseTrendCard
+      key="trend"
+      months={data.trend}
+      selectedMonth={period.key}
+      availableMonths={period.availableMonths.map((option) => option.value)}
+      searchParams={resolvedSearchParams}
+    />
+  );
+
   /*
    * Nahoře vedle sebe Bilance a graf vývoje, stejně vysoké
-   * (rozhodnuto 30. 11. 2026). Skryté karty se nevykreslí
-   * a rozložení se podle nich přizpůsobí.
+   * (rozhodnuto 30. 11. 2026) – jen když jsou vidět obě. Zbylá jedna
+   * karta se řadí mezi ostatní do sloupců (vedle ní by zůstala díra).
    */
-  const topRow = [
-    data.summary && (
-      <MonthSummary
-        key="month-summary"
-        data={data.summary}
-        walletId={walletId}
-        monthKey={period.key}
-      />
-    ),
+  const hasTopRow = Boolean(summaryCard && trendCard);
 
-    data.trend && (
-      <IncomeExpenseTrendCard
-        key="trend"
-        months={data.trend}
-        selectedMonth={period.key}
-        availableMonths={period.availableMonths.map((option) => option.value)}
-        searchParams={resolvedSearchParams}
-      />
-    ),
-  ].filter(Boolean);
+  /*
+   * Ostatní karty v pořadí důležitosti, s odhadnutou výškou. Do dvou
+   * sloupců se rozdělí tak, aby byly sloupce co nejvyrovnanější, ať
+   * uživatel skryje kterékoli karty.
+   */
+  const columnCards: DashboardLayoutCard<ReactNode>[] = [];
 
-  const leftColumn = [
-    data.expenseCategories && (
+  const addCard = (card: ReactNode, height: number) => {
+    if (card) {
+      columnCards.push({ card, height });
+    }
+  };
+
+  if (!hasTopRow) {
+    addCard(summaryCard, CARD_HEIGHT.monthSummary);
+    addCard(trendCard, CARD_HEIGHT.trend);
+  }
+
+  if (data.expenseCategories) {
+    addCard(
       <ExpenseCategoriesCard
         key="expense-categories"
         shares={data.expenseCategories}
         walletId={walletId}
         monthKey={period.key}
-      />
-    ),
+      />,
+      CARD_HEIGHT.expenseCategories(data.expenseCategories.length),
+    );
+  }
 
-    isVisible("savings-goal") && (
+  if (isVisible("budget")) {
+    addCard(
+      <BudgetOverview key="budget" budget={data.budget} walletId={walletId} />,
+      data.budget
+        ? CARD_HEIGHT.budget(data.budget.categories.length)
+        : CARD_HEIGHT.empty,
+    );
+  }
+
+  if (isVisible("savings-goal")) {
+    addCard(
       <SavingsGoalCard
         key="savings-goal"
         goal={data.savingsGoal}
         walletId={walletId}
-      />
-    ),
+      />,
+      data.savingsGoal ? CARD_HEIGHT.savingsGoal : CARD_HEIGHT.empty,
+    );
+  }
 
-    // Vlevo pod cílem – vyrovná sloupce (rozpočet vpravo bývá dlouhý).
-    data.upcomingPayments && (
+  if (data.upcomingPayments) {
+    const upcoming = data.upcomingPayments;
+
+    addCard(
       <UpcomingPaymentsCard
         key="upcoming-payments"
-        upcoming={data.upcomingPayments}
+        upcoming={upcoming}
         walletId={walletId}
         today={data.today}
-      />
-    ),
-  ].filter(Boolean);
+      />,
+      upcoming.totalCount === 0
+        ? CARD_HEIGHT.empty
+        : CARD_HEIGHT.upcoming(
+            upcoming.items.length,
+            upcoming.totalCount > upcoming.items.length,
+          ),
+    );
+  }
 
-  const rightColumn = [
-    isVisible("budget") && (
-      <BudgetOverview key="budget" budget={data.budget} walletId={walletId} />
-    ),
+  if (data.tip) {
+    addCard(
+      <TipCard key="tip" tip={data.tip} />,
+      CARD_HEIGHT.tip(data.tip.length),
+    );
+  }
 
-    data.tip && <TipCard key="tip" tip={data.tip} />,
-  ].filter(Boolean);
+  const [leftColumn, rightColumn] = splitIntoColumns(columnCards);
 
-  const visibleCardElements = [...leftColumn, ...rightColumn];
-
-  const hasAnyCard = topRow.length > 0 || visibleCardElements.length > 0;
+  const hasAnyCard = hasTopRow || columnCards.length > 0;
 
   return (
     <div className="relative flex flex-col pb-12">
@@ -150,36 +194,23 @@ export default async function HomePage({
        * na ostatních stránkách sahají seznamy až k pravému okraji.
        */}
       <div className={PAGE_GUTTER_RIGHT}>
-        {topRow.length > 0 && (
+        {hasTopRow && (
           <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {topRow}
+            {summaryCard}
+            {trendCard}
           </div>
         )}
 
-        {leftColumn.length > 0 && rightColumn.length > 0 ? (
-          /*
-           * Vlevo výdaje podle kategorií a cíl spoření, vpravo rozpočet
-           * i s kategoriemi (bývá nejdelší) a pod ním tip.
-           */
+        {rightColumn.length > 0 ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-6">{leftColumn}</div>
 
             <div className="flex min-w-0 flex-col gap-6">{rightColumn}</div>
           </div>
         ) : (
-          /*
-           * Jeden ze sloupců je prázdný: zbylé karty se rozloží vedle
-           * sebe, samotná karta zabere celou šířku.
-           */
-          visibleCardElements.length > 0 && (
-            <div
-              className={cn(
-                "grid grid-cols-1 items-start gap-6",
-                visibleCardElements.length > 1 && "lg:grid-cols-2",
-              )}
-            >
-              {visibleCardElements}
-            </div>
+          // Jediná karta zabere celou šířku.
+          leftColumn.length > 0 && (
+            <div className="flex flex-col gap-6">{leftColumn}</div>
           )
         )}
 
