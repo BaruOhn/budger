@@ -3,12 +3,15 @@ import { Pin, PinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /*
- * Kulatá ikona akce v hlavičce detailu: podklad v barvě karty, při najetí
- * tmavší; zapnuté připnutí fialovou ikonou.
+ * Kulaté tlačítko v hlavičce detailu, stejné jako akce vedle něj: od
+ * tabletu vedlejší tlačítko (rámeček, výška 48 px jako „Upravit“), na
+ * mobilu kulatá ikona jako „Upravit“ (`PageActionButton iconOnlyOnMobile`).
  */
 const PIN_BUTTON_CLASS = cn(
-  "flex size-10 items-center justify-center rounded-full",
-  "bg-surface transition-colors hover:bg-surface-active",
+  "flex shrink-0 items-center justify-center rounded-full",
+  "transition-colors active:scale-[0.98]",
+  "size-10 bg-surface-subtle hover:bg-primary-subtle hover:text-primary",
+  "md:size-12 md:border md:border-border md:bg-(--button-secondary-bg) md:hover:bg-surface-hover",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
   "disabled:cursor-wait disabled:opacity-60",
 );
@@ -50,11 +53,17 @@ export default function PinButton({
       title={label}
       className={cn(
         PIN_BUTTON_CLASS,
-        pinned ? "text-primary" : "text-foreground-muted hover:text-foreground",
+        /*
+         * Zapnuté připnutí: fialová ikona na fialovém podkladu. Vypnuté
+         * jako ostatní akce (na mobilu šedá ikona, od tabletu fialová).
+         */
+        pinned
+          ? "bg-primary-subtle text-primary md:border-primary/30 md:bg-primary-subtle"
+          : "text-foreground-muted md:text-primary",
         className,
       )}
     >
-      <Icon size={16} aria-hidden="true" />
+      <Icon size={17} aria-hidden="true" />
     </button>
   );
 }
