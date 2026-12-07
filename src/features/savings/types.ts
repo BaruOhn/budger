@@ -85,3 +85,13 @@ export interface UpdateSavingsGoalInput {
 export interface CreateSavingsGoalInput extends UpdateSavingsGoalInput {
   initialContribution?: { amount: number; date: DateOnlyString };
 }
+
+// Splněný cíl, který čeká na gratulaci (SAV-9).
+export interface PendingGoalCelebration {
+  id: string;
+  name: string;
+  targetAmount: number;
+
+  // Skutečně naspořeno – může být víc než cílová částka.
+  savedAmount: number;
+}

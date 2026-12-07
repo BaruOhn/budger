@@ -1,6 +1,6 @@
 "use server";
 
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
@@ -425,5 +425,36 @@ export async function setSavingsGoalPinned(
     revalidateSavingsViews(walletId);
 
     revalidatePath(`/${walletId}/nastaveni/prehled`);
+  });
+}
+
+/**
+ * Označí splněné cíle jako oslavené (SAV-9): uloží jejich současnou
+ * cílovou částku, takže gratulace přijde znovu až po zvýšení cíle.
+ * Volá se po zavření gratulace.
+ */
+export async function markGoalsCelebrated(walletId: string, goalIds: string[]) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    if (
+      !Array.isArray(goalIds) ||
+      goalIds.length === 0 ||
+      !goalIds.every((id) => typeof id === "string")
+    ) {
+      throw new ActionError("Neplatný seznam cílů.");
+    }
+
+    /*
+     * Přímý SQL příkaz: cílová částka se zkopíruje v databázi a Prisma
+     * update by navíc posunul čas poslední úpravy, podle kterého se
+     * vybírá cíl na Přehled (stejně jako u připnutí).
+     */
+    await prisma.$executeRaw`
+      UPDATE "SavingsGoal" SET "celebratedTarget" = "targetAmount"
+      WHERE "walletId" = ${walletId}
+        AND "deletedAt" IS NULL
+        AND "id" IN (${Prisma.join(goalIds)})
+    `;
   });
 }

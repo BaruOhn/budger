@@ -6,6 +6,7 @@ import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import ProgressRing from "@/components/ui/ProgressRing";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import { roundMoneyAmount } from "@/lib/amount";
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
@@ -14,9 +15,14 @@ import type { SavingsGoalListEntry } from "../types";
 import { HEADING } from "@/components/ui/headings";
 
 // Krátký stav pod částkou: odhad splnění, nebo kolik zbývá.
-function describeStatus({ forecast }: SavingsGoalListEntry): string {
+function describeStatus({ goal, forecast }: SavingsGoalListEntry): string {
+  // Splnění ukazuje odznak; tady jen případné přeplnění.
   if (forecast.isReached) {
-    return "Cíl je splněný";
+    const over = roundMoneyAmount(goal.currentAmount - goal.targetAmount);
+
+    return over > 0
+      ? `Naspořeno o ${formatCurrency(over)} víc`
+      : "Naspořeno přesně podle cíle";
   }
 
   if (forecast.estimatedMonthKey !== null) {
@@ -84,12 +90,23 @@ export default function SavingsGoalListItem({
             </Link>
           </h2>
 
-          {/* Připnutí je vidět stále jako odznak. */}
-          {goal.pinned && (
-            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary">
-              <Pin size={12} aria-hidden="true" />
-              Na Přehledu
-            </p>
+          {/* Stav cíle je vidět stále jako odznak (rozhodnutí 27). */}
+          {(goal.pinned || forecast.isReached) && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {forecast.isReached && (
+                <p className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-bold text-success">
+                  <Check size={12} strokeWidth={3} aria-hidden="true" />
+                  Splněno
+                </p>
+              )}
+
+              {goal.pinned && (
+                <p className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary">
+                  <Pin size={12} aria-hidden="true" />
+                  Na Přehledu
+                </p>
+              )}
+            </div>
           )}
 
           <p className="mt-2 text-sm font-bold text-foreground-muted">

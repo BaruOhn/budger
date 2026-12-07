@@ -1,5 +1,6 @@
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, PartyPopper } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import ProgressRing from "@/components/ui/ProgressRing";
 import { roundMoneyAmount } from "@/lib/amount";
@@ -33,7 +34,7 @@ function describeStatus(
 
     return {
       title: "Cíl je splněný",
-      detail: over > 0 ? `Naspořeno o ${formatCurrency(over)} víc.` : null,
+      detail: `${over > 0 ? `Naspořeno o ${formatCurrency(over)} víc. ` : ""}Co dál s penězi?`,
     };
   }
 
@@ -67,9 +68,20 @@ function describeStatus(
 export default function SavingsGoalOverview({
   goal,
   forecast,
+  nextSteps,
 }: {
   goal: SavingsGoal;
   forecast: GoalForecast;
+
+  /*
+   * Co dál se splněným cílem (SAV-9): peníze použít (vybrat vše),
+   * cíl zvýšit, nebo ho smazat. Ukáže se jen u splněného cíle.
+   */
+  nextSteps?: {
+    onUseMoney: () => void;
+    onRaiseTarget: () => void;
+    onDelete: () => void;
+  };
 }) {
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
 
@@ -122,19 +134,56 @@ export default function SavingsGoalOverview({
       </div>
 
       {/* Řádek stavu: odhad splnění jako informační tip. */}
-      <Card as="div" edge="bleed" className="flex items-center gap-4">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-primary-subtle text-primary">
-          {/* Žárovka – řádek je informační tip (přání uživatelky). */}
-          <Lightbulb size={22} aria-hidden="true" />
-        </div>
+      <Card as="div" edge="bleed" className="flex items-start gap-4">
+        {forecast.isReached ? (
+          // Splněný cíl (SAV-9): oslava místo tipu.
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-success-subtle text-success">
+            <PartyPopper size={22} aria-hidden="true" />
+          </div>
+        ) : (
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-primary-subtle text-primary">
+            {/* Žárovka – řádek je informační tip (přání uživatelky). */}
+            <Lightbulb size={22} aria-hidden="true" />
+          </div>
+        )}
 
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 self-center">
           <p className="text-lg font-black text-foreground">{status.title}</p>
 
           {status.detail && (
             <p className="mt-0.5 text-sm font-bold text-foreground-muted">
               {status.detail}
             </p>
+          )}
+
+          {forecast.isReached && nextSteps && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                className="w-auto px-4"
+                onClick={nextSteps.onUseMoney}
+              >
+                Použít peníze
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-auto px-4"
+                onClick={nextSteps.onRaiseTarget}
+              >
+                Zvýšit cíl
+              </Button>
+
+              <Button
+                variant="danger"
+                size="sm"
+                className="w-auto px-4"
+                onClick={nextSteps.onDelete}
+              >
+                Smazat cíl
+              </Button>
+            </div>
           )}
         </div>
       </Card>

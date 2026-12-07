@@ -330,6 +330,11 @@ model SavingsGoal {
   // Připnutý cíl se ukáže na Přehledu (jeden v peněžence, rozhodnutí 20).
   pinned Boolean @default(false)
 
+  // Cílová částka, ke které už uživatel dostal gratulaci (SAV-9). Splněný
+  // cíl čeká na gratulaci, dokud tu není aspoň jeho cílová částka – po
+  // výběru a vrácení peněz se tak neopakuje, po zvýšení cíle ano.
+  celebratedTarget Decimal? @db.Decimal(12, 2)
+
   // Smazaný cíl (SAV-3) se jen skryje: jeho vklady a výběry zůstávají
   // v historii transakcí i s názvem cíle. Peníze se před smazáním
   // vyberou zpět, takže smazaný cíl je vždy prázdný.

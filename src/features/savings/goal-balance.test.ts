@@ -7,6 +7,7 @@ import {
   netSavedAmount,
   netSavedByGoal,
   netSavedInMonth,
+  awaitsCelebration,
 } from "./goal-balance";
 
 test("naspořeno je součet vkladů minus výběrů", () => {
@@ -119,4 +120,15 @@ test("odloženo v měsíci: jen pohyby s datem v měsíci, vklady − výběry",
     netSavedInMonth([{ date: "2026-12-02", amount: -800 }], "2026-12"),
     -800,
   );
+});
+
+test("splněný cíl čeká na gratulaci, dokud nebyla k jeho cílové částce", () => {
+  assert.equal(awaitsCelebration(10000, 10000, null), true);
+  assert.equal(awaitsCelebration(9999, 10000, null), false);
+  // Už oslavený: výběr a vrácení peněz gratulaci neopakuje.
+  assert.equal(awaitsCelebration(10500, 10000, 10000), false);
+  // Zvýšený cíl, znovu splněný: nová gratulace.
+  assert.equal(awaitsCelebration(15000, 15000, 10000), true);
+  // Snížený cíl po oslavě vyššího: už se neslaví.
+  assert.equal(awaitsCelebration(12000, 8000, 10000), false);
 });

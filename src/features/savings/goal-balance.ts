@@ -114,3 +114,24 @@ export function netSavedInMonth(
       .reduce((sum, movement) => sum + movement.amount, 0),
   );
 }
+
+/**
+ * Zda splněný cíl čeká na gratulaci (SAV-9): naspořeno je aspoň
+ * tolik, kolik je cílová částka, a gratulace zatím nebyla k této ani
+ * vyšší cílové částce (`celebratedTarget`). Nezáleží na tom, jak se
+ * cíl splnil – vkladem v okně, importem, pravidelným vkladem, snížením
+ * cíle nebo smazáním výběru.
+ *
+ * Výběr a vrácení peněz gratulaci neopakuje; zvýšený a znovu splněný
+ * cíl ji dostane.
+ */
+export function awaitsCelebration(
+  saved: number,
+  targetAmount: number,
+  celebratedTarget: number | null,
+): boolean {
+  return (
+    saved >= targetAmount &&
+    (celebratedTarget === null || celebratedTarget < targetAmount)
+  );
+}

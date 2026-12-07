@@ -54,6 +54,11 @@ export default function SavingsGoalDetailClient({
   const [movementToEdit, setMovementToEdit] =
     useState<SavingsContributionItem | null>(null);
 
+  // Předvyplněná částka nového pohybu („Použít peníze“, SAV-9).
+  const [newMovementAmount, setNewMovementAmount] = useState<
+    number | undefined
+  >(undefined);
+
   const [isPinPending, startPinTransition] = useTransition();
 
   const router = useRouter();
@@ -104,9 +109,10 @@ export default function SavingsGoalDetailClient({
     });
   };
 
-  const openNewMovement = (type: SavingsMovementType) => {
+  const openNewMovement = (type: SavingsMovementType, amount?: number) => {
     setMovementToEdit(null);
     setNewMovementType(type);
+    setNewMovementAmount(amount);
     setIsMovementModalOpen(true);
   };
 
@@ -204,7 +210,16 @@ export default function SavingsGoalDetailClient({
         }
       />
 
-      <SavingsGoalOverview goal={goal} forecast={data.forecast} />
+      <SavingsGoalOverview
+        goal={goal}
+        forecast={data.forecast}
+        nextSteps={{
+          // Výběr všeho předvyplněný; uživatel ho ještě potvrdí v okně.
+          onUseMoney: () => openNewMovement("withdrawal", goal.currentAmount),
+          onRaiseTarget: () => setIsGoalModalOpen(true),
+          onDelete: handleDeleteGoal,
+        }}
+      />
 
       {/* Graf vývoje nad seznamem vkladů (přání uživatelky); bez pohybů
           by ukazoval jen nuly. */}
@@ -260,6 +275,7 @@ export default function SavingsGoalDetailClient({
         walletId={walletId}
         goalId={goal.id}
         movementType={newMovementType}
+        initialAmount={movementToEdit ? undefined : newMovementAmount}
         contributionToEdit={movementToEdit}
         onDelete={
           movementToEdit

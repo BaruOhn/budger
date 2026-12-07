@@ -23,6 +23,13 @@ import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
 import { isDateOnlyString } from "@/lib/dateOnly";
 
+import { useWalletBalance } from "@/features/wallets/components/WalletBalanceProvider";
+
+import {
+  availableForDeposit,
+  depositExceedsAvailable,
+} from "../deposit-warning";
+
 import {
   getContributionDateBounds,
   getDefaultContributionDate,
@@ -54,6 +61,9 @@ interface ContributionModalProps {
   // Typ nového pohybu; při úpravě se bere z upravovaného záznamu.
   movementType: SavingsMovementType;
   contributionToEdit?: SavingsContributionItem | null;
+
+  // Předvyplněná částka nového pohybu (např. výběr všeho ze splněného cíle).
+  initialAmount?: number;
 }
 
 const TEXTS: Record<
@@ -99,6 +109,7 @@ export default function ContributionModal({
   movementType,
   contributionToEdit,
   onDelete,
+  initialAmount,
 }: ContributionModalProps) {
   /*
    * Při každém otevření vytvoříme novou
@@ -123,6 +134,7 @@ export default function ContributionModal({
       movementType={movementType}
       contributionToEdit={contributionToEdit}
       onDelete={onDelete}
+      initialAmount={initialAmount}
     />
   );
 }
@@ -136,14 +148,17 @@ function ContributionForm({
   movementType,
   contributionToEdit,
   onDelete,
+  initialAmount,
 }: ContributionFormProps) {
   const type = contributionToEdit?.type ?? movementType;
 
   const texts = TEXTS[type];
 
-  const [amount, setAmount] = useState(() =>
-    contributionToEdit ? formatAmountInput(contributionToEdit.amount) : "",
-  );
+  const [amount, setAmount] = useState(() => {
+    const preset = contributionToEdit?.amount ?? initialAmount;
+
+    return preset === undefined ? "" : formatAmountInput(preset);
+  });
 
   const [contributionDate, setContributionDate] = useState(
     () => contributionToEdit?.rawDate ?? getDefaultContributionDate(),
@@ -157,6 +172,28 @@ function ContributionForm({
   const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
 
   const [error, setError] = useState<string | null>(null);
+
+  /*
+   * Vklad vyšší než volné peníze peněženky (jen upozornění, uložit
+   * jde i tak): jde nejspíš o nezapsané peníze, např. hotovost. Mimo
+   * stránky peněženky zůstatek neznáme a neupozorňujeme.
+   */
+  const walletBalance = useWalletBalance();
+
+  const availableBalance =
+    walletBalance === null
+      ? null
+      : availableForDeposit(
+          walletBalance,
+          contributionToEdit?.type === "deposit"
+            ? contributionToEdit.amount
+            : 0,
+        );
+
+  const showsBalanceWarning =
+    type === "deposit" &&
+    availableBalance !== null &&
+    depositExceedsAvailable(parseAmountInput(amount), availableBalance);
 
   const [isPending, startTransition] = useTransition();
 
@@ -211,6 +248,7 @@ function ContributionForm({
         return;
       }
 
+      // Splněný cíl oslaví společná gratulace v layoutu (SAV-9).
       onClose();
     });
   };
@@ -303,6 +341,17 @@ function ContributionForm({
           <Field label="Částka" htmlFor="contrib-amount">
             <MoneyInput value={amount} onValueChange={setAmount} required />
           </Field>
+
+          {showsBalanceWarning && availableBalance !== null && (
+            <InlineAlert tone="info" title="Vklad je vyšší než volné peníze">
+              {availableBalance > 0
+                ? `V peněžence máš volných ${formatCurrency(availableBalance)}.`
+                : "V peněžence teď nemáš žádné volné peníze."}{" "}
+              Jde o peníze, které nemáš zapsané, třeba hotovost nebo dárek?
+              Zapiš je nejdřív jako příjem, ať zůstatek sedí. Vklad můžeš uložit
+              i tak.
+            </InlineAlert>
+          )}
 
           {error && (
             <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">

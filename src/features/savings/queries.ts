@@ -23,7 +23,11 @@ import {
 
 import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 
-import { netSavedInMonth } from "./goal-balance";
+import {
+  awaitsCelebration,
+  netSavedByGoal,
+  netSavedInMonth,
+} from "./goal-balance";
 
 import { buildGoalForecast } from "./goalForecast";
 
@@ -33,6 +37,7 @@ import type {
   SavingsContributionGroup,
   SavingsGoalDetailData,
   SavingsGoalListEntry,
+  PendingGoalCelebration,
   SavingsPageData,
 } from "./types";
 
@@ -278,4 +283,60 @@ export async function getSavingsGoalDetail(
       currentMonthKey: nowMonthKey,
     }),
   };
+}
+
+/**
+ * Splněné cíle peněženky, které čekají na gratulaci (SAV-9). Volá ji
+ * layout peněženky, takže gratulace přijde na kterékoli stránce, ať se
+ * cíl splnil jakkoli (vklad, import, pravidelný vklad, snížení cíle).
+ * Přístup k peněžence ověřil layout.
+ */
+export async function getPendingGoalCelebrations(
+  walletId: string,
+): Promise<PendingGoalCelebration[]> {
+  const goals = await prisma.savingsGoal.findMany({
+    where: { walletId, deletedAt: null },
+
+    orderBy: { createdAt: "asc" },
+
+    select: {
+      id: true,
+      name: true,
+      targetAmount: true,
+      celebratedTarget: true,
+    },
+  });
+
+  if (goals.length === 0) {
+    return [];
+  }
+
+  const totals = await prisma.transaction.groupBy({
+    by: ["savingsGoalId", "type"],
+
+    where: { savingsGoalId: { in: goals.map((goal) => goal.id) } },
+
+    _sum: { amount: true },
+  });
+
+  const savedByGoal = netSavedByGoal(
+    totals.map((row) => ({
+      savingsGoalId: row.savingsGoalId,
+      type: row.type,
+      amount: toNumber(row._sum.amount),
+    })),
+  );
+
+  return goals.flatMap((goal) => {
+    const targetAmount = toNumber(goal.targetAmount);
+
+    const celebratedTarget =
+      goal.celebratedTarget === null ? null : toNumber(goal.celebratedTarget);
+
+    const savedAmount = savedByGoal.get(goal.id) ?? 0;
+
+    return awaitsCelebration(savedAmount, targetAmount, celebratedTarget)
+      ? [{ id: goal.id, name: goal.name, targetAmount, savedAmount }]
+      : [];
+  });
 }
