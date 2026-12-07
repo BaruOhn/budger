@@ -36,31 +36,40 @@ interface BudgetForSpending {
 }
 
 /**
- * Sečte výdaje, které se do rozpočtu započítávají.
+ * Vybere výdaje, které se do rozpočtu započítávají.
  *
  * Předané transakce musí být výdaje z období rozpočtu. Započítá se ta,
  * kterou rozpočet sleduje (`budgetTracksCategory`) a nemá pro něj
  * explicitní výjimku.
  */
-export function calculateBudgetSpentAmount(
+export function filterBudgetTransactions<T extends BudgetSpendingTransaction>(
   budget: BudgetForSpending,
-  transactions: BudgetSpendingTransaction[],
-): number {
+  transactions: readonly T[],
+): T[] {
   const budgetCategoryIds = budget.categoryLimits.map(
     (limit) => limit.categoryId,
   );
 
-  const spent = transactions.reduce((sum, transaction) => {
-    if (!budgetTracksCategory(budgetCategoryIds, transaction.categoryId)) {
-      return sum;
-    }
+  return transactions.filter(
+    (transaction) =>
+      budgetTracksCategory(budgetCategoryIds, transaction.categoryId) &&
+      !transaction.budgetExclusions.some(
+        (exclusion) => exclusion.budgetId === budget.id,
+      ),
+  );
+}
 
-    const isExcluded = transaction.budgetExclusions.some(
-      (exclusion) => exclusion.budgetId === budget.id,
-    );
-
-    return isExcluded ? sum : sum + Math.abs(transaction.amount);
-  }, 0);
+/**
+ * Sečte výdaje, které se do rozpočtu započítávají (`filterBudgetTransactions`).
+ */
+export function calculateBudgetSpentAmount(
+  budget: BudgetForSpending,
+  transactions: readonly BudgetSpendingTransaction[],
+): number {
+  const spent = filterBudgetTransactions(budget, transactions).reduce(
+    (sum, transaction) => sum + Math.abs(transaction.amount),
+    0,
+  );
 
   // Součet desetinných čísel může vyjít o zlomek haléře vedle (0,1 + 0,2).
   return roundMoneyAmount(spent);

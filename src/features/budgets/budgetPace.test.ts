@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { buildBudgetPace } from "./budgetPace";
+import { buildBudgetPace, describeDailyAllowance } from "./budgetPace";
 
 test("aktuální měsíc: plán k dnešku a na den se počítají i s dneškem", () => {
   const pace = buildBudgetPace({
@@ -67,4 +67,37 @@ test("vyčerpaný limit nemá útratu na den", () => {
   assert.equal(pace.perDayRemaining, null);
   // Plán k 5. dni: 1 000 × 5 / 31 = 161,29 Kč.
   assert.equal(pace.aheadOfPace, 1038.71);
+});
+
+test("věta o tempu jen v aktuálním měsíci se zbývajícími penězi", () => {
+  const current = buildBudgetPace({
+    monthKey: "2026-12",
+    total: 3100,
+    transactions: [{ date: "2026-12-01", amount: 100 }],
+    today: "2026-12-07",
+  });
+
+  // 3 000 Kč na 25 dní (7. až 31. prosince).
+  assert.match(
+    describeDailyAllowance(current) ?? "",
+    /^Do konce měsíce můžeš utrácet ještě 120\sKč za den\.$/,
+  );
+
+  const overspent = buildBudgetPace({
+    monthKey: "2026-12",
+    total: 100,
+    transactions: [{ date: "2026-12-01", amount: 150 }],
+    today: "2026-12-07",
+  });
+
+  assert.equal(describeDailyAllowance(overspent), null);
+
+  const past = buildBudgetPace({
+    monthKey: "2026-11",
+    total: 100,
+    transactions: [],
+    today: "2026-12-07",
+  });
+
+  assert.equal(describeDailyAllowance(past), null);
 });

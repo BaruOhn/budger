@@ -1,4 +1,5 @@
 import { roundMoneyAmount } from "@/lib/amount";
+import { formatCurrency } from "@/lib/formatters";
 import type { DateOnlyString } from "@/lib/dateOnly";
 import type { MonthKey } from "@/lib/history/period";
 
@@ -87,4 +88,17 @@ export function buildBudgetPace({
         ? roundMoneyAmount(remaining / (dayCount - elapsedDays + 1))
         : null,
   };
+}
+
+/**
+ * Věta o tempu na dlaždici rozpočtu: kolik jde v aktuálním měsíci
+ * utratit na každý zbývající den. Mimo aktuální měsíc nebo při
+ * vyčerpaném limitu `null` – stav pak ukazuje text „zbývá / překročeno“.
+ */
+export function describeDailyAllowance(pace: BudgetPace): string | null {
+  if (pace.period !== "current" || pace.perDayRemaining === null) {
+    return null;
+  }
+
+  return `Do konce měsíce můžeš utrácet ještě ${formatCurrency(pace.perDayRemaining)} za den.`;
 }

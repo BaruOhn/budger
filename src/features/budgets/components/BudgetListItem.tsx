@@ -6,14 +6,22 @@ import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
-import { roundMoneyAmount } from "@/lib/amount";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
-import { BudgetItem } from "../types";
 import { HEADING } from "@/components/ui/headings";
 
+import { describeDailyAllowance } from "../budgetPace";
+import { getBudgetRemainingLabel } from "../budgetRemainingLabel";
+import { BudgetItem } from "../types";
+
+/**
+ * Karta rozpočtu na stránce Rozpočty. Nahoře název (a odznak připnutí),
+ * pod ním vlevo utracená částka z limitu a vpravo kolik zbývá, lišta
+ * čerpání a věta o tempu: kolik jde do konce měsíce utratit na den.
+ * Klik kamkoli otevře detail rozpočtu (rozhodnutí 27).
+ */
 export default function BudgetListItem({
   budget,
   walletId,
@@ -23,12 +31,13 @@ export default function BudgetListItem({
 }) {
   const progress = calculatePercentage(budget.spentAmount, budget.totalAmount);
 
-  /*
-   * Červená jen pro problém (rozhodnutí 19): až překročený limit, ne už
-   * blízko něj. Procenta jsou oříznutá na 100, proto se porovnávají částky.
-   */
-  const isOverLimit =
-    roundMoneyAmount(budget.spentAmount - budget.totalAmount) > 0;
+  // „zbývá 3 800 Kč“, „vyčerpáno“, nebo „překročeno o …“ (červeně).
+  const remaining = getBudgetRemainingLabel(
+    budget.spentAmount,
+    budget.totalAmount,
+  );
+
+  const dailyAllowance = describeDailyAllowance(budget.pace);
 
   return (
     <Card
@@ -38,67 +47,73 @@ export default function BudgetListItem({
       padding="none"
       className="group relative overflow-hidden"
     >
-      <div className="px-5 py-6 md:px-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            {/*
-             * Název jako nadpis karty, ne verzálkami (R3). Odkaz na detail
-             * je roztažený přes celou kartu (rozhodnutí 27).
-             */}
-            <h2 className={cn(HEADING.card, "truncate")}>
-              <Link
-                href={`/${walletId}/rozpocty/${budget.id}`}
-                className={ITEM_STRETCHED_CLASS}
-              >
-                {budget.name}
-              </Link>
-            </h2>
+      <div className="flex flex-col gap-4 px-5 py-6 md:px-8">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          {/*
+           * Název jako nadpis karty, ne verzálkami (R3). Odkaz na detail
+           * je roztažený přes celou kartu (rozhodnutí 27).
+           */}
+          <h2 className={cn(HEADING.card, "min-w-0 truncate")}>
+            <Link
+              href={`/${walletId}/rozpocty/${budget.id}`}
+              className={ITEM_STRETCHED_CLASS}
+            >
+              {budget.name}
+            </Link>
+          </h2>
 
-            {/*
-             * Připnutí je vidět stále jako odznak. Při najetí karta
-             * dostane `surface-hover` (stejná barva jako `primary-subtle`),
-             * odznak proto přepne na `badge-hover` a nesplyne.
-             */}
-            {budget.pinned && (
-              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary transition-colors group-hover:bg-badge-hover group-hover:text-badge-hover-primary">
-                <Pin size={12} aria-hidden="true" />
-                Na Přehledu
-              </p>
-            )}
-
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-              <p className="text-3xl font-black tracking-tight text-foreground">
-                {formatCurrency(budget.spentAmount)}
-              </p>
-
-              {/*
-               * Velké číslo je utracená částka, ne zbývající.
-               */}
-              <p className="text-sm font-bold text-foreground-muted">
-                utraceno z {formatCurrency(budget.totalAmount)}
-              </p>
-            </div>
-          </div>
+          {/*
+           * Připnutí je vidět stále jako odznak. Při najetí karta
+           * dostane `surface-hover` (stejná barva jako `primary-subtle`),
+           * odznak proto přepne na `badge-hover` a nesplyne.
+           */}
+          {budget.pinned && (
+            <p className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary transition-colors group-hover:bg-badge-hover group-hover:text-badge-hover-primary">
+              <Pin size={12} aria-hidden="true" />
+              Na Přehledu
+            </p>
+          )}
         </div>
 
-        <div className="mt-6">
-          <div className="mb-2 flex justify-between text-xs font-bold text-foreground-muted">
-            <span>Stav čerpání</span>
-
-            <span className={cn(isOverLimit && "text-danger")}>
-              {progress} %
+        {/* Vlevo utraceno z limitu, vpravo kolik zbývá. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            {/* Velké číslo je utracená částka, ne zbývající (FE-20). */}
+            <span className="text-3xl font-black tracking-tight text-foreground">
+              {formatCurrency(budget.spentAmount)}
             </span>
-          </div>
 
-          <ProgressBar
-            value={progress}
-            tone={isOverLimit ? "danger" : "default"}
-            className="h-3"
-          />
+            <span className="text-sm font-bold text-foreground-muted">
+              utraceno z {formatCurrency(budget.totalAmount)}
+              <span className="sr-only"> ({progress} %)</span>
+            </span>
+          </p>
+
+          {/* Červená jen pro problém (rozhodnutí 19): překročený limit. */}
+          <p
+            className={cn(
+              "text-sm font-black first-letter:uppercase",
+              remaining.isOver ? "text-danger" : "text-foreground",
+            )}
+          >
+            {remaining.text}
+          </p>
         </div>
+
+        <ProgressBar
+          value={progress}
+          tone={remaining.isOver ? "danger" : "default"}
+          className="h-3"
+        />
+
+        {dailyAllowance && (
+          <p className="text-sm font-bold text-foreground-muted">
+            {dailyAllowance}
+          </p>
+        )}
 
         {budget.note && (
-          <p className="mt-4 text-sm font-bold italic text-foreground-muted">
+          <p className="text-sm font-bold italic text-foreground-muted">
             {budget.note}
           </p>
         )}

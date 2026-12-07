@@ -21,7 +21,10 @@ import { formatMonthKey } from "@/lib/charts/monthChartFormat";
 
 import { buildBudgetCarryOver } from "./budgetCarryOver";
 import { buildBudgetPace } from "./budgetPace";
-import { calculateBudgetSpentAmount } from "./budgetSpending";
+import {
+  calculateBudgetSpentAmount,
+  filterBudgetTransactions,
+} from "./budgetSpending";
 
 import type {
   BudgetCategoryDetail,
@@ -116,6 +119,9 @@ export async function getBudgetsPageData({
           amount: true,
           categoryId: true,
 
+          // Datum kvůli tempu čerpání (kolik zbývá na den).
+          date: true,
+
           budgetExclusions: { select: { budgetId: true } },
         },
       }),
@@ -148,6 +154,10 @@ export async function getBudgetsPageData({
   // Výdaje mají vždy kategorii; filtr to jen potvrdí TypeScriptu.
   const expenses = withNumberAmounts(transactionsDb.filter(hasCategory));
 
+  const monthKey = utcDateToMonthKey(period.start);
+
+  const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+
   const budgets: BudgetItem[] = budgetsDb.map((budget) => {
     const categoryLimits: Record<string, number> = {};
 
@@ -157,15 +167,30 @@ export async function getBudgetsPageData({
 
     const spentAmount = calculateBudgetSpentAmount(budget, expenses);
 
+    const totalAmount = toNumber(budget.totalAmount);
+
     return {
       id: budget.id,
       name: budget.name,
 
       pinned: budget.pinned,
 
-      totalAmount: toNumber(budget.totalAmount),
+      totalAmount,
 
       spentAmount,
+
+      // Tempo čerpání: kolik zbývá na každý zbývající den měsíce.
+      pace: buildBudgetPace({
+        monthKey,
+        total: totalAmount,
+        transactions: filterBudgetTransactions(budget, expenses).map(
+          (transaction) => ({
+            date: utcDateToDateOnly(transaction.date),
+            amount: Math.abs(transaction.amount),
+          }),
+        ),
+        today,
+      }),
 
       note: budget.note ?? "",
 

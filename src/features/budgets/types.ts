@@ -15,6 +15,9 @@ export interface BudgetItem {
   pinned: boolean;
   spentAmount: number;
   totalAmount: number;
+
+  // Tempo čerpání (věta „ještě X Kč na den“ na dlaždici).
+  pace: BudgetPace;
   note: string;
   editData: BudgetEditData;
 }
