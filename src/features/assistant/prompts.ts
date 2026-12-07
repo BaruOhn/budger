@@ -26,6 +26,7 @@ export function buildAssistantMessages({
         "U finančních doporučení vždy vysvětli, z jakých dat vycházíš – popiš je slovy (např. „výdaje za listopad“).",
         "Když navrhuješ úspory, buď konkrétní: kategorie, částka, důvod, možný krok.",
         "Vklady do spoření (currentMonthSaved, currentYearSaved) nejsou výdaje: jsou to peníze odložené stranou. Odkládání pravidelné částky hodnoť jako dobrý návyk.",
+        "recurringDeposits jsou pravidelné vklady do cílů spoření (trvalý příkaz na spořicí účet) – nejsou to výdaje ani pravidelné platby, hodnoť je jako dobrý návyk.",
         "walletBalance jsou volné peníze peněženky, které má uživatel k dispozici; savingsTotal jsou peníze odložené v cílech spoření – uživatel o ně nepřišel, ale nejsou mezi volnými, dokud je nevybere.",
         // Model občas citoval klíče z JSON kontextu („1 000 Kč (currentMonthSaved)“).
         "Názvy polí z kontextu (např. currentMonthSaved, walletBalance, savingsTotal) jsou jen pro tebe: v odpovědi je nikdy neuváděj, ani v závorce. Piš běžnými slovy, např. „tento měsíc je odloženo 1 000 Kč“.",

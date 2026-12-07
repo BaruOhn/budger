@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
 import { formatCurrency } from "@/lib/formatters";
 import type { SavingsMovementType } from "@/lib/transaction-type";
+import { pauseRecurringTransaction } from "@/features/recurring-transactions/actions";
 
 import {
   deleteSavingsGoal,
@@ -25,6 +26,7 @@ import ContributionModal from "./ContributionModal";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
 import SavingsContributionList from "./SavingsContributionList";
 import SavingsGoalHistoryCard from "./SavingsGoalHistoryCard";
+import GoalRecurringDepositLink from "./GoalRecurringDepositLink";
 import SavingsGoalOverview from "./SavingsGoalOverview";
 
 /**
@@ -107,6 +109,29 @@ export default function SavingsGoalDetailClient({
       setIsGoalModalOpen(false);
       router.replace(`/${walletId}/sporeni`);
     });
+  };
+
+  // Pozastavení pravidelného vkladu splněného cíle (SAV-6).
+  const pauseRecurringDeposit = async () => {
+    const deposit = goal.recurringDeposit;
+
+    if (!deposit) {
+      return;
+    }
+
+    const result = await pauseRecurringTransaction(walletId, deposit.id);
+
+    if (!result.ok) {
+      await dialog.alert({
+        title: "Pravidelný vklad se nepodařilo pozastavit",
+        description: result.error,
+        tone: "danger",
+      });
+
+      return;
+    }
+
+    router.refresh();
   };
 
   const openNewMovement = (type: SavingsMovementType, amount?: number) => {
@@ -218,7 +243,19 @@ export default function SavingsGoalDetailClient({
           onUseMoney: () => openNewMovement("withdrawal", goal.currentAmount),
           onRaiseTarget: () => setIsGoalModalOpen(true),
           onDelete: handleDeleteGoal,
+
+          // Pravidelný vklad po splnění pokračuje; jde ho tu pozastavit (SAV-6).
+          onPauseRecurringDeposit:
+            goal.recurringDeposit?.status === "ACTIVE"
+              ? pauseRecurringDeposit
+              : undefined,
         }}
+        amountAddon={
+          <GoalRecurringDepositLink
+            walletId={walletId}
+            deposit={goal.recurringDeposit}
+          />
+        }
       />
 
       {/* Graf vývoje nad seznamem vkladů (přání uživatelky); bez pohybů

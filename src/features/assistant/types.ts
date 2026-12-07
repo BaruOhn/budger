@@ -93,4 +93,13 @@ export interface AssistantWalletContext {
     nextDate: string;
     categoryName: string;
   }[];
+
+  // Pravidelné vklady do cílů spoření (SAV-6) – nejsou to výdaje.
+  recurringDeposits: {
+    goalName: string;
+    amount: number;
+    frequency: string;
+    status: string;
+    nextDate: string;
+  }[];
 }

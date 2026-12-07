@@ -54,9 +54,13 @@ export default function BudgetListItem({
               </Link>
             </h2>
 
-            {/* Připnutí je vidět stále jako odznak. */}
+            {/*
+             * Připnutí je vidět stále jako odznak. Při najetí karta
+             * dostane `surface-hover` (stejná barva jako `primary-subtle`),
+             * odznak proto přepne na `badge-hover` a nesplyne.
+             */}
             {budget.pinned && (
-              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary">
+              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary transition-colors group-hover:bg-badge-hover group-hover:text-badge-hover-primary">
                 <Pin size={12} aria-hidden="true" />
                 Na Přehledu
               </p>

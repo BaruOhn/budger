@@ -88,3 +88,23 @@ test("dnešní termín se nepočítá a datum ukončení se respektuje", () => {
     ],
   );
 });
+
+test("pravidelný vklad je v seznamu, ale má vlastní součet – není to výdaj", () => {
+  const result = buildUpcomingPayments(
+    [
+      plan({ id: "najem", amount: 15000 }),
+      plan({ id: "rezerva", type: "deposit", amount: 2000 }),
+    ],
+    TODAY,
+  );
+
+  assert.deepEqual(
+    result.items.map((item) => [item.planId, item.type]),
+    [
+      ["najem", "expense"],
+      ["rezerva", "deposit"],
+    ],
+  );
+  assert.equal(result.expenseTotal, 15000);
+  assert.equal(result.depositTotal, 2000);
+});

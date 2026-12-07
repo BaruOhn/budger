@@ -15,7 +15,7 @@ import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 import { parseTransactionType } from "@/lib/transaction-type";
 
-import { buildUpcomingPayments } from "./upcomingPayments";
+import { buildUpcomingPayments, type UpcomingPlan } from "./upcomingPayments";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
@@ -167,8 +167,8 @@ export async function getDashboardData({
     // Aktivní pravidelné platby pro kartu Nadcházející platby.
     showUpcoming
       ? prisma.recurringTransaction.findMany({
-          // Pravidelné vklady do spoření se doplní v druhé části SAV-6.
-          where: { walletId, status: "ACTIVE", savingsGoalId: null },
+          // I pravidelné vklady do spoření (SAV-6), cíl smazaný být nemůže.
+          where: { walletId, status: "ACTIVE" },
 
           select: {
             id: true,
@@ -180,6 +180,7 @@ export async function getDashboardData({
             nextDate: true,
             endsAt: true,
             category: { select: { icon: true, color: true } },
+            savingsGoal: { select: { name: true, icon: true, color: true } },
           },
         })
       : [],
@@ -339,8 +340,28 @@ export async function getDashboardData({
 
     upcomingPayments: showUpcoming
       ? buildUpcomingPayments(
-          // Dotaz vrací jen plány s kategorií; podmínka je pro TypeScript.
-          upcomingPlans.flatMap((plan) => {
+          upcomingPlans.flatMap((plan): UpcomingPlan[] => {
+            // Pravidelný vklad: jméno, ikona a barva cíle (SAV-6).
+            if (plan.savingsGoal) {
+              return [
+                {
+                  id: plan.id,
+                  name: `Vklad do: ${plan.savingsGoal.name}`,
+                  amount: toNumber(plan.amount),
+                  type: "deposit",
+                  frequency: plan.frequency,
+                  anchorDate: plan.anchorDate,
+                  nextDate: plan.nextDate,
+                  endsAt: plan.endsAt,
+                  categoryIcon: isCategoryIconId(plan.savingsGoal.icon)
+                    ? plan.savingsGoal.icon
+                    : "savings",
+                  categoryColor: plan.savingsGoal.color,
+                },
+              ];
+            }
+
+            // Příjem a výdaj mají kategorii vždy (CHECK); podmínka je pro TypeScript.
             if (!plan.category) {
               return [];
             }

@@ -14,6 +14,8 @@
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-hover: var(--surface-hover);
   --color-surface-active: var(--surface-active);
+  --color-badge-hover: var(--badge-hover);
+  --color-badge-hover-primary: var(--badge-hover-primary);
   --color-overlay: var(--overlay);
 
   /* Text */
@@ -87,6 +89,13 @@
   --surface-subtle: #ececf4;
   --surface-hover: #ebeaff;
   --surface-active: #e2e1ed;
+  /*
+   * Odznak na kartě při najetí: karta dostane `surface-hover` (stejná
+   * barva jako `primary-subtle`), odznak proto o stupeň ztmavne
+   * (1,14 : 1 proti kartě). Fialový text je o stupeň tmavší (4,8 : 1).
+   */
+  --badge-hover: #dddbf7;
+  --badge-hover-primary: #5b5798;
   --overlay: rgb(31 31 37 / 0.36);
 
   /* Text */
@@ -174,6 +183,9 @@
   --surface-subtle: #29292f;
   --surface-hover: #393940;
   --surface-active: #43434c;
+  /* V tmavém motivu odznak při najetí dostane klidný podklad karty. */
+  --badge-hover: var(--surface);
+  --badge-hover-primary: var(--primary);
   --overlay: rgb(0 0 0 / 0.64);
 
   /* Text */

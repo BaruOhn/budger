@@ -22,6 +22,7 @@ import {
 } from "@/lib/transaction-type";
 
 import { isCategoryIconId } from "@/features/categories/category-icon-preset";
+import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
 
 import {
   awaitsCelebration,
@@ -55,6 +56,12 @@ interface GoalRow {
   pinned: boolean;
   targetAmount: Parameters<typeof toNumber>[0];
   createdAt: Date;
+  recurringDeposit: {
+    id: string;
+    amount: Parameters<typeof toNumber>[0];
+    frequency: string;
+    status: string;
+  } | null;
 }
 
 const GOAL_SELECT = {
@@ -65,6 +72,9 @@ const GOAL_SELECT = {
   targetAmount: true,
   pinned: true,
   createdAt: true,
+  recurringDeposit: {
+    select: { id: true, amount: true, frequency: true, status: true },
+  },
 } as const;
 
 function currentMonthKey(): MonthKey {
@@ -110,6 +120,19 @@ function summarizeGoal(
       pinned: goalDb.pinned,
       currentAmount,
       targetAmount,
+
+      recurringDeposit: goalDb.recurringDeposit
+        ? {
+            id: goalDb.recurringDeposit.id,
+            amount: toNumber(goalDb.recurringDeposit.amount),
+            frequency: parseRecurrenceFrequency(
+              goalDb.recurringDeposit.frequency,
+            ),
+            // Skončený plán se maže, v databázi je jen aktivní a pozastavený.
+            status:
+              goalDb.recurringDeposit.status === "PAUSED" ? "PAUSED" : "ACTIVE",
+          }
+        : null,
     },
 
     forecast: buildGoalForecast({

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Lightbulb, PartyPopper } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -69,9 +71,13 @@ export default function SavingsGoalOverview({
   goal,
   forecast,
   nextSteps,
+  amountAddon,
 }: {
   goal: SavingsGoal;
   forecast: GoalForecast;
+
+  // Obsah pod částkou a procenty (štítek pravidelného vkladu, SAV-6).
+  amountAddon?: ReactNode;
 
   /*
    * Co dál se splněným cílem (SAV-9): peníze použít (vybrat vše),
@@ -81,6 +87,9 @@ export default function SavingsGoalOverview({
     onUseMoney: () => void;
     onRaiseTarget: () => void;
     onDelete: () => void;
+
+    // Jen když cíl má aktivní pravidelný vklad (SAV-6).
+    onPauseRecurringDeposit?: () => void;
   };
 }) {
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
@@ -118,11 +127,8 @@ export default function SavingsGoalOverview({
           </div>
         </ProgressRing>
 
-        <p className="mt-6 text-base font-bold text-foreground-muted">
-          Naspořeno {progress} %
-        </p>
-
-        <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
+        {/* Částka nahoře, procenta pod ní jako podnadpis (přání uživatelky). */}
+        <p className="mt-6 flex flex-wrap items-baseline justify-center gap-x-2">
           <span className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
             {formatCurrency(goal.currentAmount)}
           </span>
@@ -131,6 +137,12 @@ export default function SavingsGoalOverview({
             / {formatCurrency(goal.targetAmount)}
           </span>
         </p>
+
+        <p className="mt-1 text-base font-bold text-foreground-muted">
+          Naspořeno {progress} %
+        </p>
+
+        {amountAddon && <div className="mt-4">{amountAddon}</div>}
       </div>
 
       {/* Řádek stavu: odhad splnění jako informační tip. */}
@@ -174,6 +186,17 @@ export default function SavingsGoalOverview({
               >
                 Zvýšit cíl
               </Button>
+
+              {nextSteps.onPauseRecurringDeposit && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-auto px-4"
+                  onClick={nextSteps.onPauseRecurringDeposit}
+                >
+                  Pozastavit pravidelný vklad
+                </Button>
+              )}
 
               <Button
                 variant="danger"

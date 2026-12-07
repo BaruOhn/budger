@@ -3,6 +3,10 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import { getDefaultColor } from "@/lib/defaultColors";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
+import { formatCurrency } from "@/lib/formatters";
+import type { RecurrenceFrequency } from "@/features/recurring-transactions/types";
+
+import type { GoalRecurringDeposit } from "./types";
 
 /*
  * Jak se vklad a výběr zobrazí mezi transakcemi. Kategorii nemají,
@@ -45,4 +49,23 @@ export function savingsMovementSubtitle({
       : SAVINGS_MOVEMENT_LABELS[type];
 
   return goalDeleted ? `${subtitle} · smazaný cíl` : subtitle;
+}
+
+const FREQUENCY_ADVERBS: Record<RecurrenceFrequency, string> = {
+  daily: "denně",
+  weekly: "týdně",
+  monthly: "měsíčně",
+  yearly: "ročně",
+};
+
+/**
+ * Krátký popis pravidelného vkladu cíle (SAV-6), např. „2 000 Kč
+ * měsíčně“; pozastavený plán jen „Pozastaveno“.
+ */
+export function recurringDepositLabel(deposit: GoalRecurringDeposit): string {
+  if (deposit.status === "PAUSED") {
+    return "Pozastaveno";
+  }
+
+  return `${formatCurrency(deposit.amount)} ${FREQUENCY_ADVERBS[deposit.frequency]}`;
 }

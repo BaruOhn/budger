@@ -12,7 +12,14 @@ import type { TransactionType } from "@/lib/transaction-type";
  * pravidelných plateb od zítřka na 30 dní dopředu, seřazené podle data.
  * Dnešní a starší termíny už jsou vytvořené transakce, proto se
  * nezapočítávají.
+ *
+ * Pravidelné vklady do spoření (SAV-6) jsou v seznamu také (peníze
+ * z volných odejdou), ale mají vlastní součet – nejsou to výdaje
+ * (rozhodnutí 2).
  */
+
+// Typ termínu: příjem, výdaj, nebo vklad do spoření.
+export type UpcomingPaymentType = TransactionType | "deposit";
 
 export const UPCOMING_DAYS = 30;
 
@@ -25,7 +32,7 @@ export interface UpcomingPlan {
   id: string;
   name: string;
   amount: number;
-  type: TransactionType;
+  type: UpcomingPaymentType;
   frequency: string;
   anchorDate: Date;
   nextDate: Date;
@@ -40,7 +47,7 @@ export interface UpcomingPayment {
   name: string;
   date: DateOnlyString;
   amount: number;
-  type: TransactionType;
+  type: UpcomingPaymentType;
   icon: CategoryIconId;
   color: string;
 }
@@ -53,6 +60,9 @@ export interface UpcomingPayments {
   totalCount: number;
   expenseTotal: number;
   incomeTotal: number;
+
+  // Vklady do spoření zvlášť – nejsou to výdaje.
+  depositTotal: number;
 }
 
 /** `today` je půlnoc UTC dnešního dne v časovém pásmu aplikace. */
@@ -100,7 +110,7 @@ export function buildUpcomingPayments(
       a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "cs"),
   );
 
-  const sum = (type: TransactionType) =>
+  const sum = (type: UpcomingPaymentType) =>
     roundMoneyAmount(
       all
         .filter((payment) => payment.type === type)
@@ -112,5 +122,6 @@ export function buildUpcomingPayments(
     totalCount: all.length,
     expenseTotal: sum("expense"),
     incomeTotal: sum("income"),
+    depositTotal: sum("deposit"),
   };
 }

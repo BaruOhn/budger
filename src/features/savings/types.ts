@@ -7,6 +7,11 @@ import type { GoalHistoryMonth } from "./goalHistory";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
+import type {
+  RecurrenceFrequency,
+  RecurringTransactionStatus,
+} from "@/features/recurring-transactions/types";
+
 export interface SavingsGoal {
   id: string;
   name: string;
@@ -19,6 +24,16 @@ export interface SavingsGoal {
   // Vzhled cíle jako u kategorie (rozhodnutí 23, S1b).
   icon: CategoryIconId;
   color: string;
+
+  // Pravidelný vklad do cíle (SAV-6), nanejvýš jeden.
+  recurringDeposit: GoalRecurringDeposit | null;
+}
+
+export interface GoalRecurringDeposit {
+  id: string;
+  amount: number;
+  frequency: RecurrenceFrequency;
+  status: RecurringTransactionStatus;
 }
 
 // Vklad nebo výběr v seznamu pohybů cíle.

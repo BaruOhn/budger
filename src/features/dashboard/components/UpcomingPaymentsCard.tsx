@@ -17,7 +17,8 @@ import {
 
 /**
  * Nadcházející pravidelné platby (UX2-5): nejbližší termíny v příštích
- * 30 dnech a pod nimi součet výdajů a příjmů za celé období. Nezávisí
+ * 30 dnech (i pravidelné vklady do spoření) a pod nimi součty výdajů,
+ * příjmů a vkladů za celé období. Nezávisí
  * na vybraném měsíci – vždy se dívá od dneška dopředu. Šipka vede na
  * záložku Pravidelné platby.
  */
@@ -88,11 +89,19 @@ export function UpcomingPaymentsCard({
                 </p>
               </div>
 
-              {/* Příjem zeleně se „+“, výdaj běžně s „−“ (rozhodnutí 19). */}
+              {/*
+               * Příjem zeleně se „+“, výdaj běžně s „−“ (rozhodnutí 19),
+               * vklad do spoření modře s „−“ jako v Transakcích (SAV-4):
+               * z volných peněz odejde, ale není to výdaj.
+               */}
               <p
                 className={cn(
                   "shrink-0 whitespace-nowrap text-sm font-black",
-                  isIncome ? "text-success" : "text-foreground",
+                  isIncome
+                    ? "text-success"
+                    : payment.type === "deposit"
+                      ? "text-info"
+                      : "text-foreground",
                 )}
               >
                 {isIncome ? "+ " : "− "}
@@ -126,6 +135,16 @@ export function UpcomingPaymentsCard({
             Přijde{" "}
             <span className="text-success">
               + {formatCurrency(upcoming.incomeTotal)}
+            </span>
+          </span>
+        )}
+
+        {/* Vklady zvlášť, nejsou součástí „Odejde“ (rozhodnutí 2, SAV-6). */}
+        {upcoming.depositTotal > 0 && (
+          <span>
+            Do spoření{" "}
+            <span className="text-info">
+              {formatCurrency(upcoming.depositTotal)}
             </span>
           </span>
         )}
