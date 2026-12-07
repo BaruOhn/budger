@@ -155,6 +155,16 @@ export async function getSavingsGoals(
 ): Promise<SavingsPageData> {
   await requireWalletAccess(walletId);
 
+  return loadSavingsGoals(walletId);
+}
+
+/**
+ * Načte cíle se součty a odhadem splnění bez kontroly přístupu – tu
+ * musí udělat volající (stránka Spoření, kontext asistenta přes API).
+ */
+export async function loadSavingsGoals(
+  walletId: string,
+): Promise<SavingsPageData> {
   const goalsDb = await prisma.savingsGoal.findMany({
     where: { walletId, deletedAt: null },
 

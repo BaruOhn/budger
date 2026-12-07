@@ -13,8 +13,20 @@ import type { AssistantModelMessage } from "./types";
 
 const DEFAULT_TIMEOUT_SECONDS = 60;
 
+/*
+ * Nejvyšší počet tokenů odpovědi. U „přemýšlejících“ modelů (např.
+ * DeepSeek) se do limitu počítá i jejich skryté uvažování: s dřívějším
+ * limitem 1 600 ho model u delší konverzace vyčerpal na uvažování
+ * a vrátil prázdný text (finish_reason „length“). Platí se jen za
+ * skutečně vygenerované tokeny, vyšší limit sám nic nestojí.
+ */
+const DEFAULT_MAX_TOKENS = 4000;
+
 interface ChatCompletionResponse {
-  choices?: { message?: { content?: string | null } }[];
+  choices?: {
+    finish_reason?: string | null;
+    message?: { content?: string | null };
+  }[];
 }
 
 interface AiConfig {
@@ -22,6 +34,7 @@ interface AiConfig {
   apiKey: string | undefined;
   model: string;
   timeoutMs: number;
+  maxTokens: number;
 }
 
 /**
@@ -38,6 +51,8 @@ function getAiConfig(): AiConfig | null {
 
   const timeoutSeconds = Number(process.env.AI_TIMEOUT_SECONDS);
 
+  const maxTokens = Number(process.env.AI_MAX_TOKENS);
+
   return {
     // Koncové lomítko by vedlo na adresu „…/v1//chat/completions“.
     baseUrl: baseUrl.replace(/\/+$/, ""),
@@ -47,6 +62,10 @@ function getAiConfig(): AiConfig | null {
       (Number.isFinite(timeoutSeconds) && timeoutSeconds > 0
         ? timeoutSeconds
         : DEFAULT_TIMEOUT_SECONDS) * 1000,
+    maxTokens:
+      Number.isInteger(maxTokens) && maxTokens > 0
+        ? maxTokens
+        : DEFAULT_MAX_TOKENS,
   };
 }
 
@@ -91,7 +110,7 @@ export async function askAssistantModel(
         model: config.model,
         messages,
         temperature: 0.25,
-        max_tokens: 1600,
+        max_tokens: config.maxTokens,
       }),
 
       // Bez limitu by požadavek při výpadku poskytovatele visel donekonečna.
@@ -129,17 +148,26 @@ export async function askAssistantModel(
 
   const data = (await response.json()) as ChatCompletionResponse;
 
-  const content = data.choices?.[0]?.message?.content?.trim();
+  const choice = data.choices?.[0];
+
+  const content = choice?.message?.content?.trim();
 
   if (!content) {
+    // Model narazil na limit tokenů dřív, než začal psát odpověď.
+    const hitTokenLimit = choice?.finish_reason === "length";
+
     console.error(
-      "[AI_CLIENT] Empty response",
+      hitTokenLimit
+        ? `[AI_CLIENT] Empty response, token limit ${config.maxTokens} reached (raise AI_MAX_TOKENS)`
+        : "[AI_CLIENT] Empty response",
       JSON.stringify(data).slice(0, 500),
     );
 
     throw new ApiError(
       502,
-      "Asistent vrátil prázdnou odpověď. Zkus to prosím znovu.",
+      hitTokenLimit
+        ? "Asistent nestihl odpověď dopsat. Zkus otázku zkrátit nebo začít novou konverzaci."
+        : "Asistent vrátil prázdnou odpověď. Zkus to prosím znovu.",
     );
   }
 

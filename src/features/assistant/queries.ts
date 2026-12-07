@@ -8,23 +8,33 @@ import { toNumber, withNumberAmounts } from "@/lib/decimal";
  * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
  */
 import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
-import { utcDateToDateOnly } from "@/lib/dateOnly";
-import { resolveHistoryPeriod } from "@/lib/history/period";
+import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/dateOnly";
+import { HISTORY_TIME_ZONE, resolveHistoryPeriod } from "@/lib/history/period";
 import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
-import { calculateBudgetSpentAmount } from "@/features/budgets/budgetSpending";
-
+import { buildBudgetPace } from "@/features/budgets/budgetPace";
 import {
-  netSavedAmount,
-  netSavedByGoal,
-} from "@/features/savings/goal-balance";
-
+  calculateBudgetSpentAmount,
+  filterBudgetTransactions,
+} from "@/features/budgets/budgetSpending";
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  shiftMonthKey,
+} from "@/features/dashboard/trend";
+import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
+import { netSavedAmount } from "@/features/savings/goal-balance";
+import { loadSavingsGoals } from "@/features/savings/queries";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
+import { buildMonthlyHistory, monthlyEquivalent } from "./context-helpers";
 import type {
-  AssistantCategoryExpense,
+  AssistantCategoryBreakdown,
+  AssistantCategoryTotal,
   AssistantConversationDetail,
   AssistantConversationListItem,
+  AssistantNoteGroup,
+  AssistantTagTotal,
   AssistantWalletContext,
 } from "./types";
 import {
@@ -33,22 +43,148 @@ import {
   mapConversationListItem,
 } from "./utils";
 
-const LARGEST_EXPENSES_COUNT = 8;
+// Kolik měsíců vývoje model dostane (jako graf na Přehledu).
+const HISTORY_MONTH_COUNT = 12;
 
-function sumOfType(
-  rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
-  type: TransactionType,
-): number {
+// Kolik skupin výdajů se stejnou poznámkou model dostane.
+const NOTE_GROUP_COUNT = 15;
+
+type DateRange = { gte: Date; lt: Date };
+
+type TotalRow = { type: string; _sum: { amount: Prisma.Decimal | null } };
+
+function sumOfType(rows: TotalRow[], type: TransactionType): number {
   return toNumber(rows.find((row) => row.type === type)?._sum.amount);
 }
 
 // Odloženo za období: vklady minus výběry ze spoření.
-function savedOfTotals(
-  rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
-): number {
+function savedOfTotals(rows: TotalRow[]): number {
   return netSavedAmount(
     rows.map((row) => ({ type: row.type, amount: toNumber(row._sum.amount) })),
   );
+}
+
+// Příjmy a výdaje podle kategorií za období (sčítá databáze).
+function groupByCategory(walletId: string, date: DateRange) {
+  return prisma.transaction.groupBy({
+    by: ["categoryId", "type"],
+    where: { walletId, date, type: { in: ["income", "expense"] } },
+    _sum: { amount: true },
+    _count: { _all: true },
+  });
+}
+
+function toCategoryBreakdown(
+  rows: Awaited<ReturnType<typeof groupByCategory>>,
+  categoryNameById: ReadonlyMap<string, string>,
+): AssistantCategoryBreakdown {
+  const ofType = (type: TransactionType): AssistantCategoryTotal[] =>
+    rows
+      .flatMap((row) => {
+        const categoryName =
+          row.type === type && row.categoryId !== null
+            ? categoryNameById.get(row.categoryId)
+            : undefined;
+
+        return categoryName
+          ? [
+              {
+                categoryName,
+                amount: toNumber(row._sum.amount),
+                transactionCount: row._count._all,
+              },
+            ]
+          : [];
+      })
+      .sort((a, b) => b.amount - a.amount);
+
+  return { expenses: ofType("expense"), income: ofType("income") };
+}
+
+/*
+ * Příjmy a výdaje podle štítků. Transakce může mít více štítků, proto
+ * se součty štítků nesčítají do celku. Vazba štítků a transakcí je
+ * tabulka Prismy „_TagToTransaction“ (A = štítek, B = transakce).
+ */
+async function groupByTag(
+  walletId: string,
+  date: DateRange,
+): Promise<AssistantTagTotal[]> {
+  const rows = await prisma.$queryRaw<
+    {
+      tagName: string;
+      expenses: Prisma.Decimal | null;
+      income: Prisma.Decimal | null;
+      transactionCount: bigint;
+    }[]
+  >`
+    SELECT tg."name" AS "tagName",
+      SUM(t."amount") FILTER (WHERE t."type" = 'expense') AS "expenses",
+      SUM(t."amount") FILTER (WHERE t."type" = 'income') AS "income",
+      COUNT(*) AS "transactionCount"
+    FROM "_TagToTransaction" tt
+    JOIN "Tag" tg ON tg."id" = tt."A"
+    JOIN "Transaction" t ON t."id" = tt."B"
+    WHERE t."walletId" = ${walletId}
+      AND t."date" >= ${date.gte} AND t."date" < ${date.lt}
+      AND t."type" IN ('income', 'expense')
+    GROUP BY tg."id", tg."name"
+    ORDER BY "expenses" DESC NULLS LAST
+  `;
+
+  return rows.map((row) => ({
+    tagName: row.tagName,
+    expenses: toNumber(row.expenses),
+    income: toNumber(row.income),
+    transactionCount: Number(row.transactionCount),
+  }));
+}
+
+/*
+ * Výdaje se stejnou poznámkou v jedné kategorii (např. „Netflix – 12×“).
+ * Jednotlivé transakce model nedostane, jen tyto součty; poznámky se
+ * porovnávají bez ohledu na velikost písmen a mezery.
+ */
+async function groupExpensesByNote(
+  walletId: string,
+  date: DateRange,
+  categoryNameById: ReadonlyMap<string, string>,
+): Promise<AssistantNoteGroup[]> {
+  const rows = await prisma.$queryRaw<
+    {
+      note: string;
+      categoryId: string;
+      amount: Prisma.Decimal;
+      transactionCount: bigint;
+    }[]
+  >`
+    SELECT MIN(btrim("note")) AS "note", "categoryId",
+      SUM("amount") AS "amount", COUNT(*) AS "transactionCount"
+    FROM "Transaction"
+    WHERE "walletId" = ${walletId}
+      AND "type" = 'expense'
+      AND "date" >= ${date.gte} AND "date" < ${date.lt}
+      AND "categoryId" IS NOT NULL
+      AND btrim(coalesce("note", '')) <> ''
+    GROUP BY "categoryId", lower(regexp_replace(btrim("note"), '\\s+', ' ', 'g'))
+    ORDER BY "amount" DESC
+    LIMIT ${NOTE_GROUP_COUNT}
+  `;
+
+  return rows.flatMap((row) => {
+    const categoryName = categoryNameById.get(row.categoryId);
+
+    return categoryName
+      ? [
+          {
+            note: row.note,
+            categoryName,
+            amount: toNumber(row.amount),
+            transactionCount: Number(row.transactionCount),
+          },
+        ]
+      : [];
+  });
 }
 
 /**
@@ -56,12 +192,12 @@ function savedOfTotals(
  *
  * Ověří přístup k peněžence (401/404), proto ji API routa volá jako první.
  *
+ * - Jen agregovaná data (součty, počty, průměry); jednotlivé transakce
+ *   model nedostane (rozhodnuto 7. 12. 2026).
  * - Měsíc a rok se určují v časovém pásmu Europe/Prague, stejně jako
  *   na ostatních stránkách aplikace.
- * - Součty počítá databáze; z transakcí se načítají jen výdaje
- *   aktuálního měsíce (rozpočty, kategorie, největší výdaje).
- * - Rozpočty jsou rozpočty aktuálního měsíce a jejich čerpání se počítá
- *   stejnou funkcí jako na stránce rozpočtů (kategorie i výjimky).
+ * - Rozpočty, cíle a pravidelné platby se počítají stejnými funkcemi
+ *   jako v aplikaci, aby asistent říkal totéž co stránky.
  */
 export async function getAssistantWalletContext(
   walletId: string,
@@ -70,21 +206,49 @@ export async function getAssistantWalletContext(
 
   const month = resolveHistoryPeriod(undefined);
 
-  const year = month.start.getUTCFullYear();
-  const yearStart = new Date(Date.UTC(year, 0, 1));
-  const nextYearStart = new Date(Date.UTC(year + 1, 0, 1));
+  const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
 
-  const monthDate = { gte: month.start, lt: month.endExclusive };
+  const year = month.start.getUTCFullYear();
+
+  const monthDate: DateRange = { gte: month.start, lt: month.endExclusive };
+
+  const previousMonthDate: DateRange = {
+    gte: monthKeyToUtcStart(shiftMonthKey(month.key, -1)),
+    lt: month.start,
+  };
+
+  const yearDate: DateRange = {
+    gte: new Date(Date.UTC(year, 0, 1)),
+    lt: new Date(Date.UTC(year + 1, 0, 1)),
+  };
+
+  const historyMonthKeys = getTrailingMonthKeys(month.key, HISTORY_MONTH_COUNT);
+
+  const categoryNames = await prisma.category.findMany({
+    // I archivované – starší transakce je můžou mít.
+    where: { walletId },
+    select: { id: true, name: true },
+  });
+
+  const categoryNameById = new Map(
+    categoryNames.map((category) => [category.id, category.name]),
+  );
 
   const [
     monthTotals,
     yearTotals,
     allTimeTotals,
+    historyRows,
+    monthCategoryRows,
+    previousMonthCategoryRows,
+    yearCategoryRows,
+    tagsThisMonth,
+    tagsThisYear,
+    expenseGroupsByNoteThisYear,
     monthExpenseRows,
     budgets,
-    savingsGoals,
-    savingsTotals,
-    recurringTransactions,
+    goals,
+    recurringPlans,
   ] = await Promise.all([
     prisma.transaction.groupBy({
       by: ["type"],
@@ -94,7 +258,7 @@ export async function getAssistantWalletContext(
 
     prisma.transaction.groupBy({
       by: ["type"],
-      where: { walletId, date: { gte: yearStart, lt: nextYearStart } },
+      where: { walletId, date: yearDate },
       _sum: { amount: true },
     }),
 
@@ -105,15 +269,32 @@ export async function getAssistantWalletContext(
       _sum: { amount: true },
     }),
 
+    // Vývoj po měsících: součty podle měsíce a typu (i vklady a výběry).
+    prisma.$queryRaw<{ month: string; type: string; amount: Prisma.Decimal }[]>`
+      SELECT to_char("date", 'YYYY-MM') AS "month", "type", SUM("amount") AS "amount"
+      FROM "Transaction"
+      WHERE "walletId" = ${walletId}
+        AND "date" >= ${monthKeyToUtcStart(historyMonthKeys[0])}
+        AND "date" < ${month.endExclusive}
+      GROUP BY 1, 2
+    `,
+
+    groupByCategory(walletId, monthDate),
+    groupByCategory(walletId, previousMonthDate),
+    groupByCategory(walletId, yearDate),
+
+    groupByTag(walletId, monthDate),
+    groupByTag(walletId, yearDate),
+
+    groupExpensesByNote(walletId, yearDate, categoryNameById),
+
+    // Výdaje měsíce pro čerpání rozpočtů (kategorie, výjimky, datum).
     prisma.transaction.findMany({
       where: { walletId, type: "expense", date: monthDate },
-      orderBy: { amount: "desc" },
       select: {
         amount: true,
-        note: true,
         date: true,
         categoryId: true,
-        category: { select: { name: true } },
         budgetExclusions: { select: { budgetId: true } },
       },
     }),
@@ -126,22 +307,11 @@ export async function getAssistantWalletContext(
       orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
     }),
 
-    prisma.savingsGoal.findMany({
-      where: { walletId, deletedAt: null },
-      select: { id: true, name: true, targetAmount: true },
-      orderBy: { createdAt: "desc" },
-    }),
-
-    // Vklady a výběry jsou transakce s vyplněným cílem.
-    prisma.transaction.groupBy({
-      by: ["savingsGoalId", "type"],
-      where: { walletId, savingsGoalId: { not: null } },
-      _sum: { amount: true },
-    }),
+    // Stejný výpočet jako stránka Spoření (naspořeno, odhad splnění).
+    loadSavingsGoals(walletId),
 
     prisma.recurringTransaction.findMany({
       // Skončené plány se mažou, v databázi jsou jen aktivní a pozastavené.
-      // I pravidelné vklady do spoření (SAV-6), v kontextu jsou zvlášť.
       where: { walletId },
       select: {
         name: true,
@@ -152,7 +322,7 @@ export async function getAssistantWalletContext(
         nextDate: true,
         categoryId: true,
         category: { select: { name: true } },
-        savingsGoal: { select: { name: true } },
+        savingsGoalId: true,
       },
       orderBy: { nextDate: "asc" },
     }),
@@ -161,38 +331,73 @@ export async function getAssistantWalletContext(
   // Částky jako čísla, aby se s nimi dalo dál počítat.
   const monthExpenses = withNumberAmounts(monthExpenseRows.filter(hasCategory));
 
-  const categoryExpenses = new Map<string, AssistantCategoryExpense>();
-
-  for (const expense of monthExpenses) {
-    const existing = categoryExpenses.get(expense.categoryId);
-
-    if (existing) {
-      existing.amount = roundMoneyAmount(existing.amount + expense.amount);
-    } else {
-      categoryExpenses.set(expense.categoryId, {
-        categoryName: expense.category.name,
-        amount: expense.amount,
-      });
-    }
-  }
-
-  const savedByGoal = netSavedByGoal(
-    savingsTotals.map((row) => ({
-      savingsGoalId: row.savingsGoalId,
-      type: row.type,
-      amount: toNumber(row._sum.amount),
-    })),
-  );
-
   const currentMonthIncome = sumOfType(monthTotals, "income");
   const currentMonthExpenses = sumOfType(monthTotals, "expense");
   const currentYearIncome = sumOfType(yearTotals, "income");
   const currentYearExpenses = sumOfType(yearTotals, "expense");
 
+  const recurringPayments = recurringPlans.filter(hasCategory).map((plan) => {
+    const amount = toNumber(plan.amount);
+    const frequency = parseRecurrenceFrequency(plan.frequency);
+
+    return {
+      name: plan.name,
+      amount,
+      type: plan.type,
+      frequency,
+      monthlyAmount: monthlyEquivalent(amount, frequency),
+      status: plan.status,
+      nextDate: utcDateToDateOnly(plan.nextDate),
+      categoryName: plan.category.name,
+    };
+  });
+
+  // Pravidelné vklady do cílů (SAV-6) podle cíle; v kontextu jsou u cíle.
+  const recurringDepositByGoal = new Map(
+    recurringPlans.flatMap((plan) => {
+      if (!plan.savingsGoalId) {
+        return [];
+      }
+
+      const amount = toNumber(plan.amount);
+      const frequency = parseRecurrenceFrequency(plan.frequency);
+
+      return [
+        [
+          plan.savingsGoalId,
+          {
+            amount,
+            frequency,
+            monthlyAmount: monthlyEquivalent(amount, frequency),
+            status: plan.status,
+          },
+        ] as const,
+      ];
+    }),
+  );
+
+  // Měsíční součet aktivních plánů jednoho druhu.
+  const activeMonthlyTotal = (
+    items: readonly { monthlyAmount: number; status: string }[],
+  ) =>
+    roundMoneyAmount(
+      items
+        .filter((item) => item.status === "ACTIVE")
+        .reduce((sum, item) => sum + item.monthlyAmount, 0),
+    );
+
   return {
     wallet: { name: wallet.name },
 
-    period: { currentMonthLabel: month.label, currentYear: year },
+    period: {
+      today,
+      currentMonth: month.key,
+      currentMonthLabel: month.label,
+      currentYear: year,
+
+      // Kolik měsíců roku už uplynulo (aktuální se počítá) – pro průměr.
+      monthsElapsedThisYear: month.start.getUTCMonth() + 1,
+    },
 
     totals: {
       currentMonthIncome,
@@ -220,79 +425,96 @@ export async function getAssistantWalletContext(
       savingsTotal: savedOfTotals(allTimeTotals),
     },
 
-    categoryExpensesThisMonth: Array.from(categoryExpenses.values()).sort(
-      (a, b) => b.amount - a.amount,
+    monthlyHistory: buildMonthlyHistory(
+      historyMonthKeys,
+      historyRows.map((row) => ({
+        month: row.month,
+        type: row.type,
+        amount: toNumber(row.amount),
+      })),
     ),
 
-    // Výdaje jsou z databáze seřazené od největšího.
-    largestExpensesThisMonth: monthExpenses
-      .slice(0, LARGEST_EXPENSES_COUNT)
-      .map((expense) => ({
-        title: expense.note || expense.category.name,
-        amount: expense.amount,
-        categoryName: expense.category.name,
-        date: utcDateToDateOnly(expense.date),
-      })),
+    categoriesThisMonth: toCategoryBreakdown(
+      monthCategoryRows,
+      categoryNameById,
+    ),
+    categoriesPreviousMonth: toCategoryBreakdown(
+      previousMonthCategoryRows,
+      categoryNameById,
+    ),
+    categoriesThisYear: toCategoryBreakdown(yearCategoryRows, categoryNameById),
+
+    tagsThisMonth,
+    tagsThisYear,
+
+    expenseGroupsByNoteThisYear,
 
     budgets: budgets.map((budget) => {
+      const totalAmount = toNumber(budget.totalAmount);
+
+      const tracked = filterBudgetTransactions(budget, monthExpenses);
+
+      const spentByCategory = new Map<string, number>();
+
+      for (const expense of tracked) {
+        spentByCategory.set(
+          expense.categoryId,
+          roundMoneyAmount(
+            (spentByCategory.get(expense.categoryId) ?? 0) + expense.amount,
+          ),
+        );
+      }
+
       const spentAmount = calculateBudgetSpentAmount(budget, monthExpenses);
 
-      const totalAmount = toNumber(budget.totalAmount);
+      // Stejné tempo jako na stránce Rozpočty (kolik zbývá na den).
+      const pace = buildBudgetPace({
+        monthKey: month.key,
+        total: totalAmount,
+        transactions: tracked.map((expense) => ({
+          date: utcDateToDateOnly(expense.date),
+          amount: expense.amount,
+        })),
+        today,
+      });
 
       return {
         name: budget.name,
         totalAmount,
         spentAmount,
-        remainingAmount: roundMoneyAmount(
-          Math.max(totalAmount - spentAmount, 0),
-        ),
+        remainingAmount: roundMoneyAmount(totalAmount - spentAmount),
+        perDayRemaining: pace.perDayRemaining,
+        aheadOfPlan: pace.aheadOfPace,
         categoryLimits: budget.categoryLimits.map((limit) => ({
           categoryName: limit.category.name,
           limitAmount: toNumber(limit.amount),
+          spentAmount: spentByCategory.get(limit.categoryId) ?? 0,
         })),
       };
     }),
 
-    savingsGoals: savingsGoals.map((goal) => {
-      const currentAmount = savedByGoal.get(goal.id) ?? 0;
+    savingsGoals: goals.goals.map(({ goal, forecast }) => ({
+      name: goal.name,
+      targetAmount: goal.targetAmount,
+      currentAmount: goal.currentAmount,
+      remainingAmount: forecast.remaining,
+      isReached: forecast.isReached,
+      monthlyAverage: forecast.monthlyAverage,
+      estimatedCompletionMonth: forecast.estimatedMonthKey,
+      recurringDeposit: recurringDepositByGoal.get(goal.id) ?? null,
+    })),
 
-      const targetAmount = toNumber(goal.targetAmount);
+    recurringPayments,
 
-      return {
-        name: goal.name,
-        targetAmount,
-        currentAmount,
-        remainingAmount: roundMoneyAmount(
-          Math.max(targetAmount - currentAmount, 0),
-        ),
-      };
-    }),
-
-    recurringTransactions: recurringTransactions
-      .filter(hasCategory)
-      .map((transaction) => ({
-        name: transaction.name,
-        amount: toNumber(transaction.amount),
-        type: transaction.type,
-        frequency: transaction.frequency,
-        status: transaction.status,
-        nextDate: utcDateToDateOnly(transaction.nextDate),
-        categoryName: transaction.category.name,
-      })),
-
-    recurringDeposits: recurringTransactions.flatMap((plan) =>
-      plan.savingsGoal
-        ? [
-            {
-              goalName: plan.savingsGoal.name,
-              amount: toNumber(plan.amount),
-              frequency: plan.frequency,
-              status: plan.status,
-              nextDate: utcDateToDateOnly(plan.nextDate),
-            },
-          ]
-        : [],
-    ),
+    recurringMonthlyTotals: {
+      expenses: activeMonthlyTotal(
+        recurringPayments.filter((payment) => payment.type === "expense"),
+      ),
+      income: activeMonthlyTotal(
+        recurringPayments.filter((payment) => payment.type === "income"),
+      ),
+      savingsDeposits: activeMonthlyTotal([...recurringDepositByGoal.values()]),
+    },
   };
 }
 

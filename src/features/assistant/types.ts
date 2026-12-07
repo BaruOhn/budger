@@ -1,3 +1,5 @@
+import type { AssistantMonthSummary } from "./context-helpers";
+
 type AssistantMessageRole = "user" | "assistant";
 
 export interface AssistantChatMessage {
@@ -35,9 +37,37 @@ export interface AssistantConversationDetail {
  * a zbytečná data se nemají posílat mimo aplikaci.
  */
 
-export interface AssistantCategoryExpense {
+/*
+ * Jen agregovaná data: součty, počty a průměry – žádné jednotlivé
+ * transakce. Volný text uživatele jde k modelu jen jako popisek skupiny
+ * výdajů se stejnou poznámkou (rozhodnuto 7. 12. 2026).
+ */
+
+export interface AssistantCategoryTotal {
   categoryName: string;
   amount: number;
+  transactionCount: number;
+}
+
+// Příjmy a výdaje podle kategorií za jedno období.
+export interface AssistantCategoryBreakdown {
+  expenses: AssistantCategoryTotal[];
+  income: AssistantCategoryTotal[];
+}
+
+export interface AssistantTagTotal {
+  tagName: string;
+  expenses: number;
+  income: number;
+  transactionCount: number;
+}
+
+// Výdaje se stejnou poznámkou za rok (např. „Netflix – 12×“).
+export interface AssistantNoteGroup {
+  note: string;
+  categoryName: string;
+  amount: number;
+  transactionCount: number;
 }
 
 export interface AssistantBudgetContext {
@@ -45,19 +75,68 @@ export interface AssistantBudgetContext {
   totalAmount: number;
   spentAmount: number;
   remainingAmount: number;
-  categoryLimits: { categoryName: string; limitAmount: number }[];
+
+  // Kolik zbývá utratit na každý zbývající den měsíce (jen aktuální měsíc).
+  perDayRemaining: number | null;
+
+  // Utraceno k dnešku minus plán při rovnoměrném čerpání (kladné = rychleji).
+  aheadOfPlan: number | null;
+
+  // Prázdné = rozpočet sleduje všechny kategorie výdajů.
+  categoryLimits: {
+    categoryName: string;
+    limitAmount: number;
+    spentAmount: number;
+  }[];
 }
 
-interface AssistantSavingsGoalContext {
+export interface AssistantSavingsGoalContext {
   name: string;
   targetAmount: number;
   currentAmount: number;
   remainingAmount: number;
+  isReached: boolean;
+
+  // Průměrně odloženo měsíčně za poslední až 3 měsíce (jako v aplikaci).
+  monthlyAverage: number | null;
+
+  // Odhad měsíce splnění RRRR-MM při dosavadním tempu.
+  estimatedCompletionMonth: string | null;
+
+  // Pravidelný vklad do cíle (SAV-6) – není to výdaj.
+  recurringDeposit: {
+    amount: number;
+    frequency: string;
+    monthlyAmount: number;
+    status: string;
+  } | null;
+}
+
+export interface AssistantRecurringPayment {
+  name: string;
+  amount: number;
+  type: string;
+  frequency: string;
+
+  // Částka přepočtená na měsíc podle frekvence.
+  monthlyAmount: number;
+  status: string;
+  nextDate: string;
+  categoryName: string;
 }
 
 export interface AssistantWalletContext {
   wallet: { name: string };
-  period: { currentMonthLabel: string; currentYear: number };
+  period: {
+    // Dnešní datum RRRR-MM-DD (časové pásmo aplikace).
+    today: string;
+    currentMonth: string;
+    currentMonthLabel: string;
+    currentYear: number;
+
+    // Uplynulé měsíce roku včetně aktuálního (pro měsíční průměr).
+    monthsElapsedThisYear: number;
+  };
   totals: {
     currentMonthIncome: number;
     currentMonthExpenses: number;
@@ -73,33 +152,31 @@ export interface AssistantWalletContext {
     // Peníze ve všech cílech spoření dohromady.
     savingsTotal: number;
   };
-  categoryExpensesThisMonth: AssistantCategoryExpense[];
-  largestExpensesThisMonth: {
-    title: string;
-    amount: number;
-    categoryName: string;
-    date: string;
-  }[];
+
+  // Posledních 12 měsíců (od nejstaršího): příjmy, výdaje, bilance, spoření.
+  monthlyHistory: AssistantMonthSummary[];
+
+  categoriesThisMonth: AssistantCategoryBreakdown;
+  categoriesPreviousMonth: AssistantCategoryBreakdown;
+  categoriesThisYear: AssistantCategoryBreakdown;
+
+  tagsThisMonth: AssistantTagTotal[];
+  tagsThisYear: AssistantTagTotal[];
+
+  // Výdaje roku se stejnou poznámkou, od největšího součtu.
+  expenseGroupsByNoteThisYear: AssistantNoteGroup[];
+
   // Rozpočty aktuálního měsíce, spočítané stejně jako na stránce rozpočtů.
   budgets: AssistantBudgetContext[];
   savingsGoals: AssistantSavingsGoalContext[];
-  // Aktivní a pozastavené pravidelné platby; ukončené se neposílají.
-  recurringTransactions: {
-    name: string;
-    amount: number;
-    type: string;
-    frequency: string;
-    status: string;
-    nextDate: string;
-    categoryName: string;
-  }[];
 
-  // Pravidelné vklady do cílů spoření (SAV-6) – nejsou to výdaje.
-  recurringDeposits: {
-    goalName: string;
-    amount: number;
-    frequency: string;
-    status: string;
-    nextDate: string;
-  }[];
+  // Aktivní a pozastavené pravidelné platby (bez vkladů do spoření).
+  recurringPayments: AssistantRecurringPayment[];
+
+  // Měsíční součty aktivních pravidelných plateb a vkladů.
+  recurringMonthlyTotals: {
+    expenses: number;
+    income: number;
+    savingsDeposits: number;
+  };
 }
