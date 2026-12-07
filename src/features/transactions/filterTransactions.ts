@@ -18,25 +18,41 @@ import type {
 export interface TransactionFilters {
   categoryIds: string[];
   tagIds: string[];
+
+  /*
+   * Vklady a výběry ze spoření (SAV-4). Patří do stejné skupiny jako
+   * kategorie – „Jídlo nebo Spoření“ – protože kategorii nemají.
+   */
+  savings: boolean;
 }
 
 export const EMPTY_FILTERS: TransactionFilters = {
   categoryIds: [],
   tagIds: [],
+  savings: false,
 };
 
 export function hasActiveFilters(filters: TransactionFilters): boolean {
-  return filters.categoryIds.length > 0 || filters.tagIds.length > 0;
+  return (
+    filters.categoryIds.length > 0 ||
+    filters.tagIds.length > 0 ||
+    filters.savings
+  );
 }
 
 export function matchesFilters(
   item: TransactionItem,
   filters: TransactionFilters,
 ): boolean {
-  // Vklad a výběr ze spoření kategorii nemají, filtr kategorie je skryje.
+  /*
+   * Vklad a výběr ze spoření kategorii nemají: filtr kategorie je
+   * skryje, filtr Spoření naopak ukáže jen je.
+   */
   const matchesCategory =
-    filters.categoryIds.length === 0 ||
-    (item.categoryId !== null && filters.categoryIds.includes(item.categoryId));
+    (filters.categoryIds.length === 0 && !filters.savings) ||
+    (item.categoryId !== null &&
+      filters.categoryIds.includes(item.categoryId)) ||
+    (filters.savings && item.categoryId === null);
 
   const matchesTag =
     filters.tagIds.length === 0 ||

@@ -16,3 +16,33 @@ export const SAVINGS_MOVEMENT_LABELS: Record<SavingsMovementType, string> = {
   deposit: "Vklad do spoření",
   withdrawal: "Výběr ze spoření",
 };
+
+const SAVINGS_MOVEMENT_GOAL_PREFIX: Record<SavingsMovementType, string> = {
+  deposit: "Vklad do",
+  withdrawal: "Výběr z",
+};
+
+/**
+ * Podnadpis vkladu nebo výběru v seznamu transakcí (SAV-4): aby byl
+ * vždy vidět cíl. Nadpis řádku je poznámka, a když chybí, název cíle –
+ * pak by „Vklad do: Rezerva“ pod „Rezerva“ jen opakovalo název,
+ * proto stačí obecné „Vklad do spoření“.
+ */
+export function savingsMovementSubtitle({
+  type,
+  goalName,
+  hasNote,
+  goalDeleted,
+}: {
+  type: SavingsMovementType;
+  goalName: string;
+  hasNote: boolean;
+  goalDeleted: boolean;
+}): string {
+  const subtitle =
+    hasNote && goalName
+      ? `${SAVINGS_MOVEMENT_GOAL_PREFIX[type]}: ${goalName}`
+      : SAVINGS_MOVEMENT_LABELS[type];
+
+  return goalDeleted ? `${subtitle} · smazaný cíl` : subtitle;
+}

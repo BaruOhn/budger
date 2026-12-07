@@ -19,6 +19,7 @@ import { displayColor } from "@/lib/displayColor";
 import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
 import type { TransactionType } from "../types";
 
+import { FilterChip } from "@/components/ui/FilterChip";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 
 import CategoryTrendChart from "./CategoryTrendChart";
@@ -42,6 +43,10 @@ interface TransactionsChartCardProps {
   filters: TransactionFilters;
   onToggleCategory: (id: string) => void;
   onToggleTag: (id: string) => void;
+
+  // Počet vkladů a výběrů v měsíci a přepnutí filtru Spoření (SAV-4).
+  savingsCount: number;
+  onToggleSavings: () => void;
   onReset: () => void;
 
   shownCount: number;
@@ -77,6 +82,8 @@ export default function TransactionsChartCard({
   filters,
   onToggleCategory,
   onToggleTag,
+  savingsCount,
+  onToggleSavings,
   onReset,
   shownCount,
   totalCount,
@@ -88,7 +95,8 @@ export default function TransactionsChartCard({
 
   const hasCategorySelection = filters.categoryIds.length > 0;
 
-  const isFiltered = hasCategorySelection || filters.tagIds.length > 0;
+  const isFiltered =
+    hasCategorySelection || filters.tagIds.length > 0 || filters.savings;
 
   // Při výběru kategorií ukazuje střed grafu jejich součet.
   const selectedTotal = items
@@ -238,6 +246,27 @@ export default function TransactionsChartCard({
       )}
 
       <div className="mt-6 space-y-4 border-t border-border pt-5">
+        {/*
+         * Vklady a výběry nemají kategorii, v grafu nejsou – zobrazí se
+         * tímto přepínačem (spolu s vybranými kategoriemi přes „nebo“).
+         */}
+        {(savingsCount > 0 || filters.savings) && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <p className="shrink-0 text-sm font-bold text-foreground-muted">
+              Spoření
+            </p>
+
+            <div>
+              <FilterChip
+                label="Vklady a výběry"
+                count={savingsCount}
+                active={filters.savings}
+                onClick={onToggleSavings}
+              />
+            </div>
+          </div>
+        )}
+
         {tags.length > 0 && (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
             <p className="shrink-0 pt-1.5 text-sm font-bold text-foreground-muted">

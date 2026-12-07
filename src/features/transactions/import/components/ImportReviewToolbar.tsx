@@ -26,7 +26,7 @@ import type {
 } from "../types";
 
 import { CategoryPicker } from "./CategoryPicker";
-import { FilterChip } from "./FilterChip";
+import { FilterChip } from "@/components/ui/FilterChip";
 
 interface ImportReviewToolbarProps {
   fileName: string;

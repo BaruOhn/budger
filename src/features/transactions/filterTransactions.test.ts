@@ -57,7 +57,7 @@ const salary = item("salary", {
 });
 
 test("bez filtrů projde vše", () => {
-  const filters = { categoryIds: [], tagIds: [] };
+  const filters = { categoryIds: [], tagIds: [], savings: false };
 
   assert.ok(
     [lunch, ticket, hotel, salary].every((i) => matchesFilters(i, filters)),
@@ -65,7 +65,11 @@ test("bez filtrů projde vše", () => {
 });
 
 test("více kategorií se kombinuje přes „nebo“", () => {
-  const filters = { categoryIds: ["food", "transport"], tagIds: [] };
+  const filters = {
+    categoryIds: ["food", "transport"],
+    tagIds: [],
+    savings: false,
+  };
 
   assert.deepEqual(
     [lunch, ticket, hotel]
@@ -76,7 +80,11 @@ test("více kategorií se kombinuje přes „nebo“", () => {
 });
 
 test("kategorie a štítek se kombinují přes „a zároveň“", () => {
-  const filters = { categoryIds: ["food", "transport"], tagIds: ["holiday"] };
+  const filters = {
+    categoryIds: ["food", "transport"],
+    tagIds: ["holiday"],
+    savings: false,
+  };
 
   assert.deepEqual(
     [lunch, ticket, hotel]
@@ -95,6 +103,7 @@ test("filtr vynechá dny, ve kterých nic nezbylo", () => {
   const result = filterTransactionGroups(groups, {
     categoryIds: [],
     tagIds: ["holiday"],
+    savings: false,
   });
 
   assert.equal(result.length, 1);
@@ -129,9 +138,16 @@ const deposit: TransactionItem = {
 };
 
 test("vklad do spoření nemá kategorii: filtr kategorie ho skryje", () => {
-  assert.equal(matchesFilters(deposit, { categoryIds: [], tagIds: [] }), true);
   assert.equal(
-    matchesFilters(deposit, { categoryIds: ["food"], tagIds: [] }),
+    matchesFilters(deposit, { categoryIds: [], tagIds: [], savings: false }),
+    true,
+  );
+  assert.equal(
+    matchesFilters(deposit, {
+      categoryIds: ["food"],
+      tagIds: [],
+      savings: false,
+    }),
     false,
   );
 });
@@ -144,4 +160,24 @@ test("vklad do spoření se do součtů výdajů podle kategorií nepočítá", 
     ]),
     [["food", 100]],
   );
+});
+
+test("filtr Spoření ukáže jen vklady a výběry", () => {
+  const filters = { categoryIds: [], tagIds: [], savings: true };
+
+  assert.equal(matchesFilters(deposit, filters), true);
+  assert.equal(matchesFilters(lunch, filters), false);
+});
+
+test("Spoření a kategorie se kombinují přes „nebo“, se štítkem přes „a zároveň“", () => {
+  const either = { categoryIds: ["food"], tagIds: [], savings: true };
+
+  assert.equal(matchesFilters(deposit, either), true);
+  assert.equal(matchesFilters(lunch, either), true);
+  assert.equal(matchesFilters(ticket, either), false);
+
+  const withTag = { categoryIds: [], tagIds: ["work"], savings: true };
+
+  assert.equal(matchesFilters(deposit, withTag), false);
+  assert.equal(matchesFilters({ ...deposit, tagIds: ["work"] }, withTag), true);
 });

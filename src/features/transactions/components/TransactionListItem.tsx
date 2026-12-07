@@ -2,7 +2,7 @@
 
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import { formatCurrency } from "@/lib/formatters";
-import { addsToWallet } from "@/lib/transaction-type";
+import { addsToWallet, isSavingsMovementType } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
 import { TransactionItem } from "../types";
@@ -22,6 +22,12 @@ export default function TransactionListItem({
 }) {
   // Příjem a výběr ze spoření přidávají volné peníze.
   const isIncome = addsToWallet(transaction.type);
+
+  /*
+   * Vklad a výběr nejsou výdaj ani příjem (SAV-4): částka je v barvě
+   * spoření, znaménko dál říká, jak se mění volné peníze.
+   */
+  const isSavingsMovement = isSavingsMovementType(transaction.type);
 
   return (
     <li className="group relative bg-surface transition-colors hover:bg-surface-hover">
@@ -54,7 +60,11 @@ export default function TransactionListItem({
         <p
           className={cn(
             "whitespace-nowrap text-right text-base font-black md:text-lg",
-            isIncome ? "text-success" : "text-foreground",
+            isSavingsMovement
+              ? "text-info"
+              : isIncome
+                ? "text-success"
+                : "text-foreground",
           )}
         >
           {/* Výdaj má běžnou barvu, od příjmu ho odliší znaménko. */}

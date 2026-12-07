@@ -29,7 +29,7 @@ import {
 import {
   SAVINGS_MOVEMENT_COLOR,
   SAVINGS_MOVEMENT_ICON,
-  SAVINGS_MOVEMENT_LABELS,
+  savingsMovementSubtitle,
 } from "@/features/savings/savings-display";
 
 import {
@@ -133,20 +133,26 @@ export async function getTransactionsPageData({
       // Vklad a výběr nemají kategorii; jmenují se podle cíle spoření.
       const goalName = transaction.savingsGoal?.name ?? "";
 
+      const goalDeleted = Boolean(transaction.savingsGoal?.deletedAt);
+
       item = {
         ...common,
         type,
         title: transaction.note || goalName,
 
-        category: transaction.savingsGoal?.deletedAt
-          ? `${SAVINGS_MOVEMENT_LABELS[type]} · smazaný cíl`
-          : SAVINGS_MOVEMENT_LABELS[type],
+        // Pod nadpisem vždy i cíl (SAV-4).
+        category: savingsMovementSubtitle({
+          type,
+          goalName,
+          hasNote: Boolean(transaction.note),
+          goalDeleted,
+        }),
         categoryId: null,
         categoryColor: SAVINGS_MOVEMENT_COLOR,
         icon: SAVINGS_MOVEMENT_ICON,
 
         savingsGoalName: goalName,
-        savingsGoalDeleted: Boolean(transaction.savingsGoal?.deletedAt),
+        savingsGoalDeleted: goalDeleted,
       };
     } else if (hasCategory(transaction)) {
       item = {

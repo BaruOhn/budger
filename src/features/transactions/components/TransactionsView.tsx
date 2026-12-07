@@ -109,6 +109,11 @@ export default function TransactionsView({
     [groups, filters, query],
   );
 
+  // Vklady a výběry měsíce pro filtr Spoření (SAV-4).
+  const savingsCount = allItems.filter(
+    (item) => item.categoryId === null,
+  ).length;
+
   const shownCount = filteredGroups.reduce(
     (count, group) => count + group.items.length,
     0,
@@ -122,6 +127,7 @@ export default function TransactionsView({
     const tagFilteredGroups = filterTransactionGroups(groups, {
       categoryIds: [],
       tagIds: filters.tagIds,
+      savings: false,
     });
 
     return totalsByCategory(
@@ -165,6 +171,10 @@ export default function TransactionsView({
             ...current,
             tagIds: toggle(current.tagIds, id),
           }))
+        }
+        savingsCount={savingsCount}
+        onToggleSavings={() =>
+          setFilters((current) => ({ ...current, savings: !current.savings }))
         }
         onReset={() => setFilters(EMPTY_FILTERS)}
         shownCount={shownCount}
