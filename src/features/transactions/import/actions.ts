@@ -35,7 +35,8 @@ import {
   validateConfirmTransactionImportRows,
 } from "./validation";
 
-import { autoCategorizeImportRow } from "./utils/autoCategorize";
+import { suggestImportTarget } from "./utils/autoCategorize";
+import { buildImportTargetHistory } from "./utils/categoryHistory";
 
 import { decodeUploadedFile } from "./utils/decodeFile";
 
@@ -47,6 +48,9 @@ import type {
   ConfirmCategorizedImportRowInput,
   ConfirmTransactionImportRowInput,
 } from "./types";
+
+// Kolik posledních transakcí se projde při učení zařazení z historie.
+const IMPORT_HISTORY_LIMIT = 3000;
 
 const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
 
@@ -176,6 +180,41 @@ export async function createTransactionImport(
       select: { id: true, name: true, type: true },
     });
 
+    const savingsGoals = await prisma.savingsGoal.findMany({
+      where: { walletId },
+      select: { id: true },
+    });
+
+    const savingsGoalIds = savingsGoals.map((goal) => goal.id);
+
+    /*
+     * Učení z historie: kategorie a cíle spoření, kam uživatel dřív
+     * zařadil transakce se stejnou poznámkou. Stačí posledních několik
+     * tisíc transakcí, opakované platby (předplatné, nájem, převod na
+     * spořicí účet) jsou mezi nimi vždy.
+     */
+    const pastTransactions = await prisma.transaction.findMany({
+      where: {
+        walletId,
+        note: { not: null },
+        OR: [
+          { categoryId: { not: null }, category: { archivedAt: null } },
+          { savingsGoalId: { not: null } },
+        ],
+      },
+      orderBy: { date: "desc" },
+      take: IMPORT_HISTORY_LIMIT,
+      select: {
+        type: true,
+        note: true,
+        categoryId: true,
+        savingsGoalId: true,
+        date: true,
+      },
+    });
+
+    const targetHistory = buildImportTargetHistory(pastTransactions);
+
     const importBatch = await prisma.transactionImport.create({
       data: {
         walletId,
@@ -205,7 +244,13 @@ export async function createTransactionImport(
 
             bankRawData: row.rawData ?? {},
 
-            categoryId: autoCategorizeImportRow(row, categories),
+            // Návrh kategorie, nebo cíle spoření (vklad/výběr).
+            ...suggestImportTarget(
+              row,
+              categories,
+              savingsGoalIds,
+              targetHistory,
+            ),
           })),
         },
       },

@@ -17,10 +17,13 @@ export function createEditableImportRow(
     amount: formatAmountInput(Math.abs(row.amount)),
     type: row.type === "income" ? "income" : "expense",
     note: row.note ?? row.counterparty ?? "",
-    categoryId: row.categoryId ?? "",
-    savingsGoalId: "",
-    tagIds: row.tagIds ?? [],
-    repeat: isRepeatValue(row.repeat) ? row.repeat : "none",
+    // Navržený cíl spoření má přednost: vklad nemá kategorii, štítky
+    // ani opakování (stejně jako při ruční volbě cíle).
+    categoryId: row.savingsGoalId ? "" : (row.categoryId ?? ""),
+    savingsGoalId: row.savingsGoalId ?? "",
+    tagIds: row.savingsGoalId ? [] : (row.tagIds ?? []),
+    repeat:
+      !row.savingsGoalId && isRepeatValue(row.repeat) ? row.repeat : "none",
     // Možná duplicita je předem vyřazená, uživatel ji může vrátit.
     included: !row.possibleDuplicate,
     possibleDuplicate: row.possibleDuplicate,

@@ -86,12 +86,36 @@ test("částka se v kontrole importu ukazuje s desetinnou čárkou", () => {
     counterparty: null,
     variableSymbol: null,
     categoryId: null,
+    savingsGoalId: null,
     tagIds: [],
     repeat: "none",
     possibleDuplicate: false,
   });
 
   assert.equal(row.amount, "250,50");
+});
+
+test("navržený cíl spoření předvyplní řádek jako vklad bez kategorie a štítků", () => {
+  const row = createEditableImportRow({
+    id: "row-2",
+    date: "2026-11-05",
+    amount: 1000,
+    type: "expense",
+    note: "Spořicí účet 1",
+    counterparty: null,
+    variableSymbol: null,
+    categoryId: "housing",
+    savingsGoalId: "goal-1",
+    tagIds: ["tag-1"],
+    repeat: "monthly",
+    possibleDuplicate: false,
+  });
+
+  assert.equal(row.savingsGoalId, "goal-1");
+  assert.equal(row.categoryId, "");
+  assert.deepEqual(row.tagIds, []);
+  assert.equal(row.repeat, "none");
+  assert.equal(buildConfirmRowPayload(row).type, "deposit");
 });
 
 test("neplatná částka se odešle jako 0, aby ji validace odmítla", () => {

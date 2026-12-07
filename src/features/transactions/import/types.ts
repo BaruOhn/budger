@@ -83,6 +83,9 @@ export interface ImportReviewRow {
   counterparty: string | null;
   variableSymbol: string | null;
   categoryId: string | null;
+
+  // Navržený cíl spoření (vklad/výběr) z historie.
+  savingsGoalId: string | null;
   tagIds: string[];
   repeat: RepeatValue;
 

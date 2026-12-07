@@ -260,6 +260,11 @@ model TransactionImportRow {
   tagIds     String[] @default([])
   repeat     String   @default("none") // none | weekly | monthly | yearly
 
+  // Navržený cíl spoření (vklad/výběr) podle dřívějších transakcí se
+  // stejnou poznámkou. Smazáním cíle návrh jen zmizí.
+  savingsGoalId String?
+  savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: SetNull)
+
   importId String
   import   TransactionImport @relation(fields: [importId], references: [id], onDelete: Cascade)
 
@@ -329,6 +334,9 @@ model SavingsGoal {
 
   // Vklady a výběry jsou transakce s vyplněným savingsGoalId (rozhodnutí 2).
   transactions Transaction[]
+
+  // Řádky rozpracovaných importů, kterým byl cíl navržen.
+  importRows TransactionImportRow[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

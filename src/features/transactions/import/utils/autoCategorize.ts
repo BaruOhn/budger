@@ -360,52 +360,181 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
   },
 ];
 
-export function autoCategorizeImportRow(
-  row: ParsedImportTransaction,
-  categories: Pick<Category, "id" | "name" | "type">[],
-): string | null {
-  const text = normalizeText(
-    [
-      row.note,
-      row.counterparty,
-      row.variableSymbol,
-      JSON.stringify(row.rawData ?? {}),
-    ]
-      .filter(Boolean)
-      .join(" "),
+type CategoryOption = Pick<Category, "id" | "name" | "type">;
+
+/*
+ * Kam řádek patří: kategorie, nebo cíl spoření (vklad/výběr).
+ * Vždy je vyplněné nejvýš jedno z nich.
+ */
+export interface ImportTarget {
+  categoryId: string | null;
+  savingsGoalId: string | null;
+}
+
+/*
+ * Zařazení podle dřívějších transakcí (učení z historie): klíč je
+ * typ + poznámka bez čísel, hodnota kategorie nebo cíl spoření.
+ * Sestaví ho `buildImportTargetHistory` v `categoryHistory.ts`.
+ */
+export type ImportTargetHistory = ReadonlyMap<string, ImportTarget>;
+
+const NO_TARGET: ImportTarget = { categoryId: null, savingsGoalId: null };
+
+/**
+ * Návrh zařazení řádku importu:
+ *
+ * 1. **Historie** – když už v peněžence je transakce se stejnou
+ *    poznámkou (bez čísel), použije se její kategorie, nebo cíl
+ *    spoření (např. „Spořicí účet“ → vklad do cíle Rezerva). Aplikace
+ *    se tak naučí uživatelovy zvyklosti, které pevná pravidla neznají.
+ * 2. **Pravidla** – klíčová slova obchodníků (Lidl → Potraviny).
+ *
+ * Hledá se jen v poznámce a protistraně, ne v celém řádku CSV: další
+ * sloupce (způsob zadání, názvy účtů, IBAN) obsahovaly slova, která
+ * pravidla mylně zachytila („Mobilní aplikace“ → „obi“ → Bydlení).
+ */
+export function suggestImportTarget(
+  row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
+  categories: CategoryOption[],
+  savingsGoalIds: readonly string[] = [],
+  history: ImportTargetHistory = new Map(),
+): ImportTarget {
+  const fromHistory = history.get(
+    historyKey(row.type, row.note || row.counterparty || ""),
   );
 
-  if (!text) {
+  // Z historie jen kategorie a cíle, které v peněžence pořád jsou.
+  if (
+    fromHistory?.categoryId &&
+    categories.some((category) => category.id === fromHistory.categoryId)
+  ) {
+    return fromHistory;
+  }
+
+  if (
+    fromHistory?.savingsGoalId &&
+    savingsGoalIds.includes(fromHistory.savingsGoalId)
+  ) {
+    return fromHistory;
+  }
+
+  const categoryId = categorizeByKeywords(row, categories);
+
+  return categoryId ? { categoryId, savingsGoalId: null } : NO_TARGET;
+}
+
+/*
+ * Klíč historie: typ a poznámka malými písmeny bez diakritiky a bez
+ * slov s číslicemi (datum, číslo karty, VS se mezi platbami mění).
+ */
+export function historyKey(type: TransactionType, note: string): string {
+  const words = normalizeText(note)
+    .split(" ")
+    .filter((word) => word && !/\d/.test(word));
+
+  return words.length > 0 ? `${type}:${words.join(" ")}` : "";
+}
+
+/*
+ * Pravidla podle klíčových slov. Ze všech shod vyhraje nejkonkrétnější
+ * – nejdelší klíčové slovo („spotify“ přebije obecné „sport“), při
+ * shodě délky dřívější pravidlo. Dřív vyhrálo první pravidlo v pořadí.
+ */
+function categorizeByKeywords(
+  row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
+  categories: CategoryOption[],
+): string | null {
+  const words = normalizeText(
+    [row.note, row.counterparty].filter(Boolean).join(" "),
+  )
+    .split(" ")
+    .filter(Boolean);
+
+  if (words.length === 0) {
     return null;
   }
+
+  let best: { categoryId: string; score: number } | null = null;
 
   for (const rule of CATEGORY_KEYWORD_RULES) {
     if (rule.type !== row.type) {
       continue;
     }
 
-    const hasMatchingKeyword = rule.keywords.some((keyword) =>
-      text.includes(normalizeText(keyword)),
+    const score = Math.max(
+      0,
+      ...rule.keywords
+        .filter((keyword) => containsKeyword(words, keyword))
+        .map((keyword) => keywordToWords(keyword).join(" ").length),
     );
 
-    if (!hasMatchingKeyword) {
+    if (score === 0 || (best && score <= best.score)) {
       continue;
     }
 
     const category = findCategoryByRule(rule, categories);
 
     if (category) {
-      return category.id;
+      best = { categoryId: category.id, score };
     }
   }
 
-  return null;
+  return best?.categoryId ?? null;
+}
+
+/*
+ * Hledá klíčové slovo jako celá slova, ne kdekoli v textu („obi“ už
+ * nenajde „mobilní“, „byt“ ne „zbytek“). Poslední slovo klíče smí být
+ * začátkem slova v textu, aby sedělo skloňování („najem“ → „nájemné“)
+ * – ale jen u klíčů od 4 znaků, krátké zkratky musí sedět celé.
+ */
+export function containsKeyword(words: string[], keyword: string): boolean {
+  const keywordWords = keywordToWords(keyword);
+
+  if (keywordWords.length === 0) {
+    return false;
+  }
+
+  const last = keywordWords.length - 1;
+
+  for (let start = 0; start + last < words.length; start += 1) {
+    const matches = keywordWords.every((keywordWord, index) => {
+      const word = words[start + index];
+
+      return index === last && keywordWord.length >= 4
+        ? word.startsWith(keywordWord)
+        : word === keywordWord;
+    });
+
+    if (matches) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/*
+ * Klíčová slova se normalizují jen jednou (výsledek se pamatuje), ne
+ * znovu pro každý řádek výpisu – u velkých importů to šetří většinu času.
+ */
+const keywordWordsCache = new Map<string, string[]>();
+
+function keywordToWords(keyword: string): string[] {
+  let words = keywordWordsCache.get(keyword);
+
+  if (!words) {
+    words = normalizeText(keyword).split(" ").filter(Boolean);
+    keywordWordsCache.set(keyword, words);
+  }
+
+  return words;
 }
 
 function findCategoryByRule(
   rule: CategoryKeywordRule,
-  categories: Pick<Category, "id" | "name" | "type">[],
-): Pick<Category, "id" | "name" | "type"> | null {
+  categories: CategoryOption[],
+): CategoryOption | null {
   for (const categoryName of rule.categoryNames) {
     const normalizedRuleCategoryName = normalizeText(categoryName);
 
@@ -424,7 +553,7 @@ function findCategoryByRule(
   return null;
 }
 
-function normalizeText(value: string): string {
+export function normalizeText(value: string): string {
   return value
     .toLowerCase()
     .normalize("NFD")

@@ -67,6 +67,8 @@ export async function getTransactionImportReviewData(
 
             categoryId: true,
 
+            savingsGoalId: true,
+
             tagIds: true,
 
             repeat: true,
@@ -131,6 +133,8 @@ export async function getTransactionImportReviewData(
     variableSymbol: row.variableSymbol,
 
     categoryId: row.categoryId,
+
+    savingsGoalId: row.savingsGoalId,
 
     tagIds: row.tagIds,
 
