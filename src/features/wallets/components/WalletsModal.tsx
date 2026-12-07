@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  FIELD_HINT_CLASS,
-  FIELD_LABEL_CLASS,
-  FIELD_VALUE_CLASS,
-} from "@/components/ui/form/fieldControl";
 import React, { useId, useState, useTransition } from "react";
-import { Check, Copy, PackageOpen, Sparkles } from "lucide-react";
+import { Copy, PackageOpen, Sparkles, type LucideIcon } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/useIsDirty";
@@ -20,7 +15,6 @@ import OptionList from "@/components/ui/OptionList";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { parseSignedAmountInput } from "@/lib/amount";
-import { cn } from "@/lib/utils";
 
 import { createWallet } from "../actions";
 import {
@@ -29,7 +23,7 @@ import {
   OPENING_BALANCE_DESCRIPTION,
 } from "../validation";
 
-import type { WalletCopySource, WalletSetup, WalletSetupMode } from "../types";
+import type { WalletCopySource, WalletSetup } from "../types";
 
 import { DEFAULT_COLOR } from "@/lib/defaultColors";
 import {
@@ -84,23 +78,25 @@ function WalletModalContent({
   // Počáteční zůstatek jako text pole; prázdné pole je 0 (WAL-1).
   const [openingBalance, setOpeningBalance] = useState("");
 
-  const [setupMode, setSetupMode] = useState<WalletSetupMode>("defaults");
-
-  const [sourceWalletId, setSourceWalletId] = useState(
-    () => sourceWallets[0]?.id ?? "",
-  );
+  /*
+   * Sada kategorií a štítků jako jedna volba: výchozí, prázdná, nebo
+   * kopie z konkrétní peněženky („copy:<id>“) – zdroj se tak nevybírá
+   * zvlášť.
+   */
+  const [setupValue, setSetupValue] = useState<SetupValue>("defaults");
 
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
-  // Barva ve vlastním dílčím pohledu (rozhodnutí 25).
-  // Barva a zdrojová peněženka ve vlastním dílčím pohledu (rozhodnutí 25).
-  const subView = useSubView<AppearanceView | "source">();
+  // Barva a sada kategorií ve vlastním dílčím pohledu (rozhodnutí 25).
+  const subView = useSubView<AppearanceView | "setup">();
 
-  const sourceWalletName =
-    sourceWallets.find((sourceWallet) => sourceWallet.id === sourceWalletId)
-      ?.name ?? "Vybrat peněženku";
+  const setupOptions = buildSetupOptions(sourceWallets);
+
+  const selectedSetup =
+    setupOptions.find((option) => option.value === setupValue) ??
+    setupOptions[0];
 
   const pickColor = (nextColor: string) => {
     setColor(nextColor);
@@ -108,18 +104,6 @@ function WalletModalContent({
   };
 
   const formId = useId();
-
-  const changeSetupMode = (mode: WalletSetupMode) => {
-    if (mode === "copy" && sourceWallets.length === 0) {
-      return;
-    }
-
-    setSetupMode(mode);
-
-    if (mode === "copy" && !sourceWalletId) {
-      setSourceWalletId(sourceWallets[0]?.id ?? "");
-    }
-  };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -132,22 +116,7 @@ function WalletModalContent({
       return;
     }
 
-    const setup: WalletSetup =
-      setupMode === "copy"
-        ? {
-            mode: "copy",
-
-            sourceWalletId,
-          }
-        : setupMode === "defaults"
-          ? { mode: "defaults" }
-          : { mode: "empty" };
-
-    if (setup.mode === "copy" && !setup.sourceWalletId) {
-      setError("Vyber zdrojovou peněženku.");
-
-      return;
-    }
+    const setup = toWalletSetup(selectedSetup.value);
 
     const parsedOpeningBalance = openingBalance.trim()
       ? parseSignedAmountInput(openingBalance)
@@ -179,13 +148,7 @@ function WalletModalContent({
   };
 
   // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
-  const isDirty = useIsDirty({
-    name,
-    color,
-    openingBalance,
-    setupMode,
-    sourceWalletId,
-  });
+  const isDirty = useIsDirty({ name, color, openingBalance, setupValue });
 
   return (
     <Modal
@@ -199,8 +162,8 @@ function WalletModalContent({
       title={
         subView.isForm
           ? "Nová peněženka"
-          : subView.view === "source"
-            ? "Zdrojová peněženka"
+          : subView.view === "setup"
+            ? "Kategorie a štítky"
             : APPEARANCE_VIEW_TITLES.color
       }
       onBack={subView.isForm ? undefined : subView.back}
@@ -212,11 +175,7 @@ function WalletModalContent({
             size="lg"
             type="submit"
             form={formId}
-            disabled={
-              isPending ||
-              !name.trim() ||
-              (setupMode === "copy" && !sourceWalletId)
-            }
+            disabled={isPending || !name.trim()}
             className="h-16 w-full text-lg"
           >
             {isPending ? "Ukládám..." : "Vytvořit peněženku"}
@@ -262,56 +221,39 @@ function WalletModalContent({
             />
           </Field>
 
-          {/* Initial setup */}
-          <fieldset className="space-y-3">
-            <legend className={FIELD_LABEL_CLASS}>Počáteční nastavení</legend>
+          {/*
+           * Nápověda k WAL-1a: zůstatek není nutné znát hned, po importu
+           * výpisu se dá dopočítat podle stavu účtu v bance.
+           */}
+          <InlineAlert tone="info" title="Nevíš zůstatek přesně?">
+            Nech pole prázdné. Až nahraješ výpis z banky, aplikace se zeptá,
+            kolik máš na účtu, a počáteční zůstatek dopočítá.
+          </InlineAlert>
 
-            <div
-              role="radiogroup"
-              aria-label="Počáteční nastavení peněženky"
-              className="grid gap-2"
+          {/*
+           * Sada kategorií a štítků: jedna dlaždice výběru jako ostatní
+           * pole v oknech (rozhodnutí 25), volby v dílčím pohledu. Kopie
+           * z jiné peněženky je přímo jednou z voleb.
+           */}
+          <Field
+            label="Kategorie a štítky"
+            htmlFor="wallet-setup"
+            description={selectedSetup.description}
+          >
+            <PickerTile
+              disabled={isPending}
+              onOpen={() => subView.open("setup")}
+              leading={
+                <selectedSetup.icon
+                  size={20}
+                  aria-hidden="true"
+                  className="text-foreground-muted"
+                />
+              }
             >
-              <SetupOption
-                checked={setupMode === "defaults"}
-                title="Výchozí sada"
-                description="Vytvoří standardní kategorie a štítky Budgeru."
-                icon={<Sparkles size={18} aria-hidden />}
-                onClick={() => changeSetupMode("defaults")}
-              />
-
-              <SetupOption
-                checked={setupMode === "copy"}
-                title="Zkopírovat z peněženky"
-                description={
-                  sourceWallets.length > 0
-                    ? "Přenese aktivní kategorie a štítky včetně názvů, ikon a barev."
-                    : "Nejdřív musí existovat jiná peněženka."
-                }
-                icon={<Copy size={18} aria-hidden />}
-                disabled={sourceWallets.length === 0}
-                onClick={() => changeSetupMode("copy")}
-              />
-
-              <SetupOption
-                checked={setupMode === "empty"}
-                title="Prázdná peněženka"
-                description="Kategorie a štítky si vytvoříš později ručně."
-                icon={<PackageOpen size={18} aria-hidden />}
-                onClick={() => changeSetupMode("empty")}
-              />
-            </div>
-
-            {setupMode === "copy" && (
-              <Field label="Zdrojová peněženka" htmlFor="source-wallet">
-                <PickerTile
-                  disabled={isPending}
-                  onOpen={() => subView.open("source")}
-                >
-                  {sourceWalletName}
-                </PickerTile>
-              </Field>
-            )}
-          </fieldset>
+              {selectedSetup.label}
+            </PickerTile>
+          </Field>
 
           {error && (
             <InlineAlert tone="danger" title="Peněženku se nepodařilo uložit">
@@ -319,16 +261,13 @@ function WalletModalContent({
             </InlineAlert>
           )}
         </form>
-      ) : subView.view === "source" ? (
+      ) : subView.view === "setup" ? (
         <OptionList
-          ariaLabel="Zdrojová peněženka"
-          options={sourceWallets.map((sourceWallet) => ({
-            value: sourceWallet.id,
-            label: sourceWallet.name,
-          }))}
-          value={sourceWalletId}
-          onChange={(id) => {
-            setSourceWalletId(id);
+          ariaLabel="Kategorie a štítky"
+          options={setupOptions.map(({ value, label }) => ({ value, label }))}
+          value={selectedSetup.value}
+          onChange={(value) => {
+            setSetupValue(value);
             subView.back();
           }}
         />
@@ -343,80 +282,51 @@ function WalletModalContent({
   );
 }
 
-/** Volba počátečního nastavení peněženky (kategorie a štítky). */
-function SetupOption({
-  checked,
-  title,
-  description,
-  icon,
-  disabled = false,
-  onClick,
-}: {
-  checked: boolean;
-  title: string;
+// Volba sady kategorií a štítků; kopie nese ID zdrojové peněženky.
+type SetupValue = "defaults" | "empty" | `copy:${string}`;
+
+interface SetupOption {
+  value: SetupValue;
+  label: string;
+
+  // Věta pod polem: co volba udělá.
   description: string;
-  icon: React.ReactNode;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-start gap-4",
-        "rounded-3xl p-4",
-        "text-left",
-        "transition-colors",
-        "focus-visible:outline-none",
-        "focus-visible:ring-2",
-        "focus-visible:ring-focus-ring",
-        "disabled:cursor-not-allowed",
-        "disabled:opacity-50",
+  icon: LucideIcon;
+}
 
-        checked
-          ? "bg-primary-subtle"
-          : "bg-surface-subtle hover:bg-surface-hover",
-      )}
-    >
-      <span
-        className={cn(
-          "flex size-10 shrink-0",
-          "items-center justify-center",
-          "rounded-3xl",
+/**
+ * Volby sady: výchozí sada, kopie z každé jiné peněženky (jen když
+ * nějaká je) a prázdná peněženka.
+ */
+function buildSetupOptions(
+  sourceWallets: readonly WalletCopySource[],
+): SetupOption[] {
+  return [
+    {
+      value: "defaults",
+      label: "Výchozí sada Budgeru",
+      description: "Vytvoří běžné kategorie a štítky, později je upravíš.",
+      icon: Sparkles,
+    },
+    ...sourceWallets.map((wallet): SetupOption => ({
+      value: `copy:${wallet.id}`,
+      label: `Kopie z peněženky ${wallet.name}`,
+      description: "Přenese aktivní kategorie a štítky včetně ikon a barev.",
+      icon: Copy,
+    })),
+    {
+      value: "empty",
+      label: "Prázdná peněženka",
+      description: "Kategorie a štítky vytvoříš později v Nastavení peněženky.",
+      icon: PackageOpen,
+    },
+  ];
+}
 
-          checked
-            ? "bg-primary text-primary-foreground"
-            : "bg-surface-active text-foreground-muted",
-        )}
-      >
-        {icon}
-      </span>
+function toWalletSetup(value: SetupValue): WalletSetup {
+  if (value.startsWith("copy:")) {
+    return { mode: "copy", sourceWalletId: value.slice("copy:".length) };
+  }
 
-      <span className="min-w-0">
-        <span className={cn("block", FIELD_VALUE_CLASS)}>{title}</span>
-
-        <span className={cn("mt-1 block", FIELD_HINT_CLASS)}>
-          {description}
-        </span>
-      </span>
-
-      <span
-        aria-hidden
-        className={cn(
-          "ml-auto mt-1",
-          "flex size-5 shrink-0",
-          "items-center justify-center",
-          "rounded-full border-2",
-
-          checked ? "border-primary bg-primary" : "border-border-strong",
-        )}
-      >
-        {checked && <Check size={12} className="text-primary-foreground" />}
-      </span>
-    </button>
-  );
+  return value === "empty" ? { mode: "empty" } : { mode: "defaults" };
 }
