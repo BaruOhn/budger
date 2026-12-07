@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import SectionHeading from "@/components/ui/SectionHeading";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import Switch from "@/components/ui/Switch";
 
 import { cn } from "@/lib/utils";
@@ -121,7 +122,7 @@ export default function DashboardCardsSettings({
       {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
       <SectionHeading
         title="Karty na Přehledu"
-        className="mb-0 min-h-15 py-4"
+        className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
       />
 
       <ul className="divide-y divide-border overflow-hidden rounded-l-3xl bg-surface">
@@ -195,10 +196,12 @@ export default function DashboardCardsSettings({
         })}
       </ul>
 
+      {/* Hláška zabírá místo, jen když nějaká je. */}
       <p
         aria-live="polite"
         className={cn(
-          "mt-4 flex min-h-6 items-center gap-2 text-sm font-bold",
+          "text-sm font-bold",
+          feedback && "mt-3 flex items-center gap-2 px-4 md:px-6",
           feedback?.type === "success" && "text-success",
           feedback?.type === "error" && "text-danger",
         )}

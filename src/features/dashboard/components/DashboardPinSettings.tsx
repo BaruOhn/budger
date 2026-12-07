@@ -1,12 +1,18 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
-import { CheckCircle2 } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  PiggyBank,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
 
-import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
-import SelectField from "@/components/ui/form/SelectField";
+import InlinePicker from "@/components/ui/InlinePicker";
+import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
@@ -82,82 +88,177 @@ export default function DashboardPinSettings({
       {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
       <SectionHeading
         title="Připnuto na Přehled"
-        className="mb-0 min-h-15 py-4"
+        className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
       />
 
-      <Card as="div" edge="bleed" className="grid gap-4 md:grid-cols-2">
-        <Field
-          label={`Rozpočet (${monthLabel})`}
-          htmlFor="pinned-budget"
+      {/*
+       * Řádky jako na záložkách Kategorie a Štítky; vpravo aktuální
+       * volba, klik otevře nabídku (stejná jako výběry v importu).
+       */}
+      <ul className="divide-y divide-border overflow-hidden rounded-l-3xl bg-surface">
+        <PinRow
+          icon={Target}
+          title={`Rozpočet (${monthLabel})`}
           description="Bez výběru se ukáže první rozpočet měsíce. Jiný měsíc připneš na stránce Rozpočty."
-        >
-          <SelectField
-            menuLabel="Připnutý rozpočet"
-            value={pinnedBudgetId ?? AUTOMATIC}
-            disabled={isPending || budgets.length === 0}
-            options={[
-              {
-                value: AUTOMATIC,
-                label:
-                  budgets.length === 0
-                    ? "V tomto měsíci nemáš rozpočet"
-                    : "Automaticky (první rozpočet)",
-              },
-              ...budgets.map((budget) => ({
-                value: budget.id,
-                label: budget.name,
-              })),
-            ]}
-            onChange={(selectedId) =>
-              changePin(selectedId, pinnedBudgetId, (id, pinned) =>
-                setBudgetPinned(walletId, id, pinned),
-              )
-            }
-          />
-        </Field>
+          menuLabel="Připnutý rozpočet"
+          value={pinnedBudgetId ?? AUTOMATIC}
+          disabled={isPending || budgets.length === 0}
+          options={[
+            {
+              value: AUTOMATIC,
+              label:
+                budgets.length === 0
+                  ? "V tomto měsíci nemáš rozpočet"
+                  : "Automaticky (první rozpočet)",
+            },
+            ...budgets.map((budget) => ({
+              value: budget.id,
+              label: budget.name,
+            })),
+          ]}
+          onChange={(selectedId) =>
+            changePin(selectedId, pinnedBudgetId, (id, pinned) =>
+              setBudgetPinned(walletId, id, pinned),
+            )
+          }
+        />
 
-        <Field
-          label="Cíl spoření"
-          htmlFor="pinned-goal"
+        <PinRow
+          icon={PiggyBank}
+          title="Cíl spoření"
           description="Bez výběru se ukáže naposledy upravený cíl."
-        >
-          <SelectField
-            menuLabel="Připnutý cíl spoření"
-            value={pinnedGoalId ?? AUTOMATIC}
-            disabled={isPending || goals.length === 0}
-            options={[
-              {
-                value: AUTOMATIC,
-                label:
-                  goals.length === 0
-                    ? "Zatím nemáš cíl spoření"
-                    : "Automaticky (naposledy upravený)",
-              },
-              ...goals.map((goal) => ({ value: goal.id, label: goal.name })),
-            ]}
-            onChange={(selectedId) =>
-              changePin(selectedId, pinnedGoalId, (id, pinned) =>
-                setSavingsGoalPinned(walletId, id, pinned),
-              )
-            }
-          />
-        </Field>
+          menuLabel="Připnutý cíl spoření"
+          value={pinnedGoalId ?? AUTOMATIC}
+          disabled={isPending || goals.length === 0}
+          options={[
+            {
+              value: AUTOMATIC,
+              label:
+                goals.length === 0
+                  ? "Zatím nemáš cíl spoření"
+                  : "Automaticky (naposledy upravený)",
+            },
+            ...goals.map((goal) => ({ value: goal.id, label: goal.name })),
+          ]}
+          onChange={(selectedId) =>
+            changePin(selectedId, pinnedGoalId, (id, pinned) =>
+              setSavingsGoalPinned(walletId, id, pinned),
+            )
+          }
+        />
+      </ul>
 
-        <p
-          aria-live="polite"
-          className={cn(
-            "flex min-h-6 items-center gap-2 text-sm font-bold md:col-span-2",
-            feedback?.type === "success" && "text-success",
-            feedback?.type === "error" && "text-danger",
-          )}
-        >
-          {feedback?.type === "success" && (
-            <CheckCircle2 size={17} aria-hidden />
-          )}
+      {/* Hláška zabírá místo, jen když nějaká je. */}
+      <p
+        aria-live="polite"
+        className={cn(
+          "text-sm font-bold",
+          feedback && "mt-3 flex items-center gap-2 px-4 md:px-6",
+          feedback?.type === "success" && "text-success",
+          feedback?.type === "error" && "text-danger",
+        )}
+      >
+        {feedback?.type === "success" && <CheckCircle2 size={17} aria-hidden />}
 
-          {feedback?.message}
-        </p>
-      </Card>
+        {feedback?.message}
+      </p>
     </section>
+  );
+}
+
+/**
+ * Řádek připnutí: ikona, název a vysvětlení vlevo, aktuální volba
+ * vpravo. Celý řádek je tlačítko, které otevře nabídku.
+ */
+function PinRow({
+  icon: Icon,
+  title,
+  description,
+  menuLabel,
+  value,
+  options,
+  disabled,
+  onChange,
+}: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  menuLabel: string;
+  value: string;
+  options: readonly OptionListItem<string>[];
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const selected = options.find((option) => option.value === value);
+
+  const titleId = useId();
+
+  return (
+    <li>
+      <InlinePicker
+        label={menuLabel}
+        renderTrigger={(triggerProps) => (
+          <button
+            {...triggerProps}
+            type="button"
+            disabled={disabled}
+            aria-labelledby={titleId}
+            aria-describedby={`${titleId}-value`}
+            className={cn(
+              "group flex w-full items-center gap-4 px-4 py-4 text-left md:px-6",
+              "transition-colors hover:bg-surface-hover",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+              "disabled:cursor-not-allowed disabled:hover:bg-transparent",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+            >
+              <Icon size={20} />
+            </span>
+
+            <span className="min-w-0 flex-1">
+              <span
+                id={titleId}
+                className="block truncate text-base font-bold text-foreground"
+              >
+                {title}
+              </span>
+
+              <span className="mt-0.5 block text-sm font-medium text-foreground-muted">
+                {description}
+              </span>
+            </span>
+
+            <span
+              id={`${titleId}-value`}
+              className="max-w-[45%] shrink-0 truncate text-sm font-bold text-foreground"
+            >
+              {selected?.label}
+            </span>
+
+            <ChevronDown
+              size={20}
+              aria-hidden="true"
+              className="shrink-0 text-foreground-muted"
+            />
+          </button>
+        )}
+      >
+        {(close) => (
+          <OptionList
+            compact
+            ariaLabel={menuLabel}
+            options={options}
+            value={value}
+            onChange={(next) => {
+              onChange(next);
+              close();
+            }}
+          />
+        )}
+      </InlinePicker>
+    </li>
   );
 }

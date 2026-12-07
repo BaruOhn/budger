@@ -27,6 +27,7 @@ import { deleteTag, restoreTag } from "../actions";
 
 import type { Tag, TagsPageData } from "../types";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const TAG_ACTIONS = [
@@ -207,79 +208,86 @@ export default function TagsInteractivity({
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-24">
-      {/* Akce záložky nastavení; na mobilu je v plovoucím „+“. */}
-      <div className={cn("hidden justify-end md:flex", PAGE_GUTTER_RIGHT)}>
-        <PageActionButton icon={Plus} onClick={openAddModal}>
-          Nový štítek
-        </PageActionButton>
-      </div>
-
-      {data.tags.length === 0 ? (
-        <BudgerEmptyState
-          title="Žádné aktivní štítky"
-          description="Vytvoř si barevné štítky a označuj jimi své příjmy a výdaje."
-        />
-      ) : (
-        <section>
-          {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
-          <SectionHeading
-            title="Aktivní štítky"
-            action={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-            className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
-          />
-
-          <TagCollection
-            tags={data.tags}
-            viewMode={viewMode}
-            onOpen={openEditModal}
-          />
-        </section>
-      )}
-
-      {data.archivedTags.length > 0 && (
-        <ArchiveSection
-          title="Archivované štítky"
-          countLabel={`${data.archivedTags.length} ${pluralize(data.archivedTags.length, "štítek", "štítky", "štítků")}`}
-        >
-          <TagCollection
-            tags={data.archivedTags}
-            viewMode={viewMode}
-            onOpen={handleRestore}
-          />
-        </ArchiveSection>
-      )}
-
-      <FloatingActionButton
-        actions={TAG_ACTIONS}
-        onAction={(id) => {
-          if (id === "add-tag") {
-            openAddModal();
-          }
-        }}
+    <>
+      {/* Akce záložky v řádku nadpisu; na mobilu je v plovoucím „+“. */}
+      <WalletSettingsHeader
+        walletId={walletId}
+        actions={
+          <PageActionButton icon={Plus} onClick={openAddModal}>
+            Nový štítek
+          </PageActionButton>
+        }
       />
 
-      {modalState.isOpen && (
-        <TagModal
-          key={modalState.tag?.id ?? "new-tag"}
-          isOpen
-          tag={modalState.tag}
-          onClose={closeModal}
-          onSaved={handleSaved}
-          walletId={walletId}
-          onArchive={
-            modalState.tag && modalState.tag.usage.total > 0
-              ? () => runModalDelete()
-              : undefined
-          }
-          onDelete={
-            modalState.tag && modalState.tag.usage.total === 0
-              ? () => runModalDelete()
-              : undefined
-          }
+      <div className="flex flex-col gap-8 pb-24">
+        {data.tags.length === 0 ? (
+          <BudgerEmptyState
+            title="Žádné aktivní štítky"
+            description="Vytvoř si barevné štítky a označuj jimi své příjmy a výdaje."
+          />
+        ) : (
+          <section>
+            {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
+            <SectionHeading
+              title="Aktivní štítky"
+              action={
+                <ViewModeToggle value={viewMode} onChange={setViewMode} />
+              }
+              className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+            />
+
+            <TagCollection
+              tags={data.tags}
+              viewMode={viewMode}
+              onOpen={openEditModal}
+            />
+          </section>
+        )}
+
+        {data.archivedTags.length > 0 && (
+          <ArchiveSection
+            title="Archivované štítky"
+            countLabel={`${data.archivedTags.length} ${pluralize(data.archivedTags.length, "štítek", "štítky", "štítků")}`}
+          >
+            <TagCollection
+              tags={data.archivedTags}
+              viewMode={viewMode}
+              onOpen={handleRestore}
+            />
+          </ArchiveSection>
+        )}
+
+        <FloatingActionButton
+          actions={TAG_ACTIONS}
+          onAction={(id) => {
+            if (id === "add-tag") {
+              openAddModal();
+            }
+          }}
         />
-      )}
-    </div>
+
+        {modalState.isOpen && (
+          <TagModal
+            key={modalState.tag?.id ?? "new-tag"}
+            isOpen
+            tag={modalState.tag}
+            onClose={closeModal}
+            onSaved={handleSaved}
+            walletId={walletId}
+            onArchive={
+              modalState.tag && modalState.tag.usage.total > 0
+                ? () => runModalDelete()
+                : undefined
+            }
+            onDelete={
+              modalState.tag && modalState.tag.usage.total === 0
+                ? () => runModalDelete()
+                : undefined
+            }
+          />
+        )}
+      </div>
+    </>
   );
 }
 

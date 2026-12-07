@@ -2,6 +2,7 @@ import DashboardCardsSettings from "@/features/dashboard/components/DashboardCar
 import DashboardPinSettings from "@/features/dashboard/components/DashboardPinSettings";
 import { isDashboardCardId } from "@/features/dashboard/dashboardCards";
 import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
+import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
@@ -9,9 +10,9 @@ import { resolveHistoryPeriod } from "@/lib/history/period";
 import { prisma } from "@/lib/prisma";
 
 /**
- * Záložka Obecné: údaje peněženky (název, barva, počáteční zůstatek),
+ * Záložka Obecné: peněženka (řádek, úprava a smazání v okně) a
  * nastavení Přehledu – připnutý rozpočet a cíl (rozhodnutí 20) a karty
- * (FE-24) – a smazání peněženky. Přehled patří k peněžence, proto už
+ * (FE-24). Přehled patří k peněžence, proto už
  * nemá vlastní záložku.
  */
 export default async function WalletGeneralSettingsPage({
@@ -52,27 +53,33 @@ export default async function WalletGeneralSettingsPage({
   const hiddenCards = wallet.hiddenDashboardCards.filter(isDashboardCardId);
 
   return (
-    // Klíč: po přepnutí peněženky se formulář naplní jejími údaji.
-    <WalletGeneralSettings
-      key={wallet.id}
-      walletId={wallet.id}
-      initialName={wallet.name}
-      initialColor={wallet.color}
-      initialOpeningBalance={toNumber(wallet.openingBalance)}
-    >
-      <DashboardPinSettings
-        key={`pins-${wallet.id}`}
-        walletId={walletId}
-        monthLabel={currentMonth.label}
-        budgets={budgets}
-        goals={goals}
-      />
+    <>
+      <WalletSettingsHeader walletId={walletId} />
 
-      <DashboardCardsSettings
-        key={`cards-${wallet.id}`}
-        walletId={walletId}
-        initialHiddenCards={hiddenCards}
-      />
-    </WalletGeneralSettings>
+      {/* Klíč: po přepnutí peněženky se oddíly naplní jejími údaji. */}
+      <WalletGeneralSettings
+        key={wallet.id}
+        wallet={{
+          id: wallet.id,
+          name: wallet.name,
+          color: wallet.color,
+          openingBalance: toNumber(wallet.openingBalance),
+        }}
+      >
+        <DashboardPinSettings
+          key={`pins-${wallet.id}`}
+          walletId={walletId}
+          monthLabel={currentMonth.label}
+          budgets={budgets}
+          goals={goals}
+        />
+
+        <DashboardCardsSettings
+          key={`cards-${wallet.id}`}
+          walletId={walletId}
+          initialHiddenCards={hiddenCards}
+        />
+      </WalletGeneralSettings>
+    </>
   );
 }

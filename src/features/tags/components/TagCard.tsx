@@ -1,14 +1,16 @@
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import Card from "@/components/ui/Card";
+import { cn } from "@/lib/utils";
 
 import type { Tag } from "../types";
 import { describeTagUsage } from "../tagUsage";
 
-import TagBadge from "./TagBadge";
+import TagIcon from "./TagIcon";
 
 /**
  * Karta štítku v mřížce – stejné chování jako řádek (rozhodnutí 27):
  * klik kamkoli otevře úpravu, u archivovaného nabídku obnovení.
+ * Postavená stejně jako karta kategorie (ikona, název, využití).
  */
 export default function TagCard({
   tag,
@@ -22,25 +24,35 @@ export default function TagCard({
       as="article"
       interactive
       padding="compact"
-      className="group relative flex min-h-36 flex-col justify-between overflow-hidden"
+      className="relative flex min-h-36 flex-col justify-between overflow-hidden"
     >
-      {/* Tlačítko roztažené přes celou kartu; jméno čte čtečka z popisku. */}
-      <button
-        type="button"
-        onClick={() => onOpen(tag)}
-        aria-label={
-          tag.archived
-            ? `Obnovit štítek ${tag.name}`
-            : `Upravit štítek ${tag.name}`
-        }
-        className={`block max-w-full text-left ${ITEM_STRETCHED_CLASS}`}
-      >
-        <TagBadge label={tag.name} color={tag.color} archived={tag.archived} />
-      </button>
+      <TagIcon
+        color={tag.color}
+        size={42}
+        className={tag.archived ? "opacity-60" : undefined}
+      />
 
       <div className="mt-5">
+        {/* Tlačítko roztažené přes celou kartu. */}
+        <button
+          type="button"
+          onClick={() => onOpen(tag)}
+          aria-label={
+            tag.archived
+              ? `Obnovit štítek ${tag.name}`
+              : `Upravit štítek ${tag.name}`
+          }
+          className={cn(
+            ITEM_STRETCHED_CLASS,
+            "wrap-break-word text-left text-base font-bold",
+            tag.archived ? "text-foreground-muted" : "text-foreground",
+          )}
+        >
+          {tag.name}
+        </button>
+
         {/* Kolik transakcí ho používá (N1), stejně jako v řádku. */}
-        <p className="text-xs font-semibold text-foreground-muted">
+        <p className="mt-1 text-xs font-semibold text-foreground-muted">
           {describeTagUsage(tag.usage)}
         </p>
       </div>

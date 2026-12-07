@@ -1,35 +1,13 @@
-import PageHeader from "@/components/ui/PageHeader";
-import PageTabs from "@/components/ui/PageTabs";
-
 /**
  * Nastavení peněženky se záložkami (rozhodnutí 16): Obecné (včetně
- * nastavení Přehledu), Kategorie a Štítky. Každá záložka je podstránka.
+ * nastavení Přehledu), Kategorie a Štítky. Každá záložka je podstránka
+ * a vykreslí si hlavičku sama (`WalletSettingsHeader`), aby v řádku
+ * nadpisu měla vlastní hlavní akci.
  */
-export default async function WalletSettingsLayout({
+export default function WalletSettingsLayout({
   children,
-  params,
 }: {
   children: React.ReactNode;
-  params: Promise<{ walletId: string }>;
 }) {
-  const { walletId } = await params;
-
-  const base = `/${walletId}/nastaveni`;
-
-  return (
-    <div className="flex flex-col gap-6 pb-12">
-      <PageHeader title="Nastavení peněženky">
-        <PageTabs
-          label="Sekce nastavení peněženky"
-          tabs={[
-            { href: base, label: "Obecné" },
-            { href: `${base}/kategorie`, label: "Kategorie" },
-            { href: `${base}/stitky`, label: "Štítky" },
-          ]}
-        />
-      </PageHeader>
-
-      {children}
-    </div>
-  );
+  return <div className="flex flex-col gap-6 pb-12">{children}</div>;
 }

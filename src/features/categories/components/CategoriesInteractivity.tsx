@@ -21,9 +21,8 @@ import { deleteCategory, restoreCategory } from "../actions";
 
 import type { CategoriesPageData, Category } from "../types";
 import { useDialog } from "@/components/modals/DialogProvider";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 import { pluralize } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 
 const CATEGORY_ACTIONS = [
   {
@@ -235,100 +234,105 @@ export default function CategoriesInteractivity({
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-24">
-      {/* Akce záložky nastavení; na mobilu je v plovoucím „+“. */}
-      <div className={cn("hidden justify-end md:flex", PAGE_GUTTER_RIGHT)}>
-        <PageActionButton icon={Plus} onClick={openAddModal}>
-          Nová kategorie
-        </PageActionButton>
-      </div>
-
-      {hasActiveCategories ? (
-        <>
-          <CategorySection
-            label="Výdaje"
-            emptyMessage="Zatím žádné kategorie výdajů."
-            categories={data.expense}
-            viewMode={viewMode}
-            onOpen={openEditModal}
-            headerAction={
-              <ViewModeToggle value={viewMode} onChange={setViewMode} />
-            }
-          />
-
-          <CategorySection
-            label="Příjmy"
-            emptyMessage="Zatím žádné kategorie příjmů."
-            categories={data.income}
-            viewMode={viewMode}
-            onOpen={openEditModal}
-          />
-        </>
-      ) : (
-        <BudgerEmptyState
-          title="Zatím žádné aktivní kategorie"
-          description="Vytvoř ji tlačítkem Nová kategorie. Dříve odstraněné kategorie zůstávají dostupné v archivu."
-        />
-      )}
-
-      {hasArchivedCategories && (
-        <ArchiveSection
-          title="Archivované kategorie"
-          countLabel={`${archivedCount} ${pluralize(archivedCount, "kategorie", "kategorie", "kategorií")}`}
-        >
-          <div className="space-y-8">
-            {data.archivedExpense.length > 0 && (
-              <CategorySection
-                label="Archivované výdaje"
-                emptyMessage="Žádné archivované kategorie výdajů."
-                categories={data.archivedExpense}
-                viewMode={viewMode}
-                onOpen={handleRestore}
-              />
-            )}
-
-            {data.archivedIncome.length > 0 && (
-              <CategorySection
-                label="Archivované příjmy"
-                emptyMessage="Žádné archivované kategorie příjmů."
-                categories={data.archivedIncome}
-                viewMode={viewMode}
-                onOpen={handleRestore}
-              />
-            )}
-          </div>
-        </ArchiveSection>
-      )}
-
-      <FloatingActionButton
-        actions={CATEGORY_ACTIONS}
-        onAction={(id) => {
-          if (id === "add-cat") {
-            openAddModal();
-          }
-        }}
+    <>
+      {/* Akce záložky v řádku nadpisu; na mobilu je v plovoucím „+“. */}
+      <WalletSettingsHeader
+        walletId={walletId}
+        actions={
+          <PageActionButton icon={Plus} onClick={openAddModal}>
+            Nová kategorie
+          </PageActionButton>
+        }
       />
 
-      {modalState.isOpen && (
-        <CategoryModal
-          key={modalState.category?.id ?? "new-category"}
-          isOpen
-          category={modalState.category}
-          onClose={closeModal}
-          onSaved={handleSaved}
-          walletId={walletId}
-          onArchive={
-            modalState.category && modalState.category.usage.total > 0
-              ? () => runModalDelete()
-              : undefined
-          }
-          onDelete={
-            modalState.category && modalState.category.usage.total === 0
-              ? () => runModalDelete()
-              : undefined
-          }
+      <div className="flex flex-col gap-8 pb-24">
+        {hasActiveCategories ? (
+          <>
+            <CategorySection
+              label="Výdaje"
+              emptyMessage="Zatím žádné kategorie výdajů."
+              categories={data.expense}
+              viewMode={viewMode}
+              onOpen={openEditModal}
+              headerAction={
+                <ViewModeToggle value={viewMode} onChange={setViewMode} />
+              }
+            />
+
+            <CategorySection
+              label="Příjmy"
+              emptyMessage="Zatím žádné kategorie příjmů."
+              categories={data.income}
+              viewMode={viewMode}
+              onOpen={openEditModal}
+            />
+          </>
+        ) : (
+          <BudgerEmptyState
+            title="Zatím žádné aktivní kategorie"
+            description="Vytvoř ji tlačítkem Nová kategorie. Dříve odstraněné kategorie zůstávají dostupné v archivu."
+          />
+        )}
+
+        {hasArchivedCategories && (
+          <ArchiveSection
+            title="Archivované kategorie"
+            countLabel={`${archivedCount} ${pluralize(archivedCount, "kategorie", "kategorie", "kategorií")}`}
+          >
+            <div className="space-y-8">
+              {data.archivedExpense.length > 0 && (
+                <CategorySection
+                  label="Archivované výdaje"
+                  emptyMessage="Žádné archivované kategorie výdajů."
+                  categories={data.archivedExpense}
+                  viewMode={viewMode}
+                  onOpen={handleRestore}
+                />
+              )}
+
+              {data.archivedIncome.length > 0 && (
+                <CategorySection
+                  label="Archivované příjmy"
+                  emptyMessage="Žádné archivované kategorie příjmů."
+                  categories={data.archivedIncome}
+                  viewMode={viewMode}
+                  onOpen={handleRestore}
+                />
+              )}
+            </div>
+          </ArchiveSection>
+        )}
+
+        <FloatingActionButton
+          actions={CATEGORY_ACTIONS}
+          onAction={(id) => {
+            if (id === "add-cat") {
+              openAddModal();
+            }
+          }}
         />
-      )}
-    </div>
+
+        {modalState.isOpen && (
+          <CategoryModal
+            key={modalState.category?.id ?? "new-category"}
+            isOpen
+            category={modalState.category}
+            onClose={closeModal}
+            onSaved={handleSaved}
+            walletId={walletId}
+            onArchive={
+              modalState.category && modalState.category.usage.total > 0
+                ? () => runModalDelete()
+                : undefined
+            }
+            onDelete={
+              modalState.category && modalState.category.usage.total === 0
+                ? () => runModalDelete()
+                : undefined
+            }
+          />
+        )}
+      </div>
+    </>
   );
 }
