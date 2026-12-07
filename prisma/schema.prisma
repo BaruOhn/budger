@@ -149,7 +149,8 @@ model Transaction {
 
   recurringOccurrence RecurringTransactionOccurrence?
 
-  // Cíl vkladu/výběru; smazáním cíle se smažou i jeho pohyby.
+  // Cíl vkladu/výběru. Cíl se maže jen měkce (deletedAt), pohyby zůstanou;
+  // kaskáda se uplatní jen při smazání celé peněženky.
   savingsGoalId String?
   savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
 
@@ -328,6 +329,11 @@ model SavingsGoal {
 
   // Připnutý cíl se ukáže na Přehledu (jeden v peněžence, rozhodnutí 20).
   pinned Boolean @default(false)
+
+  // Smazaný cíl (SAV-3) se jen skryje: jeho vklady a výběry zůstávají
+  // v historii transakcí i s názvem cíle. Peníze se před smazáním
+  // vyberou zpět, takže smazaný cíl je vždy prázdný.
+  deletedAt DateTime?
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)

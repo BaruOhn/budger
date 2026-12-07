@@ -22,6 +22,7 @@ import {
   type SavingsMovementType,
 } from "@/lib/transaction-type";
 
+import { withdrawAndDeleteSavingsGoal } from "./delete-goal";
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
 
 import { isCategoryIconId } from "@/features/categories/category-icon-preset";
@@ -125,7 +126,8 @@ function createMovementTransaction(
 
 /**
  * Najde vklad nebo výběr peněženky. Příjem ani výdaj tudy upravit
- * nebo smazat nejde.
+ * nebo smazat nejde, stejně jako pohyby smazaného cíle (SAV-3) –
+ * ty zůstávají jen v historii.
  */
 async function requireMovement(
   tx: Prisma.TransactionClient,
@@ -133,7 +135,7 @@ async function requireMovement(
   movementId: string,
 ): Promise<{ id: string; savingsGoalId: string }> {
   const movement = await tx.transaction.findFirst({
-    where: { id: movementId, walletId, savingsGoalId: { not: null } },
+    where: { id: movementId, walletId, savingsGoal: { deletedAt: null } },
 
     select: { id: true, savingsGoalId: true },
   });
@@ -229,7 +231,7 @@ export async function updateSavingsGoal(
     );
 
     const existingGoal = await prisma.savingsGoal.findFirst({
-      where: { id: goalId, walletId },
+      where: { id: goalId, walletId, deletedAt: null },
 
       select: { id: true },
     });
@@ -254,21 +256,24 @@ export async function updateSavingsGoal(
 }
 
 /**
- * Smazání cíle smaže v databázi i jeho vklady a výběry
- * (onDelete: Cascade na Transaction.savingsGoalId). Naspořená
- * částka se tím vrátí mezi volné peníze peněženky.
+ * Smazání cíle (SAV-3): naspořené peníze se vyberou zpět a cíl se
+ * skryje, vklady a výběry zůstanou v historii (viz `delete-goal.ts`).
  */
-export async function deleteSavingsGoal(walletId: string, goalId: string) {
+export async function deleteSavingsGoal(
+  walletId: string,
+  goalId: string,
+  withdrawSaved: boolean,
+) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const result = await prisma.savingsGoal.deleteMany({
-      where: { id: goalId, walletId },
-    });
-
-    if (result.count === 0) {
-      throw new ActionError("Cíl spoření nebyl nalezen.");
+    if (typeof withdrawSaved !== "boolean") {
+      throw new ActionError("Neplatná volba výběru.");
     }
+
+    await prisma.$transaction((tx) =>
+      withdrawAndDeleteSavingsGoal(tx, walletId, goalId, withdrawSaved),
+    );
 
     revalidateSavingsViews(walletId);
   });
@@ -295,7 +300,7 @@ export async function createSavingsMovement(
 
     await prisma.$transaction(async (tx) => {
       const goal = await tx.savingsGoal.findFirst({
-        where: { id: goalId, walletId },
+        where: { id: goalId, walletId, deletedAt: null },
 
         select: { id: true },
       });
@@ -402,6 +407,7 @@ export async function setSavingsGoalPinned(
       const count = await tx.$executeRaw`
         UPDATE "SavingsGoal" SET "pinned" = ${pinned}
         WHERE "id" = ${goalId} AND "walletId" = ${walletId}
+          AND "deletedAt" IS NULL
       `;
 
       if (count === 0) {

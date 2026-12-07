@@ -56,6 +56,7 @@ test("u vkladu hledá i název cíle", () => {
     type: "deposit",
     categoryId: null,
     savingsGoalName: "Dovolená",
+    savingsGoalDeleted: false,
   };
 
   assert.equal(matchesSearch(deposit, "dovolena"), true);

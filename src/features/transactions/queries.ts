@@ -83,7 +83,7 @@ export async function getTransactionsPageData({
 
         budgetExclusions: { select: { budgetId: true } },
 
-        savingsGoal: { select: { name: true } },
+        savingsGoal: { select: { name: true, deletedAt: true } },
       },
     }),
 
@@ -138,12 +138,15 @@ export async function getTransactionsPageData({
         type,
         title: transaction.note || goalName,
 
-        category: SAVINGS_MOVEMENT_LABELS[type],
+        category: transaction.savingsGoal?.deletedAt
+          ? `${SAVINGS_MOVEMENT_LABELS[type]} · smazaný cíl`
+          : SAVINGS_MOVEMENT_LABELS[type],
         categoryId: null,
         categoryColor: SAVINGS_MOVEMENT_COLOR,
         icon: SAVINGS_MOVEMENT_ICON,
 
         savingsGoalName: goalName,
+        savingsGoalDeleted: Boolean(transaction.savingsGoal?.deletedAt),
       };
     } else if (hasCategory(transaction)) {
       item = {

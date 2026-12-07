@@ -97,7 +97,7 @@ export async function getTransactionImportReviewData(
 
     // Cíle pro zařazení řádku jako vklad nebo výběr (IMP-SAV).
     prisma.savingsGoal.findMany({
-      where: { walletId },
+      where: { walletId, deletedAt: null },
 
       orderBy: { name: "asc" },
 

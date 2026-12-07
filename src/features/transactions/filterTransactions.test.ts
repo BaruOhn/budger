@@ -125,6 +125,7 @@ const deposit: TransactionItem = {
   category: "Vklad do spoření",
   categoryId: null,
   savingsGoalName: "Auto",
+  savingsGoalDeleted: false,
 };
 
 test("vklad do spoření nemá kategorii: filtr kategorie ho skryje", () => {

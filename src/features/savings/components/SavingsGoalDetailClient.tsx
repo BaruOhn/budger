@@ -11,6 +11,7 @@ import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
+import { formatCurrency } from "@/lib/formatters";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import {
@@ -65,12 +66,19 @@ export default function SavingsGoalDetailClient({
    * „nenalezeno“ smazaného cíle.
    */
   const handleDeleteGoal = async () => {
+    /*
+     * Cíl s penězi (SAV-3): peníze se nejdřív vyberou zpět, jako při
+     * zrušení spořicího účtu. Vklady a výběry zůstanou v historii.
+     */
+    const hasSavings = goal.currentAmount > 0;
+
     const confirmed = await dialog.confirm({
       title: "Smazat cíl spoření?",
-      description:
-        "Smaže se cíl i všechny jeho vklady a výběry. Naspořená částka se vrátí mezi volné peníze peněženky.",
+      description: hasSavings
+        ? `V cíli je naspořeno ${formatCurrency(goal.currentAmount)}. Před smazáním se vyberou zpět mezi volné peníze peněženky (výběr s dnešním datem). Vklady a výběry cíle zůstanou v historii transakcí.`
+        : "Cíl zmizí ze Spoření. Jeho vklady a výběry zůstanou v historii transakcí.",
       tone: "danger",
-      confirmLabel: "Smazat cíl",
+      confirmLabel: hasSavings ? "Vybrat peníze a smazat" : "Smazat cíl",
       cancelLabel: "Ponechat cíl",
     });
 
@@ -79,7 +87,7 @@ export default function SavingsGoalDetailClient({
     }
 
     startDeleteTransition(async () => {
-      const result = await deleteSavingsGoal(walletId, goal.id);
+      const result = await deleteSavingsGoal(walletId, goal.id, hasSavings);
 
       if (!result.ok) {
         await dialog.alert({

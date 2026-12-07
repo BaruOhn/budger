@@ -139,7 +139,7 @@ export async function getDashboardData({
      */
     showSavingsGoal
       ? prisma.savingsGoal.findFirst({
-          where: { walletId },
+          where: { walletId, deletedAt: null },
 
           select: {
             id: true,

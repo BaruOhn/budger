@@ -124,7 +124,7 @@ export async function getSavingsGoals(
   await requireWalletAccess(walletId);
 
   const goalsDb = await prisma.savingsGoal.findMany({
-    where: { walletId },
+    where: { walletId, deletedAt: null },
 
     orderBy: { createdAt: "asc" },
 
@@ -185,7 +185,7 @@ export async function getSavingsGoalDetail(
   await requireWalletAccess(walletId);
 
   const goalDb = await prisma.savingsGoal.findFirst({
-    where: { id: goalId, walletId },
+    where: { id: goalId, walletId, deletedAt: null },
 
     select: GOAL_SELECT,
   });

@@ -117,7 +117,7 @@ export async function getAssistantWalletContext(
     }),
 
     prisma.savingsGoal.findMany({
-      where: { walletId },
+      where: { walletId, deletedAt: null },
       select: { id: true, name: true, targetAmount: true },
       orderBy: { createdAt: "desc" },
     }),

@@ -56,6 +56,9 @@ export interface SavingsMovementItem extends TransactionItemBase {
   type: SavingsMovementType;
   categoryId: null;
   savingsGoalName: string;
+
+  // Pohyb smazaného cíle (SAV-3) zůstává jen v historii – nejde upravit.
+  savingsGoalDeleted: boolean;
 }
 
 export type TransactionItem = CategorizedTransactionItem | SavingsMovementItem;

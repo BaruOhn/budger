@@ -244,11 +244,19 @@ export async function deleteTransaction(
           date: true,
           categoryId: true,
           savingsGoalId: true,
+          savingsGoal: { select: { deletedAt: true } },
         },
       });
 
       if (!transaction) {
         throw new ActionError("Transakce nebyla nalezena.");
+      }
+
+      // Pohyby smazaného cíle (SAV-3) zůstávají jen v historii.
+      if (transaction.savingsGoal?.deletedAt) {
+        throw new ActionError(
+          "Vklad nebo výběr smazaného cíle zůstává jen v historii a nejde smazat.",
+        );
       }
 
       // Vklad nebo výběr: smazání nesmí cíli nechat záporný zůstatek.

@@ -97,7 +97,7 @@ async function requireWalletSavingsGoals(
   }
 
   const count = await tx.savingsGoal.count({
-    where: { id: { in: [...goalIds] }, walletId },
+    where: { id: { in: [...goalIds] }, walletId, deletedAt: null },
   });
 
   if (count !== goalIds.length) {
@@ -181,7 +181,7 @@ export async function createTransactionImport(
     });
 
     const savingsGoals = await prisma.savingsGoal.findMany({
-      where: { walletId },
+      where: { walletId, deletedAt: null },
       select: { id: true },
     });
 

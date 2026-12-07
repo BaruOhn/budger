@@ -35,7 +35,7 @@ export default async function DashboardSettingsPage({
     }),
 
     prisma.savingsGoal.findMany({
-      where: { walletId },
+      where: { walletId, deletedAt: null },
       orderBy: { name: "asc" },
       select: { id: true, name: true, pinned: true },
     }),

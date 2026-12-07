@@ -42,9 +42,28 @@ export default function TransactionsInteractivity({
   const [movementToEdit, setMovementToEdit] =
     useState<SavingsMovementItem | null>(null);
 
+  const dialog = useDialog();
+
   // Klik na řádek (rozhodnutí 27): úprava transakce, nebo pohybu spoření.
   const handleEdit = (transaction: TransactionItem) => {
     if (transaction.categoryId === null) {
+      /*
+       * Pohyb smazaného cíle (SAV-3) jen vysvětlíme: úprava by změnila
+       * zůstatek cíle, který už nikde není vidět.
+       */
+      if (transaction.savingsGoalDeleted) {
+        void dialog.alert({
+          title:
+            transaction.type === "deposit"
+              ? "Vklad smazaného cíle"
+              : "Výběr ze smazaného cíle",
+          description: `Cíl „${transaction.savingsGoalName}“ byl smazán. Jeho vklady a výběry zůstávají v historii, aby seděly minulé měsíce i zůstatek peněženky, ale upravit ani smazat je nejde.`,
+          confirmLabel: "Rozumím",
+        });
+
+        return;
+      }
+
       setMovementToEdit(transaction);
 
       return;
@@ -59,8 +78,6 @@ export default function TransactionsInteractivity({
     setIsModalOpen(false);
     setTransactionToEdit(null);
   };
-
-  const dialog = useDialog();
 
   // Vrací, zda se smazalo – okno úpravy se pak zavře.
   const handleDelete = async (transactionId: string): Promise<boolean> => {
