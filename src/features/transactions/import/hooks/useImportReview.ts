@@ -11,7 +11,8 @@ import type {
   ImportReviewData,
   ImportReviewSummary,
   TransactionType,
-  ReviewFilter,
+  ReviewStatusFilter,
+  ReviewTypeFilter,
   UpdateEditableImportRow,
 } from "../types";
 import {
@@ -38,7 +39,9 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     data.importBatch.rows.map(createEditableImportRow),
   );
 
-  const [activeFilter, setActiveFilter] = useState<ReviewFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<ReviewTypeFilter>("all");
+
+  const [statusFilter, setStatusFilter] = useState<ReviewStatusFilter>("all");
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -128,32 +131,21 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
       const isSavingsRow = Boolean(row.savingsGoalId);
 
+      // Typ řádku: vklad/výběr do spoření je samostatný typ.
+      const rowType: ReviewTypeFilter = isSavingsRow ? "savings" : row.type;
+
+      if (typeFilter !== "all" && rowType !== typeFilter) {
+        return false;
+      }
+
       if (
-        activeFilter === "missing-category" &&
+        statusFilter === "missing-category" &&
         (!row.included || row.categoryId || isSavingsRow)
       ) {
         return false;
       }
 
-      if (
-        activeFilter === "income" &&
-        (!row.included || row.type !== "income" || isSavingsRow)
-      ) {
-        return false;
-      }
-
-      if (
-        activeFilter === "expense" &&
-        (!row.included || row.type !== "expense" || isSavingsRow)
-      ) {
-        return false;
-      }
-
-      if (activeFilter === "savings" && (!row.included || !isSavingsRow)) {
-        return false;
-      }
-
-      if (activeFilter === "excluded" && row.included) {
+      if (statusFilter === "excluded" && row.included) {
         return false;
       }
 
@@ -169,7 +161,8 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     });
   }, [
     rows,
-    activeFilter,
+    typeFilter,
+    statusFilter,
     search,
     categoryFilter,
     categoryById,
@@ -199,6 +192,15 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
     return selectedTypes[0] ?? null;
   }, [selectedRows]);
+
+  // Kolik vybraných je výdajů a kolik příjmů (u smíšeného výběru).
+  const selectedTypeCounts = useMemo(
+    () => ({
+      expense: selectedRows.filter((row) => row.type === "expense").length,
+      income: selectedRows.filter((row) => row.type === "income").length,
+    }),
+    [selectedRows],
+  );
 
   const bulkCategories = useMemo<ImportReviewCategoryOption[]>(() => {
     if (!selectedType) {
@@ -278,10 +280,43 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     setSelectedRowIds([]);
   };
 
-  const selectVisibleRows = () => {
-    setSelectedRowIds(
-      visibleRows.filter((row) => row.included).map((row) => row.id),
+  // Zobrazené řádky, které jde vybrat (vyřazené ne).
+  const selectableVisibleIds = useMemo(
+    () => visibleRows.filter((row) => row.included).map((row) => row.id),
+    [visibleRows],
+  );
+
+  const allVisibleSelected =
+    selectableVisibleIds.length > 0 &&
+    selectableVisibleIds.every((id) => selectedRowIds.includes(id));
+
+  const someVisibleSelected =
+    !allVisibleSelected &&
+    selectableVisibleIds.some((id) => selectedRowIds.includes(id));
+
+  // Zaškrtávátko „Vybrat vše zobrazené“: vybere je, nebo výběr zruší.
+  const toggleSelectVisibleRows = () => {
+    setSelectedRowIds(allVisibleSelected ? [] : selectableVisibleIds);
+  };
+
+  // U smíšeného výběru ponechá jen výdaje, nebo jen příjmy.
+  const keepSelectedType = (type: TransactionType) => {
+    setSelectedRowIds((currentIds) =>
+      currentIds.filter(
+        (id) => rows.find((row) => row.id === id)?.type === type,
+      ),
     );
+  };
+
+  // Hromadné vyřazení vybraných řádků z importu.
+  const excludeSelectedRows = () => {
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        selectedRowIds.includes(row.id) ? { ...row, included: false } : row,
+      ),
+    );
+
+    clearSelection();
   };
 
   const toggleIncluded = (rowId: string) => {
@@ -330,8 +365,14 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     setVisibleCount(PAGE_SIZE);
   };
 
-  const changeFilter = (filter: ReviewFilter) => {
-    setActiveFilter(filter);
+  const changeTypeFilter = (filter: ReviewTypeFilter) => {
+    setTypeFilter(filter);
+    resetVisibleRows();
+  };
+
+  // Přepínač stavu: další klik na zapnutý stav ho vypne.
+  const toggleStatusFilter = (filter: Exclude<ReviewStatusFilter, "all">) => {
+    setStatusFilter((current) => (current === filter ? "all" : filter));
     resetVisibleRows();
   };
 
@@ -345,8 +386,15 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     resetVisibleRows();
   };
 
+  const hasActiveFilters =
+    typeFilter !== "all" ||
+    statusFilter !== "all" ||
+    search.trim() !== "" ||
+    categoryFilter !== "";
+
   const resetFilters = () => {
-    setActiveFilter("all");
+    setTypeFilter("all");
+    setStatusFilter("all");
     setSearch("");
     setCategoryFilter("");
     resetVisibleRows();
@@ -458,14 +506,19 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     visibleRows,
 
     summary,
-    activeFilter,
+    typeFilter,
+    statusFilter,
     search,
     categoryFilter,
+    hasActiveFilters,
 
     selectedRowIds,
     selectedRows,
     selectedType,
+    selectedTypeCounts,
     bulkCategories,
+    allVisibleSelected,
+    someVisibleSelected,
 
     isPending,
     hasMoreRows,
@@ -480,11 +533,14 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     toggleRowSelection,
 
     clearSelection,
-    selectVisibleRows,
+    toggleSelectVisibleRows,
+    keepSelectedType,
+    excludeSelectedRows,
     applyCategoryToSelectedRows,
     cancelImport,
 
-    changeFilter,
+    changeTypeFilter,
+    toggleStatusFilter,
     changeSearch,
     changeCategoryFilter,
     resetFilters,

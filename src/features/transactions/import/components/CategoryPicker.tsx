@@ -84,8 +84,12 @@ export function CategoryPicker({
             "transition-[background-color,border-color]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
+            /*
+             * Chybějící kategorie: pole o stupeň sytější než teplý podklad
+             * řádku, aby s ním nesplývalo.
+             */
             missing
-              ? "bg-warning-subtle text-warning"
+              ? "bg-attention-field text-attention-strong hover:bg-attention-field-hover"
               : "bg-surface-subtle text-foreground hover:bg-surface-hover",
           )}
         >
@@ -102,7 +106,7 @@ export function CategoryPicker({
           <span className="min-w-0 flex-1 truncate">
             {selected?.label ??
               placeholder ??
-              (missing ? "Vyber kategorii!" : "Bez kategorie")}
+              (missing ? "Vyber kategorii" : "Bez kategorie")}
           </span>
 
           <ChevronDown

@@ -33,26 +33,36 @@ export default function ImportReviewClientPage({
       <ImportReviewToolbar
         fileName={data.importBatch.fileName}
         summary={review.summary}
-        visibleCount={review.visibleRows.length}
-        filteredCount={review.filteredRows.length}
-        activeFilter={review.activeFilter}
+        typeFilter={review.typeFilter}
+        statusFilter={review.statusFilter}
         search={review.search}
         categoryFilter={review.categoryFilter}
         categories={data.options.categories}
+        hasActiveFilters={review.hasActiveFilters}
         isPending={review.isPending}
         disableConfirm={review.disableConfirm}
         selectedCount={review.selectedRows.length}
         selectedType={review.selectedType}
+        selectedTypeCounts={review.selectedTypeCounts}
         bulkCategories={review.bulkCategories}
         savingsGoals={data.options.savingsGoals}
-        onSelectVisibleRows={review.selectVisibleRows}
         onClearSelection={review.clearSelection}
+        onKeepSelectedType={review.keepSelectedType}
+        onExcludeSelectedRows={review.excludeSelectedRows}
         onApplyCategoryToSelectedRows={review.applyCategoryToSelectedRows}
         onConfirm={review.confirmImport}
         onCancel={review.cancelImport}
-        onFilterChange={review.changeFilter}
+        onTypeFilterChange={review.changeTypeFilter}
+        onStatusFilterToggle={review.toggleStatusFilter}
         onSearchChange={review.changeSearch}
         onCategoryFilterChange={review.changeCategoryFilter}
+        onResetFilters={review.resetFilters}
+        selectableVisibleCount={
+          review.visibleRows.filter((row) => row.included).length
+        }
+        allVisibleSelected={review.allVisibleSelected}
+        someVisibleSelected={review.someVisibleSelected}
+        onToggleSelectVisible={review.toggleSelectVisibleRows}
       />
 
       <div className="flex flex-col gap-3">

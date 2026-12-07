@@ -55,6 +55,12 @@
   --color-warning: var(--warning);
   --color-warning-subtle: var(--warning-subtle);
 
+  --color-attention-subtle: var(--attention-subtle);
+  --color-attention-hover: var(--attention-hover);
+  --color-attention-field: var(--attention-field);
+  --color-attention-field-hover: var(--attention-field-hover);
+  --color-attention-strong: var(--attention-strong);
+
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
 
@@ -132,6 +138,20 @@
   --warning: #9a5b00;
   --warning-subtle: #ffe8cf;
 
+  /*
+   * Řádek, který čeká na doplnění (import bez kategorie): jemnější
+   * než varování. Pole v něm je o stupeň sytější, aby se vrstvy
+   * (řádek, najetí, pole) navzájem odlišily.
+   */
+  --attention-subtle: #fff6e6;
+  --attention-hover: #ffefd6;
+  --attention-field: #fde3bd;
+  --attention-field-hover: #fcdcae;
+
+  /* Akcent v teplém řádku místo fialové (text 5 : 1 na bílé). */
+  --attention-strong: #9a5b00;
+  --attention-strong-foreground: #ffffff;
+
   --danger: #b13a3f;
   --danger-subtle: #ffe6e9;
 
@@ -199,6 +219,22 @@
 
   --warning: #ffd07f;
   --warning-subtle: #493821;
+
+  /*
+   * Tlumená teplá zlatavá místo oranžovohnědé warning-subtle; pole je
+   * jako ostatní pole v tmavém motivu tmavší než řádek.
+   */
+  --attention-subtle: #3a3529;
+  --attention-hover: #433d2f;
+  /*
+   * Pole je světlejší než řádek a text tlumený: tmavé pole se sytou
+   * žlutou na sebe stahovalo moc pozornosti.
+   */
+  --attention-field: #4d4637;
+  --attention-field-hover: #575040;
+
+  --attention-strong: #d9bb85;
+  --attention-strong-foreground: #1f1f25;
 
   --danger: #ff8588;
   --danger-subtle: #4b292c;

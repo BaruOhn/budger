@@ -37,8 +37,14 @@ export interface BankParser {
   parse: (input: string) => ParsedImportTransaction[];
 }
 
-export type ReviewFilter =
-  "all" | "missing-category" | "income" | "expense" | "savings" | "excluded";
+/*
+ * Filtry kontroly importu jdou kombinovat: typ řádku a stav jsou dva
+ * nezávislé výběry (např. výdaje + bez kategorie).
+ */
+export type ReviewTypeFilter = "all" | "expense" | "income" | "savings";
+
+// Stav: jen řádky bez kategorie, nebo jen vyřazené (navzájem se vylučují).
+export type ReviewStatusFilter = "all" | "missing-category" | "excluded";
 
 export interface ImportReviewCategoryOption {
   value: string;

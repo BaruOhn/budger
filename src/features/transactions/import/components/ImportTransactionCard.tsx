@@ -51,6 +51,8 @@ export function ImportTransactionCard({
 
   const isMissingCategory = row.included && !row.categoryId && !isSavingsRow;
 
+  const isWarm = isMissingCategory && !selected;
+
   const handleTypeChange = (type: EditableImportRow["type"]) => {
     updateRow(row.id, "type", type);
 
@@ -71,7 +73,23 @@ export function ImportTransactionCard({
           ? ["bg-surface", "hover:bg-surface-hover"]
           : ["bg-surface-subtle", "opacity-60"],
 
-        isMissingCategory && "bg-warning-subtle",
+        /*
+         * Chybějící kategorie: jemný teplý podklad. Prvky uvnitř řádku
+         * (pole, najetí, zaškrtávátko, tlačítko zařazení, opakování)
+         * používají barvy aplikace přes CSS proměnné – tady se jim
+         * proměnné lokálně přepnou na teplou paletu, aby fialová
+         * nepůsobila na zlatavém podkladu cize. Vybraný řádek zůstává
+         * fialový, aby výběr byl poznat.
+         */
+        isWarm && [
+          "bg-attention-subtle hover:bg-attention-hover",
+          "[--surface-subtle:var(--attention-field)]",
+          "[--surface-hover:var(--attention-field-hover)]",
+          "[--surface-active:var(--attention-field)]",
+          "[--primary-subtle:var(--attention-field)]",
+          "[--primary:var(--attention-strong)]",
+          "[--primary-foreground:var(--attention-strong-foreground)]",
+        ],
 
         selected && "bg-primary-subtle",
       )}

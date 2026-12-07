@@ -5,7 +5,7 @@ interface FilterChipProps {
   count: number;
   active: boolean;
   onClick: () => void;
-  tone?: "default" | "warning" | "income";
+  tone?: "default" | "warning";
 }
 
 export function FilterChip({
@@ -16,22 +16,21 @@ export function FilterChip({
   tone = "default",
 }: FilterChipProps) {
   return (
+    // Přepínač (zapnuto/vypnuto) – kombinuje se s ostatními filtry.
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "whitespace-nowrap rounded-full px-3 py-1.5",
+        "h-9 whitespace-nowrap rounded-full px-3",
         "text-xs font-bold transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
 
         active && "bg-primary text-primary-foreground",
 
         !active &&
           tone === "warning" &&
-          "bg-warning-subtle text-warning hover:bg-warning-subtle",
-
-        !active &&
-          tone === "income" &&
-          "bg-success-subtle text-success hover:bg-success-subtle",
+          "bg-attention-field text-attention-strong hover:bg-attention-field-hover",
 
         !active &&
           tone === "default" && [
