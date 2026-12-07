@@ -45,3 +45,15 @@ test("záložka nastavení zůstane otevřená", () => {
 test("neznámá cesta vede na Přehled", () => {
   assert.equal(getWalletSwitchHref("/w1/neco", "w2", null), "/w2");
 });
+
+test("záložka Pravidelné vklady zůstane otevřená, detail cíle ne", () => {
+  assert.equal(
+    getWalletSwitchHref("/w1/sporeni/pravidelne", "w2", null),
+    "/w2/sporeni/pravidelne",
+  );
+
+  assert.equal(
+    getWalletSwitchHref("/w1/sporeni/goal-1", "w2", null),
+    "/w2/sporeni",
+  );
+});

@@ -198,16 +198,14 @@ export default function DashboardCardsSettings({
       <p
         aria-live="polite"
         className={cn(
-          "mt-4 flex min-h-6 items-center gap-2 text-sm",
-          feedback ? "font-bold" : "font-medium text-foreground-muted",
+          "mt-4 flex min-h-6 items-center gap-2 text-sm font-bold",
           feedback?.type === "success" && "text-success",
           feedback?.type === "error" && "text-danger",
         )}
       >
         {feedback?.type === "success" && <CheckCircle2 size={17} aria-hidden />}
 
-        {feedback?.message ??
-          "Skrytá karta se jen nezobrazuje, data zůstávají zachovaná."}
+        {feedback?.message}
       </p>
     </section>
   );
