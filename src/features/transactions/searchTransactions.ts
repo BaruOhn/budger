@@ -36,7 +36,15 @@ function searchableText(item: TransactionItem): string {
   );
 }
 
-export function matchesSearch(item: TransactionItem, query: string): boolean {
+/**
+ * Obsahuje text všechna slova hledání? Bez ohledu na velikost písmen
+ * a diakritiku. Sdílí ho hledání v Transakcích i v kontrole importu.
+ *
+ * Text i dotaz se nejdřív rozloží (NFD): stejné písmeno může být
+ * zapsané jako jeden znak („í“), nebo jako písmeno + čárka (typicky
+ * v exportech z bank) – bez rozložení by se „Spořící“ nenašlo.
+ */
+export function matchesSearchText(text: string, query: string): boolean {
   // Mezery v čísle („1 250“) se ignorují, slova se hledají zvlášť.
   const tokens = normalizeSearchText(query)
     .replace(/(\d)\s+(?=\d)/g, "$1")
@@ -47,9 +55,13 @@ export function matchesSearch(item: TransactionItem, query: string): boolean {
     return true;
   }
 
-  const text = searchableText(item);
+  const normalizedText = normalizeSearchText(text);
 
-  return tokens.every((token) => text.includes(token));
+  return tokens.every((token) => normalizedText.includes(token));
+}
+
+export function matchesSearch(item: TransactionItem, query: string): boolean {
+  return matchesSearchText(searchableText(item), query);
 }
 
 /** Vynechá transakce, které hledání neodpovídají, i prázdné dny. */

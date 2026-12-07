@@ -72,10 +72,10 @@ interface ImportReviewToolbarProps {
  * Panel kontroly importu, který zůstává nahoře při posouvání:
  *
  * 1. Soubor, souhrn a hlavní akce (Zrušit / Dokončit import).
- * 2. Zaškrtávátko „Vybrat vše zobrazené“ a za ním filtry – typ
- *    (přepínač) a stav (Bez kategorie / Vyřazené) jdou kombinovat,
- *    k nim hledání a kategorie. Když je něco vybrané, místo filtrů
- *    hromadné úpravy vybraných řádků.
+ *    Vedle nich zaškrtávátko „Vybrat vše“ (zobrazené řádky).
+ * 2. Filtry – typ (přepínač) a stav (Bez kategorie / Vyřazené) jdou
+ *    kombinovat, k nim hledání a kategorie. Když je něco vybrané,
+ *    místo filtrů hromadné úpravy vybraných řádků.
  */
 export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
   const {
@@ -139,7 +139,13 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/*
+           * Výběr všech zobrazených řádků je v horním řádku u akcí,
+           * aby spodní řádek patřil jen filtrům / hromadným úpravám.
+           */}
+          <SelectAllCheckbox {...props} />
+
           <Button
             variant="ghost"
             onClick={onCancel}
@@ -163,15 +169,11 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
       <hr className="border-border/40" />
 
       {/* Při výběru řádků nahradí filtry hromadné úpravy. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <SelectAllCheckbox {...props} />
-
-        {selectedCount > 0 ? (
-          <SelectionBar {...props} />
-        ) : (
-          <FiltersBar {...props} />
-        )}
-      </div>
+      {selectedCount > 0 ? (
+        <SelectionBar {...props} />
+      ) : (
+        <FiltersBar {...props} />
+      )}
     </section>
   );
 }
@@ -239,7 +241,7 @@ function FiltersBar({
     "Všechny kategorie";
 
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {/* Typ řádku – vždy jedna volba. */}
       <SegmentedControl
         ariaLabel="Typ transakcí"
@@ -380,7 +382,7 @@ function SelectionBar({
     <div
       role="region"
       aria-label="Hromadná úprava vybraných transakcí"
-      className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
+      className="flex flex-wrap items-center gap-2"
     >
       <span className="text-sm font-bold text-primary">
         Vybráno {selectedCount} {selectedLabel}

@@ -21,6 +21,7 @@ import {
   parsePickerValue,
 } from "../utils/importReview";
 import { PAGE_SIZE } from "../../constants";
+import { matchesSearchText } from "../../searchTransactions";
 import { validateConfirmTransactionImportRows } from "../validation";
 
 interface UseImportReviewParams {
@@ -113,21 +114,18 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   }, [rows.length, includedRows]);
 
   const filteredRows = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-
     return rows.filter((row) => {
       const category = categoryById.get(row.categoryId);
 
       const savingsGoal = savingsGoalById.get(row.savingsGoalId);
 
+      // Stejné hledání jako v Transakcích (bez diakritiky, víc slov).
       const searchableText = [
         row.note,
         category?.label ?? "",
         savingsGoal?.label ?? "",
         row.amount,
-      ]
-        .join(" ")
-        .toLowerCase();
+      ].join(" ");
 
       const isSavingsRow = Boolean(row.savingsGoalId);
 
@@ -153,7 +151,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
         return false;
       }
 
-      if (normalizedSearch && !searchableText.includes(normalizedSearch)) {
+      if (!matchesSearchText(searchableText, search)) {
         return false;
       }
 
