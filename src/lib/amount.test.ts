@@ -6,9 +6,12 @@ import {
   MAX_MONEY_AMOUNT,
   formatAmountInput,
   isMoneyAmount,
+  isSignedMoneyAmount,
   parseAmountInput,
+  parseSignedAmountInput,
   roundMoneyAmount,
   sanitizeAmountInput,
+  sanitizeSignedAmountInput,
 } from "./amount";
 
 test("přijme celé číslo, desetinnou čárku i tečku", () => {
@@ -87,4 +90,30 @@ test("zaokrouhlení na haléře", () => {
 test("při psaní se zahodí znaky, které do částky nepatří", () => {
   assert.equal(sanitizeAmountInput("12a,5 Kč"), "12,5 ");
   assert.equal(sanitizeAmountInput("-1 250.5"), "1 250.5");
+});
+
+test("částka se znaménkem přijme mínus i typografické „−“", () => {
+  assert.equal(parseSignedAmountInput("-1 250,50"), -1250.5);
+  assert.equal(parseSignedAmountInput("−300"), -300);
+  assert.equal(parseSignedAmountInput("300"), 300);
+  assert.equal(parseSignedAmountInput("-0"), 0);
+  assert.equal(parseSignedAmountInput("-"), null);
+  assert.equal(parseSignedAmountInput("--5"), null);
+  assert.equal(parseSignedAmountInput("5-"), null);
+});
+
+test("pole částky se znaménkem nechá mínus jen na začátku", () => {
+  assert.equal(sanitizeSignedAmountInput("−1 2a0-"), "-1 20");
+  assert.equal(sanitizeSignedAmountInput("12-3"), "123");
+  assert.equal(sanitizeSignedAmountInput("--5"), "-5");
+});
+
+test("serverová kontrola částky se znaménkem", () => {
+  assert.equal(isSignedMoneyAmount(-1250.5), true);
+  assert.equal(isSignedMoneyAmount(0), true);
+  assert.equal(isSignedMoneyAmount(-MAX_MONEY_AMOUNT), true);
+  assert.equal(isSignedMoneyAmount(-MAX_MONEY_AMOUNT - 1), false);
+  assert.equal(isSignedMoneyAmount(-12.345), false);
+  assert.equal(isSignedMoneyAmount(Number.NaN), false);
+  assert.equal(isSignedMoneyAmount("-5"), false);
 });

@@ -348,8 +348,9 @@ function ContributionForm({
                 ? `V peněžence máš volných ${formatCurrency(availableBalance)}.`
                 : "V peněžence teď nemáš žádné volné peníze."}{" "}
               Jde o peníze, které nemáš zapsané, třeba hotovost nebo dárek?
-              Zapiš je nejdřív jako příjem, ať zůstatek sedí. Vklad můžeš uložit
-              i tak.
+              Zapiš je nejdřív jako příjem, ať zůstatek sedí. Peníze z doby před
+              začátkem zapisování patří do počátečního zůstatku v Nastavení
+              peněženky. Vklad můžeš uložit i tak.
             </InlineAlert>
           )}
 

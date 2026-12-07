@@ -14,14 +14,20 @@ import { useSubView } from "@/components/modals/useSubView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import OptionList from "@/components/ui/OptionList";
 import InlineAlert from "@/components/ui/InlineAlert";
 
+import { parseSignedAmountInput } from "@/lib/amount";
 import { cn } from "@/lib/utils";
 
 import { createWallet } from "../actions";
-import { MAX_WALLET_NAME_LENGTH } from "../validation";
+import {
+  INVALID_OPENING_BALANCE_MESSAGE,
+  MAX_WALLET_NAME_LENGTH,
+  OPENING_BALANCE_DESCRIPTION,
+} from "../validation";
 
 import type { WalletCopySource, WalletSetup, WalletSetupMode } from "../types";
 
@@ -74,6 +80,9 @@ function WalletModalContent({
   const [name, setName] = useState("");
 
   const [color, setColor] = useState<string>(() => DEFAULT_COLOR);
+
+  // Počáteční zůstatek jako text pole; prázdné pole je 0 (WAL-1).
+  const [openingBalance, setOpeningBalance] = useState("");
 
   const [setupMode, setSetupMode] = useState<WalletSetupMode>("defaults");
 
@@ -140,8 +149,23 @@ function WalletModalContent({
       return;
     }
 
+    const parsedOpeningBalance = openingBalance.trim()
+      ? parseSignedAmountInput(openingBalance)
+      : 0;
+
+    if (parsedOpeningBalance === null) {
+      setError(INVALID_OPENING_BALANCE_MESSAGE);
+
+      return;
+    }
+
     startTransition(async () => {
-      const result = await createWallet({ name: trimmedName, color, setup });
+      const result = await createWallet({
+        name: trimmedName,
+        color,
+        openingBalance: parsedOpeningBalance,
+        setup,
+      });
 
       if (!result.ok) {
         setError(result.error);
@@ -155,7 +179,13 @@ function WalletModalContent({
   };
 
   // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
-  const isDirty = useIsDirty({ name, color, setupMode, sourceWalletId });
+  const isDirty = useIsDirty({
+    name,
+    color,
+    openingBalance,
+    setupMode,
+    sourceWalletId,
+  });
 
   return (
     <Modal
@@ -218,6 +248,19 @@ function WalletModalContent({
             disabled={isPending}
             onOpen={subView.open}
           />
+
+          <Field
+            label="Počáteční zůstatek (volitelné)"
+            htmlFor="wallet-opening-balance"
+            description={OPENING_BALANCE_DESCRIPTION}
+          >
+            <MoneyInput
+              allowNegative
+              value={openingBalance}
+              onValueChange={setOpeningBalance}
+              disabled={isPending}
+            />
+          </Field>
 
           {/* Initial setup */}
           <fieldset className="space-y-3">

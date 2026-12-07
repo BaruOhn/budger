@@ -83,3 +83,50 @@ export function isMoneyAmount(
   // Částka s haléři se zaokrouhlením nezmění; 12,345 ano.
   return value <= MAX_MONEY_AMOUNT && roundMoneyAmount(value) === value;
 }
+
+/*
+ * Částka se znaménkem – počáteční zůstatek peněženky (WAL-1) může být
+ * záporný (účet v mínusu). Mínus se píše na začátek, „−“ i „-“.
+ */
+
+/**
+ * Odstraní znaky, které do částky se znaménkem nepatří. Mínus nechá
+ * jen na začátku a typografické „−“ převede na „-“.
+ */
+export function sanitizeSignedAmountInput(value: string): string {
+  const normalized = value.replace(/−/g, "-").trimStart();
+  const isNegative = normalized.startsWith("-");
+
+  return `${isNegative ? "-" : ""}${sanitizeAmountInput(normalized)}`;
+}
+
+/**
+ * Převede text z pole částky se znaménkem na číslo. Vrací `null`, když
+ * text není platná částka; „-0“ je nula.
+ */
+export function parseSignedAmountInput(value: string): number | null {
+  const normalized = value.replace(/−/g, "-").trim();
+  const isNegative = normalized.startsWith("-");
+
+  const amount = parseAmountInput(
+    isNegative ? normalized.slice(1) : normalized,
+  );
+
+  if (amount === null) {
+    return null;
+  }
+
+  return isNegative && amount !== 0 ? -amount : amount;
+}
+
+/**
+ * Ověří částku se znaménkem na serveru: konečné číslo s nejvýše dvěma
+ * desetinnými místy, v absolutní hodnotě nejvýše strop.
+ */
+export function isSignedMoneyAmount(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    isMoneyAmount(Math.abs(value), { allowZero: true })
+  );
+}

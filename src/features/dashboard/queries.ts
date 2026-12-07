@@ -324,7 +324,10 @@ export async function getDashboardData({
           // Bilance je příjmy − výdaje; odložené peníze se ukazují zvlášť.
           balance: roundMoneyAmount(totalIncome - totalExpenses),
           walletBalance:
-            sumWalletBalances(toTotals(walletTotals)).get(walletId) ?? 0,
+            sumWalletBalances(
+              toTotals(walletTotals),
+              new Map([[walletId, toNumber(wallet.openingBalance)]]),
+            ).get(walletId) ?? 0,
 
           /*
            * Ve spoření za celou dobu: ze stejných součtů jako zůstatek.

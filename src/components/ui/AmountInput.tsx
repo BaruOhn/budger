@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from "react";
 
-import { sanitizeAmountInput } from "@/lib/amount";
+import { sanitizeAmountInput, sanitizeSignedAmountInput } from "@/lib/amount";
 import { cn } from "@/lib/utils";
 
 interface AmountInputProps extends Omit<
@@ -10,6 +10,9 @@ interface AmountInputProps extends Omit<
   // Text v poli; na číslo se převádí až při odeslání (`parseAmountInput`).
   value: string;
   onValueChange: (value: string) => void;
+
+  // Povolí mínus na začátku (počáteční zůstatek peněženky, WAL-1).
+  allowNegative?: boolean;
 }
 
 /**
@@ -21,6 +24,7 @@ interface AmountInputProps extends Omit<
 export default function AmountInput({
   value,
   onValueChange,
+  allowNegative = false,
   className,
   placeholder = "0",
   ...props
@@ -28,11 +32,19 @@ export default function AmountInput({
   return (
     <input
       type="text"
-      inputMode="decimal"
+      /*
+       * Číselná klávesnice na mobilu nemá mínus (iOS), pole se
+       * znaménkem proto otevře běžnou.
+       */
+      inputMode={allowNegative ? "text" : "decimal"}
       autoComplete="off"
       value={value}
       onChange={(event) =>
-        onValueChange(sanitizeAmountInput(event.target.value))
+        onValueChange(
+          allowNegative
+            ? sanitizeSignedAmountInput(event.target.value)
+            : sanitizeAmountInput(event.target.value),
+        )
       }
       placeholder={placeholder}
       className={cn(

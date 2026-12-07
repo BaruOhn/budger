@@ -1,9 +1,10 @@
 import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
+import { toNumber } from "@/lib/decimal";
 
 /**
- * Záložka Obecné: název, barva a smazání peněženky.
+ * Záložka Obecné: název, barva, počáteční zůstatek a smazání peněženky.
  */
 export default async function WalletGeneralSettingsPage({
   params,
@@ -22,6 +23,7 @@ export default async function WalletGeneralSettingsPage({
       walletId={wallet.id}
       initialName={wallet.name}
       initialColor={wallet.color}
+      initialOpeningBalance={toNumber(wallet.openingBalance)}
     />
   );
 }

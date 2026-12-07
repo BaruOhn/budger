@@ -11,36 +11,53 @@ import { ColorPicker } from "@/components/ui/ColorPicker";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import type { ActionResult } from "@/lib/action-result";
+import { formatAmountInput, parseSignedAmountInput } from "@/lib/amount";
 import { cn } from "@/lib/utils";
 
 import { deleteWallet, updateWallet } from "../actions";
-import { MAX_WALLET_NAME_LENGTH } from "../validation";
+import {
+  INVALID_OPENING_BALANCE_MESSAGE,
+  MAX_WALLET_NAME_LENGTH,
+  OPENING_BALANCE_DESCRIPTION,
+} from "../validation";
 
 interface WalletGeneralSettingsProps {
   walletId: string;
   initialName: string;
   initialColor: string;
+
+  // Počáteční zůstatek v korunách (WAL-1).
+  initialOpeningBalance: number;
 }
 
 /**
- * Název, barva a smazání peněženky v Nastavení peněženky
+ * Název, barva, počáteční zůstatek (WAL-1) a smazání peněženky
+ * v Nastavení peněženky
  * (dříve na samostatné stránce Peněženky, rozhodnutí 16).
  */
 export default function WalletGeneralSettings({
   walletId,
   initialName,
   initialColor,
+  initialOpeningBalance,
 }: WalletGeneralSettingsProps) {
   const router = useRouter();
 
   const [saved, setSaved] = useState({
     name: initialName,
     color: initialColor,
+    openingBalance: initialOpeningBalance,
   });
 
   const [name, setName] = useState(initialName);
   const [color, setColor] = useState(initialColor);
+
+  // Text pole; nula se ukáže jako prázdné pole se zástupným „0“.
+  const [openingBalance, setOpeningBalance] = useState(() =>
+    initialOpeningBalance === 0 ? "" : formatAmountInput(initialOpeningBalance),
+  );
 
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -53,7 +70,15 @@ export default function WalletGeneralSettings({
 
   const trimmedName = name.trim();
 
-  const isDirty = trimmedName !== saved.name || color !== saved.color;
+  // Prázdné pole je 0; neplatný text je null.
+  const parsedOpeningBalance = openingBalance.trim()
+    ? parseSignedAmountInput(openingBalance)
+    : 0;
+
+  const isDirty =
+    trimmedName !== saved.name ||
+    color !== saved.color ||
+    parsedOpeningBalance !== saved.openingBalance;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,8 +89,18 @@ export default function WalletGeneralSettings({
       return;
     }
 
+    if (parsedOpeningBalance === null) {
+      setFeedback({ type: "error", message: INVALID_OPENING_BALANCE_MESSAGE });
+
+      return;
+    }
+
     startTransition(async () => {
-      const result = await updateWallet(walletId, { name: trimmedName, color });
+      const result = await updateWallet(walletId, {
+        name: trimmedName,
+        color,
+        openingBalance: parsedOpeningBalance,
+      });
 
       if (!result.ok) {
         setFeedback({ type: "error", message: result.error });
@@ -73,7 +108,11 @@ export default function WalletGeneralSettings({
         return;
       }
 
-      setSaved({ name: trimmedName, color });
+      setSaved({
+        name: trimmedName,
+        color,
+        openingBalance: parsedOpeningBalance,
+      });
 
       setFeedback({ type: "success", message: "Peněženka byla uložena." });
     });
@@ -120,6 +159,22 @@ export default function WalletGeneralSettings({
           }}
           disabled={isPending}
         />
+
+        <Field
+          label="Počáteční zůstatek"
+          htmlFor="wallet-opening-balance"
+          description={OPENING_BALANCE_DESCRIPTION}
+        >
+          <MoneyInput
+            allowNegative
+            value={openingBalance}
+            onValueChange={(value) => {
+              setOpeningBalance(value);
+              setFeedback(null);
+            }}
+            disabled={isPending}
+          />
+        </Field>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p

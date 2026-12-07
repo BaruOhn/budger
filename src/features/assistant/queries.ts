@@ -214,6 +214,8 @@ export async function getAssistantWalletContext(
             type: row.type,
             amount: toNumber(row._sum.amount),
           })),
+          // Včetně počátečního zůstatku peněženky (WAL-1).
+          new Map([[walletId, toNumber(wallet.openingBalance)]]),
         ).get(walletId) ?? 0,
       savingsTotal: savedOfTotals(allTimeTotals),
     },

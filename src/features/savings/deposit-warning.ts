@@ -14,9 +14,9 @@ export function availableForDeposit(
 
 /**
  * Zda vklad převyšuje volné peníze peněženky. Vklad se přesto smí
- * uložit (peněženka nemá počáteční zůstatek a uživatel může vkládat
- * peníze, které nezapsal, např. hotovost) – okno jen upozorní, že
- * je dobré je nejdřív zapsat jako příjem.
+ * uložit (uživatel může vkládat peníze, které nezapsal, např. hotovost,
+ * nebo nemá nastavený počáteční zůstatek, WAL-1) – okno jen upozorní,
+ * že je dobré je nejdřív zapsat jako příjem.
  */
 export function depositExceedsAvailable(
   amount: number | null,

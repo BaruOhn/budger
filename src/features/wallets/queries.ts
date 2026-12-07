@@ -22,7 +22,7 @@ export async function getWalletsWithBalances(
     prisma.wallet.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, color: true },
+      select: { id: true, name: true, color: true, openingBalance: true },
     }),
 
     prisma.transaction.groupBy({
@@ -38,10 +38,16 @@ export async function getWalletsWithBalances(
       type: total.type,
       amount: toNumber(total._sum.amount),
     })),
+    new Map(
+      wallets.map((wallet) => [wallet.id, toNumber(wallet.openingBalance)]),
+    ),
   );
 
-  return wallets.map((wallet) => ({
-    ...wallet,
-    balance: balances.get(wallet.id) ?? 0,
+  // Počáteční zůstatek (Decimal) do prohlížeče nejde, je už v zůstatku.
+  return wallets.map(({ id, name, color }) => ({
+    id,
+    name,
+    color,
+    balance: balances.get(id) ?? 0,
   }));
 }

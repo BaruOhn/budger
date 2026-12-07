@@ -16,7 +16,7 @@ import type { CreateWalletInput, UpdateWalletInput } from "./types";
 
 import { deleteWalletBlockingData } from "./deleteWalletData";
 
-import { parseWalletInput } from "./validation";
+import { parseOpeningBalance, parseWalletInput } from "./validation";
 
 /*
  * Cizí peněženka vrací stejnou hlášku jako neexistující, aby nešlo
@@ -38,6 +38,8 @@ export async function createWallet(data: CreateWalletInput) {
     const userId = await requireUserId();
 
     const { name, color } = parseWalletInput(data);
+
+    const openingBalance = parseOpeningBalance(data.openingBalance);
 
     const wallet = await prisma.$transaction(async (tx) => {
       /*
@@ -99,6 +101,8 @@ export async function createWallet(data: CreateWalletInput) {
           name,
 
           color,
+
+          openingBalance,
 
           userId,
         },
@@ -170,7 +174,11 @@ export async function createWallet(data: CreateWalletInput) {
     // Názvy a zůstatky peněženek jsou v menu všech stránek.
     revalidatePath("/", "layout");
 
-    return wallet;
+    /*
+     * Klientovi jen ID: řádek obsahuje částku typu Decimal, kterou
+     * server action do prohlížeče neposílá.
+     */
+    return { id: wallet.id };
   });
 }
 
@@ -180,6 +188,8 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
 
     const { name, color } = parseWalletInput(data);
 
+    const openingBalance = parseOpeningBalance(data.openingBalance);
+
     /*
      * updateMany místo update: když peněženka neexistuje nebo patří
      * někomu jinému, update vyhodí chybu Prismy a uživatel by viděl jen
@@ -187,7 +197,7 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
      */
     const { count } = await prisma.wallet.updateMany({
       where: { id: parseWalletId(walletId), userId },
-      data: { name, color },
+      data: { name, color, openingBalance },
     });
 
     if (count === 0) {

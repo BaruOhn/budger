@@ -59,6 +59,14 @@ model Wallet {
   // ID karet skrytých na Přehledu; nová karta je tak u všech hned vidět.
   hiddenDashboardCards String[] @default([])
 
+  /*
+   * Počáteční zůstatek (WAL-1): peníze, které uživatel měl, než začal
+   * zapisovat transakce. Přičítá se jen k zůstatku peněženky, nikdy
+   * k příjmům, bilanci, grafům ani rozpočtům. Může být záporný (účet
+   * v mínusu).
+   */
+  openingBalance Decimal @default(0) @db.Decimal(12, 2)
+
   userId String
   user   User   @relation("UserWallets", fields: [userId], references: [id], onDelete: Cascade)
 

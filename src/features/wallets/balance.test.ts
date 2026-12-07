@@ -52,3 +52,21 @@ test("vklad do spoření volné peníze snižuje, výběr je vrací", () => {
 
   assert.equal(balances.get("a"), 10_500);
 });
+
+test("zůstatek začíná počátečním zůstatkem peněženky", () => {
+  const balances = sumWalletBalances(
+    [
+      { walletId: "a", type: "income", amount: 1_000 },
+      { walletId: "a", type: "deposit", amount: 300 },
+    ],
+    new Map([
+      ["a", 5_000.5],
+      ["b", -2_000],
+    ]),
+  );
+
+  assert.equal(balances.get("a"), 5_700.5);
+
+  // Peněženka bez transakcí má zůstatek rovný počátečnímu.
+  assert.equal(balances.get("b"), -2_000);
+});

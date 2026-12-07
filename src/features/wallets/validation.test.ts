@@ -4,7 +4,11 @@ import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
 
-import { MAX_WALLET_NAME_LENGTH, parseWalletInput } from "./validation";
+import {
+  MAX_WALLET_NAME_LENGTH,
+  parseOpeningBalance,
+  parseWalletInput,
+} from "./validation";
 
 const COLOR = "#6965A8";
 
@@ -38,5 +42,17 @@ test("barva mimo paletu se odmítne", () => {
       () => parseWalletInput({ name: "Osobní", color }),
       ActionError,
     );
+  }
+});
+
+test("počáteční zůstatek smí být i záporný nebo nulový", () => {
+  assert.equal(parseOpeningBalance(12500.5), 12500.5);
+  assert.equal(parseOpeningBalance(-3000), -3000);
+  assert.equal(Object.is(parseOpeningBalance(-0), 0), true);
+});
+
+test("neplatný počáteční zůstatek se odmítne", () => {
+  for (const value of [null, undefined, "100", Number.NaN, 1.234, 1e12]) {
+    assert.throws(() => parseOpeningBalance(value), ActionError);
   }
 });

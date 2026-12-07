@@ -8,12 +8,16 @@ export type WalletSetupMode = WalletSetup["mode"];
 export interface CreateWalletInput {
   name: string;
   color: string;
+
+  // Počáteční zůstatek v korunách (WAL-1), může být záporný.
+  openingBalance: number;
   setup: WalletSetup;
 }
 
 export interface UpdateWalletInput {
   name: string;
   color: string;
+  openingBalance: number;
 }
 
 export interface WalletData {
