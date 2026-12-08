@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   averageMonthlyIncome,
+  buildBudgetCongratsTip,
   buildPersonalTips,
   shouldShowPersonalReserveTip,
   tipMonthRanges,
@@ -20,7 +21,14 @@ const FACTS: WalletTipFacts = {
   hasBudgetPreviousMonth: true,
   averageMonthlyIncome: null,
   savingsTotal: 0,
+  previousBudget: null,
+  hasDepositThisMonth: false,
 };
+
+// Den v období gratulace za rozpočet (do 10. dne měsíce).
+const TODAY = "2026-12-08";
+
+const personal = (facts: WalletTipFacts) => buildPersonalTips(facts, TODAY);
 
 const utc = (value: string) => new Date(`${value}T00:00:00Z`);
 
@@ -112,17 +120,17 @@ describe("shouldShowPersonalReserveTip", () => {
 
 describe("buildPersonalTips", () => {
   it("bez tipů na míru vrátí prázdný seznam", () => {
-    assert.deepEqual(buildPersonalTips(FACTS), []);
+    assert.deepEqual(personal(FACTS), []);
   });
 
   it("bez rozpočtu v tomto měsíci nabídne převod, když byl minulý měsíc", () => {
-    const [tip] = buildPersonalTips({ ...FACTS, hasBudgetThisMonth: false });
+    const [tip] = personal({ ...FACTS, hasBudgetThisMonth: false });
 
     assert.equal(tip.id, "personal-budget-transfer");
   });
 
   it("bez rozpočtu i minulý měsíc poradí, jak ho sestavit (se zdrojem)", () => {
-    const [tip] = buildPersonalTips({
+    const [tip] = personal({
       ...FACTS,
       hasBudgetThisMonth: false,
       hasBudgetPreviousMonth: false,
@@ -133,7 +141,7 @@ describe("buildPersonalTips", () => {
   });
 
   it("rezerva uvede částky z průměrného příjmu a stav spoření", () => {
-    const [tip] = buildPersonalTips({
+    const [tip] = personal({
       ...FACTS,
       averageMonthlyIncome: 30000,
       savingsTotal: 45000,
@@ -146,5 +154,85 @@ describe("buildPersonalTips", () => {
 
     assert.match(text, /30 000 Kč a 180 000 Kč/);
     assert.match(text, /Ve spoření teď máš 45 000 Kč/);
+  });
+});
+
+describe("buildBudgetCongratsTip", () => {
+  const facts: WalletTipFacts = {
+    ...FACTS,
+    previousBudget: {
+      name: "Listopad",
+      totalAmount: 20000,
+      spentAmount: 16800,
+    },
+  };
+
+  it("pogratuluje a nabídne odložit zbytek do spoření", () => {
+    const tip = buildBudgetCongratsTip(facts, "2026-12-08");
+
+    assert.ok(tip);
+    assert.equal(tip.alwaysFirst, true);
+    assert.deepEqual(tip.action, { kind: "save", amount: 3200 });
+    assert.match(tip.text.replace(/\s/g, " "), /„Listopad“.*3 200 Kč/);
+  });
+
+  it("platí jen prvních 10 dní měsíce", () => {
+    assert.ok(buildBudgetCongratsTip(facts, "2026-12-10"));
+    assert.equal(buildBudgetCongratsTip(facts, "2026-12-11"), null);
+  });
+
+  it("zmizí po vkladu do spoření v tomto měsíci", () => {
+    assert.equal(
+      buildBudgetCongratsTip(
+        { ...facts, hasDepositThisMonth: true },
+        "2026-12-08",
+      ),
+      null,
+    );
+  });
+
+  it("u překročeného rozpočtu ani bez rozpočtu negratuluje", () => {
+    assert.equal(
+      buildBudgetCongratsTip(
+        {
+          ...facts,
+          previousBudget: {
+            name: "Listopad",
+            totalAmount: 20000,
+            spentAmount: 20000.01,
+          },
+        },
+        "2026-12-08",
+      ),
+      null,
+    );
+    assert.equal(buildBudgetCongratsTip(FACTS, "2026-12-08"), null);
+  });
+
+  it("rozpočet vyčerpaný přesně: gratulace bez akce", () => {
+    const tip = buildBudgetCongratsTip(
+      {
+        ...facts,
+        previousBudget: {
+          name: "Listopad",
+          totalAmount: 20000,
+          spentAmount: 20000,
+        },
+      },
+      "2026-12-08",
+    );
+
+    assert.ok(tip);
+    assert.equal(tip.action, undefined);
+  });
+
+  it("v seznamu tipů na míru je první", () => {
+    const tips = personal({
+      ...facts,
+      hasBudgetThisMonth: false,
+      averageMonthlyIncome: 30000,
+    });
+
+    assert.equal(tips[0].id, "personal-budget-congrats");
   });
 });

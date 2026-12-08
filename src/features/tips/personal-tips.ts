@@ -17,7 +17,16 @@ export interface PersonalTip {
 
   // Cesta relativní k peněžence.
   link: { label: string; path: string } | null;
+
+  // Akce v kartě (T3): odložit zbylé peníze do spoření.
+  action?: { kind: "save"; amount: number };
+
+  // Tip dne bez střídání s ostatními tipy na míru (gratulace).
+  alwaysFirst?: boolean;
 }
+
+// Gratulace za rozpočet minulého měsíce jen v prvních dnech měsíce.
+export const BUDGET_CONGRATS_LAST_DAY = 10;
 
 // ČNB: úspory pro případ ztráty práce alespoň ve výši šesti platů.
 export const RESERVE_SALARIES = 6;
@@ -98,6 +107,51 @@ export function averageMonthlyIncome({
 }
 
 /**
+ * Gratulace za nepřekročený rozpočet minulého měsíce (T3, rozhodnutí
+ * 29): v prvních 10 dnech měsíce, dokud v něm není vklad do spoření.
+ * Když něco zbylo, nabídne to odložit do spoření.
+ */
+export function buildBudgetCongratsTip(
+  facts: WalletTipFacts,
+  today: string,
+): PersonalTip | null {
+  const budget = facts.previousBudget;
+
+  const dayOfMonth = Number(today.slice(8, 10));
+
+  if (
+    !budget ||
+    budget.spentAmount > budget.totalAmount ||
+    facts.hasDepositThisMonth ||
+    dayOfMonth > BUDGET_CONGRATS_LAST_DAY
+  ) {
+    return null;
+  }
+
+  const leftover = roundMoneyAmount(budget.totalAmount - budget.spentAmount);
+
+  if (leftover <= 0) {
+    return {
+      id: "personal-budget-congrats",
+      text: `Rozpočet „${budget.name}“ za minulý měsíc vyšel přesně do koruny. Skvělá práce!`,
+      source: null,
+      link: null,
+      alwaysFirst: true,
+    };
+  }
+
+  return {
+    id: "personal-budget-congrats",
+    // Neutrální tvar („zůstal v limitu“), ne „jsi nepřekročil(a)“.
+    text: `Gratulace! Rozpočet „${budget.name}“ za minulý měsíc zůstal v limitu a zbylo z něj ${formatCurrency(leftover)}. Co je odložit do spoření nebo do rezervy?`,
+    source: null,
+    link: null,
+    action: { kind: "save", amount: leftover },
+    alwaysFirst: true,
+  };
+}
+
+/**
  * Tip na rezervu na míru má smysl, když známe příjem a ve spoření
  * ještě není doporučených šest platů.
  */
@@ -114,9 +168,20 @@ export function shouldShowPersonalReserveTip(facts: WalletTipFacts): boolean {
 /**
  * Tipy na míru, které pro peněženku právě platí (v pořadí, ve kterém
  * se střídají).
+ *
+ * @param today dnešní datum YYYY-MM-DD v časovém pásmu aplikace
  */
-export function buildPersonalTips(facts: WalletTipFacts): PersonalTip[] {
+export function buildPersonalTips(
+  facts: WalletTipFacts,
+  today: string,
+): PersonalTip[] {
   const tips: PersonalTip[] = [];
+
+  const congrats = buildBudgetCongratsTip(facts, today);
+
+  if (congrats) {
+    tips.push(congrats);
+  }
 
   if (!facts.hasBudgetThisMonth) {
     tips.push(

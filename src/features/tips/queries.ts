@@ -3,8 +3,18 @@ import { toNumber } from "@/lib/decimal";
 
 import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import { netSavedAmount } from "@/features/savings/goal-balance";
+import { loadSavingsGoals } from "@/features/savings/queries";
 
-import { averageMonthlyIncome, tipMonthRanges } from "./personal-tips";
+import { roundMoneyAmount } from "@/lib/amount";
+
+import {
+  averageMonthlyIncome,
+  BUDGET_CONGRATS_LAST_DAY,
+  RESERVE_SALARIES,
+  tipMonthRanges,
+  type TipMonthRanges,
+} from "./personal-tips";
+import { buildDailyTips, type DailyTips } from "./daily-tip";
 import type { WalletTipFacts } from "./types";
 
 /**
@@ -34,6 +44,7 @@ export async function getWalletTipFacts(
     incomeInWindow,
     firstTransaction,
     savingsTotals,
+    depositThisMonth,
   ] = await Promise.all([
     prisma.recurringTransaction.findFirst({
       where: { walletId, savingsGoalId: null },
@@ -64,9 +75,16 @@ export async function getWalletTipFacts(
       ...exists,
     }),
 
+    // Připnutý, jinak první rozpočet minulého měsíce (rozhodnutí 20).
     prisma.budget.findFirst({
       where: { walletId, startDate: ranges.previousStart },
-      ...exists,
+      orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        totalAmount: true,
+        categoryLimits: { select: { categoryId: true } },
+      },
     }),
 
     // Příjmy ukončených měsíců v okně (bez aktuálního měsíce).
@@ -90,7 +108,23 @@ export async function getWalletTipFacts(
       where: { walletId, type: { in: ["deposit", "withdrawal"] } },
       _sum: { amount: true },
     }),
+
+    prisma.transaction.findFirst({
+      where: {
+        walletId,
+        type: "deposit",
+        date: { gte: ranges.currentStart, lt: ranges.nextStart },
+      },
+      ...exists,
+    }),
   ]);
+
+  const previousBudgetSpent = await getPreviousBudgetSpent(
+    walletId,
+    budgetPreviousMonth,
+    ranges,
+    today,
+  );
 
   return {
     assistantEnabled: isAssistantConfigured(),
@@ -114,5 +148,79 @@ export async function getWalletTipFacts(
         amount: toNumber(row._sum.amount),
       })),
     ),
+
+    previousBudget:
+      budgetPreviousMonth && previousBudgetSpent !== null
+        ? {
+            name: budgetPreviousMonth.name,
+            totalAmount: toNumber(budgetPreviousMonth.totalAmount),
+            spentAmount: previousBudgetSpent,
+          }
+        : null,
+
+    hasDepositThisMonth: depositThisMonth !== null,
   };
+}
+
+/**
+ * Tipy pro kartu Tip na Přehledu. Když některý tip nabízí „Odložit
+ * do spoření“ (T3), přidá cíle pro okno vkladu a navrženou cílovou
+ * částku nového cíle Finanční rezerva (6 průměrných příjmů podle ČNB).
+ */
+export async function getDailyTips(
+  walletId: string,
+  today: string,
+): Promise<DailyTips> {
+  const facts = await getWalletTipFacts(walletId, today);
+
+  const tips = buildDailyTips({ walletId, today, facts });
+
+  if (!tips.items.some((tip) => tip.action)) {
+    return tips;
+  }
+
+  const { goals } = await loadSavingsGoals(walletId);
+
+  return {
+    ...tips,
+    savings: {
+      goals: goals.map((entry) => entry.goal),
+      suggestedReserveTarget: facts.averageMonthlyIncome
+        ? roundMoneyAmount(facts.averageMonthlyIncome * RESERVE_SALARIES)
+        : null,
+    },
+  };
+}
+
+/**
+ * Čerpání rozpočtu minulého měsíce pro gratulaci (T3). Stejné
+ * pravidlo jako na stránce Rozpočty (`budgetSpending.ts`): výdaje
+ * sledovaných kategorií (rozpočet bez kategorií sleduje všechny) bez
+ * transakcí vyřazených z rozpočtu. Počítá se jen v období gratulace,
+ * jinak vrátí null a dotaz se nespustí.
+ */
+async function getPreviousBudgetSpent(
+  walletId: string,
+  budget: { id: string; categoryLimits: { categoryId: string }[] } | null,
+  ranges: TipMonthRanges,
+  today: string,
+): Promise<number | null> {
+  if (!budget || Number(today.slice(8, 10)) > BUDGET_CONGRATS_LAST_DAY) {
+    return null;
+  }
+
+  const categoryIds = budget.categoryLimits.map((limit) => limit.categoryId);
+
+  const spent = await prisma.transaction.aggregate({
+    where: {
+      walletId,
+      type: "expense",
+      date: { gte: ranges.previousStart, lt: ranges.currentStart },
+      ...(categoryIds.length > 0 && { categoryId: { in: categoryIds } }),
+      budgetExclusions: { none: { budgetId: budget.id } },
+    },
+    _sum: { amount: true },
+  });
+
+  return roundMoneyAmount(toNumber(spent._sum.amount));
 }

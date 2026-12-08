@@ -19,8 +19,7 @@ import { buildUpcomingPayments, type UpcomingPlan } from "./upcomingPayments";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
-import { buildDailyTips } from "@/features/tips/daily-tip";
-import { getWalletTipFacts } from "@/features/tips/queries";
+import { getDailyTips } from "@/features/tips/queries";
 import {
   buildExpenseCategoryShares,
   type ExpenseCategoryShare,
@@ -87,7 +86,7 @@ export async function getDashboardData({
     trend,
     expenseCategories,
     upcomingPlans,
-    tipFacts,
+    dailyTips,
   ] = await Promise.all([
     showSummary
       ? prisma.transaction.groupBy({
@@ -188,10 +187,8 @@ export async function getDashboardData({
         })
       : [],
 
-    // Fakta pro výběr tipů (NEW-1 T2) – co peněženka používá, příjem.
-    visibleCards.includes("tip")
-      ? getWalletTipFacts(walletId, todayDateOnly)
-      : null,
+    // Tipy na kartě Tip (NEW-1): podle toho, co peněženka používá.
+    visibleCards.includes("tip") ? getDailyTips(walletId, todayDateOnly) : null,
   ]);
 
   // Součty z groupBy jako { typ, částka } pro společné výpočty.
@@ -400,9 +397,7 @@ export async function getDashboardData({
 
     today: todayDateOnly,
 
-    tips: tipFacts
-      ? buildDailyTips({ walletId, today: todayDateOnly, facts: tipFacts })
-      : null,
+    tips: dailyTips,
   };
 }
 

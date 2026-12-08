@@ -1,6 +1,7 @@
 import { TIPS, type Tip } from "./catalog";
-import { buildPersonalTips } from "./personal-tips";
+import { buildPersonalTips, type PersonalTip } from "./personal-tips";
 import type { WalletTipFacts } from "./types";
+import type { SavingsGoal } from "@/features/savings/types";
 
 /*
  * Výběr tipu dne pro kartu Tip na Přehledu (NEW-1, rozhodnutí 29).
@@ -13,6 +14,9 @@ export interface TipView {
   text: string;
   source: { label: string; url: string } | null;
   link: { label: string; href: string } | null;
+
+  // Akce v kartě (T3): odložit zbylé peníze do spoření.
+  action: { kind: "save"; amount: number } | null;
 }
 
 export interface DailyTips {
@@ -21,6 +25,19 @@ export interface DailyTips {
    * „Další tip“ jde na další.
    */
   items: TipView[];
+
+  /*
+   * Cíle pro okno vkladu, když některý tip nabízí „Odložit do
+   * spoření“ (T3); jinak null – cíle se zbytečně nenačítají.
+   */
+  savings: TipSavingsContext | null;
+}
+
+export interface TipSavingsContext {
+  goals: SavingsGoal[];
+
+  // Navržená cílová částka nového cíle Finanční rezerva (6 platů).
+  suggestedReserveTarget: number | null;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -88,14 +105,24 @@ export function buildDailyTips({
 }): DailyTips {
   const toHref = (path: string) => `/${walletId}/${path}`;
 
-  const personal = buildPersonalTips(facts).map((tip): TipView => ({
+  const personal = buildPersonalTips(facts, today);
+
+  const toPersonalView = (tip: PersonalTip): TipView => ({
     id: tip.id,
     text: tip.text,
     source: tip.source,
     link: tip.link
       ? { label: tip.link.label, href: toHref(tip.link.path) }
       : null,
-  }));
+    action: tip.action ?? null,
+  });
+
+  // Gratulace je tip dne celé své období, ostatní tipy na míru se střídají.
+  const leading = personal.filter((tip) => tip.alwaysFirst).map(toPersonalView);
+
+  const rotating = personal
+    .filter((tip) => !tip.alwaysFirst)
+    .map(toPersonalView);
 
   const regular = tips
     .filter((tip) => tip.isRelevant?.(facts) ?? true)
@@ -107,12 +134,15 @@ export function buildDailyTips({
         tip.kind === "feature" && tip.link
           ? { label: tip.link.label, href: toHref(tip.link.path) }
           : null,
+      action: null,
     }));
 
   return {
     items: [
-      ...rotate(personal, dailyTipIndex(today, walletId, personal.length)),
+      ...leading,
+      ...rotate(rotating, dailyTipIndex(today, walletId, rotating.length)),
       ...rotate(regular, dailyTipIndex(today, walletId, regular.length)),
     ],
+    savings: null,
   };
 }

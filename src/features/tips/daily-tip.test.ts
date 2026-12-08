@@ -69,6 +69,8 @@ const ALL_USED: WalletTipFacts = {
   hasBudgetPreviousMonth: true,
   averageMonthlyIncome: null,
   savingsTotal: 0,
+  previousBudget: null,
+  hasDepositThisMonth: false,
 };
 
 const ids = (facts: WalletTipFacts) =>
@@ -179,5 +181,38 @@ describe("buildDailyTips", () => {
     });
     assert.equal(byId.get("a")?.source, null);
     assert.equal(byId.get("b")?.link, null);
+  });
+});
+
+describe("buildDailyTips – gratulace", () => {
+  it("gratulace je tip dne i v jiné dny a nese akci", () => {
+    const facts: WalletTipFacts = {
+      ...ALL_USED,
+      hasBudgetThisMonth: false,
+      averageMonthlyIncome: 30000,
+      previousBudget: {
+        name: "Listopad",
+        totalAmount: 20000,
+        spentAmount: 15000,
+      },
+    };
+
+    for (const today of ["2026-12-01", "2026-12-05", "2026-12-09"]) {
+      const [first] = buildDailyTips({ walletId: "w1", today, facts }).items;
+
+      assert.equal(first.id, "personal-budget-congrats");
+      assert.deepEqual(first.action, { kind: "save", amount: 5000 });
+    }
+  });
+
+  it("běžné tipy akci nemají a cíle se tu nenačítají", () => {
+    const result = buildDailyTips({
+      walletId: "w1",
+      today: "2026-12-08",
+      facts: ALL_USED,
+    });
+
+    assert.ok(result.items.every((tip) => tip.action === null));
+    assert.equal(result.savings, null);
   });
 });

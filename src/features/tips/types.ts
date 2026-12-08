@@ -23,4 +23,17 @@ export interface WalletTipFacts {
 
   // Peníze ve všech cílech spoření (vklady − výběry).
   savingsTotal: number;
+
+  /*
+   * Rozpočet minulého měsíce pro gratulaci (T3): připnutý, jinak
+   * první – stejný, jaký byl na Přehledu (rozhodnutí 20).
+   */
+  previousBudget: {
+    name: string;
+    totalAmount: number;
+    spentAmount: number;
+  } | null;
+
+  // V aktuálním měsíci už je vklad do spoření (gratulace pak zmizí).
+  hasDepositThisMonth: boolean;
 }

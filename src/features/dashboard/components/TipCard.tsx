@@ -9,9 +9,14 @@ import {
   ChevronRight,
   ExternalLink,
   Lightbulb,
+  PiggyBank,
 } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+
+import ContributionModal from "@/features/savings/components/ContributionModal";
+import CreateSavingsGoalModal from "@/features/savings/components/CreateSavingsGoalModal";
 
 import type { DailyTips } from "@/features/tips/daily-tip";
 
@@ -30,16 +35,36 @@ const META_LINK_CLASS =
  * Nadpis má stejný styl jako ostatní karty (Bilance měsíce,
  * Rozpočet), ikona žárovky je v informační barvě.
  */
-export function TipCard({ tips }: { tips: DailyTips }) {
+export function TipCard({
+  tips,
+  walletId,
+}: {
+  tips: DailyTips;
+  walletId: string;
+}) {
   const [index, setIndex] = useState(0);
 
-  const tip = tips.items[index];
+  // Okno „Odložit do spoření“: vklad do cíle, nebo nový cíl (T3).
+  const [savingsModal, setSavingsModal] = useState<"deposit" | "goal" | null>(
+    null,
+  );
+
+  /*
+   * Po vkladu se seznam obnoví (gratulace zmizí) a může být kratší –
+   * index se proto bere dokola.
+   */
+  const tip = tips.items[index % Math.max(1, tips.items.length)];
 
   if (!tip) {
     return null;
   }
 
   const showNext = () => setIndex((index + 1) % tips.items.length);
+
+  const saveAction = tip.action?.kind === "save" ? tip.action : null;
+
+  const openSavings = () =>
+    setSavingsModal(tips.savings?.goals.length ? "deposit" : "goal");
 
   return (
     <Card>
@@ -107,8 +132,47 @@ export function TipCard({ tips }: { tips: DailyTips }) {
               </div>
             )}
           </div>
+
+          {/* Gratulace za rozpočet: zbylé peníze rovnou do spoření (T3). */}
+          {saveAction && tips.savings && (
+            <Button
+              variant="secondary"
+              size="sm"
+              type="button"
+              onClick={openSavings}
+              className="mt-3 w-auto"
+            >
+              <PiggyBank size={16} aria-hidden="true" />
+              Odložit do spoření
+            </Button>
+          )}
         </div>
       </div>
+
+      {saveAction && tips.savings && (
+        <>
+          <ContributionModal
+            isOpen={savingsModal === "deposit"}
+            onClose={() => setSavingsModal(null)}
+            walletId={walletId}
+            goals={tips.savings.goals}
+            movementType="deposit"
+            initialAmount={saveAction.amount}
+          />
+
+          {/* Bez cíle nabídne založit Finanční rezervu s prvním vkladem. */}
+          <CreateSavingsGoalModal
+            isOpen={savingsModal === "goal"}
+            onClose={() => setSavingsModal(null)}
+            walletId={walletId}
+            initialValues={{
+              name: "Finanční rezerva",
+              targetAmount: tips.savings.suggestedReserveTarget,
+              depositAmount: saveAction.amount,
+            }}
+          />
+        </>
+      )}
     </Card>
   );
 }

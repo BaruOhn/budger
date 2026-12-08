@@ -168,8 +168,8 @@ export default async function HomePage({
 
     if (dailyTip) {
       addCard(
-        <TipCard key="tip" tips={data.tips} />,
-        CARD_HEIGHT.tip(dailyTip.text.length),
+        <TipCard key="tip" tips={data.tips} walletId={walletId} />,
+        CARD_HEIGHT.tip(dailyTip.text.length, dailyTip.action !== null),
       );
     }
   }

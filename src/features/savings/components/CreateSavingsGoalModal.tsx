@@ -49,6 +49,16 @@ interface CreateSavingsGoalModalProps {
 
   // Smazat v patičce okna úpravy (rozhodnutí 27, z detailu cíle).
   onDelete?: () => void;
+
+  /*
+   * Předvyplnění nového cíle (T3 – „Odložit do spoření“ z karty Tip,
+   * když ještě žádný cíl není): název, cílová částka a počáteční vklad.
+   */
+  initialValues?: {
+    name: string;
+    targetAmount: number | null;
+    depositAmount: number;
+  };
 }
 
 type SavingsGoalFormProps = CreateSavingsGoalModalProps;
@@ -59,6 +69,7 @@ export default function CreateSavingsGoalModal({
   walletId,
   goalToEdit,
   onDelete,
+  initialValues,
 }: CreateSavingsGoalModalProps) {
   /*
    * Změna klíče vytvoří novou instanci
@@ -79,6 +90,7 @@ export default function CreateSavingsGoalModal({
       walletId={walletId}
       goalToEdit={goalToEdit}
       onDelete={onDelete}
+      initialValues={initialValues}
     />
   );
 }
@@ -89,8 +101,11 @@ function SavingsGoalForm({
   walletId,
   goalToEdit,
   onDelete,
+  initialValues,
 }: SavingsGoalFormProps) {
-  const [name, setName] = useState(() => goalToEdit?.name ?? "");
+  const [name, setName] = useState(
+    () => goalToEdit?.name ?? initialValues?.name ?? "",
+  );
 
   // Vzhled cíle (S1b): nový cíl začíná ikonou spoření a zelenou.
   const [icon, setIcon] = useState<CategoryIconId>(
@@ -105,10 +120,16 @@ function SavingsGoalForm({
   const subView = useSubView<AppearanceView | "depositDate">();
 
   const [targetAmount, setTargetAmount] = useState(() =>
-    goalToEdit ? formatAmountInput(goalToEdit.targetAmount) : "",
+    goalToEdit
+      ? formatAmountInput(goalToEdit.targetAmount)
+      : initialValues?.targetAmount
+        ? formatAmountInput(initialValues.targetAmount)
+        : "",
   );
 
-  const [initialDeposit, setInitialDeposit] = useState("");
+  const [initialDeposit, setInitialDeposit] = useState(() =>
+    initialValues ? formatAmountInput(initialValues.depositAmount) : "",
+  );
 
   const [initialDepositDate, setInitialDepositDate] = useState(() =>
     getDefaultContributionDate(),
