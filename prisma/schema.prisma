@@ -275,6 +275,9 @@ model TransactionImportRow {
   tagIds     String[] @default([])
   repeat     String   @default("none") // none | weekly | monthly | yearly
 
+  // Řádek vyřazený z importu při kontrole (uloženo „Dokončit později“).
+  excluded Boolean @default(false)
+
   // Navržený cíl spoření (vklad/výběr) podle dřívějších transakcí se
   // stejnou poznámkou. Smazáním cíle návrh jen zmizí.
   savingsGoalId String?

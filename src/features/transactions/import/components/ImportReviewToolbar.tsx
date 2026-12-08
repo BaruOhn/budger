@@ -55,6 +55,9 @@ interface ImportReviewToolbarProps {
 
   onConfirm: () => void;
   onCancel: () => void;
+
+  // Uloží rozpracovanou kontrolu a vrátí na stránku Import.
+  onSaveForLater: () => void;
   onTypeFilterChange: (filter: ReviewTypeFilter) => void;
   onStatusFilterToggle: (filter: Exclude<ReviewStatusFilter, "all">) => void;
   onSearchChange: (value: string) => void;
@@ -73,7 +76,8 @@ interface ImportReviewToolbarProps {
  *
  * 1. Soubor, souhrn a hlavní akce (Zrušit / Dokončit import).
  *    Vedle nich zaškrtávátko „Vybrat vše“ (zobrazené řádky).
- * 2. Filtry – typ (přepínač) a stav (Bez kategorie / Vyřazené) jdou
+ * 2. Filtry – typ (přepínač) a stav (Bez kategorie / Možné duplicity
+ *    / Vyřazené) jdou
  *    kombinovat, k nim hledání a kategorie. Když je něco vybrané,
  *    místo filtrů hromadné úpravy vybraných řádků.
  */
@@ -86,6 +90,7 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
     selectedCount,
     onConfirm,
     onCancel,
+    onSaveForLater,
   } = props;
 
   return (
@@ -153,6 +158,20 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
             className="h-10 w-auto whitespace-nowrap rounded-full px-4 font-bold"
           >
             Zrušit import
+          </Button>
+
+          {/*
+           * Kontrolu jde přerušit: úpravy se uloží a import čeká
+           * v Rozpracovaných importech na stránce Import.
+           */}
+          <Button
+            variant="secondary"
+            onClick={onSaveForLater}
+            disabled={isPending}
+            title="Úpravy se uloží a import najdeš na stránce Import v Rozpracovaných importech."
+            className="h-10 w-auto whitespace-nowrap rounded-full px-4 font-bold"
+          >
+            Dokončit později
           </Button>
 
           <Button
@@ -241,36 +260,59 @@ function FiltersBar({
     "Všechny kategorie";
 
   return (
+    /*
+     * Dvě skupiny, které se zalamují vcelku: vlevo typ a stav, vpravo
+     * hledání, kategorie a „Zrušit filtry“. Když se vedle sebe nevejdou,
+     * pravá skupina přejde celá na další řádek – nikdy se nepřekrývají.
+     */
     <div className="flex flex-wrap items-center gap-2">
-      {/* Typ řádku – vždy jedna volba. */}
-      <SegmentedControl
-        ariaLabel="Typ transakcí"
-        options={typeOptions}
-        value={typeFilter}
-        onChange={onTypeFilterChange}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Typ řádku – vždy jedna volba. */}
+        <SegmentedControl
+          ariaLabel="Typ transakcí"
+          options={typeOptions}
+          value={typeFilter}
+          onChange={onTypeFilterChange}
+        />
 
-      {/* Stav – zapíná se k libovolnému typu. */}
-      <FilterChip
-        label="Bez kategorie"
-        count={summary.missingCategories}
-        active={statusFilter === "missing-category"}
-        onClick={() => onStatusFilterToggle("missing-category")}
-        tone={summary.missingCategories > 0 ? "warning" : "default"}
-      />
+        {/* Stav – zapíná se k libovolnému typu. */}
+        <FilterChip
+          label="Bez kategorie"
+          count={summary.missingCategories}
+          active={statusFilter === "missing-category"}
+          onClick={() => onStatusFilterToggle("missing-category")}
+          tone={summary.missingCategories > 0 ? "warning" : "default"}
+        />
 
-      <FilterChip
-        label="Vyřazené"
-        count={summary.skippedRows}
-        active={statusFilter === "excluded"}
-        onClick={() => onStatusFilterToggle("excluded")}
-      />
+        {/* Jen když výpis nějaké možné duplicity má. */}
+        {summary.possibleDuplicates > 0 && (
+          <FilterChip
+            label="Možné duplicity"
+            count={summary.possibleDuplicates}
+            active={statusFilter === "possible-duplicate"}
+            onClick={() => onStatusFilterToggle("possible-duplicate")}
+            tone="warning"
+          />
+        )}
 
-      <div className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
+        <FilterChip
+          label="Vyřazené"
+          count={summary.skippedRows}
+          active={statusFilter === "excluded"}
+          onClick={() => onStatusFilterToggle("excluded")}
+        />
+      </div>
+
+      {/*
+       * Pravá skupina se uvnitř nezalamuje (jinak by neviditelné
+       * „Zrušit filtry“ spadlo na vlastní prázdný řádek). Na úzké
+       * obrazovce zabere celou šířku a zúží se hledání.
+       */}
+      <div className="ml-auto flex w-full min-w-0 items-center gap-2 sm:w-auto">
         <label
           className="
             group
-            flex h-9 w-full min-w-40 flex-1
+            flex h-9 min-w-0 flex-1
             items-center gap-2
             rounded-full
             bg-surface-subtle
@@ -279,7 +321,7 @@ function FiltersBar({
             transition-[background-color,box-shadow]
             focus-within:ring-2
             focus-within:ring-focus-ring
-            md:max-w-56
+            sm:w-52 sm:flex-none
           "
         >
           <Search
@@ -305,7 +347,7 @@ function FiltersBar({
               type="button"
               aria-label={`Filtrovat podle kategorie: ${categoryFilterLabel}`}
               className={cn(
-                "flex h-9 max-w-56 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors",
+                "flex h-9 min-w-0 max-w-56 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                 categoryFilter
                   ? "bg-primary-subtle text-primary"
@@ -346,15 +388,24 @@ function FiltersBar({
           )}
         </InlinePicker>
 
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="h-9 whitespace-nowrap rounded-full px-3 text-sm font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          >
-            Zrušit filtry
-          </button>
-        )}
+        {/*
+         * Tlačítko je v řádku pořád, bez aktivních filtrů jen neviditelné
+         * (`invisible` drží místo). Kdyby se objevovalo, řádek by se při
+         * prvním filtru zalomil a filtry by poskočily níž.
+         */}
+        <button
+          type="button"
+          onClick={onResetFilters}
+          disabled={!hasActiveFilters}
+          aria-hidden={!hasActiveFilters}
+          tabIndex={hasActiveFilters ? undefined : -1}
+          className={cn(
+            "h-9 shrink-0 whitespace-nowrap rounded-full px-3 text-sm font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            !hasActiveFilters && "invisible",
+          )}
+        >
+          Zrušit filtry
+        </button>
       </div>
     </div>
   );

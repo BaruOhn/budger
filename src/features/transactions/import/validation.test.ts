@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { validateConfirmTransactionImportRows } from "./validation";
+import {
+  parseImportDraftRows,
+  validateConfirmTransactionImportRows,
+} from "./validation";
 
 const validRow = {
   id: "row-1",
@@ -157,5 +160,42 @@ test("výdaj nesmí mít cíl spoření", () => {
       ]),
 
     /nemůže mít cíl spoření/,
+  );
+});
+
+test("rozpracovaný import: neplatné hodnoty se jen neuloží", () => {
+  const [row] = parseImportDraftRows([
+    {
+      id: "row-1",
+      date: "2026-02-30",
+      amount: "abc",
+      type: "deposit",
+      note: "  Albert  ",
+      categoryId: "",
+      savingsGoalId: "goal-1",
+      tagIds: ["tag-1", "tag-1", "", 5],
+      repeat: "daily",
+      excluded: true,
+    },
+  ]);
+
+  assert.deepEqual(row, {
+    id: "row-1",
+    date: null,
+    amount: null,
+    type: null,
+    note: "Albert",
+    categoryId: null,
+    savingsGoalId: "goal-1",
+    tagIds: ["tag-1"],
+    repeat: "none",
+    excluded: true,
+  });
+});
+
+test("rozpracovaný import: řádek odeslaný dvakrát se odmítne", () => {
+  assert.throws(
+    () => parseImportDraftRows([{ id: "row-1" }, { id: "row-1" }]),
+    /vícekrát/,
   );
 });

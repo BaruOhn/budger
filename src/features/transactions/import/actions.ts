@@ -37,6 +37,7 @@ import { withSavingsGoalsBalanceCheck } from "@/features/savings/goal-movements"
 import {
   isSavingsImportRow,
   parseImportBankId,
+  parseImportDraftRows,
   validateConfirmTransactionImportRows,
 } from "./validation";
 
@@ -52,6 +53,7 @@ import { buildImportConfirmationBatch } from "./utils/confirmationBatch";
 import type {
   ConfirmCategorizedImportRowInput,
   ConfirmTransactionImportRowInput,
+  ImportDraftRowInput,
 } from "./types";
 
 // Kolik posledních transakcí se projde při učení zařazení z historie.
@@ -449,6 +451,97 @@ export async function confirmTransactionImport(
     redirect(
       `/${walletId}/transakce?${IMPORT_CONFIRMED_QUERY_PARAM}=${IMPORT_CONFIRMED_QUERY_VALUE}`,
     );
+  });
+}
+
+/**
+ * Uloží rozpracovanou kontrolu importu („Dokončit později“): úpravy
+ * řádků (datum, částka, poznámka, kategorie, cíl, štítky, opakování)
+ * a vyřazené řádky. Import zůstává rozpracovaný v seznamu na stránce
+ * Import a po návratu se otevře s uloženými úpravami.
+ *
+ * Kategorie, štítky a cíle se uloží jen ty, které patří peněžence
+ * (ostatní se zahodí). Úplnost a archivované kategorie se kontrolují
+ * až při potvrzení importu.
+ */
+export async function saveTransactionImportDraft(
+  walletId: string,
+  importId: string,
+  rows: ImportDraftRowInput[],
+) {
+  return runAction(async () => {
+    await requireWalletAccess(walletId);
+
+    // Klientská data se ověří znovu, TS typy na serveru nic nezaručí.
+    const draftRows = parseImportDraftRows(rows);
+
+    const [importBatch, categories, tags, goals] = await Promise.all([
+      prisma.transactionImport.findFirst({
+        where: { id: importId, walletId },
+        select: { status: true, rows: { select: { id: true } } },
+      }),
+      prisma.category.findMany({ where: { walletId }, select: { id: true } }),
+      prisma.tag.findMany({ where: { walletId }, select: { id: true } }),
+      prisma.savingsGoal.findMany({
+        where: { walletId, deletedAt: null },
+        select: { id: true },
+      }),
+    ]);
+
+    if (!importBatch) {
+      throw new ActionError("Import nebyl nalezen.");
+    }
+
+    if (importBatch.status !== "pending") {
+      throw new ActionError("Import už byl potvrzen nebo zrušen.");
+    }
+
+    const rowIds = new Set(importBatch.rows.map((row) => row.id));
+    const categoryIds = new Set(categories.map((category) => category.id));
+    const tagIds = new Set(tags.map((tag) => tag.id));
+    const goalIds = new Set(goals.map((goal) => goal.id));
+
+    const updates = draftRows
+      .filter((row) => rowIds.has(row.id))
+      .map((row) => {
+        const savingsGoalId =
+          row.savingsGoalId && goalIds.has(row.savingsGoalId)
+            ? row.savingsGoalId
+            : null;
+
+        /*
+         * updateMany s podmínkou na stav importu: když ho mezitím
+         * potvrdí nebo zruší jiné okno, řádky se tiše nezmění
+         * (update by spadl na smazaném řádku).
+         */
+        return prisma.transactionImportRow.updateMany({
+          where: { id: row.id, importId, import: { status: "pending" } },
+          data: {
+            ...(row.date && { date: dateOnlyToUtcDate(row.date) }),
+            ...(row.amount !== null && { amount: row.amount }),
+            ...(row.type && { type: row.type }),
+            note: row.note || null,
+            // Řádek do cíle spoření nemá kategorii, štítky ani opakování.
+            savingsGoalId,
+            categoryId:
+              !savingsGoalId &&
+              row.categoryId &&
+              categoryIds.has(row.categoryId)
+                ? row.categoryId
+                : null,
+            tagIds: savingsGoalId
+              ? []
+              : row.tagIds.filter((tagId) => tagIds.has(tagId)),
+            repeat: savingsGoalId ? "none" : row.repeat,
+            excluded: row.excluded,
+          },
+        });
+      });
+
+    // Všechny úpravy najednou: buď se uloží celé, nebo vůbec.
+    await prisma.$transaction(updates);
+
+    revalidatePath(`/${walletId}/transakce/import`, "layout");
   });
 }
 

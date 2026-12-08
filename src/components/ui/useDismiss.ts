@@ -18,9 +18,22 @@ export function useDismiss(
     }
 
     const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        close();
+      const target = event.target as Node;
+
+      /*
+       * Klik na tlačítko nabídky řeší samo tlačítko (přepne ji).
+       * U nabídky v portálu (InlinePicker) tlačítko neleží v kontejneru:
+       * bez této výjimky by ji stisk myši zavřel a následný klik hned
+       * znovu otevřel – nabídka by nešla zavřít tlačítkem.
+       */
+      if (
+        containerRef.current?.contains(target) ||
+        triggerRef.current?.contains(target)
+      ) {
+        return;
       }
+
+      close();
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {

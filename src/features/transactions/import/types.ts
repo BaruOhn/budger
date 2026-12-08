@@ -43,8 +43,12 @@ export interface BankParser {
  */
 export type ReviewTypeFilter = "all" | "expense" | "income" | "savings";
 
-// Stav: jen řádky bez kategorie, nebo jen vyřazené (navzájem se vylučují).
-export type ReviewStatusFilter = "all" | "missing-category" | "excluded";
+/*
+ * Stav: jen řádky bez kategorie, jen možné duplicity, nebo jen
+ * vyřazené (navzájem se vylučují).
+ */
+export type ReviewStatusFilter =
+  "all" | "missing-category" | "possible-duplicate" | "excluded";
 
 export interface ImportReviewCategoryOption {
   value: string;
@@ -88,6 +92,9 @@ export interface ImportReviewRow {
   savingsGoalId: string | null;
   tagIds: string[];
   repeat: RepeatValue;
+
+  // Řádek vyřazený při kontrole a uložený „Dokončit později“.
+  excluded: boolean;
 
   // Stejné datum, směr peněz a částka jako existující pohyb peněženky.
   possibleDuplicate: boolean;
@@ -170,6 +177,24 @@ export interface ConfirmSavingsImportRowInput extends ConfirmImportRowBase {
  *
  * Server musí všechny hodnoty znovu ověřit.
  */
+/*
+ * Rozpracovaný stav řádku při „Dokončit později“. Na rozdíl od
+ * potvrzení nemusí být úplný (chybějící kategorie, prázdná částka),
+ * nevyplněné nebo neplatné hodnoty se jen neuloží.
+ */
+export interface ImportDraftRowInput {
+  id: string;
+  date: string | null;
+  amount: number | null;
+  type: TransactionType | null;
+  note: string;
+  categoryId: string | null;
+  savingsGoalId: string | null;
+  tagIds: string[];
+  repeat: RepeatValue;
+  excluded: boolean;
+}
+
 export type ConfirmTransactionImportRowInput =
   ConfirmCategorizedImportRowInput | ConfirmSavingsImportRowInput;
 
@@ -180,6 +205,9 @@ export interface ImportReviewSummary {
   income: number;
   expenses: number;
   missingCategories: number;
+
+  // Řádky označené jako možná duplicita (zahrnuté i vyřazené).
+  possibleDuplicates: number;
   expenseRows: number;
   incomeRows: number;
   savingsRows: number;

@@ -4,7 +4,11 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useDialog } from "@/components/modals/DialogProvider";
 import { parseAmountInput } from "@/lib/amount";
-import { cancelTransactionImport, confirmTransactionImport } from "../actions";
+import {
+  cancelTransactionImport,
+  confirmTransactionImport,
+  saveTransactionImportDraft,
+} from "../actions";
 import type {
   EditableImportRow,
   ImportReviewCategoryOption,
@@ -107,11 +111,12 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       income,
       expenses,
       missingCategories,
+      possibleDuplicates: rows.filter((row) => row.possibleDuplicate).length,
       incomeRows,
       expenseRows,
       savingsRows,
     };
-  }, [rows.length, includedRows]);
+  }, [rows, includedRows]);
 
   const filteredRows = useMemo(() => {
     return rows.filter((row) => {
@@ -140,6 +145,10 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
         statusFilter === "missing-category" &&
         (!row.included || row.categoryId || isSavingsRow)
       ) {
+        return false;
+      }
+
+      if (statusFilter === "possible-duplicate" && !row.possibleDuplicate) {
         return false;
       }
 
@@ -463,6 +472,45 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     });
   };
 
+  /*
+   * „Dokončit později“: uloží úpravy i vyřazené řádky k importu
+   * a vrátí na stránku Import, kde je v Rozpracovaných importech.
+   */
+  const saveForLater = () => {
+    const payload = rows.map((row) => ({
+      id: row.id,
+      date: row.date,
+      amount: parseAmountInput(row.amount),
+      type: row.type,
+      note: row.note,
+      categoryId: row.categoryId || null,
+      savingsGoalId: row.savingsGoalId || null,
+      tagIds: row.tagIds,
+      repeat: row.repeat,
+      excluded: !row.included,
+    }));
+
+    startTransition(async () => {
+      const result = await saveTransactionImportDraft(
+        walletId,
+        data.importBatch.id,
+        payload,
+      );
+
+      if (!result.ok) {
+        await dialog.alert({
+          title: "Import se nepodařilo uložit",
+          description: result.error,
+          tone: "danger",
+        });
+
+        return;
+      }
+
+      router.push(`/${walletId}/transakce/import`);
+    });
+  };
+
   const cancelImport = async () => {
     const confirmed = await dialog.confirm({
       title: "Zrušit import?",
@@ -536,6 +584,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     excludeSelectedRows,
     applyCategoryToSelectedRows,
     cancelImport,
+    saveForLater,
 
     changeTypeFilter,
     toggleStatusFilter,

@@ -2,9 +2,12 @@
 
 import { useId, useState, useTransition } from "react";
 
+import Link from "next/link";
+
 import {
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   PiggyBank,
   Target,
   type LucideIcon,
@@ -102,15 +105,18 @@ export default function DashboardPinSettings({
           description="Bez výběru se ukáže první rozpočet měsíce. Jiný měsíc připneš na stránce Rozpočty."
           menuLabel="Připnutý rozpočet"
           value={pinnedBudgetId ?? AUTOMATIC}
-          disabled={isPending || budgets.length === 0}
+          disabled={isPending}
+          emptyLink={
+            budgets.length === 0
+              ? {
+                  href: `/${walletId}/rozpocty`,
+                  label: "Vytvořit rozpočet",
+                  description: "V tomto měsíci zatím nemáš rozpočet.",
+                }
+              : null
+          }
           options={[
-            {
-              value: AUTOMATIC,
-              label:
-                budgets.length === 0
-                  ? "V tomto měsíci nemáš rozpočet"
-                  : "Automaticky (první rozpočet)",
-            },
+            { value: AUTOMATIC, label: "Automaticky (první rozpočet)" },
             ...budgets.map((budget) => ({
               value: budget.id,
               label: budget.name,
@@ -129,15 +135,18 @@ export default function DashboardPinSettings({
           description="Bez výběru se ukáže naposledy upravený cíl."
           menuLabel="Připnutý cíl spoření"
           value={pinnedGoalId ?? AUTOMATIC}
-          disabled={isPending || goals.length === 0}
+          disabled={isPending}
+          emptyLink={
+            goals.length === 0
+              ? {
+                  href: `/${walletId}/sporeni`,
+                  label: "Vytvořit cíl",
+                  description: "Zatím nemáš žádný cíl spoření.",
+                }
+              : null
+          }
           options={[
-            {
-              value: AUTOMATIC,
-              label:
-                goals.length === 0
-                  ? "Zatím nemáš cíl spoření"
-                  : "Automaticky (naposledy upravený)",
-            },
+            { value: AUTOMATIC, label: "Automaticky (naposledy upravený)" },
             ...goals.map((goal) => ({ value: goal.id, label: goal.name })),
           ]}
           onChange={(selectedId) =>
@@ -166,9 +175,25 @@ export default function DashboardPinSettings({
   );
 }
 
+// Odkaz místo výběru, když není co připnout (žádný rozpočet či cíl).
+interface PinEmptyLink {
+  href: string;
+  label: string;
+  description: string;
+}
+
+// Řádek jako na záložkách Kategorie a Štítky (tlačítko i odkaz).
+const ROW_CLASS = cn(
+  "group flex w-full items-center gap-4 px-4 py-4 text-left md:px-6",
+  "transition-colors hover:bg-surface-hover",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+);
+
 /**
  * Řádek připnutí: ikona, název a vysvětlení vlevo, aktuální volba
- * vpravo. Celý řádek je tlačítko, které otevře nabídku.
+ * vpravo. Celý řádek je tlačítko, které otevře nabídku. Když není co
+ * vybrat (`emptyLink`), je řádek odkazem na stránku, kde se rozpočet
+ * nebo cíl vytvoří – místo vypnutého tlačítka.
  */
 function PinRow({
   icon: Icon,
@@ -178,6 +203,7 @@ function PinRow({
   value,
   options,
   disabled,
+  emptyLink,
   onChange,
 }: {
   icon: LucideIcon;
@@ -187,11 +213,56 @@ function PinRow({
   value: string;
   options: readonly OptionListItem<string>[];
   disabled: boolean;
+  emptyLink: PinEmptyLink | null;
   onChange: (value: string) => void;
 }) {
   const selected = options.find((option) => option.value === value);
 
   const titleId = useId();
+
+  const rowText = (rowDescription: string) => (
+    <>
+      <span
+        aria-hidden="true"
+        className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+      >
+        <Icon size={20} />
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span
+          id={titleId}
+          className="block truncate text-base font-bold text-foreground"
+        >
+          {title}
+        </span>
+
+        <span className="mt-0.5 block text-sm font-medium text-foreground-muted">
+          {rowDescription}
+        </span>
+      </span>
+    </>
+  );
+
+  if (emptyLink) {
+    return (
+      <li>
+        <Link href={emptyLink.href} className={ROW_CLASS}>
+          {rowText(emptyLink.description)}
+
+          <span className="shrink-0 text-sm font-bold text-primary">
+            {emptyLink.label}
+          </span>
+
+          <ChevronRight
+            size={20}
+            aria-hidden="true"
+            className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+          />
+        </Link>
+      </li>
+    );
+  }
 
   return (
     <li>
@@ -205,31 +276,11 @@ function PinRow({
             aria-labelledby={titleId}
             aria-describedby={`${titleId}-value`}
             className={cn(
-              "group flex w-full items-center gap-4 px-4 py-4 text-left md:px-6",
-              "transition-colors hover:bg-surface-hover",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+              ROW_CLASS,
               "disabled:cursor-not-allowed disabled:hover:bg-transparent",
             )}
           >
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
-            >
-              <Icon size={20} />
-            </span>
-
-            <span className="min-w-0 flex-1">
-              <span
-                id={titleId}
-                className="block truncate text-base font-bold text-foreground"
-              >
-                {title}
-              </span>
-
-              <span className="mt-0.5 block text-sm font-medium text-foreground-muted">
-                {description}
-              </span>
-            </span>
+            {rowText(description)}
 
             <span
               id={`${titleId}-value`}

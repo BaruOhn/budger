@@ -24,8 +24,14 @@ export function createEditableImportRow(
     tagIds: row.savingsGoalId ? [] : (row.tagIds ?? []),
     repeat:
       !row.savingsGoalId && isRepeatValue(row.repeat) ? row.repeat : "none",
-    // Možná duplicita je předem vyřazená, uživatel ji může vrátit.
-    included: !row.possibleDuplicate,
+    /*
+     * Možná duplicita zůstává v importu: je jen označená (štítek
+     * u řádku a filtr „Možné duplicity“), vyřadit ji může uživatel.
+     * Předem vyřazený řádek by navíc nešel vybrat přes „Vybrat vše“.
+     * Vyřazený je jen řádek, který uživatel sám vyřadil a uložil
+     * tlačítkem „Dokončit později“.
+     */
+    included: !row.excluded,
     possibleDuplicate: row.possibleDuplicate,
   };
 }

@@ -89,6 +89,7 @@ test("částka se v kontrole importu ukazuje s desetinnou čárkou", () => {
     savingsGoalId: null,
     tagIds: [],
     repeat: "none",
+    excluded: false,
     possibleDuplicate: false,
   });
 
@@ -108,6 +109,7 @@ test("navržený cíl spoření předvyplní řádek jako vklad bez kategorie a 
     savingsGoalId: "goal-1",
     tagIds: ["tag-1"],
     repeat: "monthly",
+    excluded: false,
     possibleDuplicate: false,
   });
 
@@ -122,4 +124,45 @@ test("neplatná částka se odešle jako 0, aby ji validace odmítla", () => {
   for (const amount of ["", "12,345", "1,2,3"]) {
     assert.equal(buildConfirmRowPayload({ ...expenseRow, amount }).amount, 0);
   }
+});
+
+test("možná duplicita zůstane v importu, jen je označená", () => {
+  const row = createEditableImportRow({
+    id: "row-3",
+    date: "2026-11-05",
+    amount: 250,
+    type: "expense",
+    note: "Albert",
+    counterparty: null,
+    variableSymbol: null,
+    categoryId: "food",
+    savingsGoalId: null,
+    tagIds: [],
+    repeat: "none",
+    excluded: false,
+    possibleDuplicate: true,
+  });
+
+  assert.equal(row.included, true);
+  assert.equal(row.possibleDuplicate, true);
+});
+
+test("řádek vyřazený a uložený „Dokončit později“ se otevře vyřazený", () => {
+  const row = createEditableImportRow({
+    id: "row-4",
+    date: "2026-11-05",
+    amount: 250,
+    type: "expense",
+    note: "Albert",
+    counterparty: null,
+    variableSymbol: null,
+    categoryId: "food",
+    savingsGoalId: null,
+    tagIds: [],
+    repeat: "none",
+    excluded: true,
+    possibleDuplicate: false,
+  });
+
+  assert.equal(row.included, false);
 });

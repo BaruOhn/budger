@@ -52,6 +52,7 @@ export default function ImportReviewClientPage({
         onApplyCategoryToSelectedRows={review.applyCategoryToSelectedRows}
         onConfirm={review.confirmImport}
         onCancel={review.cancelImport}
+        onSaveForLater={review.saveForLater}
         onTypeFilterChange={review.changeTypeFilter}
         onStatusFilterToggle={review.toggleStatusFilter}
         onSearchChange={review.changeSearch}

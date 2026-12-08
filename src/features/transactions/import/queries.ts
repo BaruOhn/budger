@@ -72,6 +72,8 @@ export async function getTransactionImportReviewData(
             tagIds: true,
 
             repeat: true,
+
+            excluded: true,
           },
         },
       },
@@ -139,6 +141,9 @@ export async function getTransactionImportReviewData(
     tagIds: row.tagIds,
 
     repeat: parseRepeatValue(row.repeat),
+
+    // Vyřazení uložené tlačítkem „Dokončit později“.
+    excluded: row.excluded,
   }));
 
   /*
