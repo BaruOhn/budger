@@ -7,7 +7,7 @@ import { signIn } from "next-auth/react";
 import { registerUser } from "@/features/auth/actions";
 import HeroCopy from "@/features/auth/components/HeroCopy";
 import AuthModal from "@/features/auth/components/AuthModal";
-import MascotScene from "@/features/auth/components/MascotScene";
+import FinanceTexture from "@/components/ui/FinanceTexture";
 import Brand from "@/components/ui/Brand";
 
 type AuthMode = "login" | "register" | null;
@@ -102,41 +102,49 @@ export default function LoginPage() {
 
   return (
     /*
-     * Hero sekce podle předloh (bohnoutkova.com, hollowine):
-     * pozadí se zářemi a dvousloupcová mřížka (na mobilu maskot nad
-     * textem).
+     * Úvodní stránka: obsah uprostřed (Budger vykukuje zpoza nadpisu,
+     * pod ním popis a tlačítka). Na pozadí textura z ikonek financí
+     * v barvách palety, která za textem mizí (barevné záře v rozích
+     * zrušeny po kontrole uživatelky).
      *
      * min-h-dvh místo h-dvh: na nízkých displejích se stránka posune
-     * a obsah se neusekne. isolate drží vrstvy -z-10 uvnitř sekce.
+     * a obsah se neusekne. isolate drží vrstvy -z-10 uvnitř sekce,
+     * overflow-hidden ořízne, co přesahuje okraj.
      */
-    <main className="relative isolate flex min-h-dvh flex-col overflow-x-hidden bg-background">
-      {/* Pozadí: dvě velké záře v barvách značky */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -left-48 -top-64 size-176 rounded-full bg-primary-subtle blur-3xl" />
-
-        <div className="absolute -right-40 top-[12%] size-140 rounded-full bg-secondary-subtle blur-3xl" />
-      </div>
+    <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-background">
+      <FinanceTexture />
 
       {/* Obsah */}
       <div
         aria-hidden={authMode !== null}
-        className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 md:px-10"
+        className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 md:px-10"
       >
-        <header className="flex h-20 shrink-0 items-center md:h-24">
+        {/*
+         * Hlavička leží nad obsahem (absolute), takže obsah se umisťuje
+         * vůči celé výšce obrazovky, ne jen pod hlavičkou – jinak by byl
+         * nadpis pod středem.
+         */}
+        <header className="absolute inset-x-6 top-0 flex h-20 items-center md:inset-x-10 md:h-24">
           <Brand />
         </header>
 
-        <div className="grid flex-1 content-center items-center gap-[clamp(1.5rem,6svh,3.5rem)] pb-20 md:pb-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        {/*
+         * Obsah nad středem: volné místo se dělí mezi mezeru nahoře
+         * a dole v poměru 1 : 1,6, takže větší část nadpisu leží nad
+         * středovou linkou. Horní mezera je nejméně výška hlavičky, aby
+         * se obsah s ní nepřekryl. Stránka se tím nezvětší – všechny
+         * svislé rozměry jsou v svh a vejde se na výšku obrazovky.
+         */}
+        <div aria-hidden="true" className="min-h-20 flex-[1] md:min-h-24" />
+
+        <div className="flex justify-center">
           <HeroCopy
             onRegister={() => openAuth("register")}
             onLogin={() => openAuth("login")}
           />
-
-          <MascotScene />
         </div>
+
+        <div aria-hidden="true" className="min-h-6 flex-[1.6]" />
       </div>
 
       {/* Full viewport modal */}

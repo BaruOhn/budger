@@ -120,6 +120,9 @@
    */
   --brand-backdrop: #d6d3ef;
 
+  /* Síla textury z ikonek financí (FinanceTexture). */
+  --texture-opacity: 0.5;
+
   /*
    * Výchozí avatar (iniciály): ve světlém motivu skvrna jezevce,
    * odlišná od zvýraznění při najetí (surface-hover). Text 4,4 : 1.
@@ -204,6 +207,9 @@
   --secondary: #b5b1e3;
   --secondary-subtle: #37354f;
   --brand-backdrop: #37354f;
+
+  /* Na tmavém podkladu působí barevné ikonky výrazněji. */
+  --texture-opacity: 0.32;
 
   /*
    * Skvrna jezevce by v tmavém motivu splývala se zvýrazněním při
@@ -300,17 +306,6 @@
 
 /* Mascot animations */
 
-@keyframes budger-mascot-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-0.3deg);
-  }
-
-  50% {
-    transform: translateY(-9px) rotate(0.3deg);
-  }
-}
-
 /*
  * Asistent přemýšlí: tečky za textem se postupně rozsvěcují („vlna“)
  * – klidnější než skákání teček.
@@ -331,10 +326,37 @@
 
 /* Authentication animations */
 
-@keyframes budger-hero-enter {
+/*
+ * Úvodní stránka – text (podle bohnoutkova.com): slova nadpisu
+ * vyjedou zespodu ze svého okna s lehkým natočením, každé o 70 ms
+ * později (vlna); popis a tlačítka pak jemně vystoupají. Pořadí
+ * určuje `--i`, začátek nadpisu `--base`.
+ */
+@keyframes budger-unmask {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    translate: 0 110%;
+    rotate: 3deg;
+  }
+}
+
+@keyframes budger-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+/*
+ * Úvodní stránka – Budger: vysunutí zpoza nadpisu (až po textu,
+ * plynule bez přeskoku), občasné jemné zhoupnutí na pozdrav a malé
+ * nadskočení při najetí myší. Pohyby jsou decentní, aby nerušily
+ * text. Každý je na vlastní vrstvě, aby se navzájem nepřepisovaly.
+ */
+@keyframes budger-mascot-peek {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
   }
 
   to {
@@ -343,30 +365,62 @@
   }
 }
 
-@keyframes budger-scene-enter {
-  from {
-    opacity: 0;
-    transform: translateX(24px) scale(0.98);
+/* Pozdrav: dlouho klid, pak pomalé mírné zhoupnutí kolem spodku těla. */
+@keyframes budger-mascot-greet {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg);
   }
 
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
+  80% {
+    transform: rotate(-2.5deg);
+  }
+
+  88% {
+    transform: rotate(2deg);
+  }
+
+  95% {
+    transform: rotate(-0.75deg);
+  }
+}
+
+@keyframes budger-mascot-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
   }
 }
 
 @layer utilities {
-  .budger-mascot {
-    animation: budger-mascot-float 5.5s ease-in-out infinite;
+  .budger-mascot-peek {
+    /* Křivka „ease-out expo“: rychlý start, dlouhé měkké dojetí. */
+    animation: budger-mascot-peek 1.2s 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
   }
 
-  .budger-hero-enter {
-    animation: budger-hero-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  .budger-mascot-greet {
+    transform-origin: 50% 85%;
+    animation: budger-mascot-greet 8s 2.5s ease-in-out infinite;
   }
 
-  .budger-scene-enter {
-    animation: budger-scene-enter 800ms 120ms cubic-bezier(0.22, 1, 0.36, 1)
-      both;
+  .budger-mascot-hop:hover {
+    animation: budger-mascot-hop 600ms ease-in-out;
+  }
+
+  .budger-unmask {
+    animation: budger-unmask 0.9s cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--i, 0) * 70ms + var(--base, 0s)) backwards;
+  }
+
+  .budger-rise {
+    animation: budger-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--i, 0) * 90ms) backwards;
   }
 
   .budger-thinking-dot {
@@ -375,9 +429,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .budger-mascot,
-  .budger-hero-enter,
-  .budger-scene-enter {
+  .budger-mascot-peek,
+  .budger-mascot-greet,
+  .budger-mascot-hop:hover,
+  .budger-unmask,
+  .budger-rise {
     animation: none !important;
   }
 

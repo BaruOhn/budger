@@ -47,7 +47,8 @@ export default function AuthModal({
       onClose={onClose}
       size="md"
       fitContent
-      title={isLogin ? "Vítej zpátky." : "Pojďme na to."}
+      // Nadpis říká přímo, co okno dělá – stejně jako tlačítko, které ho otevřelo.
+      title={isLogin ? "Přihlásit se" : "Vytvořit účet"}
       closeOnEscape={!isLoading}
       closeOnBackdrop={!isLoading}
       closeButtonDisabled={isLoading}
@@ -71,14 +72,14 @@ export default function AuthModal({
           </Button>
 
           <p className="text-center text-sm font-bold text-foreground-muted">
-            {isLogin ? "Jsi tu poprvé?" : "Už účet máš?"}{" "}
+            {isLogin ? "Ještě nemáš účet?" : "Už máš účet?"}{" "}
             <button
               type="button"
               onClick={onModeChange}
               disabled={isLoading}
               className="text-primary transition-colors hover:text-primary-hover hover:underline disabled:pointer-events-none disabled:opacity-50"
             >
-              {isLogin ? "Vytvoř si účet" : "Přihlas se"}
+              {isLogin ? "Vytvoř si ho" : "Přihlas se"}
             </button>
           </p>
         </div>

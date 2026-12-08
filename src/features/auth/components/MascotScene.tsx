@@ -1,38 +1,42 @@
 import Image from "next/image";
 
 /**
- * Maskot se září v pozadí – pravý sloupec hero sekce.
- * Na mobilu je menší a zobrazuje se nad textem (order-first).
+ * Budger vykukující zpoza nadpisu úvodní stránky: rovně nad jeho
+ * středem, spodní okraj výřezu sedí na horní hraně nadpisu.
+ *
+ * Vidět je jen horní část obrázku (hlava a mávající tlapka); výřez
+ * (`overflow-hidden`) ořízne tělo a spodní okraj se jemně ztrácí
+ * (maska), aby nebyl vidět ostrý řez.
+ *
+ * Pohyb má tři vrstvy, aby se animace nepřepisovaly: plynulé vysunutí
+ * zpoza textu (až po nadpisu, popisu a tlačítkách) → občasné jemné
+ * zhoupnutí → malé nadskočení při najetí myší. Při „omezit pohyb“ stojí.
  */
 export default function MascotScene() {
   return (
-    <div
-      className="
-        budger-scene-enter
-        relative order-first mx-auto
-        w-[min(12rem,22svh)]
-        lg:order-none lg:w-[min(28rem,56svh)]
-      "
+    <span
+      className="relative mx-auto block aspect-[1/0.62] w-[clamp(9rem,30svh,20rem)] overflow-hidden"
+      style={{
+        maskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to bottom, black 90%, transparent 100%)",
+      }}
     >
-      {/* Záře za maskotem */}
-      <div
-        aria-hidden="true"
-        className="absolute -inset-10 rounded-full bg-primary-subtle blur-3xl"
-      />
-
-      <div className="relative flex aspect-square items-center justify-center">
-        <div className="budger-mascot w-full">
-          <Image
-            src="/images/budger_welcome.png"
-            alt="Budger, finanční průvodce"
-            width={1254}
-            height={1254}
-            priority
-            sizes="(min-width: 1024px) 28rem, 12rem"
-            className="size-full object-contain"
-          />
-        </div>
-      </div>
-    </div>
+      <span className="budger-mascot-peek block">
+        <span className="budger-mascot-greet block">
+          <span className="budger-mascot-hop block">
+            <Image
+              src="/images/budger_welcome.png"
+              alt="Budger, finanční průvodce, mává na pozdrav"
+              width={1254}
+              height={1254}
+              priority
+              sizes="20rem"
+              className="aspect-square w-full object-contain"
+            />
+          </span>
+        </span>
+      </span>
+    </span>
   );
 }
