@@ -164,7 +164,7 @@ export default async function HomePage({
 
   if (data.tips) {
     // Výška podle tipu dne; další tipy ji změní jen o pár řádků.
-    const dailyTip = data.tips.items[data.tips.startIndex];
+    const dailyTip = data.tips.items[0];
 
     if (dailyTip) {
       addCard(

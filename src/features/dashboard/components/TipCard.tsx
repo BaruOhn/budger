@@ -31,7 +31,7 @@ const META_LINK_CLASS =
  * Rozpočet), ikona žárovky je v informační barvě.
  */
 export function TipCard({ tips }: { tips: DailyTips }) {
-  const [index, setIndex] = useState(tips.startIndex);
+  const [index, setIndex] = useState(0);
 
   const tip = tips.items[index];
 
@@ -79,28 +79,32 @@ export function TipCard({ tips }: { tips: DailyTips }) {
               {tip.text}
             </p>
 
-            {/* Zdroj a odkaz do aplikace jako jeden drobný řádek. */}
-            {tip.source && (
-              <a
-                href={tip.source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(META_LINK_CLASS, "mt-2")}
-              >
-                Zdroj: {tip.source.label}
-                <ExternalLink size={12} aria-hidden="true" />
-                <span className="sr-only">(otevře se v novém okně)</span>
-              </a>
-            )}
+            {/*
+             * Odkaz do aplikace a zdroj jako jeden drobný řádek (tip na
+             * míru může mít obojí; když se nevejdou, zalomí se).
+             */}
+            {(tip.link || tip.source) && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                {tip.link && (
+                  <Link href={tip.link.href} className={META_LINK_CLASS}>
+                    {tip.link.label}
+                    <ArrowRight size={12} aria-hidden="true" />
+                  </Link>
+                )}
 
-            {tip.link && (
-              <Link
-                href={tip.link.href}
-                className={cn(META_LINK_CLASS, "mt-2")}
-              >
-                {tip.link.label}
-                <ArrowRight size={12} aria-hidden="true" />
-              </Link>
+                {tip.source && (
+                  <a
+                    href={tip.source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={META_LINK_CLASS}
+                  >
+                    Zdroj: {tip.source.label}
+                    <ExternalLink size={12} aria-hidden="true" />
+                    <span className="sr-only">(otevře se v novém okně)</span>
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>

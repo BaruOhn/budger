@@ -1,4 +1,6 @@
 import { TIPS, type Tip } from "./catalog";
+import { buildPersonalTips } from "./personal-tips";
+import type { WalletTipFacts } from "./types";
 
 /*
  * Výběr tipu dne pro kartu Tip na Přehledu (NEW-1, rozhodnutí 29).
@@ -14,11 +16,11 @@ export interface TipView {
 }
 
 export interface DailyTips {
-  // Tipy v pořadí, ve kterém se střídají („Další tip“ jde na další).
+  /*
+   * Tipy v pořadí, ve kterém se střídají: první je tip dne,
+   * „Další tip“ jde na další.
+   */
   items: TipView[];
-
-  // Tip dne.
-  startIndex: number;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -60,37 +62,57 @@ export function dailyTipIndex(
   return (dayNumber + hashString(walletId)) % count;
 }
 
+// Seznam otočený tak, aby začínal prvkem na daném indexu.
+function rotate<T>(items: readonly T[], start: number): T[] {
+  return [...items.slice(start), ...items.slice(0, start)];
+}
+
 /**
- * Tipy pro peněženku: vynechá tipy na funkce, které nejsou k dispozici
- * (asistent bez nastaveného AI), doplní adresy odkazů a určí tip dne.
+ * Tipy pro peněženku v pořadí, ve kterém je karta ukazuje: první je
+ * tip dne, „Další tip“ jde po seznamu dokola.
+ *
+ * Nejdřív tipy na míru (rozhodnutí 29 – mají přednost, mezi sebou se
+ * po dnech střídají), pak běžné tipy od dnešního tipu dne. Tipy, jejichž
+ * podmínka pro peněženku neplatí, se vynechají.
  */
 export function buildDailyTips({
   walletId,
   today,
-  assistantEnabled,
+  facts,
   tips = TIPS,
 }: {
   walletId: string;
   today: string;
-  assistantEnabled: boolean;
+  facts: WalletTipFacts;
   tips?: readonly Tip[];
 }): DailyTips {
-  const items = tips
-    .filter(
-      (tip) =>
-        tip.kind === "finance" ||
-        tip.requires !== "assistant" ||
-        assistantEnabled,
-    )
+  const toHref = (path: string) => `/${walletId}/${path}`;
+
+  const personal = buildPersonalTips(facts).map((tip): TipView => ({
+    id: tip.id,
+    text: tip.text,
+    source: tip.source,
+    link: tip.link
+      ? { label: tip.link.label, href: toHref(tip.link.path) }
+      : null,
+  }));
+
+  const regular = tips
+    .filter((tip) => tip.isRelevant?.(facts) ?? true)
     .map((tip): TipView => ({
       id: tip.id,
       text: tip.text,
       source: tip.kind === "finance" ? tip.source : null,
       link:
         tip.kind === "feature" && tip.link
-          ? { label: tip.link.label, href: `/${walletId}/${tip.link.path}` }
+          ? { label: tip.link.label, href: toHref(tip.link.path) }
           : null,
     }));
 
-  return { items, startIndex: dailyTipIndex(today, walletId, items.length) };
+  return {
+    items: [
+      ...rotate(personal, dailyTipIndex(today, walletId, personal.length)),
+      ...rotate(regular, dailyTipIndex(today, walletId, regular.length)),
+    ],
+  };
 }

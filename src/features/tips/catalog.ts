@@ -13,11 +13,16 @@
  * proto se druhy prolínají.
  */
 
-export interface TipSource {
-  // Název zdroje, jak se zobrazí v kartě.
-  label: string;
-  url: string;
-}
+import { shouldShowPersonalReserveTip } from "./personal-tips";
+import {
+  CNB_BUDGET,
+  CNB_DEBTS,
+  CNB_LOANS,
+  CNB_SAVING,
+  CNB_TEN_RULES,
+  type TipSource,
+} from "./sources";
+import type { WalletTipFacts } from "./types";
 
 // Místo v aplikaci; cesta je relativní k peněžence (bez /walletId).
 export interface TipAppLink {
@@ -25,8 +30,21 @@ export interface TipAppLink {
   path: string;
 }
 
+/*
+ * Podmínka tipu (T2): tip se ukáže jen peněžence, pro kterou má
+ * smysl – např. tip na pravidelné platby jen tomu, kdo je ještě
+ * nepoužívá. Bez podmínky se tip ukazuje vždy.
+ */
+type TipCondition = (facts: WalletTipFacts) => boolean;
+
 export type Tip =
-  | { id: string; kind: "finance"; text: string; source: TipSource }
+  | {
+      id: string;
+      kind: "finance";
+      text: string;
+      source: TipSource;
+      isRelevant?: TipCondition;
+    }
   | {
       id: string;
       kind: "feature";
@@ -34,36 +52,8 @@ export type Tip =
 
       // Bez odkazu, když funkce je přímo na Přehledu.
       link?: TipAppLink;
-
-      // Tip jen pro peněženky, kde je funkce k dispozici.
-      requires?: "assistant";
+      isRelevant?: TipCondition;
     };
-
-// Web České národní banky o osobních financích.
-const CNB_BUDGET: TipSource = {
-  label: "ČNB – Peníze na útěku: Tvorba rozpočtu",
-  url: "https://www.penizenauteku.cz/tvorba-rozpoctu/",
-};
-
-const CNB_SAVING: TipSource = {
-  label: "ČNB – Peníze na útěku: Spoření",
-  url: "https://www.penizenauteku.cz/financni-sluzby/sporeni/",
-};
-
-const CNB_LOANS: TipSource = {
-  label: "ČNB – Peníze na útěku: Půjčky",
-  url: "https://www.penizenauteku.cz/financni-sluzby/pujcky/",
-};
-
-const CNB_DEBTS: TipSource = {
-  label: "ČNB – Peníze na útěku: Dluhy",
-  url: "https://www.penizenauteku.cz/zivotni-udalosti/dluhy/",
-};
-
-const CNB_TEN_RULES: TipSource = {
-  label: "ČNB – Peníze na útěku: Desatero o penězích",
-  url: "https://www.penizenauteku.cz/mohlo-by-se-vam-hodit/desatero-o-penezich/",
-};
 
 export const TIPS: readonly Tip[] = [
   {
@@ -77,18 +67,23 @@ export const TIPS: readonly Tip[] = [
     kind: "feature",
     text: "Nájem, předplatné nebo výplatu stačí zadat jednou jako pravidelnou platbu. Aplikace je pak v den splatnosti zapíše sama.",
     link: { label: "Pravidelné platby", path: "transakce/pravidelne" },
+    isRelevant: (facts) => !facts.hasRecurringPayment,
   },
   {
     id: "reserve-size",
     kind: "finance",
     text: "Na běžné nečekané výdaje se hodí rezerva ve výši jednoho platu. Úspory pro případ ztráty práce by měly odpovídat alespoň šesti platům.",
     source: CNB_BUDGET,
+
+    // Obecná verze jen tehdy, když se neukáže rezerva spočítaná na míru.
+    isRelevant: (facts) => !shouldShowPersonalReserveTip(facts),
   },
   {
     id: "feature-import",
     kind: "feature",
     text: "Transakce nemusíš přepisovat ručně. Nahraj výpis z banky a aplikace pohyby sama rozřadí do kategorií.",
     link: { label: "Import výpisu", path: "transakce/import" },
+    isRelevant: (facts) => !facts.hasImport,
   },
   {
     id: "big-expenses",
@@ -101,6 +96,9 @@ export const TIPS: readonly Tip[] = [
     kind: "feature",
     text: "Rozpočet z minulého měsíce nemusíš zakládat znovu. Na stránce Rozpočty ho převedeš tlačítkem Převést i s limity kategorií.",
     link: { label: "Rozpočty", path: "rozpocty" },
+
+    // Bez rozpočtu v tomto měsíci to řekne tip na míru (personal-tips).
+    isRelevant: (facts) => facts.hasBudgetThisMonth,
   },
   {
     id: "impulse-purchases",
@@ -113,6 +111,7 @@ export const TIPS: readonly Tip[] = [
     kind: "feature",
     text: "K cíli spoření si můžeš nastavit pravidelný vklad. Funguje jako trvalý příkaz na spořicí účet.",
     link: { label: "Spoření", path: "sporeni" },
+    isRelevant: (facts) => facts.hasSavingsGoal && !facts.hasRecurringDeposit,
   },
   {
     id: "save-early",
@@ -125,6 +124,7 @@ export const TIPS: readonly Tip[] = [
     kind: "feature",
     text: "Štítky seskupí výdaje napříč kategoriemi. Se štítkem Dovolená uvidíš, kolik stála celá cesta – jídlo, doprava i ubytování.",
     link: { label: "Štítky", path: "nastaveni/stitky" },
+    isRelevant: (facts) => !facts.hasTaggedTransaction,
   },
   {
     id: "inflation",
@@ -137,7 +137,7 @@ export const TIPS: readonly Tip[] = [
     kind: "feature",
     text: "Asistent zná souhrny tvé peněženky. Zeptej se ho třeba, za co letos utrácíš nejvíc nebo kde by šlo ušetřit.",
     link: { label: "Asistent", path: "asistent" },
-    requires: "assistant",
+    isRelevant: (facts) => facts.assistantEnabled,
   },
   {
     id: "loan-rpsn",

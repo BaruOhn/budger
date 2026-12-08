@@ -1,0 +1,156 @@
+import { roundMoneyAmount } from "@/lib/amount";
+import { formatCurrency } from "@/lib/formatters";
+
+import { CNB_BUDGET, type TipSource } from "./sources";
+import type { WalletTipFacts } from "./types";
+
+/*
+ * Tipy na míru spočítané z dat peněženky (NEW-1 T2, rozhodnutí 29),
+ * bez AI. Na kartě Tip mají přednost před běžnými tipy: tip dne je
+ * tip na míru, dokud nějaký platí. Čisté funkce, testovatelné.
+ */
+
+export interface PersonalTip {
+  id: string;
+  text: string;
+  source: TipSource | null;
+
+  // Cesta relativní k peněžence.
+  link: { label: string; path: string } | null;
+}
+
+// ČNB: úspory pro případ ztráty práce alespoň ve výši šesti platů.
+export const RESERVE_SALARIES = 6;
+
+// Průměrný příjem se počítá z posledních nejvýš 6 ukončených měsíců.
+export const INCOME_AVERAGE_MONTHS = 6;
+
+export interface TipMonthRanges {
+  // Začátek aktuálního a minulého měsíce (00:00 UTC, jako u rozpočtů).
+  currentStart: Date;
+  previousStart: Date;
+  nextStart: Date;
+
+  // Začátek okna pro průměrný příjem.
+  incomeWindowStart: Date;
+}
+
+/**
+ * Hranice měsíců podle dnešního data (YYYY-MM-DD v časovém pásmu
+ * aplikace). Rozpočty mají v databázi začátek a konec měsíce v UTC.
+ */
+export function tipMonthRanges(today: string): TipMonthRanges {
+  const [year, month] = today.split("-").map(Number);
+
+  const monthStart = (offset: number) =>
+    new Date(Date.UTC(year, month - 1 + offset, 1));
+
+  return {
+    currentStart: monthStart(0),
+    previousStart: monthStart(-1),
+    nextStart: monthStart(1),
+    incomeWindowStart: monthStart(-INCOME_AVERAGE_MONTHS),
+  };
+}
+
+/**
+ * Průměrný měsíční příjem za ukončené měsíce v okně. Počítají se jen
+ * měsíce od první transakce peněženky – u nové peněženky by prázdné
+ * měsíce průměr zkreslily. Bez ukončeného měsíce nebo bez příjmů
+ * vrátí null (tip na rezervu se pak nespočítá).
+ */
+export function averageMonthlyIncome({
+  incomeTotal,
+  firstTransactionDate,
+  ranges,
+}: {
+  // Součet příjmů od začátku okna do konce minulého měsíce.
+  incomeTotal: number;
+  firstTransactionDate: Date | null;
+  ranges: TipMonthRanges;
+}): number | null {
+  if (!firstTransactionDate || incomeTotal <= 0) {
+    return null;
+  }
+
+  const firstMonthStart = new Date(
+    Date.UTC(
+      firstTransactionDate.getUTCFullYear(),
+      firstTransactionDate.getUTCMonth(),
+      1,
+    ),
+  );
+
+  const from =
+    firstMonthStart > ranges.incomeWindowStart
+      ? firstMonthStart
+      : ranges.incomeWindowStart;
+
+  const months =
+    (ranges.currentStart.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+    (ranges.currentStart.getUTCMonth() - from.getUTCMonth());
+
+  if (months <= 0) {
+    return null;
+  }
+
+  return roundMoneyAmount(incomeTotal / months);
+}
+
+/**
+ * Tip na rezervu na míru má smysl, když známe příjem a ve spoření
+ * ještě není doporučených šest platů.
+ */
+export function shouldShowPersonalReserveTip(facts: WalletTipFacts): boolean {
+  const income = facts.averageMonthlyIncome;
+
+  return (
+    income !== null &&
+    income > 0 &&
+    facts.savingsTotal < income * RESERVE_SALARIES
+  );
+}
+
+/**
+ * Tipy na míru, které pro peněženku právě platí (v pořadí, ve kterém
+ * se střídají).
+ */
+export function buildPersonalTips(facts: WalletTipFacts): PersonalTip[] {
+  const tips: PersonalTip[] = [];
+
+  if (!facts.hasBudgetThisMonth) {
+    tips.push(
+      facts.hasBudgetPreviousMonth
+        ? {
+            id: "personal-budget-transfer",
+            text: "Na tento měsíc ještě nemáš rozpočet. Ten z minulého měsíce převedeš na stránce Rozpočty tlačítkem Převést, i s limity kategorií.",
+            source: null,
+            link: { label: "Rozpočty", path: "rozpocty" },
+          }
+        : {
+            id: "personal-budget-create",
+            text: "Na tento měsíc ještě nemáš rozpočet. Začni pravidelnými výdaji (nájem, energie), přidej proměnlivé (jídlo, doprava) a zbytek rozděl na větší plánované nákupy a rezervu.",
+            source: CNB_BUDGET,
+            link: { label: "Vytvořit rozpočet", path: "rozpocty" },
+          },
+    );
+  }
+
+  if (shouldShowPersonalReserveTip(facts) && facts.averageMonthlyIncome) {
+    const income = facts.averageMonthlyIncome;
+
+    const savingsSentence =
+      facts.savingsTotal > 0
+        ? `Ve spoření teď máš ${formatCurrency(facts.savingsTotal)}.`
+        : "Zatím nemáš nic ve spoření – začni třeba cílem Finanční rezerva.";
+
+    tips.push({
+      id: "personal-reserve",
+      text: `Rezerva na nečekané výdaje by měla odpovídat jednomu platu, úspory pro případ ztráty práce šesti. Při tvém průměrném příjmu ${formatCurrency(income)} je to ${formatCurrency(income)} a ${formatCurrency(roundMoneyAmount(income * RESERVE_SALARIES))}. ${savingsSentence}`,
+      source: CNB_BUDGET,
+      link: { label: "Spoření", path: "sporeni" },
+    });
+  }
+
+  return tips;
+}

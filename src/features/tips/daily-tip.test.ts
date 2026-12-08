@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { TIPS } from "./catalog";
 import { buildDailyTips, dailyTipIndex } from "./daily-tip";
+import type { WalletTipFacts } from "./types";
 
 describe("TIPS", () => {
   it("má jedinečná ID", () => {
@@ -56,30 +57,98 @@ describe("dailyTipIndex", () => {
   });
 });
 
+// Peněženka, která používá všechny funkce a nemá tipy na míru.
+const ALL_USED: WalletTipFacts = {
+  assistantEnabled: true,
+  hasRecurringPayment: true,
+  hasImport: true,
+  hasTaggedTransaction: true,
+  hasSavingsGoal: true,
+  hasRecurringDeposit: true,
+  hasBudgetThisMonth: true,
+  hasBudgetPreviousMonth: true,
+  averageMonthlyIncome: null,
+  savingsTotal: 0,
+};
+
+const ids = (facts: WalletTipFacts) =>
+  buildDailyTips({ walletId: "w1", today: "2026-12-08", facts }).items.map(
+    (tip) => tip.id,
+  );
+
 describe("buildDailyTips", () => {
   it("bez nastaveného AI vynechá tip na asistenta", () => {
-    const withAi = buildDailyTips({
-      walletId: "w1",
-      today: "2026-12-08",
-      assistantEnabled: true,
+    assert.ok(ids(ALL_USED).includes("feature-assistant"));
+    assert.ok(
+      !ids({ ...ALL_USED, assistantEnabled: false }).includes(
+        "feature-assistant",
+      ),
+    );
+  });
+
+  it("tip na funkci ukáže jen tomu, kdo ji ještě nepoužívá", () => {
+    assert.ok(!ids(ALL_USED).includes("feature-recurring"));
+    assert.ok(
+      ids({ ...ALL_USED, hasRecurringPayment: false }).includes(
+        "feature-recurring",
+      ),
+    );
+
+    assert.ok(!ids(ALL_USED).includes("feature-import"));
+    assert.ok(
+      ids({ ...ALL_USED, hasImport: false }).includes("feature-import"),
+    );
+
+    assert.ok(
+      ids({ ...ALL_USED, hasTaggedTransaction: false }).includes(
+        "feature-tags",
+      ),
+    );
+  });
+
+  it("pravidelný vklad nabídne jen s cílem spoření bez pravidelného vkladu", () => {
+    const facts = { ...ALL_USED, hasRecurringDeposit: false };
+
+    assert.ok(ids(facts).includes("feature-recurring-deposit"));
+    assert.ok(
+      !ids({ ...facts, hasSavingsGoal: false }).includes(
+        "feature-recurring-deposit",
+      ),
+    );
+  });
+
+  it("tip na míru je první (tip dne), běžné tipy následují", () => {
+    const result = ids({ ...ALL_USED, hasBudgetThisMonth: false });
+
+    assert.equal(result[0], "personal-budget-transfer");
+
+    // Obecný tip na převod rozpočtu by tip na míru jen opakoval.
+    assert.ok(!result.includes("feature-budget-transfer"));
+  });
+
+  it("tip dne je pro stejný den stejný a další den jiný", () => {
+    const build = (today: string) =>
+      buildDailyTips({ walletId: "w1", today, facts: ALL_USED }).items[0].id;
+
+    assert.equal(build("2026-12-08"), build("2026-12-08"));
+    assert.notEqual(build("2026-12-08"), build("2026-12-09"));
+  });
+
+  it("každý tip je v seznamu právě jednou", () => {
+    const result = ids({
+      ...ALL_USED,
+      hasBudgetThisMonth: false,
+      averageMonthlyIncome: 30000,
     });
 
-    const withoutAi = buildDailyTips({
-      walletId: "w1",
-      today: "2026-12-08",
-      assistantEnabled: false,
-    });
-
-    assert.ok(withAi.items.some((tip) => tip.id === "feature-assistant"));
-    assert.ok(!withoutAi.items.some((tip) => tip.id === "feature-assistant"));
-    assert.equal(withoutAi.items.length, withAi.items.length - 1);
+    assert.equal(new Set(result).size, result.length);
   });
 
   it("doplní adresu odkazu a zdroj jen obecným tipům", () => {
     const { items } = buildDailyTips({
       walletId: "w1",
       today: "2026-12-08",
-      assistantEnabled: true,
+      facts: ALL_USED,
       tips: [
         {
           id: "f",
@@ -97,13 +166,18 @@ describe("buildDailyTips", () => {
       ],
     });
 
-    assert.deepEqual(
-      items.map(({ source, link }) => ({ source, link })),
-      [
-        { source: { label: "Zdroj", url: "https://example.test" }, link: null },
-        { source: null, link: { label: "Rozpočty", href: "/w1/rozpocty" } },
-        { source: null, link: null },
-      ],
-    );
+    const byId = new Map(items.map((tip) => [tip.id, tip]));
+
+    assert.deepEqual(byId.get("f")?.source, {
+      label: "Zdroj",
+      url: "https://example.test",
+    });
+    assert.equal(byId.get("f")?.link, null);
+    assert.deepEqual(byId.get("a")?.link, {
+      label: "Rozpočty",
+      href: "/w1/rozpocty",
+    });
+    assert.equal(byId.get("a")?.source, null);
+    assert.equal(byId.get("b")?.link, null);
   });
 });
