@@ -1,0 +1,183 @@
+/*
+ * Statický katalog tipů (NEW-1, rozhodnutí 8 a 29). Je to soubor
+ * v kódu, ne tabulka v databázi: nepotřebuje migraci ani seed
+ * a tipy fungují hned po nasazení.
+ *
+ * Dva druhy tipů:
+ * - finance: obecná rada k hospodaření, vždy s citovatelným zdrojem
+ *   (texty jsou vlastní parafráze, ne citace),
+ * - feature: méně viditelná funkce aplikace s odkazem na místo,
+ *   kde ji uživatel najde.
+ *
+ * Pořadí v seznamu je i pořadí, ve kterém se tipy po dnech střídají,
+ * proto se druhy prolínají.
+ */
+
+export interface TipSource {
+  // Název zdroje, jak se zobrazí v kartě.
+  label: string;
+  url: string;
+}
+
+// Místo v aplikaci; cesta je relativní k peněžence (bez /walletId).
+export interface TipAppLink {
+  label: string;
+  path: string;
+}
+
+export type Tip =
+  | { id: string; kind: "finance"; text: string; source: TipSource }
+  | {
+      id: string;
+      kind: "feature";
+      text: string;
+
+      // Bez odkazu, když funkce je přímo na Přehledu.
+      link?: TipAppLink;
+
+      // Tip jen pro peněženky, kde je funkce k dispozici.
+      requires?: "assistant";
+    };
+
+// Web České národní banky o osobních financích.
+const CNB_BUDGET: TipSource = {
+  label: "ČNB – Peníze na útěku: Tvorba rozpočtu",
+  url: "https://www.penizenauteku.cz/tvorba-rozpoctu/",
+};
+
+const CNB_SAVING: TipSource = {
+  label: "ČNB – Peníze na útěku: Spoření",
+  url: "https://www.penizenauteku.cz/financni-sluzby/sporeni/",
+};
+
+const CNB_LOANS: TipSource = {
+  label: "ČNB – Peníze na útěku: Půjčky",
+  url: "https://www.penizenauteku.cz/financni-sluzby/pujcky/",
+};
+
+const CNB_DEBTS: TipSource = {
+  label: "ČNB – Peníze na útěku: Dluhy",
+  url: "https://www.penizenauteku.cz/zivotni-udalosti/dluhy/",
+};
+
+const CNB_TEN_RULES: TipSource = {
+  label: "ČNB – Peníze na útěku: Desatero o penězích",
+  url: "https://www.penizenauteku.cz/mohlo-by-se-vam-hodit/desatero-o-penezich/",
+};
+
+export const TIPS: readonly Tip[] = [
+  {
+    id: "budget-every-crown",
+    kind: "finance",
+    text: "Dej každé koruně účel. Příjem rozděl na pravidelné výdaje, proměnlivé výdaje, peníze na větší plánované nákupy a rezervu.",
+    source: CNB_BUDGET,
+  },
+  {
+    id: "feature-recurring",
+    kind: "feature",
+    text: "Nájem, předplatné nebo výplatu stačí zadat jednou jako pravidelnou platbu. Aplikace je pak v den splatnosti zapíše sama.",
+    link: { label: "Pravidelné platby", path: "transakce/pravidelne" },
+  },
+  {
+    id: "reserve-size",
+    kind: "finance",
+    text: "Na běžné nečekané výdaje se hodí rezerva ve výši jednoho platu. Úspory pro případ ztráty práce by měly odpovídat alespoň šesti platům.",
+    source: CNB_BUDGET,
+  },
+  {
+    id: "feature-import",
+    kind: "feature",
+    text: "Transakce nemusíš přepisovat ručně. Nahraj výpis z banky a aplikace pohyby sama rozřadí do kategorií.",
+    link: { label: "Import výpisu", path: "transakce/import" },
+  },
+  {
+    id: "big-expenses",
+    kind: "finance",
+    text: "Velké roční výdaje, jako je pojištění, dovolená nebo dárky, si rozpočítej na měsíce a odkládej si na ně průběžně.",
+    source: CNB_BUDGET,
+  },
+  {
+    id: "feature-budget-transfer",
+    kind: "feature",
+    text: "Rozpočet z minulého měsíce nemusíš zakládat znovu. Na stránce Rozpočty ho převedeš tlačítkem Převést i s limity kategorií.",
+    link: { label: "Rozpočty", path: "rozpocty" },
+  },
+  {
+    id: "impulse-purchases",
+    kind: "finance",
+    text: "U nákupu, který nemáš v plánu, počkej pár dní. Velkou část takových nákupů si lidé po dvou dnech rozmyslí.",
+    source: CNB_BUDGET,
+  },
+  {
+    id: "feature-recurring-deposit",
+    kind: "feature",
+    text: "K cíli spoření si můžeš nastavit pravidelný vklad. Funguje jako trvalý příkaz na spořicí účet.",
+    link: { label: "Spoření", path: "sporeni" },
+  },
+  {
+    id: "save-early",
+    kind: "finance",
+    text: "Začni spořit, jakmile ti to rozpočet dovolí. Když na spoření nic nezbývá, projdi si výdaje podrobně a najdi, kde peníze zbytečně utíkají.",
+    source: CNB_SAVING,
+  },
+  {
+    id: "feature-tags",
+    kind: "feature",
+    text: "Štítky seskupí výdaje napříč kategoriemi. Se štítkem Dovolená uvidíš, kolik stála celá cesta – jídlo, doprava i ubytování.",
+    link: { label: "Štítky", path: "nastaveni/stitky" },
+  },
+  {
+    id: "inflation",
+    kind: "finance",
+    text: "Peníze, které leží dlouho bez zhodnocení, ztrácejí kvůli inflaci hodnotu. U úspor na delší dobu zvaž, kam je uložit.",
+    source: CNB_SAVING,
+  },
+  {
+    id: "feature-assistant",
+    kind: "feature",
+    text: "Asistent zná souhrny tvé peněženky. Zeptej se ho třeba, za co letos utrácíš nejvíc nebo kde by šlo ušetřit.",
+    link: { label: "Asistent", path: "asistent" },
+    requires: "assistant",
+  },
+  {
+    id: "loan-rpsn",
+    kind: "finance",
+    text: "Půjčky porovnávej podle RPSN – zahrnuje všechny náklady úvěru. Čím je RPSN nižší, tím je půjčka levnější.",
+    source: CNB_LOANS,
+  },
+  {
+    id: "feature-pin",
+    kind: "feature",
+    text: "Rozpočet nebo cíl spoření, který chceš mít na Přehledu, připneš ikonou připínáčku. Karty, které nepotřebuješ, skryješ v Nastavení.",
+    link: { label: "Nastavení Přehledu", path: "nastaveni" },
+  },
+  {
+    id: "debt-installments",
+    kind: "finance",
+    text: "Splátky by neměly být tak vysoké, aby ti po nich nezbylo na rezervu. Další půjčka na splacení dluhů situaci obvykle zhorší.",
+    source: CNB_DEBTS,
+  },
+  {
+    id: "feature-trend-chart",
+    kind: "feature",
+    text: "Kliknutím na sloupec v grafu vývoje přepneš Přehled na daný měsíc.",
+  },
+  {
+    id: "debt-communicate",
+    kind: "finance",
+    text: "Když nezvládáš splácet, ozvi se věřiteli včas a písemně. Pomoc nabízejí i bezplatné dluhové poradny.",
+    source: CNB_DEBTS,
+  },
+  {
+    id: "read-contracts",
+    kind: "finance",
+    text: "Před podpisem smlouvy si přečti všechno, i podmínky drobným písmem. Nabídkám „zadarmo“ nevěř bez prověření.",
+    source: CNB_TEN_RULES,
+  },
+  {
+    id: "protect-data",
+    kind: "finance",
+    text: "PIN a přihlašovací údaje do bankovnictví nikomu nesděluj a nenos je napsané u karty.",
+    source: CNB_TEN_RULES,
+  },
+];

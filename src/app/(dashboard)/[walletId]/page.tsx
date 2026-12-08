@@ -162,11 +162,16 @@ export default async function HomePage({
     );
   }
 
-  if (data.tip) {
-    addCard(
-      <TipCard key="tip" tip={data.tip} />,
-      CARD_HEIGHT.tip(data.tip.length),
-    );
+  if (data.tips) {
+    // Výška podle tipu dne; další tipy ji změní jen o pár řádků.
+    const dailyTip = data.tips.items[data.tips.startIndex];
+
+    if (dailyTip) {
+      addCard(
+        <TipCard key="tip" tips={data.tips} />,
+        CARD_HEIGHT.tip(dailyTip.text.length),
+      );
+    }
   }
 
   const [leftColumn, rightColumn] = splitIntoColumns(columnCards);

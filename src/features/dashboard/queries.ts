@@ -19,6 +19,8 @@ import { buildUpcomingPayments, type UpcomingPlan } from "./upcomingPayments";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
+import { buildDailyTips } from "@/features/tips/daily-tip";
+import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import {
   buildExpenseCategoryShares,
   type ExpenseCategoryShare,
@@ -392,8 +394,12 @@ export async function getDashboardData({
 
     today: todayDateOnly,
 
-    tip: visibleCards.includes("tip")
-      ? "Zaznamenávej transakce pravidelně, přehled pak bude co nejpřesnější."
+    tips: visibleCards.includes("tip")
+      ? buildDailyTips({
+          walletId,
+          today: todayDateOnly,
+          assistantEnabled: isAssistantConfigured(),
+        })
       : null,
   };
 }

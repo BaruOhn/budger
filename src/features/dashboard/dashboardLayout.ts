@@ -36,8 +36,10 @@ export const CARD_HEIGHT = {
   upcoming: (rows: number, hasMore: boolean) =>
     CARD_FRAME + 16 + rows * 44 + (hasMore ? 28 : 0) + 50,
 
-  // Tip má jeden až několik řádků textu (zhruba 60 znaků na řádek).
-  tip: (length: number) => 48 + 24 + Math.max(1, Math.ceil(length / 60)) * 26,
+  // Tip má jeden až několik řádků textu (zhruba 60 znaků na řádek),
+  // pod ním řádek se zdrojem nebo odkazem do aplikace.
+  tip: (length: number) =>
+    48 + 24 + Math.max(1, Math.ceil(length / 60)) * 26 + 24,
 } as const;
 
 export interface DashboardLayoutCard<T> {

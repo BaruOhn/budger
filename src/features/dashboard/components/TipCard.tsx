@@ -1,14 +1,46 @@
-import { Lightbulb } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+
+import Link from "next/link";
+
+import {
+  ArrowRight,
+  ChevronRight,
+  ExternalLink,
+  Lightbulb,
+} from "lucide-react";
 
 import Card from "@/components/ui/Card";
 
+import type { DailyTips } from "@/features/tips/daily-tip";
+
+import { cn } from "@/lib/utils";
+
+// Drobný odkaz v kartě: zdroj, místo v aplikaci a „Další tip“.
+const META_LINK_CLASS =
+  "inline-flex items-center gap-1 text-xs font-bold text-foreground-muted transition-colors hover:text-foreground";
+
 /**
- * Tip k hospodaření jako samostatná karta Přehledu.
+ * Tip k hospodaření jako samostatná karta Přehledu (NEW-1,
+ * rozhodnutí 29): tip dne a tlačítko „Další tip“, které projde
+ * seznam dokola. Obecný tip má odkaz na zdroj, tip na funkci odkaz
+ * na místo v aplikaci.
  *
  * Nadpis má stejný styl jako ostatní karty (Bilance měsíce,
  * Rozpočet), ikona žárovky je v informační barvě.
  */
-export function TipCard({ tip }: { tip: string }) {
+export function TipCard({ tips }: { tips: DailyTips }) {
+  const [index, setIndex] = useState(tips.startIndex);
+
+  const tip = tips.items[index];
+
+  if (!tip) {
+    return null;
+  }
+
+  const showNext = () => setIndex((index + 1) % tips.items.length);
+
   return (
     <Card>
       <div className="flex items-start gap-4">
@@ -19,14 +51,58 @@ export function TipCard({ tip }: { tip: string }) {
           <Lightbulb size={20} />
         </span>
 
-        <div className="min-w-0">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-            Tip
-          </h2>
+        <div className="min-w-0 flex-1">
+          {/*
+           * „Další tip“ v řádku nadpisu, ne v patičce – karta tak není
+           * vyšší kvůli samotnému tlačítku.
+           */}
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
+              Tip
+            </h2>
 
-          <p className="mt-1.5 font-bold leading-relaxed text-foreground">
-            {tip}
-          </p>
+            {tips.items.length > 1 && (
+              <button
+                type="button"
+                onClick={showNext}
+                className={cn(META_LINK_CLASS, "-my-1 shrink-0 py-1")}
+              >
+                Další tip
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {/* Čtečka oznámí nový tip po kliknutí na „Další tip“. */}
+          <div aria-live="polite">
+            <p className="mt-1.5 font-bold leading-relaxed text-foreground">
+              {tip.text}
+            </p>
+
+            {/* Zdroj a odkaz do aplikace jako jeden drobný řádek. */}
+            {tip.source && (
+              <a
+                href={tip.source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(META_LINK_CLASS, "mt-2")}
+              >
+                Zdroj: {tip.source.label}
+                <ExternalLink size={12} aria-hidden="true" />
+                <span className="sr-only">(otevře se v novém okně)</span>
+              </a>
+            )}
+
+            {tip.link && (
+              <Link
+                href={tip.link.href}
+                className={cn(META_LINK_CLASS, "mt-2")}
+              >
+                {tip.link.label}
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </Card>

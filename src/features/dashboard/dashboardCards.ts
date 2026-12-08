@@ -37,7 +37,11 @@ export const DASHBOARD_CARDS = [
     name: "Nadcházející platby",
     description: "Pravidelné platby v příštích 30 dnech a jejich součet.",
   },
-  { id: "tip", name: "Tip", description: "Krátká rada k hospodaření." },
+  {
+    id: "tip",
+    name: "Tip",
+    description: "Rada k hospodaření se zdrojem nebo tip na funkci aplikace.",
+  },
 ] as const;
 
 export type DashboardCardId = (typeof DASHBOARD_CARDS)[number]["id"];

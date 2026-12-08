@@ -4,6 +4,7 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import type { DashboardCardId } from "./dashboardCards";
 import type { ExpenseCategoryShare } from "./expenseCategories";
 import type { TrendMonth } from "./trend";
+import type { DailyTips } from "@/features/tips/daily-tip";
 
 /**
  * Příjmy a výdaje vybraného měsíce (kladné částky).
@@ -80,5 +81,6 @@ export interface DashboardData {
   // Dnešní datum v časovém pásmu aplikace (YYYY-MM-DD).
   today: string;
 
-  tip: string | null;
+  // Tipy na kartě Tip (NEW-1): seznam ke střídání a tip dne.
+  tips: DailyTips | null;
 }
