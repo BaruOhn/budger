@@ -92,6 +92,9 @@ export interface BudgetDetailData {
 export interface BudgetEditData {
   id: string;
   name: string;
+
+  // Barva lišty čerpání z palety (přání uživatelky 9. 12. 2026).
+  color: string;
   totalAmount: number;
   categoryLimits: Record<string, number>;
 }

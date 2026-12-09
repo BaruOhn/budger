@@ -100,9 +100,11 @@ export default function BudgetListItem({
           </p>
         </div>
 
+        {/* Lišta v barvě rozpočtu, při překročení červená (rozhodnutí 19). */}
         <ProgressBar
           value={progress}
           tone={remaining.isOver ? "danger" : "default"}
+          color={remaining.isOver ? undefined : budget.editData.color}
           className="h-3"
         />
 

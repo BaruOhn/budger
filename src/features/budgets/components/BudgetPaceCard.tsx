@@ -125,10 +125,14 @@ export default function BudgetPaceCard({
   total,
   spent,
   pace,
+  color,
 }: {
   total: number;
   spent: number;
   pace: BudgetPace;
+
+  // Barva rozpočtu pro lištu čerpání.
+  color: string;
 }) {
   // Zaokrouhlení na haléře: rozdíl desetinných čísel nesmí vyjít např. -0,0000001.
   const remaining = roundMoneyAmount(total - spent);
@@ -164,9 +168,11 @@ export default function BudgetPaceCard({
       </p>
 
       <div role="img" aria-label={barLabel} className="relative mt-5">
+        {/* Lišta v barvě rozpočtu, při překročení červená (rozhodnutí 19). */}
         <ProgressBar
           value={spentPercent}
           tone={isOver ? "danger" : "default"}
+          color={isOver ? undefined : color}
           className="h-4"
         />
 

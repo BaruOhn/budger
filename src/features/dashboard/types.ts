@@ -40,6 +40,9 @@ export interface DashboardBudgetCategory {
 export interface DashboardBudget {
   id: string;
   name: string;
+
+  // Barva lišty čerpání (přání uživatelky 9. 12. 2026).
+  color: string;
   spentAmount: number;
   totalAmount: number;
   categories: DashboardBudgetCategory[];

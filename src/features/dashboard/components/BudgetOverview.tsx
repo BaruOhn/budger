@@ -60,8 +60,6 @@ export function BudgetOverview({
     budget.totalAmount,
   );
 
-  const remainingAmount = Math.max(budget.totalAmount - budget.spentAmount, 0);
-
   const remainingLabel = getBudgetRemainingLabel(
     budget.spentAmount,
     budget.totalAmount,
@@ -87,26 +85,38 @@ export function BudgetOverview({
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
+        {/*
+         * Velké číslo je vyčerpaná částka (přání uživatelky 9. 12. 2026),
+         * kolik zbývá, je pod lištou.
+         */}
         <p className="text-3xl font-black tracking-tight text-foreground">
-          {formatCurrency(remainingAmount)}
+          {formatCurrency(budget.spentAmount)}
         </p>
 
         <p className="text-sm font-bold text-foreground-muted">
-          zbývá z {formatCurrency(budget.totalAmount)}
+          vyčerpáno z {formatCurrency(budget.totalAmount)}
         </p>
       </div>
 
+      {/* Lišta v barvě rozpočtu, při překročení červená (rozhodnutí 19). */}
       <ProgressBar
         value={spentPercent}
         tone={isOverspent ? "danger" : "default"}
+        color={isOverspent ? undefined : budget.color}
         className="mt-4"
       />
 
-      <p className="mt-2 text-xs font-bold text-foreground-muted">
-        {/* Překročení s haléři, aby nevzniklo „Překročeno o 0 Kč“. */}
-        {isOverspent
-          ? capitalizeFirstLetter(remainingLabel.text)
-          : `Vyčerpáno ${spentPercent} %`}
+      {/*
+       * Kolik zbývá, nebo o kolik je limit překročený (červeně; s haléři,
+       * aby nevzniklo „Překročeno o 0 Kč“).
+       */}
+      <p
+        className={cn(
+          "mt-2 text-xs font-bold",
+          isOverspent ? "text-danger" : "text-foreground-muted",
+        )}
+      >
+        {capitalizeFirstLetter(remainingLabel.text)}
       </p>
 
       {budget.categories.length > 0 && (

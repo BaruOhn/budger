@@ -1,5 +1,7 @@
 "use server";
 
+import { parsePaletteColor } from "@/lib/defaultColors";
+
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
 
@@ -30,6 +32,9 @@ interface BudgetAmountsInput {
   name: string;
   totalAmount: number;
   categoryLimits?: Record<string, number>;
+
+  // Barva z palety (přání uživatelky 9. 12. 2026); bez ní výchozí.
+  color?: string;
 }
 
 interface CreateBudgetInput extends BudgetAmountsInput {
@@ -40,6 +45,14 @@ interface CreateBudgetInput extends BudgetAmountsInput {
 interface NormalizedCategoryLimit {
   categoryId: string;
   amount: number;
+}
+
+/*
+ * Barva rozpočtu z formuláře: jen z palety (jako u peněženek a cílů).
+ * Bez hodnoty `undefined` – databáze použije výchozí, úprava barvu nezmění.
+ */
+function parseBudgetColor(color: unknown): string | undefined {
+  return color === undefined ? undefined : parsePaletteColor(color);
 }
 
 function normalizeBudgetName(name: string): string {
@@ -121,6 +134,8 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
 
     const name = normalizeBudgetName(data.name);
 
+    const color = parseBudgetColor(data.color);
+
     validateTotalAmount(data.totalAmount);
 
     const period = requireHistoryPeriod(data.month);
@@ -149,6 +164,8 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
 
           note: data.note?.trim() || null,
 
+          color,
+
           startDate: period.start,
 
           endDate: period.endExclusive,
@@ -172,6 +189,8 @@ export async function updateBudget(
     const { userId } = await requireWalletAccess(walletId);
 
     const name = normalizeBudgetName(data.name);
+
+    const color = parseBudgetColor(data.color);
 
     validateTotalAmount(data.totalAmount);
 
@@ -230,6 +249,8 @@ export async function updateBudget(
           name,
 
           totalAmount: data.totalAmount,
+
+          color,
 
           lastActivityAt: new Date(),
 
@@ -431,6 +452,7 @@ export async function carryOverBudget(
         select: {
           id: true,
           name: true,
+          color: true,
           totalAmount: true,
           pinned: true,
           categoryLimits: {
@@ -510,6 +532,8 @@ export async function carryOverBudget(
           createdById: userId,
           name: item.name,
           totalAmount: item.totalAmount,
+          // Převedený rozpočet si nese barvu zdroje.
+          color: source.color,
           startDate: period.start,
           endDate: period.endExclusive,
 

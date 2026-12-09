@@ -27,7 +27,12 @@ export default async function BudgetDetailPage({
     <div className="flex w-full flex-col gap-10 pb-12">
       <BudgetDetailHeader walletId={walletId} data={data} />
 
-      <BudgetPaceCard total={data.total} spent={data.spent} pace={data.pace} />
+      <BudgetPaceCard
+        total={data.total}
+        spent={data.spent}
+        pace={data.pace}
+        color={data.editData.color}
+      />
 
       {data.showCategories && data.categories && data.categories.length > 0 && (
         <BudgetCategoryList categories={data.categories} />

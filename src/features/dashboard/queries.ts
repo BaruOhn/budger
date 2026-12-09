@@ -267,6 +267,7 @@ export async function getDashboardData({
     ? {
         id: activeBudget.id,
         name: activeBudget.name,
+        color: activeBudget.color,
         spentAmount: roundMoneyAmount(activeBudgetSpent),
         totalAmount: toNumber(activeBudget.totalAmount),
 

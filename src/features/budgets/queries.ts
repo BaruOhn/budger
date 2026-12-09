@@ -197,6 +197,7 @@ export async function getBudgetsPageData({
       editData: {
         id: budget.id,
         name: budget.name,
+        color: budget.color,
 
         totalAmount: toNumber(budget.totalAmount),
 
@@ -411,6 +412,7 @@ export async function getBudgetDetailData(
     editData: {
       id: budgetDb.id,
       name: budgetDb.name,
+      color: budgetDb.color,
       totalAmount: total,
       categoryLimits: Object.fromEntries(
         budgetDb.categoryLimits.map((limit) => [
