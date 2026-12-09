@@ -22,8 +22,8 @@ export default async function WalletGeneralSettingsPage({
 }) {
   const { walletId } = await params;
 
-  // Řádek peněženky se načítá už při ověření přístupu.
-  const { wallet } = await requireWalletAccess(walletId);
+  // Peněženka i členství se načítají už při ověření přístupu.
+  const { wallet, member } = await requireWalletAccess(walletId);
 
   // Bez parametru měsíce je to aktuální měsíc.
   const currentMonth = resolveHistoryPeriod(undefined);
@@ -50,7 +50,7 @@ export default async function WalletGeneralSettingsPage({
    * Neznámá ID v databázi (např. po odebrání karty) by server
    * při uložení odmítl, proto formulář dostane jen platná.
    */
-  const hiddenCards = wallet.hiddenDashboardCards.filter(isDashboardCardId);
+  const hiddenCards = member.hiddenDashboardCards.filter(isDashboardCardId);
 
   return (
     <>

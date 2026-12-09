@@ -6,7 +6,8 @@ import { sumWalletBalances } from "./balance";
 import type { WalletData } from "./types";
 
 /**
- * Peněženky uživatele se zůstatky pro přepínač v menu.
+ * Peněženky uživatele (vlastní i sdílené) se zůstatky pro přepínač
+ * v menu.
  *
  * Nevolá generování pravidelných plateb – to už v témže požadavku
  * provedl `requireWalletAccess`, takže zůstatky jsou aktuální.
@@ -20,14 +21,15 @@ export async function getWalletsWithBalances(
 ): Promise<WalletData[]> {
   const [wallets, totals] = await Promise.all([
     prisma.wallet.findMany({
-      where: { userId },
+      // Vlastní i sdílené peněženky (NEW-8).
+      where: { members: { some: { userId } } },
       orderBy: { createdAt: "asc" },
       select: { id: true, name: true, color: true, openingBalance: true },
     }),
 
     prisma.transaction.groupBy({
       by: ["walletId", "type"],
-      where: { wallet: { userId } },
+      where: { wallet: { members: { some: { userId } } } },
       _sum: { amount: true },
     }),
   ]);

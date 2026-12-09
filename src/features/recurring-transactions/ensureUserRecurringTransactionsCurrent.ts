@@ -109,8 +109,10 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
 }
 
 /**
- * Dogeneruje transakce ze všech aktivních plánů uživatele,
- * které jsou splatné do dneška (v časovém pásmu aplikace).
+ * Dogeneruje transakce ze všech aktivních plánů splatných do dneška
+ * (v časovém pásmu aplikace) ve všech peněženkách, kterých je uživatel
+ * vlastníkem nebo členem (NEW-8). Sdílenou peněženku tak doplní
+ * kterýkoli člen, který ji otevře.
  *
  * Volá se při přístupu k datům peněženky – transakce tak
  * vznikají až ve chvíli, kdy je uživatel může vidět,
@@ -132,7 +134,7 @@ export async function ensureUserRecurringTransactionsCurrent(
     where: {
       status: RecurringTransactionStatus.PAUSED,
       endsAt: { lt: today },
-      wallet: { userId },
+      wallet: { members: { some: { userId } } },
     },
   });
 
@@ -140,7 +142,7 @@ export async function ensureUserRecurringTransactionsCurrent(
     where: {
       status: RecurringTransactionStatus.ACTIVE,
       nextDate: { lte: today },
-      wallet: { userId },
+      wallet: { members: { some: { userId } } },
     },
     select: {
       id: true,

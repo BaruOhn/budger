@@ -29,9 +29,10 @@ export const getCurrentUserId = cache(async (): Promise<string | null> => {
 });
 
 /**
- * Vrátí peněženku přihlášeného uživatele, nebo null, pokud uživatel
- * není přihlášen nebo peněženka neexistuje či patří někomu jinému.
- * Před návratem zajistí aktuální pravidelné transakce uživatele.
+ * Vrátí peněženku, ke které má přihlášený uživatel přístup (je jejím
+ * vlastníkem nebo členem, NEW-8), s jeho rolí a členstvím. Null, pokud
+ * uživatel není přihlášen nebo peněženka neexistuje či k ní přístup
+ * nemá. Před návratem zajistí aktuální pravidelné transakce.
  */
 export const findWalletAccess = cache(async (walletId: string) => {
   const userId = await getCurrentUserId();
@@ -41,19 +42,16 @@ export const findWalletAccess = cache(async (walletId: string) => {
   }
 
   /*
-   * Nejprve ověříme vlastnictví.
+   * Nejprve ověříme členství.
    * Cizí uživatel nesmí přes libovolné walletId
    * spouštět synchronizaci jiné peněženky.
    */
-  const wallet = await prisma.wallet.findUnique({
-    where: {
-      id: walletId,
-
-      userId,
-    },
+  const membership = await prisma.walletMember.findUnique({
+    where: { walletId_userId: { walletId, userId } },
+    include: { wallet: true },
   });
 
-  if (!wallet) {
+  if (!membership) {
     return null;
   }
 
@@ -64,7 +62,9 @@ export const findWalletAccess = cache(async (walletId: string) => {
    */
   await ensureUserRecurringTransactionsCurrent(userId);
 
-  return { userId, wallet };
+  const { wallet, ...member } = membership;
+
+  return { userId, wallet, role: member.role, member };
 });
 
 /**
@@ -83,8 +83,8 @@ export const requireUserId = cache(async (): Promise<string> => {
 });
 
 /**
- * Ověří vlastnictví peněženky. Nepřihlášeného uživatele
- * přesměruje na přihlášení, z cizí peněženky do jeho vlastní.
+ * Ověří přístup k peněžence (vlastník nebo člen). Nepřihlášeného
+ * uživatele přesměruje na přihlášení, z cizí peněženky do jeho vlastní.
  */
 export const requireWalletAccess = cache(async (walletId: string) => {
   await requireUserId();

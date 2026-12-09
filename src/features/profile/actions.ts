@@ -146,13 +146,24 @@ export async function deleteAccount(currentPassword: string) {
         throw new ActionError("Uživatel nenalezen.");
       }
 
+      /*
+       * Peněženky, které uživatel vlastní (NEW-8). Peněženka už není
+       * navázaná přímo na uživatele, smazání účtu ji proto kaskádou
+       * neodstraní – maže se výslovně. (Předání sdílené peněženky
+       * dalšímu členovi doplní krok S2b.)
+       */
+      const ownedWallets = {
+        members: { some: { userId, role: "OWNER" as const } },
+      };
+
       // Řádky, které by kaskádové mazání zablokovaly (onDelete: Restrict).
-      await deleteWalletBlockingData(tx, { userId });
+      await deleteWalletBlockingData(tx, ownedWallets);
+
+      await tx.wallet.deleteMany({ where: ownedWallets });
 
       /*
        * Ostatní navázaná data odstraní nastavené kaskády:
-       * odkazy pro obnovu hesla, peněženky, rozpočty, cíle,
-       * importy, konverzace a další.
+       * odkazy pro obnovu hesla, členství, konverzace a další.
        */
       await tx.user.delete({ where: { id: userId } });
     });

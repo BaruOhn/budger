@@ -50,14 +50,14 @@ export async function getDashboardData({
   walletId,
   period,
 }: GetDashboardDataInput): Promise<DashboardData> {
-  // Řádek peněženky (i se skrytými kartami) se načítá už při ověření přístupu.
-  const { wallet } = await requireWalletAccess(walletId);
+  // Peněženka i členství (se skrytými kartami) se načítá už při ověření přístupu.
+  const { wallet, member } = await requireWalletAccess(walletId);
 
   /*
    * Data skrytých karet se vůbec nenačítají.
    * Místo dotazu se do Promise.all předá rovnou prázdná hodnota.
    */
-  const visibleCards = getVisibleDashboardCards(wallet.hiddenDashboardCards);
+  const visibleCards = getVisibleDashboardCards(member.hiddenDashboardCards);
 
   const showSummary = visibleCards.includes("month-summary");
   const showBudget = visibleCards.includes("budget");

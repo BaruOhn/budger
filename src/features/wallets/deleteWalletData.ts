@@ -11,8 +11,8 @@ import type { Prisma } from "@prisma/client";
  * Volat uvnitř transakce těsně před smazáním peněženky (nebo
  * uživatele), aby při chybě nezůstala data smazaná jen napůl.
  *
- * @param wallets podmínka vybírající peněženky, např. `{ id, userId }`
- *   pro jednu nebo `{ userId }` pro všechny peněženky uživatele.
+ * @param wallets podmínka vybírající peněženky, např. jednu peněženku
+ *   jejího vlastníka nebo všechny peněženky, které uživatel vlastní.
  */
 export async function deleteWalletBlockingData(
   tx: Prisma.TransactionClient,

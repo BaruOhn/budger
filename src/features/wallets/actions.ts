@@ -39,6 +39,16 @@ function parseWalletId(value: unknown): string {
   return value;
 }
 
+/*
+ * Podmínka „peněženka, které je uživatel vlastníkem“ (NEW-8). Název,
+ * barvu, počáteční zůstatek a smazání smí měnit jen vlastník
+ * (rozhodnutí 31); cizí i sdílená peněženka člena se chová jako
+ * nenalezená.
+ */
+const ownedBy = (userId: string) => ({
+  members: { some: { userId, role: "OWNER" as const } },
+});
+
 export async function createWallet(data: CreateWalletInput) {
   return runAction(async () => {
     const userId = await requireUserId();
@@ -51,7 +61,8 @@ export async function createWallet(data: CreateWalletInput) {
       /*
        * Zdroj načteme ještě před vytvořením
        * nové peněženky. Současně ověříme,
-       * že patří přihlášenému uživateli.
+       * že k ní má přihlášený uživatel přístup
+       * (vlastní i sdílená, NEW-8).
        */
       const sourceWallet =
         data.setup.mode === "copy"
@@ -59,7 +70,7 @@ export async function createWallet(data: CreateWalletInput) {
               where: {
                 id: data.setup.sourceWalletId,
 
-                userId,
+                members: { some: { userId } },
               },
 
               select: {
@@ -110,7 +121,8 @@ export async function createWallet(data: CreateWalletInput) {
 
           openingBalance,
 
-          userId,
+          // Kdo peněženku založí, je její vlastník (NEW-8).
+          members: { create: { userId, role: "OWNER" } },
         },
       });
 
@@ -202,7 +214,7 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
      * obecnou hlášku. updateMany vrátí počet změněných řádků.
      */
     const { count } = await prisma.wallet.updateMany({
-      where: { id: parseWalletId(walletId), userId },
+      where: { id: parseWalletId(walletId), ...ownedBy(userId) },
       data: { name, color, openingBalance },
     });
 
@@ -234,9 +246,9 @@ export async function setOpeningBalanceFromBankBalance(
 
     const id = parseWalletId(walletId);
 
-    // Přístup: peněženka musí patřit přihlášenému uživateli.
+    // Přístup: přihlášený uživatel musí být vlastníkem peněženky.
     const wallet = await prisma.wallet.findFirst({
-      where: { id, userId },
+      where: { id, ...ownedBy(userId) },
       select: { id: true },
     });
 
@@ -285,7 +297,7 @@ export async function deleteWallet(walletId: string) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    const wallet = { id: parseWalletId(walletId), userId };
+    const wallet = { id: parseWalletId(walletId), ...ownedBy(userId) };
 
     /*
      * V jedné transakci: buď se smaže peněženka se vším, nebo nic.

@@ -530,10 +530,11 @@ export async function getAssistantWalletContext(
 export async function getAssistantConversations(
   walletId: string,
 ): Promise<AssistantConversationListItem[]> {
-  await requireApiWalletAccess(walletId);
+  const { userId } = await requireApiWalletAccess(walletId);
 
+  // Jen vlastní konverzace – i ve sdílené peněžence jsou soukromé (NEW-8).
   const conversations = await prisma.assistantConversation.findMany({
-    where: { walletId },
+    where: { walletId, userId },
     orderBy: { updatedAt: "desc" },
     include: LAST_MESSAGE_PREVIEW_INCLUDE,
   });
@@ -542,14 +543,20 @@ export async function getAssistantConversations(
 }
 
 /*
- * Konverzace se hledá rovnou podle vlastníka peněženky. Cizí i
- * neexistující konverzace tak shodně vrátí null (404) a z odpovědi
- * nejde poznat, zda konverzace s daným ID existuje.
+ * Konverzace se hledá rovnou podle autora (konverzace jsou soukromé,
+ * NEW-8) a jeho členství v peněžence – po odebrání ze sdílené
+ * peněženky k ní už přístup nemá. Cizí i neexistující konverzace tak
+ * shodně vrátí null (404) a z odpovědi nejde poznat, zda konverzace
+ * s daným ID existuje.
  */
 async function ownedConversationWhere(conversationId: string) {
   const userId = await requireApiUserId();
 
-  return { id: conversationId, wallet: { userId } };
+  return {
+    id: conversationId,
+    userId,
+    wallet: { members: { some: { userId } } },
+  };
 }
 
 export async function getAssistantConversationDetail(

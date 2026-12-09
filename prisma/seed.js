@@ -168,6 +168,29 @@ async function main() {
        * demo uživatele definovaného e-mailem.
        */
       if (existingUser) {
+        /*
+         * Peněženka už není navázaná přímo na uživatele (NEW-8 –
+         * členství), smazání uživatele ji kaskádou neodstraní. Smažou
+         * se proto výslovně peněženky, které demo uživatel vlastní,
+         * a předem řádky blokující kaskádu (stejně jako
+         * `deleteWalletBlockingData` v aplikaci).
+         */
+        const ownedWallets = {
+          members: { some: { userId: existingUser.id, role: "OWNER" } },
+        };
+
+        await tx.budgetCategoryLimit.deleteMany({
+          where: { budget: { wallet: ownedWallets } },
+        });
+
+        await tx.transaction.deleteMany({ where: { wallet: ownedWallets } });
+
+        await tx.recurringTransaction.deleteMany({
+          where: { wallet: ownedWallets },
+        });
+
+        await tx.wallet.deleteMany({ where: ownedWallets });
+
         await tx.user.delete({ where: { id: existingUser.id } });
       }
 
@@ -189,7 +212,8 @@ async function main() {
 
           color: getSeedColor("violet"),
 
-          userId: user.id,
+          // Demo uživatel je vlastníkem peněženky (NEW-8).
+          members: { create: { userId: user.id, role: "OWNER" } },
         },
       });
 

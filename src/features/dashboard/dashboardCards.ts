@@ -1,7 +1,7 @@
 /**
  * Karty Přehledu, které si uživatel může skrýt v nastavení peněženky.
  *
- * ID se ukládají do databáze (Wallet.hiddenDashboardCards),
+ * ID se ukládají do databáze (WalletMember.hiddenDashboardCards),
  * proto se po nasazení nesmí měnit. Pořadí v seznamu určuje
  * pořadí v nastavení.
  */

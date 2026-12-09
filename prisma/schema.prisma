@@ -17,6 +17,12 @@ enum RecurringOccurrenceStatus {
   SKIPPED
 }
 
+// Role ve sdílené peněžence (NEW-8, rozhodnutí 31).
+enum WalletRole {
+  OWNER
+  MEMBER
+}
+
 model User {
   id             String  @id @default(cuid())
   /// Jméno a příjmení jsou volitelné; bez nich aplikace zobrazí e-mail.
@@ -34,7 +40,11 @@ model User {
 
   passwordResetTokens PasswordResetToken[]
 
-  wallets Wallet[] @relation("UserWallets")
+  // Peněženky, kterých je uživatel vlastníkem nebo členem (NEW-8).
+  walletMemberships WalletMember[]
+
+  // Soukromé konverzace s asistentem (každý člen vidí jen svoje).
+  assistantConversations AssistantConversation[]
 
   // Naposledy otevřená peněženka – otevře se po přihlášení a na adrese /.
   lastWalletId String?
@@ -61,9 +71,6 @@ model Wallet {
   name  String
   color String
 
-  // ID karet skrytých na Přehledu; nová karta je tak u všech hned vidět.
-  hiddenDashboardCards String[] @default([])
-
   /*
    * Počáteční zůstatek (WAL-1): peníze, které uživatel měl, než začal
    * zapisovat transakce. Přičítá se jen k zůstatku peněženky, nikdy
@@ -72,8 +79,8 @@ model Wallet {
    */
   openingBalance Decimal @default(0) @db.Decimal(12, 2)
 
-  userId String
-  user   User   @relation("UserWallets", fields: [userId], references: [id], onDelete: Cascade)
+  // Vlastník a členové (NEW-8); vlastník je právě jeden.
+  members WalletMember[]
 
   // Uživatelé, kteří mají tuto peněženku jako naposledy otevřenou.
   lastUsedBy User[] @relation("LastWallet")
@@ -89,6 +96,32 @@ model Wallet {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/*
+ * Členství v peněžence (NEW-8 S2a, rozhodnutí 31): uživatel je vlastník,
+ * nebo člen. Vlastníka má peněženka právě jednoho – hlídá to částečný
+ * unikátní index v migraci (Prisma ho do schématu zapsat neumí).
+ */
+model WalletMember {
+  walletId String
+  wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role WalletRole @default(MEMBER)
+
+  // Od kdy je členem – při smazání účtu vlastníka přejde peněženka
+  // na nejdéle připojeného člena.
+  joinedAt DateTime @default(now())
+
+  // ID karet skrytých na Přehledu – každý člen má svoje; nová karta je
+  // tak u všech hned vidět.
+  hiddenDashboardCards String[] @default([])
+
+  @@id([walletId, userId])
+  @@index([userId])
 }
 
 model Category {
@@ -386,13 +419,17 @@ model AssistantConversation {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
+  // Autor – konverzace jsou soukromé i ve sdílené peněžence (NEW-8).
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   messages AssistantMessage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([walletId])
-  @@index([walletId, updatedAt])
+  @@index([userId])
+  @@index([walletId, userId, updatedAt])
 }
 
 model AssistantMessage {

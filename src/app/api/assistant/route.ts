@@ -72,7 +72,8 @@ export async function POST(request: Request) {
 
     const conversation = conversationId
       ? await prisma.assistantConversation.findFirst({
-          where: { id: conversationId, walletId },
+          // Jen vlastní konverzace (soukromé i ve sdílené peněžence).
+          where: { id: conversationId, walletId, userId },
           select: { id: true },
         })
       : null;
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
         conversation?.id ??
         (
           await tx.assistantConversation.create({
-            data: { walletId, title: createConversationTitle(message) },
+            data: { walletId, userId, title: createConversationTitle(message) },
             select: { id: true },
           })
         ).id;

@@ -35,7 +35,7 @@ export async function requireApiUserId(): Promise<string> {
 }
 
 /**
- * Ověří přihlášení (401) a vlastnictví peněženky (404).
+ * Ověří přihlášení (401) a přístup k peněžence – vlastník nebo člen (404).
  *
  * Cizí peněženka vrací 404 stejně jako neexistující, aby nešlo
  * zkoušením ID zjistit, které peněženky existují.

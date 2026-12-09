@@ -11,7 +11,8 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { parseHiddenDashboardCards } from "./dashboardCards";
 
 /**
- * Uloží, které karty se na Přehledu peněženky nezobrazí.
+ * Uloží, které karty se přihlášenému uživateli na Přehledu peněženky
+ * nezobrazí (každý člen sdílené peněženky má svoje).
  */
 export async function updateHiddenDashboardCards(
   walletId: string,
@@ -19,7 +20,7 @@ export async function updateHiddenDashboardCards(
 ) {
   return runAction(async () => {
     // Cizí nebo neexistující peněženka přesměruje na seznam peněženek.
-    const { wallet } = await requireWalletAccess(walletId);
+    const { wallet, member } = await requireWalletAccess(walletId);
 
     const hiddenDashboardCards = parseHiddenDashboardCards(hiddenCardIds);
 
@@ -27,8 +28,11 @@ export async function updateHiddenDashboardCards(
       throw new ActionError("Neplatný výběr karet.");
     }
 
-    await prisma.wallet.update({
-      where: { id: wallet.id },
+    // Skryté karty má každý člen sdílené peněženky svoje (NEW-8).
+    await prisma.walletMember.update({
+      where: {
+        walletId_userId: { walletId: wallet.id, userId: member.userId },
+      },
       data: { hiddenDashboardCards },
     });
 

@@ -29,6 +29,10 @@ export async function rememberLastWallet(
 /**
  * Peněženka, do které uživatel přijde po přihlášení: naposledy
  * otevřená, jinak nejstarší. `null`, když žádnou nemá.
+ *
+ * Naposledy otevřená platí, jen když je uživatel pořád jejím členem
+ * (NEW-8). Po odebrání ze sdílené peněženky by jinak `/` vedlo do
+ * peněženky, odkud kontrola přístupu přesměruje zpět na `/` – smyčka.
  */
 export async function findHomeWalletId(userId: string): Promise<string | null> {
   const user = await prisma.user.findUnique({
@@ -37,11 +41,18 @@ export async function findHomeWalletId(userId: string): Promise<string | null> {
   });
 
   if (user?.lastWalletId) {
-    return user.lastWalletId;
+    const lastMembership = await prisma.walletMember.findUnique({
+      where: { walletId_userId: { walletId: user.lastWalletId, userId } },
+      select: { walletId: true },
+    });
+
+    if (lastMembership) {
+      return lastMembership.walletId;
+    }
   }
 
   const firstWallet = await prisma.wallet.findFirst({
-    where: { userId },
+    where: { members: { some: { userId } } },
     orderBy: { createdAt: "asc" },
     select: { id: true },
   });

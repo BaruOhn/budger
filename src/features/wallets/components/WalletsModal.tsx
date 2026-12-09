@@ -305,7 +305,8 @@ function buildSetupOptions(
     {
       value: "defaults",
       label: "Výchozí sada Budgeru",
-      description: "Vytvoří běžné kategorie a štítky, později je můžeš upravit.",
+      description:
+        "Vytvoří běžné kategorie a štítky, později je můžeš upravit.",
       icon: Sparkles,
     },
     ...sourceWallets.map((wallet): SetupOption => ({
