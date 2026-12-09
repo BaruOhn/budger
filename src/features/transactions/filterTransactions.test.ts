@@ -32,6 +32,7 @@ function item(
     date: "2026-11-01",
     tagIds: [],
     excludedBudgetIds: [],
+    tags: [],
     savingsGoalName: null,
     author: null,
     ...overrides,

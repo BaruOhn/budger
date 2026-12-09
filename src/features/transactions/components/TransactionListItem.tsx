@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { TransactionItem } from "../types";
 import TransactionIcon from "./TransactionIcon";
+import TagBadge from "@/features/tags/components/TagBadge";
 
 /**
  * Řádek transakce (rozhodnutí 27, AK2): klik kamkoli na řádek otevře
@@ -56,9 +57,28 @@ export default function TransactionListItem({
             {transaction.title}
           </button>
 
-          <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
-            {transaction.category}
-          </p>
+          {/*
+           * Pod názvem kategorie a za ní štítky transakce (přání
+           * uživatelky 9. 12. 2026) – stejné visačky jako ve výběru
+           * štítků, v nejmenší velikosti. Víc štítků se zalomí.
+           */}
+          <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="min-w-0 truncate text-sm font-semibold text-foreground-muted">
+              {transaction.category}
+            </p>
+
+            {transaction.tags.length > 0 && (
+              <ul aria-label="Štítky" className="flex flex-wrap gap-1.5">
+                {transaction.tags.map((tag) => (
+                  // Flex: visačka bez řádkové výšky textu, jinak sedí na
+                  // účaří a vychází výš než název kategorie.
+                  <li key={tag.id} className="flex min-w-0">
+                    <TagBadge label={tag.label} color={tag.color} size="xs" />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         <p

@@ -131,6 +131,11 @@ export async function getTransactionsPageData({
       date: dateString,
       tagIds: transaction.tags.map((tag) => tag.id),
 
+      // Štítky v řádku podle názvu (stejně jako ve výběru štítků).
+      tags: transaction.tags
+        .map((tag) => ({ id: tag.id, label: tag.name, color: tag.color }))
+        .sort((a, b) => a.label.localeCompare(b.label, "cs")),
+
       excludedBudgetIds: transaction.budgetExclusions.map(
         (exclusion) => exclusion.budgetId,
       ),

@@ -42,6 +42,9 @@ interface TransactionItemBase {
   date: DateOnlyString;
   tagIds: string[];
 
+  // Štítky k zobrazení v řádku (i archivované – jsou na transakci dál).
+  tags: { id: string; label: string; color: string }[];
+
   excludedBudgetIds: string[];
 
   // Kdo záznam přidal – jen ve sdílené peněžence (NEW-8 S4).
