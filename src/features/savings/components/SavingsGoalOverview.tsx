@@ -40,24 +40,24 @@ function describeStatus(
     };
   }
 
-  const remaining = `Zbývá naspořit ${formatCurrency(forecast.remaining)}`;
-
   if (forecast.estimatedMonthKey !== null && forecast.monthlyAverage !== null) {
     return {
       title: `Splníš ${formatMonthLocative(forecast.estimatedMonthKey)}`,
-      detail: `Když budeš dál odkládat průměrně ${formatCurrency(forecast.monthlyAverage)} měsíčně jako ${describeWindow(forecast.monthsUsed)}. ${remaining}.`,
+      // Bez věty „Zbývá naspořit …“ (přání uživatelky 9. 12. 2026).
+      detail: `Když budeš dál odkládat průměrně ${formatCurrency(forecast.monthlyAverage)} měsíčně jako ${describeWindow(forecast.monthsUsed)}.`,
     };
   }
 
+  // Bez odhadu: nadpis o odhadu, ne „Zbývá naspořit …“ (9. 12. 2026).
   if (forecast.monthsUsed > 0) {
     return {
-      title: remaining,
+      title: "Odhad splnění zatím chybí",
       detail: `${capitalizeFirstLetter(describeWindow(forecast.monthsUsed))} se do cíle nic neodložilo, proto odhad splnění chybí.`,
     };
   }
 
   return {
-    title: remaining,
+    title: "Odhad splnění zatím chybí",
     detail: "Odhad splnění bude po prvním celém měsíci spoření.",
   };
 }

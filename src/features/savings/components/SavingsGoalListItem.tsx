@@ -6,11 +6,9 @@ import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import ProgressRing from "@/components/ui/ProgressRing";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
-import { roundMoneyAmount } from "@/lib/amount";
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
-import { formatMonthLocative } from "../goalForecast";
 import { recurringDepositLabel } from "../savings-display";
 import type { SavingsGoalListEntry } from "../types";
 import { HEADING } from "@/components/ui/headings";
@@ -18,24 +16,6 @@ import { HEADING } from "@/components/ui/headings";
 // Odznak stavu cíle; barvu podkladu a textu doplní konkrétní odznak.
 const BADGE_CLASS =
   "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold transition-colors";
-
-// Krátký stav pod částkou: odhad splnění, nebo kolik zbývá.
-function describeStatus({ goal, forecast }: SavingsGoalListEntry): string {
-  // Splnění ukazuje odznak; tady jen případné přeplnění.
-  if (forecast.isReached) {
-    const over = roundMoneyAmount(goal.currentAmount - goal.targetAmount);
-
-    return over > 0
-      ? `Naspořeno o ${formatCurrency(over)} víc`
-      : "Naspořeno přesně podle cíle";
-  }
-
-  if (forecast.estimatedMonthKey !== null) {
-    return `Splníš ${formatMonthLocative(forecast.estimatedMonthKey)}`;
-  }
-
-  return `Zbývá ${formatCurrency(forecast.remaining)}`;
-}
 
 /**
  * Dlaždice cíle na stránce Spoření (rozhodnutí 23). Kruh místo
@@ -112,10 +92,12 @@ export default function SavingsGoalListItem({
           </ProgressRing>
         </div>
 
-        <p className="text-sm font-bold text-foreground-muted">
-          <span className="sr-only">Naspořeno {progress} %. </span>
-          {describeStatus(entry)}
-        </p>
+        {/*
+         * Pod částkou žádný popisek (přání uživatelky 9. 12. 2026 – „zbývá
+         * naspořit“ ani odhad splnění na dlaždici nejsou); procento
+         * naspořeného z kruhu slyší čtečka.
+         */}
+        <p className="sr-only">Naspořeno {progress} %.</p>
 
         {/*
          * Stav cíle jako odznaky v patičce (rozhodnutí 27), dole i u
