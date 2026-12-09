@@ -210,6 +210,7 @@ export default function RecurringDepositsClientPage({
                             endsAt: item.endsAt,
                             icon: item.goalIcon,
                             color: item.goalColor,
+                            author: item.author,
                           }}
                           editLabel={`Upravit pravidelný vklad do cíle ${item.goalName}`}
                           onEdit={() => openEdit(item)}

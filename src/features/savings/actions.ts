@@ -108,10 +108,14 @@ function createMovementTransaction(
   goalId: string,
   type: SavingsMovementType,
   movement: MovementData,
+  createdById: string,
 ) {
   return tx.transaction.create({
     data: {
       walletId,
+
+      // Autor (NEW-8 S4) – ve sdílené peněžence se ukáže jeho avatar.
+      createdById,
 
       savingsGoalId: goalId,
 
@@ -167,7 +171,7 @@ export async function createSavingsGoal(
   data: CreateSavingsGoalInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    const { userId } = await requireWalletAccess(walletId);
 
     const name = normalizeGoalName(data.name);
 
@@ -189,6 +193,7 @@ export async function createSavingsGoal(
       const goal = await tx.savingsGoal.create({
         data: {
           walletId,
+          createdById: userId,
           name,
           ...appearance,
 
@@ -205,6 +210,7 @@ export async function createSavingsGoal(
           goal.id,
           "deposit",
           initialDeposit,
+          userId,
         );
       }
     });
@@ -265,14 +271,14 @@ export async function deleteSavingsGoal(
   withdrawSaved: boolean,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    const { userId } = await requireWalletAccess(walletId);
 
     if (typeof withdrawSaved !== "boolean") {
       throw new ActionError("Neplatná volba výběru.");
     }
 
     await prisma.$transaction((tx) =>
-      withdrawAndDeleteSavingsGoal(tx, walletId, goalId, withdrawSaved),
+      withdrawAndDeleteSavingsGoal(tx, walletId, goalId, withdrawSaved, userId),
     );
 
     revalidateSavingsViews(walletId);
@@ -285,7 +291,7 @@ export async function createSavingsMovement(
   data: CreateSavingsMovementInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    const { userId } = await requireWalletAccess(walletId);
 
     if (!isSavingsMovementType(data.type)) {
       throw new ActionError("Neplatný typ pohybu spoření.");
@@ -311,7 +317,14 @@ export async function createSavingsMovement(
 
       // Výběr nesmí převýšit naspořenou částku cíle.
       await withSavingsGoalBalanceCheck(tx, walletId, goal.id, () =>
-        createMovementTransaction(tx, walletId, goal.id, data.type, movement),
+        createMovementTransaction(
+          tx,
+          walletId,
+          goal.id,
+          data.type,
+          movement,
+          userId,
+        ),
       );
     });
 

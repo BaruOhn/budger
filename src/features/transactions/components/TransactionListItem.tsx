@@ -1,5 +1,6 @@
 "use client";
 
+import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import { formatCurrency } from "@/lib/formatters";
 import { addsToWallet, isSavingsMovementType } from "@/lib/transaction-type";
@@ -32,11 +33,14 @@ export default function TransactionListItem({
   return (
     <li className="group relative bg-surface transition-colors hover:bg-surface-hover">
       <div className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 md:px-6">
-        <TransactionIcon
-          icon={transaction.icon}
-          color={transaction.categoryColor}
-          size={40}
-        />
+        {/* Ve sdílené peněžence mini avatar toho, kdo transakci přidal. */}
+        <AuthorBadge author={transaction.author}>
+          <TransactionIcon
+            icon={transaction.icon}
+            color={transaction.categoryColor}
+            size={40}
+          />
+        </AuthorBadge>
 
         <div className="min-w-0">
           {/* Tlačítko úpravy roztažené přes celý řádek. */}

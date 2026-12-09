@@ -2,6 +2,7 @@ import { CalendarDays } from "lucide-react";
 
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 
+import AuthorBadge from "@/components/ui/AuthorBadge";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
@@ -11,6 +12,7 @@ import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import type { RecordAuthor } from "@/lib/recordAuthor";
 
 import type { RecurrenceFrequency, RecurringTransactionStatus } from "../types";
 
@@ -32,6 +34,9 @@ export interface RecurringRowItem {
   endsAt: DateOnlyString | null;
   icon: CategoryIconId;
   color: string;
+
+  // Kdo plán přidal – jen ve sdílené peněžence (NEW-8 S4).
+  author: RecordAuthor | null;
 }
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
@@ -99,7 +104,9 @@ export default function RecurringRow({
       )}
     >
       <div className={cn("flex min-w-0 flex-1", "items-center gap-4")}>
-        <CategoryIcon icon={item.icon} color={item.color} size={40} />
+        <AuthorBadge author={item.author}>
+          <CategoryIcon icon={item.icon} color={item.color} size={40} />
+        </AuthorBadge>
 
         <div className="min-w-0 flex-1">
           {/* Tlačítko úpravy roztažené přes celý řádek. */}

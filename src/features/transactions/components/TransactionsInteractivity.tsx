@@ -151,6 +151,7 @@ export default function TransactionsInteractivity({
             amount: Math.abs(movementToEdit.rawAmount),
             rawDate: movementToEdit.date,
             dateLabel: "",
+            author: movementToEdit.author,
           }}
           onDelete={async () => {
             if (await handleDelete(movementToEdit.id)) {

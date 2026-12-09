@@ -1,3 +1,8 @@
+import {
+  isWalletShared,
+  RECORD_AUTHOR_SELECT,
+  toRecordAuthor,
+} from "@/lib/recordAuthor";
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
@@ -63,7 +68,7 @@ export async function getTransactionsPageData({
 }: GetTransactionsPageDataInput): Promise<TransactionsPageData> {
   await requireWalletAccess(walletId);
 
-  const [transactionsDb, formOptions] = await Promise.all([
+  const [transactionsDb, formOptions, isShared] = await Promise.all([
     prisma.transaction.findMany({
       where: {
         walletId,
@@ -84,10 +89,14 @@ export async function getTransactionsPageData({
         budgetExclusions: { select: { budgetId: true } },
 
         savingsGoal: { select: { name: true, deletedAt: true } },
+
+        createdBy: RECORD_AUTHOR_SELECT,
       },
     }),
 
     getAddTransactionFormOptions(walletId),
+
+    isWalletShared(walletId),
   ]);
 
   const groupsMap = new Map<string, TransactionGroup>();
@@ -125,6 +134,8 @@ export async function getTransactionsPageData({
       excludedBudgetIds: transaction.budgetExclusions.map(
         (exclusion) => exclusion.budgetId,
       ),
+
+      author: toRecordAuthor(transaction.createdBy, isShared),
     };
 
     let item: TransactionItem;

@@ -1,3 +1,4 @@
+import type { RecordAuthor } from "@/lib/recordAuthor";
 import type { TransactionTagOption } from "@/features/transactions/types";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
@@ -44,6 +45,9 @@ export interface RecurringTransaction {
    * Poslední povolený výskyt včetně.
    */
   endsAt: DateOnlyString | null;
+
+  // Kdo záznam přidal – jen ve sdílené peněžence (NEW-8 S4).
+  author: RecordAuthor | null;
 }
 
 export interface CategorySelectOption {
@@ -112,6 +116,9 @@ export interface RecurringDeposit {
   anchorDate: DateOnlyString;
   nextDate: DateOnlyString;
   endsAt: DateOnlyString | null;
+
+  // Kdo záznam přidal – jen ve sdílené peněžence (NEW-8 S4).
+  author: RecordAuthor | null;
 }
 
 // Cíl ve výběru okna pravidelného vkladu.

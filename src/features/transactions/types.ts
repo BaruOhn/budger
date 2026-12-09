@@ -1,3 +1,4 @@
+import type { RecordAuthor } from "@/lib/recordAuthor";
 import type { DateOnlyString } from "@/lib/dateOnly";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
@@ -42,6 +43,9 @@ interface TransactionItemBase {
   tagIds: string[];
 
   excludedBudgetIds: string[];
+
+  // Kdo záznam přidal – jen ve sdílené peněžence (NEW-8 S4).
+  author: RecordAuthor | null;
 }
 
 // Příjem nebo výdaj s kategorií.

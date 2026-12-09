@@ -899,6 +899,20 @@ async function main() {
         },
       });
 
+      /*
+       * Autorem všech demo záznamů je demo uživatel (NEW-8 S4) – jedním
+       * dotazem na tabulku místo doplňování do každého vytvoření.
+       */
+      const authored = {
+        where: { walletId: wallet.id },
+        data: { createdById: user.id },
+      };
+
+      await tx.transaction.updateMany(authored);
+      await tx.recurringTransaction.updateMany(authored);
+      await tx.budget.updateMany(authored);
+      await tx.savingsGoal.updateMany(authored);
+
       const transactionCount = await tx.transaction.count({
         where: { walletId: wallet.id },
       });

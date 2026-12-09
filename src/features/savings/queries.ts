@@ -1,3 +1,8 @@
+import {
+  isWalletShared,
+  RECORD_AUTHOR_SELECT,
+  toRecordAuthor,
+} from "@/lib/recordAuthor";
 import { prisma } from "@/lib/prisma";
 import { roundMoneyAmount } from "@/lib/amount";
 import { toNumber } from "@/lib/decimal";
@@ -244,8 +249,16 @@ export async function getSavingsGoalDetail(
 
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
 
-    select: { id: true, type: true, amount: true, date: true },
+    select: {
+      id: true,
+      type: true,
+      amount: true,
+      date: true,
+      createdBy: RECORD_AUTHOR_SELECT,
+    },
   });
+
+  const isShared = await isWalletShared(walletId);
 
   const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
     day: "numeric",
@@ -297,6 +310,7 @@ export async function getSavingsGoalDetail(
       dateLabel: dayFormatter.format(movement.date),
       amount,
       rawDate,
+      author: toRecordAuthor(movement.createdBy, isShared),
     });
   });
 

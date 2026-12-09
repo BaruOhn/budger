@@ -33,6 +33,7 @@ function item(
     tagIds: [],
     excludedBudgetIds: [],
     savingsGoalName: null,
+    author: null,
     ...overrides,
   };
 }

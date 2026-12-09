@@ -31,6 +31,9 @@ export async function withdrawAndDeleteSavingsGoal(
   walletId: string,
   goalId: string,
   withdrawSaved: boolean,
+
+  // Kdo cíl maže – je autorem výběru (NEW-8 S4).
+  createdById: string,
 ): Promise<number> {
   const goal = await tx.savingsGoal.findFirst({
     where: { id: goalId, walletId, deletedAt: null },
@@ -83,6 +86,7 @@ export async function withdrawAndDeleteSavingsGoal(
         data: {
           walletId,
           savingsGoalId: goal.id,
+          createdById,
           type: "withdrawal",
           amount: saved,
           date,

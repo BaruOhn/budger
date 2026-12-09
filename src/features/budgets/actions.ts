@@ -116,7 +116,8 @@ function revalidateBudgetViews(walletId: string, budgetId?: string): void {
 
 export async function createBudget(walletId: string, data: CreateBudgetInput) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor nového záznamu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     const name = normalizeBudgetName(data.name);
 
@@ -139,6 +140,8 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
       return tx.budget.create({
         data: {
           walletId,
+
+          createdById: userId,
 
           name,
 
@@ -403,7 +406,8 @@ export async function carryOverBudget(
   month: MonthKey,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor nového záznamu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     const period = requireHistoryPeriod(month);
 
@@ -498,6 +502,7 @@ export async function carryOverBudget(
       const budget = await tx.budget.create({
         data: {
           walletId,
+          createdById: userId,
           name: item.name,
           totalAmount: item.totalAmount,
           startDate: period.start,

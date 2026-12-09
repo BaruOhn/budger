@@ -30,6 +30,9 @@ interface DuePlan {
   // Cíl pravidelného vkladu (SAV-6); u příjmu a výdaje null.
   savingsGoalId: string | null;
   tagIds: string[];
+
+  // Autor plánu – vytvořené transakce dostanou stejného (NEW-8 S4).
+  createdById: string | null;
 }
 
 /**
@@ -83,6 +86,7 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
                    */
                   walletId: plan.walletId,
                   savingsGoalId: plan.savingsGoalId,
+                  createdById: plan.createdById,
                   amount: plan.amount,
                   type: "deposit",
                   date: scheduledDate,
@@ -90,6 +94,7 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
               : {
                   walletId: plan.walletId,
                   categoryId: plan.categoryId,
+                  createdById: plan.createdById,
                   amount: plan.amount,
                   type: plan.type,
                   date: scheduledDate,
@@ -156,6 +161,9 @@ export async function ensureUserRecurringTransactionsCurrent(
       walletId: true,
       categoryId: true,
       savingsGoalId: true,
+
+      // Vytvořené transakce mají autora plánu (NEW-8 S4).
+      createdById: true,
       tags: { select: { id: true } },
     },
   });

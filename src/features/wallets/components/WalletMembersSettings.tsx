@@ -226,21 +226,11 @@ export default function WalletMembersSettings({
                 )}
               </div>
 
-              <span
-                className={cn(
-                  BADGE_CLASS,
-                  member.role === "OWNER"
-                    ? "bg-primary-subtle text-primary"
-                    : "bg-surface-subtle text-foreground-muted",
-                )}
-              >
-                {member.role === "OWNER" && (
-                  <Crown size={12} aria-hidden="true" />
-                )}
-                {ROLE_LABELS[member.role]}
-              </span>
-
-              {/* Správa členů jen pro vlastníka a jen u ostatních. */}
+              {/*
+               * Správa členů jen pro vlastníka a jen u ostatních. Ikony
+               * jsou vlevo od štítku role, aby štítky všech řádků stály
+               * zarovnané u pravého okraje.
+               */}
               {isOwner && !member.isCurrentUser && (
                 <div className="flex shrink-0 items-center">
                   <button
@@ -266,6 +256,20 @@ export default function WalletMembersSettings({
                   </button>
                 </div>
               )}
+
+              <span
+                className={cn(
+                  BADGE_CLASS,
+                  member.role === "OWNER"
+                    ? "bg-primary-subtle text-primary"
+                    : "bg-surface-subtle text-foreground-muted",
+                )}
+              >
+                {member.role === "OWNER" && (
+                  <Crown size={12} aria-hidden="true" />
+                )}
+                {ROLE_LABELS[member.role]}
+              </span>
             </li>
           ))}
         </ul>

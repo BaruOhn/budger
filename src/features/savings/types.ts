@@ -1,3 +1,4 @@
+import type { RecordAuthor } from "@/lib/recordAuthor";
 import type { DateOnlyString } from "@/lib/dateOnly";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
@@ -50,6 +51,9 @@ export interface SavingsContributionItem {
    * Používá se při následné editaci.
    */
   rawDate: DateOnlyString;
+
+  // Kdo záznam přidal – jen ve sdílené peněžence (NEW-8 S4).
+  author: RecordAuthor | null;
 }
 
 export interface SavingsContributionGroup {

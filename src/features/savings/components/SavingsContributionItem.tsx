@@ -1,3 +1,4 @@
+import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatCurrency } from "@/lib/formatters";
@@ -33,11 +34,13 @@ export default function SavingsContributionItem({
     <li className="group relative bg-surface transition-colors hover:bg-surface-hover">
       <div className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 md:px-6">
         {/* Stejná ikona jako u vkladů a výběrů v seznamu Transakcí. */}
-        <CategoryIcon
-          icon={SAVINGS_MOVEMENT_ICON}
-          color={SAVINGS_MOVEMENT_COLOR}
-          size={40}
-        />
+        <AuthorBadge author={item.author}>
+          <CategoryIcon
+            icon={SAVINGS_MOVEMENT_ICON}
+            color={SAVINGS_MOVEMENT_COLOR}
+            size={40}
+          />
+        </AuthorBadge>
 
         <div className="min-w-0">
           {/* Tlačítko úpravy roztažené přes celý řádek. */}

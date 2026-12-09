@@ -242,7 +242,8 @@ export async function createRecurringTransaction(
   data: SaveRecurringTransactionInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor nového záznamu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     const validated = validateInput(data);
 
@@ -274,6 +275,8 @@ export async function createRecurringTransaction(
           walletId,
 
           name: validated.name,
+
+          createdById: userId,
 
           amount: validated.amount,
 
@@ -646,7 +649,8 @@ export async function createRecurringDeposit(
   data: SaveRecurringDepositInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor nového záznamu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     const validated = validateDepositInput(data);
 
@@ -665,6 +669,7 @@ export async function createRecurringDeposit(
         data: {
           walletId,
           name: goalName,
+          createdById: userId,
           amount: validated.amount,
           type: "deposit",
           frequency: validated.frequency,

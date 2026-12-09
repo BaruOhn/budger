@@ -1,4 +1,9 @@
 import {
+  isWalletShared,
+  RECORD_AUTHOR_SELECT,
+  toRecordAuthor,
+} from "@/lib/recordAuthor";
+import {
   parseTransactionKind,
   parseTransactionType,
 } from "@/lib/transaction-type";
@@ -281,6 +286,8 @@ export async function getPendingTransactionImports(
 ): Promise<PendingTransactionImport[]> {
   await requireWalletAccess(walletId);
 
+  const isShared = await isWalletShared(walletId);
+
   const imports = await prisma.transactionImport.findMany({
     where: { walletId, status: "pending" },
 
@@ -294,6 +301,8 @@ export async function getPendingTransactionImports(
       createdAt: true,
 
       _count: { select: { rows: true } },
+
+      createdBy: RECORD_AUTHOR_SELECT,
     },
   });
 
@@ -305,5 +314,7 @@ export async function getPendingTransactionImports(
     createdAt: importBatch.createdAt.toISOString(),
 
     rowCount: importBatch._count.rows,
+
+    author: toRecordAuthor(importBatch.createdBy, isShared),
   }));
 }

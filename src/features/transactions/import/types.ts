@@ -1,3 +1,4 @@
+import type { RecordAuthor } from "@/lib/recordAuthor";
 import type { Prisma } from "@prisma/client";
 
 import type { DateOnlyString } from "@/lib/dateOnly";
@@ -105,6 +106,9 @@ export interface PendingTransactionImport {
   fileName: string;
   createdAt: string;
   rowCount: number;
+
+  // Kdo import nahrál – jen ve sdílené peněžence (NEW-8 S4).
+  author: RecordAuthor | null;
 }
 
 export interface ImportReviewData {

@@ -87,7 +87,8 @@ export async function createTransaction(
   data: SaveTransactionInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor nového záznamu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     const validated = validateTransactionInput(data);
 
@@ -100,6 +101,8 @@ export async function createTransaction(
 
       const transaction = await tx.transaction.create({
         data: {
+          createdById: userId,
+
           amount: validated.amount,
 
           type: validated.type,

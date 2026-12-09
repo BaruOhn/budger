@@ -1,3 +1,8 @@
+import {
+  isWalletShared,
+  RECORD_AUTHOR_SELECT,
+  toRecordAuthor,
+} from "@/lib/recordAuthor";
 import { hasCategory, parseTransactionType } from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
@@ -38,6 +43,8 @@ export async function getRecurringPageData(
 ): Promise<RecurringPageData> {
   await requireWalletAccess(walletId);
 
+  const isShared = await isWalletShared(walletId);
+
   const [itemsDb, categoriesDb, tagsDb] = await Promise.all([
     // Jen příjmy a výdaje; pravidelné vklady jsou ve Spoření (SAV-6).
     prisma.recurringTransaction.findMany({
@@ -62,6 +69,8 @@ export async function getRecurringPageData(
         category: { select: { name: true, icon: true, color: true } },
 
         tags: { select: { id: true } },
+
+        createdBy: RECORD_AUTHOR_SELECT,
       },
     }),
 
@@ -117,6 +126,8 @@ export async function getRecurringPageData(
         nextDate: utcDateToDateOnly(item.nextDate),
 
         endsAt: item.endsAt ? utcDateToDateOnly(item.endsAt) : null,
+
+        author: toRecordAuthor(item.createdBy, isShared),
       };
     });
 
@@ -155,6 +166,8 @@ export async function getRecurringDepositsPageData(
 ): Promise<RecurringDepositsPageData> {
   await requireWalletAccess(walletId);
 
+  const isShared = await isWalletShared(walletId);
+
   const [plansDb, goalsDb] = await Promise.all([
     prisma.recurringTransaction.findMany({
       where: { walletId, savingsGoal: { deletedAt: null } },
@@ -173,6 +186,8 @@ export async function getRecurringDepositsPageData(
         savingsGoal: {
           select: { id: true, name: true, icon: true, color: true },
         },
+
+        createdBy: RECORD_AUTHOR_SELECT,
       },
     }),
 
@@ -209,6 +224,8 @@ export async function getRecurringDepositsPageData(
         anchorDate: utcDateToDateOnly(plan.anchorDate),
         nextDate: utcDateToDateOnly(plan.nextDate),
         endsAt: plan.endsAt ? utcDateToDateOnly(plan.endsAt) : null,
+
+        author: toRecordAuthor(plan.createdBy, isShared),
       },
     ];
   });

@@ -2,6 +2,9 @@ import { avatarDisplayColor, type AvatarColors } from "@/lib/avatarColors";
 import { cn } from "@/lib/utils";
 
 const SIZE_CLASS = {
+  // Mini avatar autora záznamu na ikoně řádku (NEW-8 S4).
+  xs: "size-5 text-[8px]",
+
   // Uživatelské menu (postranní menu, horní lišta).
   sm: "size-9 text-sm",
 

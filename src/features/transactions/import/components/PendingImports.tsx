@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 
 import { FileText } from "lucide-react";
 
+import AuthorBadge from "@/components/ui/AuthorBadge";
 import { useDialog } from "@/components/modals/DialogProvider";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -93,15 +94,18 @@ export function PendingImports({
         {imports.map((importBatch) => (
           <li
             key={importBatch.id}
-            className="flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6"
+            className="group flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6"
           >
             <div className="flex min-w-0 items-center gap-4">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
-              >
-                <FileText size={20} />
-              </span>
+              {/* Ve sdílené peněžence mini avatar toho, kdo import nahrál. */}
+              <AuthorBadge author={importBatch.author}>
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+                >
+                  <FileText size={20} />
+                </span>
+              </AuthorBadge>
 
               <div className="min-w-0">
                 <p className="truncate text-base font-bold text-foreground">

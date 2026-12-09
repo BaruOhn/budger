@@ -132,7 +132,8 @@ export async function createTransactionImport(
   formData: FormData,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor rozpracovaného importu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     const bankId = parseImportBankId(formData.get("bankId"));
 
@@ -226,6 +227,8 @@ export async function createTransactionImport(
       data: {
         walletId,
 
+        createdById: userId,
+
         bankId,
 
         fileName: file.name,
@@ -273,7 +276,8 @@ export async function confirmTransactionImport(
   rows: ConfirmTransactionImportRowInput[],
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Autor nového záznamu (NEW-8 S4).
+    const { userId } = await requireWalletAccess(walletId);
 
     /*
      * Server nevěří klientskému payloadu,
@@ -396,7 +400,13 @@ export async function confirmTransactionImport(
           async () => {
             await requireWalletSavingsGoals(tx, walletId, savingsGoalIds);
 
-            await tx.transaction.createMany({ data: batch.transactions });
+            // Autorem importovaných transakcí je ten, kdo import potvrdil.
+            await tx.transaction.createMany({
+              data: batch.transactions.map((transaction) => ({
+                ...transaction,
+                createdById: userId,
+              })),
+            });
           },
         );
 
@@ -413,7 +423,10 @@ export async function confirmTransactionImport(
 
         if (batch.recurringTransactions.length > 0) {
           await tx.recurringTransaction.createMany({
-            data: batch.recurringTransactions,
+            data: batch.recurringTransactions.map((plan) => ({
+              ...plan,
+              createdById: userId,
+            })),
           });
 
           await tx.recurringTransactionOccurrence.createMany({
