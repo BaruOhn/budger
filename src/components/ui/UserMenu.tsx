@@ -25,6 +25,7 @@ import { useDismiss } from "@/components/ui/useDismiss";
 
 import TipSourcesAttribution from "@/features/tips/components/TipSourcesAttribution";
 
+import type { AvatarColors } from "@/lib/avatarColors";
 import { cn } from "@/lib/utils";
 
 // Jméno se načítá ze serveru (z databáze), ne ze session v JWT,
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 export interface UserMenuUser {
   name: string | null;
   email: string | null;
+  avatarColors: AvatarColors | null;
 }
 
 interface UserMenuProps {
@@ -143,7 +145,12 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
           isOpen ? "bg-primary-subtle" : "hover:bg-surface-hover",
         )}
       >
-        <UserAvatar decorative name={user.name} email={user.email} />
+        <UserAvatar
+          decorative
+          name={user.name}
+          email={user.email}
+          colors={user.avatarColors}
+        />
 
         {isSidebar && !collapsed && (
           <>

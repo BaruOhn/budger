@@ -1,3 +1,4 @@
+import { avatarDisplayColor, type AvatarColors } from "@/lib/avatarColors";
 import { cn } from "@/lib/utils";
 
 const SIZE_CLASS = {
@@ -37,6 +38,7 @@ export default function UserAvatar({
   email,
   size = "sm",
   decorative = false,
+  colors = null,
 }: {
   name: string | null;
   email: string | null;
@@ -44,6 +46,13 @@ export default function UserAvatar({
 
   // Uvnitř tlačítka s vlastním popiskem čtečka avatar přeskočí.
   decorative?: boolean;
+
+  /*
+   * Barvy, které si uživatel vybral v Profilu (NEW-8 S1). Vykreslují se
+   * přes `avatarDisplayColor`, takže odpovídají vzorkům ve výběru.
+   * Bez nich výchozí fialová podle motivu.
+   */
+  colors?: AvatarColors | null;
 }) {
   const initials = getInitials(name, email);
 
@@ -52,9 +61,18 @@ export default function UserAvatar({
       {...(decorative
         ? { "aria-hidden": true }
         : { role: "img", "aria-label": `Iniciály uživatele ${initials}` })}
+      style={
+        colors
+          ? {
+              backgroundColor: avatarDisplayColor(colors.background),
+              color: avatarDisplayColor(colors.text),
+            }
+          : undefined
+      }
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full",
-        "bg-avatar font-black text-avatar-foreground",
+        "flex shrink-0 items-center justify-center rounded-full font-black",
+        "transition-colors",
+        !colors && "bg-avatar text-avatar-foreground",
         SIZE_CLASS[size],
       )}
     >

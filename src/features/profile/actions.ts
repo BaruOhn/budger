@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { requireUserId } from "@/lib/auth-utils";
+import { parseAvatarColors, type AvatarColors } from "@/lib/avatarColors";
 
 import {
   parseEmail,
@@ -77,6 +78,28 @@ export async function updateProfile(input: UpdateProfileInput) {
 
       throw error;
     }
+
+    revalidateProfile();
+  });
+}
+
+/**
+ * Uloží barvy avatara (NEW-8 S1); `null` vrátí výchozí avatar.
+ * Avatar je i v menu (společný layout), proto obnova celého layoutu.
+ */
+export async function updateAvatarColors(colors: AvatarColors | null) {
+  return runAction(async () => {
+    const userId = await requireUserId();
+
+    const parsed = parseAvatarColors(colors);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        avatarColor: parsed?.background ?? null,
+        avatarTextColor: parsed?.text ?? null,
+      },
+    });
 
     revalidateProfile();
   });

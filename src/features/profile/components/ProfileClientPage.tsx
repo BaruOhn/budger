@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, Mail, Trash2 } from "lucide-react";
+import { CalendarDays, Mail, Pencil, Trash2 } from "lucide-react";
 
 import { signOut } from "next-auth/react";
 
@@ -16,6 +16,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { formatUserName } from "@/lib/userName";
 import { cn } from "@/lib/utils";
 
+import AvatarColorsModal from "./AvatarColorsModal";
 import ChangePasswordForm from "./ChangePasswordForm";
 import ProfileForm from "./ProfileForm";
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -36,6 +37,13 @@ export default function ProfileClientPage({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const [deletePassword, setDeletePassword] = useState("");
+
+  // Uložené barvy avatara; mění je okno otevřené tužkou u avatara.
+  const [avatarColors, setAvatarColors] = useState(initialData.avatarColors);
+
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+
+  const avatarName = formatUserName(initialData);
 
   const fullName =
     [initialData.firstName, initialData.lastName]
@@ -64,11 +72,34 @@ export default function ProfileClientPage({
 
       {/* Identita: bez ozdob, jako ostatní karty (PR1). */}
       <Card edge="bleed" className="flex items-center gap-5">
-        <UserAvatar
-          size="lg"
-          name={formatUserName(initialData)}
-          email={initialData.email}
-        />
+        {/*
+         * Tužka v rohu avatara otevře úpravu barev (NEW-8 S1) – je vidět
+         * hned, uživatel ji nemusí hledat v dalších sekcích.
+         */}
+        <div className="relative shrink-0">
+          <UserAvatar
+            size="lg"
+            name={avatarName}
+            email={initialData.email}
+            colors={avatarColors}
+          />
+
+          <button
+            type="button"
+            onClick={() => setIsAvatarModalOpen(true)}
+            aria-label="Upravit barvy avatara"
+            title="Upravit barvy avatara"
+            className={cn(
+              "absolute -bottom-1 -right-1 flex size-7 items-center justify-center",
+              "rounded-full border-2 border-surface bg-surface-subtle text-foreground-muted",
+              "transition-[background-color,color,transform]",
+              "hover:bg-surface-hover hover:text-foreground active:scale-95",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            )}
+          >
+            <Pencil size={13} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        </div>
 
         <div className="min-w-0 flex-1">
           <h2 className={cn(HEADING.card, "truncate")}>{fullName}</h2>
@@ -87,6 +118,16 @@ export default function ProfileClientPage({
           </div>
         </div>
       </Card>
+
+      {isAvatarModalOpen && (
+        <AvatarColorsModal
+          name={avatarName}
+          email={initialData.email}
+          savedColors={avatarColors}
+          onClose={() => setIsAvatarModalOpen(false)}
+          onSaved={setAvatarColors}
+        />
+      )}
 
       <ProfileForm initialData={initialData} />
 

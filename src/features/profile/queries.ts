@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
+import { toAvatarColors } from "@/lib/avatarColors";
 import { formatUserName } from "@/lib/userName";
 
 import type { UserProfileData } from "./types";
@@ -10,7 +11,14 @@ export async function getUserProfile(): Promise<UserProfileData> {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { firstName: true, lastName: true, email: true, createdAt: true },
+    select: {
+      firstName: true,
+      lastName: true,
+      email: true,
+      createdAt: true,
+      avatarColor: true,
+      avatarTextColor: true,
+    },
   });
 
   if (!user) {
@@ -23,23 +31,33 @@ export async function getUserProfile(): Promise<UserProfileData> {
     lastName: user.lastName ?? "",
     email: user.email ?? "",
     memberSince: user.createdAt.toISOString(),
+    avatarColors: toAvatarColors(user.avatarColor, user.avatarTextColor),
   };
 }
 
 /**
- * Jméno a e-mail pro uživatelské menu. Čte se z databáze,
- * aby se po úpravě profilu hned ukázalo nové jméno.
+ * Jméno, e-mail a barvy avatara pro uživatelské menu. Čte se
+ * z databáze, aby se po úpravě profilu hned ukázaly nové údaje.
  */
 export async function getUserMenuData(): Promise<UserMenuUser> {
   const userId = await requireUserId();
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { firstName: true, lastName: true, email: true },
+    select: {
+      firstName: true,
+      lastName: true,
+      email: true,
+      avatarColor: true,
+      avatarTextColor: true,
+    },
   });
 
   return {
     name: user ? formatUserName(user) : null,
     email: user?.email ?? null,
+    avatarColors: user
+      ? toAvatarColors(user.avatarColor, user.avatarTextColor)
+      : null,
   };
 }

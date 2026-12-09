@@ -13,6 +13,13 @@ interface ColorPickerProps {
   // V dílčím pohledu okna nadpis „Barva“ nahrazuje nadpis okna.
   legendHidden?: boolean;
   disabled?: boolean;
+
+  /*
+   * Barvy navíc za paletou (písmo avatara: tmavá a světlá). Zobrazí se
+   * přesně, bez ztmavení pro světlý motiv, a s jemným obrysem – světlá
+   * by jinak na světlém podkladu splynula (a tmavá na tmavém).
+   */
+  extraColors?: readonly { value: string; name: string }[];
 }
 
 export function ColorPicker({
@@ -21,7 +28,23 @@ export function ColorPicker({
   label = "Barva",
   legendHidden = false,
   disabled = false,
+  extraColors = [],
 }: ColorPickerProps) {
+  const options = [
+    ...DEFAULT_COLORS.map((color) => ({
+      value: color,
+      name: getColorName(color),
+      display: displayColor(color),
+      outlined: false,
+    })),
+    ...extraColors.map((color) => ({
+      value: color.value,
+      name: color.name,
+      display: color.value,
+      outlined: true,
+    })),
+  ];
+
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
       <legend
@@ -41,16 +64,16 @@ export function ColorPicker({
           gap-2
         "
       >
-        {DEFAULT_COLORS.map((itemColor) => {
-          const isSelected = value.toLowerCase() === itemColor.toLowerCase();
+        {options.map((option) => {
+          const isSelected = value.toLowerCase() === option.value.toLowerCase();
 
           return (
             <button
-              key={itemColor}
+              key={option.value}
               type="button"
-              onClick={() => onChange(itemColor)}
-              aria-label={getColorName(itemColor)}
-              title={getColorName(itemColor)}
+              onClick={() => onChange(option.value)}
+              aria-label={option.name}
+              title={option.name}
               aria-pressed={isSelected}
               className={cn(
                 "group",
@@ -79,10 +102,11 @@ export function ColorPicker({
             >
               <span
                 aria-hidden="true"
-                style={{ backgroundColor: displayColor(itemColor) }}
+                style={{ backgroundColor: option.display }}
                 className={cn(
                   "block size-8 rounded-full",
                   "transition-[transform,opacity]",
+                  option.outlined && "ring-1 ring-inset ring-border",
 
                   isSelected
                     ? "opacity-100"
