@@ -11,8 +11,19 @@ const SINCE = new Date("2026-12-09T12:00:00Z");
 const BEFORE = new Date("2026-12-08T12:00:00Z");
 const AFTER = new Date("2026-12-10T12:00:00Z");
 
+const link = (key: string) => ({
+  key,
+  label: key,
+  subtitle: "Jídlo",
+  icon: { kind: "budget" as const },
+  amount: null,
+  note: null,
+  href: `/w/${key}`,
+});
+
 const record = (overrides: Partial<NewsRecord>): NewsRecord => ({
   kind: "transaction",
+  link: link("t"),
   createdById: "marek",
   createdAt: AFTER,
   lastEditedById: null,
@@ -33,11 +44,10 @@ describe("summarizeWalletNews", () => {
       SINCE,
     );
 
-    assert.deepEqual(news, {
-      userId: "marek",
-      added: { transaction: 2, deposit: 1 },
-      edited: {},
-    });
+    assert.equal(news.userId, "marek");
+    assert.deepEqual(news.added, { transaction: 2, deposit: 1 });
+    assert.deepEqual(news.edited, {});
+    assert.equal(news.changes.length, 3);
   });
 
   it("úprava staršího záznamu se počítá tomu, kdo ho upravil", () => {
@@ -96,11 +106,39 @@ describe("summarizeWalletNews", () => {
   });
 });
 
+describe("seznam změn člena", () => {
+  it("přidané i upravené od nejnovější, s odkazem", () => {
+    const [news] = summarizeWalletNews(
+      [
+        record({
+          link: link("stary"),
+          createdById: "olga",
+          createdAt: BEFORE,
+          lastEditedById: "marek",
+          lastEditedAt: new Date("2026-12-11T08:00:00Z"),
+        }),
+        record({ link: link("novy"), createdAt: AFTER }),
+      ],
+      "olga",
+      SINCE,
+    );
+
+    assert.deepEqual(
+      news.changes.map(({ key, action, href }) => ({ key, action, href })),
+      [
+        { key: "stary", action: "edited", href: "/w/stary" },
+        { key: "novy", action: "added", href: "/w/novy" },
+      ],
+    );
+  });
+});
+
 describe("describeMemberNews", () => {
   it("věta s českými tvary v pevném pořadí druhů", () => {
     assert.equal(
       describeMemberNews({
         userId: "marek",
+        changes: [],
         added: { deposit: 1, transaction: 5 },
         edited: { budget: 2, recurringPayment: 1 },
       }),
@@ -110,7 +148,12 @@ describe("describeMemberNews", () => {
 
   it("jen úpravy", () => {
     assert.equal(
-      describeMemberNews({ userId: "marek", added: {}, edited: { goal: 3 } }),
+      describeMemberNews({
+        userId: "marek",
+        added: {},
+        edited: { goal: 3 },
+        changes: [],
+      }),
       "Upraveno: 3 cíle spoření.",
     );
   });

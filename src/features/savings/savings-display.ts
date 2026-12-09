@@ -52,7 +52,7 @@ export function savingsMovementSubtitle({
   return goalDeleted ? `${subtitle} · smazaný cíl` : subtitle;
 }
 
-const FREQUENCY_ADVERBS: Record<RecurrenceFrequency, string> = {
+export const FREQUENCY_ADVERBS: Record<RecurrenceFrequency, string> = {
   daily: "denně",
   weekly: "týdně",
   monthly: "měsíčně",

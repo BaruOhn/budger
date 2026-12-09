@@ -4,13 +4,14 @@ import { useEffect, useRef } from "react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 
+import { EDIT_QUERY_PARAM } from "@/lib/editLink";
+
 /*
  * Odkaz přímo na záznam (NEW-8 S5 B): `?upravit=<id>` na stránce se
  * seznamem otevře okno úpravy daného záznamu – např. z karty novinek
  * na Přehledu. Parametr se po otevření z adresy odebere (replaceState,
  * bez nového načtení), aby obnovení stránky okno neotevíralo znovu.
  */
-export const EDIT_QUERY_PARAM = "upravit";
 
 export function useOpenFromUrl<TItem extends { id: string }>(
   items: readonly TItem[],

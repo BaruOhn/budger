@@ -1,3 +1,4 @@
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import { pluralize } from "@/lib/formatters";
 
 /*
@@ -18,8 +19,42 @@ export type NewsRecordKind =
   | "recurringPayment"
   | "recurringDeposit";
 
+/*
+ * Ikona řádku změny: ikona kategorie nebo cíle v jejich barvě (jako
+ * v seznamu transakcí), u rozpočtu jednotná ikona rozpočtu.
+ */
+export type NewsIcon =
+  { kind: "category"; id: CategoryIconId; color: string } | { kind: "budget" };
+
+/*
+ * Částka řádku a její barva jako v seznamu transakcí: příjem zeleně
+ * s „+“, výdaj „−“, pohyb spoření v barvě spoření; částka rozpočtu
+ * a cíle bez znaménka.
+ */
+export interface NewsAmount {
+  value: number;
+  tone: "income" | "expense" | "savings" | "neutral";
+}
+
+// Co se o záznamu ukáže v rozbaleném seznamu a kam vede odkaz.
+export interface NewsRecordLink {
+  // Klíč položky v seznamu (druh + ID záznamu).
+  key: string;
+  label: string;
+
+  // Kategorie transakce, „Rozpočet“, „Cíl spoření“…
+  subtitle: string;
+  icon: NewsIcon;
+  amount: NewsAmount | null;
+
+  // Pod částkou: den transakce, u pravidelného plánu jak často.
+  note: string | null;
+  href: string;
+}
+
 export interface NewsRecord {
   kind: NewsRecordKind;
+  link: NewsRecordLink;
   createdById: string | null;
   createdAt: Date;
   lastEditedById: string | null;
@@ -49,10 +84,19 @@ const KIND_ORDER = Object.keys(KIND_WORDS) as NewsRecordKind[];
 
 type KindCounts = Partial<Record<NewsRecordKind, number>>;
 
+// Jedna změna v rozbaleném seznamu člena (NEW-8 S5 B2).
+export interface NewsChange extends NewsRecordLink {
+  action: "added" | "edited";
+  at: Date;
+}
+
 export interface MemberNews {
   userId: string;
   added: KindCounts;
   edited: KindCounts;
+
+  // Jednotlivé změny od nejnovější – položky rozbaleného seznamu.
+  changes: NewsChange[];
 }
 
 const increment = (counts: KindCounts, kind: NewsRecordKind) => {
@@ -77,7 +121,7 @@ export function summarizeWalletNews(
     let news = byMember.get(userId);
 
     if (!news) {
-      news = { userId, added: {}, edited: {} };
+      news = { userId, added: {}, edited: {}, changes: [] };
       byMember.set(userId, news);
     }
 
@@ -88,7 +132,14 @@ export function summarizeWalletNews(
     const isNew = record.createdAt > since;
 
     if (isNew && record.createdById && record.createdById !== currentUserId) {
-      increment(memberNews(record.createdById).added, record.kind);
+      const news = memberNews(record.createdById);
+
+      increment(news.added, record.kind);
+      news.changes.push({
+        ...record.link,
+        action: "added",
+        at: record.createdAt,
+      });
     }
 
     if (
@@ -98,11 +149,26 @@ export function summarizeWalletNews(
       record.lastEditedById &&
       record.lastEditedById !== currentUserId
     ) {
-      increment(memberNews(record.lastEditedById).edited, record.kind);
+      const news = memberNews(record.lastEditedById);
+
+      increment(news.edited, record.kind);
+      news.changes.push({
+        ...record.link,
+        action: "edited",
+        at: record.lastEditedAt,
+      });
     }
   }
 
-  return [...byMember.values()];
+  const members = [...byMember.values()];
+
+  for (const news of members) {
+    news.changes.sort(
+      (first, second) => second.at.getTime() - first.at.getTime(),
+    );
+  }
+
+  return members;
 }
 
 function describeCounts(counts: KindCounts): string {
