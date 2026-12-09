@@ -5,6 +5,8 @@ import { formatUserName } from "@/lib/userName";
 
 import type { WalletRole } from "@prisma/client";
 
+import { MAX_WALLET_MEMBERS } from "./invite-token";
+
 // Člen peněženky v záložce Nastavení › Členové (NEW-8 S2b).
 export interface WalletMemberView {
   userId: string;
@@ -23,6 +25,9 @@ export interface WalletMembersData {
 
   // Role přihlášeného uživatele – podle ní se nabízí správa členů.
   currentRole: WalletRole;
+
+  // Nejvýš lidí v peněžence (NEW-8 S3) – nad limit pozvat nejde.
+  maxMembers: number;
 }
 
 /**
@@ -55,6 +60,7 @@ export async function getWalletMembers(
 
   return {
     currentRole: role,
+    maxMembers: MAX_WALLET_MEMBERS,
     members: members.map((member) => ({
       userId: member.user.id,
       name: formatUserName(member.user),

@@ -46,6 +46,10 @@ model User {
   // Soukromé konverzace s asistentem (každý člen vidí jen svoje).
   assistantConversations AssistantConversation[]
 
+  // Pozvánky do peněženek, které uživatel vytvořil a přijal (NEW-8 S3).
+  walletInvitesCreated WalletInvite[] @relation("WalletInvitesCreated")
+  walletInvitesUsed    WalletInvite[] @relation("WalletInvitesUsed")
+
   // Naposledy otevřená peněženka – otevře se po přihlášení a na adrese /.
   lastWalletId String?
   lastWallet   Wallet? @relation("LastWallet", fields: [lastWalletId], references: [id], onDelete: SetNull)
@@ -81,6 +85,9 @@ model Wallet {
 
   // Vlastník a členové (NEW-8); vlastník je právě jeden.
   members WalletMember[]
+
+  // Pozvánky QR kódem (NEW-8 S3).
+  invites WalletInvite[]
 
   // Uživatelé, kteří mají tuto peněženku jako naposledy otevřenou.
   lastUsedBy User[] @relation("LastWallet")
@@ -122,6 +129,35 @@ model WalletMember {
 
   @@id([walletId, userId])
   @@index([userId])
+}
+
+/*
+ * Pozvánka do peněženky (NEW-8 S3, rozhodnutí 31): QR kód s odkazem,
+ * jednorázová a platná 24 hodin. Jako odkaz pro obnovu hesla: veřejné
+ * `id` a tajný klíč, z něhož se ukládá jen SHA-256 hash.
+ */
+model WalletInvite {
+  id      String @id @default(cuid())
+  keyHash String
+
+  walletId String
+  wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  // Kdo pozval – ukáže se na stránce pozvánky.
+  createdById String
+  createdBy   User   @relation("WalletInvitesCreated", fields: [createdById], references: [id], onDelete: Cascade)
+
+  expiresAt DateTime
+
+  // Použitá pozvánka (jednorázová) – kdo a kdy ji přijal.
+  usedAt   DateTime?
+  usedById String?
+  usedBy   User?     @relation("WalletInvitesUsed", fields: [usedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([walletId])
+  @@index([expiresAt])
 }
 
 model Category {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
@@ -9,10 +9,21 @@ import HeroCopy from "@/features/auth/components/HeroCopy";
 import AuthModal from "@/features/auth/components/AuthModal";
 import FinanceTexture from "@/components/ui/FinanceTexture";
 import Brand from "@/components/ui/Brand";
+import { parseReturnPath, RETURN_PATH_PARAM } from "@/lib/return-path";
 
 type AuthMode = "login" | "register" | null;
 
-export default function LoginPage() {
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  /*
+   * Z odkazu pozvánky do peněženky (NEW-8 S3) se po přihlášení nebo
+   * registraci vrátí na pozvánku; jiná adresa se zahodí (open redirect).
+   */
+  const returnPath = parseReturnPath(use(searchParams)[RETURN_PATH_PARAM]);
+
   const [authMode, setAuthMode] = useState<AuthMode>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -68,7 +79,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      router.push(returnPath ?? "/");
       router.refresh();
       return;
     }
@@ -96,7 +107,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/");
+    router.push(returnPath ?? "/");
     router.refresh();
   };
 
@@ -143,6 +154,13 @@ export default function LoginPage() {
             onLogin={() => openAuth("login")}
           />
         </div>
+
+        {returnPath && (
+          <p className="mx-auto mt-6 max-w-md rounded-3xl bg-info-subtle px-5 py-3 text-center text-sm font-bold text-info">
+            Máš pozvánku do sdílené peněženky. Přihlas se, nebo si vytvoř účet –
+            pak ji přijmeš.
+          </p>
+        )}
 
         <div aria-hidden="true" className="min-h-6 flex-[1.6]" />
       </div>

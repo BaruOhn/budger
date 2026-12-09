@@ -12,6 +12,11 @@ import {
   createContentSecurityPolicy,
   createNonce,
 } from "@/lib/content-security-policy";
+import {
+  isInvitePath,
+  parseReturnPath,
+  RETURN_PATH_PARAM,
+} from "@/lib/return-path";
 
 // Cesty, které jsou veřejné a nevyžadují přihlášení
 const publicRoutes = ["/login", "/forgot-password", "/reset-password"];
@@ -24,12 +29,32 @@ export default auth((req) => {
 
   // Pokud uživatel NENÍ přihlášený a snaží se jít na chráněnou stránku
   if (!isLoggedIn && !isPublicRoute) {
-    return NextResponse.redirect(new URL("/login", nextUrl));
+    const loginUrl = new URL("/login", nextUrl);
+
+    /*
+     * Z pozvánky do peněženky (NEW-8 S3) se po přihlášení nebo
+     * registraci vrátí zpět – i s klíčem pozvánky.
+     */
+    if (isInvitePath(nextUrl.pathname)) {
+      loginUrl.searchParams.set(
+        RETURN_PATH_PARAM,
+        `${nextUrl.pathname}${nextUrl.search}`,
+      );
+    }
+
+    return NextResponse.redirect(loginUrl);
   }
 
-  // Přihlášeného uživatele vrátíme z /login rovnou do jeho poslední peněženky.
+  /*
+   * Přihlášeného uživatele vrátíme z /login rovnou do jeho poslední
+   * peněženky, nebo na pozvánku, ze které na přihlášení přišel.
+   */
   if (isLoggedIn && isPublicRoute) {
-    return NextResponse.redirect(new URL("/", nextUrl));
+    const returnPath = parseReturnPath(
+      nextUrl.searchParams.get(RETURN_PATH_PARAM),
+    );
+
+    return NextResponse.redirect(new URL(returnPath ?? "/", nextUrl));
   }
 
   /*

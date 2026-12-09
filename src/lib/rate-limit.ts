@@ -48,6 +48,11 @@ export const RATE_LIMITS = {
   // Ověření současného hesla v profilu (změna e-mailu, hesla, smazání účtu).
   passwordCheckPerUser: { limit: 10, windowSeconds: 15 * 60 },
 
+  // Pozvánky do peněženky (NEW-8): vytváření plní databázi, přijímání
+  // brání zkoušení klíčů (klíč je náhodný, limit je pojistka navíc).
+  walletInvitePerUser: { limit: 20, windowSeconds: 60 * 60 },
+  walletInviteAcceptPerUser: { limit: 20, windowSeconds: 15 * 60 },
+
   // Asistent: každá otázka zatěžuje (nebo platí) AI model.
   assistantPerUser: { limit: 15, windowSeconds: 5 * 60 },
   assistantPerUserDaily: { limit: 150, windowSeconds: 24 * 60 * 60 },

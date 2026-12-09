@@ -24,6 +24,7 @@
     "nodemailer": "^10.6.1",
     "papaparse": "^5.5.3",
     "pg": "^8.20.0",
+    "qrcode-generator": "2.0.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "tailwind-merge": "^3.5.0"

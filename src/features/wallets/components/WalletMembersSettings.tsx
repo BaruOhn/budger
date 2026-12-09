@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Crown, LogOut, UserMinus } from "lucide-react";
+import { Crown, LogOut, QrCode, UserMinus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
@@ -14,6 +14,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
+
+import WalletInviteModal from "./WalletInviteModal";
 
 import {
   leaveWallet,
@@ -62,6 +64,11 @@ export default function WalletMembersSettings({
   const isOwner = data.currentRole === "OWNER";
 
   const otherMembers = data.members.filter((member) => !member.isCurrentUser);
+
+  // Pozvánka do peněženky (NEW-8 S3); nejvýš `maxMembers` lidí.
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+
+  const isFull = data.members.length >= data.maxMembers;
 
   // Potvrzení, akce na serveru a obnovení stránky; chyba v okně.
   const run = async ({
@@ -165,6 +172,26 @@ export default function WalletMembersSettings({
       <section>
         <SectionHeading
           title="Členové"
+          action={
+            // Zvát může jen vlastník a jen do limitu členů (NEW-8 S3).
+            isOwner && (
+              <Button
+                size="sm"
+                type="button"
+                onClick={() => setIsInviteOpen(true)}
+                disabled={isFull}
+                title={
+                  isFull
+                    ? `Peněženka už má ${data.maxMembers} členů.`
+                    : undefined
+                }
+                className="w-auto gap-1.5 px-4"
+              >
+                <QrCode size={16} aria-hidden="true" />
+                Pozvat člena
+              </Button>
+            )
+          }
           className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
         />
 
@@ -250,7 +277,8 @@ export default function WalletMembersSettings({
               PAGE_GUTTER_RIGHT,
             )}
           >
-            Peněženku zatím s nikým nesdílíš.
+            Peněženku zatím s nikým nesdílíš. Pozvi další lidi QR kódem nebo
+            odkazem – nejvýš {data.maxMembers} včetně tebe.
           </p>
         )}
       </section>
@@ -285,6 +313,18 @@ export default function WalletMembersSettings({
             </Button>
           </Card>
         </section>
+      )}
+
+      {/* Po zavření obnovit seznam – někdo mohl pozvánku mezitím přijmout. */}
+      {isInviteOpen && (
+        <WalletInviteModal
+          walletId={walletId}
+          walletName={walletName}
+          onClose={() => {
+            setIsInviteOpen(false);
+            router.refresh();
+          }}
+        />
       )}
     </div>
   );
