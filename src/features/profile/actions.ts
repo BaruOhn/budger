@@ -147,10 +147,36 @@ export async function deleteAccount(currentPassword: string) {
       }
 
       /*
-       * Peněženky, které uživatel vlastní (NEW-8). Peněženka už není
-       * navázaná přímo na uživatele, smazání účtu ji proto kaskádou
-       * neodstraní – maže se výslovně. (Předání sdílené peněženky
-       * dalšímu členovi doplní krok S2b.)
+       * Sdílené peněženky, které uživatel vlastní, přejdou na nejdéle
+       * připojeného člena (NEW-8, rozhodnutí 31) – ostatním členům
+       * data zůstanou. Členství vlastníka se smaže dřív, než se člen
+       * stane vlastníkem: databáze nedovolí dva vlastníky ani na chvíli.
+       */
+      const successors = await tx.walletMember.findMany({
+        where: {
+          role: "MEMBER",
+          wallet: { members: { some: { userId, role: "OWNER" } } },
+        },
+        orderBy: { joinedAt: "asc" },
+        distinct: ["walletId"],
+        select: { walletId: true, userId: true },
+      });
+
+      for (const successor of successors) {
+        await tx.walletMember.delete({
+          where: { walletId_userId: { walletId: successor.walletId, userId } },
+        });
+
+        await tx.walletMember.update({
+          where: { walletId_userId: successor },
+          data: { role: "OWNER" },
+        });
+      }
+
+      /*
+       * Zbylé vlastněné peněženky nemají další členy a smažou se.
+       * Peněženka není navázaná přímo na uživatele, smazání účtu ji
+       * kaskádou neodstraní – maže se výslovně.
        */
       const ownedWallets = {
         members: { some: { userId, role: "OWNER" as const } },

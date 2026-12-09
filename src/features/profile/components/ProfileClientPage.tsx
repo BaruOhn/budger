@@ -45,6 +45,9 @@ export default function ProfileClientPage({
 
   const avatarName = formatUserName(initialData);
 
+  // Sdílené peněženky, které při smazání účtu přejdou na člena (NEW-8).
+  const sharedWalletNames = initialData.sharedOwnedWalletNames;
+
   const fullName =
     [initialData.firstName, initialData.lastName]
       .filter(Boolean)
@@ -146,8 +149,9 @@ export default function ProfileClientPage({
           className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm font-medium text-foreground-muted">
-            Smazáním účtu se trvale odstraní i všechny peněženky, transakce,
-            rozpočty a další data.
+            Smazáním účtu se trvale odstraní i tvoje peněženky, transakce,
+            rozpočty a další data. Sdílené peněženky, které vlastníš, přejdou na
+            dalšího člena.
           </p>
 
           <Button
@@ -177,6 +181,20 @@ export default function ProfileClientPage({
           <>
             Účet společně se všemi peněženkami, transakcemi, rozpočty a dalšími
             daty bude trvale odstraněn.{" "}
+            {/* Sdílené peněženky se nemažou – přejdou na člena (NEW-8). */}
+            {sharedWalletNames.length > 0 && (
+              <>
+                Výjimkou{" "}
+                {sharedWalletNames.length === 1
+                  ? "je sdílená peněženka"
+                  : "jsou sdílené peněženky"}{" "}
+                <strong className="text-foreground">
+                  {sharedWalletNames.join(", ")}
+                </strong>
+                : přejde na člena, který je v ní nejdéle, a ostatním členům
+                zůstane.{" "}
+              </>
+            )}
             <strong className="text-foreground">
               Tuto akci nelze vrátit zpět.
             </strong>

@@ -1,0 +1,295 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+
+import { useRouter } from "next/navigation";
+
+import { Crown, LogOut, UserMinus } from "lucide-react";
+
+import { useDialog } from "@/components/modals/DialogProvider";
+import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
+import { Button } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import SectionHeading from "@/components/ui/SectionHeading";
+import UserAvatar from "@/components/ui/UserAvatar";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { cn } from "@/lib/utils";
+
+import {
+  leaveWallet,
+  removeWalletMember,
+  transferWalletOwnership,
+} from "../member-actions";
+import type { WalletMemberView, WalletMembersData } from "../members";
+
+const ROLE_LABELS = { OWNER: "Vlastník", MEMBER: "Člen" } as const;
+
+const BADGE_CLASS =
+  "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold";
+
+// Kulaté tlačítko akce v řádku – stejné jako akce v hlavičce okna.
+const ROW_ACTION_CLASS = cn(
+  "relative z-10 flex size-10 shrink-0 items-center justify-center",
+  "rounded-full text-foreground-muted transition-[background-color,color,transform]",
+  "hover:bg-surface-hover hover:text-foreground active:scale-95",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+  "disabled:cursor-not-allowed disabled:opacity-40",
+);
+
+const memberLabel = (member: WalletMemberView) =>
+  member.name ?? member.email ?? "Uživatel";
+
+/**
+ * Záložka Nastavení › Členové (NEW-8 S2b, rozhodnutí 31): kdo má do
+ * peněženky přístup. Vlastník u členů předává vlastnictví a odebírá je,
+ * člen může peněženku opustit. Vidí ji každý člen.
+ */
+export default function WalletMembersSettings({
+  walletId,
+  walletName,
+  data,
+}: {
+  walletId: string;
+  walletName: string;
+  data: WalletMembersData;
+}) {
+  const router = useRouter();
+
+  const dialog = useDialog();
+
+  const [pending, setPending] = useState(false);
+
+  const isOwner = data.currentRole === "OWNER";
+
+  const otherMembers = data.members.filter((member) => !member.isCurrentUser);
+
+  // Potvrzení, akce na serveru a obnovení stránky; chyba v okně.
+  const run = async ({
+    confirm,
+    action,
+    errorTitle,
+    afterSuccess,
+  }: {
+    confirm: ConfirmDialogOptions;
+    action: () => ReturnType<typeof leaveWallet>;
+    errorTitle: string;
+    afterSuccess?: () => void;
+  }) => {
+    if (pending || !(await dialog.confirm(confirm))) {
+      return;
+    }
+
+    setPending(true);
+
+    const result = await action();
+
+    setPending(false);
+
+    if (!result.ok) {
+      await dialog.alert({
+        title: errorTitle,
+        description: result.error,
+        tone: "danger",
+      });
+
+      return;
+    }
+
+    if (afterSuccess) {
+      afterSuccess();
+    } else {
+      router.refresh();
+    }
+  };
+
+  const transfer = (member: WalletMemberView) =>
+    run({
+      confirm: {
+        title: "Předat vlastnictví?",
+        description: (
+          <>
+            Vlastníkem peněženky <Strong>{walletName}</Strong> bude{" "}
+            <Strong>{memberLabel(member)}</Strong>. Ty zůstaneš členem a
+            nastavení peněženky ani členy už měnit nebudeš.
+          </>
+        ),
+        confirmLabel: "Předat vlastnictví",
+        cancelLabel: "Ponechat",
+      },
+      action: () => transferWalletOwnership(walletId, member.userId),
+      errorTitle: "Vlastnictví se nepodařilo předat",
+    });
+
+  const remove = (member: WalletMemberView) =>
+    run({
+      confirm: {
+        title: "Odebrat člena?",
+        description: (
+          <>
+            <Strong>{memberLabel(member)}</Strong> ztratí přístup k peněžence{" "}
+            <Strong>{walletName}</Strong>. Transakce a další záznamy od tohoto
+            člena v peněžence zůstanou.
+          </>
+        ),
+        tone: "danger",
+        confirmLabel: "Odebrat",
+        cancelLabel: "Ponechat",
+      },
+      action: () => removeWalletMember(walletId, member.userId),
+      errorTitle: "Člena se nepodařilo odebrat",
+    });
+
+  const leave = () =>
+    run({
+      confirm: {
+        title: "Opustit peněženku?",
+        description: (
+          <>
+            Ztratíš přístup k peněžence <Strong>{walletName}</Strong>. Tvoje
+            záznamy v ní ostatním členům zůstanou. Zpátky se dostaneš jen s
+            novou pozvánkou.
+          </>
+        ),
+        tone: "danger",
+        confirmLabel: "Opustit peněženku",
+        cancelLabel: "Zůstat",
+      },
+      action: () => leaveWallet(walletId),
+      errorTitle: "Peněženku se nepodařilo opustit",
+      // Peněženka už není dostupná – domů (další peněženka).
+      afterSuccess: () => router.replace("/"),
+    });
+
+  return (
+    <div className="flex flex-col gap-8">
+      <section>
+        <SectionHeading
+          title="Členové"
+          className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+        />
+
+        <ul className="divide-y divide-border overflow-hidden rounded-l-3xl bg-surface">
+          {data.members.map((member) => (
+            <li
+              key={member.userId}
+              className="flex items-center gap-4 px-4 py-4 md:px-6"
+            >
+              <UserAvatar
+                name={member.name}
+                email={member.email}
+                colors={member.avatarColors}
+              />
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-bold text-foreground">
+                  {memberLabel(member)}
+                  {member.isCurrentUser && (
+                    <span className="font-semibold text-foreground-muted">
+                      {" "}
+                      (ty)
+                    </span>
+                  )}
+                </p>
+
+                {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
+                {member.name && member.email && (
+                  <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
+                    {member.email}
+                  </p>
+                )}
+              </div>
+
+              <span
+                className={cn(
+                  BADGE_CLASS,
+                  member.role === "OWNER"
+                    ? "bg-primary-subtle text-primary"
+                    : "bg-surface-subtle text-foreground-muted",
+                )}
+              >
+                {member.role === "OWNER" && (
+                  <Crown size={12} aria-hidden="true" />
+                )}
+                {ROLE_LABELS[member.role]}
+              </span>
+
+              {/* Správa členů jen pro vlastníka a jen u ostatních. */}
+              {isOwner && !member.isCurrentUser && (
+                <div className="flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    onClick={() => transfer(member)}
+                    disabled={pending}
+                    aria-label={`Předat vlastnictví: ${memberLabel(member)}`}
+                    title="Předat vlastnictví"
+                    className={ROW_ACTION_CLASS}
+                  >
+                    <Crown size={18} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => remove(member)}
+                    disabled={pending}
+                    aria-label={`Odebrat člena: ${memberLabel(member)}`}
+                    title="Odebrat z peněženky"
+                    className={cn(ROW_ACTION_CLASS, "hover:text-danger")}
+                  >
+                    <UserMinus size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {isOwner && otherMembers.length === 0 && (
+          <p
+            className={cn(
+              "mt-3 text-sm font-medium text-foreground-muted",
+              PAGE_GUTTER_RIGHT,
+            )}
+          >
+            Peněženku zatím s nikým nesdílíš.
+          </p>
+        )}
+      </section>
+
+      {/* Odchod jen pro člena – vlastník nejdřív předá vlastnictví. */}
+      {!isOwner && (
+        <section>
+          <SectionHeading
+            title="Opustit peněženku"
+            className="mb-0 min-h-15 py-4"
+          />
+
+          <Card
+            edge="bleed"
+            as="div"
+            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p className="text-sm font-medium text-foreground-muted">
+              Po odchodu peněženku ani její data neuvidíš. Tvoje záznamy v ní
+              ostatním členům zůstanou.
+            </p>
+
+            <Button
+              type="button"
+              variant="danger"
+              onClick={leave}
+              disabled={pending}
+              className="w-full shrink-0 gap-2 sm:w-auto"
+            >
+              <LogOut size={17} aria-hidden="true" />
+              Opustit peněženku
+            </Button>
+          </Card>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Strong({ children }: { children: ReactNode }) {
+  return <strong className="text-foreground">{children}</strong>;
+}

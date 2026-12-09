@@ -8,6 +8,12 @@ export interface UserProfileData {
 
   // Barvy avatara (NEW-8 S1); null = výchozí avatar.
   avatarColors: AvatarColors | null;
+
+  /*
+   * Názvy sdílených peněženek, které uživatel vlastní – při smazání
+   * účtu přejdou na nejdéle připojeného člena (NEW-8), okno to uvede.
+   */
+  sharedOwnedWalletNames: string[];
 }
 
 export interface UpdateProfileInput {

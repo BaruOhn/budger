@@ -25,6 +25,9 @@ export interface WalletData {
   name: string;
   color: string;
   balance: number;
+
+  // Peněženka má víc členů než jednoho (NEW-8) – označí se v přepínači.
+  isShared: boolean;
 }
 
 export type WalletCopySource = Pick<WalletData, "id" | "name">;

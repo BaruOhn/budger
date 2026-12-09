@@ -49,15 +49,18 @@ export default async function TransactionsPage({
   const data = await getTransactionsPageData({ walletId, period });
 
   // Ověření přístupu je v cache, řádek peněženky se znovu nenačítá.
-  const { wallet } = await requireWalletAccess(walletId);
+  const { wallet, role } = await requireWalletAccess(walletId);
 
   /*
    * Po potvrzení importu do peněženky bez počátečního zůstatku se
-   * nabídne jeho nastavení podle banky (WAL-1a).
+   * nabídne jeho nastavení podle banky (WAL-1a) – jen vlastníkovi,
+   * počáteční zůstatek mění jen on (NEW-8).
    */
   const offerOpeningBalance =
+    role === "OWNER" &&
     firstParam(resolvedSearchParams[IMPORT_CONFIRMED_QUERY_PARAM]) ===
-      IMPORT_CONFIRMED_QUERY_VALUE && toNumber(wallet.openingBalance) === 0;
+      IMPORT_CONFIRMED_QUERY_VALUE &&
+    toNumber(wallet.openingBalance) === 0;
 
   return (
     // Hledání sdílí pole v hlavičce a seznam pod ní (UX2-2).

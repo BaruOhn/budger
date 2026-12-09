@@ -4,7 +4,7 @@ import { useCallback, useId, useRef, useState } from "react";
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
 
 import { useDismiss } from "@/components/ui/useDismiss";
 import WalletModal from "@/features/wallets/components/WalletsModal";
@@ -118,8 +118,18 @@ export function WalletSwitcher({
                     <WalletDot color={wallet.color} />
 
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold text-foreground">
-                        {wallet.name}
+                      <span className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-foreground">
+                        <span className="truncate">{wallet.name}</span>
+
+                        {/* Sdílená peněženka (NEW-8): víc členů než jeden. */}
+                        {wallet.isShared && (
+                          <Users
+                            size={13}
+                            role="img"
+                            aria-label="sdílená"
+                            className="shrink-0 text-foreground-muted"
+                          />
+                        )}
                       </span>
 
                       <span

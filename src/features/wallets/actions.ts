@@ -16,6 +16,12 @@ import type { CreateWalletInput, UpdateWalletInput } from "./types";
 
 import { deleteWalletBlockingData } from "./deleteWalletData";
 
+import {
+  ownedBy,
+  requireWalletOwner,
+  WALLET_NOT_FOUND_MESSAGE,
+} from "./ownership";
+
 import { parseOpeningBalance, parseWalletInput } from "./validation";
 
 import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
@@ -23,12 +29,6 @@ import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
 import { isSignedMoneyAmount } from "@/lib/amount";
 
 import { toNumber } from "@/lib/decimal";
-
-/*
- * Cizí peněženka vrací stejnou hlášku jako neexistující, aby nešlo
- * zkoušením ID zjistit, které peněženky existují.
- */
-const WALLET_NOT_FOUND_MESSAGE = "Peněženka nebyla nalezena.";
 
 // Jiná hodnota než řetězec by v dotazu Prismy skončila obecnou chybou.
 function parseWalletId(value: unknown): string {
@@ -38,16 +38,6 @@ function parseWalletId(value: unknown): string {
 
   return value;
 }
-
-/*
- * Podmínka „peněženka, které je uživatel vlastníkem“ (NEW-8). Název,
- * barvu, počáteční zůstatek a smazání smí měnit jen vlastník
- * (rozhodnutí 31); cizí i sdílená peněženka člena se chová jako
- * nenalezená.
- */
-const ownedBy = (userId: string) => ({
-  members: { some: { userId, role: "OWNER" as const } },
-});
 
 export async function createWallet(data: CreateWalletInput) {
   return runAction(async () => {
@@ -206,6 +196,9 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
 
     const { name, color } = parseWalletInput(data);
 
+    // Člen sdílené peněženky dostane srozumitelnou hlášku (NEW-8).
+    await requireWalletOwner(parseWalletId(walletId));
+
     const openingBalance = parseOpeningBalance(data.openingBalance);
 
     /*
@@ -246,7 +239,10 @@ export async function setOpeningBalanceFromBankBalance(
 
     const id = parseWalletId(walletId);
 
-    // Přístup: přihlášený uživatel musí být vlastníkem peněženky.
+    // Počáteční zůstatek patří k nastavení, které mění jen vlastník.
+    await requireWalletOwner(id);
+
+    // Zápis níž hlídá vlastníka i při souběžném předání vlastnictví.
     const wallet = await prisma.wallet.findFirst({
       where: { id, ...ownedBy(userId) },
       select: { id: true },
@@ -297,7 +293,11 @@ export async function deleteWallet(walletId: string) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    const wallet = { id: parseWalletId(walletId), ...ownedBy(userId) };
+    const id = parseWalletId(walletId);
+
+    await requireWalletOwner(id);
+
+    const wallet = { id, ...ownedBy(userId) };
 
     /*
      * V jedné transakci: buď se smaže peněženka se vším, nebo nic.

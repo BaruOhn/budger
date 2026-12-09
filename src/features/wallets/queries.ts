@@ -24,7 +24,13 @@ export async function getWalletsWithBalances(
       // Vlastní i sdílené peněženky (NEW-8).
       where: { members: { some: { userId } } },
       orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, color: true, openingBalance: true },
+      select: {
+        id: true,
+        name: true,
+        color: true,
+        openingBalance: true,
+        _count: { select: { members: true } },
+      },
     }),
 
     prisma.transaction.groupBy({
@@ -46,10 +52,11 @@ export async function getWalletsWithBalances(
   );
 
   // Počáteční zůstatek (Decimal) do prohlížeče nejde, je už v zůstatku.
-  return wallets.map(({ id, name, color }) => ({
+  return wallets.map(({ id, name, color, _count }) => ({
     id,
     name,
     color,
     balance: balances.get(id) ?? 0,
+    isShared: _count.members > 1,
   }));
 }

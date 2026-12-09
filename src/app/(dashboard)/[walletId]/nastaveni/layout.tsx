@@ -1,6 +1,6 @@
 /**
  * Nastavení peněženky se záložkami (rozhodnutí 16): Obecné (včetně
- * nastavení Přehledu), Kategorie a Štítky. Každá záložka je podstránka
+ * nastavení Přehledu), Kategorie, Štítky a Členové (NEW-8). Každá záložka je podstránka
  * a vykreslí si hlavičku sama (`WalletSettingsHeader`), aby v řádku
  * nadpisu měla vlastní hlavní akci.
  */

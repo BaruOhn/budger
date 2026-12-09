@@ -5,10 +5,10 @@ import { PageActions } from "@/components/ui/PageActions";
 import PageTabs from "@/components/ui/PageTabs";
 
 /**
- * Hlavička Nastavení peněženky se záložkami Obecné, Kategorie a Štítky
- * (rozhodnutí 16). Každá záložka si přináší vlastní hlavní akci (Nová
- * kategorie, Nový štítek) do řádku nadpisu – stejně jako Transakce
- * a Spoření (`SavingsPageHeader`).
+ * Hlavička Nastavení peněženky se záložkami Obecné, Kategorie, Štítky
+ * (rozhodnutí 16) a Členové (NEW-8). Každá záložka si přináší vlastní
+ * hlavní akci (Nová kategorie, Nový štítek) do řádku nadpisu – stejně
+ * jako Transakce a Spoření (`SavingsPageHeader`).
  */
 export default function WalletSettingsHeader({
   walletId,
@@ -41,6 +41,7 @@ export default function WalletSettingsHeader({
           { href: base, label: "Obecné" },
           { href: `${base}/kategorie`, label: "Kategorie" },
           { href: `${base}/stitky`, label: "Štítky" },
+          { href: `${base}/clenove`, label: "Členové" },
         ]}
       />
     </PageHeader>

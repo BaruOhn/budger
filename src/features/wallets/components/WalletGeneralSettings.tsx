@@ -22,9 +22,16 @@ import WalletEditModal, { type WalletEditData } from "./WalletEditModal";
  */
 export default function WalletGeneralSettings({
   wallet,
+  canEdit,
   children,
 }: {
   wallet: WalletEditData;
+
+  /*
+   * Název, barvu, počáteční zůstatek a smazání mění jen vlastník
+   * (NEW-8, rozhodnutí 31); členovi se řádek ukáže jen pro čtení.
+   */
+  canEdit: boolean;
 
   // Další oddíly pod peněženkou (nastavení Přehledu).
   children?: ReactNode;
@@ -49,7 +56,12 @@ export default function WalletGeneralSettings({
         />
 
         <div className="overflow-hidden rounded-l-3xl bg-surface">
-          <div className="group relative flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6">
+          <div
+            className={cn(
+              "group relative flex items-center gap-4 px-4 py-4 md:px-6",
+              canEdit && "transition-colors hover:bg-surface-hover",
+            )}
+          >
             {/* Barva peněženky jako podklad ikony (jako ikona cíle). */}
             <span
               aria-hidden="true"
@@ -64,36 +76,56 @@ export default function WalletGeneralSettings({
 
             <div className="min-w-0 flex-1">
               {/* Tlačítko roztažené přes celý řádek (rozhodnutí 27). */}
-              <button
-                type="button"
-                onClick={() => setIsEditOpen(true)}
-                aria-label={`Upravit peněženku ${wallet.name}`}
-                className={cn(
-                  ITEM_STRETCHED_CLASS,
-                  "block max-w-full truncate text-left text-base font-bold text-foreground",
-                )}
-              >
-                {wallet.name}
-              </button>
+              {canEdit ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEditOpen(true)}
+                  aria-label={`Upravit peněženku ${wallet.name}`}
+                  className={cn(
+                    ITEM_STRETCHED_CLASS,
+                    "block max-w-full truncate text-left text-base font-bold text-foreground",
+                  )}
+                >
+                  {wallet.name}
+                </button>
+              ) : (
+                <p className="truncate text-base font-bold text-foreground">
+                  {wallet.name}
+                </p>
+              )}
 
               <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
                 {openingBalanceLabel}
               </p>
             </div>
 
-            <ChevronRight
-              size={20}
-              aria-hidden="true"
-              className="shrink-0 text-foreground-muted transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            />
+            {canEdit && (
+              <ChevronRight
+                size={20}
+                aria-hidden="true"
+                className="shrink-0 text-foreground-muted transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            )}
           </div>
         </div>
+
+        {!canEdit && (
+          <p
+            className={cn(
+              "mt-3 text-sm font-medium text-foreground-muted",
+              PAGE_GUTTER_RIGHT,
+            )}
+          >
+            Název, barvu a počáteční zůstatek peněženky může měnit jen její
+            vlastník.
+          </p>
+        )}
       </section>
 
       {children}
 
       <WalletEditModal
-        isOpen={isEditOpen}
+        isOpen={canEdit && isEditOpen}
         onClose={() => setIsEditOpen(false)}
         wallet={wallet}
       />

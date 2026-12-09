@@ -23,7 +23,7 @@ export default async function WalletGeneralSettingsPage({
   const { walletId } = await params;
 
   // Peněženka i členství se načítají už při ověření přístupu.
-  const { wallet, member } = await requireWalletAccess(walletId);
+  const { wallet, member, role } = await requireWalletAccess(walletId);
 
   // Bez parametru měsíce je to aktuální měsíc.
   const currentMonth = resolveHistoryPeriod(undefined);
@@ -59,6 +59,8 @@ export default async function WalletGeneralSettingsPage({
       {/* Klíč: po přepnutí peněženky se oddíly naplní jejími údaji. */}
       <WalletGeneralSettings
         key={wallet.id}
+        // Peněženku mění jen vlastník, člen ji vidí pro čtení (NEW-8).
+        canEdit={role === "OWNER"}
         wallet={{
           id: wallet.id,
           name: wallet.name,
