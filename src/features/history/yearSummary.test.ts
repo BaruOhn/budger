@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  buildYearMonths,
+  comparableMonthCount,
+  elapsedMonthsOfYear,
+  percentChange,
+  resolveYearSelection,
+  summarizeYear,
+} from "./yearSummary";
+
+const ROWS = [
+  { month: "2025-01", type: "income", amount: 20000 },
+  { month: "2025-01", type: "expense", amount: 15000.5 },
+  { month: "2025-01", type: "deposit", amount: 3000 },
+  { month: "2025-01", type: "withdrawal", amount: 1000 },
+  { month: "2025-03", type: "expense", amount: 2000 },
+  // Jiný rok se do roku 2025 nepočítá.
+  { month: "2024-12", type: "income", amount: 99999 },
+];
+
+describe("buildYearMonths", () => {
+  it("12 měsíců s nulami tam, kde nic není", () => {
+    const months = buildYearMonths(2025, ROWS);
+
+    assert.equal(months.length, 12);
+    assert.deepEqual(months[0], {
+      month: "2025-01",
+      income: 20000,
+      expenses: 15000.5,
+      balance: 4999.5,
+      saved: 2000,
+    });
+    assert.deepEqual(months[1], {
+      month: "2025-02",
+      income: 0,
+      expenses: 0,
+      balance: 0,
+      saved: 0,
+    });
+    assert.equal(months[2].balance, -2000);
+  });
+});
+
+describe("summarizeYear", () => {
+  it("součty roku a podíl odloženého z příjmů", () => {
+    const summary = summarizeYear(buildYearMonths(2025, ROWS));
+
+    assert.equal(summary.income, 20000);
+    assert.equal(summary.expenses, 17000.5);
+    assert.equal(summary.balance, 2999.5);
+    assert.equal(summary.saved, 2000);
+    assert.equal(summary.savedShare, 10);
+  });
+
+  it("jen prvních N měsíců; bez příjmů podíl chybí", () => {
+    const summary = summarizeYear(buildYearMonths(2025, ROWS), 2);
+
+    assert.equal(summary.expenses, 15000.5);
+    assert.equal(summarizeYear(buildYearMonths(2023, ROWS)).savedShare, null);
+  });
+});
+
+describe("srovnatelné měsíce", () => {
+  it("minulý rok 12, aktuální jen uplynulé, budoucí 0", () => {
+    assert.equal(elapsedMonthsOfYear(2025, "2026-11"), 12);
+    assert.equal(elapsedMonthsOfYear(2026, "2026-11"), 11);
+    assert.equal(elapsedMonthsOfYear(2027, "2026-11"), 0);
+  });
+
+  it("u porovnání s aktuálním rokem oba roky stejně měsíců", () => {
+    assert.equal(comparableMonthCount(2026, 2025, "2026-11"), 11);
+    assert.equal(comparableMonthCount(2024, 2026, "2026-11"), 11);
+    assert.equal(comparableMonthCount(2025, 2024, "2026-11"), 12);
+    assert.equal(comparableMonthCount(2026, null, "2026-11"), 11);
+  });
+});
+
+describe("percentChange", () => {
+  it("změna v celých procentech, bez základu null", () => {
+    assert.equal(percentChange(108, 100), 8);
+    assert.equal(percentChange(90, 100), -10);
+    assert.equal(percentChange(50, -100), 150);
+    assert.equal(percentChange(10, 0), null);
+  });
+});
+
+describe("resolveYearSelection", () => {
+  const YEARS = [2026, 2025, 2023];
+
+  it("výchozí letos proti loňsku", () => {
+    assert.deepEqual(resolveYearSelection(YEARS, undefined, undefined, 2026), {
+      year: 2026,
+      compareYear: 2025,
+    });
+  });
+
+  it("vybraný rok a porovnání z adresy, „ne“ porovnání vypne", () => {
+    assert.deepEqual(resolveYearSelection(YEARS, "2025", "2023", 2026), {
+      year: 2025,
+      compareYear: 2023,
+    });
+    assert.deepEqual(resolveYearSelection(YEARS, "2025", "ne", 2026), {
+      year: 2025,
+      compareYear: null,
+    });
+  });
+
+  it("rok bez dat nebo stejný rok vede na výchozí", () => {
+    assert.deepEqual(resolveYearSelection(YEARS, "2019", "2025", 2026), {
+      year: 2026,
+      compareYear: 2025,
+    });
+    assert.deepEqual(resolveYearSelection(YEARS, "2023", "2023", 2026), {
+      year: 2023,
+      compareYear: 2025,
+    });
+  });
+
+  it("jen jeden rok s daty: bez porovnání", () => {
+    assert.deepEqual(resolveYearSelection([2026], undefined, undefined, 2026), {
+      year: 2026,
+      compareYear: null,
+    });
+  });
+});

@@ -4,6 +4,7 @@ import {
   Target,
   PiggyBank,
   MessageSquareText,
+  History,
   Settings,
 } from "lucide-react";
 
@@ -27,6 +28,8 @@ export const PRIMARY_NAV: NavItem[] = [
     href: "/asistent",
     requiresAssistant: true,
   },
+  // Analýza po letech a porovnání let (FE-3, rozhodnutí 33).
+  { name: "Historie", icon: History, href: "/historie" },
 ];
 
 // Nastavení peněženky (záložky Obecné vč. Přehledu, Kategorie, Štítky).

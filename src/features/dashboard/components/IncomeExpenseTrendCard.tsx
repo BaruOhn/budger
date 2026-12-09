@@ -4,6 +4,9 @@ import { useCallback, useMemo, useState } from "react";
 
 import type { ChartConfiguration } from "chart.js";
 
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
 import Card from "@/components/ui/Card";
@@ -23,6 +26,9 @@ import {
   formatCurrency,
 } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
+import { cn } from "@/lib/utils";
+
+import { DASHBOARD_CARD_LINK_CLASS } from "./cardLink";
 
 import {
   getEffectiveTrendMonthCount,
@@ -41,11 +47,15 @@ type TrendChartType = "bar" | "line";
  * měsíc a v grafu se jen přesune zvýraznění.
  */
 export function IncomeExpenseTrendCard({
+  walletId,
   months,
   selectedMonth,
   availableMonths,
   searchParams,
 }: {
+  // Pro odkaz „Celá historie“.
+  walletId: string;
+
   // Posledních 12 měsíců končících aktuálním měsícem.
   months: TrendMonth[];
   selectedMonth: MonthKey;
@@ -215,20 +225,41 @@ export function IncomeExpenseTrendCard({
         />
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
-        <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3 rounded-full bg-success" />
-          Příjmy
-        </li>
-        <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3 rounded-full bg-primary" />
-          Výdaje
-        </li>
-        <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="h-0.5 w-4 bg-foreground" />
-          Bilance
-        </li>
-      </ul>
+      {/*
+       * Legenda a vpravo odkaz na stránku Historie (rozhodnutí 33) –
+       * graf ukazuje nejvýš 12 měsíců, starší data a porovnání let jsou
+       * tam.
+       */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
+          <li className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-full bg-success"
+            />
+            Příjmy
+          </li>
+          <li className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-full bg-primary"
+            />
+            Výdaje
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-0.5 w-4 bg-foreground" />
+            Bilance
+          </li>
+        </ul>
+
+        <Link
+          href={`/${walletId}/historie`}
+          className={cn(DASHBOARD_CARD_LINK_CLASS, "text-xs")}
+        >
+          Celá historie
+          <ChevronRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
 
       {hasData ? (
         <ChartCanvas

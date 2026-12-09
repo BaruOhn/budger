@@ -85,6 +85,7 @@ export default async function HomePage({
   const trendCard = data.trend && (
     <IncomeExpenseTrendCard
       key="trend"
+      walletId={walletId}
       months={data.trend}
       selectedMonth={period.key}
       availableMonths={period.availableMonths.map((option) => option.value)}
