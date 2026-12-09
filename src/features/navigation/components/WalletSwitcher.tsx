@@ -8,6 +8,7 @@ import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
 
 import { useDismiss } from "@/components/ui/useDismiss";
 import WalletModal from "@/features/wallets/components/WalletsModal";
+import JoinSharedWalletModal from "@/features/wallets/components/JoinSharedWalletModal";
 import type { WalletData } from "@/features/wallets/types";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
@@ -39,6 +40,9 @@ export function WalletSwitcher({
 
   const [isOpen, setIsOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  // Okno Připojit se ke sdílené peněžence (odkaz pozvánky).
+  const [isJoinOpen, setIsJoinOpen] = useState(false);
 
   const listId = useId();
 
@@ -173,6 +177,22 @@ export function WalletSwitcher({
             <Plus size={18} aria-hidden="true" />
             Nová peněženka
           </button>
+
+          {/*
+           * Připojení ke sdílené peněžence (přání uživatelky 9. 12. 2026) –
+           * nový člen v aplikaci jinou cestu než odkaz pozvánky nemá.
+           */}
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              setIsJoinOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-3xl px-3 py-2.5 text-sm font-bold text-primary transition-colors hover:bg-primary-subtle"
+          >
+            <Users size={18} aria-hidden="true" />
+            Připojit se ke sdílené
+          </button>
         </div>
       )}
 
@@ -182,6 +202,10 @@ export function WalletSwitcher({
         onCreated={(walletId) => router.push(`/${walletId}`)}
         sourceWallets={wallets}
       />
+
+      {isJoinOpen && (
+        <JoinSharedWalletModal onClose={() => setIsJoinOpen(false)} />
+      )}
     </div>
   );
 }

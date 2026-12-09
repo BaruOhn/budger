@@ -18,3 +18,26 @@ export function parseReturnPath(value: unknown): string | null {
 export function isInvitePath(pathname: string): boolean {
   return pathname.startsWith("/pozvanka/");
 }
+
+/**
+ * Odkaz pozvánky z textu, který uživatel vložil v okně Nová peněženka:
+ * celý odkaz (i z jiné adresy aplikace, např. z telefonu), nebo jen
+ * cesta `/pozvanka/…`. Projde jen stránka pozvánky ve tvaru, který
+ * aplikace vytváří (stejná kontrola jako návrat po přihlášení) – nic
+ * jiného se neotevře.
+ */
+export function parseInviteLink(value: string): string | null {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return null;
+  }
+
+  try {
+    const url = new URL(trimmed, "http://budger.invalid");
+
+    return parseReturnPath(`${url.pathname}${url.search}`);
+  } catch {
+    return null;
+  }
+}
