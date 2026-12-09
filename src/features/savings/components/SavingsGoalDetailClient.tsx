@@ -111,24 +111,29 @@ export default function SavingsGoalDetailClient({
     });
   };
 
-  // Pozastavení pravidelného vkladu splněného cíle (SAV-6).
-  const pauseRecurringDeposit = async () => {
-    const deposit = goal.recurringDeposit;
+  // Aktivní pravidelné vklady cíle (SAV-6) – po splnění jdou pozastavit.
+  const activeDeposits = goal.recurringDeposits.filter(
+    (deposit) => deposit.status === "ACTIVE",
+  );
 
-    if (!deposit) {
-      return;
-    }
+  // Pozastavení všech aktivních pravidelných vkladů splněného cíle.
+  const pauseRecurringDeposits = async () => {
+    for (const deposit of activeDeposits) {
+      const result = await pauseRecurringTransaction(walletId, deposit.id);
 
-    const result = await pauseRecurringTransaction(walletId, deposit.id);
+      if (!result.ok) {
+        await dialog.alert({
+          title:
+            activeDeposits.length === 1
+              ? "Pravidelný vklad se nepodařilo pozastavit"
+              : "Pravidelné vklady se nepodařilo pozastavit",
+          description: result.error,
+          tone: "danger",
+        });
 
-    if (!result.ok) {
-      await dialog.alert({
-        title: "Pravidelný vklad se nepodařilo pozastavit",
-        description: result.error,
-        tone: "danger",
-      });
-
-      return;
+        // Už pozastavené vklady se ukážou po obnovení stránky.
+        break;
+      }
     }
 
     router.refresh();
@@ -244,16 +249,19 @@ export default function SavingsGoalDetailClient({
           onRaiseTarget: () => setIsGoalModalOpen(true),
           onDelete: handleDeleteGoal,
 
-          // Pravidelný vklad po splnění pokračuje; jde ho tu pozastavit (SAV-6).
-          onPauseRecurringDeposit:
-            goal.recurringDeposit?.status === "ACTIVE"
-              ? pauseRecurringDeposit
+          // Pravidelné vklady po splnění pokračují; jdou tu pozastavit (SAV-6).
+          pauseRecurringDeposits:
+            activeDeposits.length > 0
+              ? {
+                  count: activeDeposits.length,
+                  onPause: pauseRecurringDeposits,
+                }
               : undefined,
         }}
         amountAddon={
           <GoalRecurringDepositLink
             walletId={walletId}
-            deposit={goal.recurringDeposit}
+            deposits={goal.recurringDeposits}
           />
         }
       />

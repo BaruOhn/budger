@@ -103,13 +103,13 @@ export interface AssistantSavingsGoalContext {
   // Odhad měsíce splnění RRRR-MM při dosavadním tempu.
   estimatedCompletionMonth: string | null;
 
-  // Pravidelný vklad do cíle (SAV-6) – není to výdaj.
-  recurringDeposit: {
+  // Pravidelné vklady do cíle (SAV-6), může jich být víc – nejsou to výdaje.
+  recurringDeposits: {
     amount: number;
     frequency: string;
     monthlyAmount: number;
     status: string;
-  } | null;
+  }[];
 }
 
 export interface AssistantRecurringPayment {

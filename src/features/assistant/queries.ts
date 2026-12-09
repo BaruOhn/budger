@@ -352,29 +352,38 @@ export async function getAssistantWalletContext(
     };
   });
 
-  // Pravidelné vklady do cílů (SAV-6) podle cíle; v kontextu jsou u cíle.
-  const recurringDepositByGoal = new Map(
-    recurringPlans.flatMap((plan) => {
-      if (!plan.savingsGoalId) {
-        return [];
-      }
+  /*
+   * Pravidelné vklady do cílů (SAV-6) podle cíle; v kontextu jsou
+   * u cíle. Jeden cíl jich může mít víc.
+   */
+  const recurringDeposits = recurringPlans.flatMap((plan) => {
+    if (!plan.savingsGoalId) {
+      return [];
+    }
 
-      const amount = toNumber(plan.amount);
-      const frequency = parseRecurrenceFrequency(plan.frequency);
+    const amount = toNumber(plan.amount);
+    const frequency = parseRecurrenceFrequency(plan.frequency);
 
-      return [
-        [
-          plan.savingsGoalId,
-          {
-            amount,
-            frequency,
-            monthlyAmount: monthlyEquivalent(amount, frequency),
-            status: plan.status,
-          },
-        ] as const,
-      ];
-    }),
-  );
+    return [
+      {
+        goalId: plan.savingsGoalId,
+        amount,
+        frequency,
+        monthlyAmount: monthlyEquivalent(amount, frequency),
+        status: plan.status,
+      },
+    ];
+  });
+
+  const recurringDepositsOfGoal = (goalId: string) =>
+    recurringDeposits
+      .filter((deposit) => deposit.goalId === goalId)
+      .map(({ amount, frequency, monthlyAmount, status }) => ({
+        amount,
+        frequency,
+        monthlyAmount,
+        status,
+      }));
 
   // Měsíční součet aktivních plánů jednoho druhu.
   const activeMonthlyTotal = (
@@ -501,7 +510,7 @@ export async function getAssistantWalletContext(
       isReached: forecast.isReached,
       monthlyAverage: forecast.monthlyAverage,
       estimatedCompletionMonth: forecast.estimatedMonthKey,
-      recurringDeposit: recurringDepositByGoal.get(goal.id) ?? null,
+      recurringDeposits: recurringDepositsOfGoal(goal.id),
     })),
 
     recurringPayments,
@@ -513,7 +522,7 @@ export async function getAssistantWalletContext(
       income: activeMonthlyTotal(
         recurringPayments.filter((payment) => payment.type === "income"),
       ),
-      savingsDeposits: activeMonthlyTotal([...recurringDepositByGoal.values()]),
+      savingsDeposits: activeMonthlyTotal(recurringDeposits),
     },
   };
 }

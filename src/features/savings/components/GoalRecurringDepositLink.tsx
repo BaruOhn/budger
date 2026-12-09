@@ -8,25 +8,34 @@ import { recurringDepositLabel } from "../savings-display";
 import type { GoalRecurringDeposit } from "../types";
 
 /**
- * Štítek pravidelného vkladu pod částkou v detailu cíle (SAV-6), stejný
- * jako odznak na dlaždici cíle. Vklad se vytváří a upravuje jen
+ * Štítek pravidelných vkladů pod částkou v detailu cíle (SAV-6), stejný
+ * jako odznak na dlaždici cíle. Vklady se vytváří a upravují jen
  * v záložce Pravidelné vklady (stejně jako pravidelné platby
- * v Transakcích), štítek tam proto odkazuje.
+ * v Transakcích), štítek tam proto odkazuje. Cíl jich může mít víc.
  */
 export default function GoalRecurringDepositLink({
   walletId,
-  deposit,
+  deposits,
 }: {
   walletId: string;
-  deposit: GoalRecurringDeposit | null;
+  deposits: readonly GoalRecurringDeposit[];
 }) {
-  const text = deposit
-    ? deposit.status === "PAUSED"
-      ? "Pravidelný vklad pozastaven"
-      : recurringDepositLabel(deposit)
-    : "Nastavit pravidelný vklad";
+  const label = recurringDepositLabel(deposits);
 
-  const Icon = deposit ? Repeat : Plus;
+  const allPaused =
+    deposits.length > 0 &&
+    deposits.every((deposit) => deposit.status === "PAUSED");
+
+  const text =
+    label === null
+      ? "Nastavit pravidelný vklad"
+      : allPaused
+        ? deposits.length === 1
+          ? "Pravidelný vklad pozastaven"
+          : "Pravidelné vklady pozastaveny"
+        : label;
+
+  const Icon = label === null ? Plus : Repeat;
 
   return (
     <Link
@@ -41,7 +50,7 @@ export default function GoalRecurringDepositLink({
       <Icon size={14} aria-hidden="true" className="shrink-0" />
 
       {/* Čtečka u aktivního vkladu uslyší, o co jde. */}
-      {deposit && deposit.status !== "PAUSED" && (
+      {label !== null && !allPaused && (
         <span className="sr-only">Pravidelný vklad: </span>
       )}
 

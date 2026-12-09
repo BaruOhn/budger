@@ -54,8 +54,9 @@ export default function SavingsGoalListItem({
 
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
 
-  const hasBadges =
-    goal.pinned || forecast.isReached || goal.recurringDeposit !== null;
+  const depositLabel = recurringDepositLabel(goal.recurringDeposits);
+
+  const hasBadges = goal.pinned || forecast.isReached || depositLabel !== null;
 
   return (
     <Card
@@ -131,8 +132,8 @@ export default function SavingsGoalListItem({
               </p>
             )}
 
-            {/* Pravidelný vklad (SAV-6); spravuje se v záložce Pravidelné vklady. */}
-            {goal.recurringDeposit && (
+            {/* Pravidelné vklady (SAV-6); spravují se v záložce Pravidelné vklady. */}
+            {depositLabel && (
               <p
                 className={cn(
                   BADGE_CLASS,
@@ -141,7 +142,7 @@ export default function SavingsGoalListItem({
               >
                 <Repeat size={12} aria-hidden="true" />
                 <span className="sr-only">Pravidelný vklad: </span>
-                {recurringDepositLabel(goal.recurringDeposit)}
+                {depositLabel}
               </p>
             )}
 

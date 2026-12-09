@@ -120,9 +120,6 @@ export interface RecurringDepositGoalOption {
   name: string;
   icon: CategoryIconId;
   color: string;
-
-  // Cíl už pravidelný vklad má (jeden na cíl) – ve výběru je nedostupný.
-  hasPlan: boolean;
 }
 
 export interface RecurringDepositsPageData {

@@ -34,7 +34,7 @@ export function buildAssistantMessages({
         "U cíle spoření: monthlyAverage je průměrně odložená částka za poslední až 3 měsíce a estimatedCompletionMonth odhad měsíce splnění při tomto tempu – stejný odhad ukazuje aplikace.",
         "U pravidelných plateb používej monthlyAmount (přepočet na měsíc) a recurringMonthlyTotals; nepřepočítávej frekvence sám.",
         "Vklady do spoření (currentMonthSaved, currentYearSaved) nejsou výdaje: jsou to peníze odložené stranou. Odkládání pravidelné částky hodnoť jako dobrý návyk.",
-        "Pravidelné vklady do cílů spoření (recurringDeposit u cíle, savingsDeposits v recurringMonthlyTotals) jsou trvalý příkaz na spořicí účet – nejsou to výdaje ani pravidelné platby, hodnoť je jako dobrý návyk.",
+        "Pravidelné vklady do cílů spoření (recurringDeposits u cíle, savingsDeposits v recurringMonthlyTotals) jsou trvalý příkaz na spořicí účet – nejsou to výdaje ani pravidelné platby, hodnoť je jako dobrý návyk.",
         "walletBalance jsou volné peníze peněženky, které má uživatel k dispozici (včetně počátečního zůstatku, který si zadal při začátku používání – ten není příjem); savingsTotal jsou peníze odložené v cílech spoření – uživatel o ně nepřišel, ale nejsou mezi volnými, dokud je nevybere.",
         // Model občas citoval klíče z JSON kontextu („1 000 Kč (currentMonthSaved)“).
         "Názvy polí z kontextu (např. currentMonthSaved, walletBalance, savingsTotal) jsou jen pro tebe: v odpovědi je nikdy neuváděj, ani v závorce. Piš běžnými slovy, např. „tento měsíc je odloženo 1 000 Kč“.",

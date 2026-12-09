@@ -88,8 +88,11 @@ export default function SavingsGoalOverview({
     onRaiseTarget: () => void;
     onDelete: () => void;
 
-    // Jen když cíl má aktivní pravidelný vklad (SAV-6).
-    onPauseRecurringDeposit?: () => void;
+    /*
+     * Jen když cíl má aktivní pravidelné vklady (SAV-6); počet určuje
+     * tvar popisku tlačítka.
+     */
+    pauseRecurringDeposits?: { count: number; onPause: () => void };
   };
 }) {
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
@@ -187,14 +190,16 @@ export default function SavingsGoalOverview({
                 Zvýšit cíl
               </Button>
 
-              {nextSteps.onPauseRecurringDeposit && (
+              {nextSteps.pauseRecurringDeposits && (
                 <Button
                   variant="secondary"
                   size="sm"
                   className="w-auto px-4"
-                  onClick={nextSteps.onPauseRecurringDeposit}
+                  onClick={nextSteps.pauseRecurringDeposits.onPause}
                 >
-                  Pozastavit pravidelný vklad
+                  {nextSteps.pauseRecurringDeposits.count === 1
+                    ? "Pozastavit pravidelný vklad"
+                    : "Pozastavit pravidelné vklady"}
                 </Button>
               )}
 

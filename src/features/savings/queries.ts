@@ -56,12 +56,12 @@ interface GoalRow {
   pinned: boolean;
   targetAmount: Parameters<typeof toNumber>[0];
   createdAt: Date;
-  recurringDeposit: {
+  recurringDeposits: {
     id: string;
     amount: Parameters<typeof toNumber>[0];
     frequency: string;
     status: string;
-  } | null;
+  }[];
 }
 
 const GOAL_SELECT = {
@@ -72,8 +72,9 @@ const GOAL_SELECT = {
   targetAmount: true,
   pinned: true,
   createdAt: true,
-  recurringDeposit: {
+  recurringDeposits: {
     select: { id: true, amount: true, frequency: true, status: true },
+    orderBy: { createdAt: "asc" },
   },
 } as const;
 
@@ -121,18 +122,13 @@ function summarizeGoal(
       currentAmount,
       targetAmount,
 
-      recurringDeposit: goalDb.recurringDeposit
-        ? {
-            id: goalDb.recurringDeposit.id,
-            amount: toNumber(goalDb.recurringDeposit.amount),
-            frequency: parseRecurrenceFrequency(
-              goalDb.recurringDeposit.frequency,
-            ),
-            // Skončený plán se maže, v databázi je jen aktivní a pozastavený.
-            status:
-              goalDb.recurringDeposit.status === "PAUSED" ? "PAUSED" : "ACTIVE",
-          }
-        : null,
+      recurringDeposits: goalDb.recurringDeposits.map((deposit) => ({
+        id: deposit.id,
+        amount: toNumber(deposit.amount),
+        frequency: parseRecurrenceFrequency(deposit.frequency),
+        // Skončený plán se maže, v databázi je jen aktivní a pozastavený.
+        status: deposit.status === "PAUSED" ? "PAUSED" : "ACTIVE",
+      })),
     },
 
     forecast: buildGoalForecast({

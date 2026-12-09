@@ -3,7 +3,8 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import { getDefaultColor } from "@/lib/defaultColors";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
-import { formatCurrency } from "@/lib/formatters";
+import { roundMoneyAmount } from "@/lib/amount";
+import { formatCurrency, pluralize } from "@/lib/formatters";
 import type { RecurrenceFrequency } from "@/features/recurring-transactions/types";
 
 import type { GoalRecurringDeposit } from "./types";
@@ -59,13 +60,41 @@ const FREQUENCY_ADVERBS: Record<RecurrenceFrequency, string> = {
 };
 
 /**
- * Krátký popis pravidelného vkladu cíle (SAV-6), např. „2 000 Kč
- * měsíčně“; pozastavený plán jen „Pozastaveno“.
+ * Krátký popis pravidelných vkladů cíle (SAV-6) na dlaždici a v detailu:
+ * - jeden aktivní vklad: „2 000 Kč měsíčně“,
+ * - víc aktivních se stejnou frekvencí: součet („3 000 Kč měsíčně“),
+ * - různé frekvence: jen počet („2 pravidelné vklady“) – bez
+ *   přibližných přepočtů mezi týdny a měsíci,
+ * - všechny pozastavené: „Pozastaveno“.
+ * Pozastavené vklady se vedle aktivních nepočítají. Bez vkladů `null`.
  */
-export function recurringDepositLabel(deposit: GoalRecurringDeposit): string {
-  if (deposit.status === "PAUSED") {
+export function recurringDepositLabel(
+  deposits: readonly GoalRecurringDeposit[],
+): string | null {
+  if (deposits.length === 0) {
+    return null;
+  }
+
+  const active = deposits.filter((deposit) => deposit.status === "ACTIVE");
+
+  if (active.length === 0) {
     return "Pozastaveno";
   }
 
-  return `${formatCurrency(deposit.amount)} ${FREQUENCY_ADVERBS[deposit.frequency]}`;
+  const frequency = active[0].frequency;
+
+  if (active.some((deposit) => deposit.frequency !== frequency)) {
+    return `${active.length} ${pluralize(
+      active.length,
+      "pravidelný vklad",
+      "pravidelné vklady",
+      "pravidelných vkladů",
+    )}`;
+  }
+
+  const total = roundMoneyAmount(
+    active.reduce((sum, deposit) => sum + deposit.amount, 0),
+  );
+
+  return `${formatCurrency(total)} ${FREQUENCY_ADVERBS[frequency]}`;
 }

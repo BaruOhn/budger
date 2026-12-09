@@ -25,8 +25,8 @@ export interface SavingsGoal {
   icon: CategoryIconId;
   color: string;
 
-  // Pravidelný vklad do cíle (SAV-6), nanejvýš jeden.
-  recurringDeposit: GoalRecurringDeposit | null;
+  // Pravidelné vklady do cíle (SAV-6), může jich být víc.
+  recurringDeposits: GoalRecurringDeposit[];
 }
 
 export interface GoalRecurringDeposit {

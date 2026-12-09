@@ -181,13 +181,7 @@ export async function getRecurringDepositsPageData(
 
       orderBy: { createdAt: "asc" },
 
-      select: {
-        id: true,
-        name: true,
-        icon: true,
-        color: true,
-        recurringDeposit: { select: { id: true } },
-      },
+      select: { id: true, name: true, icon: true, color: true },
     }),
   ]);
 
@@ -224,7 +218,6 @@ export async function getRecurringDepositsPageData(
     name: goal.name,
     icon: isCategoryIconId(goal.icon) ? goal.icon : "savings",
     color: goal.color,
-    hasPlan: goal.recurringDeposit !== null,
   }));
 
   return { items, goals };

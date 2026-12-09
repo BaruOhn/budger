@@ -81,20 +81,12 @@ export default function RecurringDepositModal({
 
   const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
 
-  /*
-   * Na výběr jsou cíle bez pravidelného vkladu (jeden na cíl) a cíl
-   * upravovaného plánu.
-   */
-  const availableGoals = goals.filter(
-    (goal) => !goal.hasPlan || goal.id === item?.goalId,
-  );
-
+  // Jediný cíl se předvybere; cíl může mít pravidelných vkladů víc.
   const [goalId, setGoalId] = useState(
-    () =>
-      item?.goalId ?? (availableGoals.length === 1 ? availableGoals[0].id : ""),
+    () => item?.goalId ?? (goals.length === 1 ? goals[0].id : ""),
   );
 
-  const selectedGoal = availableGoals.find((goal) => goal.id === goalId);
+  const selectedGoal = goals.find((goal) => goal.id === goalId);
 
   const [amount, setAmount] = useState(
     item ? formatAmountInput(item.amount) : "",
@@ -385,10 +377,7 @@ export default function RecurringDepositModal({
       ) : subView.view === "goal" ? (
         <OptionList
           ariaLabel="Cíl spoření"
-          options={availableGoals.map((goal) => ({
-            value: goal.id,
-            label: goal.name,
-          }))}
+          options={goals.map((goal) => ({ value: goal.id, label: goal.name }))}
           value={goalId}
           onChange={(value) => {
             setGoalId(value);

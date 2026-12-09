@@ -101,10 +101,8 @@ export default function RecurringDepositsClientPage({
 
   const [pendingAction, setPendingAction] = useState(false);
 
+  // Nový vklad jde nastavit, jakmile existuje cíl (cíl jich může mít víc).
   const hasGoals = data.goals.length > 0;
-
-  // Nový vklad má smysl jen pro cíl, který ještě pravidelný vklad nemá.
-  const canAdd = data.goals.some((goal) => !goal.hasPlan);
 
   const openAdd = () => {
     setModalItem(null);
@@ -170,7 +168,7 @@ export default function RecurringDepositsClientPage({
         walletId={walletId}
         goalNames={data.goals.map((goal) => goal.name)}
         actions={
-          canAdd && (
+          hasGoals && (
             <PageActionButton icon={Plus} onClick={openAdd}>
               Nový pravidelný vklad
             </PageActionButton>
@@ -234,7 +232,7 @@ export default function RecurringDepositsClientPage({
           />
         )}
 
-        {canAdd && (
+        {hasGoals && (
           <FloatingActionButton
             actions={[
               {

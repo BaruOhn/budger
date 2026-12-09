@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import test from "node:test";
+import test, { describe, it } from "node:test";
 
 import {
   recurringDepositLabel,
@@ -52,7 +52,7 @@ test("pohyb smazaného cíle je označený", () => {
   );
 });
 
-test("pravidelný vklad cíle: částka a jak často, pozastavený jen stav", () => {
+describe("recurringDepositLabel", () => {
   const deposit = {
     id: "p",
     amount: 2000,
@@ -60,12 +60,53 @@ test("pravidelný vklad cíle: částka a jak často, pozastavený jen stav", ()
     status: "ACTIVE" as const,
   };
 
-  assert.equal(
-    recurringDepositLabel(deposit).replace(/\s/g, " "),
-    "2 000 Kč měsíčně",
-  );
-  assert.equal(
-    recurringDepositLabel({ ...deposit, status: "PAUSED" }),
-    "Pozastaveno",
-  );
+  // Formátovač měny dává nezlomitelné mezery.
+  const label = (deposits: Parameters<typeof recurringDepositLabel>[0]) =>
+    recurringDepositLabel(deposits)?.replace(/\s/g, " ");
+
+  it("bez vkladů nic", () => {
+    assert.equal(recurringDepositLabel([]), null);
+  });
+
+  it("jeden vklad: částka a jak často", () => {
+    assert.equal(label([deposit]), "2 000 Kč měsíčně");
+  });
+
+  it("stejná frekvence se sečte, pozastavený se nepočítá", () => {
+    assert.equal(
+      label([
+        deposit,
+        { ...deposit, id: "q", amount: 1000.5 },
+        { ...deposit, id: "r", amount: 500, status: "PAUSED" },
+      ]),
+      "3 000,50 Kč měsíčně",
+    );
+  });
+
+  it("různé frekvence: jen počet ve správném tvaru", () => {
+    assert.equal(
+      label([deposit, { ...deposit, id: "q", frequency: "weekly" }]),
+      "2 pravidelné vklady",
+    );
+    assert.equal(
+      label(
+        ["a", "b", "c", "d", "e"].map((id, i) => ({
+          ...deposit,
+          id,
+          frequency: i === 0 ? ("weekly" as const) : ("monthly" as const),
+        })),
+      ),
+      "5 pravidelných vkladů",
+    );
+  });
+
+  it("všechny pozastavené: jen stav", () => {
+    assert.equal(
+      label([
+        { ...deposit, status: "PAUSED" },
+        { ...deposit, id: "q", status: "PAUSED" },
+      ]),
+      "Pozastaveno",
+    );
+  });
 });

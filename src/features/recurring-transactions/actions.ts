@@ -612,34 +612,26 @@ function validateDepositInput(
 }
 
 /**
- * Ověří cíl pravidelného vkladu: patří peněžence, není smazaný a nemá
- * jiný pravidelný vklad (jeden na cíl). Cíl se zamkne, takže dva
- * souběžné požadavky nevytvoří cíli dva plány. Vrací název cíle –
- * plán ho má jako svůj název (v aplikaci se ale ukazuje vždy aktuální
- * název cíle).
+ * Ověří cíl pravidelného vkladu: patří peněžence a není smazaný. Cíl
+ * může mít pravidelných vkladů víc. Cíl se zamkne, aby ho souběžný
+ * požadavek mezitím nesmazal. Vrací název cíle – plán ho má jako svůj
+ * název (v aplikaci se ale ukazuje vždy aktuální název cíle).
  */
 async function requireDepositGoal(
   tx: Prisma.TransactionClient,
   walletId: string,
   goalId: string,
-  planId: string | null,
 ): Promise<string> {
   await lockWalletRow(tx, "savingsGoal", walletId, goalId);
 
   const goal = await tx.savingsGoal.findFirst({
     where: { id: goalId, walletId, deletedAt: null },
 
-    select: { name: true, recurringDeposit: { select: { id: true } } },
+    select: { name: true },
   });
 
   if (!goal) {
     throw new ActionError("Cíl spoření nebyl nalezen.");
-  }
-
-  if (goal.recurringDeposit && goal.recurringDeposit.id !== planId) {
-    throw new ActionError(
-      "Tento cíl už pravidelný vklad má. Uprav ten stávající.",
-    );
   }
 
   return goal.name;
@@ -667,12 +659,7 @@ export async function createRecurringDeposit(
     assertEndDateNotBefore(endsAt, validated.nextDate);
 
     await runTransactionWithRetry(async (tx) => {
-      const goalName = await requireDepositGoal(
-        tx,
-        walletId,
-        validated.goalId,
-        null,
-      );
+      const goalName = await requireDepositGoal(tx, walletId, validated.goalId);
 
       return tx.recurringTransaction.create({
         data: {
@@ -726,12 +713,7 @@ export async function updateRecurringDeposit(
         throw new ActionError("Pravidelný vklad nebyl nalezen.");
       }
 
-      const goalName = await requireDepositGoal(
-        tx,
-        walletId,
-        validated.goalId,
-        existing.id,
-      );
+      const goalName = await requireDepositGoal(tx, walletId, validated.goalId);
 
       const scheduleData = await resolveScheduleUpdate(
         tx,
