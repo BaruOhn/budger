@@ -21,6 +21,7 @@ import RecurringModal from "./RecurringModal";
 import type { RecurringPageData, RecurringTransaction } from "../types";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { useOpenFromUrl } from "@/components/ui/useOpenFromUrl";
 
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 
@@ -152,6 +153,9 @@ export default function RecurringClientPage({
       item,
     });
   };
+
+  // Odkaz z karty novinek (?upravit=…) rovnou otevře úpravu plánu.
+  useOpenFromUrl(data.items, openEdit);
 
   const closeModal = () => {
     setModalState({

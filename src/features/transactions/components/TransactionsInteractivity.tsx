@@ -6,6 +6,7 @@ import AddTransactionModal from "./AddTransactionModal";
 import TransactionList from "./TransactionList";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { useOpenFromUrl } from "@/components/ui/useOpenFromUrl";
 import ContributionModal from "@/features/savings/components/ContributionModal";
 
 import {
@@ -78,6 +79,12 @@ export default function TransactionsInteractivity({
     setIsModalOpen(false);
     setTransactionToEdit(null);
   };
+
+  // Odkaz z karty novinek (?upravit=…) rovnou otevře úpravu záznamu.
+  useOpenFromUrl(
+    groups.flatMap((group) => group.items),
+    handleEdit,
+  );
 
   // Vrací, zda se smazalo – okno úpravy se pak zavře.
   const handleDelete = async (transactionId: string): Promise<boolean> => {

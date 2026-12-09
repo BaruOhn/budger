@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { useOpenFromUrl } from "@/components/ui/useOpenFromUrl";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
@@ -113,6 +114,9 @@ export default function RecurringDepositsClientPage({
     setModalItem(item);
     setIsModalOpen(true);
   };
+
+  // Odkaz z karty novinek (?upravit=…) rovnou otevře úpravu vkladu.
+  useOpenFromUrl(data.items, openEdit);
 
   const closeModal = () => {
     setIsModalOpen(false);
