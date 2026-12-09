@@ -16,7 +16,8 @@ interface BudgetsInteractivityProps {
   monthKey: MonthKey;
   monthLabel: string;
   isModalOpen: boolean;
-  onCreate: () => void;
+  // Bez něj (starší měsíc, rozhodnutí 33) se plovoucí „+“ nezobrazí.
+  onCreate?: () => void;
   onClose: () => void;
   budgetToEdit: BudgetEditData | null;
 }
@@ -33,14 +34,16 @@ export default function BudgetsInteractivity({
 }: BudgetsInteractivityProps) {
   return (
     <>
-      <FloatingActionButton
-        actions={BUDGET_ACTIONS}
-        onAction={(id) => {
-          if (id === "create") {
-            onCreate();
-          }
-        }}
-      />
+      {onCreate && (
+        <FloatingActionButton
+          actions={BUDGET_ACTIONS}
+          onAction={(id) => {
+            if (id === "create") {
+              onCreate();
+            }
+          }}
+        />
+      )}
 
       {isModalOpen && (
         <CreateBudgetModal

@@ -1,7 +1,19 @@
 import { ActionError } from "@/lib/action-result";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 
+/*
+ * Nabídka výběru měsíce: posledních 12 měsíců (primární pohled). Starší
+ * měsíc jde otevřít z Historie (rozhodnutí 33) – stránky ho zobrazí, jen
+ * v nabídce není (přidá se, když je vybraný).
+ */
 const HISTORY_MONTH_COUNT = 12;
+
+/*
+ * Nejstarší měsíc, který aplikace otevře: rozumná spodní mez proti
+ * nesmyslným adresám (např. ?month=0001-01). Starší osobní data se
+ * nepředpokládají.
+ */
+const EARLIEST_HISTORY_YEAR = 2000;
 export const HISTORY_TIME_ZONE = "Europe/Prague";
 
 export const HISTORY_MONTH_QUERY_PARAM = "month";
@@ -38,6 +50,12 @@ export interface HistoryPeriod {
 
   label: string;
   isCurrentMonth: boolean;
+
+  /**
+   * Měsíc je mezi posledními 12 (v nabídce výběru). Starší měsíc jde
+   * prohlížet i upravovat, jen nový rozpočet v něm založit nejde.
+   */
+  isRecent: boolean;
 
   /**
    * Směr do starší historie.
@@ -189,6 +207,16 @@ function isWithinHistoryRange(
   );
 }
 
+// Nejstarší povolený měsíc (leden 2000).
+function getEarliestMonthStart(): Date {
+  return createUtcMonthStart(EARLIEST_HISTORY_YEAR, 1);
+}
+
+/**
+ * Nejstarší den, který aplikace povolí (např. datum vkladu do spoření).
+ */
+export const EARLIEST_HISTORY_DATE = `${EARLIEST_HISTORY_YEAR}-01-01`;
+
 function getHistoryMonthOptions(now = new Date()): HistoryMonthOption[] {
   const currentMonthStart = getCurrentMonthStart(now);
 
@@ -215,10 +243,7 @@ export function resolveHistoryPeriod(
 ): HistoryPeriod {
   const currentMonthStart = getCurrentMonthStart(now);
 
-  const earliestMonthStart = addUtcMonths(
-    currentMonthStart,
-    -(HISTORY_MONTH_COUNT - 1),
-  );
+  const earliestMonthStart = getEarliestMonthStart();
 
   const normalizedMonth = normalizeMonthParam(rawMonth);
 
@@ -232,21 +257,25 @@ export function resolveHistoryPeriod(
       ? requestedMonth
       : currentMonthStart;
 
-  const availableMonths = getHistoryMonthOptions(now);
+  const recentMonths = getHistoryMonthOptions(now);
 
   const key = formatMonthKey(selectedMonthStart);
 
-  const selectedIndex = availableMonths.findIndex(
-    (month) => month.value === key,
-  );
+  const isRecent = recentMonths.some((month) => month.value === key);
 
-  const newerMonth =
-    selectedIndex > 0 ? availableMonths[selectedIndex - 1] : null;
+  /*
+   * Starší vybraný měsíc se přidá na konec nabídky, aby ho výběr měsíce
+   * ukázal (nadpis i zaškrtnutí) a šlo se z něj vrátit k nedávným.
+   */
+  const availableMonths = isRecent
+    ? recentMonths
+    : [
+        ...recentMonths,
+        { value: key, label: formatMonthLabel(selectedMonthStart) },
+      ];
 
-  const olderMonth =
-    selectedIndex >= 0 && selectedIndex < availableMonths.length - 1
-      ? availableMonths[selectedIndex + 1]
-      : null;
+  const newerMonthStart = addUtcMonths(selectedMonthStart, 1);
+  const olderMonthStart = addUtcMonths(selectedMonthStart, -1);
 
   return {
     key,
@@ -255,8 +284,15 @@ export function resolveHistoryPeriod(
     label: formatMonthLabel(selectedMonthStart),
     isCurrentMonth:
       selectedMonthStart.getTime() === currentMonthStart.getTime(),
-    olderMonthKey: olderMonth?.value ?? null,
-    newerMonthKey: newerMonth?.value ?? null,
+    isRecent,
+    olderMonthKey:
+      olderMonthStart.getTime() >= earliestMonthStart.getTime()
+        ? formatMonthKey(olderMonthStart)
+        : null,
+    newerMonthKey:
+      newerMonthStart.getTime() <= currentMonthStart.getTime()
+        ? formatMonthKey(newerMonthStart)
+        : null,
     availableMonths,
   };
 }
@@ -265,10 +301,14 @@ export function resolveHistoryPeriod(
  * Přísná varianta určená pro zapisovací operace.
  *
  * Na rozdíl od resolveHistoryPeriod neplatnou nebo nepovolenou
- * hodnotu nenahrazuje aktuálním měsícem, ale vyhodí chybu.
+ * hodnotu nenahrazuje aktuálním měsícem, ale vyhodí chybu. Povolená je
+ * celá historie (od roku 2000 po aktuální měsíc) – např. vklad do
+ * spoření se starším datem (rozhodnutí 33). `recentOnly` omezí měsíc na
+ * posledních 12 (nový rozpočet).
  */
 export function requireHistoryPeriod(
   rawMonth: string,
+  { recentOnly = false }: { recentOnly?: boolean } = {},
   now = new Date(),
 ): HistoryPeriod {
   const normalizedMonth = rawMonth.trim();
@@ -281,15 +321,18 @@ export function requireHistoryPeriod(
 
   const currentMonthStart = getCurrentMonthStart(now);
 
-  const earliestMonthStart = addUtcMonths(
-    currentMonthStart,
-    -(HISTORY_MONTH_COUNT - 1),
-  );
+  const earliestMonthStart = recentOnly
+    ? addUtcMonths(currentMonthStart, -(HISTORY_MONTH_COUNT - 1))
+    : getEarliestMonthStart();
 
   if (
     !isWithinHistoryRange(parsedMonth, earliestMonthStart, currentMonthStart)
   ) {
-    throw new ActionError("Vybraný měsíc není v povoleném rozsahu historie.");
+    throw new ActionError(
+      recentOnly
+        ? "Tohle jde jen v posledních 12 měsících."
+        : "Vybraný měsíc není v povoleném rozsahu historie.",
+    );
   }
 
   return resolveHistoryPeriod(normalizedMonth, now);

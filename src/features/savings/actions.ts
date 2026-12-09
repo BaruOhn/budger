@@ -80,8 +80,8 @@ function parseContributionDate(value: DateOnlyString): Date {
   const date = dateOnlyToUtcDate(value);
 
   /*
-   * Potom ověříme, že měsíc spadá
-   * do podporované dvanáctiměsíční historie.
+   * Potom ověříme, že měsíc spadá do podporované historie (od roku
+   * 2000 po aktuální měsíc; starší datum jde od rozhodnutí 33).
    */
   requireHistoryPeriod(value.slice(0, 7));
 

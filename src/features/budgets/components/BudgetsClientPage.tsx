@@ -29,6 +29,12 @@ interface BudgetsClientPageProps {
   monthKey: MonthKey;
   monthLabel: string;
 
+  /*
+   * Nový rozpočet a převod z minulého měsíce jen v posledních 12
+   * měsících (rozhodnutí 33); starší měsíc rozpočty jen ukazuje.
+   */
+  canCreate: boolean;
+
   // Výběr měsíce vedle nadpisu (vykresluje ho server).
   monthDropdown: ReactNode;
 }
@@ -38,6 +44,7 @@ export default function BudgetsClientPage({
   walletId,
   monthKey,
   monthLabel,
+  canCreate,
   monthDropdown,
 }: BudgetsClientPageProps) {
   const dialog = useDialog();
@@ -101,12 +108,18 @@ export default function BudgetsClientPage({
             {/* Žárovka průvodce (NEW-7) vlevo od tlačítek akcí. */}
             <GuideButton
               guide={BUDGET_GUIDE}
-              action={{ label: "Vytvořit rozpočet", onClick: openCreate }}
+              action={
+                canCreate
+                  ? { label: "Vytvořit rozpočet", onClick: openCreate }
+                  : undefined
+              }
             />
 
-            <PageActionButton icon={Plus} onClick={openCreate}>
-              Nový rozpočet
-            </PageActionButton>
+            {canCreate && (
+              <PageActionButton icon={Plus} onClick={openCreate}>
+                Nový rozpočet
+              </PageActionButton>
+            )}
           </PageActions>
         }
       />
@@ -125,17 +138,23 @@ export default function BudgetsClientPage({
         <div className="w-full">
           <BudgerEmptyState
             title={`Žádné rozpočty pro ${monthLabel}`}
-            description="Vytvoř si rozpočet pro vybraný měsíc a začni mít své finance pod kontrolou."
+            description={
+              canCreate
+                ? "Vytvoř si rozpočet pro vybraný měsíc a začni mít své finance pod kontrolou."
+                : "V tomto měsíci žádný rozpočet nebyl. Nový rozpočet jde založit jen v posledních 12 měsících."
+            }
           />
         </div>
       )}
 
-      <BudgetCarryOverList
-        monthLabel={data.carryOver.monthLabel}
-        items={data.carryOver.items}
-        onCarryOver={handleCarryOver}
-        pendingId={carryOverPendingId}
-      />
+      {canCreate && (
+        <BudgetCarryOverList
+          monthLabel={data.carryOver.monthLabel}
+          items={data.carryOver.items}
+          onCarryOver={handleCarryOver}
+          pendingId={carryOverPendingId}
+        />
+      )}
 
       <BudgetsInteractivity
         categories={data.categories}
@@ -143,7 +162,7 @@ export default function BudgetsClientPage({
         monthKey={monthKey}
         monthLabel={monthLabel}
         isModalOpen={isModalOpen}
-        onCreate={openCreate}
+        onCreate={canCreate ? openCreate : undefined}
         onClose={closeModal}
         budgetToEdit={null}
       />

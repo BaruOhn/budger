@@ -1,6 +1,9 @@
 import { localDateToDateOnly, type DateOnlyString } from "@/lib/dateOnly";
 
-import { resolveHistoryPeriod } from "@/lib/history/period";
+import {
+  EARLIEST_HISTORY_DATE,
+  resolveHistoryPeriod,
+} from "@/lib/history/period";
 
 export interface ContributionDateBounds {
   min: DateOnlyString;
@@ -8,8 +11,9 @@ export interface ContributionDateBounds {
 }
 
 /**
- * Rozsah data vkladu a výběru: celá podporovaná historie (12 měsíců
- * do konce aktuálního měsíce), stejně jako kontroluje server.
+ * Rozsah data vkladu a výběru: celá podporovaná historie (od roku 2000
+ * do konce aktuálního měsíce), stejně jako kontroluje server. Dřív jen
+ * 12 měsíců – starší měsíce jde od rozhodnutí 33 i upravovat.
  * Spoření nemá výběr měsíce (rozhodnutí 23), proto se datum
  * neomezuje na jeden měsíc.
  */
@@ -18,15 +22,12 @@ export function getContributionDateBounds(
 ): ContributionDateBounds {
   const period = resolveHistoryPeriod(undefined, now);
 
-  // Měsíce jsou seřazené od aktuálního po nejstarší.
-  const oldestMonthKey = period.availableMonths.at(-1)?.value ?? period.key;
-
   const [year, month] = period.key.split("-").map(Number);
 
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   return {
-    min: `${oldestMonthKey}-01`,
+    min: EARLIEST_HISTORY_DATE,
 
     max: `${period.key}-${String(lastDay).padStart(2, "0")}`,
   };

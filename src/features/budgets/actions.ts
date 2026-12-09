@@ -138,7 +138,8 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
 
     validateTotalAmount(data.totalAmount);
 
-    const period = requireHistoryPeriod(data.month);
+    // Nový rozpočet jen v posledních 12 měsících (rozhodnutí 33).
+    const period = requireHistoryPeriod(data.month, { recentOnly: true });
 
     const categoryLimits = normalizeCategoryLimits(
       data.totalAmount,
@@ -435,7 +436,8 @@ export async function carryOverBudget(
     // Autor nového záznamu (NEW-8 S4).
     const { userId } = await requireWalletAccess(walletId);
 
-    const period = requireHistoryPeriod(month);
+    // Převod jen do měsíce z posledních 12 (rozhodnutí 33).
+    const period = requireHistoryPeriod(month, { recentOnly: true });
 
     const previousMonthStart = monthKeyToUtcStart(shiftMonthKey(month, -1));
 

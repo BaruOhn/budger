@@ -52,6 +52,8 @@ export default async function BudgetPage({
         walletId={walletId}
         monthKey={period.key}
         monthLabel={period.label}
+        // Nový rozpočet jen v posledních 12 měsících (rozhodnutí 33).
+        canCreate={period.isRecent}
       />
     </div>
   );
