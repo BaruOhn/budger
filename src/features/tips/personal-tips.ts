@@ -61,6 +61,25 @@ export function tipMonthRanges(today: string): TipMonthRanges {
 }
 
 /**
+ * Je první transakce peněženky starší než rok (tip na porovnání let)?
+ * Rok zpět od dneška: 9. 12. 2026 → transakce před 9. 12. 2025.
+ *
+ * @param today dnešní datum YYYY-MM-DD
+ */
+export function isOlderThanYear(
+  firstTransactionDate: Date | null,
+  today: string,
+): boolean {
+  if (!firstTransactionDate) {
+    return false;
+  }
+
+  const [year, month, day] = today.split("-").map(Number);
+
+  return firstTransactionDate < new Date(Date.UTC(year - 1, month - 1, day));
+}
+
+/**
  * Průměrný měsíční příjem za ukončené měsíce v okně. Počítají se jen
  * měsíce od první transakce peněženky – u nové peněženky by prázdné
  * měsíce průměr zkreslily. Bez ukončeného měsíce nebo bez příjmů

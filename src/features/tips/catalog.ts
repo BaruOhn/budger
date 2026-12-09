@@ -135,6 +135,16 @@ export const TIPS: readonly Tip[] = [
     source: CNB_SAVING,
   },
   {
+    id: "feature-history-compare",
+    kind: "feature",
+    text: "Na stránce Historie můžeš porovnat dva roky. Vedle roku v nadpisu vyber rok k porovnání a uvidíš, jak se změnily příjmy, výdaje i útrata v kategoriích.",
+    link: { label: "Historie", path: "historie" },
+
+    // Jen s daty staršími než rok a dokud uživatel porovnání nepoužil.
+    isRelevant: (facts) =>
+      facts.hasDataOlderThanYear && !facts.hasComparedYears,
+  },
+  {
     id: "feature-assistant",
     kind: "feature",
     text: "Asistent zná souhrny tvé peněženky. Zeptej se ho třeba, za co letos utrácíš nejvíc nebo kde by šlo ušetřit.",

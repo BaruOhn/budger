@@ -153,9 +153,10 @@ export interface YearSelection {
 
 /**
  * Vybraný a porovnávaný rok z adresy. Nabízejí se jen roky s daty
- * (a vždy aktuální rok). Výchozí je aktuální rok a předchozí rok, když
- * pro něj data jsou (rozhodnutí 33: letos vs. loňsko). Neplatná hodnota
- * vede na výchozí; „ne“ porovnání vypne.
+ * (a vždy aktuální rok). Výchozí je aktuální rok **bez porovnání**
+ * (změna 10. 12. 2026 – porovnání hned po otevření mátlo; na porovnání
+ * upozorní tip). Porovnání jen s jiným rokem s daty z adresy; neplatná
+ * hodnota nebo „ne“ porovnání vypne.
  */
 export function resolveYearSelection(
   years: readonly number[],
@@ -171,24 +172,12 @@ export function resolveYearSelection(
 
   const year = parseYear(rawYear) ?? currentYear;
 
-  if (rawCompare === NO_COMPARE_VALUE) {
-    return { year, compareYear: null };
-  }
-
   const requested = parseYear(rawCompare);
 
-  if (requested !== null && requested !== year) {
-    return { year, compareYear: requested };
-  }
-
-  // Výchozí: nejbližší jiný rok s daty, při shodě starší (tedy loňský).
-  const fallback =
-    years
-      .filter((candidate) => candidate !== year)
-      .sort((a, b) => Math.abs(a - year) - Math.abs(b - year) || a - b)[0] ??
-    null;
-
-  return { year, compareYear: fallback };
+  return {
+    year,
+    compareYear: requested !== null && requested !== year ? requested : null,
+  };
 }
 
 // Součet transakcí jednoho typu za rok (z dotazu do databáze).

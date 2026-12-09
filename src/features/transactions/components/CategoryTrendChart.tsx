@@ -16,6 +16,7 @@ import {
   TREND_MAX_MONTHS,
   getEffectiveTrendMonthCount,
   getTrailingMonthKeys,
+  getTrendEndMonth,
   type TrendMonthCount,
 } from "@/features/dashboard/trend";
 import { dimChartColor, formatMonthKey } from "@/lib/charts/monthChartFormat";
@@ -25,7 +26,7 @@ import {
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
-import type { MonthKey } from "@/lib/history/period";
+import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 import { chartDisplayColor, displayColor } from "@/lib/displayColor";
 
@@ -81,6 +82,9 @@ export default function CategoryTrendChart({
     type,
     categoryIds: [...categoryIds].sort(),
     tagIds: [...tagIds].sort(),
+
+    // U staršího měsíce graf končí jím (H4); server to ověří.
+    endMonth: selectedMonth,
   } satisfies CategoryTrendInput);
 
   const [result, setResult] = useState<LoadResult | null>(null);
@@ -128,7 +132,7 @@ export default function CategoryTrendChart({
   const [monthCount, setMonthCount] = useState<TrendMonthCount>(() =>
     getEffectiveTrendMonthCount(
       getTrailingMonthKeys(
-        availableMonths[0] ?? selectedMonth,
+        getTrendEndMonth(selectedMonth, availableMonths[0] ?? selectedMonth),
         TREND_MAX_MONTHS,
       ).map((month) => ({ month })),
       selectedMonth,
@@ -239,7 +243,7 @@ export default function CategoryTrendChart({
           onClick: (_event, elements) => {
             const month = months[elements[0]?.index ?? -1];
 
-            if (month && availableMonths.includes(month)) {
+            if (month && month >= EARLIEST_HISTORY_MONTH) {
               navigateToMonth(month);
             }
           },
@@ -249,7 +253,7 @@ export default function CategoryTrendChart({
 
             if (target) {
               target.style.cursor =
-                month && availableMonths.includes(month)
+                month && month >= EARLIEST_HISTORY_MONTH
                   ? "pointer"
                   : "default";
             }
@@ -257,7 +261,7 @@ export default function CategoryTrendChart({
         },
       };
     },
-    [visible, isStacked, selectedMonth, availableMonths, navigateToMonth],
+    [visible, isStacked, selectedMonth, navigateToMonth],
   );
 
   const title =

@@ -19,6 +19,12 @@ export interface CategoryTrendInput {
 
   // Prázdný seznam = bez filtru štítků.
   tagIds: string[];
+
+  /*
+   * Měsíc zobrazený na stránce (YYYY-MM). U měsíce staršího než 12
+   * měsíců graf končí jím (H4), jinak aktuálním měsícem. Ověří server.
+   */
+  endMonth?: string;
 }
 
 export interface CategoryTrendRow {
@@ -68,7 +74,10 @@ export function parseCategoryTrendInput(
     return null;
   }
 
-  const { type, categoryIds, tagIds } = input as Record<string, unknown>;
+  const { type, categoryIds, tagIds, endMonth } = input as Record<
+    string,
+    unknown
+  >;
 
   const parsedCategoryIds = parseIdList(categoryIds);
   const parsedTagIds = parseIdList(tagIds);
@@ -82,7 +91,13 @@ export function parseCategoryTrendInput(
     return null;
   }
 
-  return { type, categoryIds: parsedCategoryIds, tagIds: parsedTagIds };
+  return {
+    type,
+    categoryIds: parsedCategoryIds,
+    tagIds: parsedTagIds,
+    // Jen text; platnost měsíce ověří `resolveHistoryPeriod` v dotazu.
+    ...(typeof endMonth === "string" ? { endMonth } : {}),
+  };
 }
 
 /**

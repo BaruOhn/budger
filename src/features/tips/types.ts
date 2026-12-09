@@ -36,4 +36,11 @@ export interface WalletTipFacts {
 
   // V aktuálním měsíci už je vklad do spoření (gratulace pak zmizí).
   hasDepositThisMonth: boolean;
+
+  /*
+   * Tip na porovnání let v Historii (rozhodnutí 33): peněženka má
+   * transakci starší než rok a uživatel ještě dva roky neporovnal.
+   */
+  hasDataOlderThanYear: boolean;
+  hasComparedYears: boolean;
 }

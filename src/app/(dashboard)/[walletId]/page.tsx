@@ -88,7 +88,6 @@ export default async function HomePage({
       walletId={walletId}
       months={data.trend}
       selectedMonth={period.key}
-      availableMonths={period.availableMonths.map((option) => option.value)}
       searchParams={resolvedSearchParams}
     />
   );

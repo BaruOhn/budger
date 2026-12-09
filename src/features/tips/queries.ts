@@ -11,6 +11,7 @@ import {
   averageMonthlyIncome,
   BUDGET_CONGRATS_LAST_DAY,
   RESERVE_SALARIES,
+  isOlderThanYear,
   tipMonthRanges,
   type TipMonthRanges,
 } from "./personal-tips";
@@ -27,6 +28,7 @@ import type { WalletTipFacts } from "./types";
 export async function getWalletTipFacts(
   walletId: string,
   today: string,
+  userId: string,
 ): Promise<WalletTipFacts> {
   const ranges = tipMonthRanges(today);
 
@@ -45,6 +47,7 @@ export async function getWalletTipFacts(
     firstTransaction,
     savingsTotals,
     depositThisMonth,
+    user,
   ] = await Promise.all([
     prisma.recurringTransaction.findFirst({
       where: { walletId, savingsGoalId: null },
@@ -117,6 +120,12 @@ export async function getWalletTipFacts(
       },
       ...exists,
     }),
+
+    // Porovnání let je vlastnost uživatele, ne peněženky.
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { yearComparisonUsedAt: true },
+    }),
   ]);
 
   const previousBudgetSpent = await getPreviousBudgetSpent(
@@ -159,6 +168,11 @@ export async function getWalletTipFacts(
         : null,
 
     hasDepositThisMonth: depositThisMonth !== null,
+    hasDataOlderThanYear: isOlderThanYear(
+      firstTransaction?.date ?? null,
+      today,
+    ),
+    hasComparedYears: Boolean(user?.yearComparisonUsedAt),
   };
 }
 
@@ -170,8 +184,9 @@ export async function getWalletTipFacts(
 export async function getDailyTips(
   walletId: string,
   today: string,
+  userId: string,
 ): Promise<DailyTips> {
-  const facts = await getWalletTipFacts(walletId, today);
+  const facts = await getWalletTipFacts(walletId, today, userId);
 
   const tips = buildDailyTips({ walletId, today, facts });
 

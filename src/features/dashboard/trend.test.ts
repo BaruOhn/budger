@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 
-import test from "node:test";
+import test, { describe, it } from "node:test";
 
 import {
   buildTrendMonths,
   getEffectiveTrendMonthCount,
   getTrailingMonthKeys,
+  getTrendEndMonth,
   monthKeyToUtcStart,
   shiftMonthKey,
 } from "./trend";
@@ -59,4 +60,16 @@ test("starší vybraný měsíc mimo 6 měsíců: výchozí období grafu je 12"
   assert.equal(getEffectiveTrendMonthCount(months, "2026-10", 6), 6);
   assert.equal(getEffectiveTrendMonthCount(months, "2026-03", 6), 12);
   assert.equal(getEffectiveTrendMonthCount(months, "2026-03", 12), 12);
+});
+
+describe("getTrendEndMonth", () => {
+  it("posledních 12 měsíců: graf končí aktuálním měsícem", () => {
+    assert.equal(getTrendEndMonth("2026-12", "2026-12"), "2026-12");
+    assert.equal(getTrendEndMonth("2026-01", "2026-12"), "2026-12");
+  });
+
+  it("starší měsíc: graf končí jím", () => {
+    assert.equal(getTrendEndMonth("2025-12", "2026-12"), "2025-12");
+    assert.equal(getTrendEndMonth("2025-05", "2026-12"), "2025-05");
+  });
 });

@@ -25,7 +25,7 @@ import {
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
-import type { MonthKey } from "@/lib/history/period";
+import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
 import { DASHBOARD_CARD_LINK_CLASS } from "./cardLink";
@@ -42,15 +42,14 @@ type TrendChartType = "bar" | "line";
 
 /**
  * Karta „Příjmy a výdaje“ (rozhodnutí 18): sloupce příjmů a výdajů
- * po měsících, čára bilance a přepínač 6 / 12 měsíců. Osa vždy končí
- * aktuálním měsícem; kliknutím na sloupec se Přehled přepne na daný
- * měsíc a v grafu se jen přesune zvýraznění.
+ * po měsících, čára bilance a přepínač 6 / 12 měsíců. Osa končí
+ * aktuálním měsícem (u měsíce staršího než 12 měsíců vybraným měsícem,
+ * H4); kliknutím na sloupec se Přehled přepne na daný měsíc.
  */
 export function IncomeExpenseTrendCard({
   walletId,
   months,
   selectedMonth,
-  availableMonths,
   searchParams,
 }: {
   // Pro odkaz „Celá historie“.
@@ -60,8 +59,6 @@ export function IncomeExpenseTrendCard({
   months: TrendMonth[];
   selectedMonth: MonthKey;
 
-  // Měsíce, na které jde Přehled přepnout (historie je omezená, FE-3).
-  availableMonths: readonly MonthKey[];
   searchParams: SearchParamsSnapshot;
 }) {
   /*
@@ -96,7 +93,7 @@ export function IncomeExpenseTrendCard({
       const openMonth = (index: number) => {
         const month = visibleMonths[index]?.month;
 
-        if (month && availableMonths.includes(month)) {
+        if (month && month >= EARLIEST_HISTORY_MONTH) {
           navigateToMonth(month);
         }
       };
@@ -193,7 +190,7 @@ export function IncomeExpenseTrendCard({
             if (target) {
               target.style.cursor =
                 elements.length > 0 &&
-                availableMonths.includes(visibleMonths[elements[0].index].month)
+                visibleMonths[elements[0].index].month >= EARLIEST_HISTORY_MONTH
                   ? "pointer"
                   : "default";
             }
@@ -201,7 +198,7 @@ export function IncomeExpenseTrendCard({
         },
       };
     },
-    [visibleMonths, selectedMonth, availableMonths, navigateToMonth],
+    [visibleMonths, selectedMonth, navigateToMonth],
   );
 
   return (

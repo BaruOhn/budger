@@ -123,6 +123,8 @@ export function MonthSummary({
           <span className="flex items-center gap-1.5">
             <WalletIcon size={16} aria-hidden="true" />
             Zůstatek peněženky
+            {/* U minulého měsíce ke konci měsíce (H4). */}
+            {data.balanceAsOf && ` k ${data.balanceAsOf}`}
           </span>
 
           <span
@@ -147,6 +149,7 @@ export function MonthSummary({
             <span className="flex items-center gap-1.5">
               <PiggyBank size={16} aria-hidden="true" />
               Ve spoření
+              {data.balanceAsOf && ` k ${data.balanceAsOf}`}
             </span>
 
             <span className="font-black text-info">

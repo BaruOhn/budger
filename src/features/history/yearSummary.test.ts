@@ -91,10 +91,10 @@ describe("percentChange", () => {
 describe("resolveYearSelection", () => {
   const YEARS = [2026, 2025, 2023];
 
-  it("výchozí letos proti loňsku", () => {
+  it("výchozí letos bez porovnání", () => {
     assert.deepEqual(resolveYearSelection(YEARS, undefined, undefined, 2026), {
       year: 2026,
-      compareYear: 2025,
+      compareYear: null,
     });
   });
 
@@ -109,14 +109,18 @@ describe("resolveYearSelection", () => {
     });
   });
 
-  it("rok bez dat nebo stejný rok vede na výchozí", () => {
+  it("rok bez dat vede na aktuální, stejný rok nebo rok bez dat porovnání vypne", () => {
     assert.deepEqual(resolveYearSelection(YEARS, "2019", "2025", 2026), {
       year: 2026,
       compareYear: 2025,
     });
     assert.deepEqual(resolveYearSelection(YEARS, "2023", "2023", 2026), {
       year: 2023,
-      compareYear: 2025,
+      compareYear: null,
+    });
+    assert.deepEqual(resolveYearSelection(YEARS, "2025", "2019", 2026), {
+      year: 2025,
+      compareYear: null,
     });
   });
 

@@ -71,6 +71,8 @@ const ALL_USED: WalletTipFacts = {
   savingsTotal: 0,
   previousBudget: null,
   hasDepositThisMonth: false,
+  hasDataOlderThanYear: false,
+  hasComparedYears: false,
 };
 
 const ids = (facts: WalletTipFacts) =>
@@ -176,6 +178,24 @@ describe("buildDailyTips", () => {
       href: "/w1/rozpocty",
     });
     assert.equal(byId.get("b")?.link, null);
+  });
+});
+
+describe("buildDailyTips – porovnání let", () => {
+  it("jen s daty staršími než rok, dokud uživatel neporovnal", () => {
+    assert.ok(!ids(ALL_USED).includes("feature-history-compare"));
+    assert.ok(
+      ids({ ...ALL_USED, hasDataOlderThanYear: true }).includes(
+        "feature-history-compare",
+      ),
+    );
+    assert.ok(
+      !ids({
+        ...ALL_USED,
+        hasDataOlderThanYear: true,
+        hasComparedYears: true,
+      }).includes("feature-history-compare"),
+    );
   });
 });
 

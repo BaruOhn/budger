@@ -38,6 +38,10 @@ model User {
   avatarColor     String?
   avatarTextColor String?
 
+  // Kdy uživatel poprvé porovnal dva roky v Historii – tip na porovnání
+  // se pak už neukazuje (rozhodnutí 33). Prázdné = ještě neporovnal.
+  yearComparisonUsedAt DateTime?
+
   passwordResetTokens PasswordResetToken[]
 
   // Peněženky, kterých je uživatel vlastníkem nebo členem (NEW-8).

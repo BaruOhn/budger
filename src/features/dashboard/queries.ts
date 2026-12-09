@@ -27,6 +27,7 @@ import {
 import {
   buildTrendMonths,
   getTrailingMonthKeys,
+  getTrendEndMonth,
   monthKeyToUtcStart,
   shiftMonthKey,
   TREND_MAX_MONTHS,
@@ -42,7 +43,12 @@ interface GetDashboardDataInput {
 
   period: Pick<
     HistoryPeriod,
-    "key" | "start" | "endExclusive" | "label" | "availableMonths"
+    | "key"
+    | "start"
+    | "endExclusive"
+    | "label"
+    | "availableMonths"
+    | "isCurrentMonth"
   >;
 }
 
@@ -51,7 +57,7 @@ export async function getDashboardData({
   period,
 }: GetDashboardDataInput): Promise<DashboardData> {
   // Peněženka i členství (se skrytými kartami) se načítá už při ověření přístupu.
-  const { wallet, member } = await requireWalletAccess(walletId);
+  const { userId, wallet, member } = await requireWalletAccess(walletId);
 
   /*
    * Data skrytých karet se vůbec nenačítají.
@@ -96,11 +102,17 @@ export async function getDashboardData({
         })
       : [],
 
-    // Zůstatek peněženky za celou dobu (volné peníze, bez spoření).
+    /*
+     * Zůstatek peněženky (volné peníze, bez spoření): u aktuálního
+     * měsíce za celou dobu, u minulého ke konci toho měsíce (H4,
+     * rozhodnutí 33 – měsíc v tehdejším kontextu).
+     */
     showSummary
       ? prisma.transaction.groupBy({
           by: ["type"],
-          where: { walletId },
+          where: period.isCurrentMonth
+            ? { walletId }
+            : { walletId, date: { lt: period.endExclusive } },
           _sum: { amount: true },
         })
       : [],
@@ -161,7 +173,14 @@ export async function getDashboardData({
 
     // Osa grafu končí aktuálním měsícem (první v nabídce měsíců).
     showTrend
-      ? getTrendMonths(walletId, period.availableMonths[0]?.value ?? period.key)
+      ? getTrendMonths(
+          walletId,
+          // U staršího měsíce graf končí jím (H4), jinak aktuálním měsícem.
+          getTrendEndMonth(
+            period.key,
+            period.availableMonths[0]?.value ?? period.key,
+          ),
+        )
       : null,
 
     showExpenseCategories ? getExpenseCategoryShares(monthWhere) : null,
@@ -188,7 +207,9 @@ export async function getDashboardData({
       : [],
 
     // Tipy na kartě Tip (NEW-1): podle toho, co peněženka používá.
-    visibleCards.includes("tip") ? getDailyTips(walletId, todayDateOnly) : null,
+    visibleCards.includes("tip")
+      ? getDailyTips(walletId, todayDateOnly, userId)
+      : null,
   ]);
 
   // Součty z groupBy jako { typ, částka } pro společné výpočty.
@@ -340,6 +361,16 @@ export async function getDashboardData({
            * Smazané cíle se vybírají do nuly, takže nic nepřidají.
            */
           savingsTotal: netSavedAmount(toTotals(walletTotals)),
+
+          // U minulého měsíce „k 31. 5. 2025“, u aktuálního bez data.
+          balanceAsOf: period.isCurrentMonth
+            ? null
+            : new Intl.DateTimeFormat("cs-CZ", {
+                day: "numeric",
+                month: "numeric",
+                year: "numeric",
+                timeZone: "UTC",
+              }).format(new Date(period.endExclusive.getTime() - 86_400_000)),
         }
       : null,
 

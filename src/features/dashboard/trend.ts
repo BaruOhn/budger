@@ -70,6 +70,21 @@ export function shiftMonthKey(key: MonthKey, offset: number): MonthKey {
 }
 
 /**
+ * Poslední měsíc grafu po měsících (H4, rozhodnutí 33): u měsíce
+ * z posledních 12 aktuální měsíc (osa se při výběru nemění, jen
+ * zvýraznění), u staršího měsíce (otevřeného z Historie) vybraný měsíc –
+ * graf pak ukáže 12 měsíců končících jím, v tehdejším kontextu.
+ */
+export function getTrendEndMonth(
+  selectedMonth: MonthKey,
+  currentMonth: MonthKey,
+): MonthKey {
+  const oldestRecent = shiftMonthKey(currentMonth, -(TREND_MAX_MONTHS - 1));
+
+  return selectedMonth < oldestRecent ? selectedMonth : currentMonth;
+}
+
+/**
  * Posledních `count` měsíců končících měsícem `endKey`,
  * od nejstaršího (pořadí sloupců v grafu).
  */

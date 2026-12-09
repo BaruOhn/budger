@@ -57,7 +57,7 @@ export async function getHistoryPageData(
   rawYear: unknown,
   rawCompare: unknown,
 ): Promise<HistoryPageData> {
-  await requireWalletAccess(walletId);
+  const { userId } = await requireWalletAccess(walletId);
 
   const currentMonth = resolveHistoryPeriod(undefined).key;
   const currentYear = Number(currentMonth.slice(0, 4));
@@ -81,6 +81,17 @@ export async function getHistoryPageData(
     rawCompare,
     currentYear,
   );
+
+  /*
+   * První porovnání si zapamatuje (rozhodnutí 33): tip na porovnání
+   * let se pak už neukáže. Podmínka na prázdné datum = zapíše se jednou.
+   */
+  if (compareYear !== null) {
+    await prisma.user.updateMany({
+      where: { id: userId, yearComparisonUsedAt: null },
+      data: { yearComparisonUsedAt: new Date() },
+    });
+  }
 
   const fromYear = Math.min(year, compareYear ?? year);
   const toYear = Math.max(year, compareYear ?? year);

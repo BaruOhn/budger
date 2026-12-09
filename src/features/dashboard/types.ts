@@ -19,6 +19,12 @@ export interface DashboardSummary {
 
   // Peníze ve všech cílech spoření (SAV-5): vklady − výběry za celou dobu.
   savingsTotal: number;
+
+  /*
+   * U minulého měsíce den, ke kterému jsou zůstatek a spoření spočtené
+   * („31. 5. 2025“, H4); u aktuálního null (stav dnes).
+   */
+  balanceAsOf: string | null;
 }
 
 export interface DashboardBudgetCategory {

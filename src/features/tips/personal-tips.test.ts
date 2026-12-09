@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   averageMonthlyIncome,
   buildBudgetCongratsTip,
+  isOlderThanYear,
   buildPersonalTips,
   shouldShowPersonalReserveTip,
   tipMonthRanges,
@@ -23,6 +24,8 @@ const FACTS: WalletTipFacts = {
   savingsTotal: 0,
   previousBudget: null,
   hasDepositThisMonth: false,
+  hasDataOlderThanYear: false,
+  hasComparedYears: false,
 };
 
 // Den v období gratulace za rozpočet (do 10. dne měsíce).
@@ -234,5 +237,16 @@ describe("buildBudgetCongratsTip", () => {
     });
 
     assert.equal(tips[0].id, "personal-budget-congrats");
+  });
+});
+
+describe("isOlderThanYear", () => {
+  it("transakce před rokem ano, novější nebo žádná ne", () => {
+    const date = (value: string) => new Date(`${value}T00:00:00Z`);
+
+    assert.equal(isOlderThanYear(date("2025-12-08"), "2026-12-09"), true);
+    assert.equal(isOlderThanYear(date("2025-12-09"), "2026-12-09"), false);
+    assert.equal(isOlderThanYear(date("2026-03-01"), "2026-12-09"), false);
+    assert.equal(isOlderThanYear(null, "2026-12-09"), false);
   });
 });

@@ -20,6 +20,7 @@ import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/history/period";
 
 import {
   getTrailingMonthKeys,
+  getTrendEndMonth,
   monthKeyToUtcStart,
   shiftMonthKey,
   TREND_MAX_MONTHS,
@@ -214,7 +215,8 @@ export async function getTransactionsPageData({
  * Útrata (nebo příjmy) vybraných kategorií po měsících pro graf
  * na stránce Transakce (rozhodnutí 18). Období je 12 měsíců končících
  * aktuálním měsícem jako graf vývoje na Přehledu – při přepnutí
- * měsíce se osa nemění, jen zvýraznění.
+ * měsíce se osa nemění, jen zvýraznění; u měsíce staršího než 12
+ * měsíců končí jím (H4).
  *
  * Vybrané štítky zúží součty stejně jako seznam: transakce musí mít
  * aspoň jeden z nich. Sčítá databáze; hodnoty jdou do dotazu jako
@@ -228,7 +230,13 @@ export async function getCategoryTrend(
 ): Promise<CategoryTrend> {
   const currentMonth = resolveHistoryPeriod(undefined).key;
 
-  const monthKeys = getTrailingMonthKeys(currentMonth, TREND_MAX_MONTHS);
+  // Neplatný měsíc vede na aktuální; starší měsíc ukončí graf (H4).
+  const endMonth = getTrendEndMonth(
+    resolveHistoryPeriod(input.endMonth).key,
+    currentMonth,
+  );
+
+  const monthKeys = getTrailingMonthKeys(endMonth, TREND_MAX_MONTHS);
 
   const tagCondition =
     input.tagIds.length > 0

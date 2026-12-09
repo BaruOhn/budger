@@ -213,6 +213,12 @@ function getEarliestMonthStart(): Date {
 }
 
 /**
+ * Nejstarší měsíc, který stránky otevřou (YYYY-MM) – např. pro klik
+ * na sloupec grafu u staršího měsíce.
+ */
+export const EARLIEST_HISTORY_MONTH = `${EARLIEST_HISTORY_YEAR}-01`;
+
+/**
  * Nejstarší den, který aplikace povolí (např. datum vkladu do spoření).
  */
 export const EARLIEST_HISTORY_DATE = `${EARLIEST_HISTORY_YEAR}-01-01`;
