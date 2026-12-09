@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 
 import {
   buildYearMonths,
+  buildYearTotals,
+  compareCategoryExpenses,
   comparableMonthCount,
   elapsedMonthsOfYear,
   percentChange,
@@ -123,5 +125,75 @@ describe("resolveYearSelection", () => {
       year: 2026,
       compareYear: null,
     });
+  });
+});
+
+describe("buildYearTotals", () => {
+  it("roky vzestupně, bez roku jen se spořením", () => {
+    assert.deepEqual(
+      buildYearTotals([
+        { year: 2026, type: "income", amount: 100 },
+        { year: 2025, type: "income", amount: 300 },
+        { year: 2025, type: "expense", amount: 120.5 },
+        { year: 2024, type: "deposit", amount: 50 },
+      ]),
+      [
+        { year: 2025, income: 300, expenses: 120.5, balance: 179.5 },
+        { year: 2026, income: 100, expenses: 0, balance: 100 },
+      ],
+    );
+  });
+});
+
+describe("compareCategoryExpenses", () => {
+  const CATEGORIES = [
+    { id: "food", name: "Potraviny", icon: "groceries", color: "#000000" },
+    { id: "rent", name: "Bydlení", icon: "housing", color: "#000000" },
+    { id: "fun", name: "Zábava", icon: "entertainment", color: "#000000" },
+  ];
+
+  it("od největšího výdaje, se změnou proti porovnávanému roku", () => {
+    const result = compareCategoryExpenses(
+      CATEGORIES,
+      new Map([
+        ["food", 1200],
+        ["rent", 9000],
+      ]),
+      new Map([
+        ["food", 1000],
+        ["fun", 500],
+      ]),
+    );
+
+    assert.deepEqual(
+      result.map(({ id, amount, compareAmount, change }) => ({
+        id,
+        amount,
+        compareAmount,
+        change,
+      })),
+      [
+        { id: "rent", amount: 9000, compareAmount: 0, change: null },
+        { id: "food", amount: 1200, compareAmount: 1000, change: 20 },
+        { id: "fun", amount: 0, compareAmount: 500, change: -100 },
+      ],
+    );
+  });
+
+  it("bez porovnání jen kategorie s výdajem ve vybraném roce", () => {
+    const result = compareCategoryExpenses(
+      CATEGORIES,
+      new Map([["food", 1200]]),
+      null,
+    );
+
+    assert.deepEqual(
+      result.map(({ id, compareAmount, change }) => ({
+        id,
+        compareAmount,
+        change,
+      })),
+      [{ id: "food", compareAmount: null, change: null }],
+    );
   });
 });

@@ -190,3 +190,95 @@ export function resolveYearSelection(
 
   return { year, compareYear: fallback };
 }
+
+// Součet transakcí jednoho typu za rok (z dotazu do databáze).
+export interface YearTotalRow {
+  year: number;
+  type: string;
+  amount: number;
+}
+
+export interface YearTotals {
+  year: number;
+  income: number;
+  expenses: number;
+  balance: number;
+}
+
+/**
+ * Příjmy, výdaje a bilance po letech od nejstaršího (graf Napříč lety).
+ * Rok bez příjmů i výdajů (jen spoření) se vynechá.
+ */
+export function buildYearTotals(rows: readonly YearTotalRow[]): YearTotals[] {
+  const years = [...new Set(rows.map((row) => row.year))].sort((a, b) => a - b);
+
+  return years
+    .map((year) => {
+      const sum = (type: string) =>
+        roundMoneyAmount(
+          rows
+            .filter((row) => row.year === year && row.type === type)
+            .reduce((total, row) => total + row.amount, 0),
+        );
+
+      const income = sum("income");
+      const expenses = sum("expense");
+
+      return {
+        year,
+        income,
+        expenses,
+        balance: roundMoneyAmount(income - expenses),
+      };
+    })
+    .filter((totals) => totals.income > 0 || totals.expenses > 0);
+}
+
+export interface CategoryInfo {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+}
+
+export interface CategoryComparison extends CategoryInfo {
+  amount: number;
+
+  // Výdaj v porovnávaném roce (bez porovnání null).
+  compareAmount: number | null;
+  change: number | null;
+}
+
+/**
+ * Výdaje podle kategorií vybraného roku proti porovnávanému roku: každá
+ * kategorie s výdajem aspoň v jednom z let, od největšího výdaje ve
+ * vybraném roce (pak podle porovnávaného roku).
+ */
+export function compareCategoryExpenses(
+  categories: readonly CategoryInfo[],
+  current: ReadonlyMap<string, number>,
+  compare: ReadonlyMap<string, number> | null,
+): CategoryComparison[] {
+  return categories
+    .map((category) => {
+      const amount = roundMoneyAmount(current.get(category.id) ?? 0);
+      const compareAmount = compare
+        ? roundMoneyAmount(compare.get(category.id) ?? 0)
+        : null;
+
+      return {
+        ...category,
+        amount,
+        compareAmount,
+        change:
+          compareAmount === null ? null : percentChange(amount, compareAmount),
+      };
+    })
+    .filter((item) => item.amount > 0 || (item.compareAmount ?? 0) > 0)
+    .sort(
+      (a, b) =>
+        b.amount - a.amount ||
+        (b.compareAmount ?? 0) - (a.compareAmount ?? 0) ||
+        a.name.localeCompare(b.name, "cs"),
+    );
+}

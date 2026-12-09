@@ -28,7 +28,9 @@ import { cn } from "@/lib/utils";
 
 import type { HistoryPageData } from "../queries";
 import { percentChange, type HistoryMonth } from "../yearSummary";
+import CategoryComparisonCard from "./CategoryComparisonCard";
 import { CompareYearPicker, YearTitlePicker } from "./YearPickers";
+import YearsTrendCard from "./YearsTrendCard";
 
 registerTrendChart();
 
@@ -114,10 +116,12 @@ export default function HistoryClientPage({
             value={formatCurrency(summary.income)}
             valueClassName="text-success"
             change={
-              compareSummary && {
-                percent: percentChange(summary.income, compareSummary.income),
-                compareYear: compareYear!,
-              }
+              compareSummary &&
+              describePercentChange(
+                summary.income,
+                compareSummary.income,
+                compareYear!,
+              )
             }
           />
 
@@ -125,13 +129,12 @@ export default function HistoryClientPage({
             label="Výdaje"
             value={formatCurrency(summary.expenses)}
             change={
-              compareSummary && {
-                percent: percentChange(
-                  summary.expenses,
-                  compareSummary.expenses,
-                ),
-                compareYear: compareYear!,
-              }
+              compareSummary &&
+              describePercentChange(
+                summary.expenses,
+                compareSummary.expenses,
+                compareYear!,
+              )
             }
           />
 
@@ -139,91 +142,131 @@ export default function HistoryClientPage({
             label="Bilance"
             value={formatSignedCurrency(summary.balance)}
             valueClassName={summary.balance < 0 ? "text-danger" : undefined}
-            note={
+            change={
               compareSummary &&
-              describeDifference(
+              describeAmountChange(
                 summary.balance - compareSummary.balance,
                 compareYear!,
               )
             }
           />
 
+          {/*
+           * Hlavní číslo v korunách jako u ostatních karet, podíl příjmů
+           * jen jako doplněk pod ním. Změna proti roku jako u příjmů
+           * a výdajů (dřív v „procentních bodech“ – nesrozumitelné).
+           */}
           <SummaryCard
             label="Odloženo do spoření"
-            value={
+            value={formatCurrency(summary.saved)}
+            valueClassName="text-info"
+            detail={
               summary.savedShare === null
-                ? formatCurrency(summary.saved)
+                ? null
                 : `${Math.round(summary.savedShare)} % příjmů`
             }
-            valueClassName="text-info"
-            note={
+            change={
               compareSummary &&
-              summary.savedShare !== null &&
-              compareSummary.savedShare !== null
-                ? describePointsDifference(
-                    summary.savedShare - compareSummary.savedShare,
-                    compareYear!,
-                  )
-                : summary.savedShare !== null
-                  ? `${formatCurrency(summary.saved)} za rok`
-                  : null
+              describePercentChange(
+                summary.saved,
+                compareSummary.saved,
+                compareYear!,
+              )
             }
           />
         </div>
 
         <MonthlyComparisonCard walletId={walletId} data={data} />
+
+        {/* Vývoj napříč lety a výdaje podle kategorií (H3). */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <YearsTrendCard
+            walletId={walletId}
+            yearTotals={data.yearTotals}
+            year={year}
+            compareYear={compareYear}
+          />
+
+          <CategoryComparisonCard
+            categories={data.categories}
+            year={year}
+            compareYear={compareYear}
+          />
+        </div>
       </div>
     </div>
   );
 }
 
-// Rozdíl v korunách slovy: „o 12 400 Kč víc než 2024“.
-function describeDifference(difference: number, compareYear: number): string {
-  if (Math.abs(difference) < 0.005) {
-    return `Stejně jako ${compareYear}`;
-  }
-
-  return `O ${formatCurrency(Math.abs(difference))} ${difference > 0 ? "víc" : "míň"} než ${compareYear}`;
+interface SummaryChange {
+  // Směr šipky: nahoru, dolů, beze změny.
+  direction: "up" | "down" | "same";
+  text: string;
 }
 
-// Rozdíl podílu v procentních bodech: „o 4 p. b. víc než 2024“.
-function describePointsDifference(
+// Změna v procentech: „+9 % proti 2025“.
+function describePercentChange(
+  current: number,
+  previous: number,
+  compareYear: number,
+): SummaryChange {
+  const percent = percentChange(current, previous);
+
+  if (percent === null) {
+    return { direction: "same", text: `V roce ${compareYear} nic` };
+  }
+
+  if (percent === 0) {
+    return { direction: "same", text: `Stejně jako ${compareYear}` };
+  }
+
+  return {
+    direction: percent > 0 ? "up" : "down",
+    text: `${percent > 0 ? "+" : "−"}${Math.abs(percent)} % proti ${compareYear}`,
+  };
+}
+
+// Změna v korunách (bilance může být záporná – procenta by mátla).
+function describeAmountChange(
   difference: number,
   compareYear: number,
-): string {
-  const points = Math.round(difference);
-
-  if (points === 0) {
-    return `Stejně jako ${compareYear}`;
+): SummaryChange {
+  if (Math.abs(difference) < 0.005) {
+    return { direction: "same", text: `Stejně jako ${compareYear}` };
   }
 
-  return `O ${Math.abs(points)} p. b. ${points > 0 ? "víc" : "míň"} než ${compareYear}`;
+  return {
+    direction: difference > 0 ? "up" : "down",
+    text: `${difference > 0 ? "+" : "−"} ${formatCurrency(Math.abs(difference))} proti ${compareYear}`,
+  };
 }
+
+const CHANGE_ICONS = {
+  up: ArrowUpRight,
+  down: ArrowDownRight,
+  same: Minus,
+} as const;
 
 /**
  * Karta souhrnu: štítek karty malými verzálkami (rozhodnutí 19), velké
- * číslo a pod ním změna proti porovnávanému roku. Změna je neutrální
+ * číslo (nezalomí se – znaménko a částka drží pohromadě), případně
+ * doplněk pod ním a změna proti porovnávanému roku. Změna je neutrální
  * (šipka, bez červené) – víc výdajů nemusí být problém.
  */
 function SummaryCard({
   label,
   value,
   valueClassName,
+  detail,
   change,
-  note,
 }: {
   label: string;
   value: string;
   valueClassName?: string;
-  change?: { percent: number | null; compareYear: number } | null;
-  note?: string | null;
+  detail?: string | null;
+  change?: SummaryChange | null;
 }) {
-  const Icon =
-    change?.percent == null || change.percent === 0
-      ? Minus
-      : change.percent > 0
-        ? ArrowUpRight
-        : ArrowDownRight;
+  const Icon = change ? CHANGE_ICONS[change.direction] : null;
 
   return (
     <Card>
@@ -233,24 +276,23 @@ function SummaryCard({
 
       <p
         className={cn(
-          "mt-3 text-2xl font-black tracking-tight text-foreground md:text-3xl",
+          // Ve čtyřech sloupcích (xl) menší, aby se částka vešla na řádek.
+          "mt-3 whitespace-nowrap text-2xl font-black tracking-tight text-foreground md:text-3xl xl:text-2xl 2xl:text-3xl",
           valueClassName,
         )}
       >
         {value}
       </p>
 
-      {change && (
-        <p className="mt-2 flex items-center gap-1 text-sm font-bold text-foreground-muted">
-          <Icon size={16} aria-hidden="true" className="shrink-0" />
-          {change.percent === null
-            ? `V roce ${change.compareYear} nic`
-            : `${change.percent > 0 ? "+" : change.percent < 0 ? "−" : ""}${Math.abs(change.percent)} % proti ${change.compareYear}`}
-        </p>
+      {detail && (
+        <p className="mt-1 text-sm font-bold text-foreground-muted">{detail}</p>
       )}
 
-      {note && (
-        <p className="mt-2 text-sm font-bold text-foreground-muted">{note}</p>
+      {change && Icon && (
+        <p className="mt-2 flex items-center gap-1 text-sm font-bold text-foreground-muted">
+          <Icon size={16} aria-hidden="true" className="shrink-0" />
+          {change.text}
+        </p>
       )}
     </Card>
   );
