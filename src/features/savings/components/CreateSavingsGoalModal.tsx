@@ -53,11 +53,12 @@ interface CreateSavingsGoalModalProps {
   /*
    * Předvyplnění nového cíle (T3 – „Odložit do spoření“ z karty Tip,
    * když ještě žádný cíl není): název, cílová částka a počáteční vklad.
+   * Z průvodce Jak spořit (NEW-7) jen název, bez vkladu.
    */
   initialValues?: {
     name: string;
     targetAmount: number | null;
-    depositAmount: number;
+    depositAmount?: number;
   };
 }
 
@@ -128,7 +129,9 @@ function SavingsGoalForm({
   );
 
   const [initialDeposit, setInitialDeposit] = useState(() =>
-    initialValues ? formatAmountInput(initialValues.depositAmount) : "",
+    initialValues?.depositAmount
+      ? formatAmountInput(initialValues.depositAmount)
+      : "",
   );
 
   const [initialDepositDate, setInitialDepositDate] = useState(() =>

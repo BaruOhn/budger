@@ -4,13 +4,7 @@ import { useState } from "react";
 
 import Link from "next/link";
 
-import {
-  ArrowRight,
-  ChevronRight,
-  ExternalLink,
-  Lightbulb,
-  PiggyBank,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, Lightbulb, PiggyBank } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -22,15 +16,15 @@ import type { DailyTips } from "@/features/tips/daily-tip";
 
 import { cn } from "@/lib/utils";
 
-// Drobný odkaz v kartě: zdroj, místo v aplikaci a „Další tip“.
+// Drobný odkaz v kartě: místo v aplikaci a „Další tip“.
 const META_LINK_CLASS =
   "inline-flex items-center gap-1 text-xs font-bold text-foreground-muted transition-colors hover:text-foreground";
 
 /**
  * Tip k hospodaření jako samostatná karta Přehledu (NEW-1,
  * rozhodnutí 29): tip dne a tlačítko „Další tip“, které projde
- * seznam dokola. Obecný tip má odkaz na zdroj, tip na funkci odkaz
- * na místo v aplikaci.
+ * seznam dokola. Tip na funkci má odkaz na místo v aplikaci; zdroje
+ * obecných tipů jsou souhrnně v okně „O aplikaci“.
  *
  * Nadpis má stejný styl jako ostatní karty (Bilance měsíce,
  * Rozpočet), ikona žárovky je v informační barvě.
@@ -105,31 +99,17 @@ export function TipCard({
             </p>
 
             {/*
-             * Odkaz do aplikace a zdroj jako jeden drobný řádek (tip na
-             * míru může mít obojí; když se nevejdou, zalomí se).
+             * Odkaz do aplikace. Zdroje tipů (ČNB) se u tipu neopakují –
+             * jsou souhrnně v okně „O aplikaci“.
              */}
-            {(tip.link || tip.source) && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                {tip.link && (
-                  <Link href={tip.link.href} className={META_LINK_CLASS}>
-                    {tip.link.label}
-                    <ArrowRight size={12} aria-hidden="true" />
-                  </Link>
-                )}
-
-                {tip.source && (
-                  <a
-                    href={tip.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={META_LINK_CLASS}
-                  >
-                    Zdroj: {tip.source.label}
-                    <ExternalLink size={12} aria-hidden="true" />
-                    <span className="sr-only">(otevře se v novém okně)</span>
-                  </a>
-                )}
-              </div>
+            {tip.link && (
+              <Link
+                href={tip.link.href}
+                className={cn(META_LINK_CLASS, "mt-2")}
+              >
+                {tip.link.label}
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
             )}
           </div>
 

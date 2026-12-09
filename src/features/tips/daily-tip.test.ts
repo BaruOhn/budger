@@ -15,7 +15,7 @@ describe("TIPS", () => {
   it("každý obecný tip má zdroj s odkazem https (rozhodnutí 8)", () => {
     for (const tip of TIPS) {
       if (tip.kind === "finance") {
-        assert.ok(tip.source.label.trim(), tip.id);
+        assert.ok(tip.source.page.trim(), tip.id);
         assert.match(tip.source.url, /^https:\/\//, tip.id);
       }
     }
@@ -146,7 +146,7 @@ describe("buildDailyTips", () => {
     assert.equal(new Set(result).size, result.length);
   });
 
-  it("doplní adresu odkazu a zdroj jen obecným tipům", () => {
+  it("doplní adresu odkazu jen tipům na funkce", () => {
     const { items } = buildDailyTips({
       walletId: "w1",
       today: "2026-12-08",
@@ -156,7 +156,7 @@ describe("buildDailyTips", () => {
           id: "f",
           kind: "finance",
           text: "Rada",
-          source: { label: "Zdroj", url: "https://example.test" },
+          source: { page: "Zdroj", url: "https://example.test" },
         },
         {
           id: "a",
@@ -170,16 +170,11 @@ describe("buildDailyTips", () => {
 
     const byId = new Map(items.map((tip) => [tip.id, tip]));
 
-    assert.deepEqual(byId.get("f")?.source, {
-      label: "Zdroj",
-      url: "https://example.test",
-    });
     assert.equal(byId.get("f")?.link, null);
     assert.deepEqual(byId.get("a")?.link, {
       label: "Rozpočty",
       href: "/w1/rozpocty",
     });
-    assert.equal(byId.get("a")?.source, null);
     assert.equal(byId.get("b")?.link, null);
   });
 });

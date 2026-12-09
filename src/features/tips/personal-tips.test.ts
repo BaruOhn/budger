@@ -129,7 +129,7 @@ describe("buildPersonalTips", () => {
     assert.equal(tip.id, "personal-budget-transfer");
   });
 
-  it("bez rozpočtu i minulý měsíc poradí, jak ho sestavit (se zdrojem)", () => {
+  it("bez rozpočtu i minulý měsíc poradí, jak ho sestavit", () => {
     const [tip] = personal({
       ...FACTS,
       hasBudgetThisMonth: false,
@@ -137,7 +137,7 @@ describe("buildPersonalTips", () => {
     });
 
     assert.equal(tip.id, "personal-budget-create");
-    assert.ok(tip.source);
+    assert.equal(tip.link?.label, "Vytvořit rozpočet");
   });
 
   it("rezerva uvede částky z průměrného příjmu a stav spoření", () => {

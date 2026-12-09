@@ -1,7 +1,6 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
 
-import { CNB_BUDGET, type TipSource } from "./sources";
 import type { WalletTipFacts } from "./types";
 
 /*
@@ -13,7 +12,6 @@ import type { WalletTipFacts } from "./types";
 export interface PersonalTip {
   id: string;
   text: string;
-  source: TipSource | null;
 
   // Cesta relativní k peněžence.
   link: { label: string; path: string } | null;
@@ -134,7 +132,6 @@ export function buildBudgetCongratsTip(
     return {
       id: "personal-budget-congrats",
       text: `Rozpočet „${budget.name}“ za minulý měsíc vyšel přesně do koruny. Skvělá práce!`,
-      source: null,
       link: null,
       alwaysFirst: true,
     };
@@ -144,7 +141,6 @@ export function buildBudgetCongratsTip(
     id: "personal-budget-congrats",
     // Neutrální tvar („zůstal v limitu“), ne „jsi nepřekročil(a)“.
     text: `Gratulace! Rozpočet „${budget.name}“ za minulý měsíc zůstal v limitu a zbylo z něj ${formatCurrency(leftover)}. Co je odložit do spoření nebo do rezervy?`,
-    source: null,
     link: null,
     action: { kind: "save", amount: leftover },
     alwaysFirst: true,
@@ -189,13 +185,12 @@ export function buildPersonalTips(
         ? {
             id: "personal-budget-transfer",
             text: "Na tento měsíc ještě nemáš rozpočet. Ten z minulého měsíce převedeš na stránce Rozpočty tlačítkem Převést, i s limity kategorií.",
-            source: null,
             link: { label: "Rozpočty", path: "rozpocty" },
           }
-        : {
+        : // Postup podle ČNB – Peníze na útěku: Tvorba rozpočtu.
+          {
             id: "personal-budget-create",
             text: "Na tento měsíc ještě nemáš rozpočet. Začni pravidelnými výdaji (nájem, energie), přidej proměnlivé (jídlo, doprava) a zbytek rozděl na větší plánované nákupy a rezervu.",
-            source: CNB_BUDGET,
             link: { label: "Vytvořit rozpočet", path: "rozpocty" },
           },
     );
@@ -212,7 +207,6 @@ export function buildPersonalTips(
     tips.push({
       id: "personal-reserve",
       text: `Rezerva na nečekané výdaje by měla odpovídat jednomu platu, úspory pro případ ztráty práce šesti. Při tvém průměrném příjmu ${formatCurrency(income)} je to ${formatCurrency(income)} a ${formatCurrency(roundMoneyAmount(income * RESERVE_SALARIES))}. ${savingsSentence}`,
-      source: CNB_BUDGET,
       link: { label: "Spoření", path: "sporeni" },
     });
   }

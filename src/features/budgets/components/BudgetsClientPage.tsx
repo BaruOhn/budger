@@ -9,6 +9,9 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 
+import { GuideButton } from "@/features/tips/components/GuideButton";
+import { BUDGET_GUIDE } from "@/features/tips/guides";
+
 import BudgetCarryOverList from "./BudgetCarryOverList";
 import BudgetListItem from "./BudgetListItem";
 import BudgetsInteractivity from "./BudgetsInteractivity";
@@ -95,6 +98,12 @@ export default function BudgetsClientPage({
         titleMonth={monthDropdown}
         rightContent={
           <PageActions>
+            {/* Žárovka průvodce (NEW-7) vlevo od tlačítek akcí. */}
+            <GuideButton
+              guide={BUDGET_GUIDE}
+              action={{ label: "Vytvořit rozpočet", onClick: openCreate }}
+            />
+
             <PageActionButton icon={Plus} onClick={openCreate}>
               Nový rozpočet
             </PageActionButton>

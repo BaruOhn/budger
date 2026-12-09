@@ -12,7 +12,6 @@ import type { SavingsGoal } from "@/features/savings/types";
 export interface TipView {
   id: string;
   text: string;
-  source: { label: string; url: string } | null;
   link: { label: string; href: string } | null;
 
   // Akce v kartě (T3): odložit zbylé peníze do spoření.
@@ -110,7 +109,6 @@ export function buildDailyTips({
   const toPersonalView = (tip: PersonalTip): TipView => ({
     id: tip.id,
     text: tip.text,
-    source: tip.source,
     link: tip.link
       ? { label: tip.link.label, href: toHref(tip.link.path) }
       : null,
@@ -129,7 +127,6 @@ export function buildDailyTips({
     .map((tip): TipView => ({
       id: tip.id,
       text: tip.text,
-      source: tip.kind === "finance" ? tip.source : null,
       link:
         tip.kind === "feature" && tip.link
           ? { label: tip.link.label, href: toHref(tip.link.path) }

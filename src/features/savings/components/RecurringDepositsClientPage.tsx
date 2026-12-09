@@ -168,6 +168,7 @@ export default function RecurringDepositsClientPage({
     <>
       <SavingsPageHeader
         walletId={walletId}
+        goalNames={data.goals.map((goal) => goal.name)}
         actions={
           canAdd && (
             <PageActionButton icon={Plus} onClick={openAdd}>

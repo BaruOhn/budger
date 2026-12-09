@@ -23,6 +23,8 @@ import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { useDismiss } from "@/components/ui/useDismiss";
 
+import TipSourcesAttribution from "@/features/tips/components/TipSourcesAttribution";
+
 import { cn } from "@/lib/utils";
 
 // Jméno se načítá ze serveru (z databáze), ne ze session v JWT,
@@ -104,6 +106,8 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
       description: (
         <div className="space-y-3">
           <p>Budger – aplikace pro správu osobních financí.</p>
+
+          <TipSourcesAttribution className="text-foreground-muted" />
 
           <SolarIconsAttribution className="text-foreground-muted" />
         </div>

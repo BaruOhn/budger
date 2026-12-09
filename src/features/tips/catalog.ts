@@ -42,6 +42,8 @@ export type Tip =
       id: string;
       kind: "finance";
       text: string;
+
+      // Odkud fakt pochází (nezobrazuje se, viz sources.ts).
       source: TipSource;
       isRelevant?: TipCondition;
     }
@@ -179,5 +181,12 @@ export const TIPS: readonly Tip[] = [
     kind: "finance",
     text: "PIN a přihlašovací údaje do bankovnictví nikomu nesděluj a nenos je napsané u karty.",
     source: CNB_TEN_RULES,
+  },
+  {
+    // Průvodci finanční gramotností (NEW-7) se schovávají za žárovkou.
+    id: "guides",
+    kind: "feature",
+    text: "Nevíš, jak začít? Na stránkách Rozpočty a Spoření najdeš pod ikonou žárovky krátké průvodce, jak sestavit rozpočet a jak spořit.",
+    link: { label: "Rozpočty", path: "rozpocty" },
   },
 ];

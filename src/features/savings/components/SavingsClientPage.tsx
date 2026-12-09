@@ -61,6 +61,7 @@ export default function SavingsClientPage({
       {/* Záložka Cíle stránky Spoření (SAV-6) s akcemi v hlavičce. */}
       <SavingsPageHeader
         walletId={walletId}
+        goalNames={goalList.map((goal) => goal.name)}
         actions={
           <>
             <PageActionButton
