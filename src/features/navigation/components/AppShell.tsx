@@ -4,6 +4,8 @@ import type { UserMenuUser } from "@/components/ui/UserMenu";
 
 import type { WalletData } from "@/features/wallets/types";
 
+import { isAssistantConfigured } from "@/features/assistant/ai-client";
+
 import { Sidebar } from "./Sidebar";
 
 /**
@@ -31,6 +33,8 @@ export function AppShell({
         wallets={wallets}
         user={user}
         initialCollapsed={initialCollapsed}
+        // Bez nastaveného AI se položka Asistent v menu nezobrazí.
+        assistantEnabled={isAssistantConfigured()}
       />
 
       {/*

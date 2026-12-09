@@ -20,7 +20,13 @@ export const PRIMARY_NAV: NavItem[] = [
   { name: "Rozpočty", icon: Target, href: "/rozpocty", preserveMonth: true },
   // Spoření nemá výběr měsíce (rozhodnutí 23).
   { name: "Spoření", icon: PiggyBank, href: "/sporeni" },
-  { name: "Asistent", icon: MessageSquareText, href: "/asistent" },
+  // Bez nastaveného AI (prázdné AI_BASE_URL / AI_MODEL) se v menu skryje.
+  {
+    name: "Asistent",
+    icon: MessageSquareText,
+    href: "/asistent",
+    requiresAssistant: true,
+  },
 ];
 
 // Nastavení peněženky (záložky Obecné vč. Přehledu, Kategorie, Štítky).

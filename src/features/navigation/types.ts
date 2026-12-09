@@ -10,4 +10,7 @@ export interface NavItem {
    * právě vybraný historický měsíc.
    */
   preserveMonth?: boolean;
+
+  // Jen když je nastavené AI (asistent) – jinak se položka nezobrazí.
+  requiresAssistant?: boolean;
 }

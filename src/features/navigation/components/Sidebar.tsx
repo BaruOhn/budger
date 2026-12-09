@@ -33,6 +33,9 @@ type SidebarProps = {
 
   // Výchozí stav z cookie, aby server vykreslil správnou šířku.
   initialCollapsed: boolean;
+
+  // Je nastavené AI? Bez něj se položka Asistent v menu nezobrazí.
+  assistantEnabled: boolean;
 };
 
 export const Sidebar = ({
@@ -40,6 +43,7 @@ export const Sidebar = ({
   wallets,
   user,
   initialCollapsed,
+  assistantEnabled,
 }: SidebarProps) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -131,7 +135,9 @@ export const Sidebar = ({
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
         <nav aria-label="Hlavní navigace">
           <ul className="space-y-1">
-            {PRIMARY_NAV.map((item) => {
+            {PRIMARY_NAV.filter(
+              (item) => !item.requiresAssistant || assistantEnabled,
+            ).map((item) => {
               const fullPath = buildPath(item.href);
 
               const fullHref = addSelectedMonth(fullPath, item.preserveMonth);
