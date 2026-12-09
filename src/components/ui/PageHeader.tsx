@@ -40,14 +40,19 @@ export default function PageHeader({
   back,
 }: PageHeaderProps) {
   return (
-    // Nadpis je vlevo zarovnaný s obsahem, vpravo má tlačítka odsazená.
-    <header className={cn("py-6 md:py-8", PAGE_GUTTER_RIGHT, className)}>
+    /*
+     * Nadpis je vlevo zarovnaný s obsahem, vpravo má tlačítka odsazená.
+     * Bez horního odsazení – to dává `AppShell` (32 px). Řádek nadpisu
+     * je vysoký nejméně jako tlačítko (48 px), takže nadpis stránek
+     * s tlačítky i bez nich začíná na stejné výšce.
+     */
+    <header className={cn("pb-6 md:pb-8", PAGE_GUTTER_RIGHT, className)}>
       {/*
        * Když se nadpis a tlačítka nevejdou vedle sebe, tlačítka se
        * zalomí pod nadpis – jinak by se nadpis zkrátil třeba na „Do…“.
        */}
       <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-h-12 min-w-0 items-center gap-3">
           {back && (
             <Link
               href={back.href}

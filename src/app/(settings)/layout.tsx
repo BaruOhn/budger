@@ -37,7 +37,7 @@ export default async function SettingsLayout({
          * Odsazení jen zleva jako v `AppShell` – karty profilu sahají
          * k pravému okraji obrazovky (pravidlo T1).
          */}
-        <main className="pb-8 pl-4 pt-4 md:pl-6 lg:pl-8">{children}</main>
+        <main className="pb-8 pl-4 pt-8 md:pl-6 lg:pl-8">{children}</main>
       </div>
     );
   }
