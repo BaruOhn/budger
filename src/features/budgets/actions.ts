@@ -168,7 +168,8 @@ export async function updateBudget(
   data: BudgetAmountsInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const name = normalizeBudgetName(data.name);
 
@@ -222,6 +223,10 @@ export async function updateBudget(
         where: { id: existingBudget.id },
 
         data: {
+          // Poslední úprava (NEW-8 S5); autor se nemění.
+          lastEditedById: userId,
+          lastEditedAt: new Date(),
+
           name,
 
           totalAmount: data.totalAmount,

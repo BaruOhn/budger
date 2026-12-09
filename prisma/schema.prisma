@@ -57,6 +57,12 @@ model User {
   savingsGoalsCreated          SavingsGoal[]          @relation("SavingsGoalAuthor")
   transactionImportsCreated    TransactionImport[]    @relation("TransactionImportAuthor")
 
+  // Záznamy, které uživatel naposledy upravil (NEW-8 S5).
+  transactionsEdited          Transaction[]          @relation("TransactionEditor")
+  recurringTransactionsEdited RecurringTransaction[] @relation("RecurringTransactionEditor")
+  budgetsEdited               Budget[]               @relation("BudgetEditor")
+  savingsGoalsEdited          SavingsGoal[]          @relation("SavingsGoalEditor")
+
   // Naposledy otevřená peněženka – otevře se po přihlášení a na adrese /.
   lastWalletId String?
   lastWallet   Wallet? @relation("LastWallet", fields: [lastWalletId], references: [id], onDelete: SetNull)
@@ -133,6 +139,10 @@ model WalletMember {
   // ID karet skrytých na Přehledu – každý člen má svoje; nová karta je
   // tak u všech hned vidět.
   hiddenDashboardCards String[] @default([])
+
+  // Do kdy člen viděl novinky od ostatních (NEW-8 S5) – karta novinek
+  // ukáže, co ostatní přidali a upravili potom. Prázdné = od připojení.
+  seenUntil DateTime?
 
   @@id([walletId, userId])
   @@index([userId])
@@ -226,6 +236,13 @@ model Transaction {
   // avatar. Po smazání účtu autora zůstane prázdné.
   createdById String?
   createdBy   User?   @relation("TransactionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
+  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
+  // @updatedAt (ten mění i systémové změny).
+  lastEditedById String?
+  lastEditedBy   User?     @relation("TransactionEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  lastEditedAt   DateTime?
   amount Decimal  @db.Decimal(12, 2)
   type   String
   date   DateTime
@@ -276,6 +293,13 @@ model RecurringTransaction {
   // avatar. Po smazání účtu autora zůstane prázdné.
   createdById String?
   createdBy   User?   @relation("RecurringTransactionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
+  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
+  // @updatedAt (ten mění i systémové změny).
+  lastEditedById String?
+  lastEditedBy   User?     @relation("RecurringTransactionEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  lastEditedAt   DateTime?
   name      String
   amount    Decimal @db.Decimal(12, 2)
   type      String
@@ -394,6 +418,13 @@ model Budget {
   // avatar. Po smazání účtu autora zůstane prázdné.
   createdById String?
   createdBy   User?   @relation("BudgetAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
+  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
+  // @updatedAt (ten mění i systémové změny).
+  lastEditedById String?
+  lastEditedBy   User?     @relation("BudgetEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  lastEditedAt   DateTime?
   name        String
   totalAmount Decimal @db.Decimal(12, 2)
 
@@ -444,6 +475,13 @@ model SavingsGoal {
   // avatar. Po smazání účtu autora zůstane prázdné.
   createdById String?
   createdBy   User?   @relation("SavingsGoalAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
+  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
+  // @updatedAt (ten mění i systémové změny).
+  lastEditedById String?
+  lastEditedBy   User?     @relation("SavingsGoalEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  lastEditedAt   DateTime?
   name         String
   targetAmount Decimal @db.Decimal(12, 2)
 

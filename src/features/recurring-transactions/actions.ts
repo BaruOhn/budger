@@ -309,7 +309,8 @@ export async function updateRecurringTransaction(
   data: UpdateRecurringTransactionInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const validated = validateInput(data);
 
@@ -362,6 +363,10 @@ export async function updateRecurringTransaction(
         where: { id: existing.id },
 
         data: {
+          // Poslední úprava (NEW-8 S5); autor se nemění.
+          lastEditedById: userId,
+          lastEditedAt: new Date(),
+
           name: validated.name,
           amount: validated.amount,
           type: validated.type,
@@ -380,7 +385,8 @@ export async function updateRecurringTransaction(
 
 export async function pauseRecurringTransaction(walletId: string, id: string) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const existing = await prisma.recurringTransaction.findFirst({
       where: { id, walletId },
@@ -400,7 +406,13 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
     await prisma.recurringTransaction.update({
       where: { id: existing.id },
 
-      data: { status: RecurringTransactionStatus.PAUSED },
+      data: {
+        status: RecurringTransactionStatus.PAUSED,
+
+        // Pozastavení je úprava od uživatele (NEW-8 S5).
+        lastEditedById: userId,
+        lastEditedAt: new Date(),
+      },
     });
 
     revalidateRecurringViews(walletId);
@@ -409,7 +421,8 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
 
 export async function resumeRecurringTransaction(walletId: string, id: string) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     /*
      * Termíny splatné právě dnes se při obnovení
@@ -554,6 +567,10 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
           nextDate: schedule.nextDate,
 
           status: RecurringTransactionStatus.ACTIVE,
+
+          // Obnovení je úprava od uživatele (NEW-8 S5).
+          lastEditedById: userId,
+          lastEditedAt: new Date(),
         },
       });
 
@@ -692,7 +709,8 @@ export async function updateRecurringDeposit(
   data: SaveRecurringDepositInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const validated = validateDepositInput(data);
 
@@ -731,6 +749,10 @@ export async function updateRecurringDeposit(
         where: { id: existing.id },
 
         data: {
+          // Poslední úprava (NEW-8 S5); autor se nemění.
+          lastEditedById: userId,
+          lastEditedAt: new Date(),
+
           name: goalName,
           amount: validated.amount,
           savingsGoalId: validated.goalId,

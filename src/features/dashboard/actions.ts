@@ -11,6 +11,37 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { parseHiddenDashboardCards } from "./dashboardCards";
 
 /**
+ * „Zavřít“ na kartě novinek (NEW-8 S5): novinky do času `loadedAt`
+ * (kdy je karta načetla) jsou přečtené. Co ostatní přidali potom,
+ * ukáže karta příště. Čas z prohlížeče nesmí být v budoucnosti
+ * (skryl by i budoucí novinky) ani posunout zpět, co už je přečtené.
+ */
+export async function markWalletNewsSeen(walletId: string, loadedAt: string) {
+  return runAction(async () => {
+    const { wallet, member } = await requireWalletAccess(walletId);
+
+    const seenUntil = new Date(loadedAt);
+
+    if (typeof loadedAt !== "string" || Number.isNaN(seenUntil.getTime())) {
+      throw new ActionError("Neplatný čas novinek.");
+    }
+
+    const now = new Date();
+
+    await prisma.walletMember.updateMany({
+      where: {
+        walletId: wallet.id,
+        userId: member.userId,
+        OR: [{ seenUntil: null }, { seenUntil: { lt: seenUntil } }],
+      },
+      data: { seenUntil: seenUntil > now ? now : seenUntil },
+    });
+
+    revalidatePath(`/${wallet.id}`);
+  });
+}
+
+/**
  * Uloží, které karty se přihlášenému uživateli na Přehledu peněženky
  * nezobrazí (každý člen sdílené peněženky má svoje).
  */

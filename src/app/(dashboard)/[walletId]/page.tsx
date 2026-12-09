@@ -19,10 +19,12 @@ import { SavingsGoalCard } from "@/features/dashboard/components/SavingsGoalCard
 
 import { TipCard } from "@/features/dashboard/components/TipCard";
 import { UpcomingPaymentsCard } from "@/features/dashboard/components/UpcomingPaymentsCard";
+import { WalletNewsCard } from "@/features/dashboard/components/WalletNewsCard";
 
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 
 import { getDashboardData } from "@/features/dashboard/queries";
+import { getWalletNews } from "@/features/dashboard/walletNewsQueries";
 
 import type { DashboardCardId } from "@/features/dashboard/dashboardCards";
 import {
@@ -63,7 +65,11 @@ export default async function HomePage({
     resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
   );
 
-  const data = await getDashboardData({ walletId, period });
+  // Novinky od ostatních členů jen ve sdílené peněžence (NEW-8 S5).
+  const [data, news] = await Promise.all([
+    getDashboardData({ walletId, period }),
+    getWalletNews(walletId),
+  ]);
 
   const isVisible = (id: DashboardCardId) => data.visibleCards.includes(id);
 
@@ -199,6 +205,22 @@ export default async function HomePage({
        * na ostatních stránkách sahají seznamy až k pravému okraji.
        */}
       <div className={PAGE_GUTTER_RIGHT}>
+        {/*
+         * Novinky ve sdílené peněžence nad ostatními kartami – po návratu
+         * jsou to první informace. Nejsou mezi kartami, které jde skrýt:
+         * ukážou se jen, když ostatní něco změnili. Klíč: nové novinky
+         * kartu znovu zobrazí.
+         */}
+        {news && (
+          <div className="mb-6">
+            <WalletNewsCard
+              key={news.loadedAt}
+              walletId={walletId}
+              news={news}
+            />
+          </div>
+        )}
+
         {hasTopRow && (
           <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {summaryCard}

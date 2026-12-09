@@ -146,7 +146,8 @@ export async function updateTransaction(
   data: SaveTransactionInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const validated = validateTransactionInput(data);
 
@@ -196,6 +197,10 @@ export async function updateTransaction(
       const transaction = await tx.transaction.update({
         where: { id: transactionId },
         data: {
+          // Poslední úprava (NEW-8 S5); autor se nemění.
+          lastEditedById: userId,
+          lastEditedAt: new Date(),
+
           amount: validated.amount,
 
           type: validated.type,

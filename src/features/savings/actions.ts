@@ -225,7 +225,8 @@ export async function updateSavingsGoal(
   data: UpdateSavingsGoalInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const name = normalizeGoalName(data.name);
 
@@ -250,6 +251,10 @@ export async function updateSavingsGoal(
       where: { id: existingGoal.id },
 
       data: {
+        // Poslední úprava (NEW-8 S5); autor se nemění.
+        lastEditedById: userId,
+        lastEditedAt: new Date(),
+
         name,
         ...appearance,
 
@@ -338,7 +343,8 @@ export async function updateSavingsMovement(
   data: SaveSavingsContributionInput,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
+    const { userId } = await requireWalletAccess(walletId);
 
     const movement = validateMovement(data, "Částka musí být kladné číslo.");
 
@@ -354,7 +360,14 @@ export async function updateSavingsMovement(
           tx.transaction.update({
             where: { id: existing.id },
 
-            data: { amount: movement.amount, date: movement.date },
+            data: {
+              amount: movement.amount,
+              date: movement.date,
+
+              // Poslední úprava (NEW-8 S5); autor se nemění.
+              lastEditedById: userId,
+              lastEditedAt: new Date(),
+            },
           }),
       );
     });
