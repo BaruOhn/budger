@@ -20,6 +20,8 @@ import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
 import type { TransactionType } from "../types";
 
 import { FilterChip } from "@/components/ui/FilterChip";
+import UserAvatar from "@/components/ui/UserAvatar";
+import type { RecordAuthor } from "@/lib/recordAuthor";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 
 import CategoryTrendChart from "./CategoryTrendChart";
@@ -29,6 +31,12 @@ export interface TagFilterOption {
   id: string;
   label: string;
   color: string;
+}
+
+// Člen sdílené peněženky ve filtru (NEW-8 S6) a počet jeho transakcí.
+export interface MemberFilterOption {
+  author: RecordAuthor;
+  count: number;
 }
 
 interface TransactionsChartCardProps {
@@ -47,6 +55,11 @@ interface TransactionsChartCardProps {
   // Počet vkladů a výběrů v měsíci a přepnutí filtru Spoření (SAV-4).
   savingsCount: number;
   onToggleSavings: () => void;
+
+  // Členové sdílené peněženky (NEW-8 S6); v nesdílené prázdné.
+  members: MemberFilterOption[];
+  onToggleMember: (id: string) => void;
+
   onReset: () => void;
 
   shownCount: number;
@@ -84,6 +97,8 @@ export default function TransactionsChartCard({
   onToggleTag,
   savingsCount,
   onToggleSavings,
+  members,
+  onToggleMember,
   onReset,
   shownCount,
   totalCount,
@@ -96,7 +111,10 @@ export default function TransactionsChartCard({
   const hasCategorySelection = filters.categoryIds.length > 0;
 
   const isFiltered =
-    hasCategorySelection || filters.tagIds.length > 0 || filters.savings;
+    hasCategorySelection ||
+    filters.tagIds.length > 0 ||
+    filters.savings ||
+    filters.authorIds.length > 0;
 
   // Při výběru kategorií ukazuje střed grafu jejich součet.
   const selectedTotal = items
@@ -263,6 +281,39 @@ export default function TransactionsChartCard({
                 active={filters.savings}
                 onClick={onToggleSavings}
               />
+            </div>
+          </div>
+        )}
+
+        {/*
+         * Členové sdílené peněženky (NEW-8 S6): jen transakce, které
+         * vybraní členové přidali. Řádek jen ve sdílené peněžence.
+         */}
+        {members.length > 0 && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+            <p className="shrink-0 pt-1.5 text-sm font-bold text-foreground-muted">
+              Členové
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {members.map(({ author, count }) => (
+                <FilterChip
+                  key={author.userId}
+                  label={author.name ?? author.email ?? "Člen peněženky"}
+                  count={count}
+                  active={filters.authorIds.includes(author.userId)}
+                  onClick={() => onToggleMember(author.userId)}
+                  leading={
+                    <UserAvatar
+                      size="xs"
+                      decorative
+                      name={author.name}
+                      email={author.email}
+                      colors={author.avatarColors}
+                    />
+                  }
+                />
+              ))}
             </div>
           </div>
         )}

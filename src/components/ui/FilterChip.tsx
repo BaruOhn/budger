@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/lib/utils";
 
 interface FilterChipProps {
@@ -6,6 +8,9 @@ interface FilterChipProps {
   active: boolean;
   onClick: () => void;
   tone?: "default" | "warning";
+
+  // Obrázek před popiskem, např. mini avatar člena (NEW-8 S6).
+  leading?: ReactNode;
 }
 
 export function FilterChip({
@@ -14,6 +19,7 @@ export function FilterChip({
   active,
   onClick,
   tone = "default",
+  leading,
 }: FilterChipProps) {
   return (
     // Přepínač (zapnuto/vypnuto) – kombinuje se s ostatními filtry.
@@ -22,7 +28,8 @@ export function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "h-9 whitespace-nowrap rounded-full px-3",
+        "inline-flex h-9 items-center whitespace-nowrap rounded-full px-3",
+        leading && "gap-1.5 pl-1.5",
         "text-xs font-bold transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
 
@@ -41,6 +48,8 @@ export function FilterChip({
           ],
       )}
     >
+      {leading}
+
       {label}
 
       <span className="ml-1 text-[10px] opacity-60">{count}</span>

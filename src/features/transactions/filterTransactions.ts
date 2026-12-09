@@ -24,19 +24,28 @@ export interface TransactionFilters {
    * kategorie – „Jídlo nebo Spoření“ – protože kategorii nemají.
    */
   savings: boolean;
+
+  /*
+   * Členové sdílené peněženky (NEW-8 S6) podle autora záznamu (kdo
+   * transakci přidal – úpravy na tom nic nemění). Vlastní skupina:
+   * „Olga nebo Marek“ a zároveň kategorie a štítky.
+   */
+  authorIds: string[];
 }
 
 export const EMPTY_FILTERS: TransactionFilters = {
   categoryIds: [],
   tagIds: [],
   savings: false,
+  authorIds: [],
 };
 
 export function hasActiveFilters(filters: TransactionFilters): boolean {
   return (
     filters.categoryIds.length > 0 ||
     filters.tagIds.length > 0 ||
-    filters.savings
+    filters.savings ||
+    filters.authorIds.length > 0
   );
 }
 
@@ -58,7 +67,12 @@ export function matchesFilters(
     filters.tagIds.length === 0 ||
     item.tagIds.some((tagId) => filters.tagIds.includes(tagId));
 
-  return matchesCategory && matchesTag;
+  // Záznam bez autora (autor smazal účet) do výběru člena nepatří.
+  const matchesAuthor =
+    filters.authorIds.length === 0 ||
+    (item.author !== null && filters.authorIds.includes(item.author.userId));
+
+  return matchesCategory && matchesTag && matchesAuthor;
 }
 
 /**

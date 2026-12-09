@@ -340,7 +340,7 @@ export async function getWalletNews(
   // Avatary členů s novinkami (i bývalých – záznamy po nich zůstávají).
   const users = await prisma.user.findMany({
     where: { id: { in: news.map((item) => item.userId) } },
-    select: { id: true, ...RECORD_AUTHOR_SELECT.select },
+    select: RECORD_AUTHOR_SELECT.select,
   });
 
   const usersById = new Map(users.map((user) => [user.id, user]));

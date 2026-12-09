@@ -21,8 +21,10 @@ import type {
 } from "../types";
 
 import TransactionsChartCard, {
+  type MemberFilterOption,
   type TagFilterOption,
 } from "./TransactionsChartCard";
+import type { RecordAuthor } from "@/lib/recordAuthor";
 import TransactionsInteractivity from "./TransactionsInteractivity";
 import { useTransactionSearch } from "./TransactionSearch";
 import { searchTransactionGroups } from "../searchTransactions";
@@ -100,6 +102,69 @@ export default function TransactionsView({
       .sort((a, b) => a.label.localeCompare(b.label, "cs"));
   }, [allItems, filters.tagIds, formOptions.tags]);
 
+  /*
+   * Členové sdílené peněženky pro filtr (NEW-8 S6): autoři transakcí
+   * měsíce s počtem. Autor je jen ve sdílené peněžence, jinak je seznam
+   * prázdný a řádek Členové se neukáže. Vybraný člen bez transakcí
+   * v měsíci zůstává v nabídce (aby šel odebrat), proto se autoři
+   * pamatují i z dříve zobrazených měsíců.
+   */
+  const [knownAuthors, setKnownAuthors] = useState<
+    ReadonlyMap<string, RecordAuthor>
+  >(() => new Map());
+
+  const monthAuthors = useMemo(() => {
+    const counts = new Map<string, { author: RecordAuthor; count: number }>();
+
+    for (const item of allItems) {
+      if (!item.author) {
+        continue;
+      }
+
+      const entry = counts.get(item.author.userId);
+
+      if (entry) {
+        entry.count += 1;
+      } else {
+        counts.set(item.author.userId, { author: item.author, count: 1 });
+      }
+    }
+
+    return counts;
+  }, [allItems]);
+
+  // Zapamatuje si autory nového měsíce (úprava stavu při vykreslení).
+  if ([...monthAuthors.keys()].some((id) => !knownAuthors.has(id))) {
+    const next = new Map(knownAuthors);
+
+    for (const [id, { author }] of monthAuthors) {
+      next.set(id, author);
+    }
+
+    setKnownAuthors(next);
+  }
+
+  const memberOptions = useMemo<MemberFilterOption[]>(
+    () =>
+      [...knownAuthors.values()]
+        .filter(
+          (author) =>
+            monthAuthors.has(author.userId) ||
+            filters.authorIds.includes(author.userId),
+        )
+        .map((author) => ({
+          author,
+          count: monthAuthors.get(author.userId)?.count ?? 0,
+        }))
+        .sort((a, b) =>
+          (a.author.name ?? a.author.email ?? "").localeCompare(
+            b.author.name ?? b.author.email ?? "",
+            "cs",
+          ),
+        ),
+    [knownAuthors, monthAuthors, filters.authorIds],
+  );
+
   // Text z pole Hledat v hlavičce (UX2-2), kombinuje se s filtrem grafu.
   const { query } = useTransactionSearch();
 
@@ -120,7 +185,7 @@ export default function TransactionsView({
   );
 
   /*
-   * Graf respektuje jen filtr štítků, ne kategorií: ukazuje všechny
+   * Graf respektuje filtr štítků a členů, ne kategorií: ukazuje všechny
    * kategorie (vybrané zvýrazněné), aby šlo klikáním přidávat další.
    */
   const chartItems = useMemo(() => {
@@ -128,13 +193,14 @@ export default function TransactionsView({
       categoryIds: [],
       tagIds: filters.tagIds,
       savings: false,
+      authorIds: filters.authorIds,
     });
 
     return totalsByCategory(
       tagFilteredGroups.flatMap((group) => group.items),
       chartType,
     );
-  }, [groups, filters.tagIds, chartType]);
+  }, [groups, filters.tagIds, filters.authorIds, chartType]);
 
   if (allItems.length === 0) {
     return (
@@ -175,6 +241,13 @@ export default function TransactionsView({
         savingsCount={savingsCount}
         onToggleSavings={() =>
           setFilters((current) => ({ ...current, savings: !current.savings }))
+        }
+        members={memberOptions}
+        onToggleMember={(id) =>
+          setFilters((current) => ({
+            ...current,
+            authorIds: toggle(current.authorIds, id),
+          }))
         }
         onReset={() => setFilters(EMPTY_FILTERS)}
         shownCount={shownCount}

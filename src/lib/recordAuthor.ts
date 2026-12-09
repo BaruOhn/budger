@@ -11,6 +11,8 @@ import { formatUserName } from "@/lib/userName";
  * (byl by to vždy on sám).
  */
 export interface RecordAuthor {
+  // ID autora – podle něj filtr podle člena (NEW-8 S6).
+  userId: string;
   name: string | null;
   email: string | null;
   avatarColors: AvatarColors | null;
@@ -19,6 +21,7 @@ export interface RecordAuthor {
 // Výběr autora v dotazech Prismy: `createdBy: RECORD_AUTHOR_SELECT`.
 export const RECORD_AUTHOR_SELECT = {
   select: {
+    id: true,
     firstName: true,
     lastName: true,
     email: true,
@@ -28,6 +31,7 @@ export const RECORD_AUTHOR_SELECT = {
 } as const;
 
 type AuthorRow = {
+  id: string;
   firstName: string | null;
   lastName: string | null;
   email: string | null;
@@ -48,6 +52,7 @@ export function toRecordAuthor(
   }
 
   return {
+    userId: user.id,
     name: formatUserName(user),
     email: user.email,
     avatarColors: toAvatarColors(user.avatarColor, user.avatarTextColor),
