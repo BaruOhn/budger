@@ -203,13 +203,19 @@ export function IncomeExpenseTrendCard({
 
   return (
     // Karta je stejně vysoká jako Bilance vedle ní, graf vyplní zbytek.
-    <Card className="flex flex-col">
+    <Card className="@container flex flex-col">
       {/*
        * Nadpis nahoře jako v kartě Bilance (items-start); přepínač je
        * vyšší než řádek nadpisu, proto je posunutý nahoru (-mt-3, stejně
        * jako šipka v Bilanci), aby byl s nadpisem na jedné ose.
+       *
+       * Nadpis a přepínač potřebují vedle sebe 332 px. Ve dvou sloupcích
+       * Přehledu je karta vždy dost široká (zlom Přehledu je nastavený
+       * tak, aby se karty raději zalomily pod sebe). Užší je jen na
+       * mobilu – tam je přepínač záměrně na vlastním řádku, ne nahodile
+       * zalomený o pár pixelů (FE-1). Řídí se šířkou karty (`@container`).
        */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col items-start gap-3 @[21rem]:flex-row @[21rem]:justify-between @[21rem]:gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Příjmy a výdaje
         </p>
@@ -218,7 +224,7 @@ export function IncomeExpenseTrendCard({
           ariaLabel="Období grafu"
           value={monthCount}
           onChange={setMonthCount}
-          className="-mt-3"
+          className="@[21rem]:-mt-3"
         />
       </div>
 

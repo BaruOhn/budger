@@ -59,8 +59,10 @@ export default function CategorySection({
       ) : (
         <div
           className={cn(
-            "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4",
-            // Mřížka karet má okraj vpravo jako dlaždice Přehledu.
+            "grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3",
+            // Mřížka karet má okraj vpravo jako dlaždice Přehledu. Sloupců je,
+            // kolik se jich vejde při minimální šířce dlaždice (FE-1) – podle
+            // místa pro obsah, ne podle šířky okna.
             PAGE_GUTTER_RIGHT,
           )}
         >

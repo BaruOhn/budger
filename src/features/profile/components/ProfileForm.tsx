@@ -97,8 +97,13 @@ export default function ProfileForm({
       {/* Nadpis a karta jako v Nastavení peněženky (PR1). */}
       <SectionHeading title="Osobní údaje" className="mb-0 min-h-15 py-4" />
 
-      <Card as="form" edge="bleed" onSubmit={handleSubmit}>
-        <div className="grid gap-5 md:grid-cols-2">
+      <Card
+        as="form"
+        edge="bleed"
+        onSubmit={handleSubmit}
+        className="@container"
+      >
+        <div className="grid gap-5 @xl:grid-cols-2">
           <Field label="Jméno (volitelné)" htmlFor="firstName">
             <TextInput
               value={form.firstName}
@@ -119,7 +124,7 @@ export default function ProfileForm({
             />
           </Field>
 
-          <div className="md:col-span-2">
+          <div className="@xl:col-span-2">
             <Field label="E-mailová adresa" htmlFor="email">
               <TextInput
                 type="email"
@@ -134,7 +139,7 @@ export default function ProfileForm({
           </div>
 
           {isEmailChanged && (
-            <div className="md:col-span-2">
+            <div className="@xl:col-span-2">
               <Field
                 label="Současné heslo (pro změnu e-mailu)"
                 htmlFor="currentPassword"

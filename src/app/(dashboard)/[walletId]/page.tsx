@@ -203,8 +203,20 @@ export default async function HomePage({
       {/*
        * Dlaždice Přehledu mají okraj i vpravo (rozhodnuto 30. 11. 2026),
        * na ostatních stránkách sahají seznamy až k pravému okraji.
+       *
+       * Obal je kontejner (`@container`, FE-1): dva sloupce karet až od
+       * 792 px šířky obsahu, ne okna – s rozbaleným sidebarem na 1024 px
+       * by jinak vznikly dva úzké sloupce po 308 px, na tabletu se
+       * sbaleným sidebarem naopak jeden přes 640 px. Kontejnerem není
+       * celá stránka: uvnitř kontejneru by plovoucí „+“ (`fixed`) nebyl
+       * připnutý k obrazovce.
+       *
+       * 792 px = dvě karty po 384 px + mezera 24 px: v kartě 384 px se
+       * hlavička grafu (nadpis a přepínač 6 / 12 měsíců, 332 px + okraje
+       * 48 px) vejde do jednoho řádku. V užší šířce se karty raději
+       * zalomí pod sebe, než aby přepínač spadl na další řádek.
        */}
-      <div className={PAGE_GUTTER_RIGHT}>
+      <div className={`@container ${PAGE_GUTTER_RIGHT}`}>
         {/*
          * Novinky ve sdílené peněžence nad ostatními kartami – po návratu
          * jsou to první informace. Nejsou mezi kartami, které jde skrýt:
@@ -222,14 +234,14 @@ export default async function HomePage({
         )}
 
         {hasTopRow && (
-          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="mb-6 grid grid-cols-1 gap-6 @[49.5rem]:grid-cols-2">
             {summaryCard}
             {trendCard}
           </div>
         )}
 
         {rightColumn.length > 0 ? (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-6 @[49.5rem]:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-6">{leftColumn}</div>
 
             <div className="flex min-w-0 flex-col gap-6">{rightColumn}</div>

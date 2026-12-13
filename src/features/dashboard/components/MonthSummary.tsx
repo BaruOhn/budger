@@ -40,7 +40,15 @@ export function MonthSummary({
   const spentShare = calculatePercentage(data.expenses, data.income);
 
   return (
-    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
+    /*
+     * Karta je v řádku stejně vysoká jako graf vedle ní. Je-li graf
+     * vyšší, poslední oddíl (zůstatek, spoření) se přichytí ke spodnímu
+     * okraji (`mt-auto`) – pod ním nezůstane prázdné místo (FE-1).
+     */
+    <Card
+      interactive
+      className={cn(DASHBOARD_LINKED_CARD_CLASS, "flex flex-col")}
+    >
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
           Bilance měsíce
@@ -81,7 +89,7 @@ export function MonthSummary({
         </p>
       )}
 
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
+      <dl className="mb-4 mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
         <div>
           <dt className="flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
             <ArrowUpRight
@@ -117,7 +125,7 @@ export function MonthSummary({
         </div>
       </dl>
 
-      <div className="mt-4 space-y-2 border-t border-border pt-4">
+      <div className="mt-auto space-y-2 border-t border-border pt-4">
         {/* Celkový zůstatek peněženky (FE-5): volné peníze bez spoření. */}
         <p className="flex items-center justify-between gap-4 text-sm font-bold text-foreground-muted">
           <span className="flex items-center gap-1.5">

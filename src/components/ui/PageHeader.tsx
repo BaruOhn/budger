@@ -51,7 +51,7 @@ export default function PageHeader({
        * Když se nadpis a tlačítka nevejdou vedle sebe, tlačítka se
        * zalomí pod nadpis – jinak by se nadpis zkrátil třeba na „Do…“.
        */}
-      <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-6 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="flex min-h-12 min-w-0 items-center gap-3">
           {back && (
             <Link

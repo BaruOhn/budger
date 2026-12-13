@@ -97,7 +97,7 @@ export default function HistoryClientPage({
         }
       />
 
-      <div className={cn("flex flex-col gap-6", PAGE_GUTTER_RIGHT)}>
+      <div className={cn("@container flex flex-col gap-6", PAGE_GUTTER_RIGHT)}>
         {/*
          * U aktuálního roku se sčítají jen uplynulé měsíce – u obou let
          * stejně, aby porovnání dávalo smysl. Řekneme to nahlas.
@@ -110,7 +110,7 @@ export default function HistoryClientPage({
           </p>
         )}
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 @lg:grid-cols-2 @5xl:grid-cols-4">
           <SummaryCard
             label="Příjmy"
             value={formatCurrency(summary.income)}
@@ -179,7 +179,7 @@ export default function HistoryClientPage({
         <MonthlyComparisonCard walletId={walletId} data={data} />
 
         {/* Vývoj napříč lety a výdaje podle kategorií (H3). */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 @3xl:grid-cols-2">
           <YearsTrendCard
             walletId={walletId}
             yearTotals={data.yearTotals}
@@ -276,8 +276,8 @@ function SummaryCard({
 
       <p
         className={cn(
-          // Ve čtyřech sloupcích (xl) menší, aby se částka vešla na řádek.
-          "mt-3 whitespace-nowrap text-2xl font-black tracking-tight text-foreground md:text-3xl xl:text-2xl 2xl:text-3xl",
+          // Ve čtyřech sloupcích (@5xl) menší, aby se částka vešla na řádek.
+          "mt-3 whitespace-nowrap text-2xl font-black tracking-tight text-foreground @lg:text-3xl @5xl:text-2xl @7xl:text-3xl",
           valueClassName,
         )}
       >

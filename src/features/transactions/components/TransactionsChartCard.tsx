@@ -135,8 +135,12 @@ export default function TransactionsChartCard({
   );
 
   return (
-    // Sahá k pravému okraji stránky, proto je zaoblená jen vlevo.
-    <Card edge="bleed">
+    /*
+     * Sahá k pravému okraji stránky, proto je zaoblená jen vlevo. Karta
+     * je kontejner (`@container`): graf vedle legendy se řídí šířkou
+     * karty, ne okna – s rozbaleným sidebarem je karta užší (FE-1).
+     */
+    <Card edge="bleed" className="@container">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className={HEADING.section}>Podle kategorií</h2>
 
@@ -157,7 +161,7 @@ export default function TransactionsChartCard({
           }
         />
       ) : (
-        <div className="grid items-center gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="grid items-center gap-8 @2xl:grid-cols-[15rem_minmax(0,1fr)]">
           <div className="relative mx-auto size-60">
             <DoughnutChart
               ariaLabel={
@@ -203,59 +207,66 @@ export default function TransactionsChartCard({
            * roztáhl podle nejdelšího názvu a legenda přetekla kartu
            * (částky uříznuté, FE-1). Omezená šířka drží částku blízko
            * názvu – přes celou kartu se oko snadno spletlo o řádek.
+           *
+           * Obal je vlastní kontejner: dva sloupce, až má legenda sama
+           * aspoň 512 px (vedle grafu bývá užší než karta).
            */}
-          <ul
-            className={cn(
-              "grid w-full grid-cols-1 gap-1",
-              items.length > 6
-                ? "max-w-3xl sm:grid-cols-2 sm:gap-x-4"
-                : "max-w-md",
-            )}
-          >
-            {items.map((item) => {
-              const isSelected = filters.categoryIds.includes(item.categoryId);
+          <div className="@container min-w-0">
+            <ul
+              className={cn(
+                "grid w-full grid-cols-1 gap-1",
+                items.length > 6
+                  ? "max-w-3xl @lg:grid-cols-2 @lg:gap-x-4"
+                  : "max-w-md",
+              )}
+            >
+              {items.map((item) => {
+                const isSelected = filters.categoryIds.includes(
+                  item.categoryId,
+                );
 
-              return (
-                <li key={item.categoryId}>
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onToggleCategory(item.categoryId)}
-                    className={cn(
-                      "flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                      isSelected
-                        ? "bg-primary-subtle"
-                        : "hover:bg-surface-hover",
-                      hasCategorySelection && !isSelected && "opacity-50",
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-3 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: displayColor(item.categoryColor),
-                      }}
-                    />
+                return (
+                  <li key={item.categoryId}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => onToggleCategory(item.categoryId)}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                        isSelected
+                          ? "bg-primary-subtle"
+                          : "hover:bg-surface-hover",
+                        hasCategorySelection && !isSelected && "opacity-50",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-3 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: displayColor(item.categoryColor),
+                        }}
+                      />
 
-                    {/* Dlouhý název se zalomí, nezkrátí (FE-1). */}
-                    <span className="min-w-0 flex-1 break-words text-sm font-bold text-foreground">
-                      {item.categoryName}
-                    </span>
+                      {/* Dlouhý název se zalomí, nezkrátí (FE-1). */}
+                      <span className="min-w-0 flex-1 break-words text-sm font-bold text-foreground">
+                        {item.categoryName}
+                      </span>
 
-                    <span className="shrink-0 whitespace-nowrap text-sm font-black text-foreground">
-                      {formatCurrency(item.amount)}
-                    </span>
+                      <span className="shrink-0 whitespace-nowrap text-sm font-black text-foreground">
+                        {formatCurrency(item.amount)}
+                      </span>
 
-                    {/* Šířka pro „100 %“ – v užším sloupci se zalamovalo. */}
-                    <span className="w-11 shrink-0 whitespace-nowrap text-right text-xs font-bold text-foreground-muted">
-                      {calculatePercentage(item.amount, total)} %
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                      {/* Šířka pro „100 %“ – v užším sloupci se zalamovalo. */}
+                      <span className="w-11 shrink-0 whitespace-nowrap text-right text-xs font-bold text-foreground-muted">
+                        {calculatePercentage(item.amount, total)} %
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       )}
 

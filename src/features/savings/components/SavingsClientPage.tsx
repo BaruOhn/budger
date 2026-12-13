@@ -124,8 +124,10 @@ export default function SavingsClientPage({
       {goals.length > 0 ? (
         <div
           className={cn(
-            "grid gap-4 sm:grid-cols-2 xl:grid-cols-3",
-            // Mřížka karet má okraj vpravo jako dlaždice Přehledu.
+            "grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-4",
+            // Mřížka karet má okraj vpravo jako dlaždice Přehledu. Sloupců je,
+            // kolik se jich vejde při minimální šířce dlaždice (FE-1) – podle
+            // místa pro obsah, ne podle šířky okna.
             PAGE_GUTTER_RIGHT,
           )}
         >
