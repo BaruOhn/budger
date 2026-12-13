@@ -8,7 +8,7 @@ import type { ChartConfiguration } from "chart.js";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
-import Card from "@/components/ui/Card";
+import Card, { type CardTone } from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
@@ -113,6 +113,7 @@ export default function HistoryClientPage({
         <div className="grid grid-cols-1 gap-6 @lg:grid-cols-2 @5xl:grid-cols-4">
           <SummaryCard
             label="Příjmy"
+            tone="success"
             value={formatCurrency(summary.income)}
             valueClassName="text-success"
             change={
@@ -127,6 +128,7 @@ export default function HistoryClientPage({
 
           <SummaryCard
             label="Výdaje"
+            tone="danger"
             value={formatCurrency(summary.expenses)}
             change={
               compareSummary &&
@@ -140,6 +142,7 @@ export default function HistoryClientPage({
 
           <SummaryCard
             label="Bilance"
+            tone="primary"
             value={formatSignedCurrency(summary.balance)}
             valueClassName={summary.balance < 0 ? "text-danger" : undefined}
             change={
@@ -158,6 +161,7 @@ export default function HistoryClientPage({
            */}
           <SummaryCard
             label="Odloženo do spoření"
+            tone="info"
             value={formatCurrency(summary.saved)}
             valueClassName="text-info"
             detail={
@@ -255,12 +259,14 @@ const CHANGE_ICONS = {
  */
 function SummaryCard({
   label,
+  tone,
   value,
   valueClassName,
   detail,
   change,
 }: {
   label: string;
+  tone: CardTone;
   value: string;
   valueClassName?: string;
   detail?: string | null;
@@ -269,7 +275,7 @@ function SummaryCard({
   const Icon = change ? CHANGE_ICONS[change.direction] : null;
 
   return (
-    <Card>
+    <Card tone={tone}>
       <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
         {label}
       </p>

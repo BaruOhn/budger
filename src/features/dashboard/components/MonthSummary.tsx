@@ -47,6 +47,7 @@ export function MonthSummary({
      */
     <Card
       interactive
+      tone="primary"
       className={cn(DASHBOARD_LINKED_CARD_CLASS, "flex flex-col")}
     >
       <div className="flex items-start justify-between gap-4">

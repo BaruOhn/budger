@@ -28,7 +28,7 @@ export function SavingsGoalCard({
 }) {
   if (!goal) {
     return (
-      <Card>
+      <Card tone="info">
         <h2 className={HEADING.card}>Cíl spoření</h2>
 
         <p className="mt-2 text-sm font-medium text-foreground-muted">
@@ -49,7 +49,7 @@ export function SavingsGoalCard({
   const progress = calculatePercentage(goal.savedAmount, goal.targetAmount);
 
   return (
-    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
+    <Card interactive tone="info" className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">

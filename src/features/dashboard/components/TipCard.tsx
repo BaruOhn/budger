@@ -61,11 +61,12 @@ export function TipCard({
     setSavingsModal(tips.savings?.goals.length ? "deposit" : "goal");
 
   return (
-    <Card>
+    <Card tone="attention">
       <div className="flex items-start gap-4">
+        {/* Tip je žlutý (rada), modrá na Přehledu patří spoření. */}
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-info-subtle text-info"
+          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-attention-strong/15 text-attention-strong"
         >
           <Lightbulb size={20} />
         </span>

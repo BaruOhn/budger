@@ -85,6 +85,18 @@
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
 
+  /* Barevné karty podle významu (`Card tone`) */
+  --color-card-primary: var(--card-primary);
+  --color-card-success: var(--card-success);
+  --color-card-danger: var(--card-danger);
+  --color-card-info: var(--card-info);
+  --color-card-attention: var(--card-attention);
+  --color-card-primary-hover: var(--card-primary-hover);
+  --color-card-success-hover: var(--card-success-hover);
+  --color-card-danger-hover: var(--card-danger-hover);
+  --color-card-info-hover: var(--card-info-hover);
+  --color-card-attention-hover: var(--card-attention-hover);
+
   /* Data visualization */
   --color-data-1: var(--data-1);
   --color-data-2: var(--data-2);
@@ -186,6 +198,39 @@
   --danger: #b13a3f;
   --danger-subtle: #ffe6e9;
 
+  /*
+   * Barevné karty podle významu (`Card tone`, 13. 12. 2026): ve světlém
+   * motivu jemné odstíny, v tmavém neutrální (viz `.dark`).
+   */
+  --card-primary: var(--primary-subtle);
+  --card-success: var(--success-subtle);
+  --card-danger: var(--danger-subtle);
+  --card-info: var(--info-subtle);
+  --card-attention: var(--attention-subtle);
+
+  /* Při najetí odstín mírně ztmavne (6 % barvy textu). */
+  --card-primary-hover: color-mix(
+    in srgb,
+    var(--primary-subtle),
+    var(--foreground) 6%
+  );
+  --card-success-hover: color-mix(
+    in srgb,
+    var(--success-subtle),
+    var(--foreground) 6%
+  );
+  --card-danger-hover: color-mix(
+    in srgb,
+    var(--danger-subtle),
+    var(--foreground) 6%
+  );
+  --card-info-hover: color-mix(
+    in srgb,
+    var(--info-subtle),
+    var(--foreground) 6%
+  );
+  --card-attention-hover: var(--attention-hover);
+
   /* Data visualization */
   --data-1: #6965a8;
   --data-2: #d26075;
@@ -275,6 +320,22 @@
 
   --danger: #ff8588;
   --danger-subtle: #4b292c;
+
+  /*
+   * Rozhodnuto 13. 12. 2026 (platí v celé aplikaci): tmavý motiv zůstává
+   * jednodušší – barevné podklady karet v něm nepůsobily dobře, karty
+   * jsou proto neutrální jako ostatní. Barvu nesou jen texty a ikony.
+   */
+  --card-primary: var(--surface);
+  --card-success: var(--surface);
+  --card-danger: var(--surface);
+  --card-info: var(--surface);
+  --card-attention: var(--surface);
+  --card-primary-hover: var(--surface-hover);
+  --card-success-hover: var(--surface-hover);
+  --card-danger-hover: var(--surface-hover);
+  --card-info-hover: var(--surface-hover);
+  --card-attention-hover: var(--surface-hover);
 
   /* Data visualization */
   --data-1: #9b96d6;
