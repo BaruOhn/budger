@@ -53,7 +53,7 @@ export default function BudgetListItem({
            * Název jako nadpis karty, ne verzálkami (R3). Odkaz na detail
            * je roztažený přes celou kartu (rozhodnutí 27).
            */}
-          <h2 className={cn(HEADING.card, "min-w-0 truncate")}>
+          <h2 className={cn(HEADING.card, "min-w-0 break-words")}>
             <Link
               href={`/${walletId}/rozpocty/${budget.id}`}
               className={ITEM_STRETCHED_CLASS}

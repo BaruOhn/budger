@@ -83,18 +83,18 @@ export default function WalletGeneralSettings({
                   aria-label={`Upravit peněženku ${wallet.name}`}
                   className={cn(
                     ITEM_STRETCHED_CLASS,
-                    "block max-w-full truncate text-left text-[15px] md:text-base font-bold text-foreground",
+                    "block max-w-full break-words text-left text-[15px] md:text-base font-bold text-foreground",
                   )}
                 >
                   {wallet.name}
                 </button>
               ) : (
-                <p className="truncate text-[15px] md:text-base font-bold text-foreground">
+                <p className="break-words text-[15px] md:text-base font-bold text-foreground">
                   {wallet.name}
                 </p>
               )}
 
-              <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
+              <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
                 {openingBalanceLabel}
               </p>
             </div>

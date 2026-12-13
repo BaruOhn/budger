@@ -105,13 +105,13 @@ export default function ProfileClientPage({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className={cn(HEADING.card, "truncate")}>{fullName}</h2>
+          <h2 className={cn(HEADING.card, "break-words")}>{fullName}</h2>
 
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-foreground-muted">
             <span className="flex min-w-0 items-center gap-2">
               <Mail size={16} aria-hidden className="shrink-0" />
 
-              <span className="truncate">{initialData.email}</span>
+              <span className="break-words">{initialData.email}</span>
             </span>
 
             <span className="flex items-center gap-2">

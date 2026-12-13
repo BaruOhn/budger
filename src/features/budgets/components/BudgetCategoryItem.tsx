@@ -24,7 +24,7 @@ export default function BudgetCategoryItem({
       <CategoryIcon icon={category.icon} color={category.color} size={40} />
 
       <div className="min-w-0">
-        <p className="truncate font-extrabold text-foreground">
+        <p className="break-words font-extrabold text-foreground">
           {category.name}
         </p>
 

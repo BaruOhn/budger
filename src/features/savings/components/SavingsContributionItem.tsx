@@ -50,13 +50,13 @@ export default function SavingsContributionItem({
             aria-label={`Upravit ${itemName}`}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full truncate text-left text-[15px] md:text-base font-extrabold text-foreground",
+              "block max-w-full break-words text-left text-[15px] md:text-base font-extrabold text-foreground",
             )}
           >
             {title}
           </button>
 
-          <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
+          <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
             {item.dateLabel}
           </p>
         </div>

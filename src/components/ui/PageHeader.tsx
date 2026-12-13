@@ -65,11 +65,11 @@ export default function PageHeader({
           )}
 
           {/*
-           * `truncate` ořízne vše za okrajem nadpisu; zúžené písmo
-           * (`tracking-tight`) přitom posune konec posledního znaku
-           * („í“, „t“) za něj. Malé odsazení vpravo ho nechá celý.
+           * Dlouhý nadpis (název rozpočtu, cíle) se zalomí na další
+           * řádek, nezkrátí se na „…“ (FE-1). `min-w-0` mu dovolí být
+           * užší než celé slovo, takže nepřeteče okraj.
            */}
-          <h1 className={cn(HEADING.page, "truncate pr-[0.1em]")}>
+          <h1 className={cn(HEADING.page, "min-w-0 break-words")}>
             {/* S měsícem je celý nadpis výběrem měsíce (obsahuje i název). */}
             {titleMonth ?? title}
           </h1>

@@ -68,7 +68,9 @@ export default function BudgetCarryOverList({
             className="flex items-center justify-between gap-4 rounded-l-3xl bg-surface px-5 py-4 md:px-8"
           >
             <div className="min-w-0">
-              <p className="truncate font-black text-foreground">{item.name}</p>
+              <p className="break-words font-black text-foreground">
+                {item.name}
+              </p>
 
               <p className="mt-0.5 text-sm font-semibold text-foreground-muted">
                 {formatCurrency(item.totalAmount)} · {describeCategories(item)}

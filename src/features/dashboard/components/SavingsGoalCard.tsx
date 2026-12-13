@@ -62,7 +62,7 @@ export function SavingsGoalCard({
           >
             <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
 
-            <span className="truncate">{goal.name}</span>
+            <span className="break-words">{goal.name}</span>
           </h2>
         </div>
 

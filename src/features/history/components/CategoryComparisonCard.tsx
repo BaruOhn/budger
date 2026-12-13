@@ -62,7 +62,7 @@ export default function CategoryComparisonCard({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className="truncate text-sm font-bold text-foreground">
+                    <p className="break-words text-sm font-bold text-foreground">
                       {item.name}
                     </p>
 
@@ -80,7 +80,7 @@ export default function CategoryComparisonCard({
                   {/* Porovnávaný rok a změna – neutrálně, bez červené. */}
                   {compareYear !== null && item.compareAmount !== null && (
                     <div className="mt-1 flex items-center justify-between gap-3 text-xs font-bold text-foreground-muted">
-                      <span className="truncate">
+                      <span className="break-words">
                         {compareYear}: {formatCurrency(item.compareAmount)}
                       </span>
 

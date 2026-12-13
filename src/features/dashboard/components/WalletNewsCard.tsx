@@ -130,7 +130,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
         />
 
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold text-foreground">
+          <span className="block break-words text-sm font-bold text-foreground">
             {author.name ?? author.email ?? "Člen peněženky"}
           </span>
 
@@ -218,11 +218,11 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
       />
 
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-bold text-foreground">
+        <span className="block break-words text-sm font-bold text-foreground">
           {change.label}
         </span>
 
-        <span className="block truncate text-xs font-medium text-foreground-muted">
+        <span className="block break-words text-xs font-medium text-foreground-muted">
           {change.subtitle}
         </span>
       </span>

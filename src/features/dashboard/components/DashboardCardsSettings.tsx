@@ -165,7 +165,7 @@ export default function DashboardCardsSettings({
                   <p
                     id={nameId}
                     className={cn(
-                      "truncate text-[15px] md:text-base font-bold",
+                      "break-words text-[15px] md:text-base font-bold",
                       isVisible ? "text-foreground" : "text-foreground-muted",
                     )}
                   >

@@ -108,7 +108,7 @@ export function PendingImports({
               </AuthorBadge>
 
               <div className="min-w-0">
-                <p className="truncate text-[15px] md:text-base font-bold text-foreground">
+                <p className="break-words text-[15px] md:text-base font-bold text-foreground">
                   {importBatch.fileName}
                 </p>
 

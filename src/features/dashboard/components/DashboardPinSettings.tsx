@@ -220,7 +220,7 @@ function PinRow({
 
   const titleId = useId();
 
-  const rowText = (rowDescription: string) => (
+  const rowText = (rowDescription: string, rowValue?: string) => (
     <>
       <span
         aria-hidden="true"
@@ -232,7 +232,7 @@ function PinRow({
       <span className="min-w-0 flex-1">
         <span
           id={titleId}
-          className="block truncate text-[15px] md:text-base font-bold text-foreground"
+          className="block break-words text-[15px] md:text-base font-bold text-foreground"
         >
           {title}
         </span>
@@ -240,6 +240,16 @@ function PinRow({
         <span className="mt-0.5 block text-sm font-medium text-foreground-muted">
           {rowDescription}
         </span>
+
+        {/*
+         * Na úzké obrazovce je vybraná hodnota pod popisem – vpravo by
+         * zúžila název a popis na sloupec po jednom slově (FE-1).
+         */}
+        {rowValue && (
+          <span className="mt-1.5 block break-words text-sm font-bold text-foreground sm:hidden">
+            {rowValue}
+          </span>
+        )}
       </span>
     </>
   );
@@ -280,11 +290,12 @@ function PinRow({
               "disabled:cursor-not-allowed disabled:hover:bg-transparent",
             )}
           >
-            {rowText(description)}
+            {rowText(description, selected?.label)}
 
+            {/* Od `sm` vpravo; popis pro čtečku platí i skrytý. */}
             <span
               id={`${titleId}-value`}
-              className="max-w-[45%] shrink-0 truncate text-sm font-bold text-foreground"
+              className="hidden max-w-[45%] shrink-0 break-words text-right text-sm font-bold text-foreground sm:block"
             >
               {selected?.label}
             </span>

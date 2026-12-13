@@ -144,7 +144,7 @@ export default function BudgetTransactionList({
           />
 
           <div className="min-w-0">
-            <p className="truncate font-black text-foreground">
+            <p className="break-words font-black text-foreground">
               {transaction.title}
             </p>
 

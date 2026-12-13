@@ -198,11 +198,18 @@ export default function TransactionsChartCard({
           {/*
            * Kompaktní legenda (tečka, název, částka, podíl). Při více
            * kategoriích ve dvou sloupcích, aby nepřerostla graf.
+           *
+           * `grid-cols-1` = sloupec `minmax(0, 1fr)`: bez něj se sloupec
+           * roztáhl podle nejdelšího názvu a legenda přetekla kartu
+           * (částky uříznuté, FE-1). Omezená šířka drží částku blízko
+           * názvu – přes celou kartu se oko snadno spletlo o řádek.
            */}
           <ul
             className={cn(
-              "grid gap-1",
-              items.length > 6 && "sm:grid-cols-2 sm:gap-x-4",
+              "grid w-full grid-cols-1 gap-1",
+              items.length > 6
+                ? "max-w-3xl sm:grid-cols-2 sm:gap-x-4"
+                : "max-w-md",
             )}
           >
             {items.map((item) => {
@@ -231,7 +238,8 @@ export default function TransactionsChartCard({
                       }}
                     />
 
-                    <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
+                    {/* Dlouhý název se zalomí, nezkrátí (FE-1). */}
+                    <span className="min-w-0 flex-1 break-words text-sm font-bold text-foreground">
                       {item.categoryName}
                     </span>
 

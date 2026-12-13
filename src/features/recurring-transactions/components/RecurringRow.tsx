@@ -116,7 +116,7 @@ export default function RecurringRow({
             aria-label={editLabel}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full truncate text-left text-[15px] md:text-base font-extrabold text-foreground",
+              "block max-w-full break-words text-left text-[15px] md:text-base font-extrabold text-foreground",
             )}
           >
             {item.label}

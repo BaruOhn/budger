@@ -75,7 +75,9 @@ export function BudgetOverview({
             Rozpočet
           </p>
 
-          <h2 className={cn(HEADING.card, "mt-1 truncate")}>{budget.name}</h2>
+          <h2 className={cn(HEADING.card, "mt-1 break-words")}>
+            {budget.name}
+          </h2>
         </div>
 
         <DashboardCardDetailLink
@@ -149,7 +151,7 @@ function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-4">
-          <p className="truncate text-sm font-bold text-foreground">
+          <p className="break-words text-sm font-bold text-foreground">
             {category.name}
           </p>
 

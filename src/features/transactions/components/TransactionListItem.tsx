@@ -51,7 +51,7 @@ export default function TransactionListItem({
             aria-label={`Upravit transakci ${transaction.title}`}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full truncate text-left text-[15px] md:text-base font-extrabold text-foreground",
+              "block max-w-full break-words text-left text-[15px] md:text-base font-extrabold text-foreground",
             )}
           >
             {transaction.title}
@@ -63,7 +63,7 @@ export default function TransactionListItem({
            * štítků, v nejmenší velikosti. Víc štítků se zalomí.
            */}
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="min-w-0 truncate text-sm font-semibold text-foreground-muted">
+            <p className="min-w-0 break-words text-sm font-semibold text-foreground-muted">
               {transaction.category}
             </p>
 

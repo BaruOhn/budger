@@ -208,7 +208,7 @@ export default function WalletMembersSettings({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] md:text-base font-bold text-foreground">
+                <p className="break-words text-[15px] md:text-base font-bold text-foreground">
                   {memberLabel(member)}
                   {member.isCurrentUser && (
                     <span className="font-semibold text-foreground-muted">
@@ -220,7 +220,7 @@ export default function WalletMembersSettings({
 
                 {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
                 {member.name && member.email && (
-                  <p className="mt-0.5 truncate text-sm font-semibold text-foreground-muted">
+                  <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
                     {member.email}
                   </p>
                 )}

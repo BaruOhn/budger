@@ -59,7 +59,7 @@ export default function SavingsGoalListItem({
               {/* Odkaz na detail roztažený přes celou dlaždici (rozhodnutí 27). */}
               <Link
                 href={`/${walletId}/sporeni/${goal.id}`}
-                className={cn(ITEM_STRETCHED_CLASS, "truncate")}
+                className={cn(ITEM_STRETCHED_CLASS, "break-words")}
               >
                 {goal.name}
               </Link>
