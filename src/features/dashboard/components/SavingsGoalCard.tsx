@@ -73,7 +73,7 @@ export function SavingsGoalCard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
-        <p className="text-3xl font-black tracking-tight text-foreground">
+        <p className="text-2xl font-black tracking-tight text-foreground md:text-3xl">
           {formatCurrency(goal.savedAmount)}
         </p>
 

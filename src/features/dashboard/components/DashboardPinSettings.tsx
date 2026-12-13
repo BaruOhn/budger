@@ -232,7 +232,7 @@ function PinRow({
       <span className="min-w-0 flex-1">
         <span
           id={titleId}
-          className="block truncate text-base font-bold text-foreground"
+          className="block truncate text-[15px] md:text-base font-bold text-foreground"
         >
           {title}
         </span>

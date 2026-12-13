@@ -116,7 +116,7 @@ export default function RecurringRow({
             aria-label={editLabel}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full truncate text-left text-base font-extrabold text-foreground",
+              "block max-w-full truncate text-left text-[15px] md:text-base font-extrabold text-foreground",
             )}
           >
             {item.label}
@@ -175,7 +175,7 @@ export default function RecurringRow({
           <p
             className={cn(
               "whitespace-nowrap",
-              "text-base font-black",
+              "text-[15px] md:text-base font-black",
 
               item.tone === "income" && "text-success",
               item.tone === "expense" && "text-foreground",

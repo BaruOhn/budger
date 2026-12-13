@@ -46,7 +46,7 @@ export default function CategoryCard({
           }
           className={cn(
             ITEM_STRETCHED_CLASS,
-            "wrap-break-word text-left text-base font-bold",
+            "wrap-break-word text-left text-[15px] md:text-base font-bold",
             archived ? "text-foreground-muted" : "text-foreground",
           )}
         >

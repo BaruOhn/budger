@@ -89,7 +89,7 @@ export function BudgetOverview({
          * Velké číslo je vyčerpaná částka (přání uživatelky 9. 12. 2026),
          * kolik zbývá, je pod lištou.
          */}
-        <p className="text-3xl font-black tracking-tight text-foreground">
+        <p className="text-2xl font-black tracking-tight text-foreground md:text-3xl">
           {formatCurrency(budget.spentAmount)}
         </p>
 

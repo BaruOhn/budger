@@ -208,7 +208,7 @@ export default function WalletMembersSettings({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-base font-bold text-foreground">
+                <p className="truncate text-[15px] md:text-base font-bold text-foreground">
                   {memberLabel(member)}
                   {member.isCurrentUser && (
                     <span className="font-semibold text-foreground-muted">

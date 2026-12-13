@@ -50,7 +50,7 @@ export default function SavingsContributionItem({
             aria-label={`Upravit ${itemName}`}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full truncate text-left text-base font-extrabold text-foreground",
+              "block max-w-full truncate text-left text-[15px] md:text-base font-extrabold text-foreground",
             )}
           >
             {title}
@@ -63,7 +63,7 @@ export default function SavingsContributionItem({
 
         <p
           className={cn(
-            "whitespace-nowrap text-right text-base font-black md:text-lg",
+            "whitespace-nowrap text-right text-[15px] font-black md:text-lg",
             isDeposit ? "text-success" : "text-foreground",
           )}
         >

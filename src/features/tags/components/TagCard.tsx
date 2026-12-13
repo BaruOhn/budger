@@ -44,7 +44,7 @@ export default function TagCard({
           }
           className={cn(
             ITEM_STRETCHED_CLASS,
-            "wrap-break-word text-left text-base font-bold",
+            "wrap-break-word text-left text-[15px] md:text-base font-bold",
             tag.archived ? "text-foreground-muted" : "text-foreground",
           )}
         >

@@ -54,7 +54,7 @@ export function MonthSummary({
 
       <p
         className={cn(
-          "mt-2 text-4xl font-black tracking-tight",
+          "mt-2 text-3xl font-black tracking-tight md:text-4xl",
           data.balance < 0 ? "text-danger" : "text-foreground",
         )}
       >

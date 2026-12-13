@@ -41,7 +41,7 @@ export default function CategoryRow({
           }
           className={cn(
             ITEM_STRETCHED_CLASS,
-            "block max-w-full truncate text-left text-base font-bold",
+            "block max-w-full truncate text-left text-[15px] md:text-base font-bold",
             archived ? "text-foreground-muted" : "text-foreground",
           )}
         >

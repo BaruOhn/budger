@@ -65,7 +65,7 @@ export default function SavingsGoalListItem({
               </Link>
             </h2>
 
-            <p className="mt-3 text-2xl font-black tracking-tight text-foreground">
+            <p className="mt-3 text-xl font-black tracking-tight text-foreground md:text-2xl">
               {formatCurrency(goal.currentAmount)}
             </p>
 
@@ -85,7 +85,7 @@ export default function SavingsGoalListItem({
                 aria-hidden="true"
               />
             ) : (
-              <span className="text-base font-black text-foreground">
+              <span className="text-[15px] md:text-base font-black text-foreground">
                 {progress} %
               </span>
             )}

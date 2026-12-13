@@ -51,7 +51,7 @@ export default function TransactionListItem({
             aria-label={`Upravit transakci ${transaction.title}`}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full truncate text-left text-base font-extrabold text-foreground",
+              "block max-w-full truncate text-left text-[15px] md:text-base font-extrabold text-foreground",
             )}
           >
             {transaction.title}
@@ -83,7 +83,7 @@ export default function TransactionListItem({
 
         <p
           className={cn(
-            "whitespace-nowrap text-right text-base font-black md:text-lg",
+            "whitespace-nowrap text-right text-[15px] font-black md:text-lg",
             isSavingsMovement
               ? "text-info"
               : isIncome

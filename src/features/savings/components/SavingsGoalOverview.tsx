@@ -132,7 +132,7 @@ export default function SavingsGoalOverview({
 
         {/* Částka nahoře, procenta pod ní jako podnadpis (přání uživatelky). */}
         <p className="mt-6 flex flex-wrap items-baseline justify-center gap-x-2">
-          <span className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
+          <span className="text-3xl font-black tracking-tight text-foreground md:text-5xl">
             {formatCurrency(goal.currentAmount)}
           </span>
 

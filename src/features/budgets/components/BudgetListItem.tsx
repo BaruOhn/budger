@@ -79,7 +79,7 @@ export default function BudgetListItem({
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <p className="flex flex-wrap items-baseline gap-x-2">
             {/* Velké číslo je utracená částka, ne zbývající (FE-20). */}
-            <span className="text-3xl font-black tracking-tight text-foreground">
+            <span className="text-2xl font-black tracking-tight text-foreground md:text-3xl">
               {formatCurrency(budget.spentAmount)}
             </span>
 

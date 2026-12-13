@@ -155,7 +155,7 @@ export function ImportTransactionCard({
             rounded-3xl
             bg-transparent
             px-1 py-0.5
-            text-base font-bold
+            text-[15px] font-bold md:text-base
             text-foreground
             outline-none
             transition-colors

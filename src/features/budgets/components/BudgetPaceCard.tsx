@@ -158,7 +158,7 @@ export default function BudgetPaceCard({
       <h2 className={HEADING.section}>Čerpání</h2>
 
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-        <span className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
+        <span className="text-2xl font-black tracking-tight text-foreground md:text-4xl">
           {formatCurrency(spent)}
         </span>
 
