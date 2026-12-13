@@ -98,7 +98,7 @@ export default function TransactionList({
               className="
                 divide-y divide-border
                 overflow-hidden
-                rounded-l-3xl
+                rounded-l-3xl @[90rem]/main:rounded-r-3xl
                 bg-surface
               "
             >

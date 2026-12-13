@@ -30,7 +30,8 @@ interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "onSubmit"> {
 
   /*
    * `bleed`: karta sahá k pravému okraji stránky a je zaoblená jen
-   * vlevo (pravidlo T1); `full`: zaoblená dokola (mřížky, Přehled).
+   * vlevo (pravidlo T1; když obsah dosáhne maxima 1280 px, i vpravo);
+   * `full`: zaoblená dokola (mřížky, Přehled).
    */
   edge?: "full" | "bleed";
 
@@ -59,7 +60,9 @@ export default function Card({
       onSubmit={onSubmit as FormEventHandler<HTMLElement> | undefined}
       className={cn(
         "bg-surface",
-        edge === "bleed" ? "rounded-l-3xl" : "rounded-3xl",
+        edge === "bleed"
+          ? "rounded-l-3xl @[90rem]/main:rounded-r-3xl"
+          : "rounded-3xl",
         PADDING[padding],
         interactive && "transition-colors hover:bg-surface-hover",
         className,

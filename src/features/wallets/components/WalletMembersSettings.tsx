@@ -195,7 +195,7 @@ export default function WalletMembersSettings({
           className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
         />
 
-        <ul className="divide-y divide-border overflow-hidden rounded-l-3xl bg-surface">
+        <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
           {data.members.map((member) => (
             <li
               key={member.userId}

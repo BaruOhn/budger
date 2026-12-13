@@ -42,7 +42,7 @@ function formatTransactionDate(value: DateOnlyString): string {
 }
 
 const rowListClassName =
-  "flex flex-col divide-y divide-border overflow-hidden rounded-l-3xl bg-surface";
+  "flex flex-col divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface";
 
 const actionButtonClassName = cn(
   "inline-flex items-center gap-2",

@@ -33,7 +33,7 @@ export default function ArchiveSection({
         className={cn(
           "flex w-full items-center justify-between gap-4",
           // Sahá k pravému okraji stránky, proto je zaoblený jen vlevo.
-          "rounded-l-3xl bg-surface-subtle px-4 py-4 text-left md:px-6",
+          "rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface-subtle px-4 py-4 text-left md:px-6",
           "transition-colors hover:bg-surface-hover",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
         )}

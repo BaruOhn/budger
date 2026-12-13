@@ -66,7 +66,7 @@ export function ImportTransactionCard({
     <article
       className={cn(
         "group flex flex-col gap-4",
-        "rounded-l-3xl px-4 py-3",
+        "rounded-l-3xl @[90rem]/main:rounded-r-3xl px-4 py-3",
         "md:flex-row md:items-center",
 
         row.included

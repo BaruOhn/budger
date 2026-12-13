@@ -55,7 +55,7 @@ export default function WalletGeneralSettings({
           className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
         />
 
-        <div className="overflow-hidden rounded-l-3xl bg-surface">
+        <div className="overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
           <div
             className={cn(
               "group relative flex items-center gap-4 px-4 py-4 md:px-6",

@@ -62,9 +62,28 @@ export function AppShell({
             "pl-4 pt-5 md:pl-6 md:pt-8 lg:pl-8",
             "pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-12",
             "has-[[data-full-height]]:pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:has-[[data-full-height]]:pb-8",
+            /*
+             * Od tabletu je `main` pojmenovaný kontejner `main` – podle
+             * jeho šířky se omezuje obsah (níže). Na mobilu kontejner
+             * není: plovoucí „+“ (`fixed`, jen mobil) by uvnitř kontejneru
+             * nebyl připnutý k obrazovce.
+             */
+            "md:@container/main",
           )}
         >
-          <div className="shrink-0 has-[[data-full-height]]:min-h-0 has-[[data-full-height]]:flex-1">
+          {/*
+           * Obsah je nejvýš 1280 px široký a zarovnaný vlevo k sidebaru
+           * (rozhodnuto 13. 12. 2026) – na velkém monitoru by řádky byly
+           * přes 1500 px a název s částkou daleko od sebe.
+           *
+           * Omezí se ale až tehdy, když má `main` pro obsah aspoň 1440 px,
+           * takže vpravo zbude nejméně 160 px. Při menším přebytku (např.
+           * sbalený sidebar na notebooku: 48 px vpravo proti 32 px vlevo)
+           * vypadal obsah jako rozbitě zarovnaný – do té doby proto sahá
+           * k okraji. Karty a seznamy zaoblené jen vlevo se zaoblí i vpravo
+           * při stejné podmínce (`@[90rem]/main:rounded-r-3xl`).
+           */}
+          <div className="w-full shrink-0 has-[[data-full-height]]:min-h-0 has-[[data-full-height]]:flex-1 @[90rem]/main:max-w-[80rem]">
             {children}
           </div>
         </main>
