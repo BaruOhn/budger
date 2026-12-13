@@ -13,7 +13,7 @@ export default function SavingsContributionList({
   onEditContribution: (item: ItemType) => void;
 }) {
   return (
-    // Dolní odsazení přidává stránka detailu (pb-12).
+    // Dolní odsazení přidává layout (`AppShell`, FE-1).
     <section className="space-y-6">
       {groups.map((group) => (
         <SavingsContributionGroup

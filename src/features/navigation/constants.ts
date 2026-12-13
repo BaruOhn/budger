@@ -27,9 +27,10 @@ export const PRIMARY_NAV: NavItem[] = [
     icon: MessageSquareText,
     href: "/asistent",
     requiresAssistant: true,
+    mobileMenuOnly: true,
   },
   // Analýza po letech a porovnání let (FE-3, rozhodnutí 33).
-  { name: "Historie", icon: History, href: "/historie" },
+  { name: "Historie", icon: History, href: "/historie", mobileMenuOnly: true },
 ];
 
 // Nastavení peněženky (záložky Obecné vč. Přehledu, Kategorie, Štítky).

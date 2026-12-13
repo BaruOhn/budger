@@ -180,7 +180,7 @@ export default function RecurringDepositsClientPage({
         }
       />
 
-      <div className="pb-24">
+      <div>
         {data.items.length > 0 ? (
           <div className="space-y-8">
             {STATUS_GROUPS.map((group) => {

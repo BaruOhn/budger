@@ -3,6 +3,25 @@
 @import "tailwindcss";
 
 /*
+ * Sbalený sidebar (FE-1, rozhodnutí 32): `sidebar-compact:` platí, když je
+ * menu ručně sbalené (`data-sidebar="collapsed"`), nebo na tabletu
+ * (768–1023 px), kde je sbalené automaticky (`data-sidebar="auto"`).
+ * Řeší to CSS, ne JavaScript: server šířku obrazovky nezná a menu by
+ * po načtení stránky na tabletu poskočilo.
+ */
+@custom-variant sidebar-compact {
+  &:where([data-sidebar="collapsed"], [data-sidebar="collapsed"] *) {
+    @slot;
+  }
+
+  @media (width < 64rem) {
+    &:where([data-sidebar="auto"], [data-sidebar="auto"] *) {
+      @slot;
+    }
+  }
+}
+
+/*
  * Class-based dark mode:
  * <html class="dark">
  */

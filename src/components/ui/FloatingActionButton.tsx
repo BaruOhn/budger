@@ -14,7 +14,9 @@ import {
   LucideIcon,
 } from "lucide-react";
 
+import { useMobileMenu } from "@/features/navigation/components/MobileMenu";
 import { cn } from "@/lib/utils";
+
 import { Button } from "./Button";
 
 interface FloatingActionItem {
@@ -48,6 +50,8 @@ export default function FloatingActionButton({
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
+  const mobileMenu = useMobileMenu();
+
   useEffect(() => {
     const handler = (event: MouseEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
@@ -55,14 +59,28 @@ export default function FloatingActionButton({
       }
     };
 
+    // Escape zavře rozbalené akce (FE-8).
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
     if (isOpen) {
       document.addEventListener("mousedown", handler);
+      document.addEventListener("keydown", handleKeyDown);
     }
 
     return () => {
       document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
+
+  // Přes otevřené mobilní menu se tlačítko nezobrazuje.
+  if (mobileMenu?.isOpen) {
+    return null;
+  }
 
   const handleMainButtonClick = () => {
     if (actions.length === 1) {
@@ -85,8 +103,11 @@ export default function FloatingActionButton({
     <div
       ref={containerRef}
       className={cn(
-        "fixed bottom-8 right-8 z-50",
-        // Jen na mobilu; na větší obrazovce jsou akce vedle nadpisu stránky.
+        /*
+         * Jen na mobilu, nad spodní lištou (64 px + okraj iPhonu, FE-1);
+         * na větší obrazovce jsou akce vedle nadpisu stránky.
+         */
+        "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50",
         "md:hidden",
         "flex flex-col items-end gap-3",
         className,

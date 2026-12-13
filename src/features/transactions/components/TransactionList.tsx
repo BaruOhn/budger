@@ -52,7 +52,7 @@ export default function TransactionList({
   }
 
   return (
-    <section className="space-y-6 pb-16">
+    <section className="space-y-6">
       {groups.map((group) => {
         const total = getGroupTotal(group.items);
 

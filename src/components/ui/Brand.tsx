@@ -41,14 +41,29 @@ export function BrandMark({
   );
 }
 
-// Ve sbaleném sidebaru se ukazuje jen logo bez názvu.
-export default function Brand({ compact = false }: { compact?: boolean }) {
+/*
+ * Ve sbaleném sidebaru se ukazuje jen logo bez názvu: `compact`, nebo
+ * `nameClassName` (např. `sidebar-compact:hidden`, když o sbalení
+ * rozhoduje CSS – FE-1).
+ */
+export default function Brand({
+  compact = false,
+  nameClassName,
+}: {
+  compact?: boolean;
+  nameClassName?: string;
+}) {
   return (
     <div className="flex items-center gap-2.5">
       <BrandMark className="size-12" imageClassName="w-8 md:w-12" />
 
       {!compact && (
-        <span className="text-xl font-black tracking-tighter text-foreground md:text-2xl">
+        <span
+          className={cn(
+            "text-xl font-black tracking-tighter text-foreground md:text-2xl",
+            nameClassName,
+          )}
+        >
           Budger
           <span className="text-primary">.</span>
         </span>

@@ -9,5 +9,5 @@ export default function WalletSettingsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <div className="flex flex-col gap-6 pb-12">{children}</div>;
+  return <div className="flex flex-col gap-6">{children}</div>;
 }

@@ -4,26 +4,13 @@ import { useCallback, useId, useRef, useState } from "react";
 
 import Link from "next/link";
 
-import {
-  Info,
-  LogOut,
-  Monitor,
-  MoreHorizontal,
-  Moon,
-  Sun,
-  User as UserIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { Info, LogOut, MoreHorizontal, User as UserIcon } from "lucide-react";
 
-import { useTheme } from "next-themes";
 import { signOut } from "next-auth/react";
 
-import { useDialog } from "@/components/modals/DialogProvider";
-import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { useShowAbout, useThemeCycle } from "@/components/ui/useAccountActions";
 import { useDismiss } from "@/components/ui/useDismiss";
-
-import TipSourcesAttribution from "@/features/tips/components/TipSourcesAttribution";
 
 import type { AvatarColors } from "@/lib/avatarColors";
 import { cn } from "@/lib/utils";
@@ -39,51 +26,26 @@ export interface UserMenuUser {
 interface UserMenuProps {
   user: UserMenuUser;
 
-  // Dole v sidebaru se nabídka otevírá nahoru, v horní liště dolů.
+  /*
+   * Dole v sidebaru se nabídka otevírá nahoru, v horní liště dolů.
+   * Ve sbaleném sidebaru je vidět jen avatar (CSS `sidebar-compact:`).
+   * Na mobilu jsou položky účtu v menu (MobileMenu, FE-1).
+   */
   variant: "sidebar" | "header";
-
-  // Ve sbaleném sidebaru je vidět jen avatar.
-  collapsed?: boolean;
 }
 
-/*
- * Volba motivu (FE-13): „Systém“ se řídí nastavením zařízení. Položka
- * v menu ukazuje aktuální volbu a kliknutí přepne na další v pořadí
- * Systém → Světlý → Tmavý → Systém.
- */
-const THEME_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
-  { value: "system", label: "Systém", icon: Monitor },
-  { value: "light", label: "Světlý", icon: Sun },
-  { value: "dark", label: "Tmavý", icon: Moon },
-];
-
-function getThemeOptionIndex(theme: string | undefined): number {
-  // Neznámá nebo ještě nenačtená volba se bere jako „Systém“ (výchozí).
-  return Math.max(
-    0,
-    THEME_OPTIONS.findIndex((option) => option.value === theme),
-  );
+export function getUserDisplayName(user: UserMenuUser): string {
+  return user.name?.trim() || user.email || "Uživatel";
 }
 
-export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
+export function UserMenu({ user, variant }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  /*
-   * `theme` je uložená volba (i „system“), ne skutečně použitý motiv.
-   * Nabídka se vykreslí až po kliknutí, takže na serveru (kde volba
-   * není známá) se nikdy nevykresluje – nehrozí nesoulad hydratace.
-   */
-  const { theme, setTheme } = useTheme();
+  const theme = useThemeCycle();
 
-  const themeIndex = getThemeOptionIndex(theme);
+  const ThemeIcon = theme.current.icon;
 
-  const currentTheme = THEME_OPTIONS[themeIndex];
-
-  const nextTheme = THEME_OPTIONS[(themeIndex + 1) % THEME_OPTIONS.length];
-
-  const ThemeIcon = currentTheme.icon;
-
-  const dialog = useDialog();
+  const showAbout = useShowAbout();
 
   const menuId = useId();
 
@@ -91,7 +53,7 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
 
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const displayName = user.name?.trim() || user.email || "Uživatel";
+  const displayName = getUserDisplayName(user);
 
   const isSidebar = variant === "sidebar";
 
@@ -99,25 +61,6 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
 
   // Klik mimo nabídku nebo Escape ji zavře (FE-8).
   useDismiss(isOpen, close, containerRef, triggerRef);
-
-  const showAbout = () => {
-    setIsOpen(false);
-
-    void dialog.alert({
-      title: "O aplikaci",
-      description: (
-        <div className="space-y-3">
-          <p>Budger – aplikace pro správu osobních financí.</p>
-
-          <TipSourcesAttribution className="text-foreground-muted" />
-
-          <SolarIconsAttribution className="text-foreground-muted" />
-        </div>
-      ),
-      tone: "info",
-      confirmLabel: "Zavřít",
-    });
-  };
 
   const itemClassName = cn(
     "flex w-full items-center gap-3",
@@ -135,13 +78,14 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
         aria-expanded={isOpen}
         aria-controls={menuId}
         aria-label={`Uživatelské menu: ${displayName}`}
-        title={collapsed ? displayName : undefined}
+        title={displayName}
         className={cn(
           "flex items-center gap-3",
           "rounded-3xl",
           "transition-[background-color,color]",
-          isSidebar && !collapsed && "w-full px-2 py-2 text-left",
-          (!isSidebar || collapsed) && "justify-center p-1",
+          isSidebar
+            ? "w-full px-2 py-2 text-left sidebar-compact:w-auto sidebar-compact:justify-center sidebar-compact:p-1"
+            : "justify-center p-1",
           isOpen ? "bg-primary-subtle" : "hover:bg-surface-hover",
         )}
       >
@@ -152,9 +96,9 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
           colors={user.avatarColors}
         />
 
-        {isSidebar && !collapsed && (
+        {isSidebar && (
           <>
-            <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
+            <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground sidebar-compact:hidden">
               {displayName}
             </span>
 
@@ -165,7 +109,7 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
             <MoreHorizontal
               size={18}
               aria-hidden="true"
-              className="shrink-0 text-foreground-muted"
+              className="shrink-0 text-foreground-muted sidebar-compact:hidden"
             />
           </>
         )}
@@ -184,11 +128,7 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
               : "right-0 top-full mt-3 origin-top-right",
           )}
         >
-          <Link
-            href="/profil"
-            onClick={() => setIsOpen(false)}
-            className={itemClassName}
-          >
+          <Link href="/profil" onClick={close} className={itemClassName}>
             <UserIcon size={18} className="text-foreground-muted" />
 
             <span className="min-w-0 flex-1">
@@ -208,16 +148,23 @@ export function UserMenu({ user, variant, collapsed = false }: UserMenuProps) {
            */}
           <button
             type="button"
-            onClick={() => setTheme(nextTheme.value)}
-            aria-label={`Motiv: ${currentTheme.label}. Přepnout na ${nextTheme.label}`}
+            onClick={theme.cycle}
+            aria-label={theme.label}
             className={itemClassName}
           >
             <ThemeIcon size={18} className="text-foreground-muted" />
 
-            <span>Motiv: {currentTheme.label}</span>
+            <span>Motiv: {theme.current.label}</span>
           </button>
 
-          <button type="button" onClick={showAbout} className={itemClassName}>
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              showAbout();
+            }}
+            className={itemClassName}
+          >
             <Info size={18} className="text-foreground-muted" />
 
             <span>O aplikaci</span>

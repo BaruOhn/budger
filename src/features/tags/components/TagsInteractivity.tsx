@@ -219,7 +219,7 @@ export default function TagsInteractivity({
         }
       />
 
-      <div className="flex flex-col gap-8 pb-24">
+      <div className="flex flex-col gap-8">
         {data.tags.length === 0 ? (
           <BudgerEmptyState
             title="Žádné aktivní štítky"

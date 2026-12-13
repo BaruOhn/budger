@@ -74,7 +74,7 @@ export default function HistoryClientPage({
   const isPartial = data.comparedMonthCount < 12;
 
   return (
-    <div className="flex flex-col pb-12">
+    <div className="flex flex-col">
       <PageHeader
         title="Historie"
         titleMonth={

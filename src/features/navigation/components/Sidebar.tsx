@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import Brand from "@/components/ui/Brand";
@@ -16,12 +15,13 @@ import {
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
-
 import { saveSidebarCollapsed } from "../sidebar-state";
-
 import type { NavItem } from "../types";
+import { useIsDesktop } from "../useIsDesktop";
+import { useWalletNav } from "../useWalletNav";
 
+import { useMobileMenu } from "./MobileMenu";
+import { MobileMenuPanel } from "./MobileMenuPanel";
 import { WalletSwitcher } from "./WalletSwitcher";
 
 type SidebarProps = {
@@ -38,6 +38,17 @@ type SidebarProps = {
   assistantEnabled: boolean;
 };
 
+/*
+ * Stav menu v atributu `data-sidebar` (FE-1, rozhodnutí 32), podle něj
+ * CSS varianta `sidebar-compact:` sbalí obsah:
+ * - „collapsed“ – ručně sbalené (uložené v cookie), na všech šířkách;
+ * - „auto“ – rozbalené od 1024 px, na tabletu (768–1023 px) sbalené;
+ * - „overlay“ – na tabletu ručně rozbalené přes obsah (neukládá se).
+ * Pod 768 px je sidebar schovaný: stránky pro práci s penězi jsou ve
+ * spodní liště, ostatní v menu přes celou obrazovku (MobileMenu).
+ */
+type SidebarMode = "collapsed" | "auto" | "overlay";
+
 export const Sidebar = ({
   walletId,
   wallets,
@@ -45,179 +56,242 @@ export const Sidebar = ({
   initialCollapsed,
   assistantEnabled,
 }: SidebarProps) => {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
   const [collapsed, setCollapsed] = useState(initialCollapsed);
 
-  const selectedMonth = searchParams.get(HISTORY_MONTH_QUERY_PARAM);
+  // Tablet: menu vysunuté přes obsah.
+  const [overlayOpen, setOverlayOpen] = useState(false);
 
-  const toggleCollapsed = () => {
-    const next = !collapsed;
+  const mobileMenu = useMobileMenu();
 
+  /*
+   * Šířka obrazovky jen pro popisky tlačítka pro čtečky; vzhled řeší
+   * CSS. Na serveru se počítá s počítačem.
+   */
+  const isDesktop = useIsDesktop();
+
+  const mode: SidebarMode = overlayOpen
+    ? "overlay"
+    : collapsed
+      ? "collapsed"
+      : "auto";
+
+  const isCompact = !overlayOpen && (collapsed || !isDesktop);
+
+  const closeOverlay = () => setOverlayOpen(false);
+
+  // Vysunuté menu na tabletu zavře Escape (klik mimo zavře pozadí).
+  useEscape(overlayOpen, closeOverlay);
+
+  const toggle = () => {
+    // Na tabletu se menu jen vysune přes obsah, volba se neukládá.
+    if (!window.matchMedia("(min-width: 64rem)").matches) {
+      setOverlayOpen(!overlayOpen);
+
+      return;
+    }
+
+    const next = !isCompact;
+
+    setOverlayOpen(false);
     setCollapsed(next);
     saveSidebarCollapsed(next);
   };
 
-  const buildPath = (path: string) => {
-    if (path === "/") {
-      return `/${walletId}`;
-    }
-
-    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-
-    return `/${walletId}${normalizedPath}`;
-  };
-
-  const addSelectedMonth = (
-    href: string,
-    preserveMonth: boolean | undefined,
-  ) => {
-    if (!preserveMonth || !selectedMonth) {
-      return href;
-    }
-
-    const params = new URLSearchParams();
-
-    params.set(HISTORY_MONTH_QUERY_PARAM, selectedMonth);
-
-    return `${href}?${params.toString()}`;
-  };
-
-  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-
-  const toggleLabel = collapsed ? "Rozbalit menu" : "Sbalit menu";
+  const toggleLabel = isCompact ? "Rozbalit menu" : "Sbalit menu";
 
   return (
-    <aside
-      className={cn(
-        "flex h-full min-h-0 shrink-0 flex-col bg-surface",
-        "transition-[width] duration-200",
-        collapsed ? "w-20 px-3 py-5" : "w-80 p-5",
-      )}
-    >
-      <header className="shrink-0 border-b border-border pb-5">
-        <div
+    <>
+      <div
+        data-sidebar={mode}
+        className={cn(
+          // Zabírá místo vedle obsahu; vysunuté menu přes obsah ne.
+          "relative z-40 hidden shrink-0 md:block",
+          "w-80 sidebar-compact:w-20",
+          overlayOpen && "max-lg:w-20",
+        )}
+      >
+        {/* Ztmavené pozadí pod vysunutým menu – klik na něj menu zavře. */}
+        {overlayOpen && (
+          <div
+            aria-hidden="true"
+            onClick={closeOverlay}
+            className="fixed inset-0 bg-overlay backdrop-blur-[2px] lg:hidden"
+          />
+        )}
+
+        <aside
           className={cn(
-            "flex items-center gap-2",
-            collapsed ? "flex-col" : "justify-between",
+            "absolute inset-y-0 left-0 z-10 flex min-h-0 flex-col bg-surface",
+            "transition-[width] duration-200",
+            "w-80 p-5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:py-5",
+            overlayOpen && "max-lg:shadow-2xl",
           )}
         >
-          <Link
-            href={`/${walletId}`}
-            aria-label="Budger – Přehled"
-            className="rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          >
-            <Brand compact={collapsed} />
-          </Link>
+          <header className="shrink-0 border-b border-border pb-5">
+            <div className="flex items-center justify-between gap-2 sidebar-compact:flex-col sidebar-compact:justify-start">
+              <BrandLink walletId={walletId} onNavigate={closeOverlay} />
 
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={toggleLabel}
-            aria-expanded={!collapsed}
-            title={toggleLabel}
-            className="flex size-9 shrink-0 items-center justify-center rounded-3xl text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
-          >
-            <ToggleIcon size={19} aria-hidden="true" />
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={toggleLabel}
+                aria-expanded={!isCompact}
+                title={toggleLabel}
+                className={ICON_BUTTON_CLASS_NAME}
+              >
+                <PanelLeftClose
+                  size={19}
+                  aria-hidden="true"
+                  className="sidebar-compact:hidden"
+                />
 
-        <div className="mt-4">
-          <WalletSwitcher
-            wallets={wallets}
-            currentWalletId={walletId}
-            collapsed={collapsed}
-          />
-        </div>
-      </header>
+                <PanelLeftOpen
+                  size={19}
+                  aria-hidden="true"
+                  className="hidden sidebar-compact:block"
+                />
+              </button>
+            </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
-        <nav aria-label="Hlavní navigace">
-          <ul className="space-y-1">
-            {PRIMARY_NAV.filter(
-              (item) => !item.requiresAssistant || assistantEnabled,
-            ).map((item) => {
-              const fullPath = buildPath(item.href);
+            <div className="mt-4">
+              <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
+            </div>
+          </header>
 
-              const fullHref = addSelectedMonth(fullPath, item.preserveMonth);
-
-              return (
-                <li key={item.name}>
-                  <SidebarLink
-                    item={item}
-                    fullHref={fullHref}
-                    collapsed={collapsed}
-                    isActive={isItemActive(fullPath, pathname, walletId)}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Nastavení peněženky je oddělené od běžně používaných stránek. */}
-          <div className="mt-6 border-t border-border pt-4">
-            <SidebarLink
-              item={SETTINGS_NAV_ITEM}
-              fullHref={buildPath(SETTINGS_NAV_ITEM.href)}
-              collapsed={collapsed}
-              isActive={isItemActive(
-                buildPath(SETTINGS_NAV_ITEM.href),
-                pathname,
-                walletId,
-              )}
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
+            <SidebarNav
+              walletId={walletId}
+              assistantEnabled={assistantEnabled}
+              onNavigate={closeOverlay}
             />
           </div>
-        </nav>
+
+          <footer className="shrink-0 space-y-3 border-t border-border pt-4">
+            <UserMenu user={user} variant="sidebar" />
+
+            {/*
+             * Licence CC BY 4.0 vyžaduje uvést autora ikon kategorií.
+             * Ve sbaleném menu je plné znění v okně „O aplikaci“
+             * v uživatelském menu.
+             */}
+            <SolarIconsAttribution
+              compact
+              className="px-2 sidebar-compact:hidden"
+            />
+          </footer>
+        </aside>
       </div>
 
-      <footer className="shrink-0 space-y-3 border-t border-border pt-4">
-        <UserMenu user={user} variant="sidebar" collapsed={collapsed} />
-
-        {/*
-         * Licence CC BY 4.0 vyžaduje uvést autora ikon kategorií.
-         * Ve sbaleném menu je plné znění v okně „O aplikaci“
-         * v uživatelském menu.
-         */}
-        {!collapsed && <SolarIconsAttribution compact className="px-2" />}
-      </footer>
-    </aside>
+      {mobileMenu?.isOpen && (
+        <MobileMenuPanel
+          walletId={walletId}
+          wallets={wallets}
+          user={user}
+          assistantEnabled={assistantEnabled}
+          onClose={mobileMenu.close}
+        />
+      )}
+    </>
   );
 };
 
+const ICON_BUTTON_CLASS_NAME =
+  "flex size-9 shrink-0 items-center justify-center rounded-3xl text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground";
+
+function BrandLink({
+  walletId,
+  onNavigate,
+}: {
+  walletId: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <Link
+      href={`/${walletId}`}
+      onClick={onNavigate}
+      aria-label="Budger – Přehled"
+      className="rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+    >
+      <Brand nameClassName="sidebar-compact:hidden" />
+    </Link>
+  );
+}
+
+// Stránky peněženky v sidebaru.
+function SidebarNav({
+  walletId,
+  assistantEnabled,
+  onNavigate,
+}: {
+  walletId: string;
+  assistantEnabled: boolean;
+  onNavigate: () => void;
+}) {
+  const { hrefFor, isActive } = useWalletNav(walletId);
+
+  const items = PRIMARY_NAV.filter(
+    (item) => !item.requiresAssistant || assistantEnabled,
+  );
+
+  return (
+    <nav aria-label="Hlavní navigace">
+      <ul className="space-y-1">
+        {items.map((item) => (
+          <li key={item.name}>
+            <SidebarLink
+              item={item}
+              href={hrefFor(item)}
+              isActive={isActive(item)}
+              onNavigate={onNavigate}
+            />
+          </li>
+        ))}
+      </ul>
+
+      {/* Nastavení peněženky je oddělené od běžně používaných stránek. */}
+      <div className="mt-6 border-t border-border pt-4">
+        <SidebarLink
+          item={SETTINGS_NAV_ITEM}
+          href={hrefFor(SETTINGS_NAV_ITEM)}
+          isActive={isActive(SETTINGS_NAV_ITEM)}
+          onNavigate={onNavigate}
+        />
+      </div>
+    </nav>
+  );
+}
+
 function SidebarLink({
   item,
-  fullHref,
-  variant = "primary",
-  collapsed,
+  href,
   isActive,
+  onNavigate,
 }: {
   item: NavItem;
-  fullHref: string;
-  variant?: "primary" | "secondary";
-  collapsed: boolean;
+  href: string;
   isActive: boolean;
+  onNavigate: () => void;
 }) {
-  const isPrimary = variant === "primary";
   const Icon = item.icon;
 
   return (
     <Link
-      href={fullHref}
+      href={href}
+      onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       // Ve sbaleném menu je název vidět jako tooltip po najetí myší.
-      title={collapsed ? item.name : undefined}
+      title={item.name}
       className={cn(
-        "group flex w-full min-w-0 items-center gap-3 rounded-3xl transition-[background-color,color,transform] duration-200",
-        collapsed ? "justify-center px-0" : "px-3",
-        isPrimary ? "h-11 text-base font-bold" : "h-10 text-sm font-medium",
-        isActive && isPrimary && "bg-primary text-primary-foreground shadow-sm",
-        isActive && !isPrimary && "bg-primary-subtle text-primary",
-        !isActive && "text-foreground hover:bg-surface-hover",
+        "group flex h-11 w-full min-w-0 items-center gap-3 rounded-3xl px-3 text-base font-bold",
+        "transition-[background-color,color,transform] duration-200",
+        "sidebar-compact:justify-center sidebar-compact:px-0",
+        isActive
+          ? "bg-primary text-primary-foreground shadow-sm"
+          : "text-foreground hover:bg-surface-hover",
       )}
     >
       <Icon
-        size={isPrimary ? 21 : 18}
+        size={21}
         aria-hidden="true"
         className={cn(
           "shrink-0 transition-transform duration-200 group-hover:scale-105",
@@ -226,15 +300,28 @@ function SidebarLink({
       />
 
       {/* Čtečka obrazovky přečte název i ve sbaleném menu. */}
-      <span className={cn(collapsed ? "sr-only" : "min-w-0 flex-1 truncate")}>
+      <span className="min-w-0 flex-1 truncate sidebar-compact:sr-only">
         {item.name}
       </span>
     </Link>
   );
 }
 
-function isItemActive(fullHref: string, pathname: string, walletId: string) {
-  if (fullHref === `/${walletId}`) return pathname === fullHref;
+// Escape zavře vysunuté menu (tablet i mobil).
+function useEscape(isActive: boolean, onEscape: () => void) {
+  useEffect(() => {
+    if (!isActive) {
+      return;
+    }
 
-  return pathname === fullHref || pathname.startsWith(`${fullHref}/`);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onEscape();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isActive, onEscape]);
 }

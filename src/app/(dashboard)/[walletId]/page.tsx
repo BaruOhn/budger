@@ -185,7 +185,7 @@ export default async function HomePage({
   const hasAnyCard = hasTopRow || columnCards.length > 0;
 
   return (
-    <div className="relative flex flex-col pb-12">
+    <div className="relative flex flex-col">
       <PageHeader
         title="Přehled"
         rightContent={<AddTransactionAction walletId={walletId} />}

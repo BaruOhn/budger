@@ -17,7 +17,7 @@ export default async function SavingsPage({ params }: SavingsPageProps) {
 
   return (
     // Dole odsazení pod seznamem (layout ho při přetečení nepřidá).
-    <div className="flex w-full flex-col gap-6 pb-12">
+    <div className="flex w-full flex-col gap-6">
       <SavingsClientPage
         goals={goals}
         savedThisMonth={savedThisMonth}

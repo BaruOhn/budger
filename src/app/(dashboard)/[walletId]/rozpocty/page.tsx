@@ -36,7 +36,7 @@ export default async function BudgetPage({
 
   return (
     // Odsazení pod posledním rozpočtem jako na ostatních stránkách.
-    <div className="flex flex-col gap-6 pb-12">
+    <div className="flex flex-col gap-6">
       <BudgetsClientPage
         // Nadpis „Rozpočty“ i tlačítka akcí vykreslí klientská část.
         monthDropdown={

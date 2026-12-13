@@ -70,7 +70,7 @@ export default function ProfileClientPage({
   };
 
   return (
-    <div className="flex flex-col gap-6 pb-12">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Můj profil" />
 
       {/* Identita: bez ozdob, jako ostatní karty (PR1). */}

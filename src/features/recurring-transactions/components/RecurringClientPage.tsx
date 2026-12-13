@@ -229,7 +229,7 @@ export default function RecurringClientPage({
         }
       />
 
-      <div className="pb-24">
+      <div>
         {hasItems ? (
           <div className="space-y-8">
             {STATUS_GROUPS.map((group) => {

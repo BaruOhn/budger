@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
 import "@/styles/globals.css";
@@ -15,6 +15,17 @@ export const metadata: Metadata = {
   title: "Budger | Správa osobních financí",
   description:
     "Měj své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
+};
+
+/*
+ * `viewport-fit=cover`: stránka sahá až pod zaoblené rohy a výřez
+ * iPhonu; spodní lišta na mobilu si odsazení dorovná přes
+ * `env(safe-area-inset-bottom)` (FE-1).
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({

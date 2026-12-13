@@ -519,6 +519,8 @@ export default function AssistantClientPage({
 
   return (
     <div
+      // Stránka na celou výšku obsahu (layout jí dá `h-full`, FE-1).
+      data-full-height
       className={cn(
         "flex h-full min-h-0",
         "flex-col overflow-hidden",
