@@ -46,6 +46,16 @@ export function useWalletNav(walletId: string) {
   const isActive = (item: NavItem) => {
     const path = pathFor(item);
 
+    const isOnRelatedPage = item.activeAlsoOn?.some((related) => {
+      const relatedPath = `/${walletId}${related}`;
+
+      return pathname === relatedPath || pathname.startsWith(`${relatedPath}/`);
+    });
+
+    if (isOnRelatedPage) {
+      return true;
+    }
+
     // Přehled je aktivní jen na své adrese, ne na všech podstránkách.
     if (path === `/${walletId}`) {
       return pathname === path;

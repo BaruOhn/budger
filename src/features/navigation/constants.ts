@@ -4,14 +4,25 @@ import {
   Target,
   PiggyBank,
   MessageSquareText,
-  History,
   Settings,
 } from "lucide-react";
 
 import type { NavItem } from "./types";
 
+/*
+ * Hlavní stránky – v sidebaru i ve spodní liště na mobilu. Historie
+ * v navigaci není (rozhodnuto 14. 12. 2026): je to rozšířený pohled
+ * na Přehled, vede na ni odkaz z jeho karet a Přehled je na ní
+ * zvýrazněný jako aktivní.
+ */
 export const PRIMARY_NAV: NavItem[] = [
-  { name: "Přehled", icon: LayoutDashboard, href: "/", preserveMonth: true },
+  {
+    name: "Přehled",
+    icon: LayoutDashboard,
+    href: "/",
+    preserveMonth: true,
+    activeAlsoOn: ["/historie"],
+  },
   {
     name: "Transakce",
     icon: ArrowLeftRight,
@@ -27,10 +38,7 @@ export const PRIMARY_NAV: NavItem[] = [
     icon: MessageSquareText,
     href: "/asistent",
     requiresAssistant: true,
-    mobileMenuOnly: true,
   },
-  // Analýza po letech a porovnání let (FE-3, rozhodnutí 33).
-  { name: "Historie", icon: History, href: "/historie", mobileMenuOnly: true },
 ];
 
 // Nastavení peněženky (záložky Obecné vč. Přehledu, Kategorie, Štítky).

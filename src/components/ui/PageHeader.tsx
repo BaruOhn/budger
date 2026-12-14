@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { ChevronLeft } from "lucide-react";
 
+import { MobileMenuButton } from "@/features/navigation/components/MobileMenu";
 import { cn } from "@/lib/utils";
 
 import { PAGE_GUTTER_RIGHT } from "./page-gutter";
@@ -167,6 +168,13 @@ export default function PageHeader({
           {rightContent && (
             <div className="flex shrink-0 items-center">{rightContent}</div>
           )}
+
+          {/*
+           * Menu na mobilu – vždy úplně vpravo, akce stránky vlevo od
+           * něj (rozhodnuto 14. 12. 2026). Od tabletu je navigace
+           * v sidebaru a tlačítko se skryje.
+           */}
+          <MobileMenuButton />
         </div>
       </header>
 

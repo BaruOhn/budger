@@ -94,7 +94,10 @@ export function AppShell({
           </div>
         </main>
 
-        <MobileBottomNav walletId={walletId} />
+        <MobileBottomNav
+          walletId={walletId}
+          assistantEnabled={assistantEnabled}
+        />
       </div>
     </MobileMenuProvider>
   );

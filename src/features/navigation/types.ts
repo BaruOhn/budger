@@ -15,9 +15,8 @@ export interface NavItem {
   requiresAssistant?: boolean;
 
   /*
-   * Na mobilu není ve spodní liště, ale v menu v oddílu Analýza
-   * (rozhodnutí 32, upraveno 11. 12. 2026): lišta má jen stránky
-   * pro každodenní práci s penězi.
+   * Další stránky (bez peněženky v adrese), na kterých je položka
+   * aktivní – Přehled i na Historii, která v navigaci není.
    */
-  mobileMenuOnly?: boolean;
+  activeAlsoOn?: string[];
 }

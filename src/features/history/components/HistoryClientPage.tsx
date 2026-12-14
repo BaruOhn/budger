@@ -77,6 +77,8 @@ export default function HistoryClientPage({
     <div className="flex flex-col">
       <PageHeader
         title="Historie"
+        // Historie se otevírá z Přehledu, v navigaci není (14. 12. 2026).
+        back={{ href: `/${walletId}`, label: "Zpět na Přehled" }}
         titleMonth={
           <YearTitlePicker
             walletId={walletId}

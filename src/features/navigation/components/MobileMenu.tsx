@@ -19,10 +19,10 @@ import { PRIMARY_NAV, SETTINGS_NAV_ITEM } from "../constants";
 import { useWalletNav } from "../useWalletNav";
 
 /*
- * Navigace na mobilu (FE-1, rozhodnutí 32 upravené 11. 12. 2026): pod
- * 768 px spodní lišta a menu přes celou obrazovku. Stav menu sdílí
- * tlačítko Menu v liště a sidebar (obsah menu), proto je v kontextu
- * (poskytuje ho `AppShell`).
+ * Navigace na mobilu (FE-1, rozhodnutí 32 upravené 11. 12. 2026
+ * a 14. 12. 2026): pod 768 px spodní lišta a menu přes celou
+ * obrazovku. Stav menu sdílí tlačítko Menu v hlavičce stránky
+ * a sidebar (obsah menu), proto je v kontextu (poskytuje ho `AppShell`).
  */
 interface MobileMenuState {
   isOpen: boolean;
@@ -63,24 +63,25 @@ export function useMobileMenu(): MobileMenuState | null {
 }
 
 /**
- * Spodní lišta na mobilu (pod 768 px): stránky pro každodenní práci
- * s penězi (Přehled, Transakce, Rozpočty, Spoření) a Menu, které otevře
- * menu přes celou obrazovku s peněženkou, Analýzou (Asistent, Historie),
- * nastavením a účtem. Lišta má tak vždy 5 položek, s AI i bez něj.
- * Pod lištou je odsazení pro ovládací pruh iPhonu.
+ * Spodní lišta na mobilu (pod 768 px): jen stránky s obsahem –
+ * Přehled, Transakce, Rozpočty, Spoření a Asistent, je-li nastavené
+ * AI (bez něj 4 širší položky). Menu (peněženka, nastavení, účet) je
+ * obsahově něco jiného, proto je vpravo v hlavičce stránky
+ * (`MobileMenuButton`, rozhodnuto 14. 12. 2026). Pod lištou je
+ * odsazení pro ovládací pruh iPhonu.
  */
-export function MobileBottomNav({ walletId }: { walletId: string }) {
-  const menu = useMobileMenu();
-
+export function MobileBottomNav({
+  walletId,
+  assistantEnabled,
+}: {
+  walletId: string;
+  assistantEnabled: boolean;
+}) {
   const { hrefFor, isActive } = useWalletNav(walletId);
 
-  const barItems = PRIMARY_NAV.filter((item) => !item.mobileMenuOnly);
-
-  // Menu je zvýrazněné i na stránkách, které jsou v něm (Historie…).
-  const isMenuPageActive = [
-    ...PRIMARY_NAV.filter((item) => item.mobileMenuOnly),
-    SETTINGS_NAV_ITEM,
-  ].some(isActive);
+  const barItems = PRIMARY_NAV.filter(
+    (item) => !item.requiresAssistant || assistantEnabled,
+  );
 
   return (
     <nav
@@ -105,22 +106,49 @@ export function MobileBottomNav({ walletId }: { walletId: string }) {
             </Link>
           </li>
         ))}
-
-        <li className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={menu?.open}
-            aria-expanded={menu?.isOpen ?? false}
-            aria-haspopup="dialog"
-            className={tabClassName(isMenuPageActive)}
-          >
-            <TabIcon icon={Menu} isActive={isMenuPageActive} />
-
-            <span>Menu</span>
-          </button>
-        </li>
       </ul>
     </nav>
+  );
+}
+
+/**
+ * Tlačítko Menu v hlavičce stránky na mobilu – vždy úplně vpravo,
+ * další tlačítka hlavičky (žárovka, připnutí) jsou vlevo od něj.
+ * Otevře menu přes celou obrazovku. Mimo `MobileMenuProvider` (není
+ * rám aplikace) se nezobrazí. Na stránkách z menu (Nastavení
+ * peněženky) je zvýrazněné jako aktivní položka lišty.
+ */
+export function MobileMenuButton() {
+  const menu = useMobileMenu();
+  const pathname = usePathname();
+
+  if (!menu) {
+    return null;
+  }
+
+  // Nastavení peněženky (`/…/nastaveni/…`) a profil jsou v menu.
+  const segments = pathname.split("/");
+  const isMenuPageActive =
+    segments.includes(SETTINGS_NAV_ITEM.href.slice(1)) ||
+    pathname === "/profil";
+
+  return (
+    <button
+      type="button"
+      onClick={menu.open}
+      aria-label="Menu"
+      aria-expanded={menu.isOpen}
+      aria-haspopup="dialog"
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-full transition-colors md:hidden",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+        isMenuPageActive
+          ? "bg-primary-subtle text-primary"
+          : "bg-surface-subtle text-foreground-muted hover:bg-primary-subtle hover:text-primary",
+      )}
+    >
+      <Menu size={20} aria-hidden="true" />
+    </button>
   );
 }
 

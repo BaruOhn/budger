@@ -18,29 +18,29 @@ import { useShowAbout, useThemeCycle } from "@/components/ui/useAccountActions";
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
-import { PRIMARY_NAV, SETTINGS_NAV_ITEM } from "../constants";
+import { SETTINGS_NAV_ITEM } from "../constants";
 import { useWalletNav } from "../useWalletNav";
 
 import { WalletSwitcher } from "./WalletSwitcher";
 
 /**
  * Menu na mobilu (pod 768 px, FE-1) přes celou obrazovku – otevře ho
- * Menu ve spodní liště. Uspořádání vychází z wireframu obrazovky
- * Nastavení (11. 12. 2026): nahoře karta profilu, pod ní peněženka,
- * pak oddíly s nadpisem (Analýza, Nastavení) a dole Odhlásit se.
+ * tlačítko Menu vpravo v hlavičce stránky. Uspořádání vychází z wireframu
+ * obrazovky Nastavení (11. 12. 2026): nahoře karta profilu, pod ní
+ * peněženka, oddíl Nastavení a dole Odhlásit se. Stránky s obsahem
+ * (i Asistent) jsou ve spodní liště, Historie se otevírá z Přehledu
+ * (14. 12. 2026) – v menu zůstávají jen nastavení a účet.
  * Výběr stránky, křížek i Escape menu zavřou.
  */
 export function MobileMenuPanel({
   walletId,
   wallets,
   user,
-  assistantEnabled,
   onClose,
 }: {
   walletId: string;
   wallets: WalletData[];
   user: UserMenuUser;
-  assistantEnabled: boolean;
   onClose: () => void;
 }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -52,12 +52,6 @@ export function MobileMenuPanel({
   const showAbout = useShowAbout();
 
   const displayName = getUserDisplayName(user);
-
-  // Stránky, které nejsou ve spodní liště (Asistent jen s nastaveným AI).
-  const analysisItems = PRIMARY_NAV.filter(
-    (item) =>
-      item.mobileMenuOnly && (!item.requiresAssistant || assistantEnabled),
-  );
 
   // Po otevření fokus na zavření kvůli klávesnici a čtečce.
   useEffect(() => {
@@ -143,21 +137,6 @@ export function MobileMenuPanel({
 
       <MenuSection title="Peněženka">
         <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
-      </MenuSection>
-
-      <MenuSection title="Analýza">
-        <MenuList>
-          {analysisItems.map((item) => (
-            <MenuRow
-              key={item.name}
-              icon={item.icon}
-              label={item.name}
-              href={hrefFor(item)}
-              isActive={isActive(item)}
-              onNavigate={onClose}
-            />
-          ))}
-        </MenuList>
       </MenuSection>
 
       <MenuSection title="Nastavení">

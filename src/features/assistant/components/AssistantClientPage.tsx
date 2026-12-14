@@ -521,11 +521,12 @@ export default function AssistantClientPage({
     <div
       // Stránka na celou výšku obsahu (layout jí dá `h-full`, FE-1).
       data-full-height
-      className={cn(
-        "flex h-full min-h-0",
-        "flex-col overflow-hidden",
-        "bg-background",
-      )}
+      /*
+       * Bez `overflow-hidden`: hlavička (rám aplikace) sahá zápornými
+       * okraji až ke krajům `main` a oříznutá by byla. Posouvá se jen
+       * oblast zpráv níže (vlastní `overflow-y-auto`).
+       */
+      className="flex h-full min-h-0 flex-col bg-background"
     >
       {/*
        * PageHeader není součástí scrollovací oblasti.

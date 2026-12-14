@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import {
   ArrowDownRight,
   ArrowUpRight,
+  ChevronRight,
   PiggyBank,
   WalletIcon,
 } from "lucide-react";
@@ -17,6 +20,7 @@ import { cn } from "@/lib/utils";
 import type { DashboardSummary } from "../types";
 import {
   DashboardCardDetailLink,
+  DASHBOARD_CARD_LINK_CLASS,
   DASHBOARD_LINKED_CARD_CLASS,
 } from "./cardLink";
 
@@ -165,6 +169,19 @@ export function MonthSummary({
             </span>
           </p>
         )}
+
+        {/*
+         * Historie není v navigaci (rozhodnuto 14. 12. 2026) – je to
+         * pohled na bilanci po letech, proto vede odsud. `relative z-10`
+         * drží odkaz nad vrstvou odkazu celé karty (viz cardLink).
+         */}
+        <Link
+          href={`/${walletId}/historie`}
+          className={cn(DASHBOARD_CARD_LINK_CLASS, "relative z-10 pt-1")}
+        >
+          Celá historie
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
       </div>
     </Card>
   );

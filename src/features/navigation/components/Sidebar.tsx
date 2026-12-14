@@ -187,7 +187,6 @@ export const Sidebar = ({
           walletId={walletId}
           wallets={wallets}
           user={user}
-          assistantEnabled={assistantEnabled}
           onClose={mobileMenu.close}
         />
       )}
