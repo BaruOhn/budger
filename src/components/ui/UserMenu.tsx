@@ -66,7 +66,7 @@ export function UserMenu({ user, variant }: UserMenuProps) {
     "flex w-full items-center gap-3",
     "rounded-3xl px-3 py-2.5",
     "text-sm font-bold text-foreground",
-    "transition-colors hover:bg-surface-hover",
+    "transition-colors hover:bg-surface-raised-hover",
   );
 
   return (
@@ -121,7 +121,12 @@ export function UserMenu({ user, variant }: UserMenuProps) {
           className={cn(
             "absolute z-50 w-64",
             "rounded-3xl",
-            "bg-surface p-2 shadow-2xl",
+            /*
+             * Vyvýšená plocha jako výběr peněženky (15. 12. 2026): menu
+             * se otevírá nad sidebarem se stejným podkladem – ve světlém
+             * motivu ho odliší stín, ve tmavém světlejší podklad.
+             */
+            "bg-surface-raised p-2 shadow-2xl",
             "animate-in fade-in zoom-in-95 duration-200",
             isSidebar
               ? "bottom-full left-0 mb-2 origin-bottom-left"
