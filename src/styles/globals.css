@@ -523,3 +523,15 @@
     opacity: 1;
   }
 }
+
+/*
+ * Plátno přes hlavičku na mobilu (`PageHeader`, 14. 12. 2026): obsah
+ * stránky za okrajem plátna je ve vrstvě 2 – nad plátnem (1) i nad
+ * připnutou hlavičkou (0), takže ji při posouvání překryje.
+ */
+@media (width < 48rem) {
+  [data-page-canvas] ~ * {
+    position: relative;
+    z-index: 2;
+  }
+}

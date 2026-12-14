@@ -536,6 +536,8 @@ export default function AssistantClientPage({
       <div className="shrink-0">
         <PageHeader
           title="Asistent"
+          // Stránka se neposouvá (jen oblast zpráv) – plátno nepřejíždí.
+          coverOnScroll={false}
           titleAddon={
             activeConversationTitle && (
               <span className="min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-sm font-bold text-foreground-muted">

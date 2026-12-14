@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,9 @@ interface FloatingActionButtonProps {
   onAction?: (id: string) => void;
   className?: string;
 }
+
+// Prázdné přihlášení pro `useSyncExternalStore` – hodnota se nemění.
+const subscribeNothing = () => () => {};
 
 const ICON_MAP: Record<string, LucideIcon> = {
   upload: FileUp,
@@ -77,8 +81,20 @@ export default function FloatingActionButton({
     };
   }, [isOpen]);
 
+  /*
+   * Tlačítko se vykresluje přes portál do `body`, až v prohlížeči.
+   * Stránky ho mají v akcích hlavičky, která je na mobilu ve spodní
+   * vrstvě pod obsahem (`PageHeader`) – uvnitř ní by se „+“ schovalo
+   * pod obsah. `useSyncExternalStore` vrátí na serveru `false`.
+   */
+  const isClient = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+
   // Přes otevřené mobilní menu se tlačítko nezobrazuje.
-  if (mobileMenu?.isOpen) {
+  if (mobileMenu?.isOpen || !isClient) {
     return null;
   }
 
@@ -99,7 +115,7 @@ export default function FloatingActionButton({
     }
   };
 
-  return (
+  return createPortal(
     <div
       ref={containerRef}
       className={cn(
@@ -163,7 +179,8 @@ export default function FloatingActionButton({
       >
         <Plus size={28} />
       </Button>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
