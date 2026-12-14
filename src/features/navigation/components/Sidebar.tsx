@@ -128,8 +128,37 @@ export const Sidebar = ({
           )}
         >
           <header className="shrink-0 border-b border-border pb-5">
-            <div className="flex items-center justify-between gap-2 sidebar-compact:flex-col sidebar-compact:justify-start">
+            {/*
+             * Nahoře jen logo – ve výšce nadpisu stránky v hlavičce.
+             * Sbalení menu je v patičce u uživatele (14. 12. 2026).
+             */}
+            <div className="flex items-center sidebar-compact:justify-center">
               <BrandLink walletId={walletId} onNavigate={closeOverlay} />
+            </div>
+
+            <div className="mt-4">
+              <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
+            </div>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
+            <SidebarNav
+              walletId={walletId}
+              assistantEnabled={assistantEnabled}
+              onNavigate={closeOverlay}
+            />
+          </div>
+
+          <footer className="shrink-0 space-y-3 border-t border-border pt-4">
+            {/*
+             * Uživatel a vedle něj sbalení menu (rozhodnuto 14. 12. 2026 –
+             * nahoře mezi logem a nadpisem stránky ikona visela uprostřed
+             * prázdného místa). Ve sbaleném menu je ikona nad avatarem.
+             */}
+            <div className="flex items-center gap-1 sidebar-compact:flex-col-reverse sidebar-compact:gap-3">
+              <div className="min-w-0 flex-1 sidebar-compact:flex-none">
+                <UserMenu user={user} variant="sidebar" />
+              </div>
 
               <button
                 type="button"
@@ -152,22 +181,6 @@ export const Sidebar = ({
                 />
               </button>
             </div>
-
-            <div className="mt-4">
-              <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
-            </div>
-          </header>
-
-          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
-            <SidebarNav
-              walletId={walletId}
-              assistantEnabled={assistantEnabled}
-              onNavigate={closeOverlay}
-            />
-          </div>
-
-          <footer className="shrink-0 space-y-3 border-t border-border pt-4">
-            <UserMenu user={user} variant="sidebar" />
 
             {/*
              * Licence CC BY 4.0 vyžaduje uvést autora ikon kategorií.
