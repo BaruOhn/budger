@@ -12,6 +12,20 @@ export interface OptionListItem<T extends string> {
   hint?: string;
 }
 
+/*
+ * Vzhled řádku volby – sdílí ho i seznamy, jejichž řádky jsou odkazy
+ * s ikonou (výběr peněženky), aby všechny výběry vypadaly stejně.
+ */
+export function optionRowClassName(isSelected: boolean, compact: boolean) {
+  return cn(
+    "flex w-full items-center gap-2 rounded-2xl px-3 text-left font-semibold",
+    compact ? "min-h-10 text-sm" : "min-h-12 text-base",
+    "transition-colors hover:bg-surface-hover",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+    isSelected ? "bg-primary-subtle text-primary" : "text-foreground",
+  );
+}
+
 /**
  * Výběr jedné z několika voleb – jediný vzhled seznamu voleb v aplikaci
  * (výběr měsíce v nadpisu, banka v importu, opakování, zdrojová
@@ -46,13 +60,7 @@ export default function OptionList<T extends string>({
             role="radio"
             aria-checked={isSelected}
             onClick={() => onChange(option.value)}
-            className={cn(
-              "flex w-full items-center gap-2 rounded-2xl px-3 text-left font-semibold",
-              compact ? "min-h-10 text-sm" : "min-h-12 text-base",
-              "transition-colors hover:bg-surface-hover",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-              isSelected ? "bg-primary-subtle text-primary" : "text-foreground",
-            )}
+            className={optionRowClassName(isSelected, compact)}
           >
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
 

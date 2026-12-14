@@ -33,6 +33,8 @@
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-hover: var(--surface-hover);
   --color-surface-active: var(--surface-active);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-raised-hover: var(--surface-raised-hover);
   --color-badge-hover: var(--badge-hover);
   --color-badge-hover-primary: var(--badge-hover-primary);
   --color-overlay: var(--overlay);
@@ -120,6 +122,14 @@
   --surface-subtle: #ececf4;
   --surface-hover: #ebeaff;
   --surface-active: #e2e1ed;
+  /*
+   * Vyskakovací plocha nad plochou se stejným podkladem (nabídka nad
+   * sidebarem, 15. 12. 2026): ve světlém motivu ji odliší stín, ve
+   * tmavém je o stupeň světlejší – stín tam skoro není vidět.
+   */
+  --surface-raised: var(--surface);
+  /* Řádek nabídky při najetí – na vyvýšené ploše musí být vidět. */
+  --surface-raised-hover: var(--surface-hover);
   /*
    * Odznak na kartě při najetí: karta dostane `surface-hover` (stejná
    * barva jako `primary-subtle`), odznak proto o stupeň ztmavne
@@ -250,6 +260,8 @@
   --surface-subtle: #29292f;
   --surface-hover: #393940;
   --surface-active: #43434c;
+  --surface-raised: var(--surface-hover);
+  --surface-raised-hover: var(--surface-active);
   /* V tmavém motivu odznak při najetí dostane klidný podklad karty. */
   --badge-hover: var(--surface);
   --badge-hover-primary: var(--primary);

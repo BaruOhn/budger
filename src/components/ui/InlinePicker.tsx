@@ -44,9 +44,16 @@ export default function InlinePicker({
   children,
   matchTriggerWidth = false,
   triggerId: customTriggerId,
+  panelClassName,
 }: {
   // Jméno nabídky pro čtečky („Kategorie řádku“).
   label: string;
+
+  /*
+   * Doplňkové třídy panelu – např. obrys, když se nabídka otevírá nad
+   * plochou se stejným podkladem (výběr peněženky v sidebaru).
+   */
+  panelClassName?: string;
 
   // Nabídka široká jako tlačítko (výběr se vzhledem pole, `SelectField`).
   matchTriggerWidth?: boolean;
@@ -205,6 +212,7 @@ export default function InlinePicker({
             className={cn(
               "fixed z-50 overflow-y-auto overscroll-contain",
               "rounded-3xl bg-surface p-2 shadow-2xl",
+              panelClassName,
             )}
             style={{
               top: position.top,
