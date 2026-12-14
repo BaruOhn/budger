@@ -45,7 +45,13 @@ export default function BudgetListItem({
       edge="bleed"
       interactive
       padding="none"
-      className="group relative overflow-hidden"
+      /*
+       * Na mobilu samostatná karta odsazená i zprava a zaoblená dokola
+       * (14. 12. 2026) – plátno tam má zaoblené oba horní rohy a karta
+       * u pravého kraje se s nimi bila. Od tabletu sahá k okraji jako
+       * ostatní seznamy (pravidlo T1).
+       */
+      className="group relative overflow-hidden max-md:mr-4 max-md:rounded-r-3xl"
     >
       <div className="flex flex-col gap-4 px-5 py-6 md:px-8">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
