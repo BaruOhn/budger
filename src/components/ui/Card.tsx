@@ -23,6 +23,8 @@ const PADDING = {
  * Barva karty podle významu (rozhodnuto 13. 12. 2026, ze stávající
  * palety): příjmy zeleně, výdaje růžově, spoření modře, tipy žlutě
  * (jako rada), hlavní číslo (bilance) fialově. Ostatní karty neutrální.
+ * Na Přehledu je barevný jen tip – bilance a cíl spoření jsou neutrální
+ * (rozhodnuto 14. 12. 2026); barvy souhrnu zůstávají v Historii.
  * Na všech odstínech má text kontrast aspoň 4,4 : 1.
  *
  * Barvy jsou jen ve světlém motivu – tmavý zůstává jednodušší a karty

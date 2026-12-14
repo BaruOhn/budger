@@ -63,7 +63,7 @@ export function TipCard({
   return (
     <Card tone="attention">
       <div className="flex items-start gap-4">
-        {/* Tip je žlutý (rada), modrá na Přehledu patří spoření. */}
+        {/* Tip je žlutý (rada) – jediná barevná karta na Přehledu. */}
         <span
           aria-hidden="true"
           className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-attention-strong/15 text-attention-strong"
