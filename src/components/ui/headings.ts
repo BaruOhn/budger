@@ -9,8 +9,11 @@
  * Stejně se zmenšují velké částky a řádky seznamů (15 px místo 16).
  */
 export const HEADING = {
-  // Nadpis stránky v `PageHeader` (jediný h1 na stránce).
-  page: "text-2xl font-black tracking-tight text-foreground md:text-4xl",
+  /*
+   * Nadpis stránky v `PageHeader` (jediný h1 na stránce). V kompaktním
+   * fialovém pásu hlavičky 20 px, od tabletu 24 px (14. 12. 2026).
+   */
+  page: "text-xl font-black tracking-tight text-foreground md:text-2xl",
 
   // Prázdný stav s jezevcem a úvodní nadpisy asistenta.
   emptyState: "text-2xl font-black tracking-tight text-foreground",

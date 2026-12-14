@@ -98,7 +98,7 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
       // Vedlejší tlačítka v panelu mají podklad panelu, ne stránky.
       className="
         [--button-secondary-bg:var(--surface)]
-        sticky top-2 z-30
+        sticky top-[calc(var(--page-header-offset,0px)+0.5rem)] z-30
         flex flex-col gap-3
         rounded-l-3xl @[90rem]/main:rounded-r-3xl
         bg-surface

@@ -69,6 +69,12 @@ export function AppShell({
              * nebyl připnutý k obrazovce.
              */
             "md:@container/main",
+            /*
+             * Výška připnuté hlavičky stránky (`PageHeader`, od tabletu
+             * 80 px) – o ni se odsadí další připnuté prvky (panel kontroly
+             * importu). Na mobilu se hlavička při posouvání schová.
+             */
+            "md:[--page-header-offset:5rem]",
           )}
         >
           {/*
