@@ -42,13 +42,9 @@ interface PageHeaderProps {
  * rozdíl 24 až 64 px by byl vidět, proto ho okraj odečte.
  */
 const GAP_BELOW = "mb-6 [.gap-6>&]:mb-0 [.gap-8>&]:-mb-2 [.gap-10>&]:-mb-4";
-const GAP_BELOW_FROM_MD =
-  "md:mb-6 md:[.gap-6>&]:mb-0 md:[.gap-8>&]:-mb-2 md:[.gap-10>&]:-mb-4";
 
 // Žádná mezera – záporný okraj vyruší i mezeru (`gap`) rodiče.
 const NO_GAP = "mb-0 [.gap-6>&]:-mb-6 [.gap-8>&]:-mb-8 [.gap-10>&]:-mb-10";
-const NO_GAP_BELOW_MD =
-  "max-md:mb-0 max-md:[.gap-6>&]:-mb-6 max-md:[.gap-8>&]:-mb-8 max-md:[.gap-10>&]:-mb-10";
 
 /*
  * Vydutý roh plátna: čtvereček 24 px pod hlavičkou v barvě rámu,
@@ -76,11 +72,12 @@ const CORNER_RIGHT = [
  * výšce loga „Budger“ v sidebaru. Záložky stránky (`children`) jsou
  * pod hlavičkou, už na plátně.
  *
- * Posouvání: od tabletu je hlavička připnutá nad obsahem jako sidebar.
- * Na mobilu zůstává připnutá, ale vespod – plátno se zaoblenými rohy
- * ji při posouvání postupně překryje a při posunu nahoru zase odkryje
- * (14. 12. 2026). Vrstvy: hlavička 0, plátno 1 (okraj `data-page-canvas`
- * pod hlavičkou), obsah stránky 2 (pravidlo v `globals.css`).
+ * Posouvání: hlavička zůstává připnutá, ale vespod – plátno se
+ * zaoblenými rohy ji při posouvání postupně překryje a při posunu nahoru
+ * zase odkryje (mobil 14. 12. 2026, web 15. 12. 2026 – připnutá hlavička
+ * na notebooku pod lištou prohlížeče trvale zabírala místo). Vrstvy:
+ * hlavička 0, plátno 1 (okraj `data-page-canvas` pod hlavičkou), obsah
+ * stránky 2 (pravidlo v `globals.css`).
  */
 export default function PageHeader({
   title,
@@ -102,7 +99,7 @@ export default function PageHeader({
            * hlavička se přilepí k hornímu okraji obrazovky.
            */
           "sticky -top-5 bg-surface md:-top-8",
-          coverOnScroll ? "z-0 md:z-20" : "z-20",
+          coverOnScroll ? "z-0" : "z-20",
           /*
            * Hlavička sahá přes celou šířku `main`: záporný okraj vyrovná
            * jeho odsazení zleva (16 / 24 / 32 px) a shora (20 / 32 px).
@@ -113,27 +110,28 @@ export default function PageHeader({
           "md:-ml-6 md:-mt-8 md:w-[calc(100cqw+1.5rem)]",
           "lg:-ml-8 lg:w-[calc(100cqw+2rem)]",
           /*
-           * Rohy plátna: od tabletu levý u sidebaru. Na mobilu je dělá
-           * okraj plátna níže (posouvá se s obsahem); jen u stránky,
-           * která se neposouvá, je mají hlavička obě sama.
+           * Rohy plátna dělá okraj plátna níže (posouvá se s obsahem).
+           * Jen u stránky, která se neposouvá (Asistent), je má hlavička
+           * sama: od tabletu levý u sidebaru, na mobilu oba.
            */
-          CORNER_LEFT,
           coverOnScroll
-            ? ["max-md:after:hidden", GAP_BELOW_FROM_MD, NO_GAP_BELOW_MD]
-            : [CORNER_RIGHT, "md:before:hidden", GAP_BELOW],
+            ? NO_GAP
+            : [CORNER_LEFT, CORNER_RIGHT, "md:before:hidden", GAP_BELOW],
           className,
         )}
       >
         {/*
          * Na velkém monitoru je obsah nejvýš 1280 px (viz AppShell) –
          * řádek hlavičky se omezí stejně, aby tlačítka byla nad obsahem.
-         * Shora 20 px a řádek 48 px: střed nadpisu je ve výšce loga
-         * v sidebaru (logo 48 px s odsazením 20 px).
+         * Od tabletu kompaktní (15. 12. 2026): řádek 48 px a souměrně
+         * 10 px nahoře i dole – 68 px (s menším odsazením dole tlačítka
+         * vizuálně „visela“ na spodní hraně). Střed nadpisu je ve výšce
+         * loga v sidebaru (logo 48 px, shora 10 px).
          */}
         <div
           className={cn(
-            "flex items-center gap-3 pb-3 pl-4 md:pl-6 lg:pl-8",
-            "pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-5",
+            "flex items-center gap-3 pb-3 pl-4 md:pb-2.5 md:pl-6 lg:pl-8",
+            "pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-2.5",
             PAGE_GUTTER_RIGHT,
             "@[90rem]/main:max-w-[calc(80rem+2rem)]",
           )}
@@ -179,8 +177,10 @@ export default function PageHeader({
 
       {coverOnScroll && (
         /*
-         * Okraj plátna (jen mobil): bílý pruh 24 px se zaoblenými rohy
-         * hned pod hlavičkou, posouvá se s obsahem. Plátno pod ním
+         * Okraj plátna: bílý pruh 24 px se zaoblenými rohy hned pod
+         * hlavičkou, posouvá se s obsahem. Na mobilu zaoblený na obou
+         * stranách (plátno jako list), od tabletu jen vlevo u sidebaru –
+         * vpravo plátno sahá ke kraji. Šířka jako hlavička. Plátno pod ním
          * vyplní stín bez rozmazání posunutý dolů – stín nezvětšuje
          * posouvanou plochu (jen se vykreslí) a `main` ho po stranách
          * ořízne. Pokryje 20 výšek obrazovky; po stranách obsahu
@@ -195,8 +195,11 @@ export default function PageHeader({
           aria-hidden="true"
           data-page-canvas
           className={cn(
-            "pointer-events-none relative z-[1] -ml-4 h-6 w-[calc(100%+1rem)] bg-surface md:hidden",
-            "before:absolute before:inset-0 before:rounded-t-3xl before:bg-background",
+            "pointer-events-none relative z-[1] h-6 bg-surface",
+            "-ml-4 w-[calc(100%+1rem)]",
+            "md:-ml-6 md:w-[calc(100cqw+1.5rem)]",
+            "lg:-ml-8 lg:w-[calc(100cqw+2rem)]",
+            "before:absolute before:inset-0 before:rounded-t-3xl before:bg-background md:before:rounded-tr-none",
             "shadow-[0_calc(1000vh+1.5rem)_0_1000vh_var(--color-background)]",
             NO_GAP,
           )}

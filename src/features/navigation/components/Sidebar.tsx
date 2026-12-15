@@ -104,9 +104,13 @@ export const Sidebar = ({
       <div
         data-sidebar={mode}
         className={cn(
-          // Zabírá místo vedle obsahu; vysunuté menu přes obsah ne.
+          /*
+           * Zabírá místo vedle obsahu; vysunuté menu přes obsah ne.
+           * Šířka 272 px (15. 12. 2026, dřív 320) – na notebooku zbude
+           * víc místa obsahu, názvy položek i peněženky se vejdou.
+           */
           "relative z-40 hidden shrink-0 md:block",
-          "w-80 sidebar-compact:w-20",
+          "w-68 sidebar-compact:w-20",
           overlayOpen && "max-lg:w-20",
         )}
       >
@@ -123,7 +127,8 @@ export const Sidebar = ({
           className={cn(
             "absolute inset-y-0 left-0 z-10 flex min-h-0 flex-col bg-surface",
             "transition-[width] duration-200",
-            "w-80 p-5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:py-5",
+            // Shora 10 px: logo je ve výšce nadpisu stránky v hlavičce.
+            "w-68 px-4 pb-5 pt-2.5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:pb-5 sidebar-compact:pt-2.5",
             overlayOpen && "max-lg:shadow-2xl",
           )}
         >
