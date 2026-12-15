@@ -204,10 +204,15 @@ export default function BudgetPaceCard({
         )}
       </div>
 
-      {/* Pod ryskou je popisek, proto větší odstup. */}
+      {/*
+       * Pod ryskou je popisek, proto větší odstup. Písmo jako ostatní
+       * popisky v kartách (15. 12. 2026, dřív 16 px tučně) a přes celou
+       * šířku karty jako lišta nad ním – omezení na 672 px text
+       * zbytečně zalamovalo.
+       */}
       <p
         className={cn(
-          "max-w-2xl text-base font-bold leading-relaxed text-foreground-muted",
+          "text-sm font-semibold leading-relaxed text-foreground-muted",
           plannedPercent !== null ? "mt-9" : "mt-5",
         )}
       >
