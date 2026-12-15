@@ -84,9 +84,13 @@ export default function SavingsClientPage({
           </>
         }
       >
-        {/* Souhrn bez počtu cílů – „ve 2 cílech“ / „v 5 cílech“ by se skloňovalo. */}
+        {/*
+         * Souhrn bez počtu cílů – „ve 2 cílech“ / „v 5 cílech“ by se
+         * skloňovalo. Písmo jako ostatní popisky (15. 12. 2026, dřív
+         * 16 px tučně), částky zůstávají zvýrazněné.
+         */}
         {goals.length > 0 && (
-          <p className="text-base font-bold text-foreground-muted">
+          <p className="text-sm font-semibold text-foreground-muted">
             Ve všech cílech je naspořeno{" "}
             <strong className="font-black text-foreground">
               {formatCurrency(totalSaved)}
