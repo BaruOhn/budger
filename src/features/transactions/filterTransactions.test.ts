@@ -3,9 +3,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  EMPTY_FILTERS,
   filterTransactionGroups,
+  hasActiveFilters,
   matchesFilters,
+  matchesType,
+  pruneHiddenSelection,
   totalsByCategory,
+  totalsByGoal,
+  type ChartType,
 } from "./filterTransactions";
 
 import type {
@@ -59,12 +65,7 @@ const salary = item("salary", {
 });
 
 test("bez filtrů projde vše", () => {
-  const filters = {
-    categoryIds: [],
-    tagIds: [],
-    savings: false,
-    authorIds: [],
-  };
+  const filters = { categoryIds: [], tagIds: [], goalIds: [], authorIds: [] };
 
   assert.ok(
     [lunch, ticket, hotel, salary].every((i) => matchesFilters(i, filters)),
@@ -75,7 +76,7 @@ test("více kategorií se kombinuje přes „nebo“", () => {
   const filters = {
     categoryIds: ["food", "transport"],
     tagIds: [],
-    savings: false,
+    goalIds: [],
     authorIds: [],
   };
 
@@ -91,7 +92,7 @@ test("kategorie a štítek se kombinují přes „a zároveň“", () => {
   const filters = {
     categoryIds: ["food", "transport"],
     tagIds: ["holiday"],
-    savings: false,
+    goalIds: [],
     authorIds: [],
   };
 
@@ -112,7 +113,7 @@ test("filtr vynechá dny, ve kterých nic nezbylo", () => {
   const result = filterTransactionGroups(groups, {
     categoryIds: [],
     tagIds: ["holiday"],
-    savings: false,
+    goalIds: [],
     authorIds: [],
   });
 
@@ -145,6 +146,8 @@ const deposit: TransactionItem = {
   categoryId: null,
   savingsGoalName: "Auto",
   savingsGoalDeleted: false,
+  savingsGoalId: "goal-auto",
+  savingsGoalColor: "#000000",
 };
 
 test("vklad do spoření nemá kategorii: filtr kategorie ho skryje", () => {
@@ -152,7 +155,7 @@ test("vklad do spoření nemá kategorii: filtr kategorie ho skryje", () => {
     matchesFilters(deposit, {
       categoryIds: [],
       tagIds: [],
-      savings: false,
+      goalIds: [],
       authorIds: [],
     }),
     true,
@@ -161,7 +164,7 @@ test("vklad do spoření nemá kategorii: filtr kategorie ho skryje", () => {
     matchesFilters(deposit, {
       categoryIds: ["food"],
       tagIds: [],
-      savings: false,
+      goalIds: [],
       authorIds: [],
     }),
     false,
@@ -178,34 +181,67 @@ test("vklad do spoření se do součtů výdajů podle kategorií nepočítá", 
   );
 });
 
-test("filtr Spoření ukáže jen vklady a výběry", () => {
-  const filters = { categoryIds: [], tagIds: [], savings: true, authorIds: [] };
+const withdrawal: TransactionItem = {
+  ...deposit,
+  id: "withdrawal",
+  type: "withdrawal",
+  amount: 200,
+  rawAmount: 200,
+  category: "Výběr ze spoření",
+};
 
-  assert.equal(matchesFilters(deposit, filters), true);
-  assert.equal(matchesFilters(lunch, filters), false);
+const holidayDeposit: TransactionItem = {
+  ...deposit,
+  id: "holiday-deposit",
+  rawAmount: 400,
+  savingsGoalId: "holiday",
+  savingsGoalName: "Dovolená",
+};
+
+test("graf Spoření patří jen vklady a výběry, výdajům a příjmům jejich typ", () => {
+  const all = [lunch, salary, deposit, withdrawal];
+  const ids = (type: ChartType) =>
+    all.filter((i) => matchesType(i, type)).map((i) => i.id);
+
+  assert.deepEqual(ids("savings"), ["deposit", "withdrawal"]);
+  assert.deepEqual(ids("expense"), ["lunch"]);
+  assert.deepEqual(ids("income"), ["salary"]);
 });
 
-test("Spoření a kategorie se kombinují přes „nebo“, se štítkem přes „a zároveň“", () => {
-  const either = {
-    categoryIds: ["food"],
-    tagIds: [],
-    savings: true,
-    authorIds: [],
-  };
+test("výběr cílů ukáže jen pohyby vybraných cílů, se štítkem přes „a zároveň“", () => {
+  const filters = { ...EMPTY_FILTERS, goalIds: ["holiday"] };
 
-  assert.equal(matchesFilters(deposit, either), true);
-  assert.equal(matchesFilters(lunch, either), true);
-  assert.equal(matchesFilters(ticket, either), false);
+  assert.equal(matchesFilters(holidayDeposit, filters), true);
+  assert.equal(matchesFilters(deposit, filters), false);
 
-  const withTag = {
-    categoryIds: [],
-    tagIds: ["work"],
-    savings: true,
-    authorIds: [],
-  };
+  const withTag = { ...filters, tagIds: ["work"] };
 
-  assert.equal(matchesFilters(deposit, withTag), false);
-  assert.equal(matchesFilters({ ...deposit, tagIds: ["work"] }, withTag), true);
+  assert.equal(matchesFilters(holidayDeposit, withTag), false);
+  assert.equal(
+    matchesFilters({ ...holidayDeposit, tagIds: ["work"] }, withTag),
+    true,
+  );
+});
+
+test("výběr cíle je aktivní filtr, prázdný filtr ne", () => {
+  assert.equal(hasActiveFilters(EMPTY_FILTERS), false);
+  assert.equal(
+    hasActiveFilters({ ...EMPTY_FILTERS, goalIds: ["holiday"] }),
+    true,
+  );
+});
+
+test("součty podle cílů: vklady minus výběry, od největšího", () => {
+  assert.deepEqual(
+    totalsByGoal([deposit, withdrawal, holidayDeposit, lunch]).map((g) => [
+      g.goalId,
+      g.net,
+    ]),
+    [
+      ["holiday", 400],
+      ["goal-auto", 300],
+    ],
+  );
 });
 
 test("filtr podle člena: jen záznamy vybraných autorů, bez autora ne", () => {
@@ -223,7 +259,7 @@ test("filtr podle člena: jen záznamy vybraných autorů, bez autora ne", () =>
   const filters = {
     categoryIds: [],
     tagIds: [],
-    savings: false,
+    goalIds: [],
     authorIds: ["olga"],
   };
 
@@ -237,5 +273,37 @@ test("filtr podle člena: jen záznamy vybraných autorů, bez autora ne", () =>
   assert.equal(
     matchesFilters(byMarek, { ...filters, authorIds: ["olga", "marek"] }),
     true,
+  );
+});
+
+test("štítek, se kterým vybraná kategorie nemá transakce, ji odznačí", () => {
+  const filters = {
+    ...EMPTY_FILTERS,
+    categoryIds: ["food", "transport"],
+    tagIds: ["holiday"],
+  };
+
+  // Jídlo (lunch) štítek „holiday“ nemá, Doprava (ticket) ano.
+  assert.deepEqual(
+    pruneHiddenSelection([lunch, ticket, hotel], filters).categoryIds,
+    ["transport"],
+  );
+});
+
+test("člen bez pohybů ve vybraném cíli ho odznačí", () => {
+  const filters = {
+    ...EMPTY_FILTERS,
+    goalIds: ["goal-auto", "holiday"],
+    authorIds: ["olga"],
+  };
+
+  const olgaDeposit: TransactionItem = {
+    ...holidayDeposit,
+    author: { userId: "olga", name: "Olga", email: null, avatarColors: null },
+  };
+
+  assert.deepEqual(
+    pruneHiddenSelection([deposit, olgaDeposit], filters).goalIds,
+    ["holiday"],
   );
 });

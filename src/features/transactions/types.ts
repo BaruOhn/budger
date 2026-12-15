@@ -64,6 +64,10 @@ export interface SavingsMovementItem extends TransactionItemBase {
   categoryId: null;
   savingsGoalName: string;
 
+  // Cíl pohybu – graf a filtr Spoření podle cílů (15. 12. 2026).
+  savingsGoalId: string;
+  savingsGoalColor: string;
+
   // Pohyb smazaného cíle (SAV-3) zůstává jen v historii – nejde upravit.
   savingsGoalDeleted: boolean;
 }

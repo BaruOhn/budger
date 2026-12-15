@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import DoughnutChart from "@/components/charts/DoughnutChart";
 import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
 
-import { calculatePercentage, formatCurrency } from "@/lib/formatters";
+import { calculatePercentage } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -16,8 +16,7 @@ import SegmentedControl, {
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 
-import type { CategoryTotal, TransactionFilters } from "../filterTransactions";
-import type { TransactionType } from "../types";
+import type { ChartType, TransactionFilters } from "../filterTransactions";
 
 import { FilterChip } from "@/components/ui/FilterChip";
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -39,27 +38,54 @@ export interface MemberFilterOption {
   count: number;
 }
 
+// Položka grafu a legendy – kategorie, nebo cíl spoření (barva z palety).
+export interface ChartLegendItem {
+  id: string;
+  label: string;
+
+  // Velikost výseče (nezáporná) a částka v legendě (může mít znaménko).
+  value: number;
+  amountLabel: string;
+
+  color: string;
+
+  selected: boolean;
+}
+
+export interface ChartCenter {
+  label: string;
+  value: string;
+  caption?: string;
+}
+
 interface TransactionsChartCardProps {
   walletId: string;
-  type: TransactionType;
-  onTypeChange: (type: TransactionType) => void;
 
-  // Součty kategorií pro graf (už po filtru štítků).
-  items: CategoryTotal[];
+  filters: TransactionFilters;
+
+  // Typ grafu – mění jen graf, seznam ukazuje celý měsíc.
+  chartType: ChartType;
+  onTypeChange: (type: ChartType) => void;
+
+  // Nabídnout Spoření v přepínači (měsíc má vklady či výběry).
+  hasSavings: boolean;
+
+  title: string;
+  legend: ChartLegendItem[];
+  center: ChartCenter;
+  onLegendClick: (id: string) => void;
+
+  // Výběr v legendě (kategorie, cíle) – ostatní položky se ztlumí.
+  hasSelection: boolean;
 
   tags: TagFilterOption[];
-  filters: TransactionFilters;
-  onToggleCategory: (id: string) => void;
   onToggleTag: (id: string) => void;
-
-  // Počet vkladů a výběrů v měsíci a přepnutí filtru Spoření (SAV-4).
-  savingsCount: number;
-  onToggleSavings: () => void;
 
   // Členové sdílené peněženky (NEW-8 S6); v nesdílené prázdné.
   members: MemberFilterOption[];
   onToggleMember: (id: string) => void;
 
+  isFiltered: boolean;
   onReset: () => void;
 
   shownCount: number;
@@ -71,34 +97,48 @@ interface TransactionsChartCardProps {
   searchParams: SearchParamsSnapshot;
 }
 
-// Příjmy zeleně jako ve formulářích (rozhodnutí 19).
-const TYPE_OPTIONS: readonly SegmentedOption<TransactionType>[] = [
-  { value: "expense", label: "Výdaje" },
-  { value: "income", label: "Příjmy", tone: "success" },
-];
+/*
+ * Kolik položek legendy se od 672 px karty vejde pod sebe do výšky
+ * grafu (240 px, řádek ~36 px). Při více položkách se legenda skládá
+ * vedle sebe, aby nebyla delší než graf.
+ */
+const LEGEND_COLUMN_MAX_ITEMS = 6;
+
+const EMPTY_DESCRIPTION: Record<ChartType, string> = {
+  expense: "V tomto výběru nejsou žádné výdaje.",
+  income: "V tomto výběru nejsou žádné příjmy.",
+  savings: "V tomto výběru nejsou žádné vklady ani výběry.",
+};
 
 /**
- * Koláčový graf kategorií, který zároveň slouží jako filtr.
+ * Graf, který zároveň slouží jako filtr (přepracováno 15. 12. 2026).
  *
- * - Kliknutí na výseč nebo řádek legendy zobrazí jen transakce
- *   dané kategorie (další kliknutí přidá/odebere další kategorii).
- * - Štítky pod grafem zúží graf i seznam na transakce s vybraným
- *   štítkem. Kategorie a štítky se kombinují přes „a zároveň“.
+ * - Přepínač Výdaje / Příjmy / Spoření mění jen graf: u výdajů
+ *   a příjmů je podle kategorií, u spoření podle cílů. Seznam ukazuje
+ *   celý měsíc, dokud uživatel nevybere kategorii, cíl nebo štítek.
+ * - Kliknutí na výseč nebo položku legendy zobrazí jen transakce
+ *   dané kategorie či cíle (další kliknutí přidá/odebere další).
+ * - Štítky pod legendou (s kategoriemi souvisí) zúží graf i seznam.
+ *   Kategorie a štítky se kombinují přes „a zároveň“.
  * - Při výběru kategorie se pod grafem ukáže její útrata po měsících.
+ * - Členové sdílené peněženky jsou samostatný filtr pod čarou.
  */
 export default function TransactionsChartCard({
   walletId,
-  type,
-  onTypeChange,
-  items,
-  tags,
   filters,
-  onToggleCategory,
+  chartType,
+  onTypeChange,
+  hasSavings,
+  title,
+  legend,
+  center,
+  onLegendClick,
+  hasSelection,
+  tags,
   onToggleTag,
-  savingsCount,
-  onToggleSavings,
   members,
   onToggleMember,
+  isFiltered,
   onReset,
   shownCount,
   totalCount,
@@ -106,32 +146,30 @@ export default function TransactionsChartCard({
   availableMonths,
   searchParams,
 }: TransactionsChartCardProps) {
-  const total = items.reduce((sum, item) => sum + item.amount, 0);
+  const typeOptions = useMemo<SegmentedOption<ChartType>[]>(
+    () => [
+      { value: "expense", label: "Výdaje" },
 
-  const hasCategorySelection = filters.categoryIds.length > 0;
+      // Příjmy zeleně jako ve formulářích (rozhodnutí 19).
+      { value: "income", label: "Příjmy", tone: "success" },
+      ...(hasSavings || chartType === "savings"
+        ? [{ value: "savings" as const, label: "Spoření" }]
+        : []),
+    ],
+    [hasSavings, chartType],
+  );
 
-  const isFiltered =
-    hasCategorySelection ||
-    filters.tagIds.length > 0 ||
-    filters.savings ||
-    filters.authorIds.length > 0;
-
-  // Při výběru kategorií ukazuje střed grafu jejich součet.
-  const selectedTotal = items
-    .filter((item) => filters.categoryIds.includes(item.categoryId))
-    .reduce((sum, item) => sum + item.amount, 0);
+  const total = legend.reduce((sum, item) => sum + item.value, 0);
 
   const segments = useMemo(
     () =>
-      items.map((item) => ({
-        label: item.categoryName,
-        value: item.amount,
-        color: item.categoryColor,
-        dimmed:
-          hasCategorySelection &&
-          !filters.categoryIds.includes(item.categoryId),
+      legend.map((item) => ({
+        label: item.label,
+        value: item.value,
+        color: item.color,
+        dimmed: hasSelection && !item.selected,
       })),
-    [items, hasCategorySelection, filters.categoryIds],
+    [legend, hasSelection],
   );
 
   return (
@@ -142,179 +180,157 @@ export default function TransactionsChartCard({
      */
     <Card edge="bleed" className="@container">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className={HEADING.section}>Podle kategorií</h2>
+        <h2 className={HEADING.section}>{title}</h2>
 
         <SegmentedControl
           ariaLabel="Typ transakcí v grafu"
-          value={type}
+          value={chartType}
           onChange={onTypeChange}
-          options={TYPE_OPTIONS}
+          options={typeOptions}
         />
       </div>
 
-      {items.length === 0 ? (
-        <EmptyState
-          description={
-            type === "expense"
-              ? "V tomto výběru nejsou žádné výdaje."
-              : "V tomto výběru nejsou žádné příjmy."
-          }
-        />
+      {legend.length === 0 ? (
+        <EmptyState description={EMPTY_DESCRIPTION[chartType]} />
       ) : (
-        <div className="grid items-center gap-8 @2xl:grid-cols-[15rem_minmax(0,1fr)]">
+        /*
+         * Graf a vedle něj (od 672 px karty) sloupec s legendou a štítky.
+         * Sloupec je nejvýš 36 rem široký, aby legenda zůstala u grafu
+         * a zalomila se do více řádků – na širokém monitoru v jednom
+         * řádku přes celou kartu kolem zbývalo hodně prázdného místa.
+         */
+        <div className="grid items-center gap-8 @2xl:grid-cols-[15rem_minmax(0,36rem)]">
           <div className="relative mx-auto size-60">
             <DoughnutChart
-              ariaLabel={
-                type === "expense"
-                  ? "Výdaje podle kategorií"
-                  : "Příjmy podle kategorií"
-              }
+              ariaLabel={title}
               segments={segments}
               className="size-full"
               cutout="62%"
-              tooltipValueFormatter={formatCurrency}
-              onSegmentClick={(index) =>
-                onToggleCategory(items[index].categoryId)
+              tooltipValueFormatter={(_value, index) =>
+                legend[index].amountLabel
               }
+              onSegmentClick={(index) => onLegendClick(legend[index].id)}
             />
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
               <p className="text-xs font-bold text-foreground-muted">
-                {hasCategorySelection
-                  ? "Vybráno"
-                  : type === "expense"
-                    ? "Výdaje"
-                    : "Příjmy"}
+                {center.label}
               </p>
 
               <p className="mt-0.5 max-w-36 text-lg font-black text-foreground">
-                {formatCurrency(hasCategorySelection ? selectedTotal : total)}
+                {center.value}
               </p>
 
-              {hasCategorySelection && (
+              {center.caption && (
                 <p className="text-xs font-bold text-foreground-muted">
-                  z {formatCurrency(total)}
+                  {center.caption}
                 </p>
               )}
             </div>
           </div>
 
-          {/*
-           * Kompaktní legenda (tečka, název, částka, podíl). Při více
-           * kategoriích ve dvou sloupcích, aby nepřerostla graf.
-           *
-           * `grid-cols-1` = sloupec `minmax(0, 1fr)`: bez něj se sloupec
-           * roztáhl podle nejdelšího názvu a legenda přetekla kartu
-           * (částky uříznuté, FE-1). Omezená šířka drží částku blízko
-           * názvu – přes celou kartu se oko snadno spletlo o řádek.
-           *
-           * Obal je vlastní kontejner: dva sloupce, až má legenda sama
-           * aspoň 512 px (vedle grafu bývá užší než karta).
-           */}
-          <div className="@container min-w-0">
+          <div className="flex min-w-0 flex-col gap-5">
+            {/*
+             * Kompaktní legenda (15. 12. 2026): tečka, název, částka
+             * a podíl u sebe, položky vedle sebe a celá položka se
+             * zalomí na další řádek. Pod grafem na střed, vedle grafu
+             * zarovnaná vlevo; vedle grafu při málo položkách jedna
+             * na řádek (seznam vyplní výšku grafu).
+             */}
             <ul
               className={cn(
-                "grid w-full grid-cols-1 gap-1",
-                items.length > 6
-                  ? "max-w-3xl @lg:grid-cols-2 @lg:gap-x-4"
-                  : "max-w-md",
+                "flex flex-wrap justify-center gap-1 @2xl:justify-start",
+                legend.length <= LEGEND_COLUMN_MAX_ITEMS &&
+                  "@2xl:flex-col @2xl:items-start",
               )}
             >
-              {items.map((item) => {
-                const isSelected = filters.categoryIds.includes(
-                  item.categoryId,
-                );
-
-                return (
-                  <li key={item.categoryId}>
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => onToggleCategory(item.categoryId)}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                        isSelected
-                          ? "bg-primary-subtle"
-                          : "hover:bg-surface-hover",
-                        hasCategorySelection && !isSelected && "opacity-50",
-                      )}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="size-3 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor: displayColor(item.categoryColor),
-                        }}
-                      />
-
-                      {/* Dlouhý název se zalomí, nezkrátí (FE-1). */}
-                      <span className="min-w-0 flex-1 break-words text-sm font-bold text-foreground">
-                        {item.categoryName}
-                      </span>
-
-                      <span className="shrink-0 whitespace-nowrap text-sm font-black text-foreground">
-                        {formatCurrency(item.amount)}
-                      </span>
-
-                      {/* Šířka pro „100 %“ – v užším sloupci se zalamovalo. */}
-                      <span className="w-11 shrink-0 whitespace-nowrap text-right text-xs font-bold text-foreground-muted">
-                        {calculatePercentage(item.amount, total)} %
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+              {legend.map((item) => (
+                <li key={item.id} className="max-w-full">
+                  <button
+                    type="button"
+                    aria-pressed={item.selected}
+                    onClick={() => onLegendClick(item.id)}
+                    className={cn(
+                      /*
+                       * Obsah teče jako text: když se položka nevejde
+                       * ani na celý řádek, zalomí se za slovem názvu
+                       * a částka s podílem pokračují pod ním.
+                       */
+                      "block max-w-full break-words rounded-2xl px-2.5 py-1.5 text-left transition-colors",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                      item.selected
+                        ? "bg-primary-subtle"
+                        : "hover:bg-surface-hover",
+                      hasSelection && !item.selected && "opacity-50",
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mr-2 inline-block size-3 rounded-full align-[-0.0625rem]"
+                      style={{ backgroundColor: displayColor(item.color) }}
+                    />
+                    {/* Dlouhý název se zalomí, nezkrátí na „…“ (FE-1). */}
+                    <span className="text-sm font-bold text-foreground">
+                      {item.label}
+                    </span>{" "}
+                    <span className="ml-1 whitespace-nowrap text-sm font-black text-foreground">
+                      {item.amountLabel}
+                    </span>{" "}
+                    <span className="ml-0.5 whitespace-nowrap text-xs font-bold text-foreground-muted">
+                      {calculatePercentage(item.value, total)} %
+                    </span>
+                  </button>
+                </li>
+              ))}
             </ul>
+
+            {/*
+             * Štítky hned pod legendou – s kategoriemi souvisí víc než
+             * s ostatními filtry. Stejné štítky a výběr jako v oknech
+             * transakcí.
+             */}
+            {tags.length > 0 && (
+              <div className="flex justify-center px-2.5 @2xl:justify-start">
+                <TagOptionList
+                  tags={tags.map((tag) => ({ ...tag, archived: false }))}
+                  selectedIds={filters.tagIds}
+                  onToggle={onToggleTag}
+                />
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {hasCategorySelection && (
-        <CategoryTrendChart
-          walletId={walletId}
-          type={type}
-          categoryIds={filters.categoryIds}
-          tagIds={filters.tagIds}
-          selectedMonth={selectedMonth}
-          availableMonths={availableMonths}
-          searchParams={searchParams}
-        />
-      )}
-
-      <div className="mt-6 space-y-4 border-t border-border pt-5">
-        {/*
-         * Vklady a výběry nemají kategorii, v grafu nejsou – zobrazí se
-         * tímto přepínačem (spolu s vybranými kategoriemi přes „nebo“).
-         */}
-        {(savingsCount > 0 || filters.savings) && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <p className="shrink-0 text-sm font-bold text-foreground-muted">
-              Spoření
-            </p>
-
-            <div>
-              <FilterChip
-                label="Vklady a výběry"
-                count={savingsCount}
-                active={filters.savings}
-                onClick={onToggleSavings}
-              />
-            </div>
-          </div>
+      {(chartType === "expense" || chartType === "income") &&
+        filters.categoryIds.length > 0 && (
+          <CategoryTrendChart
+            walletId={walletId}
+            type={chartType}
+            categoryIds={filters.categoryIds}
+            tagIds={filters.tagIds}
+            selectedMonth={selectedMonth}
+            availableMonths={availableMonths}
+            searchParams={searchParams}
+          />
         )}
 
-        {/*
-         * Členové sdílené peněženky (NEW-8 S6): jen transakce, které
-         * vybraní členové přidali. Řádek jen ve sdílené peněžence.
-         */}
-        {members.length > 0 && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-            <p className="shrink-0 pt-1.5 text-sm font-bold text-foreground-muted">
-              Členové
-            </p>
-
-            <div className="flex flex-wrap gap-2">
+      {/*
+       * Pod čarou členové sdílené peněženky a stav výběru – jen když
+       * je co ukázat.
+       */}
+      {(members.length > 0 || isFiltered) && (
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-5">
+          {/*
+           * Členové sdílené peněženky (NEW-8 S6): jen transakce, které
+           * vybraní členové přidali. Jen ve sdílené peněžence.
+           */}
+          {members.length > 0 && (
+            <div
+              role="group"
+              aria-label="Členové"
+              className="flex flex-wrap gap-2"
+            >
               {members.map(({ author, count }) => (
                 <FilterChip
                   key={author.userId}
@@ -334,46 +350,34 @@ export default function TransactionsChartCard({
                 />
               ))}
             </div>
-          </div>
-        )}
+          )}
 
-        {tags.length > 0 && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-            <p className="shrink-0 pt-1.5 text-sm font-bold text-foreground-muted">
-              Štítky
+          {/*
+           * Stav výběru vpravo (`ml-auto`); při zalomení na nový řádek
+           * zůstane také vpravo. Hláška se čte čtečkou (`aria-live`).
+           */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+            <p
+              aria-live="polite"
+              className="text-sm font-bold text-foreground-muted"
+            >
+              {isFiltered &&
+                `Zobrazeno ${shownCount} z ${totalCount} transakcí`}
             </p>
 
-            {/* Stejné štítky a výběr jako v oknech transakcí. */}
-            <TagOptionList
-              tags={tags.map((tag) => ({ ...tag, archived: false }))}
-              selectedIds={filters.tagIds}
-              onToggle={onToggleTag}
-            />
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary-subtle"
+              >
+                <X size={15} aria-hidden="true" />
+                Zrušit výběr
+              </button>
+            )}
           </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p
-            aria-live="polite"
-            className="text-sm font-bold text-foreground-muted"
-          >
-            {isFiltered
-              ? `Zobrazeno ${shownCount} z ${totalCount} transakcí`
-              : "Kliknutím na kategorii zobrazíš jen její transakce."}
-          </p>
-
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary-subtle"
-            >
-              <X size={15} aria-hidden="true" />
-              Zrušit výběr
-            </button>
-          )}
         </div>
-      </div>
+      )}
     </Card>
   );
 }

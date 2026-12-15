@@ -89,7 +89,9 @@ export async function getTransactionsPageData({
 
         budgetExclusions: { select: { budgetId: true } },
 
-        savingsGoal: { select: { name: true, deletedAt: true } },
+        savingsGoal: {
+          select: { id: true, name: true, color: true, deletedAt: true },
+        },
 
         createdBy: RECORD_AUTHOR_SELECT,
       },
@@ -170,6 +172,9 @@ export async function getTransactionsPageData({
 
         savingsGoalName: goalName,
         savingsGoalDeleted: goalDeleted,
+        savingsGoalId: transaction.savingsGoalId ?? "",
+        savingsGoalColor:
+          transaction.savingsGoal?.color ?? SAVINGS_MOVEMENT_COLOR,
       };
     } else if (hasCategory(transaction)) {
       item = {

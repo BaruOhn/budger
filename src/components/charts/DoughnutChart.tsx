@@ -101,7 +101,8 @@ interface DoughnutChartProps {
 
   cutout?: string | number;
 
-  tooltipValueFormatter?: (value: number) => string;
+  // Text hodnoty v bublině; `index` je pořadí výseče v poli `segments`.
+  tooltipValueFormatter?: (value: number, index: number) => string;
 
   /**
    * Kliknutí na výseč (index v poli segments). Pro ovládání
@@ -253,7 +254,7 @@ export default function DoughnutChart({
                   const value = Number(context.raw ?? 0);
 
                   if (tooltipValueFormatter) {
-                    return `${label}: ${tooltipValueFormatter(value)}`;
+                    return `${label}: ${tooltipValueFormatter(value, context.dataIndex)}`;
                   }
 
                   return `${label}: ${value}`;

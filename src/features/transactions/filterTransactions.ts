@@ -15,15 +15,21 @@ import type {
  * - prázdná skupina nefiltruje nic.
  */
 
-export interface TransactionFilters {
-  categoryIds: string[];
-  tagIds: string[];
+/*
+ * Typ v přepínači nad grafem (15. 12. 2026): výdaje, příjmy, nebo
+ * spoření (vklady a výběry podle cílů). Mění jen graf – seznam ukazuje
+ * celý měsíc, dokud uživatel nevybere kategorii, cíl nebo štítek.
+ */
+export type ChartType = TransactionType | "savings";
 
-  /*
-   * Vklady a výběry ze spoření (SAV-4). Patří do stejné skupiny jako
-   * kategorie – „Jídlo nebo Spoření“ – protože kategorii nemají.
-   */
-  savings: boolean;
+export interface TransactionFilters {
+  // Kategorie – vybírají se v grafu výdajů nebo příjmů.
+  categoryIds: string[];
+
+  // Cíle spoření – vybírají se v grafu Spoření (vklady a výběry kategorii nemají).
+  goalIds: string[];
+
+  tagIds: string[];
 
   /*
    * Členové sdílené peněženky (NEW-8 S6) podle autora záznamu (kdo
@@ -33,18 +39,23 @@ export interface TransactionFilters {
   authorIds: string[];
 }
 
+// Patří transakce do grafu daného typu? Vklad a výběr jsou jediné pohyby bez kategorie.
+export function matchesType(item: TransactionItem, type: ChartType): boolean {
+  return type === "savings" ? item.categoryId === null : item.type === type;
+}
+
 export const EMPTY_FILTERS: TransactionFilters = {
   categoryIds: [],
+  goalIds: [],
   tagIds: [],
-  savings: false,
   authorIds: [],
 };
 
 export function hasActiveFilters(filters: TransactionFilters): boolean {
   return (
     filters.categoryIds.length > 0 ||
+    filters.goalIds.length > 0 ||
     filters.tagIds.length > 0 ||
-    filters.savings ||
     filters.authorIds.length > 0
   );
 }
@@ -54,14 +65,17 @@ export function matchesFilters(
   filters: TransactionFilters,
 ): boolean {
   /*
-   * Vklad a výběr ze spoření kategorii nemají: filtr kategorie je
-   * skryje, filtr Spoření naopak ukáže jen je.
+   * Kategorie a cíle jsou jedna skupina („Jídlo nebo Doprava“, „Auto
+   * nebo Dovolená“); vybírají se vždy jen v grafu jednoho typu.
    */
+  const hasSelection =
+    filters.categoryIds.length > 0 || filters.goalIds.length > 0;
+
   const matchesCategory =
-    (filters.categoryIds.length === 0 && !filters.savings) ||
-    (item.categoryId !== null &&
-      filters.categoryIds.includes(item.categoryId)) ||
-    (filters.savings && item.categoryId === null);
+    !hasSelection ||
+    (item.categoryId !== null
+      ? filters.categoryIds.includes(item.categoryId)
+      : filters.goalIds.includes(item.savingsGoalId));
 
   const matchesTag =
     filters.tagIds.length === 0 ||
@@ -134,4 +148,76 @@ export function totalsByCategory(
   }
 
   return Array.from(totals.values()).sort((a, b) => b.amount - a.amount);
+}
+
+export interface GoalTotal {
+  goalId: string;
+  goalName: string;
+  goalColor: string;
+
+  // Vloženo minus vybráno (záporné, když se víc vybralo).
+  net: number;
+}
+
+/**
+ * Čistý pohyb podle cílů spoření (vklady minus výběry), od největšího
+ * v absolutní hodnotě – graf typu Spoření.
+ */
+export function totalsByGoal(items: TransactionItem[]): GoalTotal[] {
+  const totals = new Map<string, GoalTotal>();
+
+  for (const item of items) {
+    if (item.categoryId !== null) {
+      continue;
+    }
+
+    const amount =
+      item.type === "deposit"
+        ? Math.abs(item.rawAmount)
+        : -Math.abs(item.rawAmount);
+
+    const existing = totals.get(item.savingsGoalId);
+
+    if (existing) {
+      existing.net += amount;
+    } else {
+      totals.set(item.savingsGoalId, {
+        goalId: item.savingsGoalId,
+        goalName: item.savingsGoalName,
+        goalColor: item.savingsGoalColor,
+        net: amount,
+      });
+    }
+  }
+
+  return Array.from(totals.values()).sort(
+    (a, b) => Math.abs(b.net) - Math.abs(a.net),
+  );
+}
+
+/**
+ * Zruší výběr kategorií a cílů, které po zúžení štítky nebo členy
+ * nemají v měsíci žádnou transakci – zmizely by z legendy, ale zůstaly
+ * vybrané (a v grafu po měsících) a nešly by odkliknout.
+ */
+export function pruneHiddenSelection(
+  items: TransactionItem[],
+  filters: TransactionFilters,
+): TransactionFilters {
+  const visible = items.filter((item) =>
+    matchesFilters(item, { ...filters, categoryIds: [], goalIds: [] }),
+  );
+
+  const categoryIds = new Set(visible.map((item) => item.categoryId));
+  const goalIds = new Set(
+    visible.flatMap((item) =>
+      item.categoryId === null ? [item.savingsGoalId] : [],
+    ),
+  );
+
+  return {
+    ...filters,
+    categoryIds: filters.categoryIds.filter((id) => categoryIds.has(id)),
+    goalIds: filters.goalIds.filter((id) => goalIds.has(id)),
+  };
 }
