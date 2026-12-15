@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import type { PointerEvent, ReactNode, Ref } from "react";
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
@@ -56,6 +56,15 @@ const MODAL_ICON_BUTTON_CLASS_NAME = cn(
   "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus-ring/20",
   "disabled:cursor-not-allowed disabled:opacity-40",
 );
+
+// Na mobilu (pod 768 px) je okno spodní list, který jde stáhnout dolů.
+const MOBILE_SHEET_QUERY = "(max-width: 47.99rem)";
+
+// Tah začne po 8 px; zavře se po čtvrtině výšky nebo švihnutím (px/ms).
+const DRAG_START_DISTANCE = 8;
+const CLOSE_DISTANCE_RATIO = 0.25;
+const CLOSE_VELOCITY = 0.5;
+const SHEET_ANIMATION_MS = 200;
 
 const modalStack: string[] = [];
 
@@ -384,6 +393,131 @@ export default function Modal({
     };
   }, [isOpen, modalId]);
 
+  /*
+   * Zavření potažením dolů na mobilu (15. 12. 2026): okno je tam spodní
+   * list s úchytem nahoře. Táhne se za úchyt a hlavičku (obsah se
+   * posouvá, tažení by se s ním pletlo). Pustí-li uživatel okno po
+   * čtvrtině výšky nebo rychlým švihnutím, zavře se – s rozpracovanými
+   * změnami se vrátí a zeptá se jako křížek. Jinak se vrátí na místo.
+   * Jen tam, kde jde zavřít Escapem a křížkem (ne při ukládání).
+   */
+  const canSwipeClose =
+    showCloseButton && !closeButtonDisabled && closeOnEscape;
+
+  /*
+   * Stisk na úchytu nebo hlavičce začne sledovat ukazatel na celém okně
+   * prohlížeče – myš (a pero) po vyjetí z úchytu míří na jiné prvky,
+   * prst je k prvku přichycený sám. Tah začne až po pár pixelech, takže
+   * obyčejné klepnutí na tlačítko v hlavičce zůstane klikem.
+   */
+  const handleDragStart = (event: PointerEvent<HTMLElement>) => {
+    const sheet = dialogRef.current;
+
+    if (
+      !sheet ||
+      !event.isPrimary ||
+      (event.pointerType === "mouse" && event.button !== 0) ||
+      !window.matchMedia(MOBILE_SHEET_QUERY).matches ||
+      !isTopMostModal(modalId)
+    ) {
+      return;
+    }
+
+    const { pointerId } = event;
+    const startY = event.clientY;
+    const startTime = event.timeStamp;
+
+    let offset = 0;
+    let dragging = false;
+
+    const stopTracking = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleCancel);
+    };
+
+    const animateTo = (transform: string) => {
+      sheet.style.transition = `transform ${SHEET_ANIMATION_MS}ms ease-out`;
+      sheet.style.transform = transform;
+    };
+
+    function handleMove(moveEvent: globalThis.PointerEvent) {
+      if (moveEvent.pointerId !== pointerId) {
+        return;
+      }
+
+      offset = Math.max(0, moveEvent.clientY - startY);
+
+      if (!dragging) {
+        if (offset < DRAG_START_DISTANCE) {
+          return;
+        }
+
+        dragging = true;
+        sheet!.style.transition = "none";
+      }
+
+      sheet!.style.transform = `translateY(${offset}px)`;
+    }
+
+    function handleUp(upEvent: globalThis.PointerEvent) {
+      if (upEvent.pointerId !== pointerId) {
+        return;
+      }
+
+      stopTracking();
+
+      if (!dragging) {
+        return;
+      }
+
+      // Klik, který po tahu prohlížeč vyšle, nemá nic spustit.
+      window.addEventListener("click", suppressClick, {
+        capture: true,
+        once: true,
+      });
+      window.setTimeout(
+        () => window.removeEventListener("click", suppressClick, true),
+        0,
+      );
+
+      const velocity = offset / Math.max(1, upEvent.timeStamp - startTime);
+
+      const shouldClose =
+        offset > sheet!.offsetHeight * CLOSE_DISTANCE_RATIO ||
+        (offset > DRAG_START_DISTANCE * 4 && velocity > CLOSE_VELOCITY);
+
+      if (shouldClose && !isDirtyRef.current) {
+        animateTo("translateY(100%)");
+        window.setTimeout(() => onCloseRef.current(), SHEET_ANIMATION_MS);
+        return;
+      }
+
+      animateTo("");
+
+      if (shouldClose) {
+        void requestCloseRef.current();
+      }
+    }
+
+    function handleCancel(cancelEvent: globalThis.PointerEvent) {
+      if (cancelEvent.pointerId !== pointerId) {
+        return;
+      }
+
+      stopTracking();
+      animateTo("");
+    }
+
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleCancel);
+  };
+
+  const dragHandleProps = canSwipeClose
+    ? { onPointerDown: handleDragStart }
+    : {};
+
   // V dílčím pohledu je vlevo tlačítko zpět, akce se skryjí.
   const visibleHeaderActions = onBack ? [] : headerActions;
 
@@ -473,15 +607,21 @@ export default function Modal({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
       >
+        {/*
+         * Úchyt listu na mobilu. Plocha pro tažení je celý pruh nahoře
+         * (ne jen čárka), `touch-none` – prohlížeč při tahu neposouvá
+         * stránku ani ji neobnovuje.
+         */}
         <div
           aria-hidden="true"
           className={cn(
-            "mx-auto mt-3 shrink-0",
-            "h-1.5 w-12",
-            "rounded-full bg-border-strong",
-            "md:hidden",
+            "shrink-0 pt-3 md:hidden",
+            canSwipeClose && "-mb-3 touch-none pb-3",
           )}
-        />
+          {...dragHandleProps}
+        >
+          <div className="mx-auto h-1.5 w-12 rounded-full bg-border-strong" />
+        </div>
 
         {/* Bez standardní hlavičky stojí křížek v rohu okna. */}
         {showCloseButton && !title && (
@@ -497,7 +637,14 @@ export default function Modal({
           )}
         >
           {(title || header) && (
-            <header className="shrink-0 space-y-5 pb-5">
+            <header
+              className={cn(
+                "shrink-0 space-y-5 pb-5",
+                // Za hlavičku jde okno na mobilu také stáhnout.
+                canSwipeClose && "max-md:touch-none",
+              )}
+              {...dragHandleProps}
+            >
               {title && (
                 <div>
                   {/*
@@ -638,4 +785,9 @@ export function modalItemActions({
         ]
       : []),
   ];
+}
+
+function suppressClick(event: globalThis.MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
 }
