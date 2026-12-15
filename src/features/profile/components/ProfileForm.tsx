@@ -24,8 +24,11 @@ type Feedback =
 
 export default function ProfileForm({
   initialData,
+  cardEdge = "bleed",
 }: {
   initialData: UserProfileData;
+  // Okraj karty podle stránky (viz `ProfileClientPage`).
+  cardEdge?: "full" | "bleed";
 }) {
   const [form, setForm] = useState<UpdateProfileInput>({
     firstName: initialData.firstName,
@@ -99,7 +102,7 @@ export default function ProfileForm({
 
       <Card
         as="form"
-        edge="bleed"
+        edge={cardEdge}
         onSubmit={handleSubmit}
         className="@container"
       >

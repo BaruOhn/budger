@@ -14,7 +14,12 @@ import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 
 import { changePassword } from "../actions";
 
-export default function ChangePasswordForm() {
+export default function ChangePasswordForm({
+  cardEdge = "bleed",
+}: {
+  // Okraj karty podle stránky (viz `ProfileClientPage`).
+  cardEdge?: "full" | "bleed";
+}) {
   const [currentPassword, setCurrentPassword] = useState("");
 
   const [newPassword, setNewPassword] = useState("");
@@ -52,7 +57,7 @@ export default function ChangePasswordForm() {
 
       <Card
         as="form"
-        edge="bleed"
+        edge={cardEdge}
         onSubmit={handleSubmit}
         className="@container"
       >

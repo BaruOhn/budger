@@ -34,6 +34,12 @@ interface PageHeaderProps {
    * posouvá se jen oblast zpráv); hlavička tam má rohy plátna sama.
    */
   coverOnScroll?: boolean;
+
+  /*
+   * `false` na stránce bez sidebaru (Profil uživatele bez peněženky):
+   * jen řádek s nadpisem, bez rámu, plátna a tlačítka menu.
+   */
+  framed?: boolean;
 }
 
 /*
@@ -88,7 +94,28 @@ export default function PageHeader({
   className,
   back,
   coverOnScroll = true,
+  framed = true,
 }: PageHeaderProps) {
+  if (!framed) {
+    return (
+      <header className={cn("flex items-center gap-3", GAP_BELOW, className)}>
+        {back && <BackLink {...back} />}
+
+        <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12">
+          <h1 className={cn(HEADING.page, "min-w-0 break-words")}>
+            {titleMonth ?? title}
+          </h1>
+
+          {titleAddon}
+        </div>
+
+        {rightContent && (
+          <div className="flex shrink-0 items-center">{rightContent}</div>
+        )}
+      </header>
+    );
+  }
+
   return (
     <>
       <header
@@ -136,16 +163,7 @@ export default function PageHeader({
             "@[90rem]/main:max-w-[calc(80rem+2rem)]",
           )}
         >
-          {back && (
-            <Link
-              href={back.href}
-              aria-label={back.label}
-              title={back.label}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
-              <ChevronLeft size={22} aria-hidden="true" />
-            </Link>
-          )}
+          {back && <BackLink {...back} />}
 
           {/*
            * Řádek je vysoký nejméně jako tlačítko (40 px, od tabletu 48),
@@ -219,5 +237,19 @@ export default function PageHeader({
         </div>
       )}
     </>
+  );
+}
+
+// Kulaté tlačítko zpět před nadpisem.
+function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+    >
+      <ChevronLeft size={22} aria-hidden="true" />
+    </Link>
   );
 }

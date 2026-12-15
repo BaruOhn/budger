@@ -34,10 +34,11 @@ export default async function SettingsLayout({
         <WalletHeader user={user} />
 
         {/*
-         * Odsazení jen zleva jako v `AppShell` – karty profilu sahají
-         * k pravému okraji obrazovky (pravidlo T1).
+         * Bez sidebaru je obsah ve sloupci zarovnaném s logem a avatarem
+         * horní lišty (stejná šířka a odsazení jako `WalletHeader`).
+         * Profil tu vypíná rám hlavičky a karty jsou zaoblené dokola.
          */}
-        <main className="pb-8 pl-4 pt-8 md:pl-6 lg:pl-8">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 py-8 2xl:px-0">{children}</main>
       </div>
     );
   }

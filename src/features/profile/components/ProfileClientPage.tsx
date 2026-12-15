@@ -31,9 +31,18 @@ import type { UserProfileData } from "../types";
  */
 export default function ProfileClientPage({
   initialData,
+  standalone = false,
 }: {
   initialData: UserProfileData;
+  /*
+   * Uživatel bez peněženky (15. 12. 2026): stránka nemá sidebar ani
+   * rám aplikace – nadpis s tlačítkem zpět na Peněženky a karty
+   * zaoblené dokola (nesahají k okraji obrazovky).
+   */
+  standalone?: boolean;
 }) {
+  const cardEdge = standalone ? "full" : "bleed";
+
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const [deletePassword, setDeletePassword] = useState("");
@@ -71,10 +80,18 @@ export default function ProfileClientPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Můj profil" />
+      {standalone ? (
+        <PageHeader
+          title="Můj profil"
+          framed={false}
+          back={{ href: "/penezenky", label: "Zpět na peněženky" }}
+        />
+      ) : (
+        <PageHeader title="Můj profil" />
+      )}
 
       {/* Identita: bez ozdob, jako ostatní karty (PR1). */}
-      <Card edge="bleed" className="flex items-center gap-5">
+      <Card edge={cardEdge} className="flex items-center gap-5">
         {/*
          * Tužka v rohu avatara otevře úpravu barev (NEW-8 S1) – je vidět
          * hned, uživatel ji nemusí hledat v dalších sekcích.
@@ -132,9 +149,9 @@ export default function ProfileClientPage({
         />
       )}
 
-      <ProfileForm initialData={initialData} />
+      <ProfileForm initialData={initialData} cardEdge={cardEdge} />
 
-      <ChangePasswordForm />
+      <ChangePasswordForm cardEdge={cardEdge} />
 
       {/* Stejně jako smazání peněženky v Nastavení › Obecné. */}
       <section>
@@ -144,7 +161,7 @@ export default function ProfileClientPage({
         />
 
         <Card
-          edge="bleed"
+          edge={cardEdge}
           as="div"
           className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >

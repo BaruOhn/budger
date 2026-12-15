@@ -1,8 +1,16 @@
 import ProfileClientPage from "@/features/profile/components/ProfileClientPage";
 import { getUserProfile } from "@/features/profile/queries";
+import { findHomeWalletId } from "@/features/wallets/last-wallet";
+import { requireUserId } from "@/lib/auth-utils";
 
 export default async function ProfilePage() {
-  const userProfile = await getUserProfile();
+  const userId = await requireUserId();
 
-  return <ProfileClientPage initialData={userProfile} />;
+  const [userProfile, walletId] = await Promise.all([
+    getUserProfile(),
+    findHomeWalletId(userId),
+  ]);
+
+  // Bez peněženky není sidebar – stránka vypadá jako úvod Peněženek.
+  return <ProfileClientPage initialData={userProfile} standalone={!walletId} />;
 }
