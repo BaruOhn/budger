@@ -57,6 +57,7 @@ export function AppShell({
          * dostane přesně zbylou výšku.
          */}
         <main
+          data-app-main
           className={cn(
             "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto",
             "pl-4 pt-5 md:pl-6 md:pt-8 lg:pl-8",

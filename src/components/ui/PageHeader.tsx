@@ -154,10 +154,13 @@ export default function PageHeader({
            * (FE-1); akce zůstávají vpravo na řádku s ním.
            */}
           <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12">
-            <h1 className={cn(HEADING.page, "min-w-0 break-words")}>
-              {/* S měsícem je celý nadpis výběrem měsíce (obsahuje i název). */}
-              {titleMonth ?? title}
-            </h1>
+            {/* Bez nadpisu jen při načítání stránky (`loading.tsx`). */}
+            {(titleMonth || title) && (
+              <h1 className={cn(HEADING.page, "min-w-0 break-words")}>
+                {/* S měsícem je celý nadpis výběrem měsíce (obsahuje i název). */}
+                {titleMonth ?? title}
+              </h1>
+            )}
 
             {titleAddon}
           </div>
@@ -207,7 +210,13 @@ export default function PageHeader({
       )}
 
       {children && (
-        <div className={cn(GAP_BELOW, PAGE_GUTTER_RIGHT)}>{children}</div>
+        /*
+         * `data-page-tabs`: podle něj prázdný stav s jezevcem pozná, že
+         * nad ním jsou záložky (stejná výška na všech stránkách).
+         */
+        <div data-page-tabs className={cn(GAP_BELOW, PAGE_GUTTER_RIGHT)}>
+          {children}
+        </div>
       )}
     </>
   );

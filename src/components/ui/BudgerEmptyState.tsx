@@ -32,16 +32,27 @@ export default function BudgerEmptyState({
         "flex flex-col items-center justify-center text-center",
         // Na střed vůči nadpisu stránky, který má okraj vpravo.
         withPageGutter && PAGE_GUTTER_RIGHT,
+        /*
+         * Jezevec je na všech stránkách ve stejné výšce (15. 12. 2026):
+         * stránky se záložkami ho mají o řádek záložek níž (64 px), proto
+         * ho stránka bez záložek o stejnou výšku odsadí. Jen uvnitř
+         * aplikace – Peněženky a stránky chyb hlavičku se záložkami nemají.
+         */
+        "[[data-app-main]:not(:has([data-page-tabs]))_&]:mt-16",
       )}
     >
       <div
-        className="
-          relative mb-6
-          flex size-80
-          items-center justify-center
-          sm:size-96
-          md:size-112
-        "
+        className={cn(
+          "relative mb-6 flex items-center justify-center",
+          /*
+           * Velikost podle výšky okna, aby se prázdný stav i se záložkami
+           * vešel a stránka se neposouvala (Safari s lištou okna). Na
+           * vysoké obrazovce zůstává 320 / 384 / 448 px, nejméně 128 px.
+           */
+          "size-[max(8rem,min(20rem,calc(100dvh-30rem)))]",
+          "sm:size-[max(8rem,min(24rem,calc(100dvh-27rem)))]",
+          "md:size-[max(8rem,min(28rem,calc(100dvh-27rem)))]",
+        )}
       >
         {/* Background blob */}
         <div
