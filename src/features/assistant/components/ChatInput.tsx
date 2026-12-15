@@ -34,8 +34,13 @@ export default function ChatInput({
   }, [value]);
 
   return (
-    <div className="w-full bg-background pb-4 pt-2">
-      <div className="mx-auto max-w-3xl pr-4">
+    /*
+     * Stejný sloupec jako zprávy (odsazení vpravo vně, uvnitř nejvýš
+     * 768 px), aby pole a konverzace byly stejně široké a pod sebou
+     * (15. 12. 2026). Dole jen 12 px – zbytek dává layout stránky.
+     */
+    <div className="w-full bg-background pb-3 pr-4 pt-2">
+      <div className="mx-auto max-w-3xl">
         {/*
          * Rámeček je popisek pole: kliknutí kamkoli do něj zaměří
          * textové pole (MOD1a), odesílací tlačítko funguje samostatně.
@@ -104,7 +109,7 @@ export default function ChatInput({
           </button>
         </label>
 
-        <p className="mt-3 text-center text-[11px] font-medium text-foreground-disabled">
+        <p className="mt-2 text-center text-[11px] font-medium text-foreground-disabled">
           Budger je asistent, nikoliv finanční poradce. Může chybovat, proto si
           důležité informace a výstupy vždy ověř.
         </p>

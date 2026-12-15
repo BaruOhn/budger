@@ -62,7 +62,12 @@ export function AppShell({
             "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto",
             "pl-4 pt-5 md:pl-6 md:pt-8 lg:pl-8",
             "pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-12",
-            "has-[[data-full-height]]:pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:has-[[data-full-height]]:pb-8",
+            /*
+             * Stránka na celou výšku (Asistent) má dole jen místo pro
+             * spodní lištu, od tabletu 12 px (15. 12. 2026, dřív 32 –
+             * pole pro zprávu zbytečně vysoko nad okrajem).
+             */
+            "has-[[data-full-height]]:pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:has-[[data-full-height]]:pb-3",
             /*
              * Od tabletu je `main` pojmenovaný kontejner `main` – podle
              * jeho šířky se omezuje obsah (níže). Na mobilu kontejner

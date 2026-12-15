@@ -29,6 +29,9 @@ interface BudgetsClientPageProps {
   monthKey: MonthKey;
   monthLabel: string;
 
+  // Měsíc pro větu jako v nadpisu: „červen“, u jiného roku „červen 2025“.
+  titleMonthLabel: string;
+
   /*
    * Nový rozpočet a převod z minulého měsíce jen v posledních 12
    * měsících (rozhodnutí 33); starší měsíc rozpočty jen ukazuje.
@@ -44,6 +47,7 @@ export default function BudgetsClientPage({
   walletId,
   monthKey,
   monthLabel,
+  titleMonthLabel,
   canCreate,
   monthDropdown,
 }: BudgetsClientPageProps) {
@@ -137,10 +141,10 @@ export default function BudgetsClientPage({
       ) : (
         <div className="w-full">
           <BudgerEmptyState
-            title={`Žádné rozpočty pro ${monthLabel}`}
+            title={`Žádné rozpočty na ${titleMonthLabel}`}
             description={
               canCreate
-                ? "Vytvoř si rozpočet pro vybraný měsíc a začni mít své finance pod kontrolou."
+                ? "Vytvoř si rozpočet na vybraný měsíc a začni mít své finance pod kontrolou."
                 : "V tomto měsíci žádný rozpočet nebyl. Nový rozpočet jde založit jen v posledních 12 měsících."
             }
           />

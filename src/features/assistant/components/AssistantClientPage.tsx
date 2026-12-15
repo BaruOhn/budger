@@ -607,9 +607,26 @@ export default function AssistantClientPage({
           "overscroll-contain",
           "bg-background",
           "pr-4 pb-10 pt-6",
+          /*
+           * Místo pro posuvník je vyhrazené stále – zprávy se při
+           * přibývání neposunou a nejsou nikdy širší než pole pro
+           * zprávu pod nimi (na systémech s překryvným posuvníkem 0).
+           */
+          "[scrollbar-gutter:stable]",
         )}
       >
-        <div className="mx-auto max-w-3xl">
+        <div
+          className={cn(
+            "mx-auto max-w-3xl",
+            /*
+             * Nová konverzace (15. 12. 2026): úvod a návrhy otázek svisle
+             * na středu mezi hlavičkou a polem pro zprávu – nahoře pod
+             * hlavičkou byly příliš vysoko, přisunuté k poli příliš
+             * nízko. Na nízké obrazovce se obsah posouvá od začátku.
+             */
+            !hasMessages && "flex min-h-full flex-col justify-center",
+          )}
+        >
           {!hasMessages && !isLoadingConversation && !isAvailable && (
             /*
              * Bez nastaveného AI rovnou vysvětlení místo návrhů
@@ -663,9 +680,10 @@ export default function AssistantClientPage({
                     priority
                     className={cn(
                       "relative z-10",
-                      "h-auto w-10",
+                      // Větší logo (15. 12. 2026): 56 px, od tabletu 80 px.
+                      "h-auto w-14",
                       "object-contain",
-                      "md:w-14",
+                      "md:w-20",
                     )}
                   />
 

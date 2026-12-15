@@ -4,6 +4,8 @@ import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 
 import { getBudgetsPageData } from "@/features/budgets/queries";
 
+import { formatMonthTitle } from "@/lib/history/monthPicker";
+
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
@@ -52,6 +54,11 @@ export default async function BudgetPage({
         walletId={walletId}
         monthKey={period.key}
         monthLabel={period.label}
+        // Měsíc ve větě stejně jako v nadpisu („na červen“).
+        titleMonthLabel={formatMonthTitle(
+          period.key,
+          period.availableMonths[0]?.value ?? period.key,
+        )}
         // Nový rozpočet jen v posledních 12 měsících (rozhodnutí 33).
         canCreate={period.isRecent}
       />
