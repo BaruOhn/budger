@@ -1,7 +1,6 @@
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import WalletMembersSettings from "@/features/wallets/components/WalletMembersSettings";
-import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 import { getWalletMembers } from "@/features/wallets/members";
 
 /**
@@ -19,17 +18,17 @@ export default async function WalletMembersPage({
 
   const data = await getWalletMembers(walletId);
 
+  /*
+   * Hlavičku se záložkami vykreslí klientská část – v řádku nadpisu má
+   * akci Pozvat člena (jako Kategorie a Štítky). Klíč: po přepnutí
+   * peněženky se stav (rozpracovaná akce) vynuluje.
+   */
   return (
-    <>
-      <WalletSettingsHeader walletId={walletId} />
-
-      {/* Klíč: po přepnutí peněženky se stav (rozpracovaná akce) vynuluje. */}
-      <WalletMembersSettings
-        key={wallet.id}
-        walletId={walletId}
-        walletName={wallet.name}
-        data={data}
-      />
-    </>
+    <WalletMembersSettings
+      key={wallet.id}
+      walletId={walletId}
+      walletName={wallet.name}
+      data={data}
+    />
   );
 }

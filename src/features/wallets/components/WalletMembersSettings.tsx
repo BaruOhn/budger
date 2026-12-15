@@ -10,12 +10,15 @@ import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import { PageActionButton } from "@/components/ui/PageActions";
 import SectionHeading from "@/components/ui/SectionHeading";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
 
 import WalletInviteModal from "./WalletInviteModal";
+import WalletSettingsHeader from "./WalletSettingsHeader";
 
 import {
   leaveWallet,
@@ -168,171 +171,189 @@ export default function WalletMembersSettings({
     });
 
   return (
-    <div className="flex flex-col gap-8">
-      <section>
-        <SectionHeading
-          title="Členové"
-          action={
-            // Zvát může jen vlastník a jen do limitu členů (NEW-8 S3).
-            isOwner && (
-              <Button
-                size="sm"
-                type="button"
-                onClick={() => setIsInviteOpen(true)}
-                disabled={isFull}
-                title={
-                  isFull
-                    ? `Peněženka už má ${data.maxMembers} členů.`
-                    : undefined
-                }
-                className="w-auto gap-1.5 px-4"
-              >
-                <QrCode size={16} aria-hidden="true" />
-                Pozvat člena
-              </Button>
-            )
-          }
-          className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
-        />
-
-        <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
-          {data.members.map((member) => (
-            <li
-              key={member.userId}
-              className="flex items-center gap-4 px-4 py-4 md:px-6"
+    <>
+      {/*
+       * Pozvání je hlavní akce záložky – v řádku nadpisu stránky jako
+       * Nová kategorie a Nový štítek (15. 12. 2026, dřív menší tlačítko
+       * u nadpisu sekce). Zvát může jen vlastník a jen do limitu členů
+       * (NEW-8 S3); na mobilu je akce v plovoucím „+“.
+       */}
+      <WalletSettingsHeader
+        walletId={walletId}
+        actions={
+          isOwner && (
+            <PageActionButton
+              icon={QrCode}
+              onClick={() => setIsInviteOpen(true)}
+              disabled={isFull}
+              title={
+                isFull ? `Peněženka už má ${data.maxMembers} členů.` : undefined
+              }
             >
-              <UserAvatar
-                name={member.name}
-                email={member.email}
-                colors={member.avatarColors}
-              />
+              Pozvat člena
+            </PageActionButton>
+          )
+        }
+      />
 
-              <div className="min-w-0 flex-1">
-                <p className="break-words text-[15px] md:text-base font-bold text-foreground">
-                  {memberLabel(member)}
-                  {member.isCurrentUser && (
-                    <span className="font-semibold text-foreground-muted">
-                      {" "}
-                      (ty)
-                    </span>
-                  )}
-                </p>
+      {isOwner && !isFull && (
+        <FloatingActionButton
+          actions={INVITE_ACTIONS}
+          onAction={() => setIsInviteOpen(true)}
+        />
+      )}
 
-                {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
-                {member.name && member.email && (
-                  <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
-                    {member.email}
-                  </p>
-                )}
-              </div>
-
-              {/*
-               * Správa členů jen pro vlastníka a jen u ostatních. Ikony
-               * jsou vlevo od štítku role, aby štítky všech řádků stály
-               * zarovnané u pravého okraje.
-               */}
-              {isOwner && !member.isCurrentUser && (
-                <div className="flex shrink-0 items-center">
-                  <button
-                    type="button"
-                    onClick={() => transfer(member)}
-                    disabled={pending}
-                    aria-label={`Předat vlastnictví: ${memberLabel(member)}`}
-                    title="Předat vlastnictví"
-                    className={ROW_ACTION_CLASS}
-                  >
-                    <Crown size={18} aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => remove(member)}
-                    disabled={pending}
-                    aria-label={`Odebrat člena: ${memberLabel(member)}`}
-                    title="Odebrat z peněženky"
-                    className={cn(ROW_ACTION_CLASS, "hover:text-danger")}
-                  >
-                    <UserMinus size={18} aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-
-              <span
-                className={cn(
-                  BADGE_CLASS,
-                  member.role === "OWNER"
-                    ? "bg-primary-subtle text-primary"
-                    : "bg-surface-subtle text-foreground-muted",
-                )}
-              >
-                {member.role === "OWNER" && (
-                  <Crown size={12} aria-hidden="true" />
-                )}
-                {ROLE_LABELS[member.role]}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        {isOwner && otherMembers.length === 0 && (
-          <p
-            className={cn(
-              "mt-3 text-sm font-medium text-foreground-muted",
-              PAGE_GUTTER_RIGHT,
-            )}
-          >
-            Peněženku zatím s nikým nesdílíš. Pozvi další lidi QR kódem nebo
-            odkazem – nejvýš {data.maxMembers} včetně tebe.
-          </p>
-        )}
-      </section>
-
-      {/* Odchod jen pro člena – vlastník nejdřív předá vlastnictví. */}
-      {!isOwner && (
+      <div className="flex flex-col gap-8">
         <section>
           <SectionHeading
-            title="Opustit peněženku"
-            className="mb-0 min-h-15 py-4"
+            title="Členové"
+            className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
           />
 
-          <Card
-            edge="bleed"
-            as="div"
-            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <p className="text-sm font-medium text-foreground-muted">
-              Po odchodu peněženku ani její data neuvidíš. Tvoje záznamy v ní
-              ostatním členům zůstanou.
-            </p>
+          <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
+            {data.members.map((member) => (
+              <li
+                key={member.userId}
+                className="flex items-center gap-4 px-4 py-4 md:px-6"
+              >
+                <UserAvatar
+                  name={member.name}
+                  email={member.email}
+                  colors={member.avatarColors}
+                />
 
-            <Button
-              type="button"
-              variant="danger"
-              onClick={leave}
-              disabled={pending}
-              className="w-full shrink-0 gap-2 sm:w-auto"
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-[15px] md:text-base font-bold text-foreground">
+                    {memberLabel(member)}
+                    {member.isCurrentUser && (
+                      <span className="font-semibold text-foreground-muted">
+                        {" "}
+                        (ty)
+                      </span>
+                    )}
+                  </p>
+
+                  {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
+                  {member.name && member.email && (
+                    <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
+                      {member.email}
+                    </p>
+                  )}
+                </div>
+
+                {/*
+                 * Správa členů jen pro vlastníka a jen u ostatních. Ikony
+                 * jsou vlevo od štítku role, aby štítky všech řádků stály
+                 * zarovnané u pravého okraje.
+                 */}
+                {isOwner && !member.isCurrentUser && (
+                  <div className="flex shrink-0 items-center">
+                    <button
+                      type="button"
+                      onClick={() => transfer(member)}
+                      disabled={pending}
+                      aria-label={`Předat vlastnictví: ${memberLabel(member)}`}
+                      title="Předat vlastnictví"
+                      className={ROW_ACTION_CLASS}
+                    >
+                      <Crown size={18} aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => remove(member)}
+                      disabled={pending}
+                      aria-label={`Odebrat člena: ${memberLabel(member)}`}
+                      title="Odebrat z peněženky"
+                      className={cn(ROW_ACTION_CLASS, "hover:text-danger")}
+                    >
+                      <UserMinus size={18} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
+                <span
+                  className={cn(
+                    BADGE_CLASS,
+                    member.role === "OWNER"
+                      ? "bg-primary-subtle text-primary"
+                      : "bg-surface-subtle text-foreground-muted",
+                  )}
+                >
+                  {member.role === "OWNER" && (
+                    <Crown size={12} aria-hidden="true" />
+                  )}
+                  {ROLE_LABELS[member.role]}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {isOwner && otherMembers.length === 0 && (
+            <p
+              className={cn(
+                "mt-3 text-sm font-medium text-foreground-muted",
+                PAGE_GUTTER_RIGHT,
+              )}
             >
-              <LogOut size={17} aria-hidden="true" />
-              Opustit peněženku
-            </Button>
-          </Card>
+              Peněženku zatím s nikým nesdílíš. Pozvi další lidi QR kódem nebo
+              odkazem – nejvýš {data.maxMembers} včetně tebe.
+            </p>
+          )}
         </section>
-      )}
 
-      {/* Po zavření obnovit seznam – někdo mohl pozvánku mezitím přijmout. */}
-      {isInviteOpen && (
-        <WalletInviteModal
-          walletId={walletId}
-          walletName={walletName}
-          onClose={() => {
-            setIsInviteOpen(false);
-            router.refresh();
-          }}
-        />
-      )}
-    </div>
+        {/* Odchod jen pro člena – vlastník nejdřív předá vlastnictví. */}
+        {!isOwner && (
+          <section>
+            <SectionHeading
+              title="Opustit peněženku"
+              className="mb-0 min-h-15 py-4"
+            />
+
+            <Card
+              edge="bleed"
+              as="div"
+              className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="text-sm font-medium text-foreground-muted">
+                Po odchodu peněženku ani její data neuvidíš. Tvoje záznamy v ní
+                ostatním členům zůstanou.
+              </p>
+
+              <Button
+                type="button"
+                variant="danger"
+                onClick={leave}
+                disabled={pending}
+                className="w-full shrink-0 gap-2 sm:w-auto"
+              >
+                <LogOut size={17} aria-hidden="true" />
+                Opustit peněženku
+              </Button>
+            </Card>
+          </section>
+        )}
+
+        {/* Po zavření obnovit seznam – někdo mohl pozvánku mezitím přijmout. */}
+        {isInviteOpen && (
+          <WalletInviteModal
+            walletId={walletId}
+            walletName={walletName}
+            onClose={() => {
+              setIsInviteOpen(false);
+              router.refresh();
+            }}
+          />
+        )}
+      </div>
+    </>
   );
 }
+
+// Plovoucí „+“ na mobilu nabízí jedinou akci – rovnou otevře pozvánku.
+const INVITE_ACTIONS = [
+  { id: "invite", label: "Pozvat člena", icon: "plus" as const },
+];
 
 function Strong({ children }: { children: ReactNode }) {
   return <strong className="text-foreground">{children}</strong>;
