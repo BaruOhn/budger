@@ -1,26 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
-
 import { Plus } from "lucide-react";
 
-import { useDialog } from "@/components/modals/DialogProvider";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
 
-import { loadAddTransactionFormOptions } from "../actions";
 import { getTransactionActions } from "../constants";
 import type { AddTransactionFormOptions } from "../types";
 
-import AddTransactionModal from "./AddTransactionModal";
+import { useAddTransactionModal } from "./useAddTransactionModal";
 
 /**
  * Tlačítko „Přidat transakci“ v řádku nadpisu (Přehled, Transakce)
  * s formulářem nové transakce. Na mobilu plovoucí „+“, které nabídne
- * i nahrání výpisu.
- *
- * Transakce mají možnosti formuláře načtené kvůli úpravám. Přehled
- * je nepotřebuje, proto se načtou až při prvním otevření (BE-P5).
+ * i nahrání výpisu. Otevírání okna je ve `useAddTransactionModal`.
  */
 export default function AddTransactionAction({
   walletId,
@@ -29,44 +22,16 @@ export default function AddTransactionAction({
   walletId: string;
   formOptions?: AddTransactionFormOptions;
 }) {
-  const dialog = useDialog();
-
-  const [options, setOptions] = useState(formOptions ?? null);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [isLoading, startTransition] = useTransition();
-
-  const openModal = () => {
-    if (options) {
-      setIsModalOpen(true);
-
-      return;
-    }
-
-    startTransition(async () => {
-      const result = await loadAddTransactionFormOptions(walletId);
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Formulář se nepodařilo otevřít",
-          description: result.error,
-          tone: "danger",
-        });
-
-        return;
-      }
-
-      setOptions(result.data);
-      setIsModalOpen(true);
-    });
-  };
+  const { open, isLoading, modal } = useAddTransactionModal(
+    walletId,
+    formOptions,
+  );
 
   return (
     <>
       <PageActionButton
         icon={Plus}
-        onClick={openModal}
+        onClick={open}
         disabled={isLoading}
         aria-busy={isLoading}
       >
@@ -75,18 +40,10 @@ export default function AddTransactionAction({
 
       <FloatingActionButton
         actions={getTransactionActions(walletId)}
-        onAction={(id) => id === "manual" && openModal()}
+        onAction={(id) => id === "manual" && open()}
       />
 
-      {isModalOpen && options && (
-        <AddTransactionModal
-          key="new-transaction"
-          isOpen
-          onClose={() => setIsModalOpen(false)}
-          options={options}
-          walletId={walletId}
-        />
-      )}
+      {modal}
     </>
   );
 }

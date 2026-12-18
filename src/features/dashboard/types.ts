@@ -3,6 +3,7 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { DashboardCardId } from "./dashboardCards";
 import type { ExpenseCategoryShare } from "./expenseCategories";
+import type { FirstStepsState } from "./firstSteps";
 import type { TrendMonth } from "./trend";
 import type { DailyTips } from "@/features/tips/daily-tip";
 
@@ -92,4 +93,10 @@ export interface DashboardData {
 
   // Tipy na kartě Tip (NEW-1): seznam ke střídání a tip dne.
   tips: DailyTips | null;
+
+  /*
+   * Stav prvních kroků (UX2-6). Null, když je karta skrytá nebo jsou
+   * hotové všechny kroky – pak se karta nezobrazí.
+   */
+  firstSteps: FirstStepsState | null;
 }

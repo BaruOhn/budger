@@ -45,5 +45,6 @@ test("skryté a neznámé ID se ze zobrazených karet vynechají", () => {
     "savings-goal",
     "upcoming-payments",
     "tip",
+    "first-steps",
   ]);
 });

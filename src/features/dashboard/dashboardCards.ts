@@ -42,6 +42,18 @@ export const DASHBOARD_CARDS = [
     name: "Tip",
     description: "Rada k hospodaření se zdrojem nebo tip na funkci aplikace.",
   },
+  /*
+   * Úvodní postup v nové peněžence (UX2-6), v nastavení poslední –
+   * běžně už je hotový. Zmizí sám po splnění všech kroků; skrytý
+   * křížkem se tu dá vrátit. Stávajícím členům peněženek ho migrace
+   * `first_steps_card` uložila jako skrytý.
+   */
+  {
+    id: "first-steps",
+    name: "První kroky",
+    description:
+      "Postup pro začátek v peněžence – zobrazí se, dokud nejsou kroky hotové.",
+  },
 ] as const;
 
 export type DashboardCardId = (typeof DASHBOARD_CARDS)[number]["id"];

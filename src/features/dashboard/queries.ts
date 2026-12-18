@@ -19,6 +19,7 @@ import { buildUpcomingPayments, type UpcomingPlan } from "./upcomingPayments";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
 import { getVisibleDashboardCards } from "./dashboardCards";
+import { areFirstStepsDone, type FirstStepsState } from "./firstSteps";
 import { getDailyTips } from "@/features/tips/queries";
 import {
   buildExpenseCategoryShares,
@@ -93,6 +94,7 @@ export async function getDashboardData({
     expenseCategories,
     upcomingPlans,
     dailyTips,
+    firstStepsFound,
   ] = await Promise.all([
     showSummary
       ? prisma.transaction.groupBy({
@@ -210,7 +212,42 @@ export async function getDashboardData({
     visibleCards.includes("tip")
       ? getDailyTips(walletId, todayDateOnly, userId)
       : null,
+
+    /*
+     * První kroky (UX2-6): má peněženka transakci, rozpočet, cíl
+     * spoření a pravidelnou platbu? Stačí najít jeden záznam, nic se
+     * nepočítá ani nepřenáší.
+     */
+    visibleCards.includes("first-steps")
+      ? Promise.all([
+          prisma.transaction.findFirst({
+            where: { walletId },
+            select: { id: true },
+          }),
+          prisma.budget.findFirst({
+            where: { walletId },
+            select: { id: true },
+          }),
+          prisma.savingsGoal.findFirst({
+            where: { walletId, deletedAt: null },
+            select: { id: true },
+          }),
+          prisma.recurringTransaction.findFirst({
+            where: { walletId },
+            select: { id: true },
+          }),
+        ])
+      : null,
   ]);
+
+  const firstStepsState: FirstStepsState | null = firstStepsFound
+    ? {
+        hasTransaction: firstStepsFound[0] !== null,
+        hasBudget: firstStepsFound[1] !== null,
+        hasSavingsGoal: firstStepsFound[2] !== null,
+        hasRecurring: firstStepsFound[3] !== null,
+      }
+    : null;
 
   // Součty z groupBy jako { typ, částka } pro společné výpočty.
   const toTotals = (
@@ -430,6 +467,12 @@ export async function getDashboardData({
     today: todayDateOnly,
 
     tips: dailyTips,
+
+    // Po splnění všech kroků karta zmizí sama.
+    firstSteps:
+      firstStepsState && !areFirstStepsDone(firstStepsState)
+        ? firstStepsState
+        : null,
   };
 }
 

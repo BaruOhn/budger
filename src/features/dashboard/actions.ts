@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { parseHiddenDashboardCards } from "./dashboardCards";
+import { isDashboardCardId, parseHiddenDashboardCards } from "./dashboardCards";
 
 /**
  * „Zavřít“ na kartě novinek (NEW-8 S5): novinky do času `loadedAt`
@@ -66,6 +66,34 @@ export async function updateHiddenDashboardCards(
       },
       data: { hiddenDashboardCards },
     });
+
+    revalidatePath(`/${wallet.id}`);
+    revalidatePath(`/${wallet.id}/nastaveni`);
+  });
+}
+
+/**
+ * Skryje jednu kartu Přehledu přímo z ní (křížek na kartě První kroky,
+ * UX2-6). Kartu přidá k ostatním skrytým – na rozdíl od nastavení karet
+ * neposílá celý seznam, takže nepřepíše jiné volby. Vrátit ji jde
+ * v nastavení peněženky.
+ */
+export async function hideDashboardCard(walletId: string, cardId: unknown) {
+  return runAction(async () => {
+    const { wallet, member } = await requireWalletAccess(walletId);
+
+    if (!isDashboardCardId(cardId)) {
+      throw new ActionError("Neznámá karta.");
+    }
+
+    if (!member.hiddenDashboardCards.includes(cardId)) {
+      await prisma.walletMember.update({
+        where: {
+          walletId_userId: { walletId: wallet.id, userId: member.userId },
+        },
+        data: { hiddenDashboardCards: { push: cardId } },
+      });
+    }
 
     revalidatePath(`/${wallet.id}`);
     revalidatePath(`/${wallet.id}/nastaveni`);

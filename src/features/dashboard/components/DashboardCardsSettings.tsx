@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import {
   ChartBarBig,
   ChartColumn,
+  ListChecks,
   CheckCircle2,
   CalendarClock,
   Lightbulb,
@@ -26,6 +27,7 @@ import { DASHBOARD_CARDS, type DashboardCardId } from "../dashboardCards";
 
 // Rozpočet a Cíl spoření mají stejnou ikonu jako v menu.
 const CARD_ICONS: Record<DashboardCardId, LucideIcon> = {
+  "first-steps": ListChecks,
   trend: ChartColumn,
   "expense-categories": ChartBarBig,
   "month-summary": Scale,

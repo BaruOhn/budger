@@ -10,6 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 
 import { ExpenseCategoriesCard } from "@/features/dashboard/components/ExpenseCategoriesCard";
+import { FirstSteps } from "@/features/dashboard/components/FirstSteps";
 import { IncomeExpenseTrendCard } from "@/features/dashboard/components/IncomeExpenseTrendCard";
 import { MonthSummary } from "@/features/dashboard/components/MonthSummary";
 
@@ -73,7 +74,27 @@ export default async function HomePage({
 
   const isVisible = (id: DashboardCardId) => data.visibleCards.includes(id);
 
-  const summaryCard = data.summary && (
+  /*
+   * První kroky (UX2-6): dokud jsou vidět, prázdné karty (bilance 0 Kč,
+   * prázdný graf, žádný rozpočet…) se nezobrazují – Přehled nové
+   * peněženky nebyl plný „zatím nic“. Karty se objeví, jak peněženka
+   * dostane data. Tip se ukáže až potom – jeho rady (např. „vytvoř
+   * rozpočet“) by kroky jen opakovaly.
+   */
+  const hideEmpty = data.firstSteps !== null;
+
+  const isEmptySummary =
+    data.summary !== null &&
+    data.summary.income === 0 &&
+    data.summary.expenses === 0 &&
+    data.summary.walletBalance === 0 &&
+    data.summary.savingsTotal === 0;
+
+  const isEmptyTrend =
+    data.trend !== null &&
+    data.trend.every((month) => month.income === 0 && month.expenses === 0);
+
+  const summaryCard = data.summary && !(hideEmpty && isEmptySummary) && (
     <MonthSummary
       key="month-summary"
       data={data.summary}
@@ -82,7 +103,7 @@ export default async function HomePage({
     />
   );
 
-  const trendCard = data.trend && (
+  const trendCard = data.trend && !(hideEmpty && isEmptyTrend) && (
     <IncomeExpenseTrendCard
       key="trend"
       walletId={walletId}
@@ -117,7 +138,10 @@ export default async function HomePage({
     addCard(trendCard, CARD_HEIGHT.trend);
   }
 
-  if (data.expenseCategories) {
+  if (
+    data.expenseCategories &&
+    !(hideEmpty && data.expenseCategories.length === 0)
+  ) {
     addCard(
       <ExpenseCategoriesCard
         key="expense-categories"
@@ -129,7 +153,7 @@ export default async function HomePage({
     );
   }
 
-  if (isVisible("budget")) {
+  if (isVisible("budget") && !(hideEmpty && !data.budget)) {
     addCard(
       <BudgetOverview key="budget" budget={data.budget} walletId={walletId} />,
       data.budget
@@ -138,7 +162,7 @@ export default async function HomePage({
     );
   }
 
-  if (isVisible("savings-goal")) {
+  if (isVisible("savings-goal") && !(hideEmpty && !data.savingsGoal)) {
     addCard(
       <SavingsGoalCard
         key="savings-goal"
@@ -149,7 +173,10 @@ export default async function HomePage({
     );
   }
 
-  if (data.upcomingPayments) {
+  if (
+    data.upcomingPayments &&
+    !(hideEmpty && data.upcomingPayments.totalCount === 0)
+  ) {
     const upcoming = data.upcomingPayments;
 
     addCard(
@@ -168,7 +195,7 @@ export default async function HomePage({
     );
   }
 
-  if (data.tips) {
+  if (data.tips && !hideEmpty) {
     // Výška podle tipu dne; další tipy ji změní jen o pár řádků.
     const dailyTip = data.tips.items[0];
 
@@ -182,7 +209,8 @@ export default async function HomePage({
 
   const [leftColumn, rightColumn] = splitIntoColumns(columnCards);
 
-  const hasAnyCard = hasTopRow || columnCards.length > 0;
+  const hasAnyCard =
+    hasTopRow || columnCards.length > 0 || data.firstSteps !== null;
 
   return (
     <div className="relative flex flex-col">
@@ -230,6 +258,13 @@ export default async function HomePage({
               walletId={walletId}
               news={news}
             />
+          </div>
+        )}
+
+        {/* První kroky nové peněženky nahoře přes celou šířku (UX2-6). */}
+        {data.firstSteps && (
+          <div className="mb-6">
+            <FirstSteps walletId={walletId} state={data.firstSteps} />
           </div>
         )}
 
