@@ -1,9 +1,6 @@
-# .dockerignore
-
 node_modules
 .next
-.env
-.env.local
+.env*
 .git
 .gitignore
 
