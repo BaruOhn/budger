@@ -39,18 +39,31 @@ export function RepeatPicker({
           type="button"
           disabled={disabled}
           aria-label={`Opakování: ${selectedLabel}. Změnit`}
+          title={`Opakování: ${selectedLabel}`}
           className={cn(
-            "flex items-center gap-1 rounded-3xl px-1.5 py-0.5",
+            "flex min-h-5 items-center gap-1 rounded-3xl px-1.5 py-0.5",
             "font-bold transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
+            /*
+             * Vedlejší údaj bez podkladu (FE-27). Výchozí stav je
+             * tlumený, barvu má jen nastavené opakování.
+             */
+            "hover:bg-surface-hover",
             isWithoutRepeat
-              ? "bg-primary-subtle text-primary"
-              : "bg-accent/10 text-accent",
+              ? "text-foreground-muted hover:text-foreground"
+              : "text-accent",
           )}
         >
           <Repeat size={12} aria-hidden="true" />
-          {selectedLabel}
+          {/*
+           * „Neopakovat“ je výchozí stav – na úzkém řádku stačí ikona se
+           * šipkou (popis je v `title`), aby se datum a opakování vešly
+           * vedle sebe. Nastavené opakování je vidět vždy.
+           */}
+          <span className={cn(isWithoutRepeat && "hidden @lg/main:inline")}>
+            {selectedLabel}
+          </span>
           <ChevronDown size={12} aria-hidden="true" className="opacity-60" />
         </button>
       )}

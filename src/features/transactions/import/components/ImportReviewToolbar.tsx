@@ -1,15 +1,6 @@
-import {
-  AlertCircle,
-  ChevronDown,
-  Filter,
-  Search,
-  WalletCards,
-  X,
-} from "lucide-react";
+import { AlertCircle, Search, WalletCards, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
-import InlinePicker from "@/components/ui/InlinePicker";
-import OptionList from "@/components/ui/OptionList";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
@@ -26,6 +17,7 @@ import type {
 } from "../types";
 
 import { CategoryPicker } from "./CategoryPicker";
+import { SelectAllRows } from "./SelectAllRows";
 import { FilterChip } from "@/components/ui/FilterChip";
 
 interface ImportReviewToolbarProps {
@@ -35,9 +27,6 @@ interface ImportReviewToolbarProps {
   typeFilter: ReviewTypeFilter;
   statusFilter: ReviewStatusFilter;
   search: string;
-  categoryFilter: string;
-  categories: ImportReviewCategoryOption[];
-  hasActiveFilters: boolean;
 
   isPending: boolean;
   disableConfirm: boolean;
@@ -61,191 +50,217 @@ interface ImportReviewToolbarProps {
   onTypeFilterChange: (filter: ReviewTypeFilter) => void;
   onStatusFilterToggle: (filter: Exclude<ReviewStatusFilter, "all">) => void;
   onSearchChange: (value: string) => void;
-  onCategoryFilterChange: (value: string) => void;
-  onResetFilters: () => void;
 
-  // Zaškrtávátko „Vybrat vše zobrazené“ na začátku spodního řádku panelu.
+  // Zaškrtávátko „Vybrat vše“ (zobrazené řádky).
   selectableVisibleCount: number;
   allVisibleSelected: boolean;
   someVisibleSelected: boolean;
   onToggleSelectVisible: () => void;
 }
 
+// „Vybrat vše“ s hodnotami panelu – v řádku filtrů i v liště výběru.
+function SelectAll({
+  label,
+  className,
+  ...props
+}: ImportReviewToolbarProps & { label?: string; className?: string }) {
+  return (
+    <SelectAllRows
+      selectableCount={props.selectableVisibleCount}
+      allSelected={props.allVisibleSelected}
+      someSelected={props.someVisibleSelected}
+      onToggle={props.onToggleSelectVisible}
+      label={label}
+      className={className}
+    />
+  );
+}
+
 /**
- * Panel kontroly importu, který zůstává nahoře při posouvání:
+ * Panel kontroly importu (FE-27).
  *
- * 1. Soubor, souhrn a hlavní akce (Zrušit / Dokončit import).
- *    Vedle nich zaškrtávátko „Vybrat vše“ (zobrazené řádky).
- * 2. Filtry – typ (přepínač) a stav (Bez kategorie / Možné duplicity
- *    / Vyřazené) jdou
- *    kombinovat, k nim hledání a kategorie. Když je něco vybrané,
- *    místo filtrů hromadné úpravy vybraných řádků.
+ * Rozložení řídí šířka samotného panelu (container query `toolbar`),
+ * ne okna – sidebar i plovoucí lišta mají jinou šířku. Pro každou šířku
+ * je pevně dané, kde co je (oblasti mřížky), takže se prvky nezalamují
+ * nahodile a nezůstávají osamocené.
+ *
+ * 1. řádek – celý import: soubor se souhrnem, Zrušit import a dokončení.
+ *    Pod 42 rem jsou dokončovací tlačítka na vlastním řádku napůl.
+ * 2. řádek – seznam: „Vybrat vše“ | typ a stav ... hledání.
+ *    Při výběru řádků ho nahradí hromadné úpravy (také s „Vybrat vše“).
+ *
+ * Od `md` panel zůstává nahoře při posouvání; na mobilu se posouvá
+ * s obsahem a hromadné úpravy jsou v plovoucí liště nad navigací.
  */
 export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
-  const {
-    fileName,
-    summary,
-    isPending,
-    disableConfirm,
-    selectedCount,
-    onConfirm,
-    onCancel,
-    onSaveForLater,
-  } = props;
+  const { fileName, summary, isPending, selectedCount, onCancel } = props;
 
   return (
-    <section
-      // Vedlejší tlačítka v panelu mají podklad panelu, ne stránky.
-      className="
-        [--button-secondary-bg:var(--surface)]
-        sticky top-2 z-30
-        flex flex-col gap-3
-        rounded-l-3xl @[90rem]/main:rounded-r-3xl
-        bg-surface
-        px-4 py-3
-        shadow-md
-      "
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
-            <WalletCards size={18} aria-hidden="true" />
-          </div>
+    <>
+      <section
+        /*
+         * Vedlejší tlačítka v panelu mají podklad panelu, ne stránky.
+         * Připnutí počítá prohlížeč od obsahu `main` (bez jeho horního
+         * odsazení 32 px, jako u `PageHeader`) – `-top-6` přilepí panel
+         * 8 px od horního okraje obrazovky (s `top-2` to bylo 40 px).
+         */
+        className="
+          @container/toolbar
+          [--button-secondary-bg:var(--surface)]
+          z-30
+          flex flex-col gap-3
+          rounded-l-3xl @[90rem]/main:rounded-r-3xl
+          bg-surface
+          px-4 py-3
+          md:sticky md:-top-6 md:shadow-md
+        "
+      >
+        {/*
+         * Úzký panel: soubor | Zrušit import, pod tím obě tlačítka
+         * dokončení napůl. Od 42 rem vše v jednom řádku.
+         */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 @2xl/toolbar:grid-cols-[minmax(0,1fr)_auto_auto]">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+              <WalletCards size={18} aria-hidden="true" />
+            </div>
 
-          <div className="min-w-0">
-            {/* Název souboru není nadpis – h1 je nadpis stránky (PageHeader). */}
-            <p className="truncate text-sm font-bold leading-tight text-foreground">
-              {fileName}
-            </p>
+            <div className="min-w-0">
+              {/* Název souboru není nadpis – h1 je nadpis stránky (PageHeader). */}
+              <p className="truncate text-sm font-bold leading-tight text-foreground">
+                {fileName}
+              </p>
 
-            <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-foreground-muted">
-              <span>
-                {summary.includedRows}{" "}
-                {pluralize(
-                  summary.includedRows,
-                  "transakce",
-                  "transakce",
-                  "transakcí",
-                )}{" "}
-                k importu
-              </span>
-
-              {summary.skippedRows > 0 && (
-                <span>· {summary.skippedRows} vyřazeno</span>
-              )}
-
-              {summary.missingCategories > 0 && (
-                <span className="flex items-center gap-1 font-bold text-attention-strong">
-                  · <AlertCircle size={13} aria-hidden="true" />
-                  {summary.missingCategories} bez kategorie
+              <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-foreground-muted">
+                <span>
+                  {summary.includedRows}{" "}
+                  {pluralize(
+                    summary.includedRows,
+                    "transakce",
+                    "transakce",
+                    "transakcí",
+                  )}{" "}
+                  k importu
                 </span>
-              )}
-            </p>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/*
-           * Výběr všech zobrazených řádků je v horním řádku u akcí,
-           * aby spodní řádek patřil jen filtrům / hromadným úpravám.
-           */}
-          <SelectAllCheckbox {...props} />
+                {summary.skippedRows > 0 && (
+                  <span>· {summary.skippedRows} vyřazeno</span>
+                )}
+
+                {summary.missingCategories > 0 && (
+                  <span className="flex items-center gap-1 font-bold text-attention-strong">
+                    · <AlertCircle size={13} aria-hidden="true" />
+                    {summary.missingCategories} bez kategorie
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
 
           <Button
             variant="ghost"
             onClick={onCancel}
             disabled={isPending}
-            className="h-10 w-auto whitespace-nowrap rounded-full px-4 font-bold"
+            className="h-10 w-auto shrink-0 whitespace-nowrap rounded-full px-4 font-bold"
           >
             Zrušit import
           </Button>
 
-          {/*
-           * Kontrolu jde přerušit: úpravy se uloží a import čeká
-           * v Rozpracovaných importech na stránce Import.
-           */}
-          <Button
-            variant="secondary"
-            onClick={onSaveForLater}
-            disabled={isPending}
-            title="Úpravy se uloží a import najdeš na stránce Import v Rozpracovaných importech."
-            className="h-10 w-auto whitespace-nowrap rounded-full px-4 font-bold"
-          >
-            Dokončit později
-          </Button>
-
-          <Button
-            variant="primary"
-            onClick={onConfirm}
-            disabled={disableConfirm}
-            className="h-10 w-auto whitespace-nowrap rounded-full px-6 font-bold"
-          >
-            {isPending ? "Ukládám…" : "Dokončit import"}
-          </Button>
+          <div className="col-span-2 flex items-center gap-2 @2xl/toolbar:col-span-1">
+            <ImportActions {...props} />
+          </div>
         </div>
-      </div>
 
-      <hr className="border-border/40" />
+        <hr className="border-border/40" />
 
-      {/* Při výběru řádků nahradí filtry hromadné úpravy. */}
-      {selectedCount > 0 ? (
-        <SelectionBar {...props} />
-      ) : (
-        <FiltersBar {...props} />
+        {/*
+         * Hromadné úpravy nahradí filtry jen od `md`; na mobilu jsou
+         * v plovoucí liště dole a filtry zůstávají.
+         */}
+        {selectedCount > 0 ? (
+          <>
+            <div className="hidden md:block">
+              <SelectionBar {...props} />
+            </div>
+
+            <div className="md:hidden">
+              <FiltersBar {...props} />
+            </div>
+          </>
+        ) : (
+          <FiltersBar {...props} />
+        )}
+      </section>
+
+      {/*
+       * Hromadná úprava na mobilu: plovoucí lišta nad spodní navigací
+       * (stejná výška jako plovoucí „+“ na ostatních stránkách), jen
+       * když jsou vybrané řádky.
+       */}
+      {selectedCount > 0 && (
+        <div
+          className="
+            @container/toolbar
+            [--button-secondary-bg:var(--surface)]
+            fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40
+            rounded-3xl bg-surface px-4 py-3 shadow-lg
+            md:hidden
+          "
+        >
+          <SelectionBar {...props} />
+        </div>
       )}
-    </section>
+    </>
   );
 }
 
-function SelectAllCheckbox({
-  selectableVisibleCount,
-  allVisibleSelected,
-  someVisibleSelected,
-  onToggleSelectVisible,
+// Dokončit později a Dokončit import. Na úzkém panelu rovným dílem.
+function ImportActions({
+  isPending,
+  disableConfirm,
+  onConfirm,
+  onSaveForLater,
 }: ImportReviewToolbarProps) {
   return (
-    <label
-      title="Vybrat vše zobrazené"
-      className={cn(
-        "flex h-9 shrink-0 items-center gap-2 rounded-full pl-1 pr-2 text-xs font-bold text-foreground-muted",
-        selectableVisibleCount === 0
-          ? "cursor-not-allowed opacity-50"
-          : "cursor-pointer hover:text-foreground",
-      )}
-    >
-      <input
-        type="checkbox"
-        checked={allVisibleSelected}
-        disabled={selectableVisibleCount === 0}
-        ref={(element) => {
-          // Část zobrazených vybraná: „pomlčka“ místo fajfky.
-          if (element) {
-            element.indeterminate = someVisibleSelected;
-          }
-        }}
-        onChange={onToggleSelectVisible}
-        className="size-4 cursor-pointer rounded accent-primary disabled:cursor-not-allowed"
-      />
-      Vybrat vše ({selectableVisibleCount})
-    </label>
+    <>
+      {/*
+       * Kontrolu jde přerušit: úpravy se uloží a import čeká
+       * v Rozpracovaných importech na stránce Import.
+       */}
+      <Button
+        variant="secondary"
+        onClick={onSaveForLater}
+        disabled={isPending}
+        title="Úpravy se uloží a import najdeš na stránce Import v Rozpracovaných importech."
+        className="h-10 flex-1 whitespace-nowrap rounded-full px-4 font-bold @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
+      >
+        Dokončit později
+      </Button>
+
+      <Button
+        variant="primary"
+        onClick={onConfirm}
+        disabled={disableConfirm}
+        className="h-10 flex-1 whitespace-nowrap rounded-full px-6 font-bold @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
+      >
+        {isPending ? "Ukládám…" : "Dokončit import"}
+      </Button>
+    </>
   );
 }
 
-function FiltersBar({
-  summary,
-  typeFilter,
-  statusFilter,
-  search,
-  categoryFilter,
-  categories,
-  hasActiveFilters,
-  savingsGoals,
-  onTypeFilterChange,
-  onStatusFilterToggle,
-  onSearchChange,
-  onCategoryFilterChange,
-  onResetFilters,
-}: ImportReviewToolbarProps) {
+function FiltersBar(props: ImportReviewToolbarProps) {
+  const {
+    summary,
+    typeFilter,
+    statusFilter,
+    search,
+    savingsGoals,
+    onTypeFilterChange,
+    onStatusFilterToggle,
+    onSearchChange,
+  } = props;
+
   const typeOptions: SegmentedOption<ReviewTypeFilter>[] = [
     { value: "all", label: "Vše" },
     { value: "expense", label: "Výdaje" },
@@ -255,74 +270,122 @@ function FiltersBar({
       : []),
   ];
 
-  const categoryFilterLabel =
-    categories.find((category) => category.value === categoryFilter)?.label ??
-    "Všechny kategorie";
+  /*
+   * Šířka, od které se vše vejde do jednoho řádku: výběr 120 px, typ
+   * 240, stav 200 (s „Možnými duplicitami“ 330), hledání nejméně 128
+   * a mezery. Bez duplicit stačí 48 rem, s nimi 56 rem. Třídy musí být
+   * v kódu celé (Tailwind je hledá v textu), proto dvě sady.
+   */
+  const wide =
+    summary.possibleDuplicates > 0
+      ? {
+          bar: "@4xl/toolbar:flex-row @4xl/toolbar:items-center @4xl/toolbar:gap-3",
+          filters: "@4xl/toolbar:order-2 @4xl/toolbar:flex-nowrap",
+          pair: "@4xl/toolbar:contents",
+          select:
+            "@4xl/toolbar:order-1 @4xl/toolbar:border-r @4xl/toolbar:border-border/40 @4xl/toolbar:pr-3",
+          search:
+            "@4xl/toolbar:order-3 @4xl/toolbar:ml-auto @4xl/toolbar:min-w-32",
+        }
+      : {
+          bar: "@3xl/toolbar:flex-row @3xl/toolbar:items-center @3xl/toolbar:gap-3",
+          filters: "@3xl/toolbar:order-2 @3xl/toolbar:flex-nowrap",
+          pair: "@3xl/toolbar:contents",
+          select:
+            "@3xl/toolbar:order-1 @3xl/toolbar:border-r @3xl/toolbar:border-border/40 @3xl/toolbar:pr-3",
+          search:
+            "@3xl/toolbar:order-3 @3xl/toolbar:ml-auto @3xl/toolbar:min-w-32",
+        };
 
   return (
     /*
-     * Dvě skupiny, které se zalamují vcelku: vlevo typ a stav, vpravo
-     * hledání, kategorie a „Zrušit filtry“. Když se vedle sebe nevejdou,
-     * pravá skupina přejde celá na další řádek – nikdy se nepřekrývají.
+     * Dvě rozložení podle šířky panelu, nic se nezalamuje nahodile:
+     *
+     * - vše se vejde:  ☐ Vybrat vše | typ  stav ............ hledání
+     *   (řádek se nezalamuje, při nedostatku místa se zúží hledání)
+     * - jinak:         typ  stav           ← filtry (na mobilu typ
+     *                  ☐ Vybrat vše [hledání]   a stav pod sebou)
+     *
+     * Hledání je vždy ve dvojici s „Vybrat vše“ (obal `pair`), takže
+     * nikdy nezůstane samo na řádku. Svislé mezery jsou všude 8 px,
+     * všechny prvky mají výšku 36 px.
      */
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        {/* Typ řádku – vždy jedna volba. */}
+    <div className={cn("flex flex-col gap-2", wide.bar)}>
+      {/* Filtry: typ a stav. */}
+      <div
+        className={cn(
+          "flex min-w-0 flex-wrap items-center gap-2",
+          wide.filters,
+        )}
+      >
+        {/* Typ řádku – vždy jedna volba, jen tak široký jako jeho volby. */}
         <SegmentedControl
+          size="sm"
           ariaLabel="Typ transakcí"
           options={typeOptions}
           value={typeFilter}
           onChange={onTypeFilterChange}
+          className="max-w-full shrink-0 overflow-x-auto"
         />
 
         {/* Stav – zapíná se k libovolnému typu. */}
-        <FilterChip
-          label="Bez kategorie"
-          count={summary.missingCategories}
-          active={statusFilter === "missing-category"}
-          onClick={() => onStatusFilterToggle("missing-category")}
-          tone={summary.missingCategories > 0 ? "warning" : "default"}
-        />
-
-        {/* Jen když výpis nějaké možné duplicity má. */}
-        {summary.possibleDuplicates > 0 && (
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <FilterChip
-            label="Možné duplicity"
-            count={summary.possibleDuplicates}
-            active={statusFilter === "possible-duplicate"}
-            onClick={() => onStatusFilterToggle("possible-duplicate")}
-            tone="warning"
+            label="Bez kategorie"
+            count={summary.missingCategories}
+            active={statusFilter === "missing-category"}
+            onClick={() => onStatusFilterToggle("missing-category")}
+            tone={summary.missingCategories > 0 ? "warning" : "default"}
           />
-        )}
 
-        <FilterChip
-          label="Vyřazené"
-          count={summary.skippedRows}
-          active={statusFilter === "excluded"}
-          onClick={() => onStatusFilterToggle("excluded")}
-        />
+          {/* Jen když výpis nějaké možné duplicity má. */}
+          {summary.possibleDuplicates > 0 && (
+            <FilterChip
+              label="Možné duplicity"
+              count={summary.possibleDuplicates}
+              active={statusFilter === "possible-duplicate"}
+              onClick={() => onStatusFilterToggle("possible-duplicate")}
+              tone="warning"
+            />
+          )}
+
+          <FilterChip
+            label="Vyřazené"
+            count={summary.skippedRows}
+            active={statusFilter === "excluded"}
+            onClick={() => onStatusFilterToggle("excluded")}
+          />
+        </div>
       </div>
 
       {/*
-       * Pravá skupina se uvnitř nezalamuje (jinak by neviditelné
-       * „Zrušit filtry“ spadlo na vlastní prázdný řádek). Na úzké
-       * obrazovce zabere celou šířku a zúží se hledání.
+       * Samostatné „Zrušit filtry“ tu není: objevovalo se uprostřed
+       * panelu a posouvalo ostatní prvky. Každý filtr jde vypnout sám –
+       * typ volbou „Vše“, stav dalším klepnutím na čip, hledání křížkem
+       * v poli. Při prázdném výsledku nabízí reset prázdný stav seznamu.
        */}
-      <div className="ml-auto flex w-full min-w-0 items-center gap-2 sm:w-auto">
+
+      {/*
+       * Dvojice „Vybrat vše“ a hledání – v úzkém panelu společný řádek
+       * pod filtry (zarovnaný vlevo jako filtry), v širokém se obal
+       * „rozpustí“ (`contents`): výběr jde na začátek, hledání na konec.
+       */}
+      <div className={cn("flex min-w-0 items-center gap-3", wide.pair)}>
+        <SelectAll {...props} className={wide.select} />
+
+        {/*
+         * Hledání nejvýš 16 rem (roztažené bylo zbytečně velké).
+         * Prohledává název, kategorii nebo cíl spoření a částku –
+         * samostatný filtr kategorie proto není potřeba.
+         */}
         <label
-          className="
-            group
-            flex h-9 min-w-0 flex-1
-            items-center gap-2
-            rounded-full
-            bg-surface-subtle
-            px-3
-            text-sm
-            transition-[background-color,box-shadow]
-            focus-within:ring-2
-            focus-within:ring-focus-ring
-            sm:w-52 sm:flex-none
-          "
+          className={cn(
+            "group flex h-9 min-w-0 max-w-64 flex-1 items-center gap-2",
+            "rounded-full bg-surface-subtle px-3 text-sm",
+            "transition-[background-color,box-shadow] hover:bg-surface-hover",
+            "focus-within:ring-2 focus-within:ring-focus-ring",
+            wide.search,
+          )}
         >
           <Search
             size={15}
@@ -333,95 +396,43 @@ function FiltersBar({
           <input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Hledat transakci…"
-            aria-label="Hledat transakci"
-            className="min-w-0 flex-1 bg-transparent font-medium text-foreground outline-none placeholder:text-foreground-disabled"
+            placeholder="Transakce, kategorie, částka…"
+            aria-label="Hledat podle názvu transakce, kategorie nebo částky"
+            title="Hledá v názvu transakce, kategorii (i cíli spoření) a částce"
+            className="min-w-0 flex-1 bg-transparent text-xs font-medium text-foreground outline-none placeholder:text-foreground-disabled"
           />
-        </label>
 
-        <InlinePicker
-          label="Filtr kategorie"
-          renderTrigger={(triggerProps) => (
+          {/* Vymazání hledání – uvnitř pole, takže nic neposune. */}
+          {search && (
             <button
-              {...triggerProps}
               type="button"
-              aria-label={`Filtrovat podle kategorie: ${categoryFilterLabel}`}
-              className={cn(
-                "flex h-9 min-w-0 max-w-56 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                categoryFilter
-                  ? "bg-primary-subtle text-primary"
-                  : "bg-surface-subtle text-foreground hover:bg-surface-hover",
-              )}
+              onClick={() => onSearchChange("")}
+              title="Vymazat hledání"
+              aria-label="Vymazat hledání"
+              className="-mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-active hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <Filter
-                size={14}
-                aria-hidden="true"
-                className="shrink-0 opacity-70"
-              />
-              <span className="truncate">{categoryFilterLabel}</span>
-              <ChevronDown
-                size={14}
-                aria-hidden="true"
-                className="shrink-0 opacity-70"
-              />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
-        >
-          {(close) => (
-            <OptionList
-              compact
-              ariaLabel="Filtr kategorie"
-              options={[
-                { value: "", label: "Všechny kategorie" },
-                ...categories.map((category) => ({
-                  value: category.value,
-                  label: category.label,
-                })),
-              ]}
-              value={categoryFilter}
-              onChange={(next) => {
-                onCategoryFilterChange(next);
-                close();
-              }}
-            />
-          )}
-        </InlinePicker>
-
-        {/*
-         * Tlačítko je v řádku pořád, bez aktivních filtrů jen neviditelné
-         * (`invisible` drží místo). Kdyby se objevovalo, řádek by se při
-         * prvním filtru zalomil a filtry by poskočily níž.
-         */}
-        <button
-          type="button"
-          onClick={onResetFilters}
-          disabled={!hasActiveFilters}
-          aria-hidden={!hasActiveFilters}
-          tabIndex={hasActiveFilters ? undefined : -1}
-          className={cn(
-            "h-9 shrink-0 whitespace-nowrap rounded-full px-3 text-sm font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-            !hasActiveFilters && "invisible",
-          )}
-        >
-          Zrušit filtry
-        </button>
+        </label>
       </div>
     </div>
   );
 }
 
-function SelectionBar({
-  selectedCount,
-  selectedType,
-  selectedTypeCounts,
-  bulkCategories,
-  savingsGoals,
-  onClearSelection,
-  onKeepSelectedType,
-  onExcludeSelectedRows,
-  onApplyCategoryToSelectedRows,
-}: ImportReviewToolbarProps) {
+function SelectionBar(props: ImportReviewToolbarProps) {
+  const {
+    selectedCount,
+    selectedType,
+    selectedTypeCounts,
+    bulkCategories,
+    savingsGoals,
+    onClearSelection,
+    onKeepSelectedType,
+    onExcludeSelectedRows,
+    onApplyCategoryToSelectedRows,
+  } = props;
+
   const selectedLabel =
     selectedType === "expense"
       ? pluralize(selectedCount, "výdaj", "výdaje", "výdajů")
@@ -430,18 +441,40 @@ function SelectionBar({
         : pluralize(selectedCount, "transakce", "transakce", "transakcí");
 
   return (
+    /*
+     * Úzká lišta (mobil): počet s „Vybrat vše“ ... Zrušit výběr, pod tím
+     * kategorie a vyřazení přes celou šířku. Od 36 rem v jednom řádku:
+     * výběr | kategorie, vyřazení ... Zrušit výběr.
+     */
     <div
       role="region"
       aria-label="Hromadná úprava vybraných transakcí"
       className="flex flex-wrap items-center gap-2"
     >
-      <span className="text-sm font-bold text-primary">
-        Vybráno {selectedCount} {selectedLabel}
-      </span>
+      {/*
+       * Počet vybraných je zároveň „Vybrat vše“ – zaškrtávátko je na
+       * stejném místě jako v řádku filtrů, takže výběr jde rozšířit
+       * i při posouvání (na mobilu je lišta plovoucí).
+       */}
+      <SelectAll
+        {...props}
+        label={`Vybráno ${selectedCount} ${selectedLabel}`}
+        className="text-sm text-primary hover:text-primary @xl/toolbar:border-r @xl/toolbar:border-border/40 @xl/toolbar:pr-3"
+      />
+
+      {/* Zrušení výběru vpravo – na mobilu v řádku s počtem. */}
+      <button
+        type="button"
+        onClick={onClearSelection}
+        className="ml-auto flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring @xl/toolbar:order-last"
+      >
+        <X size={14} aria-hidden="true" />
+        Zrušit výběr
+      </button>
 
       {selectedType ? (
         // Stejná nabídka jako u řádku (kategorie a cíle spoření).
-        <div className="w-full sm:w-64">
+        <div className="w-full @xl/toolbar:w-64">
           <CategoryPicker
             value=""
             categories={bulkCategories}
@@ -462,7 +495,7 @@ function SelectionBar({
          * Kategorie patří buď výdajům, nebo příjmům. Místo pouhého
          * varování nabídne zúžit výběr na jeden typ jedním klikem.
          */
-        <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-foreground-muted">
+        <span className="flex w-full flex-wrap items-center gap-2 text-xs font-bold text-foreground-muted @xl/toolbar:w-auto">
           Kategorii lze přiřadit jen jednomu typu:
           <Button
             variant="secondary"
@@ -481,24 +514,13 @@ function SelectionBar({
         </span>
       )}
 
-      <div className="ml-auto flex items-center gap-1">
-        <Button
-          variant="secondary"
-          onClick={onExcludeSelectedRows}
-          className="h-8 w-auto rounded-full px-3 text-xs"
-        >
-          Vyřadit z importu
-        </Button>
-
-        <button
-          type="button"
-          onClick={onClearSelection}
-          className="flex h-8 items-center gap-1 rounded-full px-3 text-xs font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-        >
-          <X size={14} aria-hidden="true" />
-          Zrušit výběr
-        </button>
-      </div>
+      <Button
+        variant="secondary"
+        onClick={onExcludeSelectedRows}
+        className="h-8 w-full rounded-full px-3 text-xs @xl/toolbar:w-auto"
+      >
+        Vyřadit z importu
+      </Button>
     </div>
   );
 }

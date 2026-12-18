@@ -18,7 +18,8 @@ export default function ImportReviewClientPage({
   const review = useImportReview({ walletId, data });
 
   return (
-    <div className="flex flex-col gap-4">
+    // Na mobilu místo pod posledním řádkem pro lištu hromadné úpravy (FE-27).
+    <div className="flex flex-col gap-4 max-md:pb-24">
       {data.importBatch.skippedForeignRows > 0 && (
         <div className={PAGE_GUTTER_RIGHT}>
           <InlineAlert tone="warning">
@@ -36,9 +37,6 @@ export default function ImportReviewClientPage({
         typeFilter={review.typeFilter}
         statusFilter={review.statusFilter}
         search={review.search}
-        categoryFilter={review.categoryFilter}
-        categories={data.options.categories}
-        hasActiveFilters={review.hasActiveFilters}
         isPending={review.isPending}
         disableConfirm={review.disableConfirm}
         selectedCount={review.selectedRows.length}
@@ -56,8 +54,6 @@ export default function ImportReviewClientPage({
         onTypeFilterChange={review.changeTypeFilter}
         onStatusFilterToggle={review.toggleStatusFilter}
         onSearchChange={review.changeSearch}
-        onCategoryFilterChange={review.changeCategoryFilter}
-        onResetFilters={review.resetFilters}
         selectableVisibleCount={
           review.visibleRows.filter((row) => row.included).length
         }
@@ -66,7 +62,7 @@ export default function ImportReviewClientPage({
         onToggleSelectVisible={review.toggleSelectVisibleRows}
       />
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 md:gap-3">
         {review.visibleRows.map((row) => (
           <ImportTransactionCard
             key={row.id}
@@ -90,7 +86,7 @@ export default function ImportReviewClientPage({
           variant="card"
           icon={SearchX}
           title="Žádné transakce neodpovídají filtrům"
-          description="Zkus zrušit hledání, změnit kategorii nebo resetovat filtry."
+          description="Zkus zrušit hledání nebo resetovat filtry."
         >
           <Button
             variant="secondary"

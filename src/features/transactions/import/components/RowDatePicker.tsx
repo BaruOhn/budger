@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 
 import Calendar from "@/components/ui/Calendar";
 import InlinePicker from "@/components/ui/InlinePicker";
@@ -33,15 +33,22 @@ export function RowDatePicker({
           disabled={disabled}
           aria-label={`Datum transakce: ${text}. Změnit`}
           className={cn(
-            "-mx-1.5 flex items-center gap-1.5 rounded-full px-1.5 py-0.5",
-            "font-medium tabular-nums transition-colors",
+            /*
+             * Vedlejší údaj (FE-27): tlumený text bez podkladu, aby
+             * nepřebíjel kategorii. Že jde o výběr, říká šipka (holý text
+             * bez ní testeři za pole nepovažovali) a podklad při najetí.
+             * Záporný okraj srovná text s názvem nad ním.
+             */
+            "-ml-1.5 flex items-center gap-1 rounded-3xl px-1.5 py-0.5",
+            "font-bold tabular-nums text-foreground-muted transition-colors",
             "hover:bg-surface-hover hover:text-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-            "disabled:cursor-not-allowed disabled:hover:bg-transparent",
+            "disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
-          <CalendarDays size={13} aria-hidden="true" />
+          <CalendarDays size={12} aria-hidden="true" />
           {text}
+          <ChevronDown size={12} aria-hidden="true" className="opacity-60" />
         </button>
       )}
     >

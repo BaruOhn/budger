@@ -84,6 +84,10 @@
   --color-attention-field-hover: var(--attention-field-hover);
   --color-attention-strong: var(--attention-strong);
 
+  --color-selection-subtle: var(--selection-subtle);
+  --color-selection-field: var(--selection-field);
+  --color-selection-field-hover: var(--selection-field-hover);
+
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
 
@@ -204,6 +208,29 @@
   /* Akcent v teplém řádku místo fialové (text 5 : 1 na bílé). */
   --attention-strong: #9a5b00;
   --attention-strong-foreground: #ffffff;
+
+  /*
+   * Vybraný řádek (kontrola importu): fialový podklad jako
+   * `--primary-subtle` a pole v něm o stupeň sytější, stejně jako
+   * u teplého řádku. Běžná pole by na fialové splynula.
+   */
+  --selection-subtle: #ebeaff;
+  --selection-field: #dcd9fb;
+  --selection-field-hover: #d0ccf8;
+
+  /*
+   * Pole v řádku na podkladu `--surface` (kontrola importu). Ve světlém
+   * motivu o stupeň tmavší než řádek, v tmavém o stupeň světlejší –
+   * tmavší pole v tmavém motivu působila jako propadlé díry (FE-27).
+   */
+  --row-field: #ececf4;
+  --row-field-hover: #e2e1f3;
+
+  /*
+   * Zvolená volba přepínače uvnitř pole v řádku (− / + u částky):
+   * o stupeň světlejší než pole, jako `SegmentedControl` na formuláři.
+   */
+  --row-field-active: #ffffff;
 
   --danger: #b13a3f;
   --danger-subtle: #ffe6e9;
@@ -329,6 +356,14 @@
 
   --attention-strong: #d9bb85;
   --attention-strong-foreground: #1f1f25;
+
+  --selection-subtle: #34324b;
+  --selection-field: #423f5e;
+  --selection-field-hover: #4c4869;
+
+  --row-field: #3b3b43;
+  --row-field-hover: #45454e;
+  --row-field-active: #55555f;
 
   --danger: #ff8588;
   --danger-subtle: #4b292c;

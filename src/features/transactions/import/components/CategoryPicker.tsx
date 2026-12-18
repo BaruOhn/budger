@@ -1,11 +1,13 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { ChevronDown, Tag } from "lucide-react";
 
 import { HEADING } from "@/components/ui/headings";
 import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
+import { displayColorWithAlpha } from "@/lib/displayColor";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -27,6 +29,12 @@ interface CategoryPickerProps {
 
   // Text tlačítka bez výběru (hromadné přiřazení v liště importu).
   placeholder?: string;
+
+  /*
+   * Hlavní prvek řádku importu (FE-27): větší písmo a ikona, výška 32 px jako ostatní prvky řádku s podkladem.
+   * Lišta hromadné úpravy používá menší výchozí velikost.
+   */
+  prominent?: boolean;
 }
 
 /**
@@ -43,6 +51,7 @@ export function CategoryPicker({
   disabled,
   onChange,
   placeholder,
+  prominent = false,
 }: CategoryPickerProps) {
   const goalPrefix = direction === "expense" ? "Vklad do" : "Výběr z";
 
@@ -79,28 +88,51 @@ export function CategoryPicker({
               : `Kategorie nebo cíl spoření: ${selected?.label ?? "nevybráno"}`
           }
           className={cn(
-            "flex h-8 w-full min-w-0 items-center gap-2 rounded-3xl px-2.5",
-            "text-left text-xs font-bold",
+            "flex w-full min-w-0 items-center gap-2 rounded-full",
+            prominent
+              ? "h-8 pl-1 pr-3 text-sm"
+              : "h-8 rounded-3xl px-2.5 text-xs",
+            "text-left font-bold",
             "transition-[background-color,border-color]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
             /*
              * Chybějící kategorie: pole o stupeň sytější než teplý podklad
-             * řádku, aby s ním nesplývalo.
+             * řádku, aby s ním nesplývalo. Zvolená kategorie má podklad
+             * ve své barvě (průhlednost jako u ikony cíle spoření) – je to
+             * hlavní prvek řádku a tlačítko výběru se tak liší od šedého
+             * pole částky.
              */
             missing
               ? "bg-attention-field text-attention-strong hover:bg-attention-field-hover"
-              : "bg-surface-subtle text-foreground hover:bg-surface-hover",
+              : selected
+                ? "bg-(--category-bg) text-foreground hover:bg-(--category-bg-hover)"
+                : "bg-surface-subtle text-foreground hover:bg-surface-hover",
           )}
+          style={
+            selected && !missing
+              ? ({
+                  "--category-bg": displayColorWithAlpha(selected.color, 16),
+                  "--category-bg-hover": displayColorWithAlpha(
+                    selected.color,
+                    26,
+                  ),
+                } as CSSProperties)
+              : undefined
+          }
         >
           {selected ? (
             <CategoryIcon
               icon={selected.icon}
               color={selected.color}
-              size={18}
+              size={prominent ? 22 : 18}
             />
           ) : (
-            <Tag size={12} aria-hidden="true" className="shrink-0" />
+            <Tag
+              size={prominent ? 14 : 12}
+              aria-hidden="true"
+              className={cn("shrink-0", prominent && "ml-1.5")}
+            />
           )}
 
           <span className="min-w-0 flex-1 truncate">
@@ -110,9 +142,9 @@ export function CategoryPicker({
           </span>
 
           <ChevronDown
-            size={12}
+            size={prominent ? 14 : 12}
             aria-hidden="true"
-            className="shrink-0 opacity-50"
+            className="shrink-0 opacity-60"
           />
         </button>
       )}

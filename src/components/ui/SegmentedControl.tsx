@@ -31,6 +31,7 @@ export default function SegmentedControl<T extends string>({
   ariaLabel,
   disabled = false,
   fullWidth = false,
+  size = "md",
   className,
 }: {
   options: readonly SegmentedOption<T>[];
@@ -39,14 +40,22 @@ export default function SegmentedControl<T extends string>({
   ariaLabel: string;
   disabled?: boolean;
   fullWidth?: boolean;
+  /*
+   * `sm`: výška 36 px jako filtrační čipy a hledání (lišta filtrů
+   * kontroly importu), menší písmo. Výchozí `md` je pro okna a stránky.
+   */
+  size?: "sm" | "md";
   className?: string;
 }) {
+  const isSmall = size === "sm";
+
   return (
     <div
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "flex rounded-full bg-surface-subtle p-1",
+        "flex rounded-full bg-surface-subtle",
+        isSmall ? "h-9 p-0.5" : "p-1",
         fullWidth ? "w-full" : "w-fit",
         className,
       )}
@@ -66,12 +75,17 @@ export default function SegmentedControl<T extends string>({
             aria-label={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center justify-center rounded-full text-sm font-bold transition-[background-color,color,box-shadow]",
-              fullWidth
-                ? "flex-1 py-2.5"
-                : option.ariaLabel
-                  ? "px-2.5 py-1.5"
-                  : "px-4 py-1.5",
+              "inline-flex items-center justify-center rounded-full font-bold transition-[background-color,color,box-shadow]",
+              isSmall
+                ? "whitespace-nowrap px-3 text-xs"
+                : [
+                    "text-sm",
+                    fullWidth
+                      ? "flex-1 py-2.5"
+                      : option.ariaLabel
+                        ? "px-2.5 py-1.5"
+                        : "px-4 py-1.5",
+                  ],
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
               isActive

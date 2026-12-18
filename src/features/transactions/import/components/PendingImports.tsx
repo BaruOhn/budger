@@ -1,19 +1,12 @@
-"use client";
-
-import { useTransition } from "react";
-
 import Link from "next/link";
-
-import { useRouter } from "next/navigation";
 
 import { FileText } from "lucide-react";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
-import { useDialog } from "@/components/modals/DialogProvider";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
-
-import { cancelTransactionImport } from "../actions";
+import { cn } from "@/lib/utils";
 
 import type { PendingTransactionImport } from "../types";
 
@@ -33,9 +26,14 @@ function getRowCountLabel(count: number): string {
 }
 
 /**
- * Rozpracované (nedokončené) importy, ke kterým se uživatel
- * může vrátit nebo je zrušit. Seznam má stejný vzhled jako
- * seznamy na stránkách Kategorie a Štítky.
+ * Rozpracované (nedokončené) importy, ke kterým se uživatel může vrátit.
+ * Seznam má stejný vzhled jako seznamy na stránkách Kategorie a Štítky.
+ *
+ * Klik kamkoli na řádek otevře kontrolu importu (rozhodnutí 27) – název
+ * souboru je odkaz roztažený přes celý řádek. Řádek nemá vlastní
+ * tlačítka akcí: zrušení importu je uvnitř, v panelu kontroly
+ * („Zrušit import“). Dřív byla v řádku tlačítka Zrušit a Pokračovat
+ * a klikací bylo jen ono – na rozdíl od zbytku aplikace (FE-27).
  */
 export function PendingImports({
   walletId,
@@ -44,43 +42,9 @@ export function PendingImports({
   walletId: string;
   imports: PendingTransactionImport[];
 }) {
-  const router = useRouter();
-
-  const dialog = useDialog();
-
-  const [isPending, startTransition] = useTransition();
-
   if (imports.length === 0) {
     return null;
   }
-
-  const handleCancel = async (importBatch: PendingTransactionImport) => {
-    const confirmed = await dialog.confirm({
-      title: "Zrušit import?",
-      description: `Nahrané řádky ze souboru ${importBatch.fileName} se zahodí a žádné transakce se nevytvoří.`,
-      tone: "danger",
-      confirmLabel: "Zrušit import",
-      cancelLabel: "Ponechat import",
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    startTransition(async () => {
-      const result = await cancelTransactionImport(walletId, importBatch.id);
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Import se nepodařilo zrušit",
-          description: result.error,
-          tone: "danger",
-        });
-      }
-
-      router.refresh();
-    });
-  };
 
   return (
     <section>
@@ -94,48 +58,34 @@ export function PendingImports({
         {imports.map((importBatch) => (
           <li
             key={importBatch.id}
-            className="group flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6"
+            className="group relative flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6"
           >
-            <div className="flex min-w-0 items-center gap-4">
-              {/* Ve sdílené peněžence mini avatar toho, kdo import nahrál. */}
-              <AuthorBadge author={importBatch.author}>
-                <span
-                  aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
-                >
-                  <FileText size={20} />
-                </span>
-              </AuthorBadge>
-
-              <div className="min-w-0">
-                <p className="break-words text-[15px] md:text-base font-bold text-foreground">
-                  {importBatch.fileName}
-                </p>
-
-                <p className="mt-0.5 text-sm font-medium text-foreground-muted">
-                  Nahráno{" "}
-                  {dateFormatter.format(new Date(importBatch.createdAt))} ·{" "}
-                  {getRowCountLabel(importBatch.rowCount)}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => handleCancel(importBatch)}
-                className="rounded-full px-3 py-2 text-sm font-black text-foreground-muted transition-colors hover:bg-danger-subtle hover:text-danger disabled:opacity-50"
+            {/* Ve sdílené peněžence mini avatar toho, kdo import nahrál. */}
+            <AuthorBadge author={importBatch.author}>
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
               >
-                Zrušit
-              </button>
+                <FileText size={20} />
+              </span>
+            </AuthorBadge>
 
+            <div className="min-w-0">
               <Link
                 href={`/${walletId}/transakce/import/${importBatch.id}`}
-                className="rounded-full px-3 py-2 text-sm font-black text-primary transition-colors hover:bg-primary-subtle"
+                aria-label={`Pokračovat v kontrole importu ${importBatch.fileName}`}
+                className={cn(
+                  ITEM_STRETCHED_CLASS,
+                  "block break-words text-[15px] font-bold text-foreground md:text-base",
+                )}
               >
-                Pokračovat
+                {importBatch.fileName}
               </Link>
+
+              <p className="mt-0.5 text-sm font-medium text-foreground-muted">
+                Nahráno {dateFormatter.format(new Date(importBatch.createdAt))}{" "}
+                · {getRowCountLabel(importBatch.rowCount)}
+              </p>
             </div>
           </li>
         ))}

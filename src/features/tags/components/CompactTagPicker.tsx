@@ -80,10 +80,18 @@ export function CompactTagPicker({
             {...triggerProps}
             type="button"
             disabled={disabled}
-            className="inline-flex h-6 items-center gap-1 rounded-3xl bg-surface-subtle px-2 text-[11px] font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            title="Přidat nebo odebrat štítky"
+            aria-label="Přidat nebo odebrat štítky"
+            /*
+             * Štítky patří k hlavním úkolům importu (FE-27), proto je
+             * tlačítko šedý čip – je vidět, že na něj jde klepnout.
+             * Stejný text i se štítky: přidává se další, odebírá se
+             * křížkem na štítku nebo v nabídce.
+             */
+            className="inline-flex h-8 items-center gap-1 rounded-full bg-surface-subtle px-3 text-xs font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Plus size={10} aria-hidden="true" className="shrink-0" />
-            {selectedTags.length > 0 ? "Upravit" : "Přidat štítek"}
+            <Plus size={12} aria-hidden="true" className="shrink-0" />
+            Štítek
           </button>
         )}
       >

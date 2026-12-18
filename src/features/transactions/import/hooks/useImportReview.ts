@@ -49,7 +49,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const [statusFilter, setStatusFilter] = useState<ReviewStatusFilter>("all");
 
   const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -156,25 +155,13 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
         return false;
       }
 
-      if (categoryFilter && row.categoryId !== categoryFilter) {
-        return false;
-      }
-
       if (!matchesSearchText(searchableText, search)) {
         return false;
       }
 
       return true;
     });
-  }, [
-    rows,
-    typeFilter,
-    statusFilter,
-    search,
-    categoryFilter,
-    categoryById,
-    savingsGoalById,
-  ]);
+  }, [rows, typeFilter, statusFilter, search, categoryById, savingsGoalById]);
 
   const visibleRows = useMemo(
     () => filteredRows.slice(0, visibleCount),
@@ -388,22 +375,13 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     resetVisibleRows();
   };
 
-  const changeCategoryFilter = (value: string) => {
-    setCategoryFilter(value);
-    resetVisibleRows();
-  };
-
   const hasActiveFilters =
-    typeFilter !== "all" ||
-    statusFilter !== "all" ||
-    search.trim() !== "" ||
-    categoryFilter !== "";
+    typeFilter !== "all" || statusFilter !== "all" || search.trim() !== "";
 
   const resetFilters = () => {
     setTypeFilter("all");
     setStatusFilter("all");
     setSearch("");
-    setCategoryFilter("");
     resetVisibleRows();
   };
 
@@ -555,7 +533,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     typeFilter,
     statusFilter,
     search,
-    categoryFilter,
     hasActiveFilters,
 
     selectedRowIds,
@@ -589,7 +566,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     changeTypeFilter,
     toggleStatusFilter,
     changeSearch,
-    changeCategoryFilter,
     resetFilters,
 
     loadMoreRows,
