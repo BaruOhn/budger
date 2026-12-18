@@ -60,6 +60,14 @@ export function AppShell({
           data-app-main
           className={cn(
             "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto",
+            /*
+             * Bez „odpružení“ na okrajích: potažením za horní okraj
+             * prohlížeč obsah posunul dolů a nad fialovou hlavičkou
+             * odkryl bílé pozadí stránky – hlavička vypadala useknutě.
+             * Podklad `main` měnit nejde: bílé plátno obsahu je právě
+             * průhledný `main` nad pozadím stránky.
+             */
+            "overscroll-y-none",
             "pl-4 pt-5 md:pl-6 md:pt-8 lg:pl-8",
             "pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-12",
             /*
