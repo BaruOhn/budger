@@ -1,3 +1,5 @@
+import { THEME_COLORS } from "@/styles/theme-colors";
+
 /*
  * Barvy kategorií, štítků, peněženek a cílů jsou v databázi jako hex
  * z palety (`config/default-colors.json`). Paleta je pastelová, takže
@@ -9,7 +11,7 @@
 
 // Nejsvětlejší podklad, na kterém se barvy ve světlém motivu objevují
 // (karta `--surface`); na bílém pozadí je kontrast o něco vyšší.
-const LIGHT_THEME_SURFACE = "#f7f7fc";
+const LIGHT_THEME_SURFACE = THEME_COLORS.light.surface;
 
 const MIN_CONTRAST = 3;
 

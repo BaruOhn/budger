@@ -31,28 +31,6 @@ export type ChartThemeColors = Record<ChartThemeColorName, string> & {
   isLight: boolean;
 };
 
-const CHART_THEME_FALLBACKS: Record<ChartThemeColorName, string> = {
-  background: "#FFFFFF",
-
-  surface: "#F6F6FE",
-  surfaceSubtle: "#F1F1FF",
-  surfaceActive: "#E3E5F0",
-
-  foreground: "#1F1F25",
-  foregroundMuted: "#656565",
-
-  border: "#D9D9D9",
-
-  primary: "#6965A8",
-  secondary: "#C0BDEB",
-  accent: "#77BFA3",
-
-  info: "#769EDB",
-  success: "#A7D977",
-  warning: "#FCB965",
-  danger: "#FF686B",
-};
-
 const DATA_COLOR_VARIABLES = [
   "--data-1",
   "--data-2",
@@ -62,23 +40,12 @@ const DATA_COLOR_VARIABLES = [
   "--data-6",
 ] as const;
 
-const DATA_COLOR_FALLBACKS = [
-  "#D26075",
-  "#FA80A3",
-  "#FF8B94",
-  "#FFAAA5",
-  "#FFD3B6",
-  "#77BFA3",
-] as const;
-
-function readCssVariable(
-  styles: CSSStyleDeclaration,
-  variable: string,
-  fallback: string,
-): string {
-  const value = styles.getPropertyValue(variable).trim();
-
-  return value || fallback;
+/*
+ * Barvy grafů jsou jen tokeny z `globals.css` – žádné záložní hodnoty
+ * tu nejsou. Dřív je soubor měl opsané a po úpravě palety zastaraly.
+ */
+function readCssVariable(styles: CSSStyleDeclaration, variable: string) {
+  return styles.getPropertyValue(variable).trim();
 }
 
 export function readChartThemeColors(element: Element): ChartThemeColors {
@@ -87,16 +54,12 @@ export function readChartThemeColors(element: Element): ChartThemeColors {
   const semanticColors = Object.fromEntries(
     Object.entries(CHART_THEME_VARIABLES).map(([name, variable]) => [
       name,
-      readCssVariable(
-        styles,
-        variable,
-        CHART_THEME_FALLBACKS[name as ChartThemeColorName],
-      ),
+      readCssVariable(styles, variable),
     ]),
   ) as Record<ChartThemeColorName, string>;
 
-  const data = DATA_COLOR_VARIABLES.map((variable, index) =>
-    readCssVariable(styles, variable, DATA_COLOR_FALLBACKS[index]),
+  const data = DATA_COLOR_VARIABLES.map((variable) =>
+    readCssVariable(styles, variable),
   );
 
   // `color-scheme` nastavuje motiv v globals.css (light / dark).

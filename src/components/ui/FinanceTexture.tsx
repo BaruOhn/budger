@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { getDefaultColor } from "@/lib/defaultColors";
 import { cn } from "@/lib/utils";
 
 /*
@@ -35,13 +36,13 @@ const TILE_WIDTH = 264;
 const TILE_HEIGHT = 228;
 const ICON_SIZE = 22;
 
-const VIOLET = "#6965A8";
-const LAVENDER = "#8D88C9";
-const BLUE = "#769EDB";
-const TEAL = "#77BFA3";
-const AMBER = "#FCB965";
-const CORAL = "#FF8B94";
-const MAGENTA = "#B86AAE";
+const VIOLET = getDefaultColor("violet");
+const LAVENDER = getDefaultColor("lavender");
+const BLUE = getDefaultColor("blue");
+const TEAL = getDefaultColor("teal");
+const AMBER = getDefaultColor("amber");
+const CORAL = getDefaultColor("coral");
+const MAGENTA = getDefaultColor("magenta");
 
 // Rozmístění v dlaždici: posunuté řady, lehce natočené ikony.
 const TILE_ICONS: {

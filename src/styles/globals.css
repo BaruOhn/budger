@@ -58,8 +58,6 @@
 
   /* Accent */
   --color-accent: var(--accent);
-  --color-accent-subtle: var(--accent-subtle);
-  --color-accent-foreground: var(--accent-foreground);
 
   /* Structure and focus */
   --color-border: var(--border);
@@ -77,7 +75,6 @@
   --color-warning-subtle: var(--warning-subtle);
 
   --color-attention-subtle: var(--attention-subtle);
-  --color-attention-hover: var(--attention-hover);
   --color-attention-field: var(--attention-field);
   --color-attention-field-hover: var(--attention-field-hover);
   --color-attention-strong: var(--attention-strong);
@@ -175,8 +172,6 @@
 
   /* Accent */
   --accent: #377e65;
-  --accent-subtle: #e2f2eb;
-  --accent-foreground: #ffffff;
 
   /* Structure and focus */
   --border: #d9d9e2;
@@ -321,8 +316,6 @@
 
   /* Accent */
   --accent: #84dcc6;
-  --accent-subtle: #203b34;
-  --accent-foreground: #1f1f25;
 
   /* Structure and focus */
   --border: #4b4b55;

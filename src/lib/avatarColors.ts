@@ -1,6 +1,7 @@
 import { ActionError } from "@/lib/action-result";
 import { normalizeDefaultColor } from "@/lib/defaultColors";
 import { displayColor } from "@/lib/displayColor";
+import { THEME_COLORS } from "@/styles/theme-colors";
 
 /*
  * Barvy avatara (NEW-8 S1, rozhodnutí 31): pozadí i text vybere
@@ -18,8 +19,8 @@ export interface AvatarColors {
  * Jinde v aplikaci (kategorie, peněženky…) na výběr nejsou.
  */
 export const AVATAR_TEXT_EXTRA_COLORS = [
-  { value: "#1F1F25", name: "Tmavá" },
-  { value: "#F7F7FB", name: "Světlá" },
+  { value: THEME_COLORS.light.foreground, name: "Tmavá" },
+  { value: THEME_COLORS.dark.foreground, name: "Světlá" },
 ] as const;
 
 function normalizeAvatarTextColor(value: string | null): string | null {

@@ -110,7 +110,10 @@ export default function WalletInviteModal({
            */}
           <div
             aria-busy={state.kind === "loading"}
-            className="flex size-56 items-center justify-center rounded-3xl bg-white p-4"
+            className={cn(
+              "flex size-56 items-center justify-center rounded-3xl p-4",
+              state.kind === "ready" ? "bg-white" : "bg-surface-subtle",
+            )}
           >
             {state.kind === "ready" ? (
               <svg
@@ -120,10 +123,10 @@ export default function WalletInviteModal({
                 shapeRendering="crispEdges"
                 className="size-full"
               >
-                <path d={state.invite.qr.d} fill="#000" />
+                <path d={state.invite.qr.d} fill="black" />
               </svg>
             ) : (
-              <span className={cn(TEXT.text, "text-neutral-500")}>
+              <span className={cn(TEXT.text, "text-foreground-muted")}>
                 Připravuji pozvánku…
               </span>
             )}

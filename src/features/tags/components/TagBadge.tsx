@@ -130,7 +130,7 @@ export default function TagBadge({
   // Střed dírky ve špičce, ve svislém středu štítku.
   const holeX = HOLE_X * unit;
 
-  const mask = `radial-gradient(circle at ${holeX}px 50%, transparent ${hole}px, #000 ${hole + 0.5}px)`;
+  const mask = `radial-gradient(circle at ${holeX}px 50%, transparent ${hole}px, black ${hole + 0.5}px)`;
 
   const style: CSSProperties = {
     height,

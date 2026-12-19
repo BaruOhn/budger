@@ -1,5 +1,7 @@
 import nodemailer from "nodemailer";
 
+import { THEME_COLORS } from "@/styles/theme-colors";
+
 import {
   PASSWORD_RESET_TOKEN_TTL_MINUTES,
   type PasswordResetLink,
@@ -34,6 +36,35 @@ function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
   return url.toString();
 }
 
+/**
+ * Obsah e-mailu. Barvy jsou vložené přímo do stylů – poštovní klienti
+ * CSS proměnné ani třídy aplikace neznají. Používá světlý motiv.
+ */
+export function buildPasswordResetHtml(resetLink: string): string {
+  const colors = THEME_COLORS.light;
+
+  return `
+  <div style="font-family: sans-serif; color: ${colors.foreground}; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h2>Obnova hesla k účtu Budger</h2>
+    <p>Ahoj,</p>
+    <p>požádal/a jsi o resetování hesla v Budgerovi. Kliknutím na tlačítko níže si můžeš nastavit nové heslo:</p>
+
+    <div style="margin: 30px 0;">
+      <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: ${colors.primary}; color: ${colors["primary-foreground"]}; text-decoration: none; border-radius: 24px; font-weight: bold;">Resetovat heslo</a>
+    </div>
+
+    <p style="font-size: 14px;">Pokud ti tlačítko nefunguje, zkopíruj tento odkaz do vyhledávacího okna prohlížeče:</p>
+    <p style="font-size: 14px; word-break: break-all; color: ${colors["foreground-muted"]};">${resetLink}</p>
+
+    <hr style="border: none; border-top: 1px solid ${colors.border}; margin: 30px 0;" />
+
+    <p style="font-size: 12px; color: ${colors["foreground-muted"]};">
+      Tento odkaz je platný ${PASSWORD_RESET_TOKEN_TTL_MINUTES} minut a lze ho použít jen jednou. Pokud jsi o změnu hesla nežádal, můžeš tento e-mail bezpečně ignorovat. Tvé stávající heslo zůstane nezměněno.
+    </p>
+  </div>
+  `;
+}
+
 export async function sendPasswordResetEmail(
   email: string,
   link: PasswordResetLink,
@@ -52,25 +83,6 @@ export async function sendPasswordResetEmail(
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject: "Obnova zapomenutého hesla",
-    html: `
-      <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h2 style="color: #000;">Obnova hesla k účtu Budger</h2>
-        <p>Ahoj,</p>
-        <p>požádal/a jsi o resetování hesla v Budgerovi. Kliknutím na tlačítko níže si můžeš nastavit nové heslo:</p>
-
-        <div style="margin: 30px 0;">
-          <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: #000; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">Resetovat heslo</a>
-        </div>
-
-        <p style="font-size: 14px;">Pokud ti tlačítko nefunguje, zkopíruj tento odkaz do vyhledávacího okna prohlížeče:</p>
-        <p style="font-size: 14px; word-break: break-all; color: #666;">${resetLink}</p>
-
-        <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;" />
-
-        <p style="font-size: 12px; color: #888;">
-          Tento odkaz je platný ${PASSWORD_RESET_TOKEN_TTL_MINUTES} minut a lze ho použít jen jednou. Pokud jsi o změnu hesla nežádal, můžeš tento e-mail bezpečně ignorovat. Tvé stávající heslo zůstane nezměněno.
-        </p>
-      </div>
-    `,
+    html: buildPasswordResetHtml(resetLink),
   });
 }
