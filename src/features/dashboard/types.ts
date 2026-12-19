@@ -18,6 +18,9 @@ export interface DashboardSummary {
   // Volné peníze peněženky za celou dobu (bez peněz ve spoření).
   walletBalance: number;
 
+  // Z čeho se zůstatek skládá (výpočet v nápovědě „?“), za celou dobu.
+  walletTotals: { openingBalance: number; income: number; expenses: number };
+
   // Peníze ve všech cílech spoření (SAV-5): vklady − výběry za celou dobu.
   savingsTotal: number;
 

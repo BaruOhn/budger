@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
+import TermHelp from "@/features/glossary/components/TermHelp";
 import { TEXT } from "@/components/ui/typography";
 import ProgressBar from "@/components/ui/ProgressBar";
 import {
@@ -20,6 +21,42 @@ import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
 } from "./cardLink";
+
+/*
+ * Z čeho se skládá zůstatek (nápověda „?“). Počáteční zůstatek a spoření
+ * jen když je peněženka má – nulové řádky by výpočet jen prodlužovaly.
+ */
+function walletCalculation(data: DashboardSummary) {
+  const { openingBalance, income, expenses } = data.walletTotals;
+
+  // Záporná částka s pravým minus, kladný stav bez znaménka.
+  const formatBalance = (value: number) =>
+    value < 0 ? formatSignedCurrency(value) : formatCurrency(value);
+
+  const rows = [
+    { label: "Příjmy celkem", value: formatSignedCurrency(income) },
+    { label: "Výdaje celkem", value: formatSignedCurrency(-expenses) },
+  ];
+
+  if (openingBalance !== 0) {
+    rows.unshift({
+      label: "Počáteční zůstatek",
+      value: formatBalance(openingBalance),
+    });
+  }
+
+  if (data.savingsTotal > 0) {
+    rows.push({
+      label: "Ve spoření",
+      value: formatSignedCurrency(-data.savingsTotal),
+    });
+  }
+
+  return [
+    ...rows,
+    { label: "Zůstatek", value: formatBalance(data.walletBalance) },
+  ];
+}
 
 /**
  * Příjmy, výdaje a bilance měsíce v jedné kartě.
@@ -51,7 +88,18 @@ export function MonthSummary({
       className={cn(DASHBOARD_LINKED_CARD_CLASS, "flex flex-col")}
     >
       <div className="flex items-start justify-between gap-4">
-        <p className={TEXT.label}>Bilance měsíce</p>
+        <div className="flex items-center gap-1.5">
+          <p className={TEXT.label}>Bilance měsíce</p>
+
+          <TermHelp
+            term="balance"
+            calculation={[
+              { label: "Příjmy", value: formatCurrency(data.income) },
+              { label: "Výdaje", value: formatSignedCurrency(-data.expenses) },
+              { label: "Bilance", value: formatSignedCurrency(data.balance) },
+            ]}
+          />
+        </div>
 
         <DashboardCardDetailLink
           href={`/${walletId}/transakce?month=${monthKey}`}
@@ -144,10 +192,22 @@ export function MonthSummary({
           )}
         >
           <span className="flex items-center gap-1.5">
-            <WalletIcon size={16} aria-hidden="true" />
-            Zůstatek peněženky
-            {/* U minulého měsíce ke konci měsíce (H4). */}
-            {data.balanceAsOf && ` k ${data.balanceAsOf}`}
+            <WalletIcon size={16} aria-hidden="true" className="shrink-0" />
+
+            {/*
+             * Poslední slovo (u minulého měsíce datum, H4) a „?“ drží
+             * pohromadě, zalomí se jen před nimi.
+             */}
+            <span>
+              {data.balanceAsOf ? "Zůstatek peněženky" : "Zůstatek"}{" "}
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                {data.balanceAsOf ? `k ${data.balanceAsOf}` : "peněženky"}
+                <TermHelp
+                  term="walletBalance"
+                  calculation={walletCalculation(data)}
+                />
+              </span>
+            </span>
           </span>
 
           <span
@@ -175,7 +235,7 @@ export function MonthSummary({
             )}
           >
             <span className="flex items-center gap-1.5">
-              <PiggyBank size={16} aria-hidden="true" />
+              <PiggyBank size={16} aria-hidden="true" className="shrink-0" />
               Ve spoření
               {data.balanceAsOf && ` k ${data.balanceAsOf}`}
             </span>

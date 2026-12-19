@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -9,6 +9,7 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import Card, { type CardTone } from "@/components/ui/Card";
+import TermHelp from "@/features/glossary/components/TermHelp";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
@@ -145,6 +146,22 @@ export default function HistoryClientPage({
 
           <SummaryCard
             label="Bilance"
+            help={
+              <TermHelp
+                term="balance"
+                calculation={[
+                  { label: "Příjmy", value: formatCurrency(summary.income) },
+                  {
+                    label: "Výdaje",
+                    value: formatSignedCurrency(-summary.expenses),
+                  },
+                  {
+                    label: "Bilance",
+                    value: formatSignedCurrency(summary.balance),
+                  },
+                ]}
+              />
+            }
             tone="primary"
             value={formatSignedCurrency(summary.balance)}
             valueClassName={summary.balance < 0 ? "text-danger" : undefined}
@@ -262,6 +279,7 @@ const CHANGE_ICONS = {
  */
 function SummaryCard({
   label,
+  help,
   tone,
   value,
   valueClassName,
@@ -269,6 +287,9 @@ function SummaryCard({
   change,
 }: {
   label: string;
+
+  // Nápověda „?“ vedle štítku.
+  help?: ReactNode;
   tone: CardTone;
   value: string;
   valueClassName?: string;
@@ -279,7 +300,10 @@ function SummaryCard({
 
   return (
     <Card tone={tone}>
-      <p className={TEXT.label}>{label}</p>
+      <div className="flex items-center gap-1.5">
+        <p className={TEXT.label}>{label}</p>
+        {help}
+      </div>
 
       <p
         className={cn(

@@ -263,6 +263,10 @@ export async function getDashboardData({
     toTotals(monthTotals).map((total) => [total.type, total.amount]),
   );
 
+  const walletByType = new Map(
+    toTotals(walletTotals).map((total) => [total.type, total.amount]),
+  );
+
   const totalIncome = monthByType.get("income") ?? 0;
   const totalExpenses = monthByType.get("expense") ?? 0;
 
@@ -392,6 +396,12 @@ export async function getDashboardData({
               toTotals(walletTotals),
               new Map([[walletId, toNumber(wallet.openingBalance)]]),
             ).get(walletId) ?? 0,
+
+          walletTotals: {
+            openingBalance: toNumber(wallet.openingBalance),
+            income: walletByType.get("income") ?? 0,
+            expenses: walletByType.get("expense") ?? 0,
+          },
 
           /*
            * Ve spoření za celou dobu: ze stejných součtů jako zůstatek.

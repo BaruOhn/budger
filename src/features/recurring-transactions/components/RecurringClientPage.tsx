@@ -13,6 +13,7 @@ import { PageActionButton } from "@/components/ui/PageActions";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
+import TermHelp from "@/features/glossary/components/TermHelp";
 
 import RecurringRow, { type RecurringRowAction } from "./RecurringRow";
 
@@ -222,6 +223,7 @@ export default function RecurringClientPage({
       {/* Záložka stránky Transakce (rozhodnutí 16) s akcí v hlavičce. */}
       <TransactionsPageHeader
         walletId={walletId}
+        tabsHelp={<TermHelp term="recurringPayment" iconSize={18} />}
         actions={
           <PageActionButton icon={Plus} onClick={openAdd}>
             Nová pravidelná platba

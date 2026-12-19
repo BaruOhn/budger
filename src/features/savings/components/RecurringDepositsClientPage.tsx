@@ -29,6 +29,7 @@ import type {
 
 import RecurringDepositModal from "./RecurringDepositModal";
 import SavingsPageHeader from "./SavingsPageHeader";
+import TermHelp from "@/features/glossary/components/TermHelp";
 
 const STATUS_GROUPS = [
   { status: "ACTIVE" as const, title: "Aktivní" },
@@ -170,6 +171,7 @@ export default function RecurringDepositsClientPage({
     <>
       <SavingsPageHeader
         walletId={walletId}
+        tabsHelp={<TermHelp term="recurringDeposit" iconSize={18} />}
         goalNames={data.goals.map((goal) => goal.name)}
         actions={
           hasGoals && (

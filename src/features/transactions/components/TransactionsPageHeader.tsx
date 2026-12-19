@@ -16,6 +16,7 @@ export default function TransactionsPageHeader({
   walletId,
   titleMonth,
   tabsAddon,
+  tabsHelp,
   actions,
 }: {
   walletId: string;
@@ -28,6 +29,9 @@ export default function TransactionsPageHeader({
 
   // Obsah vpravo na řádku se záložkami (pole Hledat u záložky Pohyby).
   tabsAddon?: ReactNode;
+
+  // Nápověda „?“ hned za záložkami (co je pravidelná platba).
+  tabsHelp?: ReactNode;
 }) {
   const base = `/${walletId}/transakce`;
 
@@ -55,13 +59,17 @@ export default function TransactionsPageHeader({
     >
       {/* Na řádku se záložkami případně pole Hledat (záložka Pohyby). */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <PageTabs
-          label="Sekce transakcí"
-          tabs={[
-            { href: base, label: "Pohyby" },
-            { href: `${base}/pravidelne`, label: "Pravidelné platby" },
-          ]}
-        />
+        <div className="flex min-w-0 items-center gap-3">
+          <PageTabs
+            label="Sekce transakcí"
+            tabs={[
+              { href: base, label: "Pohyby" },
+              { href: `${base}/pravidelne`, label: "Pravidelné platby" },
+            ]}
+          />
+
+          {tabsHelp}
+        </div>
 
         {tabsAddon}
       </div>

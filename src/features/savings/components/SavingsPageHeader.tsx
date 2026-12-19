@@ -15,6 +15,7 @@ export default function SavingsPageHeader({
   walletId,
   goalNames,
   actions,
+  tabsHelp,
   children,
 }: {
   walletId: string;
@@ -24,6 +25,9 @@ export default function SavingsPageHeader({
 
   // Hlavní akce záložky (nový cíl a vklad, nový pravidelný vklad).
   actions?: ReactNode;
+
+  // Nápověda „?“ hned za záložkami (co je pravidelný vklad).
+  tabsHelp?: ReactNode;
 
   // Obsah pod záložkami (souhrn naspořených peněz u záložky Cíle).
   children?: ReactNode;
@@ -42,13 +46,17 @@ export default function SavingsPageHeader({
       }
     >
       <div className="flex flex-col gap-4">
-        <PageTabs
-          label="Sekce spoření"
-          tabs={[
-            { href: base, label: "Cíle" },
-            { href: `${base}/pravidelne`, label: "Pravidelné vklady" },
-          ]}
-        />
+        <div className="flex min-w-0 items-center gap-3">
+          <PageTabs
+            label="Sekce spoření"
+            tabs={[
+              { href: base, label: "Cíle" },
+              { href: `${base}/pravidelne`, label: "Pravidelné vklady" },
+            ]}
+          />
+
+          {tabsHelp}
+        </div>
 
         {children}
       </div>
