@@ -1,6 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Indikátor načítání pro soubory loading.tsx.
@@ -16,7 +17,7 @@ export default function PageLoader({ className }: { className?: string }) {
     >
       <LoaderCircle size={32} className="animate-spin text-primary" />
 
-      <p className="text-sm font-bold">Načítám…</p>
+      <p className={TEXT.text}>Načítám…</p>
     </div>
   );
 }

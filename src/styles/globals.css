@@ -423,7 +423,8 @@
   }
 
   body {
-    @apply min-h-dvh bg-background text-foreground antialiased;
+    /* Tloušťka textu bez vlastního stylu (viz `typography.ts`). */
+    @apply min-h-dvh bg-background text-foreground antialiased font-semibold;
 
     font-family: var(--font-nunito), sans-serif;
   }

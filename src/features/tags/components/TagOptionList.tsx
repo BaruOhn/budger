@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 
 import TagBadge, { TAG_FOCUS_CLASS } from "./TagBadge";
+import { TEXT } from "@/components/ui/typography";
 
 export interface TagOption {
   id: string;
@@ -28,7 +29,7 @@ export default function TagOptionList({
 }) {
   if (tags.length === 0) {
     return (
-      <p className="text-sm font-medium text-foreground-muted">
+      <p className={cn(TEXT.text, "text-foreground-muted")}>
         V peněžence zatím nejsou žádné aktivní štítky.
       </p>
     );
@@ -62,9 +63,7 @@ export default function TagOptionList({
               />
 
               {tag.archived && (
-                <span className="px-2 text-[9px] font-black uppercase tracking-wider text-foreground-muted">
-                  Archivováno
-                </span>
+                <span className={cn(TEXT.label, "px-2")}>Archivováno</span>
               )}
             </span>
           </button>

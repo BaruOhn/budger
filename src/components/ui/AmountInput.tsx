@@ -19,7 +19,7 @@ interface AmountInputProps extends Omit<
  * Pole pro zadání částky. Je textové, takže přijme desetinnou čárku
  * i tečku; `inputMode="decimal"` na mobilu otevře číselnou klávesnici.
  *
- * Velikost písma určuje volající přes `className` (např. `text-3xl`).
+ * Velikost písma určuje volající přes `className` (např. `TEXT.display`).
  */
 export default function AmountInput({
   value,

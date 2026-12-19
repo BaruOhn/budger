@@ -498,11 +498,10 @@ export default function RecurringModal({
           <Button
             key="submit"
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending || actionPending}
-            className="h-16 w-full text-lg"
           >
             {isPending
               ? "Ukládám..."
@@ -514,10 +513,9 @@ export default function RecurringModal({
           <Button
             key="done"
             variant="primary"
-            size="lg"
+            size="xl"
             type="button"
             onClick={subView.back}
-            className="h-16 w-full text-lg"
           >
             Hotovo
           </Button>

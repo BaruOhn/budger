@@ -4,6 +4,7 @@ import { DEFAULT_COLORS } from "@/lib/defaultColors";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 import { getColorName } from "@/lib/colorNames";
+import { TEXT } from "@/components/ui/typography";
 
 interface ColorPickerProps {
   value: string;
@@ -49,7 +50,8 @@ export function ColorPicker({
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
       <legend
         className={cn(
-          "text-sm font-extrabold text-foreground-muted",
+          TEXT.strong,
+          "text-foreground-muted",
           legendHidden && "sr-only",
         )}
       >

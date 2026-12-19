@@ -88,7 +88,12 @@ export default function BudgerEmptyState({
 
       <Heading className={TEXT.title}>{title}</Heading>
 
-      <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
+      <p
+        className={cn(
+          TEXT.text,
+          "mt-2 max-w-sm leading-relaxed text-foreground-muted",
+        )}
+      >
         {description}
       </p>
 

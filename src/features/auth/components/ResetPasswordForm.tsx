@@ -13,6 +13,8 @@ import InlineAlert from "@/components/ui/InlineAlert";
 
 import { resetPassword } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
 
@@ -58,11 +60,9 @@ export default function ResetPasswordForm({
     <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
       <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
         <div className="text-center">
-          <h1 className="text-3xl font-black tracking-tight text-foreground">
-            Nové heslo
-          </h1>
+          <h1 className={cn(TEXT.title, "text-foreground")}>Nové heslo</h1>
 
-          <p className="mt-2 font-medium text-foreground-muted">
+          <p className={cn(TEXT.text, "mt-2 text-foreground-muted")}>
             Zadej své nové silné heslo.
           </p>
         </div>
@@ -89,10 +89,9 @@ export default function ResetPasswordForm({
 
           <Button
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             disabled={isLoading || message?.type === "success"}
-            className="h-16 text-lg"
           >
             {isLoading
               ? "Ukládám..."
@@ -102,7 +101,7 @@ export default function ResetPasswordForm({
           </Button>
         </form>
 
-        <p className="text-center text-sm font-bold text-foreground-muted">
+        <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
           <Link
             href="/login"
             className="text-primary transition-colors hover:text-primary-hover hover:underline"

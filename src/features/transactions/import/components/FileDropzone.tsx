@@ -83,7 +83,10 @@ export default function FileDropzone({
 
             <p
               id="dropzone-disabled-reason"
-              className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted"
+              className={cn(
+                TEXT.text,
+                "mt-2 max-w-md leading-relaxed text-foreground-muted",
+              )}
             >
               Každá banka exportuje transakce v jiném formátu. Podle vybrané
               banky Budger pozná, jak soubor přečíst.
@@ -91,7 +94,7 @@ export default function FileDropzone({
           </>
         ) : file ? (
           <>
-            <p className="mb-4 text-sm font-bold text-foreground-muted">
+            <p className={cn(TEXT.text, "mb-4 text-foreground-muted")}>
               Soubor připraven k importu
             </p>
 
@@ -114,7 +117,9 @@ export default function FileDropzone({
                 <FileText size={18} />
               </div>
 
-              <span className="min-w-0 truncate font-bold text-foreground">
+              <span
+                className={cn(TEXT.item, "min-w-0 truncate text-foreground")}
+              >
                 {file.name}
               </span>
 
@@ -152,7 +157,12 @@ export default function FileDropzone({
           <>
             <h3 className={TEXT.heading}>Přetáhni nebo vyber CSV soubor</h3>
 
-            <p className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted">
+            <p
+              className={cn(
+                TEXT.text,
+                "mt-2 max-w-md leading-relaxed text-foreground-muted",
+              )}
+            >
               Nahraj CSV soubor ve formátu{" "}
               <span className="font-black text-foreground">
                 {bankName || "vybrané banky"}

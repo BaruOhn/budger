@@ -102,14 +102,10 @@ export default function CategoryIconPickerView({
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Hledat ikonu"
             aria-label="Hledat ikonu kategorie"
-            className="
-              min-w-0 flex-1
-              bg-transparent
-              text-sm font-bold
-              text-foreground
-              outline-none
-              placeholder:text-foreground-disabled
-            "
+            className={cn(
+              TEXT.strong,
+              "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-foreground-disabled",
+            )}
           />
         </div>
       </div>

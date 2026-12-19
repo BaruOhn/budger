@@ -13,6 +13,8 @@ import {
   createWalletInvite,
   type CreatedWalletInvite,
 } from "../invite-actions";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 type InviteState =
   | { kind: "loading" }
@@ -84,13 +86,7 @@ export default function WalletInviteModal({
       title="Pozvat do peněženky"
       size="sm"
       footer={
-        <Button
-          variant="primary"
-          size="lg"
-          type="button"
-          onClick={onClose}
-          className="h-16 w-full text-lg"
-        >
+        <Button variant="primary" size="xl" type="button" onClick={onClose}>
           Hotovo
         </Button>
       }
@@ -101,7 +97,7 @@ export default function WalletInviteModal({
         </InlineAlert>
       ) : (
         <div className="flex flex-col items-center gap-5 text-center">
-          <p className="text-sm font-medium text-foreground-muted">
+          <p className={cn(TEXT.text, "text-foreground-muted")}>
             Kdo naskenuje QR kód telefonem (nebo otevře odkaz), může v peněžence{" "}
             <strong className="text-foreground">{walletName}</strong> číst i
             zapisovat.
@@ -127,7 +123,7 @@ export default function WalletInviteModal({
                 <path d={state.invite.qr.d} fill="#000" />
               </svg>
             ) : (
-              <span className="text-sm font-bold text-neutral-500">
+              <span className={cn(TEXT.text, "text-neutral-500")}>
                 Připravuji pozvánku…
               </span>
             )}
@@ -142,7 +138,10 @@ export default function WalletInviteModal({
                   value={state.invite.url}
                   aria-label="Odkaz pozvánky"
                   onFocus={(event) => event.currentTarget.select()}
-                  className="h-11 min-w-0 flex-1 rounded-2xl bg-surface-subtle px-3 text-sm font-semibold text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className={cn(
+                    TEXT.text,
+                    "h-11 min-w-0 flex-1 rounded-2xl bg-surface-subtle px-3 text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                  )}
                 />
 
                 <Button
@@ -160,10 +159,7 @@ export default function WalletInviteModal({
                 </Button>
               </div>
 
-              <p
-                aria-live="polite"
-                className="text-xs font-semibold text-foreground-muted"
-              >
+              <p aria-live="polite" className={TEXT.caption}>
                 Pozvánka platí pro jednoho člověka do{" "}
                 {expiryFormat.format(new Date(state.invite.expiresAt))}. Pro
                 dalšího člena vytvoř novou.

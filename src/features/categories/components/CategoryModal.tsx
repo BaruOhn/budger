@@ -33,6 +33,8 @@ import {
 import type { Category, TransactionType } from "../types";
 
 import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -232,11 +234,10 @@ export default function CategoryModal({
         subView.isForm ? (
           <Button
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending}
-            className="h-16 w-full text-lg"
           >
             {isPending
               ? "Ukládám..."
@@ -283,14 +284,7 @@ export default function CategoryModal({
           />
 
           {typeIsLocked && (
-            <p
-              className="
-              -mt-4
-              text-xs font-medium
-              leading-relaxed
-              text-foreground-muted
-            "
-            >
+            <p className={cn(TEXT.caption, "-mt-4 leading-relaxed")}>
               Typ kategorie už nelze změnit, protože je používaná v existujících
               záznamech.
             </p>

@@ -6,6 +6,7 @@ import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { BudgetCategoryDetail } from "../types";
 import { getBudgetRemainingLabel } from "../budgetRemainingLabel";
+import { TEXT } from "@/components/ui/typography";
 
 export default function BudgetCategoryItem({
   category,
@@ -24,7 +25,7 @@ export default function BudgetCategoryItem({
       <CategoryIcon icon={category.icon} color={category.color} size={40} />
 
       <div className="min-w-0">
-        <p className="break-words font-extrabold text-foreground">
+        <p className={cn(TEXT.item, "break-words text-foreground")}>
           {category.name}
         </p>
 
@@ -36,13 +37,13 @@ export default function BudgetCategoryItem({
       </div>
 
       <div className="shrink-0 text-right">
-        <p className="font-black text-foreground">
+        <p className={cn(TEXT.item, "text-foreground")}>
           {formatCurrency(category.spent)}
         </p>
 
         <p
           className={cn(
-            "text-xs font-bold",
+            TEXT.caption,
             remainingLabel.isOver ? "text-danger" : "text-foreground-muted",
           )}
         >

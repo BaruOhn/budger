@@ -1,4 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 export default function SuggestionButton({
   label,
@@ -23,7 +25,7 @@ export default function SuggestionButton({
       `}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-bold leading-relaxed text-foreground">
+        <span className={cn(TEXT.text, "leading-relaxed text-foreground")}>
           {label}
         </span>
 

@@ -151,7 +151,12 @@ function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
           <p className={cn(TEXT.strong, "break-words")}>{category.name}</p>
 
           <p className={cn(TEXT.text, "text-foreground-muted shrink-0")}>
-            <span className={cn(TEXT.strong, isOver && "text-danger")}>
+            <span
+              className={cn(
+                TEXT.strong,
+                isOver ? "text-danger" : "text-foreground",
+              )}
+            >
               {formatCurrency(category.spentAmount)}
             </span>{" "}
             / {formatCurrency(category.limitAmount)}

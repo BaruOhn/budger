@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 export interface PageTab {
   href: string;
@@ -38,7 +39,8 @@ export default function PageTabs({
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "block whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
+                  TEXT.strong,
+                  "block whitespace-nowrap rounded-full px-4 py-1.5 transition-colors",
                   isActive
                     ? "bg-surface text-foreground shadow-sm"
                     : "text-foreground-muted hover:text-foreground",

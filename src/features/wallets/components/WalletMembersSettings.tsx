@@ -26,11 +26,14 @@ import {
   transferWalletOwnership,
 } from "../member-actions";
 import type { WalletMemberView, WalletMembersData } from "../members";
+import { TEXT } from "@/components/ui/typography";
 
 const ROLE_LABELS = { OWNER: "Vlastník", MEMBER: "Člen" } as const;
 
-const BADGE_CLASS =
-  "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold";
+const BADGE_CLASS = cn(
+  TEXT.caption,
+  "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-bold",
+);
 
 // Kulaté tlačítko akce v řádku – stejné jako akce v hlavičce okna.
 const ROW_ACTION_CLASS = cn(
@@ -223,7 +226,7 @@ export default function WalletMembersSettings({
                 />
 
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-[15px] md:text-base font-bold text-foreground">
+                  <p className={cn(TEXT.item, "break-words text-foreground")}>
                     {memberLabel(member)}
                     {member.isCurrentUser && (
                       <span className="font-semibold text-foreground-muted">
@@ -235,7 +238,12 @@ export default function WalletMembersSettings({
 
                   {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
                   {member.name && member.email && (
-                    <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
+                    <p
+                      className={cn(
+                        TEXT.text,
+                        "mt-0.5 break-words text-foreground-muted",
+                      )}
+                    >
                       {member.email}
                     </p>
                   )}
@@ -292,7 +300,8 @@ export default function WalletMembersSettings({
           {isOwner && otherMembers.length === 0 && (
             <p
               className={cn(
-                "mt-3 text-sm font-medium text-foreground-muted",
+                TEXT.text,
+                "mt-3 text-foreground-muted",
                 PAGE_GUTTER_RIGHT,
               )}
             >
@@ -315,7 +324,7 @@ export default function WalletMembersSettings({
               as="div"
               className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <p className="text-sm font-medium text-foreground-muted">
+              <p className={cn(TEXT.text, "text-foreground-muted")}>
                 Po odchodu peněženku ani její data neuvidíš. Tvoje záznamy v ní
                 ostatním členům zůstanou.
               </p>

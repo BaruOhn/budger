@@ -13,6 +13,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
 
 import { changePassword } from "../actions";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 export default function ChangePasswordForm({
   cardEdge = "bleed",
@@ -87,10 +89,10 @@ export default function ChangePasswordForm({
         <div className="mt-6 flex min-h-12 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p
             aria-live="polite"
-            className="min-h-6 text-sm font-bold text-danger"
+            className={cn(TEXT.text, "min-h-6 text-danger")}
           >
             {error ?? (
-              <span className="font-medium text-foreground-muted">
+              <span className="text-foreground-muted">
                 Po změně hesla se odhlásíš ze všech zařízení.
               </span>
             )}

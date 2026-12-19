@@ -166,7 +166,8 @@ export function FirstSteps({
                  */}
                 <span
                   className={cn(
-                    "relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-full text-xs font-bold",
+                    TEXT.caption,
+                    "font-bold relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-full",
                     "@[40rem]/steps:col-start-2",
                     step.done
                       ? "bg-primary-subtle text-primary"

@@ -74,7 +74,12 @@ export default function BudgetListItem({
            * odznak proto přepne na `badge-hover` a nesplyne.
            */}
           {budget.pinned && (
-            <p className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-bold text-primary transition-colors group-hover:bg-badge-hover group-hover:text-badge-hover-primary">
+            <p
+              className={cn(
+                TEXT.caption,
+                "font-bold inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-primary transition-colors group-hover:bg-badge-hover group-hover:text-badge-hover-primary",
+              )}
+            >
               <Pin size={12} aria-hidden="true" />
               Na Přehledu
             </p>
@@ -85,11 +90,11 @@ export default function BudgetListItem({
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <p className="flex flex-wrap items-baseline gap-x-2">
             {/* Velké číslo je utracená částka, ne zbývající (FE-20). */}
-            <span className="text-2xl font-black tracking-tight text-foreground md:text-3xl">
+            <span className={cn(TEXT.title, "text-foreground")}>
               {formatCurrency(budget.spentAmount)}
             </span>
 
-            <span className="text-sm font-bold text-foreground-muted">
+            <span className={cn(TEXT.text, "text-foreground-muted")}>
               utraceno z {formatCurrency(budget.totalAmount)}
               <span className="sr-only"> ({progress} %)</span>
             </span>
@@ -98,7 +103,8 @@ export default function BudgetListItem({
           {/* Červená jen pro problém (rozhodnutí 19): překročený limit. */}
           <p
             className={cn(
-              "text-sm font-black first-letter:uppercase",
+              TEXT.strong,
+              "first-letter:uppercase",
               remaining.isOver ? "text-danger" : "text-foreground",
             )}
           >
@@ -115,13 +121,13 @@ export default function BudgetListItem({
         />
 
         {dailyAllowance && (
-          <p className="text-sm font-bold text-foreground-muted">
+          <p className={cn(TEXT.text, "text-foreground-muted")}>
             {dailyAllowance}
           </p>
         )}
 
         {budget.note && (
-          <p className="text-sm font-bold italic text-foreground-muted">
+          <p className={cn(TEXT.text, "italic text-foreground-muted")}>
             {budget.note}
           </p>
         )}

@@ -1,5 +1,6 @@
 import Checkbox from "@/components/ui/Checkbox";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 interface SelectAllRowsProps {
   // Počet zobrazených řádků, které jde vybrat (zařazené do importu).
@@ -36,7 +37,8 @@ export function SelectAllRows({
           : "Vybrat všechny zobrazené transakce"
       }
       className={cn(
-        "flex h-9 w-fit shrink-0 items-center gap-2 text-xs font-bold text-foreground-muted",
+        TEXT.caption,
+        "flex h-9 w-fit shrink-0 items-center gap-2",
         disabled
           ? "cursor-not-allowed opacity-50"
           : "cursor-pointer hover:text-foreground",

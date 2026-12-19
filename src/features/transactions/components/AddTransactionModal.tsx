@@ -43,6 +43,8 @@ import { createTransaction, updateTransaction } from "../actions";
 import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
 
 import InlineAlert from "@/components/ui/InlineAlert";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 interface TransactionFormErrors {
   amount?: string;
@@ -505,11 +507,10 @@ export default function AddTransactionModal({
           <Button
             key="submit"
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending}
-            className="h-16 w-full text-lg"
           >
             {isPending
               ? "Ukládám..."
@@ -521,10 +522,9 @@ export default function AddTransactionModal({
           <Button
             key="done"
             variant="primary"
-            size="lg"
+            size="xl"
             type="button"
             onClick={subView.back}
-            className="h-16 w-full text-lg"
           >
             Hotovo
           </Button>
@@ -602,7 +602,7 @@ export default function AddTransactionModal({
 
           {currentArchivedCategory &&
             categoryId === currentArchivedCategory.value && (
-              <p className="-mt-6 text-xs font-medium text-foreground-muted">
+              <p className={cn(TEXT.caption, "-mt-6")}>
                 Tato kategorie je archivovaná. U historické transakce ji můžeš
                 ponechat, ale nelze ji přiřadit nové transakci.
               </p>

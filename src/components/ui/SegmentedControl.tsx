@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 export interface SegmentedOption<T extends string> {
@@ -75,11 +76,11 @@ export default function SegmentedControl<T extends string>({
             aria-label={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center justify-center rounded-full font-bold transition-[background-color,color,box-shadow]",
+              "inline-flex items-center justify-center rounded-full transition-[background-color,color,box-shadow]",
               isSmall
-                ? "whitespace-nowrap px-3 text-xs"
+                ? [TEXT.caption, "whitespace-nowrap px-3 font-bold"]
                 : [
-                    "text-sm",
+                    TEXT.strong,
                     fullWidth
                       ? "flex-1 py-2.5"
                       : option.ariaLabel

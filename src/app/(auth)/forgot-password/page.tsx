@@ -10,6 +10,8 @@ import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { requestPasswordReset } from "@/features/auth/actions";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
 
@@ -41,11 +43,16 @@ export default function ForgotPasswordPage() {
     <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
       <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
         <div className="text-center">
-          <h1 className="text-3xl font-black tracking-tight text-foreground">
+          <h1 className={cn(TEXT.title, "text-foreground")}>
             Zapomenuté heslo
           </h1>
 
-          <p className="mt-2 font-medium leading-relaxed text-foreground-muted">
+          <p
+            className={cn(
+              TEXT.text,
+              "mt-2 leading-relaxed text-foreground-muted",
+            )}
+          >
             Zadej svůj e-mail a my ti pošleme odkaz pro vytvoření nového hesla.
           </p>
         </div>
@@ -68,16 +75,15 @@ export default function ForgotPasswordPage() {
 
           <Button
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             disabled={isLoading}
-            className="h-16 text-lg"
           >
             {isLoading ? "Odesílám..." : "Odeslat odkaz"}
           </Button>
         </form>
 
-        <p className="text-center text-sm font-bold text-foreground-muted">
+        <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
           Heslo si pamatuješ?{" "}
           <Link
             href="/login"

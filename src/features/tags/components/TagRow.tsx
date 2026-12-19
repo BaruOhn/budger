@@ -5,6 +5,7 @@ import type { Tag } from "../types";
 import { describeTagUsage } from "../tagUsage";
 
 import TagIcon from "./TagIcon";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Řádek štítku (rozhodnutí 27): klik kamkoli otevře štítek – aktivní
@@ -41,7 +42,8 @@ export default function TagRow({
           }
           className={cn(
             ITEM_STRETCHED_CLASS,
-            "block max-w-full break-words text-left text-[15px] md:text-base font-bold",
+            TEXT.item,
+            "block max-w-full break-words text-left",
             tag.archived ? "text-foreground-muted" : "text-foreground",
           )}
         >
@@ -49,7 +51,9 @@ export default function TagRow({
         </button>
 
         {/* Kolik transakcí ho používá (N1). */}
-        <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
+        <p
+          className={cn(TEXT.text, "mt-0.5 break-words text-foreground-muted")}
+        >
           {describeTagUsage(tag.usage)}
         </p>
       </div>

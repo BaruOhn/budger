@@ -19,6 +19,7 @@ import {
 } from "@/lib/calendar";
 import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 // Klávesa → posun zaměřeného dne (vzor „date picker“ z WAI-ARIA APG).
 function getKeyTarget(event: KeyboardEvent, focused: string): string | null {
@@ -154,8 +155,8 @@ export default function Calendar({
           id={headingId}
           aria-live="polite"
           className={cn(
-            "font-extrabold text-foreground first-letter:uppercase",
-            compact ? "text-sm" : "text-base",
+            compact ? TEXT.strong : TEXT.item,
+            "text-foreground first-letter:uppercase",
           )}
         >
           {formatCalendarMonth(month)}
@@ -186,7 +187,7 @@ export default function Calendar({
                 key={label}
                 scope="col"
                 abbr={WEEKDAY_NAMES[index]}
-                className="pb-1 text-xs font-extrabold text-foreground-muted"
+                className={cn(TEXT.caption, "pb-1")}
               >
                 {label}
               </th>
@@ -231,8 +232,10 @@ export default function Calendar({
                       }}
                       className={cn(
                         "mx-auto flex w-full items-center justify-center rounded-full",
-                        compact ? "h-8 text-xs" : "h-10 text-sm",
-                        "font-bold tabular-nums transition-colors",
+                        compact
+                          ? [TEXT.caption, "h-8 font-bold"]
+                          : [TEXT.strong, "h-10"],
+                        "tabular-nums transition-colors",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                         isSelected
                           ? "bg-primary text-primary-foreground"
@@ -264,7 +267,10 @@ export default function Calendar({
             <button
               type="button"
               onClick={() => onSelect(today)}
-              className="rounded-full px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className={cn(
+                TEXT.strong,
+                "rounded-full px-3 py-1.5 text-primary transition-colors hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              )}
             >
               Dnes
             </button>
@@ -276,7 +282,10 @@ export default function Calendar({
             <button
               type="button"
               onClick={onClear}
-              className="rounded-full px-3 py-1.5 text-sm font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className={cn(
+                TEXT.strong,
+                "rounded-full px-3 py-1.5 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              )}
             >
               {clearLabel}
             </button>

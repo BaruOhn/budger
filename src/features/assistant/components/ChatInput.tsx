@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { SendHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 export default function ChatInput({
   value,
@@ -70,7 +71,8 @@ export default function ChatInput({
             className={cn(
               "max-h-60 w-full resize-none",
               "bg-transparent py-2",
-              "font-medium text-foreground",
+              TEXT.field,
+              "text-foreground",
               "outline-none",
               "placeholder:text-foreground-disabled",
             )}
@@ -109,7 +111,12 @@ export default function ChatInput({
           </button>
         </label>
 
-        <p className="mt-2 text-center text-[11px] font-medium text-foreground-disabled">
+        <p
+          className={cn(
+            TEXT.caption,
+            "mt-2 text-center text-foreground-disabled",
+          )}
+        >
           Budger je asistent, nikoliv finanční poradce. Může chybovat, proto si
           důležité informace a výstupy vždy ověř.
         </p>

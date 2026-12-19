@@ -10,6 +10,7 @@ import {
   FieldControlContext,
   type FieldControlContextValue,
 } from "./form/fieldControl";
+import { TEXT } from "@/components/ui/typography";
 
 interface FieldProps {
   label: string;
@@ -88,7 +89,7 @@ export function Field({
         <p
           id={errorId}
           role="alert"
-          className="px-1 text-xs font-semibold leading-relaxed text-danger"
+          className={cn(TEXT.caption, "px-1 leading-relaxed text-danger")}
         >
           {error}
         </p>

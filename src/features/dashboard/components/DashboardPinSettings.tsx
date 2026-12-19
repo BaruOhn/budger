@@ -21,6 +21,7 @@ import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
 import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 interface PinOption {
   id: string;
@@ -161,7 +162,7 @@ export default function DashboardPinSettings({
       <p
         aria-live="polite"
         className={cn(
-          "text-sm font-bold",
+          TEXT.strong,
           feedback && "mt-3 flex items-center gap-2 px-4 md:px-6",
           feedback?.type === "success" && "text-success",
           feedback?.type === "error" && "text-danger",
@@ -232,12 +233,12 @@ function PinRow({
       <span className="min-w-0 flex-1">
         <span
           id={titleId}
-          className="block break-words text-[15px] md:text-base font-bold text-foreground"
+          className={cn(TEXT.item, "block break-words text-foreground")}
         >
           {title}
         </span>
 
-        <span className="mt-0.5 block text-sm font-medium text-foreground-muted">
+        <span className={cn(TEXT.text, "mt-0.5 block text-foreground-muted")}>
           {rowDescription}
         </span>
 
@@ -246,7 +247,12 @@ function PinRow({
          * zúžila název a popis na sloupec po jednom slově (FE-1).
          */}
         {rowValue && (
-          <span className="mt-1.5 block break-words text-sm font-bold text-foreground sm:hidden">
+          <span
+            className={cn(
+              TEXT.strong,
+              "mt-1.5 block break-words text-foreground sm:hidden",
+            )}
+          >
             {rowValue}
           </span>
         )}
@@ -260,7 +266,7 @@ function PinRow({
         <Link href={emptyLink.href} className={ROW_CLASS}>
           {rowText(emptyLink.description)}
 
-          <span className="shrink-0 text-sm font-bold text-primary">
+          <span className={cn(TEXT.strong, "shrink-0 text-primary")}>
             {emptyLink.label}
           </span>
 
@@ -295,7 +301,10 @@ function PinRow({
             {/* Od `sm` vpravo; popis pro čtečku platí i skrytý. */}
             <span
               id={`${titleId}-value`}
-              className="hidden max-w-[45%] shrink-0 break-words text-right text-sm font-bold text-foreground sm:block"
+              className={cn(
+                TEXT.strong,
+                "hidden max-w-[45%] shrink-0 break-words text-right text-foreground sm:block",
+              )}
             >
               {selected?.label}
             </span>

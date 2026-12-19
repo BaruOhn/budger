@@ -23,6 +23,7 @@ import { useWalletNav } from "../useWalletNav";
 import { useMobileMenu } from "./MobileMenu";
 import { MobileMenuPanel } from "./MobileMenuPanel";
 import { WalletSwitcher } from "./WalletSwitcher";
+import { TEXT } from "@/components/ui/typography";
 
 type SidebarProps = {
   walletId: string;
@@ -299,7 +300,8 @@ function SidebarLink({
       // Ve sbaleném menu je název vidět jako tooltip po najetí myší.
       title={item.name}
       className={cn(
-        "group flex h-11 w-full min-w-0 items-center gap-3 rounded-3xl px-3 text-base font-bold",
+        TEXT.item,
+        "group flex h-11 w-full min-w-0 items-center gap-3 rounded-3xl px-3",
         "transition-[background-color,color,transform] duration-200",
         "sidebar-compact:justify-center sidebar-compact:px-0",
         isActive

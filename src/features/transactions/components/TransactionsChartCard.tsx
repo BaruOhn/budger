@@ -213,18 +213,16 @@ export default function TransactionsChartCard({
             />
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <p className="text-xs font-bold text-foreground-muted">
-                {center.label}
-              </p>
+              <p className={TEXT.caption}>{center.label}</p>
 
-              <p className="mt-0.5 max-w-36 text-lg font-black text-foreground">
+              <p
+                className={cn(TEXT.heading, "mt-0.5 max-w-36 text-foreground")}
+              >
                 {center.value}
               </p>
 
               {center.caption && (
-                <p className="text-xs font-bold text-foreground-muted">
-                  {center.caption}
-                </p>
+                <p className={TEXT.caption}>{center.caption}</p>
               )}
             </div>
           </div>
@@ -270,13 +268,20 @@ export default function TransactionsChartCard({
                       style={{ backgroundColor: displayColor(item.color) }}
                     />
                     {/* Dlouhý název se zalomí, nezkrátí na „…“ (FE-1). */}
-                    <span className="text-sm font-bold text-foreground">
+                    <span className={cn(TEXT.strong, "text-foreground")}>
                       {item.label}
                     </span>{" "}
-                    <span className="ml-1 whitespace-nowrap text-sm font-black text-foreground">
+                    <span
+                      className={cn(
+                        TEXT.strong,
+                        "ml-1 whitespace-nowrap text-foreground",
+                      )}
+                    >
                       {item.amountLabel}
                     </span>{" "}
-                    <span className="ml-0.5 whitespace-nowrap text-xs font-bold text-foreground-muted">
+                    <span
+                      className={cn(TEXT.caption, "ml-0.5 whitespace-nowrap")}
+                    >
                       {calculatePercentage(item.value, total)} %
                     </span>
                   </button>
@@ -359,7 +364,7 @@ export default function TransactionsChartCard({
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
             <p
               aria-live="polite"
-              className="text-sm font-bold text-foreground-muted"
+              className={cn(TEXT.text, "text-foreground-muted")}
             >
               {isFiltered &&
                 `Zobrazeno ${shownCount} z ${totalCount} transakcí`}
@@ -369,7 +374,10 @@ export default function TransactionsChartCard({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary-subtle"
+                className={cn(
+                  TEXT.strong,
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-primary transition-colors hover:bg-primary-subtle",
+                )}
               >
                 <X size={15} aria-hidden="true" />
                 Zrušit výběr

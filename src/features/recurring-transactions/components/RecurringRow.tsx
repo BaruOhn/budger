@@ -15,6 +15,7 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import type { RecordAuthor } from "@/lib/recordAuthor";
 
 import type { RecurrenceFrequency, RecurringTransactionStatus } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 export type RecurringRowAction = "pause" | "resume" | "delete";
 
@@ -116,7 +117,8 @@ export default function RecurringRow({
             aria-label={editLabel}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full break-words text-left text-[15px] md:text-base font-extrabold text-foreground",
+              TEXT.item,
+              "block max-w-full break-words text-left text-foreground",
             )}
           >
             {item.label}
@@ -124,15 +126,10 @@ export default function RecurringRow({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span
-              className="
-                inline-flex items-center
-                rounded-full
-                bg-primary-subtle
-                px-2.5 py-1
-                text-[10px] font-black
-                uppercase tracking-wider
-                text-primary
-              "
+              className={cn(
+                TEXT.label,
+                "inline-flex items-center rounded-full bg-primary-subtle px-2.5 py-1 text-primary",
+              )}
             >
               {frequencyLabels[item.frequency]}
             </span>
@@ -142,7 +139,7 @@ export default function RecurringRow({
                 "inline-flex items-center",
                 "rounded-full",
                 "px-2.5 py-1",
-                "text-[10px] font-black",
+                TEXT.label,
                 "uppercase tracking-wider",
 
                 item.status === "ACTIVE" && "bg-success-subtle text-success",
@@ -153,7 +150,7 @@ export default function RecurringRow({
               {statusLabels[item.status]}
             </span>
 
-            <span className="flex items-center gap-1.5 text-xs font-bold text-foreground-muted">
+            <span className={cn(TEXT.caption, "flex items-center gap-1.5")}>
               <CalendarDays
                 size={13}
                 aria-hidden
@@ -163,11 +160,7 @@ export default function RecurringRow({
               {scheduleLabel}
             </span>
 
-            {endDate && (
-              <span className="text-xs font-bold text-foreground-muted">
-                Do {endDate}
-              </span>
-            )}
+            {endDate && <span className={TEXT.caption}>Do {endDate}</span>}
           </div>
         </div>
 
@@ -175,7 +168,7 @@ export default function RecurringRow({
           <p
             className={cn(
               "whitespace-nowrap",
-              "text-[15px] md:text-base font-black",
+              TEXT.heading,
 
               item.tone === "income" && "text-success",
               item.tone === "expense" && "text-foreground",

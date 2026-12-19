@@ -38,6 +38,8 @@ import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/history/period";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 type DashboardSearchParams = Record<string, string | string[] | undefined>;
 
@@ -289,7 +291,10 @@ export default async function HomePage({
           >
             <Link
               href={`/${walletId}/nastaveni`}
-              className="inline-flex items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
+              className={cn(
+                TEXT.strong,
+                "inline-flex items-center gap-1 text-primary transition-colors hover:text-primary-hover",
+              )}
             >
               Vybrat karty
               <ChevronRight size={16} aria-hidden="true" />

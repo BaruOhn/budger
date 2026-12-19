@@ -14,6 +14,7 @@ import { useDismiss } from "@/components/ui/useDismiss";
 
 import type { AvatarColors } from "@/lib/avatarColors";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 // Jméno se načítá ze serveru (z databáze), ne ze session v JWT,
 // která by po úpravě profilu ukazovala staré jméno.
@@ -65,7 +66,8 @@ export function UserMenu({ user, variant }: UserMenuProps) {
   const itemClassName = cn(
     "flex w-full items-center gap-3",
     "rounded-3xl px-3 py-2.5",
-    "text-sm font-bold text-foreground",
+    TEXT.strong,
+    "text-foreground",
     "transition-colors hover:bg-surface-raised-hover",
   );
 
@@ -98,7 +100,12 @@ export function UserMenu({ user, variant }: UserMenuProps) {
 
         {isSidebar && (
           <>
-            <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground sidebar-compact:hidden">
+            <span
+              className={cn(
+                TEXT.strong,
+                "min-w-0 flex-1 truncate text-foreground sidebar-compact:hidden",
+              )}
+            >
               {displayName}
             </span>
 
@@ -139,9 +146,7 @@ export function UserMenu({ user, variant }: UserMenuProps) {
             <span className="min-w-0 flex-1">
               <span className="block truncate">{displayName}</span>
 
-              <span className="block text-xs font-medium text-foreground-muted">
-                Zobrazit profil
-              </span>
+              <span className={cn(TEXT.caption, "block")}>Zobrazit profil</span>
             </span>
           </Link>
 

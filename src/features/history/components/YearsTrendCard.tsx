@@ -19,6 +19,8 @@ import {
   NO_COMPARE_VALUE,
   type YearTotals,
 } from "../yearSummary";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 registerTrendChart();
 
@@ -161,11 +163,9 @@ export default function YearsTrendCard({
 
   return (
     <Card className="flex flex-col">
-      <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-        Napříč lety
-      </p>
+      <p className={TEXT.label}>Napříč lety</p>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
+      <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="size-3 rounded-full bg-success" />
           Příjmy

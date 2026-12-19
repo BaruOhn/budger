@@ -17,6 +17,8 @@ import {
 import { getDefaultColor } from "@/lib/defaultColors";
 
 import { updateAvatarColors } from "../actions";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /*
  * Výchozí avatar je fialový podle motivu (tokeny `avatar`). Když si
@@ -104,11 +106,10 @@ export default function AvatarColorsModal({
       footer={
         <Button
           variant="primary"
-          size="lg"
+          size="xl"
           type="button"
           onClick={save}
           disabled={isPending || !isDirty}
-          className="h-16 w-full text-lg"
         >
           {isPending ? "Ukládám..." : "Uložit"}
         </Button>
@@ -125,7 +126,7 @@ export default function AvatarColorsModal({
         <div className="flex flex-col items-center gap-2">
           <UserAvatar size="lg" name={name} email={email} colors={draft} />
 
-          <p className="text-center text-sm font-medium text-foreground-muted">
+          <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
             Avatar uvidí i ostatní členové sdílených peněženek.
           </p>
         </div>

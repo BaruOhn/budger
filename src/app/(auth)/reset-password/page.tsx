@@ -5,6 +5,8 @@ import InlineAlert from "@/components/ui/InlineAlert";
 
 import { findValidPasswordResetToken } from "@/features/auth/passwordReset";
 import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /*
  * Platnost odkazu se ověří už při otevření stránky, aby uživatel
@@ -34,7 +36,10 @@ export default async function ResetPasswordPage({
 
           <Link
             href="/forgot-password"
-            className="mt-6 inline-block text-sm font-bold text-primary hover:text-primary-hover hover:underline"
+            className={cn(
+              TEXT.strong,
+              "mt-6 inline-block text-primary hover:text-primary-hover hover:underline",
+            )}
           >
             Požádat o nový odkaz
           </Link>

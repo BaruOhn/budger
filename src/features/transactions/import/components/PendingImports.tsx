@@ -9,6 +9,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 
 import type { PendingTransactionImport } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 const dateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   day: "numeric",
@@ -76,13 +77,14 @@ export function PendingImports({
                 aria-label={`Pokračovat v kontrole importu ${importBatch.fileName}`}
                 className={cn(
                   ITEM_STRETCHED_CLASS,
-                  "block break-words text-[15px] font-bold text-foreground md:text-base",
+                  TEXT.item,
+                  "block break-words text-foreground",
                 )}
               >
                 {importBatch.fileName}
               </Link>
 
-              <p className="mt-0.5 text-sm font-medium text-foreground-muted">
+              <p className={cn(TEXT.text, "mt-0.5 text-foreground-muted")}>
                 Nahráno {dateFormatter.format(new Date(importBatch.createdAt))}{" "}
                 · {getRowCountLabel(importBatch.rowCount)}
               </p>

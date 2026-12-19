@@ -172,11 +172,10 @@ function WalletModalContent({
         subView.isForm && (
           <Button
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending || !name.trim()}
-            className="h-16 w-full text-lg"
           >
             {isPending ? "Ukládám..." : "Vytvořit peněženku"}
           </Button>
@@ -197,7 +196,6 @@ function WalletModalContent({
               placeholder="Např. Osobní finance"
               required
               maxLength={MAX_WALLET_NAME_LENGTH}
-              className="text-lg"
             />
           </Field>
 

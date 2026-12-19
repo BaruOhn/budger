@@ -265,11 +265,10 @@ export default function RecurringDepositModal({
           <Button
             key="submit"
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending || actionPending}
-            className="h-16 w-full text-lg"
           >
             {isPending
               ? "Ukládám..."

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Archive, ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Sbalitelná sekce archivu pod seznamem (archivované kategorie,
@@ -44,11 +45,11 @@ export default function ArchiveSection({
           </span>
 
           <span>
-            <span className="block text-sm font-black text-foreground">
+            <span className={cn(TEXT.strong, "block text-foreground")}>
               {title}
             </span>
 
-            <span className="mt-0.5 block text-xs font-medium text-foreground-muted">
+            <span className={cn(TEXT.caption, "mt-0.5 block")}>
               {countLabel}
             </span>
           </span>

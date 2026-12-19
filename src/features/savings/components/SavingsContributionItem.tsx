@@ -9,6 +9,7 @@ import {
   SAVINGS_MOVEMENT_ICON,
 } from "../savings-display";
 import { SavingsContributionItem as ItemType } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Vklad nebo výběr v detailu cíle – stejný řádek jako transakce
@@ -50,20 +51,27 @@ export default function SavingsContributionItem({
             aria-label={`Upravit ${itemName}`}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full break-words text-left text-[15px] md:text-base font-extrabold text-foreground",
+              TEXT.item,
+              "block max-w-full break-words text-left text-foreground",
             )}
           >
             {title}
           </button>
 
-          <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
+          <p
+            className={cn(
+              TEXT.text,
+              "mt-0.5 break-words text-foreground-muted",
+            )}
+          >
             {item.dateLabel}
           </p>
         </div>
 
         <p
           className={cn(
-            "whitespace-nowrap text-right text-[15px] font-black md:text-lg",
+            TEXT.heading,
+            "whitespace-nowrap text-right",
             isDeposit ? "text-success" : "text-foreground",
           )}
         >

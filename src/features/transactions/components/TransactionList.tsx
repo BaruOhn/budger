@@ -77,18 +77,16 @@ export default function TransactionList({
                */}
               {group.items.length > 1 && (
                 <span
-                  className={`
-                  whitespace-nowrap
-                  text-sm font-extrabold
-                  ${
+                  className={cn(
+                    TEXT.strong,
+                    "whitespace-nowrap",
                     // Záporný součet dne není problém (rozhodnutí 19).
                     total > 0
                       ? "text-success"
                       : total < 0
                         ? "text-foreground"
-                        : "text-foreground-muted"
-                  }
-                `}
+                        : "text-foreground-muted",
+                  )}
                 >
                   {/* Znaménko jako u transakcí: „+ 1 000 Kč“, „− 500 Kč“. */}
                   {total > 0 ? "+ " : total < 0 ? "− " : ""}

@@ -14,8 +14,10 @@ import type { SavingsGoalListEntry } from "../types";
 import { TEXT } from "@/components/ui/typography";
 
 // Odznak stavu cíle; barvu podkladu a textu doplní konkrétní odznak.
-const BADGE_CLASS =
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold transition-colors";
+const BADGE_CLASS = cn(
+  TEXT.caption,
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold transition-colors",
+);
 
 /**
  * Dlaždice cíle na stránce Spoření (rozhodnutí 23). Kruh místo
@@ -65,11 +67,11 @@ export default function SavingsGoalListItem({
               </Link>
             </h2>
 
-            <p className="mt-3 text-xl font-black tracking-tight text-foreground md:text-2xl">
+            <p className={cn(TEXT.title, "mt-3 text-foreground")}>
               {formatCurrency(goal.currentAmount)}
             </p>
 
-            <p className="text-sm font-bold text-foreground-muted">
+            <p className={cn(TEXT.text, "text-foreground-muted")}>
               z {formatCurrency(goal.targetAmount)}
             </p>
           </div>
@@ -85,7 +87,7 @@ export default function SavingsGoalListItem({
                 aria-hidden="true"
               />
             ) : (
-              <span className="text-[15px] md:text-base font-black text-foreground">
+              <span className={cn(TEXT.item, "text-foreground")}>
                 {progress} %
               </span>
             )}

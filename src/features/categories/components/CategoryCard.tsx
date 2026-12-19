@@ -6,6 +6,7 @@ import { describeCategoryUsage } from "../categoryUsage";
 import type { Category } from "../types";
 
 import CategoryIcon from "./CategoryIcon";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Karta kategorie v mřížce – stejné chování jako řádek (rozhodnutí 27):
@@ -46,7 +47,8 @@ export default function CategoryCard({
           }
           className={cn(
             ITEM_STRETCHED_CLASS,
-            "wrap-break-word text-left text-[15px] md:text-base font-bold",
+            TEXT.item,
+            "wrap-break-word text-left",
             archived ? "text-foreground-muted" : "text-foreground",
           )}
         >
@@ -54,7 +56,7 @@ export default function CategoryCard({
         </button>
 
         {/* Kolik ji toho používá (N1). */}
-        <p className="mt-1 text-xs font-semibold text-foreground-muted">
+        <p className={cn(TEXT.caption, "mt-1")}>
           {describeCategoryUsage(category.usage)}
         </p>
       </div>

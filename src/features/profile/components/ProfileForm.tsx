@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { updateProfile } from "../actions";
 
 import type { UpdateProfileInput, UserProfileData } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 type Feedback =
   | { type: "success"; message: string }
@@ -166,7 +167,7 @@ export default function ProfileForm({
             aria-live="polite"
             className={cn(
               "flex min-h-6 items-center gap-2",
-              "text-sm font-bold",
+              TEXT.strong,
 
               feedback?.type === "success" && "text-success",
 

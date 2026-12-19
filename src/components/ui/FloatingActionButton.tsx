@@ -19,6 +19,7 @@ import { useMobileMenu } from "@/features/navigation/components/MobileMenu";
 import { cn } from "@/lib/utils";
 
 import { Button } from "./Button";
+import { TEXT } from "@/components/ui/typography";
 
 interface FloatingActionItem {
   readonly id: string;
@@ -211,7 +212,8 @@ function ActionItem({
   const baseClassName = cn(
     "group flex w-full items-center gap-3",
     "px-4 py-3.5",
-    "text-left text-sm font-bold",
+    TEXT.strong,
+    "text-left",
     "text-foreground",
     "transition-colors",
     "hover:bg-surface-hover hover:text-primary",

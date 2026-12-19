@@ -19,6 +19,7 @@ import Card from "@/components/ui/Card";
 
 import type { GoalHistoryMonth } from "../goalHistory";
 import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 registerTrendChart();
 
@@ -151,7 +152,7 @@ export default function SavingsGoalHistoryCard({
         />
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
+      <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
         <li className="flex items-center gap-2">
           <span
             aria-hidden="true"

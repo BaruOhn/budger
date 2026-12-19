@@ -44,7 +44,8 @@ export default function SavingsContributionGroup({
         {group.items.length > 1 && (
           <span
             className={cn(
-              "whitespace-nowrap text-sm font-extrabold",
+              TEXT.strong,
+              "whitespace-nowrap",
               total > 0
                 ? "text-success"
                 : total < 0

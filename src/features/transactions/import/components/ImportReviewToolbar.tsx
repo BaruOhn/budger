@@ -19,6 +19,7 @@ import type {
 import { CategoryPicker } from "./CategoryPicker";
 import { SelectAllRows } from "./SelectAllRows";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { TEXT } from "@/components/ui/typography";
 
 interface ImportReviewToolbarProps {
   fileName: string;
@@ -127,11 +128,21 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
 
             <div className="min-w-0">
               {/* Název souboru není nadpis – h1 je nadpis stránky (PageHeader). */}
-              <p className="truncate text-sm font-bold leading-tight text-foreground">
+              <p
+                className={cn(
+                  TEXT.strong,
+                  "truncate leading-tight text-foreground",
+                )}
+              >
                 {fileName}
               </p>
 
-              <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-foreground-muted">
+              <p
+                className={cn(
+                  TEXT.caption,
+                  "flex flex-wrap items-center gap-x-2",
+                )}
+              >
                 <span>
                   {summary.includedRows}{" "}
                   {pluralize(
@@ -161,7 +172,7 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
             variant="ghost"
             onClick={onCancel}
             disabled={isPending}
-            className="h-10 w-auto shrink-0 whitespace-nowrap rounded-full px-4 font-bold"
+            className="h-10 w-auto shrink-0 whitespace-nowrap rounded-full px-4"
           >
             Zrušit import
           </Button>
@@ -232,7 +243,7 @@ function ImportActions({
         onClick={onSaveForLater}
         disabled={isPending}
         title="Úpravy se uloží a import najdeš na stránce Import v Rozpracovaných importech."
-        className="h-10 flex-1 whitespace-nowrap rounded-full px-4 font-bold @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
+        className="h-10 flex-1 whitespace-nowrap rounded-full px-4 @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
       >
         Dokončit později
       </Button>
@@ -241,7 +252,7 @@ function ImportActions({
         variant="primary"
         onClick={onConfirm}
         disabled={disableConfirm}
-        className="h-10 flex-1 whitespace-nowrap rounded-full px-6 font-bold @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
+        className="h-10 flex-1 whitespace-nowrap rounded-full px-6 @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
       >
         {isPending ? "Ukládám…" : "Dokončit import"}
       </Button>
@@ -381,7 +392,7 @@ function FiltersBar(props: ImportReviewToolbarProps) {
         <label
           className={cn(
             "group flex h-9 min-w-0 max-w-64 flex-1 items-center gap-2",
-            "rounded-full bg-surface-subtle px-3 text-sm",
+            "rounded-full bg-surface-subtle px-3",
             "transition-[background-color,box-shadow] hover:bg-surface-hover",
             "focus-within:ring-2 focus-within:ring-focus-ring",
             wide.search,
@@ -399,7 +410,10 @@ function FiltersBar(props: ImportReviewToolbarProps) {
             placeholder="Transakce, kategorie, částka…"
             aria-label="Hledat podle názvu transakce, kategorie nebo částky"
             title="Hledá v názvu transakce, kategorii (i cíli spoření) a částce"
-            className="min-w-0 flex-1 bg-transparent text-xs font-medium text-foreground outline-none placeholder:text-foreground-disabled"
+            className={cn(
+              TEXT.caption,
+              "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-foreground-disabled",
+            )}
           />
 
           {/* Vymazání hledání – uvnitř pole, takže nic neposune. */}
@@ -459,14 +473,17 @@ function SelectionBar(props: ImportReviewToolbarProps) {
       <SelectAll
         {...props}
         label={`Vybráno ${selectedCount} ${selectedLabel}`}
-        className="text-sm text-primary hover:text-primary @xl/toolbar:border-r @xl/toolbar:border-border/40 @xl/toolbar:pr-3"
+        className="text-primary hover:text-primary @xl/toolbar:border-r @xl/toolbar:border-border/40 @xl/toolbar:pr-3"
       />
 
       {/* Zrušení výběru vpravo – na mobilu v řádku s počtem. */}
       <button
         type="button"
         onClick={onClearSelection}
-        className="ml-auto flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring @xl/toolbar:order-last"
+        className={cn(
+          TEXT.caption,
+          "font-bold ml-auto flex h-9 items-center gap-1 rounded-full px-3 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring @xl/toolbar:order-last",
+        )}
       >
         <X size={14} aria-hidden="true" />
         Zrušit výběr
@@ -495,19 +512,26 @@ function SelectionBar(props: ImportReviewToolbarProps) {
          * Kategorie patří buď výdajům, nebo příjmům. Místo pouhého
          * varování nabídne zúžit výběr na jeden typ jedním klikem.
          */
-        <span className="flex w-full flex-wrap items-center gap-2 text-xs font-bold text-foreground-muted @xl/toolbar:w-auto">
+        <span
+          className={cn(
+            TEXT.caption,
+            "flex w-full flex-wrap items-center gap-2 @xl/toolbar:w-auto",
+          )}
+        >
           Kategorii lze přiřadit jen jednomu typu:
           <Button
             variant="secondary"
+            size="xs"
             onClick={() => onKeepSelectedType("expense")}
-            className="h-8 w-auto rounded-full px-3 text-xs"
+            className="w-auto rounded-full"
           >
             Jen výdaje ({selectedTypeCounts.expense})
           </Button>
           <Button
             variant="secondary"
+            size="xs"
             onClick={() => onKeepSelectedType("income")}
-            className="h-8 w-auto rounded-full px-3 text-xs"
+            className="w-auto rounded-full"
           >
             Jen příjmy ({selectedTypeCounts.income})
           </Button>
@@ -516,8 +540,9 @@ function SelectionBar(props: ImportReviewToolbarProps) {
 
       <Button
         variant="secondary"
+        size="xs"
         onClick={onExcludeSelectedRows}
-        className="h-8 w-full rounded-full px-3 text-xs @xl/toolbar:w-auto"
+        className="w-full rounded-full @xl/toolbar:w-auto"
       >
         Vyřadit z importu
       </Button>

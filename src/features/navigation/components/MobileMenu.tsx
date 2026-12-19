@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 import { PRIMARY_NAV, SETTINGS_NAV_ITEM } from "../constants";
 import { useWalletNav } from "../useWalletNav";
+import { TEXT } from "@/components/ui/typography";
 
 /*
  * Navigace na mobilu (FE-1, rozhodnutí 32 upravené 11. 12. 2026
@@ -155,7 +156,8 @@ export function MobileMenuButton() {
 function tabClassName(isActive: boolean) {
   return cn(
     "flex h-full w-full flex-col items-center justify-center gap-1",
-    "text-[11px] font-bold transition-colors",
+    TEXT.caption,
+    "font-bold transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
     isActive ? "text-primary" : "text-foreground-muted hover:text-foreground",
   );

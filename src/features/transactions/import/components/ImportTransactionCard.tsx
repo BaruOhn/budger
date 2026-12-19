@@ -16,6 +16,7 @@ import { CategoryPicker } from "./CategoryPicker";
 import { CompactTagPicker } from "../../../tags/components/CompactTagPicker";
 import { RepeatPicker } from "./RepeatPicker";
 import { RowDatePicker } from "./RowDatePicker";
+import { TEXT } from "@/components/ui/typography";
 
 interface ImportTransactionCardProps {
   row: EditableImportRow;
@@ -211,7 +212,7 @@ export function ImportTransactionCard({
             dimmed,
           )}
         >
-          <span className="inline-grid min-w-0 text-base font-bold leading-6">
+          <span className={cn(TEXT.item, "inline-grid min-w-0 leading-6")}>
             <span
               aria-hidden="true"
               className="invisible col-start-1 row-start-1 whitespace-pre-wrap break-words"
@@ -274,7 +275,8 @@ export function ImportTransactionCard({
       <div className="col-start-2 row-start-2 flex min-w-0 items-start justify-between gap-3 self-start @4xl/main:contents">
         <div
           className={cn(
-            "flex min-h-8 min-w-0 flex-1 flex-wrap content-center items-center gap-x-1 gap-y-1 text-xs",
+            TEXT.caption,
+            "flex min-h-8 min-w-0 flex-1 flex-wrap content-center items-center gap-x-1 gap-y-1",
             "@4xl/main:col-start-3 @4xl/main:row-start-2",
             dimmed,
           )}
@@ -298,7 +300,10 @@ export function ImportTransactionCard({
           {row.possibleDuplicate && (
             <span
               title="V peněžence už je pohyb se stejným datem, směrem peněz a částkou."
-              className="ml-1 flex items-center gap-1 whitespace-nowrap rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-bold text-warning"
+              className={cn(
+                TEXT.caption,
+                "font-bold ml-1 flex items-center gap-1 whitespace-nowrap rounded-full bg-warning/15 px-2 py-0.5 text-warning",
+              )}
             >
               <Copy size={11} aria-hidden="true" />
               Možná duplicita

@@ -18,6 +18,7 @@ import {
 
 import { formatMonthLocative, type GoalForecast } from "../goalForecast";
 import type { SavingsGoal } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 function describeWindow(monthsUsed: number): string {
   return monthsUsed === 1
@@ -132,16 +133,16 @@ export default function SavingsGoalOverview({
 
         {/* Částka nahoře, procenta pod ní jako podnadpis (přání uživatelky). */}
         <p className="mt-6 flex flex-wrap items-baseline justify-center gap-x-2">
-          <span className="text-3xl font-black tracking-tight text-foreground md:text-5xl">
+          <span className={cn(TEXT.display, "text-foreground")}>
             {formatCurrency(goal.currentAmount)}
           </span>
 
-          <span className="text-lg font-bold text-foreground-muted">
+          <span className={cn(TEXT.text, "text-foreground-muted")}>
             / {formatCurrency(goal.targetAmount)}
           </span>
         </p>
 
-        <p className="mt-1 text-base font-bold text-foreground-muted">
+        <p className={cn(TEXT.text, "mt-1 text-foreground-muted")}>
           Naspořeno {progress} %
         </p>
 
@@ -163,10 +164,10 @@ export default function SavingsGoalOverview({
         )}
 
         <div className="min-w-0 flex-1 self-center">
-          <p className="text-lg font-black text-foreground">{status.title}</p>
+          <p className={cn(TEXT.heading, "text-foreground")}>{status.title}</p>
 
           {status.detail && (
-            <p className="mt-0.5 text-sm font-bold text-foreground-muted">
+            <p className={cn(TEXT.text, "mt-0.5 text-foreground-muted")}>
               {status.detail}
             </p>
           )}

@@ -6,6 +6,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { formatCurrency } from "@/lib/formatters";
 
 import type { BudgetCarryOverItem } from "../budgetCarryOver";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /*
  * Rozpočet, jehož kategorie jsou všechny archivované, převést nejde:
@@ -54,7 +56,7 @@ export default function BudgetCarryOverList({
       <div className={PAGE_GUTTER_RIGHT}>
         <SectionHeading title="Převést z minulého měsíce" className="mb-1" />
 
-        <p className="mb-4 text-sm font-semibold text-foreground-muted">
+        <p className={cn(TEXT.text, "mb-4 text-foreground-muted")}>
           Rozpočty za {monthLabel}, které v tomto měsíci ještě nemáš. Převedou
           se s původním nastavením a čerpáním od nuly, upravit je pak můžeš jako
           ostatní rozpočty.
@@ -68,11 +70,11 @@ export default function BudgetCarryOverList({
             className="flex items-center justify-between gap-4 rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface px-5 py-4 md:px-8"
           >
             <div className="min-w-0">
-              <p className="break-words font-black text-foreground">
+              <p className={cn(TEXT.item, "break-words text-foreground")}>
                 {item.name}
               </p>
 
-              <p className="mt-0.5 text-sm font-semibold text-foreground-muted">
+              <p className={cn(TEXT.text, "mt-0.5 text-foreground-muted")}>
                 {formatCurrency(item.totalAmount)} · {describeCategories(item)}
               </p>
             </div>
@@ -91,7 +93,12 @@ export default function BudgetCarryOverList({
                 {pendingId === item.id ? "Převádím…" : "Převést"}
               </Button>
             ) : (
-              <p className="max-w-48 shrink-0 text-right text-sm font-semibold text-foreground-muted">
+              <p
+                className={cn(
+                  TEXT.text,
+                  "max-w-48 shrink-0 text-right text-foreground-muted",
+                )}
+              >
                 Nejde převést, všechny kategorie jsou archivované
               </p>
             )}

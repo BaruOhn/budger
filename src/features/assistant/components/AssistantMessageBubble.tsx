@@ -2,6 +2,9 @@
 
 import React from "react";
 
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
+
 import { AssistantChatMessage } from "../types";
 
 type MarkdownBlock =
@@ -114,14 +117,11 @@ export default function AssistantMessageBubble({
   if (isUser) {
     return (
       <div
-        className={`
-          ml-auto max-w-[85%]
-          rounded-3xl rounded-br-sm
-          bg-primary
-          px-5 py-4
-          text-sm font-medium leading-relaxed
-          text-primary-foreground
-        `}
+        className={cn(
+          TEXT.text,
+          "ml-auto max-w-[85%] rounded-3xl rounded-br-sm px-5 py-4",
+          "bg-primary leading-relaxed text-primary-foreground",
+        )}
       >
         <p className="whitespace-pre-wrap">{message.content}</p>
       </div>
@@ -132,15 +132,11 @@ export default function AssistantMessageBubble({
 
   return (
     <div
-      className={`
-        mr-auto max-w-[85%]
-        rounded-3xl rounded-bl-sm
-        bg-surface
-        px-5 py-4
-        text-sm font-medium leading-relaxed
-        text-foreground
-        md:px-6 md:py-5
-      `}
+      className={cn(
+        TEXT.text,
+        "mr-auto max-w-[85%] rounded-3xl rounded-bl-sm px-5 py-4 md:px-6 md:py-5",
+        "bg-surface leading-relaxed text-foreground",
+      )}
     >
       <div className="space-y-4">
         {blocks.map((block, index) => {

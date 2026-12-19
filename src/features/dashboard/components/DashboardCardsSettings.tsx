@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { updateHiddenDashboardCards } from "../actions";
 
 import { DASHBOARD_CARDS, type DashboardCardId } from "../dashboardCards";
+import { TEXT } from "@/components/ui/typography";
 
 // Rozpočet a Cíl spoření mají stejnou ikonu jako v menu.
 const CARD_ICONS: Record<DashboardCardId, LucideIcon> = {
@@ -167,7 +168,8 @@ export default function DashboardCardsSettings({
                   <p
                     id={nameId}
                     className={cn(
-                      "break-words text-[15px] md:text-base font-bold",
+                      TEXT.item,
+                      "break-words",
                       isVisible ? "text-foreground" : "text-foreground-muted",
                     )}
                   >
@@ -176,7 +178,7 @@ export default function DashboardCardsSettings({
 
                   <p
                     id={descriptionId}
-                    className="mt-0.5 text-sm font-medium text-foreground-muted"
+                    className={cn(TEXT.text, "mt-0.5 text-foreground-muted")}
                   >
                     {card.description}
                   </p>
@@ -202,7 +204,7 @@ export default function DashboardCardsSettings({
       <p
         aria-live="polite"
         className={cn(
-          "text-sm font-bold",
+          TEXT.strong,
           feedback && "mt-3 flex items-center gap-2 px-4 md:px-6",
           feedback?.type === "success" && "text-success",
           feedback?.type === "error" && "text-danger",

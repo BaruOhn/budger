@@ -158,11 +158,11 @@ export default function BudgetPaceCard({
       <h2 className={TEXT.heading}>Čerpání</h2>
 
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-        <span className="text-2xl font-black tracking-tight text-foreground md:text-4xl">
+        <span className={cn(TEXT.display, "text-foreground")}>
           {formatCurrency(spent)}
         </span>
 
-        <span className="text-base font-bold text-foreground-muted">
+        <span className={cn(TEXT.text, "text-foreground-muted")}>
           utraceno z {formatCurrency(total)}
         </span>
       </p>
@@ -189,7 +189,8 @@ export default function BudgetPaceCard({
             <span
               aria-hidden="true"
               className={cn(
-                "absolute top-full mt-2 whitespace-nowrap text-xs font-bold text-foreground-muted",
+                TEXT.caption,
+                "absolute top-full mt-2 whitespace-nowrap",
                 plannedPercent < 15
                   ? "translate-x-0"
                   : plannedPercent > 85
@@ -212,7 +213,8 @@ export default function BudgetPaceCard({
        */}
       <p
         className={cn(
-          "text-sm font-semibold leading-relaxed text-foreground-muted",
+          TEXT.text,
+          "leading-relaxed text-foreground-muted",
           plannedPercent !== null ? "mt-9" : "mt-5",
         )}
       >

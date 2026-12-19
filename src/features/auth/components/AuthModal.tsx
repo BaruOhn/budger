@@ -13,6 +13,8 @@ import {
   NAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
 } from "@/features/auth/validation";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /**
  * Přihlášení a registrace (MOD1d) ve společném okně `Modal` – stejná
@@ -55,13 +57,7 @@ export default function AuthModal({
       closeButtonLabel="Zavřít"
       footer={
         <div className="space-y-4">
-          <Button
-            type="submit"
-            form={formId}
-            variant="primary"
-            size="lg"
-            className="h-16 w-full text-lg"
-          >
+          <Button type="submit" form={formId} variant="primary" size="xl">
             {isLoading
               ? isLogin
                 ? "Přihlašuji..."
@@ -71,7 +67,7 @@ export default function AuthModal({
                 : "Vytvořit účet"}
           </Button>
 
-          <p className="text-center text-sm font-bold text-foreground-muted">
+          <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
             {isLogin ? "Ještě nemáš účet?" : "Už máš účet?"}{" "}
             <button
               type="button"
@@ -135,7 +131,10 @@ export default function AuthModal({
           <div className="-mt-2 flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-sm font-bold text-primary transition-colors hover:text-primary-hover hover:underline"
+              className={cn(
+                TEXT.strong,
+                "text-primary transition-colors hover:text-primary-hover hover:underline",
+              )}
             >
               Nepamatuješ si heslo?
             </Link>

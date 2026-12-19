@@ -6,6 +6,7 @@ import type { Tag } from "../types";
 import { describeTagUsage } from "../tagUsage";
 
 import TagIcon from "./TagIcon";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Karta štítku v mřížce – stejné chování jako řádek (rozhodnutí 27):
@@ -44,7 +45,8 @@ export default function TagCard({
           }
           className={cn(
             ITEM_STRETCHED_CLASS,
-            "wrap-break-word text-left text-[15px] md:text-base font-bold",
+            TEXT.item,
+            "wrap-break-word text-left",
             tag.archived ? "text-foreground-muted" : "text-foreground",
           )}
         >
@@ -52,7 +54,7 @@ export default function TagCard({
         </button>
 
         {/* Kolik transakcí ho používá (N1), stejně jako v řádku. */}
-        <p className="mt-1 text-xs font-semibold text-foreground-muted">
+        <p className={cn(TEXT.caption, "mt-1")}>
           {describeTagUsage(tag.usage)}
         </p>
       </div>

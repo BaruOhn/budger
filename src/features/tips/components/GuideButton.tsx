@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 import type { Guide } from "../guides";
+import { TEXT } from "@/components/ui/typography";
 
 /*
  * Rozměry a `sizes` obrázku v okně průvodce. Sdílí je komponenta
@@ -274,7 +275,7 @@ function GuideModal({
                 itemIndex !== index && "invisible",
               )}
             >
-              <h3 className="text-xl font-black leading-tight text-foreground">
+              <h3 className={cn(TEXT.heading, "leading-tight text-foreground")}>
                 {item.title}
               </h3>
 

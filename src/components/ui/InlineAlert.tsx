@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 export type InlineAlertTone = "info" | "success" | "warning" | "danger";
 
@@ -51,7 +52,7 @@ export default function InlineAlert({
         "flex items-start gap-3",
         "rounded-2xl",
         "px-4 py-3",
-        "text-sm",
+        TEXT.text,
         toneStyles[tone],
         className,
       )}
@@ -66,7 +67,7 @@ export default function InlineAlert({
       <div className="min-w-0">
         {title && <p className="font-black">{title}</p>}
 
-        <div className={cn("font-semibold leading-relaxed", title && "mt-0.5")}>
+        <div className={cn("leading-relaxed", title && "mt-0.5")}>
           {children}
         </div>
       </div>

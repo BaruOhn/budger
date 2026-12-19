@@ -151,7 +151,10 @@ export function MonthSummary({
           </span>
 
           <span
-            className={cn(TEXT.strong, data.walletBalance < 0 && "text-danger")}
+            className={cn(
+              TEXT.strong,
+              data.walletBalance < 0 ? "text-danger" : "text-foreground",
+            )}
           >
             {/* Záporný zůstatek s pravým minus jako jinde; červeně je problém. */}
             {data.walletBalance < 0

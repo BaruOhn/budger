@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 /*
  * Menší prázdný stav (rozhodnutí 19 – jednotné stavební prvky) pro
@@ -53,11 +54,12 @@ export default function EmptyState({
         </span>
       )}
 
-      {title && <p className="font-bold text-foreground">{title}</p>}
+      {title && <p className={cn(TEXT.heading, "text-foreground")}>{title}</p>}
 
       <p
         className={cn(
-          "max-w-md text-sm font-medium leading-relaxed text-foreground-muted",
+          TEXT.text,
+          "max-w-md leading-relaxed text-foreground-muted",
           title && "mt-1",
         )}
       >

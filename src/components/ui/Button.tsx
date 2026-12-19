@@ -1,10 +1,11 @@
 import React from "react";
+import { TEXT } from "./typography";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant =
   "primary" | "secondary" | "ghost" | "danger" | "dangerSolid" | "icon";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 interface ButtonStyleOptions {
   variant?: ButtonVariant;
@@ -21,7 +22,7 @@ interface ButtonProps
  * je jemné stlačení (`active:scale`), které tlačítko drží na místě.
  */
 const baseStyles = cn(
-  "inline-flex items-center justify-center font-bold",
+  "inline-flex items-center justify-center",
   "transition-[transform,background-color,border-color,color,box-shadow]",
   "duration-200",
   "active:scale-[0.98]",
@@ -84,16 +85,21 @@ const variants: Record<ButtonVariant, string> = {
   ),
 };
 
+// `xs` je drobné tlačítko v liště, `xl` hlavní tlačítko okna.
 const regularSizes: Record<ButtonSize, string> = {
-  sm: "h-10 px-4 text-sm",
-  md: "h-12 px-5 text-sm",
-  lg: "h-14 px-6 text-base",
+  xs: cn(TEXT.caption, "h-8 px-3 font-bold"),
+  sm: cn(TEXT.strong, "h-10 px-4"),
+  md: cn(TEXT.strong, "h-12 px-5"),
+  lg: cn(TEXT.item, "h-14 px-6"),
+  xl: cn(TEXT.item, "h-16 px-6"),
 };
 
 const iconSizes: Record<ButtonSize, string> = {
+  xs: "size-8",
   sm: "size-8",
   md: "size-10",
   lg: "size-12",
+  xl: "size-12",
 };
 
 /**
@@ -112,8 +118,9 @@ export function buttonClasses({
 }: ButtonStyleOptions = {}): string {
   return cn(
     baseStyles,
-    variants[variant],
+    // Velikost před variantou: barvu textu určuje varianta.
     variant === "icon" ? iconSizes[size] : regularSizes[size],
+    variants[variant],
     className,
   );
 }

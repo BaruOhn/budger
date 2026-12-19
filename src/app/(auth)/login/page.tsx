@@ -10,6 +10,8 @@ import AuthModal from "@/features/auth/components/AuthModal";
 import FinanceTexture from "@/components/ui/FinanceTexture";
 import Brand from "@/components/ui/Brand";
 import { parseReturnPath, RETURN_PATH_PARAM } from "@/lib/return-path";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "register" | null;
 
@@ -156,7 +158,12 @@ export default function LoginPage({
         </div>
 
         {returnPath && (
-          <p className="mx-auto mt-6 max-w-md rounded-3xl bg-info-subtle px-5 py-3 text-center text-sm font-bold text-info">
+          <p
+            className={cn(
+              TEXT.text,
+              "mx-auto mt-6 max-w-md rounded-3xl bg-info-subtle px-5 py-3 text-center text-info",
+            )}
+          >
             Máš pozvánku do sdílené peněženky. Přihlas se, nebo si vytvoř účet –
             pak ji přijmeš.
           </p>

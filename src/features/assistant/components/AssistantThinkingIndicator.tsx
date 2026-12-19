@@ -1,5 +1,6 @@
 import { BrandMark } from "@/components/ui/Brand";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 const DOT_DELAYS = ["0ms", "180ms", "360ms"];
 
@@ -26,7 +27,7 @@ export default function AssistantThinkingIndicator() {
 
       <span
         aria-hidden="true"
-        className="flex items-baseline text-base font-medium text-foreground-muted"
+        className={cn(TEXT.text, "flex items-baseline text-foreground-muted")}
       >
         Budger přemýšlí
         <span className="ml-0.5 inline-flex gap-[0.2em]">

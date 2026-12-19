@@ -7,6 +7,8 @@ import Modal from "@/components/modals/Modal";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import type { DialogTone } from "./dialog.types";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 interface DialogModalProps {
   isOpen: boolean;
@@ -76,7 +78,10 @@ export default function DialogModal({
       {description && (
         <div
           id={descriptionId}
-          className="text-center text-sm font-medium leading-relaxed text-foreground-muted"
+          className={cn(
+            TEXT.text,
+            "text-center leading-relaxed text-foreground-muted",
+          )}
         >
           {description}
         </div>

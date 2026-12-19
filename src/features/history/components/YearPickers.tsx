@@ -13,6 +13,7 @@ import {
   HISTORY_YEAR_PARAM,
   NO_COMPARE_VALUE,
 } from "../yearSummary";
+import { TEXT } from "@/components/ui/typography";
 
 // Adresa Historie s danými roky (porovnání „ne“ = bez porovnání).
 function historyHref(
@@ -131,7 +132,8 @@ export function CompareYearPicker({
           type="button"
           className={cn(
             "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface-subtle px-4",
-            "text-sm font-bold text-foreground-muted transition-colors",
+            TEXT.strong,
+            "text-foreground-muted transition-colors",
             "hover:bg-surface-hover hover:text-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
           )}

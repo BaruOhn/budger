@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Jezevec na skvrně `brand-backdrop` – bez ní logo na světlém podkladu
@@ -60,7 +61,8 @@ export default function Brand({
       {!compact && (
         <span
           className={cn(
-            "text-xl font-black tracking-tighter text-foreground md:text-2xl",
+            TEXT.title,
+            "tracking-tighter text-foreground",
             nameClassName,
           )}
         >

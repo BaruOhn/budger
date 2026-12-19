@@ -9,6 +9,7 @@ import TagBadge, { TAG_FOCUS_CLASS } from "@/features/tags/components/TagBadge";
 import { cn } from "@/lib/utils";
 
 import TagOptionList from "./TagOptionList";
+import { TEXT } from "@/components/ui/typography";
 
 interface CompactTagPickerProps {
   selectedTagIds: string[];
@@ -88,7 +89,10 @@ export function CompactTagPicker({
              * Stejný text i se štítky: přidává se další, odebírá se
              * křížkem na štítku nebo v nabídce.
              */
-            className="inline-flex h-8 items-center gap-1 rounded-full bg-surface-subtle px-3 text-xs font-bold text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            className={cn(
+              TEXT.caption,
+              "font-bold inline-flex h-8 items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
             <Plus size={12} aria-hidden="true" className="shrink-0" />
             Štítek
@@ -106,7 +110,10 @@ export function CompactTagPicker({
             <button
               type="button"
               onClick={close}
-              className="w-full rounded-3xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
+              className={cn(
+                TEXT.strong,
+                "w-full rounded-3xl bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover",
+              )}
             >
               Hotovo
             </button>

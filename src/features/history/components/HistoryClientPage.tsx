@@ -31,6 +31,7 @@ import { percentChange, type HistoryMonth } from "../yearSummary";
 import CategoryComparisonCard from "./CategoryComparisonCard";
 import { CompareYearPicker, YearTitlePicker } from "./YearPickers";
 import YearsTrendCard from "./YearsTrendCard";
+import { TEXT } from "@/components/ui/typography";
 
 registerTrendChart();
 
@@ -105,7 +106,7 @@ export default function HistoryClientPage({
          * stejně, aby porovnání dávalo smysl. Řekneme to nahlas.
          */}
         {isPartial && data.comparedMonthCount > 0 && (
-          <p className="-mt-2 text-sm font-medium text-foreground-muted">
+          <p className={cn(TEXT.text, "-mt-2 text-foreground-muted")}>
             {compareYear === null
               ? `Rok ${year} zatím za ${describeMonthRange(data.comparedMonthCount)}.`
               : `Porovnává se ${describeMonthRange(data.comparedMonthCount)} obou let – letošní rok ještě neskončil.`}
@@ -278,14 +279,13 @@ function SummaryCard({
 
   return (
     <Card tone={tone}>
-      <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-        {label}
-      </p>
+      <p className={TEXT.label}>{label}</p>
 
       <p
         className={cn(
           // Ve čtyřech sloupcích (@5xl) menší, aby se částka vešla na řádek.
-          "mt-3 whitespace-nowrap text-2xl font-black tracking-tight text-foreground @lg:text-3xl @5xl:text-2xl @7xl:text-3xl",
+          TEXT.title,
+          "mt-3 whitespace-nowrap text-foreground",
           valueClassName,
         )}
       >
@@ -293,11 +293,16 @@ function SummaryCard({
       </p>
 
       {detail && (
-        <p className="mt-1 text-sm font-bold text-foreground-muted">{detail}</p>
+        <p className={cn(TEXT.text, "mt-1 text-foreground-muted")}>{detail}</p>
       )}
 
       {change && Icon && (
-        <p className="mt-2 flex items-center gap-1 text-sm font-bold text-foreground-muted">
+        <p
+          className={cn(
+            TEXT.text,
+            "mt-2 flex items-center gap-1 text-foreground-muted",
+          )}
+        >
           <Icon size={16} aria-hidden="true" className="shrink-0" />
           {change.text}
         </p>
@@ -454,9 +459,7 @@ function MonthlyComparisonCard({
   return (
     <Card className="flex flex-col">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-          Po měsících
-        </p>
+        <p className={TEXT.label}>Po měsících</p>
 
         <SegmentedControl
           ariaLabel="Co graf ukazuje"
@@ -468,7 +471,7 @@ function MonthlyComparisonCard({
       </div>
 
       {/* Legenda: vybraný rok plnou barvou, porovnávaný tlumeně. */}
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
+      <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
         <li className="flex items-center gap-2">
           <span
             aria-hidden="true"

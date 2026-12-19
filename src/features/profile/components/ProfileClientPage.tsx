@@ -124,7 +124,12 @@ export default function ProfileClientPage({
         <div className="min-w-0 flex-1">
           <h2 className={cn(TEXT.heading, "break-words")}>{fullName}</h2>
 
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-foreground-muted">
+          <div
+            className={cn(
+              TEXT.text,
+              "mt-2 flex flex-wrap gap-x-5 gap-y-1 text-foreground-muted",
+            )}
+          >
             <span className="flex min-w-0 items-center gap-2">
               <Mail size={16} aria-hidden className="shrink-0" />
 
@@ -165,7 +170,7 @@ export default function ProfileClientPage({
           as="div"
           className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p className="text-sm font-medium text-foreground-muted">
+          <p className={cn(TEXT.text, "text-foreground-muted")}>
             Smazáním účtu se trvale odstraní i tvoje peněženky, transakce,
             rozpočty a další data. Sdílené peněženky, které vlastníš, přejdou na
             dalšího člena.

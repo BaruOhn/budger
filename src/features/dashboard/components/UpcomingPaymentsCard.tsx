@@ -128,7 +128,7 @@ export function UpcomingPaymentsCard({
         {upcoming.expenseTotal > 0 && (
           <span>
             Odejde{" "}
-            <span className={TEXT.strong}>
+            <span className={cn(TEXT.strong, "text-foreground")}>
               − {formatCurrency(upcoming.expenseTotal)}
             </span>
           </span>

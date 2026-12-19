@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 interface AttributionProps {
   work: string;
@@ -32,7 +33,8 @@ export default function Attribution({
   return (
     <p
       className={cn(
-        "text-center text-xs font-medium leading-relaxed",
+        TEXT.caption,
+        "text-center leading-relaxed",
         "text-foreground-disabled",
         className,
       )}

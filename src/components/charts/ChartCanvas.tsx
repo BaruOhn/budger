@@ -22,9 +22,12 @@ import {
  * a CSS písmo nedědí – bez tohoto by popisky os a bubliny měly jeho
  * výchozí Helveticu/Arial. Rodina se čte z vypočteného stylu, protože
  * next/font jí dává vygenerované jméno (včetně záložního písma).
+ * Velikost a tloušťka odpovídají stylu `caption` z `typography.ts`.
  */
 function applyAppFont(canvas: HTMLCanvasElement) {
   ChartJS.defaults.font.family = getComputedStyle(canvas).fontFamily;
+  ChartJS.defaults.font.size = 12;
+  ChartJS.defaults.font.weight = 600;
 }
 
 type ChartConfigFactory<TType extends ChartType> = (

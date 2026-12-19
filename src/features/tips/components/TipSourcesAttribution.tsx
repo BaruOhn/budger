@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { TIP_SOURCES, TIP_SOURCES_SITE } from "../sources";
+import { TEXT } from "@/components/ui/typography";
 
 /*
  * Souhrnný zdroj tipů na Přehledu a průvodců (Rozpočty, Spoření) pro
@@ -27,7 +28,8 @@ export default function TipSourcesAttribution({
   return (
     <p
       className={cn(
-        "text-center text-xs font-medium leading-relaxed",
+        TEXT.caption,
+        "text-center leading-relaxed",
         "text-foreground-disabled",
         className,
       )}

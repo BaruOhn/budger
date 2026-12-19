@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { TransactionItem } from "../types";
 import TransactionIcon from "./TransactionIcon";
 import TagBadge from "@/features/tags/components/TagBadge";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Řádek transakce (rozhodnutí 27, AK2): klik kamkoli na řádek otevře
@@ -51,7 +52,8 @@ export default function TransactionListItem({
             aria-label={`Upravit transakci ${transaction.title}`}
             className={cn(
               ITEM_STRETCHED_CLASS,
-              "block max-w-full break-words text-left text-[15px] md:text-base font-extrabold text-foreground",
+              TEXT.item,
+              "block max-w-full break-words text-left text-foreground",
             )}
           >
             {transaction.title}
@@ -63,7 +65,12 @@ export default function TransactionListItem({
            * štítků, v nejmenší velikosti. Víc štítků se zalomí.
            */}
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="min-w-0 break-words text-sm font-semibold text-foreground-muted">
+            <p
+              className={cn(
+                TEXT.text,
+                "min-w-0 break-words text-foreground-muted",
+              )}
+            >
               {transaction.category}
             </p>
 
@@ -83,7 +90,8 @@ export default function TransactionListItem({
 
         <p
           className={cn(
-            "whitespace-nowrap text-right text-[15px] font-black md:text-lg",
+            TEXT.heading,
+            "whitespace-nowrap text-right",
             isSavingsMovement
               ? "text-info"
               : isIncome

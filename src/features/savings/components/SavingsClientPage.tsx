@@ -18,6 +18,7 @@ import ContributionModal from "./ContributionModal";
 import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
 import SavingsGoalListItem from "./SavingsGoalListItem";
 import SavingsPageHeader from "./SavingsPageHeader";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Stránka Spoření: dlaždice všech cílů (rozhodnutí 23, místo přepínání
@@ -90,7 +91,7 @@ export default function SavingsClientPage({
          * 16 px tučně), částky zůstávají zvýrazněné.
          */}
         {goals.length > 0 && (
-          <p className="text-sm font-semibold text-foreground-muted">
+          <p className={cn(TEXT.text, "text-foreground-muted")}>
             Ve všech cílech je naspořeno{" "}
             <strong className="font-black text-foreground">
               {formatCurrency(totalSaved)}

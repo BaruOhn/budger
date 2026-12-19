@@ -12,6 +12,8 @@ import UserAvatar from "@/components/ui/UserAvatar";
 
 import { acceptWalletInvite } from "../invite-actions";
 import type { InvitePageData } from "../invite-page";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 const INVALID_TITLES = {
   invalid: "Pozvánka nefunguje",
@@ -66,17 +68,22 @@ export default function InviteAcceptCard({
       >
         {data.status !== "valid" ? (
           <>
-            <h1 className="text-3xl font-black tracking-tight text-foreground">
+            <h1 className={cn(TEXT.title, "text-foreground")}>
               {INVALID_TITLES[data.status]}
             </h1>
 
-            <p className="font-medium leading-relaxed text-foreground-muted">
+            <p
+              className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
+            >
               {invalidMessage}
             </p>
 
             <Link
               href="/"
-              className="inline-block text-sm font-bold text-primary hover:underline"
+              className={cn(
+                TEXT.strong,
+                "inline-block text-primary hover:underline",
+              )}
             >
               Zpět do aplikace
             </Link>
@@ -91,11 +98,16 @@ export default function InviteAcceptCard({
                 colors={data.inviter.avatarColors}
               />
 
-              <h1 className="text-3xl font-black tracking-tight text-foreground">
+              <h1 className={cn(TEXT.title, "text-foreground")}>
                 Pozvánka do peněženky
               </h1>
 
-              <p className="font-medium leading-relaxed text-foreground-muted">
+              <p
+                className={cn(
+                  TEXT.text,
+                  "leading-relaxed text-foreground-muted",
+                )}
+              >
                 <strong className="text-foreground">
                   {data.inviter.name ?? data.inviter.email ?? "Někdo"}
                 </strong>{" "}
@@ -114,7 +126,7 @@ export default function InviteAcceptCard({
 
             {data.alreadyMember ? (
               <div className="space-y-4">
-                <p className="text-sm font-bold text-foreground-muted">
+                <p className={cn(TEXT.text, "text-foreground-muted")}>
                   V této peněžence už jsi.
                 </p>
 
@@ -148,7 +160,10 @@ export default function InviteAcceptCard({
 
                 <Link
                   href="/"
-                  className="inline-block text-sm font-bold text-foreground-muted hover:text-foreground"
+                  className={cn(
+                    TEXT.strong,
+                    "inline-block text-foreground-muted hover:text-foreground",
+                  )}
                 >
                   Teď ne
                 </Link>

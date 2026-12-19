@@ -1,6 +1,7 @@
 import AmountInput from "@/components/ui/AmountInput";
 import { cn } from "@/lib/utils";
 import type { TransactionType } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 /*
  * Částka a typ v řádku kontroly importu (FE-27):
@@ -87,7 +88,7 @@ export function AmountField({
         disabled ? "cursor-not-allowed" : "cursor-text",
       )}
     >
-      <span className={cn("text-lg font-black tabular-nums", TONE_TEXT[tone])}>
+      <span className={cn(TEXT.heading, "tabular-nums", TONE_TEXT[tone])}>
         {type === "expense" ? "−" : "+"}
       </span>
 
@@ -95,7 +96,9 @@ export function AmountField({
        * Pole je široké jako částka (skrytá kopie textu v mřížce určuje
        * šířku, jako u názvu).
        */}
-      <span className="inline-grid min-w-[2ch] text-lg font-black tabular-nums">
+      <span
+        className={cn(TEXT.heading, "inline-grid min-w-[2ch] tabular-nums")}
+      >
         <span
           aria-hidden="true"
           className="invisible col-start-1 row-start-1 whitespace-pre"
@@ -117,7 +120,7 @@ export function AmountField({
         />
       </span>
 
-      <span className="text-sm font-bold text-foreground-muted">Kč</span>
+      <span className={cn(TEXT.strong, "text-foreground-muted")}>Kč</span>
     </label>
   );
 }
@@ -175,7 +178,8 @@ export function TypeSwitch({
               }
             }}
             className={cn(
-              "flex w-8 items-center justify-center rounded-full text-sm font-black leading-none",
+              TEXT.strong,
+              "flex w-8 items-center justify-center rounded-full leading-none",
               "transition-[background-color,color,box-shadow]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed",

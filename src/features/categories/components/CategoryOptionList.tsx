@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 import type { CategoryPickerOption } from "../types";
 import CategoryIcon from "./CategoryIcon";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Seznam kategorií k výběru (rozhodnutí 25, MOD1c) – stejný v okně
@@ -68,7 +69,7 @@ export default function CategoryOptionList({
                */
               compact
                 ? cn(
-                    "min-h-10 gap-2 rounded-2xl px-3 py-1.5 text-sm",
+                    "min-h-10 gap-2 rounded-2xl px-3 py-1.5",
                     isSelected && "bg-primary-subtle text-primary",
                   )
                 : cn(
@@ -90,21 +91,26 @@ export default function CategoryOptionList({
                 className={cn(
                   "block truncate",
                   compact
-                    ? cn("font-semibold", !isSelected && "text-foreground")
-                    : "font-extrabold text-foreground",
+                    ? [TEXT.text, !isSelected && "text-foreground"]
+                    : [TEXT.item, "text-foreground"],
                 )}
               >
                 {category.label}
               </span>
 
               {category.description && (
-                <span className="mt-0.5 block truncate text-xs font-semibold text-foreground-muted">
+                <span className={cn(TEXT.caption, "mt-0.5 block truncate")}>
                   {category.description}
                 </span>
               )}
 
               {category.archived && (
-                <span className="mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-foreground-muted">
+                <span
+                  className={cn(
+                    TEXT.label,
+                    "mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5",
+                  )}
+                >
                   Archivováno
                 </span>
               )}

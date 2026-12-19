@@ -5,6 +5,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 /*
  * Hledání v Transakcích (UX2-2). Pole stojí v hlavičce stránky vedle
@@ -67,7 +68,8 @@ export function TransactionSearchField({ className }: { className?: string }) {
         aria-label="Hledat v transakcích měsíce"
         className={cn(
           "h-10 w-full rounded-full bg-surface-subtle pl-10 pr-10",
-          "text-sm font-semibold text-foreground placeholder:text-foreground-disabled",
+          TEXT.text,
+          "text-foreground placeholder:text-foreground-disabled",
           "outline-none transition-[box-shadow] focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
           // Prohlížečový křížek nahrazuje vlastní.
           "[&::-webkit-search-cancel-button]:appearance-none",

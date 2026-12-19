@@ -12,6 +12,8 @@ import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import type { CategoryComparison } from "../yearSummary";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 // Kolik kategorií je vidět, než uživatel rozbalí celý seznam.
 const VISIBLE_COUNT = 8;
@@ -40,9 +42,7 @@ export default function CategoryComparisonCard({
 
   return (
     <Card>
-      <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-        Výdaje podle kategorií
-      </p>
+      <p className={TEXT.label}>Výdaje podle kategorií</p>
 
       {categories.length === 0 ? (
         <EmptyState
@@ -62,11 +62,18 @@ export default function CategoryComparisonCard({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className="break-words text-sm font-bold text-foreground">
+                    <p
+                      className={cn(TEXT.strong, "break-words text-foreground")}
+                    >
                       {item.name}
                     </p>
 
-                    <p className="shrink-0 whitespace-nowrap text-sm font-black text-foreground">
+                    <p
+                      className={cn(
+                        TEXT.strong,
+                        "shrink-0 whitespace-nowrap text-foreground",
+                      )}
+                    >
                       {formatCurrency(item.amount)}
                     </p>
                   </div>
@@ -79,7 +86,12 @@ export default function CategoryComparisonCard({
 
                   {/* Porovnávaný rok a změna – neutrálně, bez červené. */}
                   {compareYear !== null && item.compareAmount !== null && (
-                    <div className="mt-1 flex items-center justify-between gap-3 text-xs font-bold text-foreground-muted">
+                    <div
+                      className={cn(
+                        TEXT.caption,
+                        "mt-1 flex items-center justify-between gap-3",
+                      )}
+                    >
                       <span className="break-words">
                         {compareYear}: {formatCurrency(item.compareAmount)}
                       </span>
@@ -110,7 +122,10 @@ export default function CategoryComparisonCard({
             <button
               type="button"
               onClick={() => setShowAll((current) => !current)}
-              className="mt-4 text-sm font-bold text-foreground-muted transition-colors hover:text-foreground"
+              className={cn(
+                TEXT.strong,
+                "mt-4 text-foreground-muted transition-colors hover:text-foreground",
+              )}
             >
               {showAll
                 ? "Zobrazit méně"

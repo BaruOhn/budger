@@ -1,5 +1,6 @@
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 export default function UniversalCsvGuide() {
   const exampleCsv = [
@@ -13,7 +14,7 @@ export default function UniversalCsvGuide() {
       <div className="space-y-2">
         <h2 className={TEXT.heading}>Jak připravit univerzální CSV</h2>
 
-        <p className="text-sm font-medium leading-relaxed text-foreground-muted">
+        <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
           Univerzální CSV použij v případě, že tvoje banka není v seznamu
           podporovaných bank. Soubor musí obsahovat alespoň sloupce{" "}
           <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
@@ -29,7 +30,7 @@ export default function UniversalCsvGuide() {
 
       {/* Column documentation */}
       <div className="mt-5 overflow-x-auto rounded-t-3xl">
-        <table className="min-w-180 w-full text-left text-sm">
+        <table className={cn(TEXT.text, "min-w-180 w-full text-left")}>
           {/*
            * Záhlaví na šedém podkladu jako ostatní plochy v kartách – tlumený
            * text na fialové byl nečitelný (hlavně ve světlém motivu).
@@ -81,18 +82,13 @@ export default function UniversalCsvGuide() {
 
       {/* Example */}
       <div className="mt-5 space-y-2">
-        <p className="text-sm font-bold text-foreground">Příklad souboru</p>
+        <p className={cn(TEXT.strong, "text-foreground")}>Příklad souboru</p>
 
         <pre
-          className="
-            overflow-x-auto
-            rounded-3xl
-            bg-surface-subtle
-            p-4
-            text-xs font-semibold
-            leading-relaxed
-            text-foreground
-          "
+          className={cn(
+            TEXT.caption,
+            "overflow-x-auto rounded-3xl bg-surface-subtle p-4 leading-relaxed text-foreground",
+          )}
         >
           {exampleCsv}
         </pre>

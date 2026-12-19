@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { setBudgetTransactionIncluded } from "../actions";
 
 import type { BudgetTransactionDetail } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 interface BudgetTransactionListProps {
   walletId: string;
@@ -116,7 +117,7 @@ export default function BudgetTransactionList({
         <SectionHeading title="Transakce" className="mb-1" />
 
         {/* Vysvětlivka k vypínači (15. 12. 2026). */}
-        <p className="text-sm font-semibold text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted")}>
           Vypínačem určíš, jestli se transakce počítá do čerpání tohoto
           rozpočtu. Samotnou transakci ani ostatní rozpočty to nezmění.
         </p>
@@ -163,18 +164,26 @@ export default function BudgetTransactionList({
                     <div className="flex items-start justify-between gap-3">
                       <p
                         id={titleId}
-                        className="min-w-0 break-words font-black text-foreground"
+                        className={cn(
+                          TEXT.item,
+                          "min-w-0 break-words text-foreground",
+                        )}
                       >
                         {transaction.title}
                       </p>
 
                       {/* Výdaj se znaménkem jako v seznamu transakcí (rozhodnutí 19). */}
-                      <p className="whitespace-nowrap font-black text-foreground">
+                      <p
+                        className={cn(
+                          TEXT.heading,
+                          "whitespace-nowrap text-foreground",
+                        )}
+                      >
                         − {formatCurrency(transaction.amount)}
                       </p>
                     </div>
 
-                    <p className="mt-1 text-sm font-semibold text-foreground-muted">
+                    <p className={cn(TEXT.text, "mt-1 text-foreground-muted")}>
                       {transaction.categoryName}
                       {" · "}
                       {formatTransactionDate(transaction.date)}

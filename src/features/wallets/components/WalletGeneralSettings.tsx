@@ -12,6 +12,7 @@ import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import WalletEditModal, { type WalletEditData } from "./WalletEditModal";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Záložka Obecné v Nastavení peněženky. Všechny oddíly jsou seznamy
@@ -83,18 +84,24 @@ export default function WalletGeneralSettings({
                   aria-label={`Upravit peněženku ${wallet.name}`}
                   className={cn(
                     ITEM_STRETCHED_CLASS,
-                    "block max-w-full break-words text-left text-[15px] md:text-base font-bold text-foreground",
+                    TEXT.item,
+                    "block max-w-full break-words text-left text-foreground",
                   )}
                 >
                   {wallet.name}
                 </button>
               ) : (
-                <p className="break-words text-[15px] md:text-base font-bold text-foreground">
+                <p className={cn(TEXT.item, "break-words text-foreground")}>
                   {wallet.name}
                 </p>
               )}
 
-              <p className="mt-0.5 break-words text-sm font-semibold text-foreground-muted">
+              <p
+                className={cn(
+                  TEXT.text,
+                  "mt-0.5 break-words text-foreground-muted",
+                )}
+              >
                 {openingBalanceLabel}
               </p>
             </div>
@@ -112,7 +119,8 @@ export default function WalletGeneralSettings({
         {!canEdit && (
           <p
             className={cn(
-              "mt-3 text-sm font-medium text-foreground-muted",
+              TEXT.text,
+              "mt-3 text-foreground-muted",
               PAGE_GUTTER_RIGHT,
             )}
           >

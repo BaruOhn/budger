@@ -13,6 +13,8 @@ import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { parseInviteLink } from "@/lib/return-path";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /**
  * Okno „Připojit se ke sdílené peněžence“ (přání uživatelky 9. 12. 2026),
@@ -59,19 +61,13 @@ export default function JoinSharedWalletModal({
       size="sm"
       isDirty={link.trim() !== ""}
       footer={
-        <Button
-          variant="primary"
-          size="lg"
-          type="submit"
-          form={formId}
-          className="h-16 w-full text-lg"
-        >
+        <Button variant="primary" size="xl" type="submit" form={formId}>
           Pokračovat na pozvánku
         </Button>
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <p className="text-sm font-medium leading-relaxed text-foreground-muted">
+        <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
           Do sdílené peněženky tě pozve její vlastník – v Nastavení peněženky ›
           Členové ti ukáže QR kód nebo pošle odkaz.
         </p>
@@ -85,7 +81,9 @@ export default function JoinSharedWalletModal({
               <QrCode size={20} />
             </span>
 
-            <p className="text-sm font-medium leading-relaxed text-foreground-muted">
+            <p
+              className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
+            >
               <strong className="text-foreground">QR kód</strong> naskenuj
               fotoaparátem telefonu – pozvánka se otevře sama.
             </p>
@@ -99,7 +97,9 @@ export default function JoinSharedWalletModal({
               <Link2 size={20} />
             </span>
 
-            <p className="text-sm font-medium leading-relaxed text-foreground-muted">
+            <p
+              className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
+            >
               <strong className="text-foreground">Odkaz</strong> vlož do pole
               níže.
             </p>

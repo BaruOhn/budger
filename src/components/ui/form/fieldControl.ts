@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type AriaAttributes } from "react";
 
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 /*
@@ -48,13 +49,11 @@ export function useFieldLabelId() {
  * popisek pole, hodnota (pole, dlaždice, řádek s vypínačem) a nápověda.
  * Výjimkou je jen velká částka (`MoneyInput`).
  */
-export const FIELD_LABEL_CLASS =
-  "block text-sm font-bold text-foreground-muted";
+export const FIELD_LABEL_CLASS = cn(TEXT.strong, "block text-foreground-muted");
 
-export const FIELD_VALUE_CLASS = "text-base font-semibold text-foreground";
+export const FIELD_VALUE_CLASS = cn(TEXT.field, "text-foreground");
 
-export const FIELD_HINT_CLASS =
-  "text-xs font-medium leading-relaxed text-foreground-muted";
+export const FIELD_HINT_CLASS = cn(TEXT.caption, "leading-relaxed");
 
 // Společný vzhled šedé plochy pole.
 const FIELD_SURFACE_BASE = cn(

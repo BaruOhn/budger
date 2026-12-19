@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/displayColor";
 
 import { getWalletSwitchHref } from "../wallet-switch";
+import { TEXT } from "@/components/ui/typography";
 
 interface WalletSwitcherProps {
   wallets: WalletData[];
@@ -85,7 +86,12 @@ export function WalletSwitcher({
 
             <span className="min-w-0 flex-1 sidebar-compact:hidden">
               {/* Název až na dva řádky – i nejdelší (50 znaků) se vejde celý. */}
-              <span className="line-clamp-2 break-words text-base font-bold leading-tight text-foreground">
+              <span
+                className={cn(
+                  TEXT.item,
+                  "line-clamp-2 break-words leading-tight text-foreground",
+                )}
+              >
                 {currentWallet?.name}
               </span>
 
@@ -202,7 +208,8 @@ function WalletBalance({ balance }: { balance: number }) {
   return (
     <span
       className={cn(
-        "mt-0.5 block text-xs font-semibold",
+        TEXT.caption,
+        "mt-0.5 block",
         balance < 0 ? "text-danger" : "text-foreground-muted",
       )}
     >

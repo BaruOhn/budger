@@ -7,6 +7,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import type { AssistantConversationListItem } from "../types";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 interface AssistantConversationListProps {
   conversations: AssistantConversationListItem[];
@@ -27,7 +28,9 @@ export default function AssistantConversationList({
 }: AssistantConversationListProps) {
   if (isLoading) {
     return (
-      <p className="px-3 py-8 text-center text-sm font-bold text-foreground-muted">
+      <p
+        className={cn(TEXT.text, "px-3 py-8 text-center text-foreground-muted")}
+      >
         Načítám historii…
       </p>
     );
@@ -78,12 +81,17 @@ export default function AssistantConversationList({
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-black text-foreground">
+                  <p className={cn(TEXT.strong, "truncate text-foreground")}>
                     {conversation.title}
                   </p>
 
                   {conversation.lastMessagePreview && (
-                    <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-foreground-muted">
+                    <p
+                      className={cn(
+                        TEXT.caption,
+                        "mt-1 line-clamp-2 leading-relaxed",
+                      )}
+                    >
                       {conversation.lastMessagePreview}
                     </p>
                   )}

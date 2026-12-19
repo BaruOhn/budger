@@ -42,6 +42,7 @@ import {
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
 import { DEFAULT_COLOR } from "@/lib/defaultColors";
+import { TEXT } from "@/components/ui/typography";
 
 export default function CreateBudgetModal({
   isOpen,
@@ -277,11 +278,10 @@ export default function CreateBudgetModal({
             )}
             <Button
               variant="primary"
-              size="lg"
+              size="xl"
               type="submit"
               form={formId}
               disabled={isPending}
-              className="h-16 w-full text-lg"
             >
               {isPending
                 ? "Ukládám..."
@@ -422,15 +422,10 @@ export default function CreateBudgetModal({
 
                       {category.archived && (
                         <span
-                          className="
-        mt-1 inline-flex
-        rounded-full
-        bg-surface-active
-        px-2 py-0.5
-        text-[10px] font-black
-        uppercase tracking-wider
-        text-foreground-muted
-      "
+                          className={cn(
+                            TEXT.label,
+                            "mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5",
+                          )}
                         >
                           Archivováno
                         </span>

@@ -117,12 +117,14 @@ export function MobileMenuPanel({
         />
 
         <span className="min-w-0 flex-1 pr-8">
-          <span className="block truncate text-lg font-black text-foreground">
+          <span className={cn(TEXT.heading, "block truncate text-foreground")}>
             {displayName}
           </span>
 
           {user.email && user.email !== displayName && (
-            <span className="block truncate text-sm font-semibold text-foreground-muted">
+            <span
+              className={cn(TEXT.text, "block truncate text-foreground-muted")}
+            >
               {user.email}
             </span>
           )}
@@ -191,7 +193,7 @@ function MenuSection({
 }) {
   return (
     <section className="shrink-0">
-      <h3 className="mb-1 px-3 text-sm font-semibold text-foreground-muted">
+      <h3 className={cn(TEXT.text, "mb-1 px-3 text-foreground-muted")}>
         {title}
       </h3>
 
@@ -234,7 +236,8 @@ function MenuRow({
   onClick?: () => void;
 }) {
   const className = cn(
-    "flex min-h-14 w-full min-w-0 items-center gap-3 px-3 py-3 text-left text-base font-bold",
+    TEXT.item,
+    "flex min-h-14 w-full min-w-0 items-center gap-3 px-3 py-3 text-left",
     "transition-colors duration-200 hover:bg-surface-hover",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
     isActive ? "text-primary" : "text-foreground",
@@ -251,7 +254,7 @@ function MenuRow({
       <span className="min-w-0 flex-1 break-words">{label}</span>
 
       {value && (
-        <span className="shrink-0 text-sm font-semibold text-foreground-muted">
+        <span className={cn(TEXT.text, "shrink-0 text-foreground-muted")}>
           {value}
         </span>
       )}

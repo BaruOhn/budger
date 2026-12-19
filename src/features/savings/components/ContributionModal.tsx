@@ -297,11 +297,10 @@ function ContributionForm({
         subView.isForm && (
           <Button
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending}
-            className="h-16 w-full text-lg"
           >
             {isPending
               ? "Ukládám..."

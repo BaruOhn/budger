@@ -7,6 +7,7 @@ import { CalendarDays } from "lucide-react";
 import { formatDateOnlyLabel } from "@/lib/dateLabel";
 import { localDateToDateOnly } from "@/lib/dateOnly";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Datum pod nadpisem okna (MOD1b): „Dnes, 5. prosince 2026“ s ikonou
@@ -45,7 +46,8 @@ export default function HeaderDatePicker({
         aria-describedby={error ? errorId : undefined}
         className={cn(
           "inline-flex items-center gap-2 rounded-full px-3 py-1.5",
-          "text-sm font-bold text-foreground-muted",
+          TEXT.strong,
+          "text-foreground-muted",
           "transition-colors hover:bg-surface-hover hover:text-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
           "disabled:cursor-not-allowed disabled:opacity-60",
@@ -60,7 +62,7 @@ export default function HeaderDatePicker({
         <p
           id={errorId}
           role="alert"
-          className="mt-1 text-xs font-bold text-danger"
+          className={cn(TEXT.caption, "mt-1 text-danger")}
         >
           {error}
         </p>

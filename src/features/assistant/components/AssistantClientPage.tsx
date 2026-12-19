@@ -540,7 +540,12 @@ export default function AssistantClientPage({
           coverOnScroll={false}
           titleAddon={
             activeConversationTitle && (
-              <span className="min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-sm font-bold text-foreground-muted">
+              <span
+                className={cn(
+                  TEXT.strong,
+                  "min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-foreground-muted",
+                )}
+              >
                 {activeConversationTitle}
               </span>
             )
@@ -646,7 +651,12 @@ export default function AssistantClientPage({
                 Asistent zatím není zapnutý
               </h2>
 
-              <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-foreground-muted">
+              <p
+                className={cn(
+                  TEXT.text,
+                  "mt-3 max-w-lg leading-relaxed text-foreground-muted",
+                )}
+              >
                 Budger odpovídá pomocí jazykového modelu, který správce aplikace
                 zatím nenastavil. Ostatní části aplikace fungují normálně a
                 starší konverzace najdeš v Historii.
@@ -703,7 +713,12 @@ export default function AssistantClientPage({
                   S čím ti dnes můžu pomoct?
                 </h2>
 
-                <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-foreground-muted">
+                <p
+                  className={cn(
+                    TEXT.text,
+                    "mt-3 max-w-lg leading-relaxed text-foreground-muted",
+                  )}
+                >
                   Zeptej se na rozpočet, výdaje, úspory nebo své finanční
                   návyky.
                 </p>

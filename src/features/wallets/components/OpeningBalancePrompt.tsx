@@ -13,6 +13,8 @@ import { IMPORT_CONFIRMED_QUERY_PARAM } from "@/features/transactions/constants"
 import { parseSignedAmountInput } from "@/lib/amount";
 
 import { setOpeningBalanceFromBankBalance } from "../actions";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /**
  * Nabídka po potvrzení importu do peněženky bez počátečního zůstatku
@@ -94,11 +96,10 @@ export default function OpeningBalancePrompt({
         <div className="flex w-full flex-col gap-3">
           <Button
             variant="primary"
-            size="lg"
+            size="xl"
             type="submit"
             form={formId}
             disabled={isPending || !bankBalance.trim()}
-            className="h-16 w-full text-lg"
           >
             {isPending ? "Ukládám..." : "Nastavit zůstatek"}
           </Button>
@@ -115,7 +116,7 @@ export default function OpeningBalancePrompt({
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <p className="text-base font-medium text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted")}>
           Výpis je naimportovaný. Peněženka ale neví, kolik peněz bylo na účtu
           před prvním zapsaným pohybem. Zadej, kolik máš teď na účtu, a zůstatek
           peněženky se podle toho srovná. Do příjmů se to nepočítá.

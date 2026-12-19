@@ -287,7 +287,7 @@ export default function CategoryTrendChart({
       </div>
 
       {isStacked && visible && (
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
+        <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
           {visible.series.map((series) => (
             <li key={series.id} className="flex items-center gap-2">
               <span

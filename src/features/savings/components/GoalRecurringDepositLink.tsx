@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { recurringDepositLabel } from "../savings-display";
 import type { GoalRecurringDeposit } from "../types";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Štítek pravidelných vkladů pod částkou v detailu cíle (SAV-6), stejný
@@ -42,7 +43,8 @@ export default function GoalRecurringDepositLink({
       href={`/${walletId}/sporeni/pravidelne`}
       className={cn(
         "group inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5",
-        "text-sm font-bold text-foreground-muted transition-colors",
+        TEXT.strong,
+        "text-foreground-muted transition-colors",
         "hover:bg-surface-hover hover:text-foreground",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
       )}
