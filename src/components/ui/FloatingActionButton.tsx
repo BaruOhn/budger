@@ -136,7 +136,6 @@ export default function FloatingActionButton({
             "mb-2 min-w-60 overflow-hidden",
             "rounded-surface",
             "bg-surface shadow-overlay",
-            "animate-in fade-in slide-in-from-bottom-4",
           )}
         >
           <ul className="divide-y divide-border">

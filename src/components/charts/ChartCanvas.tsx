@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Chart as ChartJS,
   type ChartConfiguration,
+  type ChartOptions,
   type ChartType,
+  type Color,
+  type TooltipModel,
 } from "chart.js";
+
+import ChartTooltip, { type ChartTooltipData } from "./ChartTooltip";
 
 import { cn } from "@/lib/utils";
 
@@ -14,20 +19,86 @@ import { registerChartJs } from "@/lib/charts/registerChartJs";
 
 import {
   readChartThemeColors,
+  readRadius,
   type ChartThemeColors,
 } from "@/styles/chart-theme";
 
 /*
- * Písmo aplikace (Nunito) pro všechny grafy. Chart.js kreslí na canvas
- * a CSS písmo nedědí – bez tohoto by popisky os a bubliny měly jeho
- * výchozí Helveticu/Arial. Rodina se čte z vypočteného stylu, protože
- * next/font jí dává vygenerované jméno (včetně záložního písma).
- * Velikost a tloušťka odpovídají stylu `caption` z `typography.ts`.
+ * Společný vzhled všech grafů. Chart.js kreslí na canvas a CSS nedědí –
+ * bez tohoto by měl vlastní písmo (Helvetica) a odstíny mimo paletu.
+ *
+ * Písmo: rodina se čte z vypočteného stylu, protože next/font jí dává
+ * vygenerované jméno (včetně záložního písma); velikost a tloušťka
+ * odpovídají stylu `caption` z `typography.ts`. Sloupce mají drobné zaoblení.
  */
-function applyAppFont(canvas: HTMLCanvasElement) {
-  ChartJS.defaults.font.family = getComputedStyle(canvas).fontFamily;
-  ChartJS.defaults.font.size = 12;
-  ChartJS.defaults.font.weight = 600;
+function applyChartDefaults(canvas: HTMLCanvasElement) {
+  const { defaults } = ChartJS;
+
+  defaults.font.family = getComputedStyle(canvas).fontFamily;
+  defaults.font.size = 12;
+  defaults.font.weight = 600;
+
+  /*
+   * Knihovna při najetí barvu sama zesytí na odstín mimo paletu. Barva
+   * proto zůstává, najetí ukazuje bublina s hodnotou.
+   */
+  defaults.hoverBackgroundColor = (_context, options) =>
+    options.backgroundColor as Color;
+
+  // Sloupce jsou zaregistrované jen na stránkách, které je používají.
+  if (defaults.elements.bar) {
+    defaults.elements.bar.borderRadius = readRadius(canvas, "small");
+  }
+}
+
+/*
+ * Bublinu s hodnotou kreslí místo knihovny `ChartTooltip`. Knihovna dál
+ * rozhoduje, kdy a s jakým textem se ukáže (`callbacks` v konfiguraci
+ * grafu); tady se její údaje jen předají ven.
+ */
+function withHtmlTooltip<TType extends ChartType>(
+  config: ChartConfiguration<TType>,
+  onChange: (data: ChartTooltipData | null) => void,
+): ChartConfiguration<TType> {
+  const options = (config.options ?? {}) as ChartOptions;
+
+  const external = ({ tooltip }: { tooltip: TooltipModel<ChartType> }) => {
+    if (tooltip.opacity === 0) {
+      onChange(null);
+
+      return;
+    }
+
+    onChange({
+      x: tooltip.caretX,
+      y: tooltip.caretY,
+      title: tooltip.title.filter(Boolean),
+      lines: tooltip.body.flatMap((item, index) =>
+        item.lines.map((text) => ({
+          text,
+          color: String(tooltip.labelColors[index].backgroundColor),
+        })),
+      ),
+      footer: tooltip.footer.filter(Boolean),
+    });
+  };
+
+  return {
+    ...config,
+    options: {
+      ...options,
+      plugins: {
+        ...options.plugins,
+        tooltip: {
+          ...options.plugins?.tooltip,
+          enabled: false,
+          // Souřadnice hned konečné, ne rozpracované animací.
+          animation: false,
+          external,
+        },
+      },
+    },
+  } as ChartConfiguration<TType>;
 }
 
 type ChartConfigFactory<TType extends ChartType> = (
@@ -54,6 +125,8 @@ export default function ChartCanvas<TType extends ChartType>({
 
   const chartRef = useRef<ChartJS<TType> | null>(null);
 
+  const [tooltip, setTooltip] = useState<ChartTooltipData | null>(null);
+
   // Poslední sestavení konfigurace, aby ho mohl použít i observer motivu.
   const buildConfigRef = useRef<(() => ChartConfiguration<TType>) | null>(null);
 
@@ -72,9 +145,13 @@ export default function ChartCanvas<TType extends ChartType>({
       return;
     }
 
-    applyAppFont(canvas);
+    const buildConfig = () => {
+      const theme = readChartThemeColors(canvas);
 
-    const buildConfig = () => createConfig(readChartThemeColors(canvas));
+      applyChartDefaults(canvas);
+
+      return withHtmlTooltip(createConfig(theme), setTooltip);
+    };
 
     buildConfigRef.current = buildConfig;
 
@@ -129,6 +206,9 @@ export default function ChartCanvas<TType extends ChartType>({
         return;
       }
 
+      // Nový graf o otevřené bublině neví, sama by nezmizela.
+      setTooltip(null);
+
       chartRef.current?.destroy();
 
       chartRef.current = new ChartJS<TType>(canvas, buildConfig());
@@ -165,6 +245,8 @@ export default function ChartCanvas<TType extends ChartType>({
   return (
     <div className={cn("relative min-h-0 min-w-0", className)}>
       <canvas ref={canvasRef} role="img" aria-label={ariaLabel} />
+
+      {tooltip && <ChartTooltip data={tooltip} />}
     </div>
   );
 }

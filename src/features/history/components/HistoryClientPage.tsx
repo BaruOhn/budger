@@ -360,7 +360,6 @@ function MonthlyComparisonCard({
           label: String(compareYear),
           data: values(compareMonths),
           backgroundColor: dimChartColor(color, true),
-          borderRadius: 6,
           maxBarThickness: 22,
         });
       }
@@ -369,7 +368,6 @@ function MonthlyComparisonCard({
         label: String(year),
         data: values(months),
         backgroundColor: color,
-        borderRadius: 6,
         maxBarThickness: 22,
       });
 

@@ -17,11 +17,7 @@ export default async function WalletsLayout({
     <div className="min-h-dvh bg-background">
       <WalletHeader user={user} />
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          {children}
-        </div>
-      </main>
+      <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
     </div>
   );
 }

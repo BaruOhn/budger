@@ -109,7 +109,6 @@
   --color-primary-foreground: var(--primary-foreground);
 
   /* Secondary */
-  --color-secondary: var(--secondary);
   --color-secondary-subtle: var(--secondary-subtle);
   --color-brand-backdrop: var(--brand-backdrop);
   --color-avatar: var(--avatar);
@@ -156,14 +155,6 @@
   --color-card-danger-hover: var(--card-danger-hover);
   --color-card-info-hover: var(--card-info-hover);
   --color-card-attention-hover: var(--card-attention-hover);
-
-  /* Data visualization */
-  --color-data-1: var(--data-1);
-  --color-data-2: var(--data-2);
-  --color-data-3: var(--data-3);
-  --color-data-4: var(--data-4);
-  --color-data-5: var(--data-5);
-  --color-data-6: var(--data-6);
 }
 
 /* Light theme */
@@ -319,14 +310,6 @@
     var(--foreground) 6%
   );
   --card-attention-hover: var(--attention-hover);
-
-  /* Data visualization */
-  --data-1: #6965a8;
-  --data-2: #d26075;
-  --data-3: #377e65;
-  --data-4: #2f639d;
-  --data-5: #b56a1d;
-  --data-6: #8a5a9e;
 }
 
 /* Dark theme */
@@ -433,14 +416,6 @@
   --card-danger-hover: var(--surface-hover);
   --card-info-hover: var(--surface-hover);
   --card-attention-hover: var(--surface-hover);
-
-  /* Data visualization */
-  --data-1: #9b96d6;
-  --data-2: #f28ba0;
-  --data-3: #7fc9ad;
-  --data-4: #8ec5ff;
-  --data-5: #f4b36a;
-  --data-6: #c59ad9;
 }
 
 @layer base {

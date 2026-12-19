@@ -66,7 +66,6 @@ export default function SavingsGoalHistoryCard({
             label: "Naspořeno",
             data: visible.map((month) => month.saved),
             backgroundColor: chartDisplayColor(color, theme.isLight),
-            borderRadius: 6,
             maxBarThickness: 28,
             order: 2,
           },

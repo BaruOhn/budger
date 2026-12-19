@@ -397,7 +397,7 @@ export default function CreateBudgetModal({
 
           {/* Kategorie */}
           {useCategories && (
-            <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="space-y-6">
               {/*
                * Bez vlastního posuvníku (rozhodnutí 28) – posouvá se celý
                * obsah okna, dva posuvníky v sobě se špatně ovládaly. Řádky

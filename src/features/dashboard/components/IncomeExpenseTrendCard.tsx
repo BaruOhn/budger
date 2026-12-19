@@ -113,7 +113,6 @@ export function IncomeExpenseTrendCard({
               backgroundColor: visibleMonths.map((_, index) =>
                 dim(theme.success, isDimmed(index)),
               ),
-              borderRadius: 6,
               maxBarThickness: 28,
               order: 2,
             },
@@ -124,7 +123,6 @@ export function IncomeExpenseTrendCard({
               backgroundColor: visibleMonths.map((_, index) =>
                 dim(theme.primary, isDimmed(index)),
               ),
-              borderRadius: 6,
               maxBarThickness: 28,
               order: 2,
             },

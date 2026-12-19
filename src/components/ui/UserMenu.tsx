@@ -134,7 +134,6 @@ export function UserMenu({ user, variant }: UserMenuProps) {
              * motivu ho odliší stín, ve tmavém světlejší podklad.
              */
             "bg-surface-raised p-2 shadow-overlay",
-            "animate-in fade-in zoom-in-95 duration-200",
             isSidebar
               ? "bottom-full left-0 mb-2 origin-bottom-left"
               : "right-0 top-full mt-3 origin-top-right",

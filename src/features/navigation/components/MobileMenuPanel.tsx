@@ -81,7 +81,6 @@ export function MobileMenuPanel({
         // Podklad jako sidebar – menu je jeho mobilní podoba.
         "overflow-y-auto overflow-x-hidden bg-surface px-4 pt-5",
         "pb-[calc(1.5rem+env(safe-area-inset-bottom))]",
-        "animate-in fade-in slide-in-from-bottom-4 duration-200",
       )}
     >
       <header className="flex shrink-0 items-center justify-between gap-3">

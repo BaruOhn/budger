@@ -84,7 +84,6 @@ export default function YearsTrendCard({
               backgroundColor: yearTotals.map((_, index) =>
                 dimChartColor(theme.success, isDimmed(index)),
               ),
-              borderRadius: 6,
               maxBarThickness: 36,
               order: 2,
             },
@@ -95,7 +94,6 @@ export default function YearsTrendCard({
               backgroundColor: yearTotals.map((_, index) =>
                 dimChartColor(theme.primary, isDimmed(index)),
               ),
-              borderRadius: 6,
               maxBarThickness: 36,
               order: 2,
             },

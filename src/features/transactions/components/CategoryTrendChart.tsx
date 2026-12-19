@@ -189,7 +189,6 @@ export default function CategoryTrendChart({
                 isDimmed(index),
               ),
             ),
-            borderRadius: 6,
             maxBarThickness: 28,
           })),
         },

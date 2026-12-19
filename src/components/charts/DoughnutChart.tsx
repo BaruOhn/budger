@@ -6,25 +6,15 @@ import type { ArcElement, Chart, ChartConfiguration, Plugin } from "chart.js";
 
 import ChartCanvas from "./ChartCanvas";
 
-import {
-  resolveChartColor,
-  type ChartThemeColorName,
-  type ChartThemeColors,
-} from "@/styles/chart-theme";
+import { chartDisplayColor } from "@/lib/displayColor";
+import type { ChartThemeColors } from "@/styles/chart-theme";
 
 export interface DoughnutChartSegment {
   label: string;
   value: number;
 
-  /**
-   * Přímá barva, například barva kategorie.
-   */
-  color?: string;
-
-  /**
-   * Sémantická barva z tématu aplikace.
-   */
-  themeColor?: ChartThemeColorName;
+  // Barva kategorie nebo štítku z palety; ve světlém motivu se ztmaví.
+  color: string;
 
   /**
    * Ztlumená výseč (např. kategorie mimo aktuální výběr).
@@ -141,17 +131,11 @@ export default function DoughnutChart({
 
       const safeSegments =
         total > 0
-          ? normalizedSegments.map((segment, index) => ({
+          ? normalizedSegments.map((segment) => ({
               ...segment,
 
               resolvedColor: withDimming(
-                resolveChartColor(theme, {
-                  color: segment.color,
-
-                  themeColor: segment.themeColor,
-
-                  fallbackIndex: index,
-                }),
+                chartDisplayColor(segment.color, theme.isLight),
                 segment.dimmed,
               ),
             }))
@@ -231,22 +215,6 @@ export default function DoughnutChart({
             legend: { display: false },
 
             tooltip: {
-              backgroundColor: theme.surface,
-
-              titleColor: theme.foreground,
-
-              bodyColor: theme.foregroundMuted,
-
-              borderColor: theme.border,
-
-              borderWidth: 1,
-
-              cornerRadius: 16,
-              padding: 12,
-
-              usePointStyle: true,
-              boxPadding: 6,
-
               callbacks: {
                 label: (context) => {
                   const label = context.label ?? "";
