@@ -5,7 +5,7 @@ import { FileText, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Plocha pro nahrání CSV výpisu. Dokud není vybraná banka, je vypnutá
@@ -79,7 +79,7 @@ export default function FileDropzone({
 
         {disabled ? (
           <>
-            <h3 className={HEADING.card}>Nejdřív vyber banku</h3>
+            <h3 className={TEXT.heading}>Nejdřív vyber banku</h3>
 
             <p
               id="dropzone-disabled-reason"
@@ -150,7 +150,7 @@ export default function FileDropzone({
           </>
         ) : (
           <>
-            <h3 className={HEADING.card}>Přetáhni nebo vyber CSV soubor</h3>
+            <h3 className={TEXT.heading}>Přetáhni nebo vyber CSV soubor</h3>
 
             <p className="mt-2 max-w-md font-medium leading-relaxed text-foreground-muted">
               Nahraj CSV soubor ve formátu{" "}

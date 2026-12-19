@@ -10,6 +10,7 @@ import { ChevronRight } from "lucide-react";
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
 import Card from "@/components/ui/Card";
+import { TEXT } from "@/components/ui/typography";
 import EmptyState from "@/components/ui/EmptyState";
 import {
   useMonthNavigation,
@@ -28,7 +29,7 @@ import {
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
-import { DASHBOARD_CARD_LINK_CLASS } from "./cardLink";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
 
 import {
   getEffectiveTrendMonthCount,
@@ -216,9 +217,7 @@ export function IncomeExpenseTrendCard({
        * zalomený o pár pixelů (FE-1). Řídí se šířkou karty (`@container`).
        */}
       <div className="flex flex-col items-start gap-3 @[21rem]:flex-row @[21rem]:justify-between @[21rem]:gap-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-          Příjmy a výdaje
-        </p>
+        <p className={TEXT.label}>Příjmy a výdaje</p>
 
         <TrendPeriodControl
           ariaLabel="Období grafu"
@@ -234,7 +233,7 @@ export function IncomeExpenseTrendCard({
        * tam.
        */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-foreground-muted">
+        <ul className={cn(TEXT.caption, "flex flex-wrap gap-x-4 gap-y-1")}>
           <li className="flex items-center gap-2">
             <span
               aria-hidden="true"
@@ -257,7 +256,7 @@ export function IncomeExpenseTrendCard({
 
         <Link
           href={`/${walletId}/historie`}
-          className={cn(DASHBOARD_CARD_LINK_CLASS, "text-xs")}
+          className={DASHBOARD_SMALL_LINK_CLASS}
         >
           Celá historie
           <ChevronRight size={14} aria-hidden="true" />
@@ -265,9 +264,13 @@ export function IncomeExpenseTrendCard({
       </div>
 
       {hasData ? (
+        // Od 21 rem je hlavička na jednom řádku a karta by byla nižší –
+        // vyšší graf ji dorovná na výšku vedlejší Bilance měsíce.
+        // Plátno je mimo tok (`absolute`): jinak by jeho stará výška držela
+        // kartu roztaženou i po zúžení okna.
         <ChartCanvas
           ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
-          className="mt-3 min-h-44 flex-1"
+          className="mt-3 min-h-44 flex-1 @[21rem]:min-h-58.5 [&>canvas]:absolute"
           createConfig={createConfig}
         />
       ) : (

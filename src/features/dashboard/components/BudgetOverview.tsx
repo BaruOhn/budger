@@ -20,7 +20,7 @@ import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
 } from "./cardLink";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Rozpočet měsíce a čerpání jeho kategorií v jedné kartě.
@@ -38,9 +38,9 @@ export function BudgetOverview({
   if (!budget) {
     return (
       <Card>
-        <h2 className={HEADING.card}>Rozpočet</h2>
+        <h2 className={TEXT.heading}>Rozpočet</h2>
 
-        <p className="mt-2 text-sm font-medium text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted mt-2")}>
           Pro tento měsíc nemáš nastavený rozpočet.
         </p>
 
@@ -71,11 +71,9 @@ export function BudgetOverview({
     <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-            Rozpočet
-          </p>
+          <p className={TEXT.label}>Rozpočet</p>
 
-          <h2 className={cn(HEADING.card, "mt-1 break-words")}>
+          <h2 className={cn(TEXT.heading, "mt-1 break-words")}>
             {budget.name}
           </h2>
         </div>
@@ -91,11 +89,9 @@ export function BudgetOverview({
          * Velké číslo je vyčerpaná částka (přání uživatelky 9. 12. 2026),
          * kolik zbývá, je pod lištou.
          */}
-        <p className="text-2xl font-black tracking-tight text-foreground md:text-3xl">
-          {formatCurrency(budget.spentAmount)}
-        </p>
+        <p className={TEXT.title}>{formatCurrency(budget.spentAmount)}</p>
 
-        <p className="text-sm font-bold text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted")}>
           vyčerpáno z {formatCurrency(budget.totalAmount)}
         </p>
       </div>
@@ -114,15 +110,16 @@ export function BudgetOverview({
        */}
       <p
         className={cn(
-          "mt-2 text-xs font-bold",
-          isOverspent ? "text-danger" : "text-foreground-muted",
+          TEXT.caption,
+          "mt-2",
+          isOverspent && "font-bold text-danger",
         )}
       >
         {capitalizeFirstLetter(remainingLabel.text)}
       </p>
 
       {budget.categories.length > 0 && (
-        <ul className="mt-6 space-y-4 border-t border-border pt-5">
+        <ul className="mt-6 space-y-5 border-t border-border pt-6">
           {budget.categories.map((category) => (
             <CategoryRow key={category.id} category={category} />
           ))}
@@ -151,12 +148,10 @@ function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-4">
-          <p className="break-words text-sm font-bold text-foreground">
-            {category.name}
-          </p>
+          <p className={cn(TEXT.strong, "break-words")}>{category.name}</p>
 
-          <p className="shrink-0 text-sm font-bold text-foreground-muted">
-            <span className={cn(isOver ? "text-danger" : "text-foreground")}>
+          <p className={cn(TEXT.text, "text-foreground-muted shrink-0")}>
+            <span className={cn(TEXT.strong, isOver && "text-danger")}>
               {formatCurrency(category.spentAmount)}
             </span>{" "}
             / {formatCurrency(category.limitAmount)}

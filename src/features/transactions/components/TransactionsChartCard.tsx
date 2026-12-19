@@ -24,7 +24,7 @@ import type { RecordAuthor } from "@/lib/recordAuthor";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 
 import CategoryTrendChart from "./CategoryTrendChart";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 export interface TagFilterOption {
   id: string;
@@ -180,7 +180,7 @@ export default function TransactionsChartCard({
      */
     <Card edge="bleed" className="@container">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className={HEADING.section}>{title}</h2>
+        <h2 className={TEXT.heading}>{title}</h2>
 
         <SegmentedControl
           ariaLabel="Typ transakcí v grafu"

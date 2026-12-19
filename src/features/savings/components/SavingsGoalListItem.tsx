@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { recurringDepositLabel } from "../savings-display";
 import type { SavingsGoalListEntry } from "../types";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 // Odznak stavu cíle; barvu podkladu a textu doplní konkrétní odznak.
 const BADGE_CLASS =
@@ -53,7 +53,7 @@ export default function SavingsGoalListItem({
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             {/* Ikona cíle u názvu (S1b). */}
-            <h2 className={cn(HEADING.card, "flex min-w-0 items-center gap-2")}>
+            <h2 className={cn(TEXT.heading, "flex min-w-0 items-center gap-2")}>
               <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
 
               {/* Odkaz na detail roztažený přes celou dlaždici (rozhodnutí 27). */}

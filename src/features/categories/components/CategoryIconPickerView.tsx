@@ -14,7 +14,7 @@ import {
 } from "../category-icon-preset";
 
 import CategoryIcon from "./CategoryIcon";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 interface CategoryIconPickerViewProps {
   value: CategoryIconId;
@@ -128,7 +128,7 @@ export default function CategoryIconPickerView({
             >
               <h3
                 id={`icon-group-${group}`}
-                className={cn(HEADING.group, "mb-2 px-1")}
+                className={cn(TEXT.strong, "text-foreground-muted mb-2 px-1")}
               >
                 {label}
               </h3>

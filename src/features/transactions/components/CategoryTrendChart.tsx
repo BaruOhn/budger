@@ -33,7 +33,7 @@ import { chartDisplayColor, displayColor } from "@/lib/displayColor";
 import { loadCategoryTrend } from "../actions";
 import type { CategoryTrend, CategoryTrendInput } from "../categoryTrend";
 import type { TransactionType } from "../types";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 registerTrendChart();
 
@@ -277,7 +277,7 @@ export default function CategoryTrendChart({
   return (
     <div className="mt-6 border-t border-border pt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className={HEADING.card}>{title}</h3>
+        <h3 className={TEXT.heading}>{title}</h3>
 
         <TrendPeriodControl
           ariaLabel="Období grafu kategorií"

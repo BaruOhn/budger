@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
+import { TEXT } from "@/components/ui/typography";
 import ProgressBar from "@/components/ui/ProgressBar";
 import {
   calculatePercentage,
@@ -50,9 +51,7 @@ export function MonthSummary({
       className={cn(DASHBOARD_LINKED_CARD_CLASS, "flex flex-col")}
     >
       <div className="flex items-start justify-between gap-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-          Bilance měsíce
-        </p>
+        <p className={TEXT.label}>Bilance měsíce</p>
 
         <DashboardCardDetailLink
           href={`/${walletId}/transakce?month=${monthKey}`}
@@ -62,7 +61,8 @@ export function MonthSummary({
 
       <p
         className={cn(
-          "mt-2 text-3xl font-black tracking-tight md:text-4xl",
+          TEXT.display,
+          "mt-2",
           data.balance < 0 ? "text-danger" : "text-foreground",
         )}
       >
@@ -77,21 +77,26 @@ export function MonthSummary({
             tone={data.expenses > data.income ? "danger" : "default"}
           />
 
-          <p className="mt-2 text-xs font-bold text-foreground-muted">
+          <p className={cn(TEXT.caption, "mt-2")}>
             {data.expenses > data.income
               ? `Výdaje převyšují příjmy o ${formatCurrency(data.expenses - data.income)}`
               : `Utraceno ${spentShare} % příjmů`}
           </p>
         </div>
       ) : (
-        <p className="mt-5 text-xs font-bold text-foreground-muted">
+        <p className={cn(TEXT.caption, "mt-5")}>
           Tento měsíc zatím bez příjmů.
         </p>
       )}
 
       <dl className="mb-4 mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
         <div>
-          <dt className="flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
+          <dt
+            className={cn(
+              TEXT.text,
+              "text-foreground-muted flex items-center gap-1.5",
+            )}
+          >
             <ArrowUpRight
               size={16}
               aria-hidden="true"
@@ -100,13 +105,18 @@ export function MonthSummary({
             Příjmy
           </dt>
 
-          <dd className="mt-1 text-xl font-black text-success">
+          <dd className={cn(TEXT.heading, "mt-1 text-success")}>
             {formatCurrency(data.income)}
           </dd>
         </div>
 
         <div>
-          <dt className="flex items-center gap-1.5 text-sm font-bold text-foreground-muted">
+          <dt
+            className={cn(
+              TEXT.text,
+              "text-foreground-muted flex items-center gap-1.5",
+            )}
+          >
             {/*
              * Šipka červeně jako protějšek zelené u příjmů; částka
              * zůstává běžnou barvou – výdaj není problém (rozhodnutí 19).
@@ -119,15 +129,20 @@ export function MonthSummary({
             Výdaje
           </dt>
 
-          <dd className="mt-1 text-xl font-black text-foreground">
+          <dd className={cn(TEXT.heading, "mt-1 text-foreground")}>
             {formatCurrency(data.expenses)}
           </dd>
         </div>
       </dl>
 
-      <div className="mt-auto space-y-2 border-t border-border pt-4">
+      <div className="mt-auto space-y-2.5 border-t border-border pt-4">
         {/* Celkový zůstatek peněženky (FE-5): volné peníze bez spoření. */}
-        <p className="flex items-center justify-between gap-4 text-sm font-bold text-foreground-muted">
+        <p
+          className={cn(
+            TEXT.text,
+            "text-foreground-muted flex items-center justify-between gap-4",
+          )}
+        >
           <span className="flex items-center gap-1.5">
             <WalletIcon size={16} aria-hidden="true" />
             Zůstatek peněženky
@@ -136,10 +151,7 @@ export function MonthSummary({
           </span>
 
           <span
-            className={cn(
-              "font-black",
-              data.walletBalance < 0 ? "text-danger" : "text-foreground",
-            )}
+            className={cn(TEXT.strong, data.walletBalance < 0 && "text-danger")}
           >
             {/* Záporný zůstatek s pravým minus jako jinde; červeně je problém. */}
             {data.walletBalance < 0
@@ -153,14 +165,19 @@ export function MonthSummary({
          * o ně nepřišel – jako zůstatek spořicího účtu vedle běžného.
          */}
         {data.savingsTotal > 0 && (
-          <p className="flex items-center justify-between gap-4 text-sm font-bold text-foreground-muted">
+          <p
+            className={cn(
+              TEXT.text,
+              "text-foreground-muted flex items-center justify-between gap-4",
+            )}
+          >
             <span className="flex items-center gap-1.5">
               <PiggyBank size={16} aria-hidden="true" />
               Ve spoření
               {data.balanceAsOf && ` k ${data.balanceAsOf}`}
             </span>
 
-            <span className="font-black text-info">
+            <span className={cn(TEXT.strong, "text-info")}>
               {formatCurrency(data.savingsTotal)}
             </span>
           </p>

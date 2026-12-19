@@ -1,11 +1,13 @@
 import Link from "next/link";
 
 import Card from "@/components/ui/Card";
+import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
 import { displayColor } from "@/lib/displayColor";
 import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 import type { ExpenseCategoryShare } from "../expenseCategories";
 import {
@@ -32,9 +34,7 @@ export function ExpenseCategoriesCard({
   return (
     <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-          Výdaje podle kategorií
-        </p>
+        <p className={TEXT.label}>Výdaje podle kategorií</p>
 
         <DashboardCardDetailLink
           href={transactionsHref}
@@ -43,11 +43,11 @@ export function ExpenseCategoriesCard({
       </div>
 
       {shares.length === 0 ? (
-        <p className="mt-4 text-sm font-medium text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted mt-4")}>
           V tomto měsíci zatím nejsou žádné výdaje.
         </p>
       ) : (
-        <ul className="mt-4 flex flex-col gap-1">
+        <ul className="mt-4 flex flex-col gap-2">
           {shares.map((share) => {
             const content = (
               <>
@@ -67,13 +67,13 @@ export function ExpenseCategoriesCard({
 
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 break-words text-sm font-bold text-foreground">
+                    <span className={cn(TEXT.strong, "min-w-0 break-words")}>
                       {share.category?.name ?? "Ostatní"}
                     </span>
 
-                    <span className="shrink-0 text-sm font-black text-foreground">
+                    <span className={cn(TEXT.strong, "shrink-0")}>
                       {formatCurrency(share.amount)}
-                      <span className="ml-1.5 text-xs font-bold text-foreground-muted">
+                      <span className={cn(TEXT.caption, "ml-1.5")}>
                         {share.percent} %
                       </span>
                     </span>

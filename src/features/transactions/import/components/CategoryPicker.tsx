@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { ChevronDown, Tag } from "lucide-react";
 
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
@@ -158,7 +158,9 @@ export function CategoryPicker({
         return (
           <div className="space-y-4 p-1">
             <section className="space-y-2">
-              <h3 className={HEADING.group}>Kategorie</h3>
+              <h3 className={cn(TEXT.strong, "text-foreground-muted")}>
+                Kategorie
+              </h3>
 
               <CategoryOptionList
                 ariaLabel="Kategorie"
@@ -172,7 +174,9 @@ export function CategoryPicker({
 
             {goalOptions.length > 0 && (
               <section className="space-y-2">
-                <h3 className={HEADING.group}>Spoření</h3>
+                <h3 className={cn(TEXT.strong, "text-foreground-muted")}>
+                  Spoření
+                </h3>
 
                 <CategoryOptionList
                   ariaLabel="Cíle spoření"

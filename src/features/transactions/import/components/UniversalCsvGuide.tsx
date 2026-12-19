@@ -1,5 +1,5 @@
 import Card from "@/components/ui/Card";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 export default function UniversalCsvGuide() {
   const exampleCsv = [
@@ -11,7 +11,7 @@ export default function UniversalCsvGuide() {
   return (
     <Card as="div">
       <div className="space-y-2">
-        <h2 className={HEADING.section}>Jak připravit univerzální CSV</h2>
+        <h2 className={TEXT.heading}>Jak připravit univerzální CSV</h2>
 
         <p className="text-sm font-medium leading-relaxed text-foreground-muted">
           Univerzální CSV použij v případě, že tvoje banka není v seznamu

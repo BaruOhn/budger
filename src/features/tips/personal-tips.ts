@@ -225,7 +225,7 @@ export function buildPersonalTips(
 
     tips.push({
       id: "personal-reserve",
-      text: `Rezerva na nečekané výdaje by měla odpovídat jednomu platu, úspory pro případ ztráty práce šesti. Při tvém průměrném příjmu ${formatCurrency(income)} je to ${formatCurrency(income)} a ${formatCurrency(roundMoneyAmount(income * RESERVE_SALARIES))}. ${savingsSentence}`,
+      text: `Rezerva na nečekané výdaje by měla odpovídat jednomu platu, úspory pro případ ztráty práce šesti. Při tvém průměrném příjmu je to ${formatCurrency(income)} a ${formatCurrency(roundMoneyAmount(income * RESERVE_SALARIES))}. ${savingsSentence}`,
       link: { label: "Spoření", path: "sporeni" },
     });
   }

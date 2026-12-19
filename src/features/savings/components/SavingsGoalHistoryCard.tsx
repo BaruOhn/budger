@@ -18,7 +18,7 @@ import {
 import Card from "@/components/ui/Card";
 
 import type { GoalHistoryMonth } from "../goalHistory";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 registerTrendChart();
 
@@ -142,7 +142,7 @@ export default function SavingsGoalHistoryCard({
     // Sahá k pravému okraji stránky jako ostatní karty a seznamy.
     <Card edge="bleed">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className={HEADING.section}>Vývoj</h2>
+        <h2 className={TEXT.heading}>Vývoj</h2>
 
         <TrendPeriodControl
           ariaLabel="Období grafu vývoje"

@@ -96,8 +96,14 @@ export function AppShell({
            * vypadal obsah jako rozbitě zarovnaný – do té doby proto sahá
            * k okraji. Karty a seznamy zaoblené jen vlevo se zaoblí i vpravo
            * při stejné podmínce (`@[90rem]/main:rounded-r-3xl`).
+           *
+           * Přehled (`data-wide-content`, 19. 12. 2026) smí být širší:
+           * 1408 px, až když má `main` aspoň 1600 px (stejný důvod). Jeho
+           * karty jsou ve třech sloupcích, dlouhé řádky tam nevznikají a při
+           * 1280 px by byly zbytečně úzké. Maximum je v proměnné, aby se
+           * jím řídila i hlavička stránky (`PageHeader`).
            */}
-          <div className="w-full shrink-0 has-[[data-full-height]]:min-h-0 has-[[data-full-height]]:flex-1 @[90rem]/main:max-w-[80rem]">
+          <div className="w-full shrink-0 has-[[data-full-height]]:min-h-0 has-[[data-full-height]]:flex-1 max-w-(--content-max) [--content-max:100vw] @[90rem]/main:[--content-max:80rem] has-[[data-wide-content]]:[--content-max:100vw] @[100rem]/main:has-[[data-wide-content]]:[--content-max:88rem]">
             {children}
           </div>
         </main>

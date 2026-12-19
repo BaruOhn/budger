@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { ArrowLeft, Trash2, X, type LucideIcon } from "lucide-react";
 
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 import { useOptionalDialog } from "./DialogProvider";
 
@@ -708,10 +708,7 @@ export default function Modal({
                       </button>
                     )}
 
-                    <h2
-                      id={titleId}
-                      className={cn(HEADING.modal, "text-center")}
-                    >
+                    <h2 id={titleId} className={cn(TEXT.title, "text-center")}>
                       {title}
                     </h2>
 

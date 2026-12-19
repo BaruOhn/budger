@@ -11,7 +11,8 @@ import { TransactionGroup, TransactionItem } from "../types";
 import { addsToWallet } from "@/lib/transaction-type";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
-import { HEADING } from "@/components/ui/headings";
+import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 function getGroupTotal(transactions: TransactionItem[]): number {
   /*
@@ -66,7 +67,9 @@ export default function TransactionList({
                 md:px-6
               "
             >
-              <h2 className={HEADING.group}>{group.dateLabel}</h2>
+              <h2 className={cn(TEXT.strong, "text-foreground-muted")}>
+                {group.dateLabel}
+              </h2>
 
               {/*
                * Součet jen u dvou a více transakcí – u jediné by opakoval

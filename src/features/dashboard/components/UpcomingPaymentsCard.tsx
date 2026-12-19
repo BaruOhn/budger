@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatDateOnlyLabel } from "@/lib/dateLabel";
 import { formatCurrency } from "@/lib/formatters";
@@ -37,9 +37,9 @@ export function UpcomingPaymentsCard({
   if (upcoming.totalCount === 0) {
     return (
       <Card>
-        <h2 className={HEADING.card}>Nadcházející platby</h2>
+        <h2 className={TEXT.heading}>Nadcházející platby</h2>
 
-        <p className="mt-2 text-sm font-medium text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted mt-2")}>
           V příštích {UPCOMING_DAYS} dnech tě nečeká žádná pravidelná platba.
         </p>
 
@@ -60,14 +60,14 @@ export function UpcomingPaymentsCard({
          * Štítek karty malými verzálkami jako u ostatních karet Přehledu
          * (rozhodnutí 19), období v něm.
          */}
-        <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
+        <h2 className={TEXT.label}>
           Nadcházející platby · {UPCOMING_DAYS} dní
         </h2>
 
         <DashboardCardDetailLink href={href} label="Pravidelné platby" />
       </div>
 
-      <ul className="mt-4 flex flex-col gap-3">
+      <ul className="mt-5 flex flex-col gap-4">
         {upcoming.items.map((payment) => {
           const isIncome = payment.type === "income";
 
@@ -80,11 +80,9 @@ export function UpcomingPaymentsCard({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-bold text-foreground">
-                  {payment.name}
-                </p>
+                <p className={cn(TEXT.strong, "break-words")}>{payment.name}</p>
 
-                <p className="text-xs font-medium text-foreground-muted">
+                <p className={TEXT.caption}>
                   {formatDateOnlyLabel(payment.date, today)}
                 </p>
               </div>
@@ -96,7 +94,8 @@ export function UpcomingPaymentsCard({
                */}
               <p
                 className={cn(
-                  "shrink-0 whitespace-nowrap text-sm font-black",
+                  TEXT.strong,
+                  "shrink-0 whitespace-nowrap",
                   isIncome
                     ? "text-success"
                     : payment.type === "deposit"
@@ -113,18 +112,23 @@ export function UpcomingPaymentsCard({
       </ul>
 
       {hiddenCount > 0 && (
-        <p className="mt-3 text-xs font-medium text-foreground-muted">
+        <p className={cn(TEXT.caption, "mt-3")}>
           a další {hiddenCount}{" "}
           {hiddenCount === 1 ? "platba" : hiddenCount < 5 ? "platby" : "plateb"}
         </p>
       )}
 
       {/* Součty za celé období, ne jen za zobrazené řádky. */}
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-sm font-bold text-foreground-muted">
+      <div
+        className={cn(
+          TEXT.text,
+          "text-foreground-muted mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-4",
+        )}
+      >
         {upcoming.expenseTotal > 0 && (
           <span>
             Odejde{" "}
-            <span className="text-foreground">
+            <span className={TEXT.strong}>
               − {formatCurrency(upcoming.expenseTotal)}
             </span>
           </span>
@@ -133,7 +137,7 @@ export function UpcomingPaymentsCard({
         {upcoming.incomeTotal > 0 && (
           <span>
             Přijde{" "}
-            <span className="text-success">
+            <span className={cn(TEXT.strong, "text-success")}>
               + {formatCurrency(upcoming.incomeTotal)}
             </span>
           </span>
@@ -143,7 +147,7 @@ export function UpcomingPaymentsCard({
         {upcoming.depositTotal > 0 && (
           <span>
             Do spoření{" "}
-            <span className="text-info">
+            <span className={cn(TEXT.strong, "text-info")}>
               {formatCurrency(upcoming.depositTotal)}
             </span>
           </span>

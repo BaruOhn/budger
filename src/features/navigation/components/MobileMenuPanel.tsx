@@ -7,7 +7,7 @@ import { Info, LogOut, Pencil, X, type LucideIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import UserAvatar from "@/components/ui/UserAvatar";
 import {
@@ -85,7 +85,7 @@ export function MobileMenuPanel({
       )}
     >
       <header className="flex shrink-0 items-center justify-between gap-3">
-        <h2 id="mobile-menu-title" className={HEADING.page}>
+        <h2 id="mobile-menu-title" className={TEXT.title}>
           Menu
         </h2>
 

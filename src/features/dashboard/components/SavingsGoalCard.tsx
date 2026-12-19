@@ -12,7 +12,7 @@ import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
 } from "./cardLink";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,9 +29,9 @@ export function SavingsGoalCard({
   if (!goal) {
     return (
       <Card>
-        <h2 className={HEADING.card}>Cíl spoření</h2>
+        <h2 className={TEXT.heading}>Cíl spoření</h2>
 
-        <p className="mt-2 text-sm font-medium text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted mt-2")}>
           Zatím nemáš žádný cíl spoření.
         </p>
 
@@ -52,13 +52,11 @@ export function SavingsGoalCard({
     <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-            Cíl spoření
-          </p>
+          <p className={TEXT.label}>Cíl spoření</p>
 
           {/* Ikona cíle u názvu (S1b). */}
           <h2
-            className={cn(HEADING.card, "mt-1 flex min-w-0 items-center gap-2")}
+            className={cn(TEXT.heading, "mt-1 flex min-w-0 items-center gap-2")}
           >
             <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
 
@@ -73,11 +71,9 @@ export function SavingsGoalCard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
-        <p className="text-2xl font-black tracking-tight text-foreground md:text-3xl">
-          {formatCurrency(goal.savedAmount)}
-        </p>
+        <p className={TEXT.title}>{formatCurrency(goal.savedAmount)}</p>
 
-        <p className="text-sm font-bold text-foreground-muted">
+        <p className={cn(TEXT.text, "text-foreground-muted")}>
           z {formatCurrency(goal.targetAmount)}
         </p>
       </div>
@@ -85,7 +81,7 @@ export function SavingsGoalCard({
       {/* Lišta v barvě cíle (S1b). */}
       <ProgressBar value={progress} color={goal.color} className="mt-4" />
 
-      <p className="mt-2 text-xs font-bold text-foreground-muted">
+      <p className={cn(TEXT.caption, "mt-2")}>
         {progress >= 100 ? "Cíl je splněný" : `Naspořeno ${progress} %`}
       </p>
     </Card>

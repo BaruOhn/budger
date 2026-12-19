@@ -28,11 +28,11 @@ import { getDashboardData } from "@/features/dashboard/queries";
 import { getWalletNews } from "@/features/dashboard/walletNewsQueries";
 
 import type { DashboardCardId } from "@/features/dashboard/dashboardCards";
+import { CARD_HEIGHT } from "@/features/dashboard/dashboardLayout";
 import {
-  CARD_HEIGHT,
-  splitIntoColumns,
-  type DashboardLayoutCard,
-} from "@/features/dashboard/dashboardLayout";
+  DashboardMasonry,
+  type DashboardMasonryItem,
+} from "@/features/dashboard/components/DashboardMasonry";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,
@@ -96,7 +96,6 @@ export default async function HomePage({
 
   const summaryCard = data.summary && !(hideEmpty && isEmptySummary) && (
     <MonthSummary
-      key="month-summary"
       data={data.summary}
       walletId={walletId}
       monthKey={period.key}
@@ -105,7 +104,6 @@ export default async function HomePage({
 
   const trendCard = data.trend && !(hideEmpty && isEmptyTrend) && (
     <IncomeExpenseTrendCard
-      key="trend"
       walletId={walletId}
       months={data.trend}
       selectedMonth={period.key}
@@ -114,28 +112,53 @@ export default async function HomePage({
   );
 
   /*
-   * Nahoře vedle sebe Bilance a graf vývoje, stejně vysoké
-   * (rozhodnuto 30. 11. 2026) – jen když jsou vidět obě. Zbylá jedna
-   * karta se řadí mezi ostatní do sloupců (vedle ní by zůstala díra).
+   * Karty v pořadí důležitosti s odhadnutou výškou. Do sloupců je podle
+   * šířky obsahu rozloží mozaika (viz `DashboardMasonry`); odhad platí
+   * jen do prvního změření v prohlížeči.
    */
-  const hasTopRow = Boolean(summaryCard && trendCard);
+  const cards: DashboardMasonryItem[] = [];
 
-  /*
-   * Ostatní karty v pořadí důležitosti, s odhadnutou výškou. Do dvou
-   * sloupců se rozdělí tak, aby byly sloupce co nejvyrovnanější, ať
-   * uživatel skryje kterékoli karty.
-   */
-  const columnCards: DashboardLayoutCard<ReactNode>[] = [];
-
-  const addCard = (card: ReactNode, height: number) => {
+  const addCard = (
+    card: ReactNode,
+    key: string,
+    estimatedHeight: number,
+    wide = false,
+  ) => {
     if (card) {
-      columnCards.push({ card, height });
+      cards.push({ key, card, estimatedHeight, wide });
     }
   };
 
-  if (!hasTopRow) {
-    addCard(summaryCard, CARD_HEIGHT.monthSummary);
-    addCard(trendCard, CARD_HEIGHT.trend);
+  /*
+   * Bilance a graf jsou první, takže stojí nahoře vedle sebe. Když jsou
+   * vidět obě, tip leží hned pod nimi přes dva sloupce; jinak by vedle
+   * jediné z nich zůstala díra, proto se řadí za výdaje jako běžná karta.
+   */
+  const hasTopRow = Boolean(summaryCard && trendCard);
+
+  // Tip dne (další tipy z karty nejsou pro odhad výšky důležité).
+  const dailyTip = hideEmpty ? undefined : data.tips?.items[0];
+
+  const tipCard = data.tips && dailyTip && (
+    <TipCard tips={data.tips} walletId={walletId} />
+  );
+
+  const addTip = (wide: boolean) => {
+    if (dailyTip) {
+      addCard(
+        tipCard,
+        "tip",
+        CARD_HEIGHT.tip(dailyTip.text.length, dailyTip.action !== null),
+        wide,
+      );
+    }
+  };
+
+  addCard(summaryCard, "month-summary", CARD_HEIGHT.monthSummary);
+  addCard(trendCard, "trend", CARD_HEIGHT.trend);
+
+  if (hasTopRow) {
+    addTip(true);
   }
 
   if (
@@ -144,18 +167,23 @@ export default async function HomePage({
   ) {
     addCard(
       <ExpenseCategoriesCard
-        key="expense-categories"
         shares={data.expenseCategories}
         walletId={walletId}
         monthKey={period.key}
       />,
+      "expense-categories",
       CARD_HEIGHT.expenseCategories(data.expenseCategories.length),
     );
   }
 
+  if (!hasTopRow) {
+    addTip(false);
+  }
+
   if (isVisible("budget") && !(hideEmpty && !data.budget)) {
     addCard(
-      <BudgetOverview key="budget" budget={data.budget} walletId={walletId} />,
+      <BudgetOverview budget={data.budget} walletId={walletId} />,
+      "budget",
       data.budget
         ? CARD_HEIGHT.budget(data.budget.categories.length)
         : CARD_HEIGHT.empty,
@@ -164,11 +192,8 @@ export default async function HomePage({
 
   if (isVisible("savings-goal") && !(hideEmpty && !data.savingsGoal)) {
     addCard(
-      <SavingsGoalCard
-        key="savings-goal"
-        goal={data.savingsGoal}
-        walletId={walletId}
-      />,
+      <SavingsGoalCard goal={data.savingsGoal} walletId={walletId} />,
+      "savings-goal",
       data.savingsGoal ? CARD_HEIGHT.savingsGoal : CARD_HEIGHT.empty,
     );
   }
@@ -181,11 +206,11 @@ export default async function HomePage({
 
     addCard(
       <UpcomingPaymentsCard
-        key="upcoming-payments"
         upcoming={upcoming}
         walletId={walletId}
         today={data.today}
       />,
+      "upcoming-payments",
       upcoming.totalCount === 0
         ? CARD_HEIGHT.empty
         : CARD_HEIGHT.upcoming(
@@ -195,22 +220,7 @@ export default async function HomePage({
     );
   }
 
-  if (data.tips && !hideEmpty) {
-    // Výška podle tipu dne; další tipy ji změní jen o pár řádků.
-    const dailyTip = data.tips.items[0];
-
-    if (dailyTip) {
-      addCard(
-        <TipCard key="tip" tips={data.tips} walletId={walletId} />,
-        CARD_HEIGHT.tip(dailyTip.text.length, dailyTip.action !== null),
-      );
-    }
-  }
-
-  const [leftColumn, rightColumn] = splitIntoColumns(columnCards);
-
-  const hasAnyCard =
-    hasTopRow || columnCards.length > 0 || data.firstSteps !== null;
+  const hasAnyCard = cards.length > 0 || data.firstSteps !== null;
 
   return (
     <div className="relative flex flex-col">
@@ -232,19 +242,18 @@ export default async function HomePage({
        * Dlaždice Přehledu mají okraj i vpravo (rozhodnuto 30. 11. 2026),
        * na ostatních stránkách sahají seznamy až k pravému okraji.
        *
-       * Obal je kontejner (`@container`, FE-1): dva sloupce karet až od
-       * 792 px šířky obsahu, ne okna – s rozbaleným sidebarem na 1024 px
-       * by jinak vznikly dva úzké sloupce po 308 px, na tabletu se
-       * sbaleným sidebarem naopak jeden přes 640 px. Kontejnerem není
+       * Obal je kontejner `dashboard` (FE-1): počet sloupců karet se
+       * řídí šířkou obsahu, ne okna (sidebar ji mění). Kontejnerem není
        * celá stránka: uvnitř kontejneru by plovoucí „+“ (`fixed`) nebyl
        * připnutý k obrazovce.
        *
-       * 792 px = dvě karty po 384 px + mezera 24 px: v kartě 384 px se
-       * hlavička grafu (nadpis a přepínač 6 / 12 měsíců, 332 px + okraje
-       * 48 px) vejde do jednoho řádku. V užší šířce se karty raději
-       * zalomí pod sebe, než aby přepínač spadl na další řádek.
+       * `data-wide-content`: na velkém monitoru smí být Přehled širší než
+       * ostatní stránky (viz `AppShell`), aby tři sloupce karet nebyly úzké.
        */}
-      <div className={`@container ${PAGE_GUTTER_RIGHT}`}>
+      <div
+        data-wide-content
+        className={`@container/dashboard ${PAGE_GUTTER_RIGHT}`}
+      >
         {/*
          * Novinky ve sdílené peněžence nad ostatními kartami – po návratu
          * jsou to první informace. Nejsou mezi kartami, které jde skrýt:
@@ -268,25 +277,7 @@ export default async function HomePage({
           </div>
         )}
 
-        {hasTopRow && (
-          <div className="mb-6 grid grid-cols-1 gap-6 @[49.5rem]:grid-cols-2">
-            {summaryCard}
-            {trendCard}
-          </div>
-        )}
-
-        {rightColumn.length > 0 ? (
-          <div className="grid grid-cols-1 items-start gap-6 @[49.5rem]:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-6">{leftColumn}</div>
-
-            <div className="flex min-w-0 flex-col gap-6">{rightColumn}</div>
-          </div>
-        ) : (
-          // Jediná karta zabere celou šířku.
-          leftColumn.length > 0 && (
-            <div className="flex flex-col gap-6">{leftColumn}</div>
-          )
-        )}
+        {cards.length > 0 && <DashboardMasonry items={cards} />}
 
         {!hasAnyCard && (
           <EmptyState

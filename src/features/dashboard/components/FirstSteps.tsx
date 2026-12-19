@@ -7,12 +7,13 @@ import Link from "next/link";
 
 import { Check, ChevronRight, X } from "lucide-react";
 
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 import { useAddTransactionModal } from "@/features/transactions/components/useAddTransactionModal";
 import { cn } from "@/lib/utils";
 
 import { hideDashboardCard } from "../actions";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
 import {
   getFirstSteps,
   type FirstStep,
@@ -93,7 +94,7 @@ export function FirstSteps({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <h2 id="first-steps-title" className={HEADING.section}>
+            <h2 id="first-steps-title" className={TEXT.heading}>
               Vítej v nové peněžence!
             </h2>
 
@@ -102,14 +103,14 @@ export function FirstSteps({
               onClick={hide}
               disabled={isPending}
               title="Kroky vrátíš v nastavení peněženky"
-              className="-my-1 inline-flex shrink-0 items-center gap-1 py-1 text-xs font-bold text-foreground-muted transition-colors hover:text-foreground"
+              className={cn(DASHBOARD_SMALL_LINK_CLASS, "-my-1 py-1")}
             >
               Skrýt
               <X size={14} aria-hidden="true" />
             </button>
           </div>
 
-          <p className="mt-1 text-sm font-medium text-foreground-muted">
+          <p className={cn(TEXT.text, "mt-1 text-foreground-muted")}>
             Čtyři kroky a Přehled se začne plnit. Hotové se odškrtnou samy –
             zatím {doneCount} ze {steps.length}.
           </p>
@@ -216,10 +217,7 @@ function FirstStepTile({
   onAddTransaction?: () => void;
   isLoading: boolean;
 }) {
-  const titleClassName = cn(
-    ITEM_STRETCHED_CLASS,
-    "block text-left text-[15px] font-bold text-foreground md:text-base",
-  );
+  const titleClassName = cn(ITEM_STRETCHED_CLASS, TEXT.item, "block text-left");
 
   return (
     <div
@@ -237,7 +235,12 @@ function FirstStepTile({
          * roztažené přes celou dlaždici.
          */}
         {step.done ? (
-          <p className="text-[15px] font-bold text-foreground-muted line-through decoration-foreground-muted/50 md:text-base">
+          <p
+            className={cn(
+              TEXT.item,
+              "text-foreground-muted line-through decoration-foreground-muted/50",
+            )}
+          >
             {step.title}
           </p>
         ) : onAddTransaction ? (
@@ -257,7 +260,7 @@ function FirstStepTile({
         )}
 
         {!step.done && (
-          <p className="mt-0.5 text-xs font-medium text-foreground-muted">
+          <p className={cn(TEXT.caption, "mt-0.5")}>
             <StepHint step={step} />
           </p>
         )}

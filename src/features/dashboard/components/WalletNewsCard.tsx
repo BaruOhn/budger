@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
 
 import Card from "@/components/ui/Card";
+import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { getDefaultColor } from "@/lib/defaultColors";
@@ -19,6 +20,7 @@ import type {
   WalletNewsChange,
   WalletNewsMember,
 } from "../walletNewsQueries";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
 
 // Barva ikony rozpočtu – primární fialová z palety.
 const BUDGET_COLOR = getDefaultColor("violet");
@@ -74,18 +76,13 @@ export function WalletNewsCard({
   return (
     <Card>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-          Od tvé poslední návštěvy
-        </h2>
+        <h2 className={TEXT.label}>Od tvé poslední návštěvy</h2>
 
         <button
           type="button"
           onClick={close}
           disabled={isPending}
-          className={cn(
-            "-my-1 inline-flex shrink-0 items-center gap-1 py-1",
-            "text-xs font-bold text-foreground-muted transition-colors hover:text-foreground",
-          )}
+          className={cn(DASHBOARD_SMALL_LINK_CLASS, "-my-1 py-1")}
         >
           Zavřít
           <X size={14} aria-hidden="true" />
@@ -130,13 +127,11 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
         />
 
         <span className="min-w-0 flex-1">
-          <span className="block break-words text-sm font-bold text-foreground">
+          <span className={cn(TEXT.strong, "block break-words")}>
             {author.name ?? author.email ?? "Člen peněženky"}
           </span>
 
-          <span className="block text-xs font-medium text-foreground-muted">
-            {member.text}
-          </span>
+          <span className={cn(TEXT.caption, "block")}>{member.text}</span>
         </span>
 
         <ChevronDown
@@ -162,9 +157,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
 
             return (
               <section key={action} aria-label={label}>
-                <h3 className="mb-2 text-xs font-bold text-foreground-muted">
-                  {label}
-                </h3>
+                <h3 className={cn(TEXT.caption, "mb-2")}>{label}</h3>
 
                 <ul className="flex flex-col gap-1">
                   {changes.map((change) => (
@@ -178,7 +171,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
           })}
 
           {member.moreCount > 0 && (
-            <p className="text-xs font-medium text-foreground-muted">
+            <p className={TEXT.caption}>
               a další {member.moreCount}{" "}
               {pluralize(member.moreCount, "změna", "změny", "změn")}
             </p>
@@ -218,11 +211,11 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
       />
 
       <span className="min-w-0 flex-1">
-        <span className="block break-words text-sm font-bold text-foreground">
+        <span className={cn(TEXT.strong, "block break-words")}>
           {change.label}
         </span>
 
-        <span className="block break-words text-xs font-medium text-foreground-muted">
+        <span className={cn(TEXT.caption, "block break-words")}>
           {change.subtitle}
         </span>
       </span>
@@ -232,7 +225,8 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
           {amount && (
             <span
               className={cn(
-                "block whitespace-nowrap text-sm font-black",
+                TEXT.strong,
+                "block whitespace-nowrap",
                 amount.tone === "savings"
                   ? "text-info"
                   : amount.tone === "income"
@@ -248,7 +242,7 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
           )}
 
           {change.note && (
-            <span className="block whitespace-nowrap text-xs font-medium text-foreground-muted">
+            <span className={cn(TEXT.caption, "block whitespace-nowrap")}>
               {change.note}
             </span>
           )}

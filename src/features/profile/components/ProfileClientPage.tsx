@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { formatUserName } from "@/lib/userName";
@@ -122,7 +122,7 @@ export default function ProfileClientPage({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className={cn(HEADING.card, "break-words")}>{fullName}</h2>
+          <h2 className={cn(TEXT.heading, "break-words")}>{fullName}</h2>
 
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-foreground-muted">
             <span className="flex min-w-0 items-center gap-2">

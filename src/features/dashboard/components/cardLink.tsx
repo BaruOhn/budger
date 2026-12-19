@@ -2,6 +2,9 @@ import Link from "next/link";
 
 import { ArrowUpRight } from "lucide-react";
 
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
+
 /*
  * Odkazy v kartách Přehledu tlumenou barvou textu, ne fialovou –
  * Přehled má držet jeden tón a odkaz nemá soupeřit s čísly
@@ -9,8 +12,16 @@ import { ArrowUpRight } from "lucide-react";
  */
 
 // Textová výzva v prázdné kartě („Vytvořit rozpočet ›“).
-export const DASHBOARD_CARD_LINK_CLASS =
-  "inline-flex shrink-0 items-center gap-1 text-sm font-bold text-foreground-muted transition-colors hover:text-foreground";
+export const DASHBOARD_CARD_LINK_CLASS = cn(
+  TEXT.strong,
+  "inline-flex shrink-0 items-center gap-1 text-foreground-muted transition-colors hover:text-foreground",
+);
+
+// Drobný odkaz nebo tlačítko v kartě („Další tip“, „Celá historie“, „Zavřít“).
+export const DASHBOARD_SMALL_LINK_CLASS = cn(
+  TEXT.caption,
+  "inline-flex shrink-0 items-center gap-1 transition-colors hover:text-foreground",
+);
 
 /*
  * Karta s odkazem na detail: celá je kliknutelná (skupina pro posun

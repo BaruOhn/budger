@@ -8,6 +8,7 @@ import { ArrowRight, ChevronRight, Lightbulb, PiggyBank } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { TEXT } from "@/components/ui/typography";
 
 import ContributionModal from "@/features/savings/components/ContributionModal";
 import CreateSavingsGoalModal from "@/features/savings/components/CreateSavingsGoalModal";
@@ -16,9 +17,7 @@ import type { DailyTips } from "@/features/tips/daily-tip";
 
 import { cn } from "@/lib/utils";
 
-// Drobný odkaz v kartě: místo v aplikaci a „Další tip“.
-const META_LINK_CLASS =
-  "inline-flex items-center gap-1 text-xs font-bold text-foreground-muted transition-colors hover:text-foreground";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
 
 /**
  * Tip k hospodaření jako samostatná karta Přehledu (NEW-1,
@@ -77,15 +76,13 @@ export function TipCard({
            * vyšší kvůli samotnému tlačítku.
            */}
           <div className="flex items-center justify-between gap-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-              Tip
-            </h2>
+            <h2 className={TEXT.label}>Tip</h2>
 
             {tips.items.length > 1 && (
               <button
                 type="button"
                 onClick={showNext}
-                className={cn(META_LINK_CLASS, "-my-1 shrink-0 py-1")}
+                className={cn(DASHBOARD_SMALL_LINK_CLASS, "-my-1 py-1")}
               >
                 Další tip
                 <ChevronRight size={14} aria-hidden="true" />
@@ -95,9 +92,7 @@ export function TipCard({
 
           {/* Čtečka oznámí nový tip po kliknutí na „Další tip“. */}
           <div aria-live="polite">
-            <p className="mt-1.5 font-bold leading-relaxed text-foreground">
-              {tip.text}
-            </p>
+            <p className={cn(TEXT.text, "mt-2 leading-relaxed")}>{tip.text}</p>
 
             {/*
              * Odkaz do aplikace. Zdroje tipů (ČNB) se u tipu neopakují –
@@ -106,7 +101,7 @@ export function TipCard({
             {tip.link && (
               <Link
                 href={tip.link.href}
-                className={cn(META_LINK_CLASS, "mt-2")}
+                className={cn(DASHBOARD_SMALL_LINK_CLASS, "mt-2")}
               >
                 {tip.link.label}
                 <ArrowRight size={12} aria-hidden="true" />

@@ -10,7 +10,7 @@ import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 import { describeDailyAllowance } from "../budgetPace";
 import { getBudgetRemainingLabel } from "../budgetRemainingLabel";
@@ -59,7 +59,7 @@ export default function BudgetListItem({
            * Název jako nadpis karty, ne verzálkami (R3). Odkaz na detail
            * je roztažený přes celou kartu (rozhodnutí 27).
            */}
-          <h2 className={cn(HEADING.card, "min-w-0 break-words")}>
+          <h2 className={cn(TEXT.heading, "min-w-0 break-words")}>
             <Link
               href={`/${walletId}/rozpocty/${budget.id}`}
               className={ITEM_STRETCHED_CLASS}

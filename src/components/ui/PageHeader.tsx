@@ -8,7 +8,7 @@ import { MobileMenuButton } from "@/features/navigation/components/MobileMenu";
 import { cn } from "@/lib/utils";
 
 import { PAGE_GUTTER_RIGHT } from "./page-gutter";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 interface PageHeaderProps {
   title: string;
@@ -102,7 +102,7 @@ export default function PageHeader({
         {back && <BackLink {...back} />}
 
         <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12">
-          <h1 className={cn(HEADING.page, "min-w-0 break-words")}>
+          <h1 className={cn(TEXT.title, "min-w-0 break-words")}>
             {titleMonth ?? title}
           </h1>
 
@@ -148,8 +148,9 @@ export default function PageHeader({
         )}
       >
         {/*
-         * Na velkém monitoru je obsah nejvýš 1280 px (viz AppShell) –
-         * řádek hlavičky se omezí stejně, aby tlačítka byla nad obsahem.
+         * Na velkém monitoru má obsah největší šířku (`--content-max`,
+         * viz AppShell) – řádek hlavičky se omezí stejně, aby tlačítka
+         * byla nad obsahem.
          * Od tabletu kompaktní (15. 12. 2026): řádek 48 px a souměrně
          * 10 px nahoře i dole – 68 px (s menším odsazením dole tlačítka
          * vizuálně „visela“ na spodní hraně). Střed nadpisu je ve výšce
@@ -160,7 +161,7 @@ export default function PageHeader({
             "flex items-center gap-3 pb-3 pl-4 md:pb-2.5 md:pl-6 lg:pl-8",
             "pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-2.5",
             PAGE_GUTTER_RIGHT,
-            "@[90rem]/main:max-w-[calc(80rem+2rem)]",
+            "md:max-w-[calc(var(--content-max)+2rem)]",
           )}
         >
           {back && <BackLink {...back} />}
@@ -174,7 +175,7 @@ export default function PageHeader({
           <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12">
             {/* Bez nadpisu jen při načítání stránky (`loading.tsx`). */}
             {(titleMonth || title) && (
-              <h1 className={cn(HEADING.page, "min-w-0 break-words")}>
+              <h1 className={cn(TEXT.title, "min-w-0 break-words")}>
                 {/* S měsícem je celý nadpis výběrem měsíce (obsahuje i název). */}
                 {titleMonth ?? title}
               </h1>

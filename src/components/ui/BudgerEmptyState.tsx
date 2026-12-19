@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
-import { HEADING } from "@/components/ui/headings";
+import { TEXT } from "@/components/ui/typography";
 
 /**
  * Celostránkový prázdný stav s jezevcem (prázdná stránka, chyby).
@@ -86,7 +86,7 @@ export default function BudgerEmptyState({
         />
       </div>
 
-      <Heading className={HEADING.emptyState}>{title}</Heading>
+      <Heading className={TEXT.title}>{title}</Heading>
 
       <p className="mt-2 max-w-sm font-medium leading-relaxed text-foreground-muted">
         {description}
