@@ -91,7 +91,7 @@ export function CategoryPicker({
             "flex w-full min-w-0 items-center gap-2 rounded-full",
             prominent
               ? [TEXT.strong, "h-8 pl-1 pr-3"]
-              : [TEXT.caption, "h-8 rounded-3xl px-2.5 font-bold"],
+              : [TEXT.caption, "h-8 rounded-full px-2.5 font-bold"],
             "text-left",
             "transition-[background-color,border-color]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
@@ -196,7 +196,7 @@ export function CategoryPicker({
                 onClick={() => pick("")}
                 className={cn(
                   TEXT.strong,
-                  "w-full rounded-3xl px-4 py-2 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground",
+                  "w-full rounded-full px-4 py-2 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground",
                 )}
               >
                 Zrušit výběr

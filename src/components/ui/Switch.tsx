@@ -47,7 +47,7 @@ export default function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute left-1 top-1 size-5 rounded-full bg-primary-foreground shadow-md",
+          "absolute left-1 top-1 size-5 rounded-full bg-primary-foreground shadow-raised",
           "transition-transform duration-200",
           checked ? "translate-x-5" : "translate-x-0",
         )}

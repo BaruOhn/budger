@@ -55,7 +55,7 @@ export function PendingImports({
         className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
       />
 
-      <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         {imports.map((importBatch) => (
           <li
             key={importBatch.id}
@@ -65,7 +65,7 @@ export function PendingImports({
             <AuthorBadge author={importBatch.author}>
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+                className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
               >
                 <FileText size={20} />
               </span>

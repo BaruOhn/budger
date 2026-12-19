@@ -221,7 +221,7 @@ export default function PageHeader({
             "-ml-4 w-[calc(100%+1rem)]",
             "md:-ml-6 md:w-[calc(100cqw+1.5rem)]",
             "lg:-ml-8 lg:w-[calc(100cqw+2rem)]",
-            "before:absolute before:inset-0 before:rounded-t-3xl before:bg-background md:before:rounded-tr-none",
+            "before:absolute before:inset-0 before:rounded-t-surface before:bg-background md:before:rounded-tr-none",
             "shadow-[0_calc(1000vh+1.5rem)_0_1000vh_var(--color-background)]",
             NO_GAP,
           )}

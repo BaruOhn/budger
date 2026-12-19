@@ -40,7 +40,7 @@ export default function FileDropzone({
         "group relative",
         "flex min-h-72 flex-col",
         "items-center justify-center",
-        "rounded-3xl",
+        "rounded-surface",
         // Čárkovaný obrys je znak plochy pro přetažení souboru – jediná výjimka z ploch bez rámečku.
         "border-2 border-dashed border-border-strong",
         "bg-surface-subtle",
@@ -67,7 +67,7 @@ export default function FileDropzone({
           className={cn(
             "mb-5 flex size-16",
             "items-center justify-center",
-            "rounded-3xl",
+            "rounded-surface",
             "transition-transform",
             disabled
               ? "bg-surface-active text-foreground-muted"
@@ -102,7 +102,7 @@ export default function FileDropzone({
               className={cn(
                 "pointer-events-auto",
                 "flex max-w-full items-center gap-3",
-                "rounded-3xl",
+                "rounded-surface",
                 "bg-surface px-4 py-3",
               )}
             >
@@ -110,7 +110,7 @@ export default function FileDropzone({
                 className={cn(
                   "flex size-9 shrink-0",
                   "items-center justify-center",
-                  "rounded-3xl",
+                  "rounded-inner",
                   "bg-info-subtle text-info",
                 )}
               >
@@ -135,7 +135,7 @@ export default function FileDropzone({
                   "relative z-30",
                   "flex size-8 shrink-0",
                   "items-center justify-center",
-                  "rounded-3xl",
+                  "rounded-full",
                   "text-foreground-muted",
                   "transition-colors",
                   "hover:bg-danger-subtle",

@@ -91,8 +91,8 @@ export default function SegmentedControl<T extends string>({
               "disabled:cursor-not-allowed disabled:opacity-50",
               isActive
                 ? option.tone === "success"
-                  ? "bg-success-subtle text-success shadow-sm"
-                  : "bg-surface text-foreground shadow-sm"
+                  ? "bg-success-subtle text-success shadow-raised"
+                  : "bg-surface text-foreground shadow-raised"
                 : "text-foreground-muted enabled:hover:text-foreground",
             )}
           >

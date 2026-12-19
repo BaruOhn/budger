@@ -65,7 +65,7 @@ export function TipCard({
         {/* Tip je žlutý (rada) – jediná barevná karta na Přehledu. */}
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-attention-strong/15 text-attention-strong"
+          className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-attention-strong/15 text-attention-strong"
         >
           <Lightbulb size={20} />
         </span>

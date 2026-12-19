@@ -39,7 +39,7 @@ export function RowDatePicker({
              * bez ní testeři za pole nepovažovali) a podklad při najetí.
              * Záporný okraj srovná text s názvem nad ním.
              */
-            "-ml-1.5 flex items-center gap-1 rounded-3xl px-1.5 py-0.5",
+            "-ml-1.5 flex items-center gap-1 rounded-full px-1.5 py-0.5",
             "font-bold tabular-nums text-foreground-muted transition-colors",
             "hover:bg-surface-hover hover:text-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",

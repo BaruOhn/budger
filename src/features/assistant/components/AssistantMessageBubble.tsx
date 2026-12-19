@@ -119,7 +119,7 @@ export default function AssistantMessageBubble({
       <div
         className={cn(
           TEXT.text,
-          "ml-auto max-w-[85%] rounded-3xl rounded-br-sm px-5 py-4",
+          "ml-auto max-w-[85%] rounded-surface rounded-br-small px-5 py-4",
           "bg-primary leading-relaxed text-primary-foreground",
         )}
       >
@@ -134,7 +134,7 @@ export default function AssistantMessageBubble({
     <div
       className={cn(
         TEXT.text,
-        "mr-auto max-w-[85%] rounded-3xl rounded-bl-sm px-5 py-4 md:px-6 md:py-5",
+        "mr-auto max-w-[85%] rounded-surface rounded-bl-small px-5 py-4 md:px-6 md:py-5",
         "bg-surface leading-relaxed text-foreground",
       )}
     >

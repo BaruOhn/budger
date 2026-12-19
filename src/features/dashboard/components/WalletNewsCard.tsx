@@ -115,7 +115,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
         aria-expanded={isOpen}
         aria-controls={listId}
         className={cn(
-          "group flex w-full items-center gap-3 rounded-2xl py-1 text-left",
+          "group flex w-full items-center gap-3 rounded-inner py-1 text-left",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
         )}
       >
@@ -196,7 +196,7 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
     <Link
       href={change.href}
       className={cn(
-        "-mx-2 flex items-center gap-3 rounded-2xl px-2 py-1.5",
+        "-mx-2 flex items-center gap-3 rounded-inner px-2 py-1.5",
         "transition-colors hover:bg-surface-hover",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
       )}

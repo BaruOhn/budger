@@ -103,7 +103,7 @@ export default function ImportReviewClientPage({
           <Button
             variant="secondary"
             onClick={review.loadMoreRows}
-            className="h-10 rounded-full px-8 shadow-sm"
+            className="h-10 rounded-full px-8 shadow-raised"
           >
             Načíst dalších{" "}
             {Math.min(

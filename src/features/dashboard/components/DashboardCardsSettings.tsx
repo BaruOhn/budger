@@ -128,7 +128,7 @@ export default function DashboardCardsSettings({
         className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
       />
 
-      <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         {DASHBOARD_CARDS.map((card) => {
           const isVisible = !hiddenCards.includes(card.id);
 
@@ -155,7 +155,7 @@ export default function DashboardCardsSettings({
                   aria-hidden="true"
                   className={cn(
                     "flex size-10 shrink-0 items-center justify-center",
-                    "rounded-2xl transition-colors",
+                    "rounded-inner transition-colors",
                     isVisible
                       ? "bg-primary-subtle text-primary"
                       : "bg-surface-active text-foreground-muted",

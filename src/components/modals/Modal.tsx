@@ -580,13 +580,13 @@ export default function Modal({
         className={cn(
           "relative z-10",
           "flex flex-col overflow-hidden",
-          "bg-surface shadow-2xl",
+          "bg-surface shadow-overlay",
           "outline-none",
           "transition-all duration-300",
 
           "max-h-[min(85dvh,47.5rem)]",
           MODAL_SIZE_CLASS_NAMES[size],
-          "rounded-3xl",
+          "rounded-surface",
 
           "max-md:fixed",
           "max-md:bottom-0",
@@ -597,7 +597,7 @@ export default function Modal({
             : ["max-md:h-[85dvh]", "max-md:max-h-none"],
           "max-md:w-full",
           "max-md:rounded-b-none",
-          "max-md:rounded-t-3xl",
+          "max-md:rounded-t-surface",
 
           className,
         )}

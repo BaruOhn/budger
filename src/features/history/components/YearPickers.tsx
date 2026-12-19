@@ -57,7 +57,7 @@ export function YearTitlePicker({
           type="button"
           aria-label={`Historie za rok ${year}. Změnit rok`}
           className={cn(
-            "inline-flex max-w-full items-center gap-1 rounded-2xl text-left align-baseline",
+            "inline-flex max-w-full items-center gap-1 rounded-inner text-left align-baseline",
             "transition-colors hover:text-primary",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
           )}

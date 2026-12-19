@@ -17,11 +17,11 @@ export default function UniversalCsvGuide() {
         <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
           Univerzální CSV použij v případě, že tvoje banka není v seznamu
           podporovaných bank. Soubor musí obsahovat alespoň sloupce{" "}
-          <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
+          <code className="rounded-full bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
             date
           </code>{" "}
           a{" "}
-          <code className="rounded-3xl bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
+          <code className="rounded-full bg-primary-subtle px-1.5 py-0.5 font-black text-primary">
             amount
           </code>
           .
@@ -29,7 +29,7 @@ export default function UniversalCsvGuide() {
       </div>
 
       {/* Column documentation */}
-      <div className="mt-5 overflow-x-auto rounded-t-3xl">
+      <div className="mt-5 overflow-x-auto rounded-t-surface">
         <table className={cn(TEXT.text, "min-w-180 w-full text-left")}>
           {/*
            * Záhlaví na šedém podkladu jako ostatní plochy v kartách – tlumený
@@ -87,7 +87,7 @@ export default function UniversalCsvGuide() {
         <pre
           className={cn(
             TEXT.caption,
-            "overflow-x-auto rounded-3xl bg-surface-subtle p-4 leading-relaxed text-foreground",
+            "overflow-x-auto rounded-surface bg-surface-subtle p-4 leading-relaxed text-foreground",
           )}
         >
           {exampleCsv}

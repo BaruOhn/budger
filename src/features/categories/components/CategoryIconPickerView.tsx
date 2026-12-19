@@ -79,7 +79,7 @@ export default function CategoryIconPickerView({
         <div
           className={cn(
             "flex items-center gap-3",
-            "rounded-3xl",
+            "rounded-surface",
             "bg-surface-subtle",
             "px-4 py-3",
             "transition-[background-color,box-shadow]",
@@ -145,7 +145,7 @@ export default function CategoryIconPickerView({
                       className={cn(
                         "mx-auto flex size-14",
                         "items-center justify-center",
-                        "rounded-2xl",
+                        "rounded-inner",
                         "transition-[background-color,transform,box-shadow]",
                         "hover:bg-surface-hover",
                         "focus-visible:outline-none",

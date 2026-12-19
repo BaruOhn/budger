@@ -50,7 +50,7 @@ export default function InlineAlert({
       aria-atomic="true"
       className={cn(
         "flex items-start gap-3",
-        "rounded-2xl",
+        "rounded-inner",
         "px-4 py-3",
         TEXT.text,
         toneStyles[tone],

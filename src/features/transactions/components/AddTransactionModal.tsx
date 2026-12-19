@@ -626,7 +626,7 @@ export default function AddTransactionModal({
                     // Řádek s vypínačem jako jinde v aplikaci (MOD1a).
                     <div
                       key={budget.id}
-                      className="flex min-h-16 items-center justify-between gap-4 rounded-3xl bg-surface-subtle px-4 py-2"
+                      className="flex min-h-16 items-center justify-between gap-4 rounded-surface bg-surface-subtle px-4 py-2"
                     >
                       <span
                         id={`budget-include-${budget.id}`}

@@ -153,11 +153,11 @@ export default function SavingsGoalOverview({
       <Card as="div" edge="bleed" className="flex items-start gap-4">
         {forecast.isReached ? (
           // Splněný cíl (SAV-9): oslava místo tipu.
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-success-subtle text-success">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-inner bg-success-subtle text-success">
             <PartyPopper size={22} aria-hidden="true" />
           </div>
         ) : (
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-3xl bg-primary-subtle text-primary">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary">
             {/* Žárovka – řádek je informační tip (přání uživatelky). */}
             <Lightbulb size={22} aria-hidden="true" />
           </div>

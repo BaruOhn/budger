@@ -76,7 +76,7 @@ export function WalletSwitcher({
                * aplikace nepoužívá). Přepínač poznat podle šipek vpravo.
                * Ve sbaleném sidebaru jen ikona (`sidebar-compact:`, FE-1).
                */
-              "flex w-full items-center gap-3 rounded-3xl p-3 text-left transition-colors",
+              "flex w-full items-center gap-3 rounded-surface p-3 text-left transition-colors",
               "hover:bg-surface-hover aria-expanded:bg-surface-hover",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
               "sidebar-compact:justify-center sidebar-compact:p-1",

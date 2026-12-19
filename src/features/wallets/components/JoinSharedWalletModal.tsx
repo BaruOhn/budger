@@ -76,7 +76,7 @@ export default function JoinSharedWalletModal({
           <li className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+              className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
             >
               <QrCode size={20} />
             </span>
@@ -92,7 +92,7 @@ export default function JoinSharedWalletModal({
           <li className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+              className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
             >
               <Link2 size={20} />
             </span>

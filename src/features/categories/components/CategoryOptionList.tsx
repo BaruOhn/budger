@@ -69,11 +69,11 @@ export default function CategoryOptionList({
                */
               compact
                 ? cn(
-                    "min-h-10 gap-2 rounded-2xl px-3 py-1.5",
+                    "min-h-10 gap-2 rounded-inner px-3 py-1.5",
                     isSelected && "bg-primary-subtle text-primary",
                   )
                 : cn(
-                    "min-h-16 gap-3 rounded-3xl px-4 py-3",
+                    "min-h-16 gap-3 rounded-surface px-4 py-3",
                     isSelected
                       ? "bg-primary-subtle ring-2 ring-inset ring-primary"
                       : "bg-surface-subtle",

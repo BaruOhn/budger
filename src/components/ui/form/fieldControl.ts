@@ -57,7 +57,7 @@ export const FIELD_HINT_CLASS = cn(TEXT.caption, "leading-relaxed");
 
 // Společný vzhled šedé plochy pole.
 const FIELD_SURFACE_BASE = cn(
-  "min-h-16 w-full min-w-0 rounded-3xl bg-surface-subtle px-4",
+  "min-h-16 w-full min-w-0 rounded-surface bg-surface-subtle px-4",
   FIELD_VALUE_CLASS,
   "transition-[background-color,box-shadow]",
   "disabled:cursor-not-allowed disabled:opacity-60",

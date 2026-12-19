@@ -106,7 +106,7 @@ export function MobileMenuPanel({
         href="/profil"
         onClick={onClose}
         aria-label={`Profil: ${displayName}`}
-        className="relative flex shrink-0 items-center gap-4 rounded-3xl bg-surface-subtle p-5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="relative flex shrink-0 items-center gap-4 rounded-surface bg-surface-subtle p-5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <UserAvatar
           decorative

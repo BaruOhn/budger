@@ -99,7 +99,7 @@ export default function DashboardPinSettings({
        * Řádky jako na záložkách Kategorie a Štítky; vpravo aktuální
        * volba, klik otevře nabídku (stejná jako výběry v importu).
        */}
-      <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         <PinRow
           icon={Target}
           title={`Rozpočet (${monthLabel})`}
@@ -225,7 +225,7 @@ function PinRow({
     <>
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary"
+        className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
       >
         <Icon size={20} />
       </span>

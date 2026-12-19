@@ -41,7 +41,7 @@ export function RepeatPicker({
           aria-label={`Opakování: ${selectedLabel}. Změnit`}
           title={`Opakování: ${selectedLabel}`}
           className={cn(
-            "flex min-h-5 items-center gap-1 rounded-3xl px-1.5 py-0.5",
+            "flex min-h-5 items-center gap-1 rounded-full px-1.5 py-0.5",
             "font-bold transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",

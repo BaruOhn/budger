@@ -67,7 +67,7 @@ export default function BudgetCarryOverList({
         {items.map((item) => (
           <li
             key={item.id}
-            className="flex items-center justify-between gap-4 rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface px-5 py-4 md:px-8"
+            className="flex items-center justify-between gap-4 rounded-bleed bg-surface px-5 py-4 md:px-8"
           >
             <div className="min-w-0">
               <p className={cn(TEXT.item, "break-words text-foreground")}>

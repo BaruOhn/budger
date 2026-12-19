@@ -103,7 +103,7 @@ export function ImportTransactionCard({
         "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1",
         "@4xl/main:grid-cols-[auto_auto_minmax(0,1fr)_auto_16rem] @4xl/main:gap-x-4",
         "@6xl/main:grid-cols-[auto_auto_minmax(0,1fr)_auto_18rem]",
-        "rounded-l-3xl @[90rem]/main:rounded-r-3xl px-3 py-3 md:px-4",
+        "rounded-bleed px-3 py-3 md:px-4",
         "bg-surface transition-colors",
 
         /*
@@ -203,7 +203,7 @@ export function ImportTransactionCard({
          */}
         <label
           className={cn(
-            "-ml-1.5 flex min-w-0 max-w-full rounded-2xl px-1.5 py-0.5",
+            "-ml-1.5 flex min-w-0 max-w-full rounded-inner px-1.5 py-0.5",
             "@4xl/main:col-start-3 @4xl/main:row-start-1 @4xl/main:justify-self-start",
             "transition-[background-color,box-shadow]",
             "hover:bg-surface-hover",

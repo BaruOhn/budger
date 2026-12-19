@@ -42,7 +42,7 @@ export default function PageTabs({
                   TEXT.strong,
                   "block whitespace-nowrap rounded-full px-4 py-1.5 transition-colors",
                   isActive
-                    ? "bg-surface text-foreground shadow-sm"
+                    ? "bg-surface text-foreground shadow-raised"
                     : "text-foreground-muted hover:text-foreground",
                 )}
               >

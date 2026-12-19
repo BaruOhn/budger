@@ -33,9 +33,9 @@ const baseStyles = cn(
 
 const variants: Record<ButtonVariant, string> = {
   primary: cn(
-    "w-full rounded-3xl",
+    "w-full rounded-surface",
     "bg-primary text-primary-foreground",
-    "shadow-lg",
+    "shadow-floating",
     "hover:bg-primary-hover",
   ),
 
@@ -47,20 +47,20 @@ const variants: Record<ButtonVariant, string> = {
    * rámeček) a obrysové `danger` (silný červený rámeček) zrušeny.
    */
   secondary: cn(
-    "w-full rounded-3xl",
+    "w-full rounded-surface",
     "border border-border",
     "bg-(--button-secondary-bg) text-primary",
     "hover:bg-surface-hover",
   ),
 
   ghost: cn(
-    "w-full rounded-3xl",
+    "w-full rounded-surface",
     "bg-transparent text-foreground-muted",
     "hover:bg-surface-hover hover:text-foreground",
   ),
 
   danger: cn(
-    "w-full rounded-3xl",
+    "w-full rounded-surface",
     "border border-border",
     "bg-(--button-secondary-bg) text-danger",
     "hover:bg-danger-subtle",
@@ -72,9 +72,9 @@ const variants: Record<ButtonVariant, string> = {
    * v tmavém, kde je červená světlá a bílý text by měl nízký kontrast.
    */
   dangerSolid: cn(
-    "w-full rounded-3xl",
+    "w-full rounded-surface",
     "bg-danger text-foreground-inverse",
-    "shadow-lg",
+    "shadow-floating",
     "hover:bg-danger/90",
   ),
 

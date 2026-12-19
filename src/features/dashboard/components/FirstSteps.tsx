@@ -223,7 +223,7 @@ function FirstStepTile({
   return (
     <div
       className={cn(
-        "relative flex items-center gap-3 overflow-hidden rounded-3xl px-4 py-3",
+        "relative flex items-center gap-3 overflow-hidden rounded-surface px-4 py-3",
         step.done
           ? "bg-surface/60"
           : "bg-surface transition-colors hover:bg-surface-hover",

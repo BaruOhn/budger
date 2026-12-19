@@ -130,7 +130,7 @@ export const Sidebar = ({
             "transition-[width] duration-200",
             // Shora 10 px: logo je ve výšce nadpisu stránky v hlavičce.
             "w-68 px-4 pb-5 pt-2.5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:pb-5 sidebar-compact:pt-2.5",
-            overlayOpen && "max-lg:shadow-2xl",
+            overlayOpen && "max-lg:shadow-overlay",
           )}
         >
           <header className="shrink-0 border-b border-border pb-5">
@@ -214,7 +214,7 @@ export const Sidebar = ({
 };
 
 const ICON_BUTTON_CLASS_NAME =
-  "flex size-9 shrink-0 items-center justify-center rounded-3xl text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground";
+  "flex size-9 shrink-0 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground";
 
 function BrandLink({
   walletId,
@@ -228,7 +228,7 @@ function BrandLink({
       href={`/${walletId}`}
       onClick={onNavigate}
       aria-label="Budger – Přehled"
-      className="rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="rounded-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <Brand nameClassName="sidebar-compact:hidden" />
     </Link>
@@ -301,11 +301,11 @@ function SidebarLink({
       title={item.name}
       className={cn(
         TEXT.item,
-        "group flex h-11 w-full min-w-0 items-center gap-3 rounded-3xl px-3",
+        "group flex h-11 w-full min-w-0 items-center gap-3 rounded-full px-3",
         "transition-[background-color,color,transform] duration-200",
         "sidebar-compact:justify-center sidebar-compact:px-0",
         isActive
-          ? "bg-primary text-primary-foreground shadow-sm"
+          ? "bg-primary text-primary-foreground shadow-raised"
           : "text-foreground hover:bg-surface-hover",
       )}
     >

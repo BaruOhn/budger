@@ -161,7 +161,7 @@ export default function LoginPage({
           <p
             className={cn(
               TEXT.text,
-              "mx-auto mt-6 max-w-md rounded-3xl bg-info-subtle px-5 py-3 text-center text-info",
+              "mx-auto mt-6 max-w-md rounded-surface bg-info-subtle px-5 py-3 text-center text-info",
             )}
           >
             Máš pozvánku do sdílené peněženky. Přihlas se, nebo si vytvoř účet –

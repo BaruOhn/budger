@@ -19,7 +19,7 @@ export interface OptionListItem<T extends string> {
  */
 export function optionRowClassName(isSelected: boolean, compact: boolean) {
   return cn(
-    "flex w-full items-center gap-2 rounded-2xl px-3 text-left",
+    "flex w-full items-center gap-2 rounded-inner px-3 text-left",
     compact ? [TEXT.text, "min-h-10"] : [TEXT.field, "min-h-12"],
     "transition-colors hover:bg-surface-hover",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",

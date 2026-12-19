@@ -348,7 +348,7 @@ export default function CreateBudgetModal({
           <div
             className={cn(
               "flex min-h-16 items-center justify-between gap-3",
-              "rounded-3xl",
+              "rounded-surface",
               "bg-surface-subtle px-4 py-2",
             )}
           >
@@ -357,7 +357,7 @@ export default function CreateBudgetModal({
                 className={cn(
                   "flex size-9 shrink-0",
                   "items-center justify-center",
-                  "rounded-full",
+                  "rounded-inner",
                   "bg-primary-subtle text-primary",
                 )}
               >

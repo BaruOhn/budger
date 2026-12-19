@@ -19,7 +19,7 @@ export default function TipSourcesAttribution({
     "underline underline-offset-2",
     "transition-colors",
     "hover:text-foreground-muted",
-    "focus-visible:rounded-sm",
+    "focus-visible:rounded-small",
     "focus-visible:outline-none",
     "focus-visible:ring-2",
     "focus-visible:ring-focus-ring",

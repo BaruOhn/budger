@@ -55,7 +55,7 @@ export function DashboardCardDetailLink({
         "-mr-2 -mt-3 flex size-9 shrink-0 items-center justify-center",
         "text-foreground-muted transition-colors group-hover/card:text-foreground",
         // Vrstva přes celou kartu; obrys při ovládání klávesnicí kolem karty.
-        "after:absolute after:inset-0 after:rounded-3xl after:content-['']",
+        "after:absolute after:inset-0 after:rounded-surface after:content-['']",
         "focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus-ring",
       ].join(" ")}
     >

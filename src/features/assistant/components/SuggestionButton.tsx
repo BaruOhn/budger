@@ -17,7 +17,7 @@ export default function SuggestionButton({
         group
         flex h-full min-h-12
         flex-col justify-between
-        rounded-3xl
+        rounded-surface
         bg-surface
         p-5 text-left
         hover:bg-primary-subtle

@@ -81,7 +81,7 @@ export function AmountField({
      */
     <label
       className={cn(
-        "-mr-2 flex items-center gap-1 rounded-2xl px-2 py-0.5",
+        "-mr-2 flex items-center gap-1 rounded-inner px-2 py-0.5",
         "transition-[background-color,box-shadow]",
         "hover:bg-surface-hover",
         "focus-within:bg-surface-hover focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring/60",
@@ -184,7 +184,7 @@ export function TypeSwitch({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed",
               isActive
-                ? ["bg-(--row-field-active) shadow-sm", TONE_TEXT[tone]]
+                ? ["bg-(--row-field-active) shadow-raised", TONE_TEXT[tone]]
                 : "text-foreground-muted enabled:hover:text-foreground",
             )}
           >

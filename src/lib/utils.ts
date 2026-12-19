@@ -1,4 +1,18 @@
-import { type ClassNameValue, twMerge } from "tailwind-merge";
+import { type ClassNameValue, extendTailwindMerge } from "tailwind-merge";
+
+/*
+ * Vlastní jména zaoblení a stínů z `globals.css`. Bez nich by knihovna
+ * nepoznala, že `rounded-surface` a `rounded-inner` řeší totéž, a nechala
+ * by v řetězci obě třídy.
+ */
+const mergeClasses = extendTailwindMerge({
+  extend: {
+    theme: {
+      radius: ["surface", "inner", "small", "blob", "bleed"],
+      shadow: ["raised", "floating", "overlay", "bar"],
+    },
+  },
+});
 
 /**
  * Spojí Tailwind třídy do jednoho řetězce a vyřeší konflikty:
@@ -9,5 +23,5 @@ import { type ClassNameValue, twMerge } from "tailwind-merge";
  * `cn("p-2", isActive && "bg-primary")`.
  */
 export function cn(...inputs: ClassNameValue[]): string {
-  return twMerge(...inputs);
+  return mergeClasses(...inputs);
 }

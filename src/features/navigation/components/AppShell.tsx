@@ -95,7 +95,7 @@ export function AppShell({
            * sbalený sidebar na notebooku: 48 px vpravo proti 32 px vlevo)
            * vypadal obsah jako rozbitě zarovnaný – do té doby proto sahá
            * k okraji. Karty a seznamy zaoblené jen vlevo se zaoblí i vpravo
-           * při stejné podmínce (`@[90rem]/main:rounded-r-3xl`).
+           * při stejné podmínce (`rounded-bleed`).
            *
            * Přehled (`data-wide-content`, 19. 12. 2026) smí být širší:
            * 1408 px, až když má `main` aspoň 1600 px (stejný důvod). Jeho

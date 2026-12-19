@@ -89,7 +89,7 @@ export function MobileBottomNav({
       aria-label="Hlavní navigace"
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 md:hidden",
-        "bg-surface shadow-[0_-4px_24px_rgb(0_0_0/0.08)]",
+        "bg-surface shadow-bar",
         "pb-[env(safe-area-inset-bottom)]",
       )}
     >

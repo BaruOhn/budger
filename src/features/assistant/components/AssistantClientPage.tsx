@@ -677,7 +677,7 @@ export default function AssistantClientPage({
                       "-translate-x-1/2",
                       "-translate-y-1/2",
                       "rotate-[-7deg]",
-                      "rounded-[45%_55%_48%_52%/55%_44%_56%_45%]",
+                      "rounded-blob",
                       "bg-secondary-subtle",
                     )}
                   />

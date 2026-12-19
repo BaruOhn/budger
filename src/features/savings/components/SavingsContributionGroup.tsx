@@ -59,7 +59,7 @@ export default function SavingsContributionGroup({
         )}
       </div>
 
-      <ul className="divide-y divide-border overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         {group.items.map((item) => (
           <SavingsContributionItem
             key={item.id}

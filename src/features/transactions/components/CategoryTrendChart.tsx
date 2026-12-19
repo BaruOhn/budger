@@ -312,7 +312,7 @@ export default function CategoryTrendChart({
           <InlineAlert tone="danger">{result.error}</InlineAlert>
         ) : !visible ? (
           // První načtení: místo grafu prázdná plocha stejné výšky.
-          <div className="h-full animate-pulse rounded-3xl bg-surface-subtle" />
+          <div className="h-full animate-pulse rounded-surface bg-surface-subtle" />
         ) : hasData ? (
           <ChartCanvas
             ariaLabel={`${title} za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}

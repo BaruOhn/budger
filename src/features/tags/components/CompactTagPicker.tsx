@@ -59,7 +59,7 @@ export function CompactTagPicker({
         rounded-full
         bg-surface-active
         text-foreground-muted
-        shadow-sm
+        shadow-raised
         transition-colors
         group-hover:bg-danger-subtle
         group-hover:text-danger
@@ -112,7 +112,7 @@ export function CompactTagPicker({
               onClick={close}
               className={cn(
                 TEXT.strong,
-                "w-full rounded-3xl bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover",
+                "w-full rounded-full bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover",
               )}
             >
               Hotovo

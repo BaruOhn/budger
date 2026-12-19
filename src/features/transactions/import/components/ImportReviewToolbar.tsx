@@ -110,10 +110,10 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
           [--button-secondary-bg:var(--surface)]
           z-30
           flex flex-col gap-3
-          rounded-l-3xl @[90rem]/main:rounded-r-3xl
+          rounded-bleed
           bg-surface
           px-4 py-3
-          md:sticky md:-top-6 md:shadow-md
+          md:sticky md:-top-6 md:shadow-floating
         "
       >
         {/*
@@ -122,7 +122,7 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
          */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 @2xl/toolbar:grid-cols-[minmax(0,1fr)_auto_auto]">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary">
               <WalletCards size={18} aria-hidden="true" />
             </div>
 
@@ -214,7 +214,7 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
             @container/toolbar
             [--button-secondary-bg:var(--surface)]
             fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40
-            rounded-3xl bg-surface px-4 py-3 shadow-lg
+            rounded-surface bg-surface px-4 py-3 shadow-floating
             md:hidden
           "
         >

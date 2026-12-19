@@ -254,7 +254,7 @@ export default function TransactionsChartCard({
                        * ani na celý řádek, zalomí se za slovem názvu
                        * a částka s podílem pokračují pod ním.
                        */
-                      "block max-w-full break-words rounded-2xl px-2.5 py-1.5 text-left transition-colors",
+                      "block max-w-full break-words rounded-inner px-2.5 py-1.5 text-left transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                       item.selected
                         ? "bg-primary-subtle"

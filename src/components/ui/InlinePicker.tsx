@@ -211,7 +211,7 @@ export default function InlinePicker({
             }}
             className={cn(
               "fixed z-50 overflow-y-auto overscroll-contain",
-              "rounded-3xl bg-surface p-2 shadow-2xl",
+              "rounded-surface bg-surface p-2 shadow-overlay",
               panelClassName,
             )}
             style={{

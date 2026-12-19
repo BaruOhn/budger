@@ -32,7 +32,7 @@ export default function Checkbox({
   return (
     <span
       className={cn(
-        "relative inline-flex size-5 shrink-0 items-center justify-center rounded-md",
+        "relative inline-flex size-5 shrink-0 items-center justify-center rounded-small",
         "transition-colors",
         // Fokus z klávesnice na skrytém poli se ukáže na čtverečku.
         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring",
@@ -56,7 +56,7 @@ export default function Checkbox({
             element.indeterminate = indeterminate;
           }
         }}
-        className="absolute inset-0 m-0 cursor-pointer appearance-none rounded-md opacity-0 disabled:cursor-not-allowed"
+        className="absolute inset-0 m-0 cursor-pointer appearance-none rounded-small opacity-0 disabled:cursor-not-allowed"
       />
 
       {indeterminate ? (

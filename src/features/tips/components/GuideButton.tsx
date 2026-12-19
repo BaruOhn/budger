@@ -230,7 +230,7 @@ function GuideModal({
         <div className="relative mb-5 flex aspect-[4/3] max-h-[40vh] w-full items-center justify-center">
           <div
             aria-hidden="true"
-            className="absolute inset-x-[8%] inset-y-[4%] rotate-[-3deg] rounded-[45%_55%_48%_52%/55%_44%_56%_45%] bg-secondary-subtle"
+            className="absolute inset-x-[8%] inset-y-[4%] rotate-[-3deg] rounded-blob bg-secondary-subtle"
           />
           {/*
            * Obrázky všech oken jsou v okně najednou, přes sebe, a vidět je

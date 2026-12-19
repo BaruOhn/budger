@@ -111,7 +111,7 @@ export default function WalletInviteModal({
           <div
             aria-busy={state.kind === "loading"}
             className={cn(
-              "flex size-56 items-center justify-center rounded-3xl p-4",
+              "flex size-56 items-center justify-center rounded-surface p-4",
               state.kind === "ready" ? "bg-white" : "bg-surface-subtle",
             )}
           >
@@ -143,7 +143,7 @@ export default function WalletInviteModal({
                   onFocus={(event) => event.currentTarget.select()}
                   className={cn(
                     TEXT.text,
-                    "h-11 min-w-0 flex-1 rounded-2xl bg-surface-subtle px-3 text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                    "h-11 min-w-0 flex-1 rounded-inner bg-surface-subtle px-3 text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                   )}
                 />
 

@@ -55,7 +55,7 @@ export default function AssistantConversationList({
           <li
             key={conversation.id}
             className={cn(
-              "group rounded-3xl",
+              "group rounded-surface",
               "transition-colors",
               isActive ? "bg-primary-subtle" : ["hover:bg-surface-hover"],
             )}
@@ -71,7 +71,7 @@ export default function AssistantConversationList({
                   className={cn(
                     "mt-0.5 flex size-8 shrink-0",
                     "items-center justify-center",
-                    "rounded-3xl",
+                    "rounded-inner",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : ["bg-surface-active", "text-foreground-muted"],

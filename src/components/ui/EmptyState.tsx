@@ -48,7 +48,7 @@ export default function EmptyState({
       {Icon && (
         <span
           aria-hidden="true"
-          className="mb-3 flex size-11 items-center justify-center rounded-3xl bg-primary-subtle text-primary"
+          className="mb-3 flex size-11 items-center justify-center rounded-inner bg-primary-subtle text-primary"
         >
           <Icon size={22} />
         </span>
@@ -89,7 +89,7 @@ export default function EmptyState({
     <div
       className={cn(
         layout,
-        "rounded-3xl bg-surface-subtle px-5 py-10",
+        "rounded-surface bg-surface-subtle px-5 py-10",
         className,
       )}
     >

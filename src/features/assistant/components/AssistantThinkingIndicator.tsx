@@ -18,7 +18,7 @@ export default function AssistantThinkingIndicator() {
       aria-label="Budger připravuje odpověď"
       className={cn(
         "mr-auto flex items-center gap-3",
-        "rounded-3xl rounded-bl-lg bg-surface",
+        "rounded-surface rounded-bl-small bg-surface",
         "py-3 pl-4 pr-5",
       )}
     >

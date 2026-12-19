@@ -199,7 +199,7 @@ export default function RecurringDepositsClientPage({
                     className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
                   />
 
-                  <div className="overflow-hidden rounded-l-3xl @[90rem]/main:rounded-r-3xl bg-surface">
+                  <div className="overflow-hidden rounded-bleed bg-surface">
                     <div className="divide-y divide-border">
                       {groupItems.map((item) => (
                         <RecurringRow

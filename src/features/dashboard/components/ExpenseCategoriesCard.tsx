@@ -61,7 +61,7 @@ export function ExpenseCategoriesCard({
                   // Souhrn ostatních kategorií nemá vlastní ikonu.
                   <span
                     aria-hidden="true"
-                    className="size-9 shrink-0 rounded-2xl bg-surface-subtle"
+                    className="size-9 shrink-0 rounded-inner bg-surface-subtle"
                   />
                 )}
 
@@ -102,7 +102,7 @@ export function ExpenseCategoriesCard({
                   <Link
                     href={`${transactionsHref}&${TRANSACTIONS_CATEGORY_QUERY_PARAM}=${share.category.id}`}
                     aria-label={`${share.category.name}: ${formatCurrency(share.amount)}, ${share.percent} % výdajů. Zobrazit transakce kategorie`}
-                    className="relative z-10 -mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-active"
+                    className="relative z-10 -mx-2 flex items-center gap-3 rounded-inner px-2 py-2 transition-colors hover:bg-surface-active"
                   >
                     {content}
                   </Link>

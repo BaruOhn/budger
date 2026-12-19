@@ -90,9 +90,7 @@ export default function Card({
       onSubmit={onSubmit as FormEventHandler<HTMLElement> | undefined}
       className={cn(
         TONE[tone].bg,
-        edge === "bleed"
-          ? "rounded-l-3xl @[90rem]/main:rounded-r-3xl"
-          : "rounded-3xl",
+        edge === "bleed" ? "rounded-bleed" : "rounded-surface",
         PADDING[padding],
         interactive && ["transition-colors", TONE[tone].hover],
         className,
