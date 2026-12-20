@@ -14,13 +14,6 @@ interface ColorPickerProps {
   // V dílčím pohledu okna nadpis „Barva“ nahrazuje nadpis okna.
   legendHidden?: boolean;
   disabled?: boolean;
-
-  /*
-   * Barvy navíc za paletou (písmo avatara: tmavá a světlá). Zobrazí se
-   * přesně, bez ztmavení pro světlý motiv, a s jemným obrysem – světlá
-   * by jinak na světlém podkladu splynula (a tmavá na tmavém).
-   */
-  extraColors?: readonly { value: string; name: string }[];
 }
 
 export function ColorPicker({
@@ -29,22 +22,12 @@ export function ColorPicker({
   label = "Barva",
   legendHidden = false,
   disabled = false,
-  extraColors = [],
 }: ColorPickerProps) {
-  const options = [
-    ...DEFAULT_COLORS.map((color) => ({
-      value: color,
-      name: getColorName(color),
-      display: displayColor(color),
-      outlined: false,
-    })),
-    ...extraColors.map((color) => ({
-      value: color.value,
-      name: color.name,
-      display: color.value,
-      outlined: true,
-    })),
-  ];
+  const options = DEFAULT_COLORS.map((color) => ({
+    value: color,
+    name: getColorName(color),
+    display: displayColor(color),
+  }));
 
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
@@ -108,7 +91,6 @@ export function ColorPicker({
                 className={cn(
                   "block size-8 rounded-full",
                   "transition-[transform,opacity]",
-                  option.outlined && "ring-1 ring-inset ring-border",
 
                   isSelected
                     ? "opacity-100"

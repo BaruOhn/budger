@@ -33,7 +33,8 @@ model User {
   /// Zvyšuje se při změně hesla; přihlášení se starší verzí přestanou platit.
   sessionVersion Int     @default(0)
 
-  // Barvy avatara (NEW-8 S1) jako hex z palety; obě vyplněné, nebo obě
+  // Barvy avatara (NEW-8 S1) jako hex z nabídky kombinací
+  // (`lib/avatarColors.ts`); obě vyplněné, nebo obě
   // prázdné = výchozí fialový avatar podle motivu.
   avatarColor     String?
   avatarTextColor String?

@@ -6,37 +6,27 @@ import { RotateCcw } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import { ColorPicker } from "@/components/ui/ColorPicker";
 import InlineAlert from "@/components/ui/InlineAlert";
 import UserAvatar from "@/components/ui/UserAvatar";
 
 import {
-  AVATAR_TEXT_EXTRA_COLORS,
+  AVATAR_COMBINATION_GROUPS,
   type AvatarColors,
 } from "@/lib/avatarColors";
-import { getDefaultColor } from "@/lib/defaultColors";
 
 import { updateAvatarColors } from "../actions";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-
-/*
- * Výchozí avatar je fialový podle motivu (tokeny `avatar`). Když si
- * uživatel začne vybírat, výběr vychází z nejbližší dvojice z palety.
- */
-const DEFAULT_LIKE_COLORS: AvatarColors = {
-  background: getDefaultColor("light-lavender"),
-  text: getDefaultColor("violet"),
-};
 
 const sameColors = (first: AvatarColors | null, second: AvatarColors | null) =>
   first?.background === second?.background && first?.text === second?.text;
 
 /**
  * Úprava barev avatara (NEW-8 S1, rozhodnutí 31) – otevírá ji tužka
- * u avatara v kartě Profilu. Pozadí i písmo z palety aplikace, bez
- * omezení kontrastu; náhled nahoře se mění hned při výběru, uloží se
- * až tlačítkem. „Výchozí barvy“ je akce v hlavičce okna (rozhodnutí 28).
+ * u avatara v kartě Profilu. Nabízí hotové kombinace pozadí a písma
+ * z palety (20. 12. 2026), všechny čitelné; náhled nahoře se mění hned
+ * při výběru, uloží se až tlačítkem. „Výchozí barvy“ je akce v hlavičce
+ * okna (rozhodnutí 28).
  *
  * Okno se vykresluje jen otevřené, výběr tak začíná uloženými barvami.
  */
@@ -58,8 +48,6 @@ export default function AvatarColorsModal({
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
-
-  const selected = draft ?? DEFAULT_LIKE_COLORS;
 
   const isDirty = !sameColors(draft, savedColors);
 
@@ -131,20 +119,56 @@ export default function AvatarColorsModal({
           </p>
         </div>
 
-        <ColorPicker
-          label="Barva pozadí"
-          value={draft ? selected.background : ""}
-          onChange={(background) => change({ ...selected, background })}
-          disabled={isPending}
-        />
+        {AVATAR_COMBINATION_GROUPS.map((group) => (
+          <fieldset
+            key={group.title}
+            disabled={isPending}
+            className="min-w-0 space-y-3"
+          >
+            <legend className={cn(TEXT.strong, "text-foreground-muted")}>
+              {group.title}
+            </legend>
 
-        <ColorPicker
-          label="Barva písma"
-          value={draft ? selected.text : ""}
-          onChange={(text) => change({ ...selected, text })}
-          disabled={isPending}
-          extraColors={AVATAR_TEXT_EXTRA_COLORS}
-        />
+            {/* Stejná mřížka a výběr jako `ColorPicker`. */}
+            <div className="grid min-w-0 grid-cols-[repeat(auto-fit,2.75rem)] justify-center gap-2">
+              {group.combinations.map((combination) => {
+                const isSelected = sameColors(draft, combination);
+
+                return (
+                  <button
+                    key={combination.name}
+                    type="button"
+                    onClick={() =>
+                      change({
+                        background: combination.background,
+                        text: combination.text,
+                      })
+                    }
+                    aria-label={combination.name}
+                    title={combination.name}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "flex size-11 items-center justify-center rounded-full",
+                      "transition-[background-color,box-shadow]",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+                      "disabled:cursor-not-allowed disabled:opacity-50",
+                      isSelected
+                        ? "bg-primary-subtle ring-2 ring-inset ring-primary"
+                        : "hover:bg-surface-hover",
+                    )}
+                  >
+                    <UserAvatar
+                      decorative
+                      name={name}
+                      email={email}
+                      colors={combination}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
       </div>
     </Modal>
   );

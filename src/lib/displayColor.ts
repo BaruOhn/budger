@@ -67,6 +67,25 @@ export function contrastRatio(first: string, second: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/**
+ * Smíchá barvu s jinou; `share` je podíl druhé barvy (0–1). Neplatný
+ * vstup vrací první barvu beze změny.
+ */
+export function mixColors(color: string, other: string, share: number): string {
+  const rgb = parseHex(color);
+  const otherRgb = parseHex(other);
+
+  if (!rgb || !otherRgb) {
+    return color;
+  }
+
+  return toHex(
+    rgb.map(
+      (channel, index) => channel * (1 - share) + otherRgb[index] * share,
+    ) as Rgb,
+  );
+}
+
 const lightShadeCache = new Map<string, string>();
 
 /**

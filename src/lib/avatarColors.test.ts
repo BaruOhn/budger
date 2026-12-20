@@ -3,57 +3,64 @@ import { describe, it } from "node:test";
 
 import { ActionError } from "./action-result";
 import {
-  AVATAR_TEXT_EXTRA_COLORS,
-  avatarDisplayColor,
+  AVATAR_COMBINATION_GROUPS,
+  AVATAR_MIN_CONTRAST,
   parseAvatarColors,
   toAvatarColors,
 } from "./avatarColors";
-import { displayColor } from "./displayColor";
 import { DEFAULT_COLORS } from "./defaultColors";
+import { contrastRatio } from "./displayColor";
 
 const [VIOLET, LAVENDER] = DEFAULT_COLORS;
 
-describe("toAvatarColors", () => {
-  it("dvojice z palety se vrátí v zápisu palety", () => {
-    assert.deepEqual(toAvatarColors(VIOLET.toLowerCase(), ` ${LAVENDER} `), {
-      background: VIOLET,
-      text: LAVENDER,
-    });
-  });
+const combinations = AVATAR_COMBINATION_GROUPS.flatMap(
+  (group) => group.combinations,
+);
 
-  it("chybějící, poloviční nebo cizí barva = výchozí avatar", () => {
-    assert.equal(toAvatarColors(null, null), null);
-    assert.equal(toAvatarColors(VIOLET, null), null);
-    assert.equal(toAvatarColors(VIOLET, "#123456"), null);
-  });
-
-  it("stejná barva pozadí i textu je povolená (kontrast se neomezuje)", () => {
-    assert.deepEqual(toAvatarColors(VIOLET, VIOLET), {
-      background: VIOLET,
-      text: VIOLET,
-    });
-  });
-});
-
-describe("tmavá a světlá barva písma", () => {
-  const [DARK, LIGHT] = AVATAR_TEXT_EXTRA_COLORS.map((color) => color.value);
-
-  it("jsou povolené jen pro písmo, ne pro pozadí", () => {
-    assert.deepEqual(toAvatarColors(VIOLET, LIGHT.toLowerCase()), {
-      background: VIOLET,
-      text: LIGHT,
-    });
-    assert.equal(toAvatarColors(DARK, VIOLET), null);
-    assert.throws(
-      () => parseAvatarColors({ background: LIGHT, text: VIOLET }),
-      ActionError,
+describe("nabídka kombinací", () => {
+  it("každá barva palety je světlá, sytá i tmavá a nic se neopakuje", () => {
+    assert.equal(combinations.length, DEFAULT_COLORS.length * 3);
+    assert.equal(
+      new Set(combinations.map((item) => item.background)).size,
+      combinations.length,
+    );
+    assert.equal(
+      new Set(combinations.map((item) => item.name)).size,
+      combinations.length,
     );
   });
 
-  it("zobrazí se přesně, barvy palety přes displayColor", () => {
-    assert.equal(avatarDisplayColor(LIGHT), LIGHT);
-    assert.equal(avatarDisplayColor(DARK), DARK);
-    assert.equal(avatarDisplayColor(VIOLET), displayColor(VIOLET));
+  it("písmo je na pozadí čitelné", () => {
+    for (const { name, background, text } of combinations) {
+      const ratio = contrastRatio(text, background);
+
+      assert.ok(
+        ratio >= AVATAR_MIN_CONTRAST,
+        `${name}: ${ratio.toFixed(2)} : 1`,
+      );
+    }
+  });
+});
+
+describe("toAvatarColors", () => {
+  it("dvojice se vrátí v jednotném zápisu", () => {
+    assert.deepEqual(toAvatarColors(VIOLET.toLowerCase(), ` ${LAVENDER} `), {
+      background: VIOLET.toUpperCase(),
+      text: LAVENDER.toUpperCase(),
+    });
+  });
+
+  it("dřív uložená dvojice mimo dnešní nabídku platí dál", () => {
+    assert.deepEqual(toAvatarColors("#123456", VIOLET), {
+      background: "#123456",
+      text: VIOLET.toUpperCase(),
+    });
+  });
+
+  it("chybějící, poloviční nebo neplatná barva = výchozí avatar", () => {
+    assert.equal(toAvatarColors(null, null), null);
+    assert.equal(toAvatarColors(VIOLET, null), null);
+    assert.equal(toAvatarColors(VIOLET, "red; color: blue"), null);
   });
 });
 
@@ -62,16 +69,19 @@ describe("parseAvatarColors", () => {
     assert.equal(parseAvatarColors(null), null);
   });
 
-  it("platná dvojice projde", () => {
-    assert.deepEqual(
-      parseAvatarColors({ background: VIOLET, text: LAVENDER }),
-      { background: VIOLET, text: LAVENDER },
-    );
+  it("kombinace z nabídky projde", () => {
+    const { background, text } = combinations[20];
+
+    assert.deepEqual(parseAvatarColors({ background, text }), {
+      background,
+      text,
+    });
   });
 
-  it("barva mimo paletu nebo chybějící hodnota je chyba", () => {
+  it("dvojice mimo nabídku nebo chybějící hodnota je chyba", () => {
     for (const value of [
-      { background: VIOLET, text: "#000000" },
+      { background: combinations[0].background, text: "#000000" },
+      { background: combinations[0].background, text: combinations[1].text },
       { background: VIOLET },
       "violet",
       undefined,

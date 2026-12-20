@@ -115,6 +115,14 @@
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-foreground: var(--primary-foreground);
 
+  /*
+   * Fialový text a ikony (`text-primary`) mají vlastní odstín, oddělený od
+   * výplní (`bg-primary`): Tailwind u tříd `text-*` čte `--text-color-*`
+   * přednostně před `--color-*`. Třídy v komponentách zůstávají stejné.
+   */
+  --text-color-primary: var(--primary-text);
+  --text-color-primary-hover: var(--primary-text-hover);
+
   /* Secondary */
   --color-secondary-subtle: var(--secondary-subtle);
   --color-brand-backdrop: var(--brand-backdrop);
@@ -206,6 +214,8 @@
   --primary-hover: #5b5798;
   --primary-subtle: #ebeaff;
   --primary-foreground: #ffffff;
+  --primary-text: var(--primary);
+  --primary-text-hover: var(--primary-hover);
 
   /* Secondary */
   --secondary: #8d88c9;
@@ -333,7 +343,7 @@
   --surface-raised-hover: var(--surface-active);
   /* V tmavém motivu odznak při najetí dostane klidný podklad karty. */
   --badge-hover: var(--surface);
-  --badge-hover-primary: var(--primary);
+  --badge-hover-primary: var(--primary-text);
   --overlay: rgb(0 0 0 / 0.64);
 
   /* Text */
@@ -347,6 +357,13 @@
   --primary-hover: #6965a8;
   --primary-subtle: #34324b;
   --primary-foreground: #ffffff;
+  /*
+   * Barva výplně je jako text na tmavé ploše málo čitelná (2,9 : 1),
+   * text proto světlejší odstín stejné fialové – na kartě i na fialovém
+   * podkladu přes 4,5 : 1 (20. 12. 2026). Při najetí ještě zesvětlí.
+   */
+  --primary-text: #a8a3ea;
+  --primary-text-hover: #c5c1f5;
 
   /* Secondary */
   --secondary: #b5b1e3;

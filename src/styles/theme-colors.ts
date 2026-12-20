@@ -1,7 +1,7 @@
 /*
  * Barvy motivu pro místa, kam CSS proměnné nedosáhnou: e-mail (poštovní
  * klienti proměnné nepodporují), výpočet kontrastu na serveru a barvy
- * písma avatara uložené v databázi.
+ * avatara uložené v databázi.
  *
  * Zdrojem je `globals.css`, tady jsou jen opsané hodnoty tokenů. Že se
  * obě místa shodují, hlídá `theme-colors.test.ts` – po změně barvy

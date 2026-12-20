@@ -1,4 +1,4 @@
-import { avatarDisplayColor, type AvatarColors } from "@/lib/avatarColors";
+import type { AvatarColors } from "@/lib/avatarColors";
 import { cn } from "@/lib/utils";
 
 const SIZE_CLASS = {
@@ -51,9 +51,7 @@ export default function UserAvatar({
   decorative?: boolean;
 
   /*
-   * Barvy, které si uživatel vybral v Profilu (NEW-8 S1). Vykreslují se
-   * přes `avatarDisplayColor`, takže odpovídají vzorkům ve výběru.
-   * Bez nich výchozí fialová podle motivu.
+   * Barvy, které si uživatel vybral v Profilu (NEW-8 S1). Bez nich výchozí fialová podle motivu.
    */
   colors?: AvatarColors | null;
 }) {
@@ -66,10 +64,7 @@ export default function UserAvatar({
         : { role: "img", "aria-label": `Iniciály uživatele ${initials}` })}
       style={
         colors
-          ? {
-              backgroundColor: avatarDisplayColor(colors.background),
-              color: avatarDisplayColor(colors.text),
-            }
+          ? { backgroundColor: colors.background, color: colors.text }
           : undefined
       }
       className={cn(

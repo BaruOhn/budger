@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 import test from "node:test";
 
+import { contrastRatio } from "@/lib/displayColor";
+
 import { THEME_COLORS } from "./theme-colors";
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
@@ -44,4 +46,23 @@ test("tmavý motiv nepřidává barvu, kterou světlý nezná", () => {
   );
 
   assert.deepEqual(onlyDark, []);
+});
+
+test("fialový text je v tmavém motivu čitelný na všech běžných plochách", () => {
+  const dark = readTokens(".dark");
+
+  for (const surface of [
+    "background",
+    "surface",
+    "surface-subtle",
+    "surface-hover",
+    "primary-subtle",
+  ]) {
+    const ratio = contrastRatio(
+      dark.get("primary-text") ?? "",
+      dark.get(surface) ?? "",
+    );
+
+    assert.ok(ratio >= 4.5, `${surface}: ${ratio.toFixed(2)} : 1`);
+  }
 });
