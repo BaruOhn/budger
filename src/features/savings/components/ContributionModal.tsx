@@ -5,8 +5,8 @@ import type { FormEvent } from "react";
 import { useId, useMemo, useState, useTransition } from "react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
-import { useSubView } from "@/components/modals/useSubView";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
@@ -21,7 +21,7 @@ import { formatCurrency } from "@/lib/formatters";
 
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 
-import { isDateOnlyString } from "@/lib/dateOnly";
+import { isDateOnlyString } from "@/lib/date-only";
 
 import { useWalletBalance } from "@/features/wallets/components/WalletBalanceProvider";
 

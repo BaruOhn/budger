@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { getDefaultColor } from "@/lib/defaultColors";
+import { getDefaultColor } from "@/lib/default-colors";
 import { cn } from "@/lib/utils";
 
 /*

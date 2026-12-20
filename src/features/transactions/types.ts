@@ -1,5 +1,5 @@
-import type { RecordAuthor } from "@/lib/recordAuthor";
-import type { DateOnlyString } from "@/lib/dateOnly";
+import type { RecordAuthor } from "@/lib/record-author";
+import type { DateOnlyString } from "@/lib/date-only";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 

@@ -1,10 +1,10 @@
-import type { RecordAuthor } from "@/lib/recordAuthor";
-import type { DateOnlyString } from "@/lib/dateOnly";
+import type { RecordAuthor } from "@/lib/record-author";
+import type { DateOnlyString } from "@/lib/date-only";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-import type { GoalForecast } from "./goalForecast";
-import type { GoalHistoryMonth } from "./goalHistory";
+import type { GoalForecast } from "./goal-forecast";
+import type { GoalHistoryMonth } from "./goal-history";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { formatCurrency } from "@/lib/formatters";
 import { addsToWallet, isSavingsMovementType } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";

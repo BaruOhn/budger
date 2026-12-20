@@ -17,7 +17,7 @@ import {
   WEEKDAY_LABELS,
   WEEKDAY_NAMES,
 } from "@/lib/calendar";
-import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
+import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 

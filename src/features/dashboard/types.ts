@@ -1,9 +1,9 @@
-import type { UpcomingPayments } from "./upcomingPayments";
+import type { UpcomingPayments } from "./upcoming-payments";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-import type { DashboardCardId } from "./dashboardCards";
-import type { ExpenseCategoryShare } from "./expenseCategories";
-import type { FirstStepsState } from "./firstSteps";
+import type { DashboardCardId } from "./dashboard-cards";
+import type { ExpenseCategoryShare } from "./expense-categories";
+import type { FirstStepsState } from "./first-steps";
 import type { TrendMonth } from "./trend";
 import type { DailyTips } from "@/features/tips/daily-tip";
 

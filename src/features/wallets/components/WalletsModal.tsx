@@ -4,8 +4,8 @@ import React, { useId, useState, useTransition } from "react";
 import { Copy, PackageOpen, Sparkles, type LucideIcon } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
-import { useSubView } from "@/components/modals/useSubView";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
@@ -25,7 +25,7 @@ import {
 
 import type { WalletCopySource, WalletSetup } from "../types";
 
-import { DEFAULT_COLOR } from "@/lib/defaultColors";
+import { DEFAULT_COLOR } from "@/lib/default-colors";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,

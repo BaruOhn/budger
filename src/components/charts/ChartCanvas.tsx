@@ -15,7 +15,7 @@ import ChartTooltip, { type ChartTooltipData } from "./ChartTooltip";
 
 import { cn } from "@/lib/utils";
 
-import { registerChartJs } from "@/lib/charts/registerChartJs";
+import { registerChartJs } from "@/lib/charts/register-chart-js";
 
 import {
   readChartThemeColors,

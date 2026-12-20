@@ -2,7 +2,7 @@ import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
-} from "@/lib/recordAuthor";
+} from "@/lib/record-author";
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
@@ -10,7 +10,7 @@ import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { utcDateToDateOnly } from "@/lib/date-only";
 
 import { capitalizeFirstLetter } from "@/lib/formatters";
 
@@ -42,14 +42,14 @@ import {
   buildCategoryTrend,
   type CategoryTrend,
   type CategoryTrendInput,
-} from "./categoryTrend";
+} from "./category-trend";
 
 import type {
   TransactionGroup,
   TransactionItem,
   TransactionsPageData,
 } from "./types";
-import { getAddTransactionFormOptions } from "./getAddTransactionFormOptions";
+import { getAddTransactionFormOptions } from "./get-add-transaction-form-options";
 
 interface GetTransactionsPageDataInput {
   walletId: string;
@@ -207,7 +207,7 @@ export async function getTransactionsPageData({
 
   /*
    * Souhrn a součty podle kategorií se počítají v prohlížeči
-   * z vyfiltrovaných transakcí (viz filterTransactions.ts).
+   * z vyfiltrovaných transakcí (viz filter-transactions.ts).
    */
   return {
     groups: Array.from(groupsMap.values()),

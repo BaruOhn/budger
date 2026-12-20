@@ -12,7 +12,7 @@ import { Plus } from "lucide-react";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
 
-import { useViewMode } from "@/components/ui/useViewMode";
+import { useViewMode } from "@/components/ui/use-view-mode";
 import ViewModeToggle from "@/components/ui/ViewModeToggle";
 import type { ViewMode } from "@/lib/view-mode";
 

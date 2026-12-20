@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 
-import { ensureUserRecurringTransactionsCurrent } from "@/features/recurring-transactions/ensureUserRecurringTransactionsCurrent";
+import { ensureUserRecurringTransactionsCurrent } from "@/features/recurring-transactions/ensure-user-recurring-transactions-current";
 
 /*
  * Všechny funkce jsou obalené Reactím cache(): při vykreslení jedné

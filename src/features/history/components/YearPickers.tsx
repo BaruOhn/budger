@@ -13,7 +13,7 @@ import {
   HISTORY_COMPARE_PARAM,
   HISTORY_YEAR_PARAM,
   NO_COMPARE_VALUE,
-} from "../yearSummary";
+} from "../year-summary";
 import { TEXT } from "@/components/ui/typography";
 
 // Adresa Historie s danými roky (porovnání „ne“ = bez porovnání).

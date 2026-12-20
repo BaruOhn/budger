@@ -3,8 +3,8 @@
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Field } from "@/components/ui/Field";
 import PickerTile from "@/components/ui/form/PickerTile";
-import { getColorName } from "@/lib/colorNames";
-import { displayColor } from "@/lib/displayColor";
+import { getColorName } from "@/lib/color-names";
+import { displayColor } from "@/lib/display-color";
 import { cn } from "@/lib/utils";
 
 import {

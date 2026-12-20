@@ -5,9 +5,9 @@ import { useState, type ReactNode } from "react";
 import { ChevronRight, Wallet } from "lucide-react";
 
 import SectionHeading from "@/components/ui/SectionHeading";
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-import { displayColor, displayColorWithAlpha } from "@/lib/displayColor";
+import { displayColor, displayColorWithAlpha } from "@/lib/display-color";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 

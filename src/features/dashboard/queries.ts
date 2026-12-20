@@ -11,20 +11,20 @@ import {
   isCategoryIconId,
   parseCategoryIconId,
 } from "@/features/categories/category-icon-preset";
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 import { parseTransactionType } from "@/lib/transaction-type";
 
-import { buildUpcomingPayments, type UpcomingPlan } from "./upcomingPayments";
+import { buildUpcomingPayments, type UpcomingPlan } from "./upcoming-payments";
 import { sumWalletBalances } from "@/features/wallets/balance";
 
-import { getVisibleDashboardCards } from "./dashboardCards";
-import { areFirstStepsDone, type FirstStepsState } from "./firstSteps";
+import { getVisibleDashboardCards } from "./dashboard-cards";
+import { areFirstStepsDone, type FirstStepsState } from "./first-steps";
 import { getDailyTips } from "@/features/tips/queries";
 import {
   buildExpenseCategoryShares,
   type ExpenseCategoryShare,
-} from "./expenseCategories";
+} from "./expense-categories";
 import {
   buildTrendMonths,
   getTrailingMonthKeys,

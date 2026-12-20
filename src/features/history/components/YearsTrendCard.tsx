@@ -9,8 +9,8 @@ import type { ChartConfiguration } from "chart.js";
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
-import { dimChartColor } from "@/lib/charts/monthChartFormat";
-import { registerTrendChart } from "@/lib/charts/registerTrendChart";
+import { dimChartColor } from "@/lib/charts/month-chart-format";
+import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import { formatAxisCurrency, formatCurrency } from "@/lib/formatters";
 
 import {
@@ -18,7 +18,7 @@ import {
   HISTORY_YEAR_PARAM,
   NO_COMPARE_VALUE,
   type YearTotals,
-} from "../yearSummary";
+} from "../year-summary";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 

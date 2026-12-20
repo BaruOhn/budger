@@ -15,7 +15,7 @@ import type { WalletData } from "@/features/wallets/types";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 
 import { getWalletSwitchHref } from "../wallet-switch";
 import { TEXT } from "@/components/ui/typography";

@@ -13,7 +13,7 @@ import TextInput from "@/components/ui/form/TextInput";
 import { TEXT } from "@/components/ui/typography";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { formatUserName } from "@/lib/userName";
+import { formatUserName } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
 import AvatarColorsModal from "./AvatarColorsModal";

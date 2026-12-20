@@ -2,7 +2,7 @@ import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
-} from "@/lib/recordAuthor";
+} from "@/lib/record-author";
 import {
   parseTransactionKind,
   parseTransactionType,
@@ -13,7 +13,7 @@ import { toNumber } from "@/lib/decimal";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { utcDateToDateOnly } from "@/lib/date-only";
 
 import {
   parseImportBankId,

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Check, Pin, Repeat } from "lucide-react";
 
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import ProgressRing from "@/components/ui/ProgressRing";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";

@@ -6,7 +6,7 @@ import type { ArcElement, Chart, ChartConfiguration, Plugin } from "chart.js";
 
 import ChartCanvas from "./ChartCanvas";
 
-import { chartDisplayColor } from "@/lib/displayColor";
+import { chartDisplayColor } from "@/lib/display-color";
 import type { ChartThemeColors } from "@/styles/chart-theme";
 
 export interface DoughnutChartSegment {

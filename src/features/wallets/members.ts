@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { toAvatarColors, type AvatarColors } from "@/lib/avatarColors";
-import { formatUserName } from "@/lib/userName";
+import { toAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
+import { formatUserName } from "@/lib/user-name";
 
 import type { WalletRole } from "@prisma/client";
 

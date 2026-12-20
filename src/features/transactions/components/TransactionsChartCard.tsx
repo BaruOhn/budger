@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { X } from "lucide-react";
 
 import DoughnutChart from "@/components/charts/DoughnutChart";
-import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
+import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
 
 import { calculatePercentage } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/history/period";
@@ -14,13 +14,13 @@ import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 
-import type { ChartType, TransactionFilters } from "../filterTransactions";
+import type { ChartType, TransactionFilters } from "../filter-transactions";
 
 import { FilterChip } from "@/components/ui/FilterChip";
 import UserAvatar from "@/components/ui/UserAvatar";
-import type { RecordAuthor } from "@/lib/recordAuthor";
+import type { RecordAuthor } from "@/lib/record-author";
 import TagFilterList from "@/features/tags/components/TagFilterList";
 
 import CategoryTrendChart from "./CategoryTrendChart";

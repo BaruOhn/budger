@@ -5,14 +5,14 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { Archive } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
-import { useSubView } from "@/components/modals/useSubView";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
-import { DEFAULT_COLOR } from "@/lib/defaultColors";
+import { DEFAULT_COLOR } from "@/lib/default-colors";
 
 import { createTag, updateTag } from "../actions";
 

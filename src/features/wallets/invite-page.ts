@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
-import { toAvatarColors, type AvatarColors } from "@/lib/avatarColors";
-import { formatUserName } from "@/lib/userName";
+import { toAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
+import { formatUserName } from "@/lib/user-name";
 
 import {
   getInviteStatus,

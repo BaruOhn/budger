@@ -1,6 +1,6 @@
 import DashboardCardsSettings from "@/features/dashboard/components/DashboardCardsSettings";
 import DashboardPinSettings from "@/features/dashboard/components/DashboardPinSettings";
-import { isDashboardCardId } from "@/features/dashboard/dashboardCards";
+import { isDashboardCardId } from "@/features/dashboard/dashboard-cards";
 import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 

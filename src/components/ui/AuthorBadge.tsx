@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import UserAvatar from "@/components/ui/UserAvatar";
-import type { RecordAuthor } from "@/lib/recordAuthor";
+import type { RecordAuthor } from "@/lib/record-author";
 
 /**
  * Ikona záznamu s mini avatarem autora v pravém dolním rohu (NEW-8 S4,

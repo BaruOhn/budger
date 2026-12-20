@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { normalizeEmail } from "@/features/auth/validation";
-import { formatUserName } from "@/lib/userName";
+import { formatUserName } from "@/lib/user-name";
 import {
   consumeRateLimit,
   getClientIp,

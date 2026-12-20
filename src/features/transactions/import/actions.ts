@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
@@ -41,17 +41,20 @@ import {
   validateConfirmTransactionImportRows,
 } from "./validation";
 
-import { suggestImportTags, suggestImportTarget } from "./utils/autoCategorize";
+import {
+  suggestImportTags,
+  suggestImportTarget,
+} from "./utils/auto-categorize";
 import {
   buildImportTagHistory,
   buildImportTargetHistory,
-} from "./utils/categoryHistory";
+} from "./utils/category-history";
 
-import { decodeUploadedFile } from "./utils/decodeFile";
+import { decodeUploadedFile } from "./utils/decode-file";
 
 import { splitByCurrency } from "./utils/currency";
 
-import { buildImportConfirmationBatch } from "./utils/confirmationBatch";
+import { buildImportConfirmationBatch } from "./utils/confirmation-batch";
 
 import type {
   ConfirmCategorizedImportRowInput,

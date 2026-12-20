@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-import { useOpenFromUrl } from "@/components/ui/useOpenFromUrl";
+import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";

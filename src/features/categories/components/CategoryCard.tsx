@@ -1,8 +1,8 @@
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
-import { describeCategoryUsage } from "../categoryUsage";
+import { describeCategoryUsage } from "../category-usage";
 import type { Category } from "../types";
 
 import CategoryIcon from "./CategoryIcon";

@@ -3,7 +3,7 @@
 import {
   FIELD_HINT_CLASS,
   FIELD_VALUE_CLASS,
-} from "@/components/ui/form/fieldControl";
+} from "@/components/ui/form/field-control";
 import React, { useId, useMemo, useState, useTransition } from "react";
 
 import { Grid2x2 } from "lucide-react";
@@ -24,7 +24,7 @@ import { BudgetCategoryOption, BudgetEditData } from "../types";
 import type { MonthKey } from "@/lib/history/period";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
@@ -34,14 +34,14 @@ import Switch from "@/components/ui/Switch";
 
 import { createBudget, updateBudget } from "../actions";
 
-import { useSubView } from "@/components/modals/useSubView";
+import { useSubView } from "@/components/modals/use-sub-view";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
   AppearanceTiles,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
-import { DEFAULT_COLOR } from "@/lib/defaultColors";
+import { DEFAULT_COLOR } from "@/lib/default-colors";
 import { TEXT } from "@/components/ui/typography";
 
 export default function CreateBudgetModal({

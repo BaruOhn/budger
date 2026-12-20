@@ -4,7 +4,7 @@ import {
 } from "@/lib/transaction-type";
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
-import { isDateOnlyString } from "@/lib/dateOnly";
+import { isDateOnlyString } from "@/lib/date-only";
 
 import type { ImportBankId } from "../constants";
 

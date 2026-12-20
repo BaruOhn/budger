@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import test from "node:test";
 
-import { contrastRatio } from "@/lib/displayColor";
+import { contrastRatio } from "@/lib/display-color";
 
 import { THEME_COLORS } from "./theme-colors";
 

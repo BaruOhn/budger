@@ -9,10 +9,13 @@ import { Info, LogOut, MoreHorizontal, User as UserIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 import UserAvatar from "@/components/ui/UserAvatar";
-import { useShowAbout, useThemeCycle } from "@/components/ui/useAccountActions";
-import { useDismiss } from "@/components/ui/useDismiss";
+import {
+  useShowAbout,
+  useThemeCycle,
+} from "@/components/ui/use-account-actions";
+import { useDismiss } from "@/components/ui/use-dismiss";
 
-import type { AvatarColors } from "@/lib/avatarColors";
+import type { AvatarColors } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 

@@ -12,7 +12,7 @@ import UserAvatar from "@/components/ui/UserAvatar";
 import {
   AVATAR_COMBINATION_GROUPS,
   type AvatarColors,
-} from "@/lib/avatarColors";
+} from "@/lib/avatar-colors";
 
 import { updateAvatarColors } from "../actions";
 import { TEXT } from "@/components/ui/typography";

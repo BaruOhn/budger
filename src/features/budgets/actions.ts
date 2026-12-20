@@ -1,6 +1,6 @@
 "use server";
 
-import { parsePaletteColor } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/default-colors";
 
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
@@ -25,8 +25,8 @@ import { requireHistoryPeriod, type MonthKey } from "@/lib/history/period";
 import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
 import { toNumber } from "@/lib/decimal";
 
-import { buildBudgetCarryOver } from "./budgetCarryOver";
-import { budgetTracksCategory } from "./budgetSpending";
+import { buildBudgetCarryOver } from "./budget-carry-over";
+import { budgetTracksCategory } from "./budget-spending";
 
 interface BudgetAmountsInput {
   name: string;

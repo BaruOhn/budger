@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { requireUserId } from "@/lib/auth-utils";
-import { parseAvatarColors, type AvatarColors } from "@/lib/avatarColors";
+import { parseAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
 
 import {
   parseEmail,
@@ -15,7 +15,7 @@ import {
   parseOptionalName,
 } from "@/features/auth/validation";
 import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
-import { deleteWalletBlockingData } from "@/features/wallets/deleteWalletData";
+import { deleteWalletBlockingData } from "@/features/wallets/delete-wallet-data";
 
 import type { UpdateProfileInput } from "./types";
 

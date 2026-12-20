@@ -8,17 +8,17 @@ import Link from "next/link";
 import { Check, ChevronRight, X } from "lucide-react";
 
 import { TEXT } from "@/components/ui/typography";
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
-import { useAddTransactionModal } from "@/features/transactions/components/useAddTransactionModal";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import { useAddTransactionModal } from "@/features/transactions/components/use-add-transaction-modal";
 import { cn } from "@/lib/utils";
 
 import { hideDashboardCard } from "../actions";
-import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 import {
   getFirstSteps,
   type FirstStep,
   type FirstStepsState,
-} from "../firstSteps";
+} from "../first-steps";
 
 // Úsek linky průběhu: vyplněný v barvě průběhu, jinak tlumený.
 function lineClass(filled: boolean) {

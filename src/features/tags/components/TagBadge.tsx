@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 
 type TagBadgeSize = "xs" | "sm" | "md";
 

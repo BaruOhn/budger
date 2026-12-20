@@ -7,14 +7,14 @@ import { ChevronRight, History } from "lucide-react";
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { optionRowClassName } from "@/components/ui/OptionList";
 import TitlePickerLabel from "./TitlePickerLabel";
-import { formatMonthTitle } from "@/lib/history/monthPicker";
+import { formatMonthTitle } from "@/lib/history/month-picker";
 import type { HistoryMonthOption, MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
-} from "./useMonthNavigation";
+} from "./use-month-navigation";
 
 interface MonthDropdownProps {
   value: MonthKey;

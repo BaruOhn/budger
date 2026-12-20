@@ -4,7 +4,7 @@ import { ActionError } from "@/lib/action-result";
 
 import { toNumber } from "@/lib/decimal";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 
 import { formatCurrency } from "@/lib/formatters";
 

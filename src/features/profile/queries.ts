@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
-import { toAvatarColors } from "@/lib/avatarColors";
-import { formatUserName } from "@/lib/userName";
+import { toAvatarColors } from "@/lib/avatar-colors";
+import { formatUserName } from "@/lib/user-name";
 
 import type { UserProfileData } from "./types";
 import type { UserMenuUser } from "@/components/ui/UserMenu";

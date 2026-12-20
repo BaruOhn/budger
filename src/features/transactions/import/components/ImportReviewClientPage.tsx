@@ -6,7 +6,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import type { ImportReviewClientPageProps } from "../types";
-import { useImportReview } from "../hooks/useImportReview";
+import { useImportReview } from "../hooks/use-import-review";
 import { ImportReviewToolbar } from "./ImportReviewToolbar";
 import { ImportTransactionCard } from "./ImportTransactionCard";
 import { PAGE_SIZE } from "../../constants";

@@ -8,15 +8,15 @@ import { toNumber, withNumberAmounts } from "@/lib/decimal";
  * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
  */
 import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
-import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/dateOnly";
+import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/date-only";
 import { HISTORY_TIME_ZONE, resolveHistoryPeriod } from "@/lib/history/period";
 import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
-import { buildBudgetPace } from "@/features/budgets/budgetPace";
+import { buildBudgetPace } from "@/features/budgets/budget-pace";
 import {
   calculateBudgetSpentAmount,
   filterBudgetTransactions,
-} from "@/features/budgets/budgetSpending";
+} from "@/features/budgets/budget-spending";
 import {
   getTrailingMonthKeys,
   monthKeyToUtcStart,

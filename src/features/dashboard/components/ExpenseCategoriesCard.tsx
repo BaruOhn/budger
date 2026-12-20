@@ -5,15 +5,15 @@ import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import type { ExpenseCategoryShare } from "../expenseCategories";
+import type { ExpenseCategoryShare } from "../expense-categories";
 import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
-} from "./cardLink";
+} from "./card-link";
 
 /**
  * Karta „Výdaje podle kategorií“ (rozhodnutí 18): největší kategorie

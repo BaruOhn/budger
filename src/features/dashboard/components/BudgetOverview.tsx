@@ -11,7 +11,7 @@ import {
   formatCurrency,
 } from "@/lib/formatters";
 
-import { getBudgetRemainingLabel } from "@/features/budgets/budgetRemainingLabel";
+import { getBudgetRemainingLabel } from "@/features/budgets/budget-remaining-label";
 import { cn } from "@/lib/utils";
 
 import type { DashboardBudget, DashboardBudgetCategory } from "../types";
@@ -19,7 +19,7 @@ import {
   DASHBOARD_CARD_LINK_CLASS,
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
-} from "./cardLink";
+} from "./card-link";
 import { TEXT } from "@/components/ui/typography";
 
 /**

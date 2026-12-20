@@ -24,11 +24,11 @@ import type {
 
 import { isCategoryIconId, type CategoryIconId } from "./category-icon-preset";
 
-import { parsePaletteColor } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/default-colors";
 
 import { parseTransactionType } from "@/lib/transaction-type";
 
-import { removeCategoryFromImportRows } from "@/features/transactions/import/pendingRows";
+import { removeCategoryFromImportRows } from "@/features/transactions/import/pending-rows";
 
 import { MAX_CATEGORY_NAME_LENGTH } from "./constants";
 

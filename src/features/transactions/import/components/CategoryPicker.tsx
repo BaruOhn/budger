@@ -6,7 +6,7 @@ import { TEXT } from "@/components/ui/typography";
 import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
-import { getNoCategoryMessage } from "@/features/categories/noCategoryMessage";
+import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -14,7 +14,7 @@ import type {
   ImportReviewSavingsGoalOption,
   TransactionType,
 } from "../types";
-import { toSavingsGoalPickerValue } from "../utils/importReview";
+import { toSavingsGoalPickerValue } from "../utils/import-review";
 
 interface CategoryPickerProps {
   value: string;

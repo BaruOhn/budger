@@ -9,7 +9,7 @@ import SearchField from "@/components/ui/SearchField";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-import { filterTagOptions, TAG_SEARCH_MIN_COUNT } from "../filterTagOptions";
+import { filterTagOptions, TAG_SEARCH_MIN_COUNT } from "../filter-tag-options";
 import TagBadge from "./TagBadge";
 
 export interface TagOption {

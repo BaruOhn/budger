@@ -5,7 +5,7 @@ import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { formatCurrency } from "@/lib/formatters";
 
-import type { BudgetCarryOverItem } from "../budgetCarryOver";
+import type { BudgetCarryOverItem } from "../budget-carry-over";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 

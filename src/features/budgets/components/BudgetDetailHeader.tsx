@@ -10,8 +10,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PinButton from "@/components/ui/PinButton";
 import { capitalizeFirstLetter } from "@/lib/formatters";
-import { localDateToDateOnly } from "@/lib/dateOnly";
-import { formatMonthTitle } from "@/lib/history/monthPicker";
+import { localDateToDateOnly } from "@/lib/date-only";
+import { formatMonthTitle } from "@/lib/history/month-picker";
 
 import { deleteBudget, setBudgetPinned } from "../actions";
 import type { BudgetDetailData } from "../types";

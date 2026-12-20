@@ -4,8 +4,8 @@ import { useId } from "react";
 
 import { CalendarDays, ChevronRight } from "lucide-react";
 
-import { formatDateOnlyLabel } from "@/lib/dateLabel";
-import { localDateToDateOnly } from "@/lib/dateOnly";
+import { formatDateOnlyLabel } from "@/lib/date-label";
+import { localDateToDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 

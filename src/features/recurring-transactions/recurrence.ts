@@ -4,7 +4,7 @@ import {
   dateOnlyToUtcDate,
   utcDateToDateOnly,
   type DateOnlyString,
-} from "@/lib/dateOnly";
+} from "@/lib/date-only";
 
 import type { RecurrenceFrequency } from "./types";
 

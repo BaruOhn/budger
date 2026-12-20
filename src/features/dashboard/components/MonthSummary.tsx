@@ -20,7 +20,7 @@ import type { DashboardSummary } from "../types";
 import {
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
-} from "./cardLink";
+} from "./card-link";
 
 /*
  * Z čeho se skládá zůstatek (nápověda „?“). Počáteční zůstatek a spoření

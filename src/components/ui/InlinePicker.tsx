@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
-import { useDismiss } from "./useDismiss";
+import { useDismiss } from "./use-dismiss";
 
 const PANEL_WIDTH = 272;
 const PANEL_MAX_HEIGHT = 360;

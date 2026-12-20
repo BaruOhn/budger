@@ -9,14 +9,14 @@ import { roundMoneyAmount } from "@/lib/amount";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { cn } from "@/lib/utils";
-import { displayColorWithAlpha } from "@/lib/displayColor";
+import { displayColorWithAlpha } from "@/lib/display-color";
 import {
   calculatePercentage,
   capitalizeFirstLetter,
   formatCurrency,
 } from "@/lib/formatters";
 
-import { formatMonthLocative, type GoalForecast } from "../goalForecast";
+import { formatMonthLocative, type GoalForecast } from "../goal-forecast";
 import type { SavingsGoal } from "../types";
 import { TEXT } from "@/components/ui/typography";
 

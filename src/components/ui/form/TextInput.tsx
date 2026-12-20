@@ -4,7 +4,10 @@ import type { InputHTMLAttributes, Ref } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { FIELD_SURFACE_CLASS_NAME, useFieldControlProps } from "./fieldControl";
+import {
+  FIELD_SURFACE_CLASS_NAME,
+  useFieldControlProps,
+} from "./field-control";
 
 /**
  * Jednořádkové pole (text, e-mail, heslo, datum). Prvek je sám celou

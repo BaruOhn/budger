@@ -1,6 +1,6 @@
 import { Tag } from "@solar-icons/react";
 
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 import { cn } from "@/lib/utils";
 
 /**

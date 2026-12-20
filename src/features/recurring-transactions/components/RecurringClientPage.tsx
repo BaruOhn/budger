@@ -22,7 +22,7 @@ import RecurringModal from "./RecurringModal";
 import type { RecurringPageData, RecurringTransaction } from "../types";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-import { useOpenFromUrl } from "@/components/ui/useOpenFromUrl";
+import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
 
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 

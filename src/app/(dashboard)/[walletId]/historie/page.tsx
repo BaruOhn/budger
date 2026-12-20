@@ -3,7 +3,7 @@ import { getHistoryPageData } from "@/features/history/queries";
 import {
   HISTORY_COMPARE_PARAM,
   HISTORY_YEAR_PARAM,
-} from "@/features/history/yearSummary";
+} from "@/features/history/year-summary";
 
 /**
  * Stránka Historie (FE-3, rozhodnutí 33): analýza po letech

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Pin } from "lucide-react";
 
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 
@@ -12,8 +12,8 @@ import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-import { describeDailyAllowance } from "../budgetPace";
-import { getBudgetRemainingLabel } from "../budgetRemainingLabel";
+import { describeDailyAllowance } from "../budget-pace";
+import { getBudgetRemainingLabel } from "../budget-remaining-label";
 import { BudgetItem } from "../types";
 
 /**

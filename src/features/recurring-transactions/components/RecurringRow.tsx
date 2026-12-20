@@ -1,16 +1,16 @@
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 
-import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 
 import { formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-import type { RecordAuthor } from "@/lib/recordAuthor";
+import type { RecordAuthor } from "@/lib/record-author";
 
 import type { RecurrenceFrequency, RecurringTransactionStatus } from "../types";
 import { TEXT } from "@/components/ui/typography";

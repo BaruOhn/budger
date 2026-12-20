@@ -5,8 +5,8 @@ import { useId, useState, type FormEvent } from "react";
 import { CalendarDays, Pause, Play, Repeat } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
-import { useSubView } from "@/components/modals/useSubView";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
 import { Field } from "@/components/ui/Field";
@@ -31,8 +31,8 @@ import {
   formatAmountInput,
   parseAmountInput,
 } from "@/lib/amount";
-import { formatDateOnlyLabel } from "@/lib/dateLabel";
-import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/dateOnly";
+import { formatDateOnlyLabel } from "@/lib/date-label";
+import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/date-only";
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 interface FormErrors {

@@ -4,7 +4,7 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 
 import Calendar from "@/components/ui/Calendar";
 import InlinePicker from "@/components/ui/InlinePicker";
-import { formatDateOnlyShort } from "@/lib/dateLabel";
+import { formatDateOnlyShort } from "@/lib/date-label";
 import { cn } from "@/lib/utils";
 
 /**

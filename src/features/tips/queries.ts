@@ -209,7 +209,7 @@ export async function getDailyTips(
 
 /**
  * Čerpání rozpočtu minulého měsíce pro gratulaci (T3). Stejné
- * pravidlo jako na stránce Rozpočty (`budgetSpending.ts`): výdaje
+ * pravidlo jako na stránce Rozpočty (`budget-spending.ts`): výdaje
  * sledovaných kategorií (rozpočet bez kategorií sleduje všechny) bez
  * transakcí vyřazených z rozpočtu. Počítá se jen v období gratulace,
  * jinak vrátí null a dotaz se nespustí.

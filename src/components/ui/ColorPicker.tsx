@@ -1,9 +1,9 @@
 "use client";
 
-import { DEFAULT_COLORS } from "@/lib/defaultColors";
+import { DEFAULT_COLORS } from "@/lib/default-colors";
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/displayColor";
-import { getColorName } from "@/lib/colorNames";
+import { displayColor } from "@/lib/display-color";
+import { getColorName } from "@/lib/color-names";
 import { TEXT } from "@/components/ui/typography";
 
 interface ColorPickerProps {

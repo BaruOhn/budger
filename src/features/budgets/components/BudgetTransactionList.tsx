@@ -14,7 +14,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
 
-import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 
 import { formatCurrency } from "@/lib/formatters";
 

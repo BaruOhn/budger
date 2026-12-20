@@ -11,7 +11,7 @@ import {
   DASHBOARD_CARD_LINK_CLASS,
   DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
-} from "./cardLink";
+} from "./card-link";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 

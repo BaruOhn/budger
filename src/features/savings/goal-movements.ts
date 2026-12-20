@@ -6,8 +6,8 @@ import { toNumber } from "@/lib/decimal";
 
 import { lockWalletRow } from "@/lib/row-lock";
 
-import { formatDateOnlyShort } from "@/lib/dateLabel";
-import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { formatDateOnlyShort } from "@/lib/date-label";
+import { utcDateToDateOnly } from "@/lib/date-only";
 
 import {
   findFirstOverdrawnDate,

@@ -15,12 +15,12 @@ import EmptyState from "@/components/ui/EmptyState";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
-} from "@/components/ui/useMonthNavigation";
+} from "@/components/ui/use-month-navigation";
 import {
   dimChartColor as dim,
   formatMonthKey as formatMonth,
-} from "@/lib/charts/monthChartFormat";
-import { registerTrendChart } from "@/lib/charts/registerTrendChart";
+} from "@/lib/charts/month-chart-format";
+import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
@@ -29,7 +29,7 @@ import {
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
-import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
 import {
   getEffectiveTrendMonthCount,

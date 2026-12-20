@@ -20,9 +20,9 @@ import type { DeleteTagResult, TagUsageSummary } from "./types";
 
 import { MAX_TAG_NAME_LENGTH } from "./constants";
 
-import { parsePaletteColor } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/default-colors";
 
-import { removeTagFromImportRows } from "@/features/transactions/import/pendingRows";
+import { removeTagFromImportRows } from "@/features/transactions/import/pending-rows";
 
 interface TagInput {
   name: string;

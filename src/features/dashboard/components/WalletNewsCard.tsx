@@ -10,7 +10,7 @@ import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import { getDefaultColor } from "@/lib/defaultColors";
+import { getDefaultColor } from "@/lib/default-colors";
 import { formatCurrency, pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +19,8 @@ import type {
   WalletNews,
   WalletNewsChange,
   WalletNewsMember,
-} from "../walletNewsQueries";
-import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
+} from "../wallet-news-queries";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
 // Barva ikony rozpočtu – primární fialová z palety.
 const BUDGET_COLOR = getDefaultColor("violet");

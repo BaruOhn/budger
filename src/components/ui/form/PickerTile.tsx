@@ -10,7 +10,7 @@ import {
   FIELD_SURFACE_CLASS_NAME,
   useFieldControlProps,
   useFieldLabelId,
-} from "./fieldControl";
+} from "./field-control";
 
 /**
  * Dlaždice výběru (rozhodnutí 25, MOD1c): pole se vzhledem ostatních

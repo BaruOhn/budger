@@ -10,7 +10,7 @@ import type {
   ImportReviewTagOption,
   UpdateEditableImportRow,
 } from "../types";
-import { getRowPickerValue } from "../utils/importReview";
+import { getRowPickerValue } from "../utils/import-review";
 import { AmountField, EDITABLE_TEXT_CLASS, TypeSwitch } from "./AmountEditor";
 import { CategoryPicker } from "./CategoryPicker";
 import { CompactTagPicker } from "../../../tags/components/CompactTagPicker";

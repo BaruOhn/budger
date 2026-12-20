@@ -11,7 +11,7 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
-import type { CategoryComparison } from "../yearSummary";
+import type { CategoryComparison } from "../year-summary";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 

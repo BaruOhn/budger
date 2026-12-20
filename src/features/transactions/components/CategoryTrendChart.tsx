@@ -11,7 +11,7 @@ import InlineAlert from "@/components/ui/InlineAlert";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
-} from "@/components/ui/useMonthNavigation";
+} from "@/components/ui/use-month-navigation";
 import {
   TREND_MAX_MONTHS,
   getEffectiveTrendMonthCount,
@@ -19,8 +19,8 @@ import {
   getTrendEndMonth,
   type TrendMonthCount,
 } from "@/features/dashboard/trend";
-import { dimChartColor, formatMonthKey } from "@/lib/charts/monthChartFormat";
-import { registerTrendChart } from "@/lib/charts/registerTrendChart";
+import { dimChartColor, formatMonthKey } from "@/lib/charts/month-chart-format";
+import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
@@ -28,10 +28,10 @@ import {
 } from "@/lib/formatters";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
-import { chartDisplayColor, displayColor } from "@/lib/displayColor";
+import { chartDisplayColor, displayColor } from "@/lib/display-color";
 
 import { loadCategoryTrend } from "../actions";
-import type { CategoryTrend, CategoryTrendInput } from "../categoryTrend";
+import type { CategoryTrend, CategoryTrendInput } from "../category-trend";
 import type { TransactionType } from "../types";
 import { TEXT } from "@/components/ui/typography";
 

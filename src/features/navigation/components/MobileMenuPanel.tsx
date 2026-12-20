@@ -14,12 +14,15 @@ import {
   getUserDisplayName,
   type UserMenuUser,
 } from "@/components/ui/UserMenu";
-import { useShowAbout, useThemeCycle } from "@/components/ui/useAccountActions";
+import {
+  useShowAbout,
+  useThemeCycle,
+} from "@/components/ui/use-account-actions";
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
 import { SETTINGS_NAV_ITEM } from "../constants";
-import { useWalletNav } from "../useWalletNav";
+import { useWalletNav } from "../use-wallet-nav";
 
 import { WalletSwitcher } from "./WalletSwitcher";
 

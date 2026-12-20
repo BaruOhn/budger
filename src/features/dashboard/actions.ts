@@ -8,7 +8,10 @@ import { prisma } from "@/lib/prisma";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { isDashboardCardId, parseHiddenDashboardCards } from "./dashboardCards";
+import {
+  isDashboardCardId,
+  parseHiddenDashboardCards,
+} from "./dashboard-cards";
 
 /**
  * „Zavřít“ na kartě novinek (NEW-8 S5): novinky do času `loadedAt`

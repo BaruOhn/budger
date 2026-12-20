@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
-import { useSubView } from "@/components/modals/useSubView";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import InlineAlert from "@/components/ui/InlineAlert";

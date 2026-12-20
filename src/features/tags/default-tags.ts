@@ -1,6 +1,6 @@
 import rawDefaultTags from "@/config/default-tags.json";
 
-import { getDefaultColor } from "@/lib/defaultColors";
+import { getDefaultColor } from "@/lib/default-colors";
 
 interface RawDefaultTag {
   key: string;

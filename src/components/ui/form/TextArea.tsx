@@ -4,7 +4,10 @@ import type { Ref, TextareaHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { FIELD_SURFACE_CLASS_NAME, useFieldControlProps } from "./fieldControl";
+import {
+  FIELD_SURFACE_CLASS_NAME,
+  useFieldControlProps,
+} from "./field-control";
 
 /** Víceřádkové pole se vzhledem ostatních polí (MOD1f). */
 export default function TextArea({

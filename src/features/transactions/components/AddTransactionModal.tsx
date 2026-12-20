@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, type FormEvent } from "react";
 
-import { isDateOnlyString, localDateToDateOnly } from "@/lib/dateOnly";
+import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
 
 import type {
   AddTransactionFormOptions,
@@ -12,13 +12,13 @@ import type {
 } from "../types";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
 import {
   FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
   FIELD_VALUE_CLASS,
-} from "@/components/ui/form/fieldControl";
-import { useSubView } from "@/components/modals/useSubView";
+} from "@/components/ui/form/field-control";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
@@ -28,10 +28,10 @@ import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
-import { getNoCategoryMessage } from "@/features/categories/noCategoryMessage";
+import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import SegmentedControl from "@/components/ui/SegmentedControl";
-import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import Switch from "@/components/ui/Switch";
 
 import {
@@ -41,7 +41,7 @@ import {
 } from "@/lib/amount";
 
 import { createTransaction, updateTransaction } from "../actions";
-import { budgetTracksCategory } from "@/features/budgets/budgetSpending";
+import { budgetTracksCategory } from "@/features/budgets/budget-spending";
 
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";

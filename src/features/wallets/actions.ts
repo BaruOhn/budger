@@ -14,7 +14,7 @@ import { DEFAULT_TAGS } from "../tags/default-tags";
 
 import type { CreateWalletInput, UpdateWalletInput } from "./types";
 
-import { deleteWalletBlockingData } from "./deleteWalletData";
+import { deleteWalletBlockingData } from "./delete-wallet-data";
 
 import {
   ownedBy,

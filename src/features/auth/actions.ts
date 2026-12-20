@@ -6,7 +6,7 @@ import { isMailConfigured, sendPasswordResetEmail } from "./utils/mail";
 import {
   createPasswordResetToken,
   findValidPasswordResetToken,
-} from "./passwordReset";
+} from "./password-reset";
 import { hashPassword } from "./password";
 import { prisma } from "@/lib/prisma";
 import { ActionError, runAction } from "@/lib/action-result";

@@ -5,7 +5,7 @@ import { THEME_COLORS } from "@/styles/theme-colors";
 import {
   PASSWORD_RESET_TOKEN_TTL_MINUTES,
   type PasswordResetLink,
-} from "../passwordReset";
+} from "../password-reset";
 
 /*
  * Odesílání je volitelné. V Docker Compose se bez vlastního SMTP_HOST

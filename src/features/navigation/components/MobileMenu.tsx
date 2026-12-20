@@ -16,7 +16,7 @@ import { Menu, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { PRIMARY_NAV, SETTINGS_NAV_ITEM } from "../constants";
-import { useWalletNav } from "../useWalletNav";
+import { useWalletNav } from "../use-wallet-nav";
 import { TEXT } from "@/components/ui/typography";
 
 /*

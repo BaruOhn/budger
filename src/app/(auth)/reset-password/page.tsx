@@ -5,7 +5,7 @@ import Card from "@/components/ui/Card";
 import StandalonePage from "@/components/ui/StandalonePage";
 import InlineAlert from "@/components/ui/InlineAlert";
 
-import { findValidPasswordResetToken } from "@/features/auth/passwordReset";
+import { findValidPasswordResetToken } from "@/features/auth/password-reset";
 import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";

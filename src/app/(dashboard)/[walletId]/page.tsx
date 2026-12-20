@@ -25,10 +25,10 @@ import { WalletNewsCard } from "@/features/dashboard/components/WalletNewsCard";
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 
 import { getDashboardData } from "@/features/dashboard/queries";
-import { getWalletNews } from "@/features/dashboard/walletNewsQueries";
+import { getWalletNews } from "@/features/dashboard/wallet-news-queries";
 
-import type { DashboardCardId } from "@/features/dashboard/dashboardCards";
-import { CARD_HEIGHT } from "@/features/dashboard/dashboardLayout";
+import type { DashboardCardId } from "@/features/dashboard/dashboard-cards";
+import { CARD_HEIGHT } from "@/features/dashboard/dashboard-layout";
 import {
   DashboardMasonry,
   type DashboardMasonryItem,

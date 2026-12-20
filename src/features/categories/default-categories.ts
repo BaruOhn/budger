@@ -1,7 +1,7 @@
 import { parseTransactionType } from "@/lib/transaction-type";
 import rawDefaultCategories from "@/config/default-categories.json";
 
-import { getDefaultColor } from "@/lib/defaultColors";
+import { getDefaultColor } from "@/lib/default-colors";
 
 import {
   parseCategoryIconId,

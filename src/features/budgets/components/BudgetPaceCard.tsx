@@ -4,7 +4,7 @@ import { formatCurrency } from "@/lib/formatters";
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
-import type { BudgetPace } from "../budgetPace";
+import type { BudgetPace } from "../budget-pace";
 import { TEXT } from "@/components/ui/typography";
 
 // Podíl částky z limitu v procentech, oříznutý na 0–100 kvůli liště.

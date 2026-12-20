@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FileText } from "lucide-react";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";

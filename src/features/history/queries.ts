@@ -16,7 +16,7 @@ import {
   type CategoryComparison,
   type YearTotals,
   type YearSummary,
-} from "./yearSummary";
+} from "./year-summary";
 
 export interface HistoryPageData {
   // Roky s daty peněženky (a aktuální), od nejnovějšího.

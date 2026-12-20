@@ -1,4 +1,4 @@
-import type { AvatarColors } from "@/lib/avatarColors";
+import type { AvatarColors } from "@/lib/avatar-colors";
 
 export interface UserProfileData {
   firstName: string;

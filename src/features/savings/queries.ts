@@ -2,7 +2,7 @@ import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
-} from "@/lib/recordAuthor";
+} from "@/lib/record-author";
 import { prisma } from "@/lib/prisma";
 import { roundMoneyAmount } from "@/lib/amount";
 import { toNumber } from "@/lib/decimal";
@@ -11,13 +11,13 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { capitalizeFirstLetter } from "@/lib/formatters";
 
-import { formatMonthKey } from "@/lib/charts/monthChartFormat";
+import { formatMonthKey } from "@/lib/charts/month-chart-format";
 
 import {
   dateToDateOnlyInTimeZone,
   utcDateToDateOnly,
   type DateOnlyString,
-} from "@/lib/dateOnly";
+} from "@/lib/date-only";
 
 import { HISTORY_TIME_ZONE, type MonthKey } from "@/lib/history/period";
 
@@ -35,9 +35,9 @@ import {
   netSavedInMonth,
 } from "./goal-balance";
 
-import { buildGoalForecast } from "./goalForecast";
+import { buildGoalForecast } from "./goal-forecast";
 
-import { buildGoalHistory } from "./goalHistory";
+import { buildGoalHistory } from "./goal-history";
 
 import type {
   SavingsContributionGroup,

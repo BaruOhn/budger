@@ -6,7 +6,7 @@ import AddTransactionModal from "./AddTransactionModal";
 import TransactionList from "./TransactionList";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-import { useOpenFromUrl } from "@/components/ui/useOpenFromUrl";
+import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
 import ContributionModal from "@/features/savings/components/ContributionModal";
 
 import {

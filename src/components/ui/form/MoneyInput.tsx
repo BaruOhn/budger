@@ -10,7 +10,7 @@ import {
   FIELD_SURFACE_WITHIN_CLASS_NAME,
   useFieldControlProps,
   useFieldLabelId,
-} from "./fieldControl";
+} from "./field-control";
 
 /**
  * Částka v korunách (MOD1f): plocha je `<label>` s „Kč“ a polem vedle

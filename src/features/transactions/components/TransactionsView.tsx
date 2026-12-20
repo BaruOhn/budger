@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
 
-import type { SearchParamsSnapshot } from "@/components/ui/useMonthNavigation";
+import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
 import type { MonthKey } from "@/lib/history/period";
 
 import {
@@ -17,7 +17,7 @@ import {
   totalsByGoal,
   type ChartType,
   type TransactionFilters,
-} from "../filterTransactions";
+} from "../filter-transactions";
 
 import type {
   AddTransactionFormOptions,
@@ -33,10 +33,10 @@ import TransactionsChartCard, {
   type MemberFilterOption,
   type TagFilterOption,
 } from "./TransactionsChartCard";
-import type { RecordAuthor } from "@/lib/recordAuthor";
+import type { RecordAuthor } from "@/lib/record-author";
 import TransactionsInteractivity from "./TransactionsInteractivity";
 import { useTransactionSearch } from "./TransactionSearch";
-import { searchTransactionGroups } from "../searchTransactions";
+import { searchTransactionGroups } from "../search-transactions";
 
 interface TransactionsViewProps {
   groups: TransactionGroup[];

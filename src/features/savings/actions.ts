@@ -13,7 +13,7 @@ import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 
 import { requireHistoryPeriod } from "@/lib/history/period";
 
@@ -27,7 +27,7 @@ import { withSavingsGoalBalanceCheck } from "./goal-movements";
 
 import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 
-import { parsePaletteColor } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/default-colors";
 
 import type {
   CreateSavingsGoalInput,

@@ -17,8 +17,8 @@ import { cn } from "@/lib/utils";
 
 import { saveSidebarCollapsed } from "../sidebar-state";
 import type { NavItem } from "../types";
-import { useIsDesktop } from "../useIsDesktop";
-import { useWalletNav } from "../useWalletNav";
+import { useIsDesktop } from "../use-is-desktop";
+import { useWalletNav } from "../use-wallet-nav";
 
 import { useMobileMenu } from "./MobileMenu";
 import { MobileMenuPanel } from "./MobileMenuPanel";

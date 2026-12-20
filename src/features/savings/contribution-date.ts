@@ -1,4 +1,4 @@
-import { localDateToDateOnly, type DateOnlyString } from "@/lib/dateOnly";
+import { localDateToDateOnly, type DateOnlyString } from "@/lib/date-only";
 
 import {
   EARLIEST_HISTORY_DATE,

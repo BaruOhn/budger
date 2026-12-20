@@ -17,7 +17,7 @@ import type { DailyTips } from "@/features/tips/daily-tip";
 
 import { cn } from "@/lib/utils";
 
-import { DASHBOARD_SMALL_LINK_CLASS } from "./cardLink";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
 /**
  * Tip k hospodaření jako samostatná karta Přehledu (NEW-1,

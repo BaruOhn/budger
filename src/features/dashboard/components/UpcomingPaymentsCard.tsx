@@ -4,16 +4,16 @@ import { ChevronRight } from "lucide-react";
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import { formatDateOnlyLabel } from "@/lib/dateLabel";
+import { formatDateOnlyLabel } from "@/lib/date-label";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import { UPCOMING_DAYS, type UpcomingPayments } from "../upcomingPayments";
+import { UPCOMING_DAYS, type UpcomingPayments } from "../upcoming-payments";
 import {
   DASHBOARD_CARD_LINK_CLASS,
   DASHBOARD_LINKED_CARD_CLASS,
   DashboardCardDetailLink,
-} from "./cardLink";
+} from "./card-link";
 
 /**
  * Nadcházející pravidelné platby (UX2-5): nejbližší termíny v příštích

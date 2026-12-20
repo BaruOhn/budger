@@ -4,7 +4,7 @@ import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 
 import { getBudgetsPageData } from "@/features/budgets/queries";
 
-import { formatMonthTitle } from "@/lib/history/monthPicker";
+import { formatMonthTitle } from "@/lib/history/month-picker";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,

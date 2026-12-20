@@ -9,7 +9,7 @@ import {
   FIELD_LABEL_CLASS,
   FieldControlContext,
   type FieldControlContextValue,
-} from "./form/fieldControl";
+} from "./form/field-control";
 import { TEXT } from "@/components/ui/typography";
 
 interface FieldProps {

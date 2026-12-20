@@ -1,4 +1,4 @@
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 import { cn } from "@/lib/utils";
 
 import type { CategoryIconId } from "../category-icon-preset";

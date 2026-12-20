@@ -1,4 +1,4 @@
-import { DEFAULT_COLORS } from "@/lib/defaultColors";
+import { DEFAULT_COLORS } from "@/lib/default-colors";
 
 /*
  * Konfety při splnění cíle spoření (SAV-9). Vlastní krátká animace

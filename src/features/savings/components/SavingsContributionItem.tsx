@@ -1,5 +1,5 @@
 import AuthorBadge from "@/components/ui/AuthorBadge";
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";

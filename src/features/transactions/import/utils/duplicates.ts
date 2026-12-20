@@ -1,4 +1,4 @@
-import type { DateOnlyString } from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/date-only";
 
 import { addsToWallet, type TransactionKind } from "@/lib/transaction-type";
 

@@ -1,6 +1,6 @@
 import { ActionError } from "@/lib/action-result";
 import { isSignedMoneyAmount } from "@/lib/amount";
-import { parsePaletteColor } from "@/lib/defaultColors";
+import { parsePaletteColor } from "@/lib/default-colors";
 
 /*
  * Validace vstupu peněženky. Soubor neimportuje nic serverového,

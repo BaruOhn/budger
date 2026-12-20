@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 import { updateHiddenDashboardCards } from "../actions";
 
-import { DASHBOARD_CARDS, type DashboardCardId } from "../dashboardCards";
+import { DASHBOARD_CARDS, type DashboardCardId } from "../dashboard-cards";
 import { TEXT } from "@/components/ui/typography";
 
 // Rozpočet a Cíl spoření mají stejnou ikonu jako v menu.

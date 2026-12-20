@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/displayColor";
+import { displayColor } from "@/lib/display-color";
 
 /**
  * Kruhový ukazatel plnění (cíle spoření, rozhodnutí 23 – odlišení od

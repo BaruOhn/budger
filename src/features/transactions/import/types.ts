@@ -1,12 +1,12 @@
-import type { RecordAuthor } from "@/lib/recordAuthor";
+import type { RecordAuthor } from "@/lib/record-author";
 import type { Prisma } from "@prisma/client";
 
-import type { DateOnlyString } from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/date-only";
 
 import type { ImportBankId } from "../constants";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-export type { DateOnlyString } from "@/lib/dateOnly";
+export type { DateOnlyString } from "@/lib/date-only";
 
 import type {
   SavingsMovementType,

@@ -1,8 +1,8 @@
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { cn } from "@/lib/utils";
 
 import type { Tag } from "../types";
-import { describeTagUsage } from "../tagUsage";
+import { describeTagUsage } from "../tag-usage";
 
 import TagIcon from "./TagIcon";
 import { TEXT } from "@/components/ui/typography";

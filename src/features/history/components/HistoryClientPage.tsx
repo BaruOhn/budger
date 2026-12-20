@@ -16,8 +16,8 @@ import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
-import { dimChartColor, formatMonthKey } from "@/lib/charts/monthChartFormat";
-import { registerTrendChart } from "@/lib/charts/registerTrendChart";
+import { dimChartColor, formatMonthKey } from "@/lib/charts/month-chart-format";
+import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
@@ -28,7 +28,7 @@ import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
 
 import type { HistoryPageData } from "../queries";
-import { percentChange, type HistoryMonth } from "../yearSummary";
+import { percentChange, type HistoryMonth } from "../year-summary";
 import CategoryComparisonCard from "./CategoryComparisonCard";
 import { CompareYearPicker, YearTitlePicker } from "./YearPickers";
 import YearsTrendCard from "./YearsTrendCard";

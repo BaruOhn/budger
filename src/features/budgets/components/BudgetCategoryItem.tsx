@@ -5,7 +5,7 @@ import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 
 import { cn } from "@/lib/utils";
 import { BudgetCategoryDetail } from "../types";
-import { getBudgetRemainingLabel } from "../budgetRemainingLabel";
+import { getBudgetRemainingLabel } from "../budget-remaining-label";
 import { TEXT } from "@/components/ui/typography";
 
 export default function BudgetCategoryItem({

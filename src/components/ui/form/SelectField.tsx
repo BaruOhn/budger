@@ -10,7 +10,7 @@ import {
   FIELD_SURFACE_CLASS_NAME,
   useFieldControlProps,
   useFieldLabelId,
-} from "./fieldControl";
+} from "./field-control";
 
 /**
  * Výběr se vzhledem pole a nabídkou ve stylu aplikace – náhrada

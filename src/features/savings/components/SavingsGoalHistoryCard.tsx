@@ -7,9 +7,9 @@ import type { ChartConfiguration } from "chart.js";
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
 import { type TrendMonthCount } from "@/features/dashboard/trend";
-import { formatMonthKey } from "@/lib/charts/monthChartFormat";
-import { registerTrendChart } from "@/lib/charts/registerTrendChart";
-import { chartDisplayColor, displayColor } from "@/lib/displayColor";
+import { formatMonthKey } from "@/lib/charts/month-chart-format";
+import { registerTrendChart } from "@/lib/charts/register-trend-chart";
+import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
@@ -17,7 +17,7 @@ import {
 } from "@/lib/formatters";
 import Card from "@/components/ui/Card";
 
-import type { GoalHistoryMonth } from "../goalHistory";
+import type { GoalHistoryMonth } from "../goal-history";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 

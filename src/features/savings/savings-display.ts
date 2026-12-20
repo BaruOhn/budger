@@ -1,6 +1,6 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-import { getDefaultColor } from "@/lib/defaultColors";
+import { getDefaultColor } from "@/lib/default-colors";
 
 import type { SavingsMovementType } from "@/lib/transaction-type";
 import { roundMoneyAmount } from "@/lib/amount";

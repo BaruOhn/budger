@@ -23,7 +23,7 @@ import { requireUsableTags } from "@/features/tags/usable-tags";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 

@@ -12,19 +12,19 @@ import {
   type HistoryPeriod,
 } from "@/lib/history/period";
 
-import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/dateOnly";
+import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/date-only";
 
 import { hasCategory } from "@/lib/transaction-type";
 
 import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
-import { formatMonthKey } from "@/lib/charts/monthChartFormat";
+import { formatMonthKey } from "@/lib/charts/month-chart-format";
 
-import { buildBudgetCarryOver } from "./budgetCarryOver";
-import { buildBudgetPace } from "./budgetPace";
+import { buildBudgetCarryOver } from "./budget-carry-over";
+import { buildBudgetPace } from "./budget-pace";
 import {
   calculateBudgetSpentAmount,
   filterBudgetTransactions,
-} from "./budgetSpending";
+} from "./budget-spending";
 
 import type {
   BudgetCategoryDetail,

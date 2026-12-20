@@ -1,4 +1,4 @@
-import type { AvatarColors } from "@/lib/avatarColors";
+import type { AvatarColors } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
 
 const SIZE_CLASS = {

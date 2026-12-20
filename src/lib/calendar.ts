@@ -1,4 +1,4 @@
-import { dateOnlyToUtcDate, utcDateToDateOnly } from "@/lib/dateOnly";
+import { dateOnlyToUtcDate, utcDateToDateOnly } from "@/lib/date-only";
 
 /*
  * Výpočty pro kalendář výběru data (MOD1g). Pracuje jen s řetězci

@@ -1,8 +1,8 @@
-import type { RecordAuthor } from "@/lib/recordAuthor";
+import type { RecordAuthor } from "@/lib/record-author";
 import type { TransactionTagOption } from "@/features/transactions/types";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
-import type { DateOnlyString } from "@/lib/dateOnly";
+import type { DateOnlyString } from "@/lib/date-only";
 
 import type { TransactionType } from "@/lib/transaction-type";
 

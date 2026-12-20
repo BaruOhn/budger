@@ -2,7 +2,7 @@ import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
-} from "@/lib/recordAuthor";
+} from "@/lib/record-author";
 import { hasCategory, parseTransactionType } from "@/lib/transaction-type";
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
@@ -14,7 +14,7 @@ import {
   parseCategoryIconId,
 } from "@/features/categories/category-icon-preset";
 
-import { utcDateToDateOnly } from "@/lib/dateOnly";
+import { utcDateToDateOnly } from "@/lib/date-only";
 
 import { parseRecurrenceFrequency } from "./recurrence";
 

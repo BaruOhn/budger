@@ -5,13 +5,13 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 import { CalendarDays, Pause, Play, Repeat } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
-import { useIsDirty } from "@/components/modals/useIsDirty";
-import { useSubView } from "@/components/modals/useSubView";
+import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import Calendar from "@/components/ui/Calendar";
 import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
-import { getNoCategoryMessage } from "@/features/categories/noCategoryMessage";
+import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import type { TransactionTagOption } from "@/features/transactions/types";
 
@@ -22,7 +22,7 @@ import TextInput from "@/components/ui/form/TextInput";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import OptionList from "@/components/ui/OptionList";
 import SegmentedControl from "@/components/ui/SegmentedControl";
-import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 
 import {
   INVALID_AMOUNT_MESSAGE,
@@ -32,8 +32,8 @@ import {
 
 import InlineAlert from "@/components/ui/InlineAlert";
 
-import { formatDateOnlyLabel } from "@/lib/dateLabel";
-import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/dateOnly";
+import { formatDateOnlyLabel } from "@/lib/date-label";
+import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/date-only";
 
 import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
