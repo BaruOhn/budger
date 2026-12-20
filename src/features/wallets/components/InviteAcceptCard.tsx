@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import StandalonePage from "@/components/ui/StandalonePage";
 import InlineAlert from "@/components/ui/InlineAlert";
 import UserAvatar from "@/components/ui/UserAvatar";
 
@@ -61,7 +62,7 @@ export default function InviteAcceptCard({
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
+    <StandalonePage>
       <Card
         padding="none"
         className="w-full max-w-md space-y-8 p-6 text-center md:p-8"
@@ -172,6 +173,6 @@ export default function InviteAcceptCard({
           </>
         )}
       </Card>
-    </main>
+    </StandalonePage>
   );
 }

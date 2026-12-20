@@ -12,7 +12,11 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Budger | Správa osobních financí",
+  // Stránka s vlastním titulkem dostane „Název | Budger“.
+  title: {
+    default: "Budger | Správa osobních financí",
+    template: "%s | Budger",
+  },
   description:
     "Měj své finance pod kontrolou s moderním přehledem rozpočtů a spoření.",
 };

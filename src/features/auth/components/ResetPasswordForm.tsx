@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import StandalonePage from "@/components/ui/StandalonePage";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
@@ -57,7 +58,7 @@ export default function ResetPasswordForm({
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background p-6 md:p-8">
+    <StandalonePage>
       <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
         <div className="text-center">
           <h1 className={cn(TEXT.title, "text-foreground")}>Nové heslo</h1>
@@ -110,6 +111,6 @@ export default function ResetPasswordForm({
           </Link>
         </p>
       </Card>
-    </main>
+    </StandalonePage>
   );
 }
