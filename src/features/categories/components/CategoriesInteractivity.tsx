@@ -12,7 +12,9 @@ import { Plus } from "lucide-react";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
 
-import ViewModeToggle, { type ViewMode } from "@/components/ui/ViewModeToggle";
+import { useViewMode } from "@/components/ui/useViewMode";
+import ViewModeToggle from "@/components/ui/ViewModeToggle";
+import type { ViewMode } from "@/lib/view-mode";
 
 import CategoryModal from "./CategoryModal";
 import CategorySection from "./CategorySection";
@@ -43,15 +45,19 @@ interface ModalState {
 export default function CategoriesInteractivity({
   data,
   walletId,
+  initialViewMode,
 }: {
   data: CategoriesPageData;
   walletId: string;
+
+  // Naposledy zvolené zobrazení z cookie.
+  initialViewMode: ViewMode;
 }) {
   const router = useRouter();
 
   const dialog = useDialog();
 
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [viewMode, setViewMode] = useViewMode("categories", initialViewMode);
 
   const [pendingRestoreId, setPendingRestoreId] = useState<string | null>(null);
 

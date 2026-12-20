@@ -1,5 +1,8 @@
+import { cookies } from "next/headers";
+
 import CategoriesInteractivity from "@/features/categories/components/CategoriesInteractivity";
 import { getCategoriesPageData } from "@/features/categories/queries";
+import { getViewModeCookieName, parseViewMode } from "@/lib/view-mode";
 
 export default async function CategoriesPage({
   params,
@@ -8,8 +11,19 @@ export default async function CategoriesPage({
 }) {
   const { walletId } = await params;
 
-  const data = await getCategoriesPageData(walletId);
+  const [data, cookieStore] = await Promise.all([
+    getCategoriesPageData(walletId),
+    cookies(),
+  ]);
 
   // Záložka Nastavení peněženky (rozhodnutí 16).
-  return <CategoriesInteractivity data={data} walletId={walletId} />;
+  return (
+    <CategoriesInteractivity
+      data={data}
+      walletId={walletId}
+      initialViewMode={parseViewMode(
+        cookieStore.get(getViewModeCookieName("categories"))?.value,
+      )}
+    />
+  );
 }

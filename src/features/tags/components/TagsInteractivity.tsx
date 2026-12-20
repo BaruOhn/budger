@@ -14,7 +14,9 @@ import { Plus } from "lucide-react";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
 
-import ViewModeToggle, { type ViewMode } from "@/components/ui/ViewModeToggle";
+import { useViewMode } from "@/components/ui/useViewMode";
+import ViewModeToggle from "@/components/ui/ViewModeToggle";
+import type { ViewMode } from "@/lib/view-mode";
 
 import { pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -48,14 +50,18 @@ interface ModalState {
 export default function TagsInteractivity({
   data,
   walletId,
+  initialViewMode,
 }: {
   data: TagsPageData;
   walletId: string;
+
+  // Naposledy zvolené zobrazení z cookie.
+  initialViewMode: ViewMode;
 }) {
   const router = useRouter();
   const dialog = useDialog();
 
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [viewMode, setViewMode] = useViewMode("tags", initialViewMode);
 
   const [modalState, setModalState] = useState<ModalState>({
     isOpen: false,

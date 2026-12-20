@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ViewMode } from "@/components/ui/ViewModeToggle";
+import type { ViewMode } from "@/lib/view-mode";
 
 import type { Category } from "../types";
 

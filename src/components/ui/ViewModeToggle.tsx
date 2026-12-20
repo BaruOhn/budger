@@ -3,8 +3,7 @@
 import { Grid2X2, List } from "lucide-react";
 
 import SegmentedControl, { type SegmentedOption } from "./SegmentedControl";
-
-export type ViewMode = "list" | "grid";
+import type { ViewMode } from "@/lib/view-mode";
 
 // Jen ikony – jméno volby dostane čtečka i bublina přes `ariaLabel`.
 const VIEW_OPTIONS: readonly SegmentedOption<ViewMode>[] = [
