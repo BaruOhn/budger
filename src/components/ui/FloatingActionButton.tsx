@@ -173,8 +173,8 @@ export default function FloatingActionButton({
           actions.length === 1
             ? actions[0].label
             : isOpen
-              ? "Zavřít menu"
-              : "Otevřít menu"
+              ? "Zavřít nabídku akcí"
+              : "Přidat"
         }
       >
         <Plus size={28} />

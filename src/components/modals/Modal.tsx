@@ -632,6 +632,8 @@ export default function Modal({
           className={cn(
             "flex min-h-0 flex-1 flex-col",
             "p-5 sm:p-6 md:p-7",
+            // Na iPhonu zůstane tlačítko v patičce nad lištou gest.
+            "max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
 
             containerClassName,
           )}

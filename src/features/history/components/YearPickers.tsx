@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList from "@/components/ui/OptionList";
+import TitlePickerLabel from "@/components/ui/TitlePickerLabel";
 import { cn } from "@/lib/utils";
 
 import {
@@ -57,17 +58,12 @@ export function YearTitlePicker({
           type="button"
           aria-label={`Historie za rok ${year}. Změnit rok`}
           className={cn(
-            "inline-flex max-w-full items-center gap-1 rounded-inner text-left align-baseline",
+            "max-w-full rounded-inner text-left",
             "transition-colors hover:text-primary",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
           )}
         >
-          <span className="truncate">Historie za rok {year}</span>
-          <ChevronDown
-            aria-hidden="true"
-            className="size-[0.8em] shrink-0 text-foreground-muted"
-            strokeWidth={2.5}
-          />
+          <TitlePickerLabel lead="Historie za rok" value={year} />
         </button>
       )}
     >

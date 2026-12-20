@@ -75,6 +75,16 @@ export default function HistoryClientPage({
 
   const isPartial = data.comparedMonthCount < 12;
 
+  // Porovnání má smysl až se dvěma roky.
+  const comparePicker = data.years.length > 1 && (
+    <CompareYearPicker
+      walletId={walletId}
+      years={data.years}
+      year={year}
+      compareYear={compareYear}
+    />
+  );
+
   return (
     <div className="flex flex-col">
       <PageHeader
@@ -89,19 +99,15 @@ export default function HistoryClientPage({
             compareYear={compareYear}
           />
         }
+        // Na mobilu je výběr pod hlavičkou, vedle nadpisu by se nevešel.
         rightContent={
-          data.years.length > 1 && (
-            <CompareYearPicker
-              walletId={walletId}
-              years={data.years}
-              year={year}
-              compareYear={compareYear}
-            />
-          )
+          comparePicker && <div className="max-md:hidden">{comparePicker}</div>
         }
       />
 
       <div className={cn("@container flex flex-col gap-6", PAGE_GUTTER_RIGHT)}>
+        {comparePicker && <div className="md:hidden">{comparePicker}</div>}
+
         {/*
          * U aktuálního roku se sčítají jen uplynulé měsíce – u obou let
          * stejně, aby porovnání dávalo smysl. Řekneme to nahlas.

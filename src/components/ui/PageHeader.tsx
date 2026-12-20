@@ -49,6 +49,9 @@ interface PageHeaderProps {
  */
 const GAP_BELOW = "mb-6 [.gap-6>&]:mb-0 [.gap-8>&]:-mb-2 [.gap-10>&]:-mb-4";
 
+// Delší název (rozpočtu, cíle) dostane na mobilu vlastní řádek.
+const LONG_TITLE_LENGTH = 24;
+
 // Žádná mezera – záporný okraj vyruší i mezeru (`gap`) rodiče.
 const NO_GAP = "mb-0 [.gap-6>&]:-mb-6 [.gap-8>&]:-mb-8 [.gap-10>&]:-mb-10";
 
@@ -96,6 +99,13 @@ export default function PageHeader({
   coverOnScroll = true,
   framed = true,
 }: PageHeaderProps) {
+  /*
+   * Vedle tlačítka zpět a ikon zbude na mobilu nadpisu asi 12 znaků na
+   * řádek. Do dvou řádků se vejde vedle nich, delší by měl řádků pět.
+   */
+  const isLongTitle =
+    back !== undefined && !titleMonth && title.length > LONG_TITLE_LENGTH;
+
   if (!framed) {
     return (
       <header className={cn("flex items-center gap-3", GAP_BELOW, className)}>
@@ -158,6 +168,7 @@ export default function PageHeader({
          */}
         <div
           className={cn(
+            isLongTitle && "max-md:flex-wrap",
             "flex items-center gap-3 pb-3 pl-4 md:pb-2.5 md:pl-6 lg:pl-8",
             "pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-2.5",
             PAGE_GUTTER_RIGHT,
@@ -170,12 +181,25 @@ export default function PageHeader({
            * Řádek je vysoký nejméně jako tlačítko (40 px, od tabletu 48),
            * takže hlavička má stejnou výšku s tlačítky i bez nich. Dlouhý
            * nadpis (název rozpočtu, cíle) se zalomí, nezkrátí se na „…“
-           * (FE-1); akce zůstávají vpravo na řádku s ním.
+           * (FE-1); akce zůstávají vpravo na řádku s ním. Opravdu dlouhý
+           * nadpis má na mobilu vlastní řádek pod nimi (`isLongTitle`).
            */}
-          <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12">
+          <div
+            className={cn(
+              "flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12",
+              isLongTitle &&
+                "max-md:order-last max-md:min-h-0 max-md:basis-full",
+            )}
+          >
             {/* Bez nadpisu jen při načítání stránky (`loading.tsx`). */}
             {(titleMonth || title) && (
-              <h1 className={cn(TEXT.title, "min-w-0 break-words")}>
+              <h1
+                className={cn(
+                  TEXT.title,
+                  // Místo ustoupí doplněk (zkrátí se), ne nadpis stránky.
+                  titleAddon ? "shrink-0" : "min-w-0 break-words",
+                )}
+              >
                 {/* S měsícem je celý nadpis výběrem měsíce (obsahuje i název). */}
                 {titleMonth ?? title}
               </h1>
@@ -185,7 +209,14 @@ export default function PageHeader({
           </div>
 
           {rightContent && (
-            <div className="flex shrink-0 items-center">{rightContent}</div>
+            <div
+              className={cn(
+                "flex shrink-0 items-center",
+                isLongTitle && "max-md:ml-auto",
+              )}
+            >
+              {rightContent}
+            </div>
           )}
 
           {/*

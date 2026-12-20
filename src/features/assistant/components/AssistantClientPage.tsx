@@ -138,6 +138,9 @@ export default function AssistantClientPage({
 
   const hasMessages = messages.length > 0;
 
+  // Uložená konverzace nebo už padla první zpráva – pak má hlavička víc akcí.
+  const hasOpenConversation = activeConversationId !== null || hasMessages;
+
   const isChatBusy = isSendingMessage || isLoadingConversation;
 
   // Okno Upravit u otevřené konverzace (přejmenování, smazání).
@@ -543,7 +546,8 @@ export default function AssistantClientPage({
               <span
                 className={cn(
                   TEXT.strong,
-                  "min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-foreground-muted",
+                  // Na mobilu se vedle akcí nevejde (název je i v Historii).
+                  "min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-foreground-muted max-md:hidden",
                 )}
               >
                 {activeConversationTitle}
@@ -553,7 +557,8 @@ export default function AssistantClientPage({
           rightContent={
             /*
              * Stránka nemá plovoucí tlačítko, proto jsou akce vidět
-             * i na úzkém displeji (`inline-flex` přepíše skrytí).
+             * i na mobilu: samotná Historie s textem (`inline-flex`
+             * přepíše skrytí), víc akcí jako kulaté ikony.
              */
             <PageActions>
               <PageActionButton
@@ -561,7 +566,8 @@ export default function AssistantClientPage({
                 variant="secondary"
                 onClick={() => setIsHistoryOpen(true)}
                 disabled={isChatBusy}
-                className="inline-flex"
+                iconOnlyOnMobile={hasOpenConversation}
+                className={hasOpenConversation ? undefined : "inline-flex"}
               >
                 Historie
               </PageActionButton>
@@ -573,7 +579,7 @@ export default function AssistantClientPage({
                   variant="secondary"
                   onClick={() => setIsEditOpen(true)}
                   disabled={isChatBusy}
-                  className="inline-flex"
+                  iconOnlyOnMobile
                 >
                   Upravit
                 </PageActionButton>
@@ -583,12 +589,12 @@ export default function AssistantClientPage({
                * Jen když je otevřená uložená konverzace nebo už padla
                * první zpráva – v prázdné nové konverzaci by nic nedělalo.
                */}
-              {(activeConversationId || hasMessages) && (
+              {hasOpenConversation && (
                 <PageActionButton
                   icon={Plus}
                   onClick={handleNewConversation}
                   disabled={isChatBusy}
-                  className="inline-flex"
+                  iconOnlyOnMobile
                 >
                   Nová konverzace
                 </PageActionButton>

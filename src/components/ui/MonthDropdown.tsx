@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ChevronDown, ChevronRight, History } from "lucide-react";
+import { ChevronRight, History } from "lucide-react";
 
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { optionRowClassName } from "@/components/ui/OptionList";
+import TitlePickerLabel from "./TitlePickerLabel";
 import { formatMonthTitle } from "@/lib/history/monthPicker";
 import type { HistoryMonthOption, MonthKey } from "@/lib/history/period";
 import { cn } from "@/lib/utils";
@@ -62,18 +63,14 @@ export default function MonthDropdown({
           type="button"
           aria-label={`${pageTitle} ${preposition} ${title}. Změnit měsíc`}
           className={cn(
-            "inline-flex max-w-full items-center gap-1 rounded-inner text-left align-baseline",
+            "max-w-full rounded-inner text-left",
             "transition-colors hover:text-primary",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
           )}
         >
-          <span className="truncate">
-            {pageTitle} {preposition} {title}
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className="size-[0.8em] shrink-0 text-foreground-muted"
-            strokeWidth={2.5}
+          <TitlePickerLabel
+            lead={`${pageTitle} ${preposition}`}
+            value={title}
           />
         </button>
       )}
