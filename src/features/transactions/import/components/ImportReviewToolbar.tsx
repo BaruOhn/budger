@@ -237,13 +237,13 @@ function ImportActions({
     <>
       {/*
        * Kontrolu jde přerušit: úpravy se uloží a import čeká
-       * v Rozpracovaných importech na stránce Import.
+       * v Rozpracovaných importech na stránce Nahrát soubor transakcí.
        */}
       <Button
         variant="secondary"
         onClick={onSaveForLater}
         disabled={isPending}
-        title="Úpravy se uloží a import najdeš na stránce Import v Rozpracovaných importech."
+        title="Úpravy se uloží. K importu se vrátíš přes Transakce → Nahrát soubor."
         className="h-10 flex-1 whitespace-nowrap rounded-full px-4 @2xl/toolbar:w-auto @2xl/toolbar:flex-none"
       >
         Dokončit později
@@ -486,7 +486,7 @@ function SelectionBar(props: ImportReviewToolbarProps) {
             "flex w-full flex-wrap items-center gap-2 @xl/toolbar:w-auto",
           )}
         >
-          Kategorii lze přiřadit jen jednomu typu:
+          Nejdřív vyber jen výdaje, nebo jen příjmy:
           <Button
             variant="secondary"
             size="xs"

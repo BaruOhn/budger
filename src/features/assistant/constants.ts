@@ -3,8 +3,8 @@ export const CHAT_SUGGESTIONS = [
   "Kolik peněz utratím tento rok?",
   "Kde můžu ušetřit?",
   "Analyzuj můj rozpočet",
-  "Kdy dosáhnu svého spořicího cíle?",
-  "Co je můj největší výdaj?",
+  "Kdy splním svůj cíl spoření?",
+  "Jaký je můj největší výdaj?",
   "Najdi zbytečné útraty",
 ];
 

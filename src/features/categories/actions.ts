@@ -334,8 +334,8 @@ export async function deleteCategory(
       if (usage.activeRecurringTransactions > 0) {
         throw new ActionError(
           usage.activeRecurringTransactions === 1
-            ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo ji odstraň."
-            : `Kategorie je používána ${usage.activeRecurringTransactions} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo je odstraň.`,
+            ? "Kategorie je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo ji smaž."
+            : `Kategorie je používána ${usage.activeRecurringTransactions} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo je smaž.`,
         );
       }
 

@@ -172,7 +172,7 @@ export default function RecurringDepositModal({
       nextErrors.nextDate = "Vyber platné datum.";
     } else if ((!item || scheduleChanged) && normalizedNextDate < today) {
       nextErrors.nextDate = item
-        ? "Nový harmonogram nemůže začínat v minulosti."
+        ? "Další vklad nemůže být v minulosti."
         : "První vklad nemůže být v minulosti.";
     }
 
@@ -237,7 +237,7 @@ export default function RecurringDepositModal({
               ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
               : [],
         onDelete: item ? onDelete : undefined,
-        deleteLabel: "Odstranit",
+        deleteLabel: "Smazat",
         disabled: isPending || actionPending,
       })}
       isOpen={isOpen}
@@ -271,7 +271,7 @@ export default function RecurringDepositModal({
             disabled={isPending || actionPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : isEditing
                 ? "Uložit změny"
                 : "Přidat pravidelný vklad"}

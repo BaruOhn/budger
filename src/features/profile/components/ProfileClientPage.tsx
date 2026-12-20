@@ -63,10 +63,7 @@ export default function ProfileClientPage({
       .join(" ")
       .trim() || "Budger uživatel";
 
-  const memberSince = new Intl.DateTimeFormat("cs-CZ", {
-    month: "long",
-    year: "numeric",
-  }).format(new Date(initialData.memberSince));
+  const memberSince = formatMemberSince(new Date(initialData.memberSince));
 
   const handleDeleteAccount = async () => {
     const result = await deleteAccount(deletePassword);
@@ -160,10 +157,7 @@ export default function ProfileClientPage({
 
       {/* Stejně jako smazání peněženky v Nastavení › Obecné. */}
       <section>
-        <SectionHeading
-          title="Odstranění účtu"
-          className="mb-0 min-h-15 py-4"
-        />
+        <SectionHeading title="Smazání účtu" className="mb-0 min-h-15 py-4" />
 
         <Card
           edge={cardEdge}
@@ -171,9 +165,9 @@ export default function ProfileClientPage({
           className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className={cn(TEXT.text, "text-foreground-muted")}>
-            Smazáním účtu se trvale odstraní i tvoje peněženky, transakce,
-            rozpočty a další data. Sdílené peněženky, které vlastníš, přejdou na
-            dalšího člena.
+            Smazáním účtu trvale smažeš i svoje peněženky, transakce, rozpočty a
+            další data. Sdílené peněženky, které vlastníš, přejdou na dalšího
+            člena.
           </p>
 
           <Button
@@ -198,11 +192,11 @@ export default function ProfileClientPage({
         title="Smazat uživatelský účet?"
         confirmVariant="danger"
         confirmLabel="Ano, trvale smazat účet"
-        pendingLabel="Mažu účet..."
+        pendingLabel="Mažu účet…"
         description={
           <>
-            Účet společně se všemi peněženkami, transakcemi, rozpočty a dalšími
-            daty bude trvale odstraněn.{" "}
+            Smaže se účet i všechny tvoje peněženky, transakce, rozpočty a další
+            data.{" "}
             {/* Sdílené peněženky se nemažou – přejdou na člena (NEW-8). */}
             {sharedWalletNames.length > 0 && (
               <>
@@ -218,7 +212,7 @@ export default function ProfileClientPage({
               </>
             )}
             <strong className="text-foreground">
-              Tuto akci nelze vrátit zpět.
+              Po smazání už je nepůjde obnovit.
             </strong>
           </>
         }
@@ -234,4 +228,21 @@ export default function ProfileClientPage({
       </ConfirmationModal>
     </div>
   );
+}
+
+/*
+ * „prosince 2026“ – samotný měsíc a rok vrací `Intl` v prvním pádě
+ * („od prosinec 2026“), druhý pád použije jen v celém datu.
+ */
+function formatMemberSince(date: Date): string {
+  const parts = new Intl.DateTimeFormat("cs-CZ", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).formatToParts(date);
+
+  const getPart = (type: "month" | "year") =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${getPart("month")} ${getPart("year")}`;
 }

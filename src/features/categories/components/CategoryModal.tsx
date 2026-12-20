@@ -240,7 +240,7 @@ export default function CategoryModal({
             disabled={isPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : isEditing
                 ? "Uložit změny"
                 : "Vytvořit kategorii"}
@@ -304,7 +304,7 @@ export default function CategoryModal({
               maxLength={MAX_CATEGORY_NAME_LENGTH}
               data-autofocus
               required
-              placeholder="Např. Fitness, Mazlíčci..."
+              placeholder="Např. Fitness, Mazlíčci…"
             />
           </Field>
 

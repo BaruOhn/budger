@@ -93,9 +93,7 @@ function parseOptionalEndDate(
 
 function assertEndDateNotBefore(endsAt: Date | null, minimumDate: Date): void {
   if (endsAt && endsAt.getTime() < minimumDate.getTime()) {
-    throw new ActionError(
-      "Datum ukončení nesmí být před prvním výskytem pravidelné transakce.",
-    );
+    throw new ActionError("Datum ukončení nesmí být před datem začátku.");
   }
 }
 
@@ -162,7 +160,7 @@ async function resolveScheduleUpdate(
 
   if (scheduleChanged) {
     if (validated.nextDate.getTime() < today.getTime()) {
-      throw new ActionError("Nový harmonogram nemůže začínat v minulosti.");
+      throw new ActionError("Datum nemůže být v minulosti.");
     }
 
     const latestOccurrence = await tx.recurringTransactionOccurrence.findFirst({
@@ -178,7 +176,7 @@ async function resolveScheduleUpdate(
       validated.nextDate.getTime() <= latestOccurrence.scheduledDate.getTime()
     ) {
       throw new ActionError(
-        "Nový další výskyt musí následovat až po posledním zpracovaném termínu.",
+        "Vyber pozdější datum – k tomuto dni už je záznam vytvořený.",
       );
     }
 
@@ -199,14 +197,14 @@ async function resolveScheduleUpdate(
 
   /*
    * Plán bez dalšího termínu by se hned smazal. Úpravou ho
-   * neodstraníme potichu – na to slouží tlačítko Odstranit.
+   * neodstraníme potichu – na to slouží tlačítko Smazat.
    */
   if (
     nextEndsAt !== null &&
     nextEndsAt.getTime() < effectiveNextDate.getTime()
   ) {
     throw new ActionError(
-      "Do tohoto data ukončení už žádný termín nezbývá. Pokud plán už nechceš, odstraň ho.",
+      "Do data ukončení už nic nezbývá. Vyber pozdější datum, nebo pravidelný záznam smaž.",
     );
   }
 
@@ -252,7 +250,7 @@ export async function createRecurringTransaction(
      * začít nejdříve dnes – zpětně se nic nevytváří.
      */
     if (validated.nextDate.getTime() < getToday().getTime()) {
-      throw new ActionError("První výskyt nemůže být v minulosti.");
+      throw new ActionError("První platba nemůže být v minulosti.");
     }
 
     const endsAt = validated.endsAt ?? null;
@@ -340,7 +338,7 @@ export async function updateRecurringTransaction(
       });
 
       if (!existing) {
-        throw new ActionError("Pravidelná transakce nebyla nalezena.");
+        throw new ActionError("Pravidelná platba nebyla nalezena.");
       }
 
       await requireUsableCategories(tx, walletId, [
@@ -393,7 +391,7 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
     });
 
     if (!existing) {
-      throw new ActionError("Pravidelná transakce nebyla nalezena.");
+      throw new ActionError("Pravidelná platba nebyla nalezena.");
     }
 
     /*
@@ -458,13 +456,13 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
       });
 
       if (!existing) {
-        throw new ActionError("Pravidelná transakce nebyla nalezena.");
+        throw new ActionError("Pravidelná platba nebyla nalezena.");
       }
 
       // Pravidelný vklad (SAV-6) kategorii nemá, kontroluje se jen u plateb.
       if (existing.category?.archivedAt) {
         throw new ActionError(
-          "Pravidelnou transakci nelze obnovit, protože její kategorie je archivovaná. Nejdřív kategorii obnov, nebo plánu vyber jinou aktivní kategorii.",
+          "Pravidelnou platbu nejde obnovit, protože její kategorie je archivovaná. Obnov kategorii, nebo platbě vyber jinou.",
         );
       }
 
@@ -512,7 +510,9 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
         });
 
         if (deleteResult.count !== 1) {
-          throw new ActionError("Pravidelná transakce byla souběžně změněna.");
+          throw new ActionError(
+            "Pravidelná platba byla mezitím změněna. Obnov stránku a zkus to znovu.",
+          );
         }
 
         return { deleted: true, skippedCount: 0 };
@@ -575,7 +575,9 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
       });
 
       if (updateResult.count !== 1) {
-        throw new ActionError("Pravidelná transakce byla souběžně změněna.");
+        throw new ActionError(
+          "Pravidelná platba byla mezitím změněna. Obnov stránku a zkus to znovu.",
+        );
       }
 
       return { deleted: false, skippedCount: skippedResult.count };
@@ -601,7 +603,7 @@ export async function deleteRecurringTransaction(walletId: string, id: string) {
     });
 
     if (count === 0) {
-      throw new ActionError("Pravidelná transakce nebyla nalezena.");
+      throw new ActionError("Pravidelná platba nebyla nalezena.");
     }
 
     revalidateRecurringViews(walletId);

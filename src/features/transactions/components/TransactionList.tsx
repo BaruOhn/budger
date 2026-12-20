@@ -47,7 +47,7 @@ export default function TransactionList({
     return (
       <BudgerEmptyState
         title="Žádné transakce"
-        description="Zaznamenej svou první transakci a získej dokonalý přehled o svých financích."
+        description="Zaznamenej svou první transakci a získej přehled o svých financích."
       />
     );
   }

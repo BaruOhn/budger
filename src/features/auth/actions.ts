@@ -45,7 +45,9 @@ export async function registerUser(formData: FormData) {
     const existingUser = await prisma.user.findUnique({ where: { email } });
 
     if (existingUser) {
-      throw new ActionError("Uživatel s tímto emailem již existuje");
+      throw new ActionError(
+        "Účet s tímto e-mailem už existuje. Přihlas se, nebo použij jiný.",
+      );
     }
 
     const hashedPassword = await hashPassword(password);
@@ -148,6 +150,6 @@ export async function resetPassword(formData: FormData) {
       });
     });
 
-    return "Heslo bylo úspěšně změněno. Můžeš se přihlásit.";
+    return "Heslo je změněné. Můžeš se přihlásit.";
   });
 }

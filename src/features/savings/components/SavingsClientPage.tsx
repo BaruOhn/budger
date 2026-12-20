@@ -148,7 +148,7 @@ export default function SavingsClientPage({
         <div className="w-full">
           <BudgerEmptyState
             title="Zatím nespoříš"
-            description="Vytvoř si svůj první spořicí cíl a začni šetřit, na co chceš."
+            description="Vytvoř si svůj první cíl spoření a začni šetřit, na co chceš."
           />
         </div>
       )}

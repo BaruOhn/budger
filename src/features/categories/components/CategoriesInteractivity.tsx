@@ -119,11 +119,11 @@ export default function CategoriesInteractivity({
 
     if (activeRecurringCount > 0) {
       await dialog.alert({
-        title: "Kategorii nelze odstranit",
+        title: "Kategorii nejde smazat",
         description:
           activeRecurringCount === 1
-            ? `Kategorie „${category.name}“ je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo pravidelnou platbu odstraň.`
-            : `Kategorie „${category.name}“ je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo pravidelné platby odstraň.`,
+            ? `Kategorie „${category.name}“ je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo pravidelnou platbu smaž.`
+            : `Kategorie „${category.name}“ je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo pravidelné platby smaž.`,
         tone: "warning",
         confirmLabel: "Rozumím",
       });
@@ -145,11 +145,8 @@ export default function CategoriesInteractivity({
         </>
       ) : (
         <>
-          Kategorie <strong className="text-foreground">{category.name}</strong>{" "}
-          bude trvale odstraněna.{" "}
-          <strong className="text-foreground">
-            Tuto akci nelze vrátit zpět.
-          </strong>
+          Kategorii <strong className="text-foreground">{category.name}</strong>{" "}
+          po smazání už nepůjde obnovit.
         </>
       ),
 
@@ -174,7 +171,7 @@ export default function CategoriesInteractivity({
 
     if (!result.ok) {
       await dialog.alert({
-        title: "Kategorii se nepodařilo odstranit",
+        title: "Kategorii se nepodařilo smazat",
         description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",

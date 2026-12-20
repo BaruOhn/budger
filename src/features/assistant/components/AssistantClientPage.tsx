@@ -374,7 +374,7 @@ export default function AssistantClientPage({
   ): Promise<boolean> => {
     const shouldDelete = await dialog.confirm({
       title: "Smazat konverzaci?",
-      description: "Konverzace i se všemi zprávami bude trvale odstraněna.",
+      description: "Smaže se i se všemi zprávami a už ji nepůjde obnovit.",
       tone: "danger",
       confirmLabel: "Smazat konverzaci",
       cancelLabel: "Ponechat konverzaci",

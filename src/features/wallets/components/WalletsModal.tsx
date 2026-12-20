@@ -177,7 +177,7 @@ function WalletModalContent({
             form={formId}
             disabled={isPending || !name.trim()}
           >
-            {isPending ? "Ukládám..." : "Vytvořit peněženku"}
+            {isPending ? "Ukládám…" : "Vytvořit peněženku"}
           </Button>
         )
       }

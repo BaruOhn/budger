@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
             type="submit"
             disabled={isLoading}
           >
-            {isLoading ? "Odesílám..." : "Odeslat odkaz"}
+            {isLoading ? "Odesílám…" : "Odeslat odkaz"}
           </Button>
         </form>
 

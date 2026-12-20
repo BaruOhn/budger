@@ -92,7 +92,7 @@ export function BudgetOverview({
         <p className={TEXT.title}>{formatCurrency(budget.spentAmount)}</p>
 
         <p className={cn(TEXT.text, "text-foreground-muted")}>
-          vyčerpáno z {formatCurrency(budget.totalAmount)}
+          utraceno z {formatCurrency(budget.totalAmount)}
         </p>
       </div>
 

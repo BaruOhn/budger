@@ -11,6 +11,7 @@ import Calendar from "@/components/ui/Calendar";
 import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
+import { getNoCategoryMessage } from "@/features/categories/noCategoryMessage";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import type { TransactionTagOption } from "@/features/transactions/types";
 
@@ -337,8 +338,8 @@ export default function RecurringModal({
 
     if (!normalizedNextDate) {
       nextErrors.nextDate = isEditing
-        ? "Vyber platné datum dalšího výskytu."
-        : "Vyber platné datum prvního výskytu.";
+        ? "Vyber platné datum další platby."
+        : "Vyber platné datum první platby.";
     }
 
     if (
@@ -347,8 +348,8 @@ export default function RecurringModal({
       normalizedNextDate < today
     ) {
       nextErrors.nextDate = item
-        ? "Nový harmonogram nemůže začínat v minulosti."
-        : "První výskyt nemůže být v minulosti.";
+        ? "Další platba nemůže být v minulosti."
+        : "První platba nemůže být v minulosti.";
     }
 
     const normalizedEndsAt = endsAt && isDateOnlyString(endsAt) ? endsAt : null;
@@ -368,11 +369,10 @@ export default function RecurringModal({
       minimumEndDateForValidation &&
       normalizedEndsAt < minimumEndDateForValidation
     ) {
-      nextErrors.endsAt = item
-        ? scheduleChanged
-          ? "Datum ukončení nesmí být před novým dalším výskytem."
-          : "Datum ukončení nesmí být před prvním výskytem plánu."
-        : "Datum ukončení nesmí být před prvním výskytem.";
+      nextErrors.endsAt =
+        item && scheduleChanged
+          ? "Datum ukončení nesmí být před další platbou."
+          : "Datum ukončení nesmí být před první platbou.";
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -452,7 +452,7 @@ export default function RecurringModal({
               ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
               : [],
         onDelete: item ? onDelete : undefined,
-        deleteLabel: "Odstranit",
+        deleteLabel: "Smazat",
         disabled: isPending || actionPending,
       })}
       isOpen={isOpen}
@@ -504,7 +504,7 @@ export default function RecurringModal({
             disabled={isPending || actionPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : isEditing
                 ? "Uložit změny"
                 : "Přidat pravidelnou platbu"}
@@ -559,7 +559,7 @@ export default function RecurringModal({
               maxLength={MAX_RECURRING_TRANSACTION_NAME_LENGTH}
               data-autofocus
               required
-              placeholder="Např. Nájem, Spotify..."
+              placeholder="Např. Nájem, Spotify…"
             />
           </Field>
 
@@ -636,7 +636,7 @@ export default function RecurringModal({
             </Field>
 
             <Field
-              label={isEditing ? "Další výskyt" : "První výskyt"}
+              label={isEditing ? "Další platba" : "První platba"}
               htmlFor="r-date"
               required
               error={errors.nextDate}
@@ -700,7 +700,7 @@ export default function RecurringModal({
           categories={categoryOptions}
           value={categoryId}
           onChange={pickCategory}
-          emptyDescription="Pro tento typ pravidelné platby zatím není vytvořená žádná aktivní kategorie."
+          emptyDescription={getNoCategoryMessage(type)}
         />
       )}
     </Modal>

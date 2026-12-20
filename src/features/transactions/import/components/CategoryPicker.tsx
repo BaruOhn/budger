@@ -6,6 +6,7 @@ import { TEXT } from "@/components/ui/typography";
 import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
+import { getNoCategoryMessage } from "@/features/categories/noCategoryMessage";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -151,7 +152,7 @@ export function CategoryPicker({
                 categories={categoryOptions}
                 value={value}
                 onChange={pick}
-                emptyDescription="Pro tento směr platby zatím není vytvořená žádná aktivní kategorie."
+                emptyDescription={getNoCategoryMessage(direction)}
               />
             </section>
 

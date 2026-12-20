@@ -94,7 +94,7 @@ export default function ResetPasswordForm({
             disabled={isLoading || message?.type === "success"}
           >
             {isLoading
-              ? "Ukládám..."
+              ? "Ukládám…"
               : message?.type === "success"
                 ? "Heslo změněno"
                 : "Změnit heslo"}

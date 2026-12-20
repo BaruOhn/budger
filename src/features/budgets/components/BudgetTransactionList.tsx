@@ -128,7 +128,7 @@ export default function BudgetTransactionList({
           variant="card"
           icon={Receipt}
           title="Žádné transakce"
-          description="Do rozpočtu se automaticky zahrnují výdaje měsíce, které rozpočet sleduje."
+          description="Výdaje, které do rozpočtu patří, se tu objeví automaticky."
         />
       ) : (
         <div className={rowListClassName}>

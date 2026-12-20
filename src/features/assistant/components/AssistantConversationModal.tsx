@@ -96,7 +96,7 @@ export default function AssistantConversationModal({
           form={formId}
           disabled={isPending}
         >
-          {isPending ? "Ukládám..." : "Uložit změny"}
+          {isPending ? "Ukládám…" : "Uložit změny"}
         </Button>
       }
     >

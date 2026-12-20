@@ -66,7 +66,7 @@ const actionErrorMessages: Record<RecurringRowAction, string> = {
 
   resume: "Pravidelnou platbu se nepodařilo obnovit.",
 
-  delete: "Pravidelnou platbu se nepodařilo odstranit.",
+  delete: "Pravidelnou platbu se nepodařilo smazat.",
 };
 
 interface ModalState {
@@ -93,24 +93,24 @@ function getActionConfirmation(
         title: "Obnovit pravidelnou platbu?",
         description:
           `Platba „${item.label}“ bude znovu aktivní. ` +
-          "Termíny, které nastaly během pozastavení, budou označeny jako přeskočené.",
+          "Platby z doby pozastavení se zpětně nedoplní.",
         tone: "primary",
         confirmLabel: "Obnovit platbu",
         cancelLabel: "Ponechat pozastavenou",
       };
 
     /*
-     * Odstraněním platba končí (rozhodnuto 30. 11. 2026); ukončené
+     * Smazáním platba končí (rozhodnuto 30. 11. 2026); ukončené
      * platby se nikde nezobrazují, protože je nelze obnovit.
      */
     case "delete":
       return {
-        title: "Odstranit pravidelnou platbu?",
+        title: "Smazat pravidelnou platbu?",
         description:
-          `Platba „${item.label}“ už nebude vytvářet další transakce. ` +
-          "Transakce, které už vytvořila, zůstanou v historii.",
+          `Budger už platbu „${item.label}“ nebude automaticky vytvářet. ` +
+          "Dosud vytvořené transakce zůstanou v historii.",
         tone: "danger",
-        confirmLabel: "Odstranit platbu",
+        confirmLabel: "Smazat platbu",
         cancelLabel: "Ponechat platbu",
       };
   }

@@ -38,7 +38,7 @@ export default function ConfirmationModal({
   confirmVariant = "primary",
 
   confirmLabel = "Potvrdit",
-  pendingLabel = "Zpracovávám...",
+  pendingLabel = "Zpracovávám…",
   cancelLabel = "Zrušit",
 }: ConfirmationModalProps) {
   const [isPending, setIsPending] = useState(false);

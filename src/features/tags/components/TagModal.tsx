@@ -196,7 +196,7 @@ export default function TagModal({
             disabled={isPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : isEditing
                 ? "Uložit změny"
                 : "Vytvořit štítek"}
@@ -234,7 +234,7 @@ export default function TagModal({
               maxLength={MAX_TAG_NAME_LENGTH}
               data-autofocus
               required
-              placeholder="Např. Dovolená, Vedlejšák..."
+              placeholder="Např. Dovolená, Vedlejšák…"
             />
           </Field>
 

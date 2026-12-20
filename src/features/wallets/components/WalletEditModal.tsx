@@ -139,10 +139,10 @@ function WalletEditModalContent({
         <>
           Peněženka{" "}
           <strong className="font-black text-foreground">{wallet.name}</strong>{" "}
-          bude odstraněna společně s transakcemi, kategoriemi, rozpočty, štítky
-          a dalšími souvisejícími daty.{" "}
+          se smaže i s transakcemi, kategoriemi, rozpočty, štítky a dalšími
+          daty.{" "}
           <strong className="text-foreground">
-            Tuto akci nelze vrátit zpět.
+            Po smazání už ji nepůjde obnovit.
           </strong>
         </>
       ),
@@ -202,7 +202,7 @@ function WalletEditModalContent({
             form={formId}
             disabled={isPending || !name.trim()}
           >
-            {isPending ? "Ukládám..." : "Uložit změny"}
+            {isPending ? "Ukládám…" : "Uložit změny"}
           </Button>
         )
       }

@@ -94,7 +94,7 @@ export default function DashboardCardsSettings({
 
     setFeedback({
       type: "success",
-      message: "Karty na Přehledu byly uloženy.",
+      message: "Karty na Přehledu jsou uložené.",
     });
   };
 

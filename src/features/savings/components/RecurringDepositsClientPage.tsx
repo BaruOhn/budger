@@ -46,7 +46,7 @@ const recurringActions = {
 const actionErrorMessages: Record<RecurringRowAction, string> = {
   pause: "Pravidelný vklad se nepodařilo pozastavit.",
   resume: "Pravidelný vklad se nepodařilo obnovit.",
-  delete: "Pravidelný vklad se nepodařilo odstranit.",
+  delete: "Pravidelný vklad se nepodařilo smazat.",
 };
 
 function getActionConfirmation(
@@ -62,7 +62,7 @@ function getActionConfirmation(
         title: "Obnovit pravidelný vklad?",
         description:
           `Vklad do cíle „${item.goalName}“ bude znovu aktivní. ` +
-          "Termíny, které nastaly během pozastavení, se přeskočí.",
+          "Vklady z doby pozastavení se zpětně nedoplní.",
         tone: "primary",
         confirmLabel: "Obnovit vklad",
         cancelLabel: "Ponechat pozastavený",
@@ -70,12 +70,12 @@ function getActionConfirmation(
 
     case "delete":
       return {
-        title: "Odstranit pravidelný vklad?",
+        title: "Smazat pravidelný vklad?",
         description:
-          `Do cíle „${item.goalName}“ už se nebudou vytvářet další vklady. ` +
-          "Vklady, které už vznikly, zůstanou v cíli i v historii.",
+          `Budger už vklady do cíle „${item.goalName}“ nebude automaticky vytvářet. ` +
+          "Dosud vytvořené vklady zůstanou v cíli i v historii.",
         tone: "danger",
-        confirmLabel: "Odstranit vklad",
+        confirmLabel: "Smazat vklad",
         cancelLabel: "Ponechat vklad",
       };
   }

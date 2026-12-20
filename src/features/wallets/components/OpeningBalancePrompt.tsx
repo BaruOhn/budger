@@ -101,7 +101,7 @@ export default function OpeningBalancePrompt({
             form={formId}
             disabled={isPending || !bankBalance.trim()}
           >
-            {isPending ? "Ukládám..." : "Nastavit zůstatek"}
+            {isPending ? "Ukládám…" : "Nastavit zůstatek"}
           </Button>
 
           <Button

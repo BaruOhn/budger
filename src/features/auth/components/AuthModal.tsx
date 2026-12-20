@@ -60,8 +60,8 @@ export default function AuthModal({
           <Button type="submit" form={formId} variant="primary" size="xl">
             {isLoading
               ? isLogin
-                ? "Přihlašuji..."
-                : "Vytvářím účet..."
+                ? "Přihlašuji…"
+                : "Vytvářím účet…"
               : isLogin
                 ? "Přihlásit se"
                 : "Vytvořit účet"}

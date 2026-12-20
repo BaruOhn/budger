@@ -284,7 +284,7 @@ export default function CreateBudgetModal({
               disabled={isPending}
             >
               {isPending
-                ? "Ukládám..."
+                ? "Ukládám…"
                 : budgetToEdit
                   ? "Uložit změny"
                   : "Vytvořit rozpočet"}
@@ -369,7 +369,7 @@ export default function CreateBudgetModal({
                   id="budget-categories-label"
                   className={cn(FIELD_VALUE_CLASS, "leading-tight")}
                 >
-                  Detailní kategorie
+                  Limity kategorií
                 </p>
 
                 <p
@@ -377,7 +377,7 @@ export default function CreateBudgetModal({
                   className={cn(FIELD_HINT_CLASS, "text-balance")}
                 >
                   {useCategories
-                    ? "Nastavit specifické limity pro každou kategorii"
+                    ? "Urči, kolik chceš utratit v jednotlivých kategoriích"
                     : "Bez kategorií rozpočet sleduje všechny výdaje měsíce"}
                 </p>
               </div>

@@ -144,7 +144,7 @@ export default function BudgetsClientPage({
             title={`Žádné rozpočty na ${titleMonthLabel}`}
             description={
               canCreate
-                ? "Vytvoř si rozpočet na vybraný měsíc a začni mít své finance pod kontrolou."
+                ? "Rozpočet ti ukáže, kolik můžeš v měsíci ještě utratit."
                 : "V tomto měsíci žádný rozpočet nebyl. Nový rozpočet jde založit jen v posledních 12 měsících."
             }
           />

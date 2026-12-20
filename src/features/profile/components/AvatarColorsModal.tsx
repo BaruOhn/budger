@@ -99,7 +99,7 @@ export default function AvatarColorsModal({
           onClick={save}
           disabled={isPending || !isDirty}
         >
-          {isPending ? "Ukládám..." : "Uložit"}
+          {isPending ? "Ukládám…" : "Uložit"}
         </Button>
       }
     >

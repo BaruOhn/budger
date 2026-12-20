@@ -121,11 +121,8 @@ export default function TagsInteractivity({
         </>
       ) : (
         <>
-          Štítek <strong className="text-foreground">{tag.name}</strong> bude
-          trvale odstraněn.{" "}
-          <strong className="text-foreground">
-            Tuto akci nelze vrátit zpět.
-          </strong>
+          Štítek <strong className="text-foreground">{tag.name}</strong> po
+          smazání už nepůjde obnovit.
         </>
       ),
 
@@ -148,7 +145,7 @@ export default function TagsInteractivity({
 
     if (!result.ok) {
       await dialog.alert({
-        title: "Štítek se nepodařilo odstranit",
+        title: "Štítek se nepodařilo smazat",
         description: result.error,
         tone: "danger",
         confirmLabel: "Zavřít",

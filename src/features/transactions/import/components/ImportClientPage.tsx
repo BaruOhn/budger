@@ -122,7 +122,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
                 onClick={handleSubmit}
                 className="h-14 w-auto gap-2 px-8"
               >
-                {isPending ? "Zpracovávám..." : "Pokračovat ke kontrole"}
+                {isPending ? "Zpracovávám…" : "Pokračovat ke kontrole"}
                 <ArrowRight size={18} aria-hidden="true" />
               </Button>
             }

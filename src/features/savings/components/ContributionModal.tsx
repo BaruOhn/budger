@@ -303,7 +303,7 @@ function ContributionForm({
             disabled={isPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : contributionToEdit
                 ? "Uložit změny"
                 : texts.submit}

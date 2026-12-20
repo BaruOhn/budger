@@ -30,7 +30,7 @@ export default function WalletsClient() {
         headingLevel="h1"
         withPageGutter={false}
         title="Zatím tu nic není"
-        description="Vytvoř si svou první peněženku a začni mít své finance pod kontrolou."
+        description="Vytvoř si první peněženku a zapisuj do ní příjmy, výdaje i spoření."
       >
         <Button
           variant="primary"

@@ -86,14 +86,14 @@ export default function ImportReviewClientPage({
           variant="card"
           icon={SearchX}
           title="Žádné transakce neodpovídají filtrům"
-          description="Zkus zrušit hledání nebo resetovat filtry."
+          description="Zkus zrušit hledání nebo filtry."
         >
           <Button
             variant="secondary"
             onClick={review.resetFilters}
             className="h-9 rounded-full px-5"
           >
-            Resetovat filtry
+            Zrušit filtry
           </Button>
         </EmptyState>
       )}

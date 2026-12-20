@@ -92,7 +92,7 @@ export default function ProfileForm({
 
       setSavedEmail(email);
 
-      setFeedback({ type: "success", message: "Profil byl úspěšně uložen." });
+      setFeedback({ type: "success", message: "Profil je uložený." });
     });
   };
 
@@ -188,7 +188,7 @@ export default function ProfileForm({
             disabled={isPending}
             className="h-12 w-full sm:w-auto"
           >
-            {isPending ? "Ukládám..." : "Uložit změny"}
+            {isPending ? "Ukládám…" : "Uložit změny"}
           </Button>
         </div>
       </Card>

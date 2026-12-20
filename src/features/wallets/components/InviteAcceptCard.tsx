@@ -142,8 +142,8 @@ export default function InviteAcceptCard({
               </div>
             ) : data.isFull ? (
               <InlineAlert tone="warning" title="Peněženka je plná">
-                V peněžence je už nejvíc lidí, kolik může být. Požádej
-                vlastníka, ať uvolní místo.
+                Do peněženky se už další člen nevejde. Požádej vlastníka, ať
+                uvolní místo.
               </InlineAlert>
             ) : (
               <div className="space-y-3">

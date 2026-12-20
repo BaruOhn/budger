@@ -105,7 +105,7 @@ export default function ChangePasswordForm({
             disabled={isPending}
             className="h-12 w-full sm:w-auto"
           >
-            {isPending ? "Měním heslo..." : "Změnit heslo"}
+            {isPending ? "Měním heslo…" : "Změnit heslo"}
           </Button>
         </div>
       </Card>

@@ -81,7 +81,7 @@ export default function DashboardPinSettings({
 
       setFeedback(
         result.ok
-          ? { type: "success", message: "Výběr pro Přehled byl uložen." }
+          ? { type: "success", message: "Výběr pro Přehled je uložený." }
           : { type: "error", message: result.error },
       );
     });

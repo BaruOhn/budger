@@ -90,10 +90,9 @@ export default function TransactionsInteractivity({
   const handleDelete = async (transactionId: string): Promise<boolean> => {
     const confirmed = await dialog.confirm({
       title: "Smazat transakci?",
-      description:
-        "Transakce bude trvale odstraněna. Tuto akci nelze vrátit zpět.",
+      description: "Po smazání už ji nepůjde obnovit.",
       tone: "danger",
-      confirmLabel: "Trvale smazat transakci",
+      confirmLabel: "Smazat transakci",
       cancelLabel: "Ponechat transakci",
     });
 

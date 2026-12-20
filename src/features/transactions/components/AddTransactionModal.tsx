@@ -28,6 +28,7 @@ import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
+import { getNoCategoryMessage } from "@/features/categories/noCategoryMessage";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transactionTypeOptions";
@@ -513,7 +514,7 @@ export default function AddTransactionModal({
             disabled={isPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : transactionToEdit
                 ? "Uložit změny"
                 : "Uložit transakci"}
@@ -615,7 +616,8 @@ export default function AddTransactionModal({
               </legend>
 
               <p className={FIELD_HINT_CLASS}>
-                Transakce se zahrnuje automaticky podle své kategorie.
+                Transakce se počítá do těchto rozpočtů. Když do některého
+                nepatří, vypni ji.
               </p>
 
               <div className="flex flex-col gap-2">
@@ -653,7 +655,7 @@ export default function AddTransactionModal({
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={2}
-              placeholder="Např. oběd s kolegy..."
+              placeholder="Např. oběd s kolegy…"
             />
           </Field>
         </form>
@@ -665,7 +667,7 @@ export default function AddTransactionModal({
           categories={availableCategories}
           value={categoryId}
           onChange={pickCategory}
-          emptyDescription="Pro tento typ transakce zatím není vytvořená žádná aktivní kategorie."
+          emptyDescription={getNoCategoryMessage(transactionType)}
         />
       ) : (
         <TagOptionList

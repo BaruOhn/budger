@@ -263,7 +263,7 @@ function SavingsGoalForm({
             disabled={isPending}
           >
             {isPending
-              ? "Ukládám..."
+              ? "Ukládám…"
               : goalToEdit
                 ? "Uložit změny"
                 : "Vytvořit cíl"}
@@ -300,7 +300,7 @@ function SavingsGoalForm({
               value={name}
               onChange={(event) => setName(event.target.value)}
               required
-              placeholder="Např. Dovolená, auto..."
+              placeholder="Např. Dovolená, auto…"
             />
           </Field>
 

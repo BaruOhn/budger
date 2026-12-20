@@ -59,7 +59,7 @@ function formatDateOnly(value: DateOnlyString): string {
 
 /**
  * Řádek pravidelné platby (rozhodnutí 27): klik kamkoli otevře okno
- * úpravy; Pozastavit / Obnovit a Odstranit jsou v něm. Řádek nemá
+ * úpravy; Pozastavit / Obnovit a Smazat jsou v něm. Řádek nemá
  * vlastní ikony akcí ani odznak stavu – ten říká nadpis skupiny
  * (Aktivní / Pozastavené).
  */
@@ -81,7 +81,7 @@ export default function RecurringRow({
   const scheduleLabel =
     item.status === "ACTIVE"
       ? `Příště ${nextPaymentDate}`
-      : `Další termín ${nextPaymentDate}`;
+      : `${item.tone === "deposit" ? "Další vklad" : "Další platba"} ${nextPaymentDate}`;
 
   return (
     <div

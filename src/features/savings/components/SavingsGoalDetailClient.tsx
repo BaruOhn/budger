@@ -82,7 +82,7 @@ export default function SavingsGoalDetailClient({
     const confirmed = await dialog.confirm({
       title: "Smazat cíl spoření?",
       description: hasSavings
-        ? `V cíli je naspořeno ${formatCurrency(goal.currentAmount)}. Před smazáním se vyberou zpět mezi volné peníze peněženky (výběr s dnešním datem). Vklady a výběry cíle zůstanou v historii transakcí.`
+        ? `V cíli je naspořeno ${formatCurrency(goal.currentAmount)}. Při smazání se vrátí do zůstatku peněženky jako výběr s dnešním datem. Vklady a výběry cíle zůstanou v historii transakcí.`
         : "Cíl zmizí ze Spoření. Jeho vklady a výběry zůstanou v historii transakcí.",
       tone: "danger",
       confirmLabel: hasSavings ? "Vybrat peníze a smazat" : "Smazat cíl",
@@ -174,7 +174,7 @@ export default function SavingsGoalDetailClient({
   const handleDeleteMovement = async (movementId: string): Promise<boolean> => {
     const confirmed = await dialog.confirm({
       title: "Smazat záznam?",
-      description: "Vklad nebo výběr bude trvale odstraněn.",
+      description: "Vklad nebo výběr po smazání už nepůjde obnovit.",
       tone: "danger",
       confirmLabel: "Smazat záznam",
       cancelLabel: "Ponechat záznam",
