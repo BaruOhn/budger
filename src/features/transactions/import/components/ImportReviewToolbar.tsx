@@ -1,6 +1,7 @@
-import { AlertCircle, Search, WalletCards, X } from "lucide-react";
+import { AlertCircle, WalletCards, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import SearchField from "@/components/ui/SearchField";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
@@ -283,7 +284,7 @@ function FiltersBar(props: ImportReviewToolbarProps) {
 
   /*
    * Šířka, od které se vše vejde do jednoho řádku: výběr 120 px, typ
-   * 240, stav 200 (s „Možnými duplicitami“ 330), hledání nejméně 128
+   * 240, stav 200 (s „Možnými duplicitami“ 330), hledání nejméně 144
    * a mezery. Bez duplicit stačí 48 rem, s nimi 56 rem. Třídy musí být
    * v kódu celé (Tailwind je hledá v textu), proto dvě sady.
    */
@@ -296,7 +297,7 @@ function FiltersBar(props: ImportReviewToolbarProps) {
           select:
             "@4xl/toolbar:order-1 @4xl/toolbar:border-r @4xl/toolbar:border-border/40 @4xl/toolbar:pr-3",
           search:
-            "@4xl/toolbar:order-3 @4xl/toolbar:ml-auto @4xl/toolbar:min-w-32",
+            "@4xl/toolbar:order-3 @4xl/toolbar:ml-auto @4xl/toolbar:min-w-36",
         }
       : {
           bar: "@3xl/toolbar:flex-row @3xl/toolbar:items-center @3xl/toolbar:gap-3",
@@ -305,7 +306,7 @@ function FiltersBar(props: ImportReviewToolbarProps) {
           select:
             "@3xl/toolbar:order-1 @3xl/toolbar:border-r @3xl/toolbar:border-border/40 @3xl/toolbar:pr-3",
           search:
-            "@3xl/toolbar:order-3 @3xl/toolbar:ml-auto @3xl/toolbar:min-w-32",
+            "@3xl/toolbar:order-3 @3xl/toolbar:ml-auto @3xl/toolbar:min-w-36",
         };
 
   return (
@@ -389,46 +390,13 @@ function FiltersBar(props: ImportReviewToolbarProps) {
          * Prohledává název, kategorii nebo cíl spoření a částku –
          * samostatný filtr kategorie proto není potřeba.
          */}
-        <label
-          className={cn(
-            "group flex h-9 min-w-0 max-w-64 flex-1 items-center gap-2",
-            "rounded-full bg-surface-subtle px-3",
-            "transition-[background-color,box-shadow] hover:bg-surface-hover",
-            "focus-within:ring-2 focus-within:ring-focus-ring",
-            wide.search,
-          )}
-        >
-          <Search
-            size={15}
-            aria-hidden="true"
-            className="shrink-0 text-foreground-muted group-focus-within:text-primary"
-          />
-
-          <input
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Transakce, kategorie, částka…"
-            aria-label="Hledat podle názvu transakce, kategorie nebo částky"
-            title="Hledá v názvu transakce, kategorii (i cíli spoření) a částce"
-            className={cn(
-              TEXT.caption,
-              "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-foreground-disabled",
-            )}
-          />
-
-          {/* Vymazání hledání – uvnitř pole, takže nic neposune. */}
-          {search && (
-            <button
-              type="button"
-              onClick={() => onSearchChange("")}
-              title="Vymazat hledání"
-              aria-label="Vymazat hledání"
-              className="-mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-active hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          )}
-        </label>
+        <SearchField
+          value={search}
+          onChange={onSearchChange}
+          placeholder="Hledat"
+          ariaLabel="Hledat podle názvu transakce, kategorie nebo částky"
+          className={cn("h-9 min-w-0 max-w-64 flex-1", wide.search)}
+        />
       </div>
     </div>
   );

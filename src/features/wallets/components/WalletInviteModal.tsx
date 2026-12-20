@@ -98,9 +98,9 @@ export default function WalletInviteModal({
       ) : (
         <div className="flex flex-col items-center gap-5 text-center">
           <p className={cn(TEXT.text, "text-foreground-muted")}>
-            Kdo naskenuje QR kód telefonem (nebo otevře odkaz), může v peněžence{" "}
-            <strong className="text-foreground">{walletName}</strong> číst i
-            zapisovat.
+            Ukaž QR kód nebo pošli odkaz člověku, se kterým chceš sdílet
+            peněženku <strong className="text-foreground">{walletName}</strong>.
+            Uvidí v ní všechny záznamy a bude moct přidávat další.
           </p>
 
           {/*

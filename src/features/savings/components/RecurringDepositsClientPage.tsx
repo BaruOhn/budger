@@ -233,7 +233,7 @@ export default function RecurringDepositsClientPage({
             title="Zatím žádné pravidelné vklady"
             description={
               hasGoals
-                ? "Nastav ho tlačítkem Nový pravidelný vklad – jako trvalý příkaz na spořicí účet."
+                ? "Funguje jako trvalý příkaz na spořicí účet: zadáš ho jednou a Budger pak každý vklad zapíše za tebe."
                 : "Nejdřív si v záložce Cíle vytvoř cíl spoření."
             }
           />

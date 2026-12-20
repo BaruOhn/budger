@@ -212,7 +212,13 @@ export function ImportTransactionCard({
             dimmed,
           )}
         >
-          <span className={cn(TEXT.item, "inline-grid min-w-0 leading-6")}>
+          {/* Velikost pole, ne názvu: při 15 px by Safari na iPhonu přiblížil. */}
+          <span
+            className={cn(
+              TEXT.field,
+              "inline-grid min-w-0 font-bold leading-6",
+            )}
+          >
             <span
               aria-hidden="true"
               className="invisible col-start-1 row-start-1 whitespace-pre-wrap break-words"

@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import SearchField from "@/components/ui/SearchField";
 import { cn } from "@/lib/utils";
 
 import {
@@ -76,38 +76,13 @@ export default function CategoryIconPickerView({
        * tělo modalu.
        */}
       <div className="sticky top-0 z-10 bg-surface pb-4">
-        <div
-          className={cn(
-            "flex items-center gap-3",
-            "rounded-surface",
-            "bg-surface-subtle",
-            "px-4 py-3",
-            "transition-[background-color,box-shadow]",
-            "focus-within:bg-surface-hover",
-            "focus-within:ring-2",
-            "focus-within:ring-inset",
-            "focus-within:ring-focus-ring",
-          )}
-        >
-          <Search
-            size={18}
-            aria-hidden="true"
-            className="shrink-0 text-foreground-muted"
-          />
-
-          <input
-            type="search"
-            value={search}
-            autoFocus
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Hledat ikonu"
-            aria-label="Hledat ikonu kategorie"
-            className={cn(
-              TEXT.strong,
-              "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-foreground-disabled",
-            )}
-          />
-        </div>
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder="Hledat ikonu"
+          ariaLabel="Hledat ikonu kategorie"
+          autoFocus
+        />
       </div>
 
       {filteredIcons.length > 0 ? (

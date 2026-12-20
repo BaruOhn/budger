@@ -281,7 +281,7 @@ export default function RecurringClientPage({
         ) : (
           <BudgerEmptyState
             title="Zatím žádné pravidelné platby"
-            description="Přidej ji tlačítkem Nová pravidelná platba."
+            description="Nájem, předplatné nebo výplatu zadáš jednou a Budger je pak bude zapisovat za tebe."
           />
         )}
 

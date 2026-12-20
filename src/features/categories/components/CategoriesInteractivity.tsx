@@ -276,7 +276,11 @@ export default function CategoriesInteractivity({
         ) : (
           <BudgerEmptyState
             title="Zatím žádné aktivní kategorie"
-            description="Vytvoř ji tlačítkem Nová kategorie. Dříve odstraněné kategorie zůstávají dostupné v archivu."
+            description={
+              hasArchivedCategories
+                ? "Vytvoř si kategorie pro své příjmy a výdaje, nebo obnov některou z archivu."
+                : "Vytvoř si kategorie pro své příjmy a výdaje."
+            }
           />
         )}
 

@@ -39,6 +39,7 @@ function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
 /**
  * Obsah e-mailu. Barvy jsou vložené přímo do stylů – poštovní klienti
  * CSS proměnné ani třídy aplikace neznají. Používá světlý motiv.
+ * Text se vyhýbá tvarům, které by prozradily rod (rozhodnutí 24).
  */
 export function buildPasswordResetHtml(resetLink: string): string {
   const colors = THEME_COLORS.light;
@@ -47,19 +48,19 @@ export function buildPasswordResetHtml(resetLink: string): string {
   <div style="font-family: sans-serif; color: ${colors.foreground}; max-width: 600px; margin: 0 auto; padding: 20px;">
     <h2>Obnova hesla k účtu Budger</h2>
     <p>Ahoj,</p>
-    <p>požádal/a jsi o resetování hesla v Budgerovi. Kliknutím na tlačítko níže si můžeš nastavit nové heslo:</p>
+    <p>dostali jsme žádost o nové heslo k tvému účtu v Budgerovi. Nastavíš si ho tlačítkem:</p>
 
     <div style="margin: 30px 0;">
-      <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: ${colors.primary}; color: ${colors["primary-foreground"]}; text-decoration: none; border-radius: 24px; font-weight: bold;">Resetovat heslo</a>
+      <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: ${colors.primary}; color: ${colors["primary-foreground"]}; text-decoration: none; border-radius: 24px; font-weight: bold;">Nastavit nové heslo</a>
     </div>
 
-    <p style="font-size: 14px;">Pokud ti tlačítko nefunguje, zkopíruj tento odkaz do vyhledávacího okna prohlížeče:</p>
+    <p style="font-size: 14px;">Pokud tlačítko nefunguje, zkopíruj tento odkaz do adresního řádku prohlížeče:</p>
     <p style="font-size: 14px; word-break: break-all; color: ${colors["foreground-muted"]};">${resetLink}</p>
 
     <hr style="border: none; border-top: 1px solid ${colors.border}; margin: 30px 0;" />
 
     <p style="font-size: 12px; color: ${colors["foreground-muted"]};">
-      Tento odkaz je platný ${PASSWORD_RESET_TOKEN_TTL_MINUTES} minut a lze ho použít jen jednou. Pokud jsi o změnu hesla nežádal, můžeš tento e-mail bezpečně ignorovat. Tvé stávající heslo zůstane nezměněno.
+      Odkaz platí ${PASSWORD_RESET_TOKEN_TTL_MINUTES} minut a jde použít jen jednou. Pokud žádost není od tebe, e-mail ignoruj – tvoje heslo zůstane stejné.
     </p>
   </div>
   `;

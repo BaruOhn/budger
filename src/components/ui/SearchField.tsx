@@ -16,15 +16,21 @@ export default function SearchField({
   placeholder,
   ariaLabel,
   className,
+  autoFocus = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
   ariaLabel: string;
+
+  // Šířka a výška pole (výchozí 40 px).
   className?: string;
+
+  // Dílčí pohled, kde se hned píše (výběr ikony).
+  autoFocus?: boolean;
 }) {
   return (
-    <div className={cn("relative w-full", className)}>
+    <div className={cn("relative h-10 w-full", className)}>
       <Search
         size={16}
         aria-hidden="true"
@@ -34,6 +40,7 @@ export default function SearchField({
       <input
         type="search"
         value={value}
+        autoFocus={autoFocus}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           /*
@@ -50,7 +57,7 @@ export default function SearchField({
         placeholder={placeholder}
         aria-label={ariaLabel}
         className={cn(
-          "h-10 w-full rounded-full bg-surface-subtle pl-10 pr-10",
+          "h-full w-full rounded-full bg-surface-subtle pl-10 pr-10",
           TEXT.field,
           "text-foreground placeholder:text-foreground-disabled",
           "outline-none transition-[box-shadow] focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",

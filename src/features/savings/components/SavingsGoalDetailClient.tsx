@@ -291,7 +291,7 @@ export default function SavingsGoalDetailClient({
             variant="card"
             icon={PiggyBank}
             title="Zatím žádné vklady ani výběry"
-            description="První vklad přidáš tlačítkem Přidat vklad."
+            description="Přidej první vklad a sleduj, jak se k cíli blížíš."
           />
         )}
       </section>
