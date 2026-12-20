@@ -2,8 +2,15 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { containsKeyword, suggestImportTarget } from "./autoCategorize";
-import { buildImportTargetHistory } from "./categoryHistory";
+import {
+  containsKeyword,
+  suggestImportTags,
+  suggestImportTarget,
+} from "./autoCategorize";
+import {
+  buildImportTagHistory,
+  buildImportTargetHistory,
+} from "./categoryHistory";
 
 // Kategorie z návrhu (pro testy pravidel a historie kategorií).
 const autoCategorizeImportRow = (
@@ -218,5 +225,91 @@ test("smazaný cíl spoření se z historie nenavrhne", () => {
   assert.deepEqual(
     suggestImportTarget(expense("Spořicí účet 1"), CATEGORIES, [], history),
     { categoryId: null, savingsGoalId: null },
+  );
+});
+
+const NO_GOAL = { categoryId: "groceries", savingsGoalId: null };
+
+const pastPayment = (note: string, tagIds: string[], type = "expense") => ({
+  type,
+  note,
+  tagIds,
+});
+
+const ACTIVE_TAGS = new Set(["card", "online", "trip"]);
+
+test("navrhnou se štítky většiny plateb se stejnou poznámkou", () => {
+  const history = buildImportTagHistory(
+    [
+      pastPayment("Spotify 10/2026", ["online", "card"]),
+      pastPayment("Spotify 11/2026", ["online"]),
+      pastPayment("spotify", ["online", "card", "trip"]),
+    ],
+    ACTIVE_TAGS,
+  );
+
+  assert.deepEqual(
+    suggestImportTags(expense("SPOTIFY 12/2026"), NO_GOAL, history),
+    ["online", "card"],
+  );
+  assert.deepEqual(suggestImportTags(expense("Netflix"), NO_GOAL, history), []);
+});
+
+test("přesně polovina plateb nestačí a platby bez štítku se počítají", () => {
+  const history = buildImportTagHistory(
+    [pastPayment("Lidl", ["trip"]), pastPayment("Lidl", [])],
+    ACTIVE_TAGS,
+  );
+
+  assert.deepEqual(suggestImportTags(expense("Lidl"), NO_GOAL, history), []);
+});
+
+test("archivovaný štítek se nenavrhne", () => {
+  const history = buildImportTagHistory(
+    [pastPayment("Lidl", ["archived", "card"])],
+    ACTIVE_TAGS,
+  );
+
+  assert.deepEqual(suggestImportTags(expense("Lidl"), NO_GOAL, history), [
+    "card",
+  ]);
+});
+
+test("příjem a výdaj se stejnou poznámkou mají vlastní štítky", () => {
+  const history = buildImportTagHistory(
+    [pastPayment("Alza", ["online"], "expense")],
+    ACTIVE_TAGS,
+  );
+
+  assert.deepEqual(
+    suggestImportTags(
+      { type: "income", note: "Alza", counterparty: undefined },
+      NO_GOAL,
+      history,
+    ),
+    [],
+  );
+});
+
+test("řádek navržený jako vklad do spoření štítky nedostane", () => {
+  const history = buildImportTagHistory(
+    [
+      pastPayment("Převod", ["card"]),
+      // Pohyb spoření se do většiny nepočítá.
+      pastPayment("Převod", [], "deposit"),
+    ],
+    ACTIVE_TAGS,
+  );
+
+  assert.deepEqual(suggestImportTags(expense("Převod"), NO_GOAL, history), [
+    "card",
+  ]);
+  assert.deepEqual(
+    suggestImportTags(
+      expense("Převod"),
+      { categoryId: null, savingsGoalId: "goal-reserve" },
+      history,
+    ),
+    [],
   );
 });

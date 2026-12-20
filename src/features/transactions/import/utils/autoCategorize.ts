@@ -378,6 +378,12 @@ export interface ImportTarget {
  */
 export type ImportTargetHistory = ReadonlyMap<string, ImportTarget>;
 
+/*
+ * Štítky podle dřívějších transakcí: stejný klíč jako u zařazení.
+ * Sestaví je `buildImportTagHistory` v `categoryHistory.ts`.
+ */
+export type ImportTagHistory = ReadonlyMap<string, readonly string[]>;
+
 const NO_TARGET: ImportTarget = { categoryId: null, savingsGoalId: null };
 
 /**
@@ -399,9 +405,7 @@ export function suggestImportTarget(
   savingsGoalIds: readonly string[] = [],
   history: ImportTargetHistory = new Map(),
 ): ImportTarget {
-  const fromHistory = history.get(
-    historyKey(row.type, row.note || row.counterparty || ""),
-  );
+  const fromHistory = history.get(importRowKey(row));
 
   // Z historie jen kategorie a cíle, které v peněžence pořád jsou.
   if (
@@ -421,6 +425,29 @@ export function suggestImportTarget(
   const categoryId = categorizeByKeywords(row, categories);
 
   return categoryId ? { categoryId, savingsGoalId: null } : NO_TARGET;
+}
+
+/**
+ * Návrh štítků řádku importu (20. 12. 2026): ty, které měla většina
+ * dřívějších plateb se stejnou poznámkou. Jen z historie – pevná pravidla
+ * jako u kategorií nejdou, štítky si každý pojmenovává po svém.
+ * Vklad a výběr spoření štítky nemají.
+ */
+export function suggestImportTags(
+  row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
+  target: ImportTarget,
+  history: ImportTagHistory,
+): string[] {
+  return target.savingsGoalId
+    ? []
+    : [...(history.get(importRowKey(row)) ?? [])];
+}
+
+// Řádek výpisu bez poznámky se pozná podle protistrany.
+function importRowKey(
+  row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
+): string {
+  return historyKey(row.type, row.note || row.counterparty || "");
 }
 
 /*

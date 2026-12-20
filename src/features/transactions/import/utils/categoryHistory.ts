@@ -2,6 +2,7 @@ import type { TransactionType } from "@/lib/transaction-type";
 
 import {
   historyKey,
+  type ImportTagHistory,
   type ImportTarget,
   type ImportTargetHistory,
 } from "./autoCategorize";
@@ -96,6 +97,66 @@ export function buildImportTargetHistory(
 
     if (best) {
       history.set(key, best.target);
+    }
+  }
+
+  return history;
+}
+
+export interface PastTaggedTransaction {
+  type: string;
+  note: string | null;
+  tagIds: readonly string[];
+}
+
+/**
+ * Učení štítků z historie: ke každé poznámce (bez čísel) štítky, které
+ * měla víc než polovina plateb s touto poznámkou. Počítají se i platby
+ * bez štítku, takže jednorázově přidaný štítek se nenavrhuje. Pohyby
+ * spoření štítky nemají, proto se vynechávají.
+ */
+export function buildImportTagHistory(
+  transactions: readonly PastTaggedTransaction[],
+  activeTagIds: ReadonlySet<string>,
+): ImportTagHistory {
+  const stats = new Map<
+    string,
+    { paymentCount: number; tagCounts: Map<string, number> }
+  >();
+
+  for (const { type, note, tagIds } of transactions) {
+    const key =
+      type === "expense" || type === "income"
+        ? historyKey(type, note ?? "")
+        : "";
+
+    if (!key) {
+      continue;
+    }
+
+    const entry = stats.get(key) ?? { paymentCount: 0, tagCounts: new Map() };
+
+    entry.paymentCount += 1;
+
+    for (const tagId of tagIds) {
+      entry.tagCounts.set(tagId, (entry.tagCounts.get(tagId) ?? 0) + 1);
+    }
+
+    stats.set(key, entry);
+  }
+
+  const history = new Map<string, string[]>();
+
+  for (const [key, { paymentCount, tagCounts }] of stats) {
+    // Archivovaný štítek se už k nové transakci přidat nedá.
+    const tagIds = [...tagCounts]
+      .filter(
+        ([tagId, count]) => activeTagIds.has(tagId) && count * 2 > paymentCount,
+      )
+      .map(([tagId]) => tagId);
+
+    if (tagIds.length > 0) {
+      history.set(key, tagIds);
     }
   }
 

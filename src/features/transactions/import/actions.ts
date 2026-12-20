@@ -41,8 +41,11 @@ import {
   validateConfirmTransactionImportRows,
 } from "./validation";
 
-import { suggestImportTarget } from "./utils/autoCategorize";
-import { buildImportTargetHistory } from "./utils/categoryHistory";
+import { suggestImportTags, suggestImportTarget } from "./utils/autoCategorize";
+import {
+  buildImportTagHistory,
+  buildImportTargetHistory,
+} from "./utils/categoryHistory";
 
 import { decodeUploadedFile } from "./utils/decodeFile";
 
@@ -195,21 +198,19 @@ export async function createTransactionImport(
 
     const savingsGoalIds = savingsGoals.map((goal) => goal.id);
 
+    const activeTags = await prisma.tag.findMany({
+      where: { walletId, archivedAt: null },
+      select: { id: true },
+    });
+
     /*
-     * Učení z historie: kategorie a cíle spoření, kam uživatel dřív
-     * zařadil transakce se stejnou poznámkou. Stačí posledních několik
+     * Učení z historie: kategorie, cíle spoření a štítky, které uživatel
+     * dřív dal transakcím se stejnou poznámkou. Stačí posledních několik
      * tisíc transakcí, opakované platby (předplatné, nájem, převod na
      * spořicí účet) jsou mezi nimi vždy.
      */
     const pastTransactions = await prisma.transaction.findMany({
-      where: {
-        walletId,
-        note: { not: null },
-        OR: [
-          { categoryId: { not: null }, category: { archivedAt: null } },
-          { savingsGoalId: { not: null } },
-        ],
-      },
+      where: { walletId, note: { not: null } },
       orderBy: { date: "desc" },
       take: IMPORT_HISTORY_LIMIT,
       select: {
@@ -218,10 +219,37 @@ export async function createTransactionImport(
         categoryId: true,
         savingsGoalId: true,
         date: true,
+        category: { select: { archivedAt: true } },
+        tags: { select: { id: true } },
       },
     });
 
-    const targetHistory = buildImportTargetHistory(pastTransactions);
+    // Archivovaná kategorie se nenavrhuje, štítky platby ale ano.
+    const targetHistory = buildImportTargetHistory(
+      pastTransactions.filter(
+        (transaction) => !transaction.category?.archivedAt,
+      ),
+    );
+
+    const tagHistory = buildImportTagHistory(
+      pastTransactions.map(({ type, note, tags }) => ({
+        type,
+        note,
+        tagIds: tags.map((tag) => tag.id),
+      })),
+      new Set(activeTags.map((tag) => tag.id)),
+    );
+
+    const suggestRowDefaults = (row: (typeof czkRows)[number]) => {
+      const target = suggestImportTarget(
+        row,
+        categories,
+        savingsGoalIds,
+        targetHistory,
+      );
+
+      return { ...target, tagIds: suggestImportTags(row, target, tagHistory) };
+    };
 
     const importBatch = await prisma.transactionImport.create({
       data: {
@@ -254,13 +282,8 @@ export async function createTransactionImport(
 
             bankRawData: row.rawData ?? {},
 
-            // Návrh kategorie, nebo cíle spoření (vklad/výběr).
-            ...suggestImportTarget(
-              row,
-              categories,
-              savingsGoalIds,
-              targetHistory,
-            ),
+            // Návrh kategorie, nebo cíle spoření (vklad/výběr) a štítků.
+            ...suggestRowDefaults(row),
           })),
         },
       },
