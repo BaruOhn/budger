@@ -17,41 +17,21 @@ function toPercent(amount: number, total: number): number {
 }
 
 // Zvýrazněná část věty: plná barva a tučnější písmo proti tlumenému textu.
-function Highlight({
-  children,
-  danger = false,
-}: {
-  children: React.ReactNode;
-  danger?: boolean;
-}) {
-  return (
-    <strong
-      className={cn("font-black", danger ? "text-danger" : "text-foreground")}
-    >
-      {children}
-    </strong>
-  );
-}
-
 function PaceComparison({ aheadOfPace }: { aheadOfPace: number }) {
   if (Math.round(aheadOfPace) === 0) {
-    return (
-      <>
-        Utrácíš <Highlight>přesně podle plánu</Highlight>.
-      </>
-    );
+    return <>Utrácíš přesně podle plánu.</>;
   }
 
   return (
     <>
-      Zatím utrácíš{" "}
-      <Highlight>{aheadOfPace > 0 ? "rychleji" : "pomaleji"}</Highlight>, než je
-      plán k dnešku.
+      Zatím utrácíš {aheadOfPace > 0 ? "rychleji" : "pomaleji"}, než je plán k
+      dnešku.
     </>
   );
 }
 
 /*
+ * Celá věta stejným písmem (19. 12. 2026) – napůl tučná se četla hůř.
  * Stav rozpočtu jednou větou (rozhodnuto 1. 12. 2026): samostatné údaje
  * Zbývá / Na den / Tempo se při prvním čtení nedaly pochopit. Rozdíl proti
  * plánu v korunách se neuvádí – ukazuje ho ryska a na začátku měsíce se
@@ -68,42 +48,27 @@ function PaceSummary({
     return (
       <>
         Limit je překročený o{" "}
-        <Highlight danger>{formatCurrency(-remaining)}</Highlight>.
+        <span className="text-danger">{formatCurrency(-remaining)}</span>.
       </>
     );
   }
 
   if (pace.period === "past") {
-    return (
-      <>
-        Z rozpočtu zůstalo <Highlight>{formatCurrency(remaining)}</Highlight>.
-      </>
-    );
+    return <>Z rozpočtu zůstalo {formatCurrency(remaining)}.</>;
   }
 
   if (pace.period === "future") {
-    return (
-      <>
-        Zbývá <Highlight>{formatCurrency(remaining)}</Highlight>.
-      </>
-    );
+    return <>Zbývá {formatCurrency(remaining)}.</>;
   }
 
   if (pace.perDayRemaining === null) {
-    return (
-      <>
-        Limit je <Highlight>vyčerpaný</Highlight>.
-      </>
-    );
+    return <>Limit je vyčerpaný.</>;
   }
 
   return (
     <>
-      Zbývá <Highlight>{formatCurrency(remaining)}</Highlight>, tedy{" "}
-      <Highlight>
-        {formatCurrency(pace.perDayRemaining)} na každý zbývající den
-      </Highlight>
-      .
+      Zbývá {formatCurrency(remaining)}, tedy{" "}
+      {formatCurrency(pace.perDayRemaining)} na každý zbývající den.
       {pace.aheadOfPace !== null && (
         <>
           {" "}

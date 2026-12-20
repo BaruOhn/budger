@@ -34,11 +34,11 @@ interface BudgetTransactionListProps {
   excludedTransactions: BudgetTransactionDetail[];
 }
 
+// Bez roku: všechny transakce jsou z měsíce rozpočtu, ten je v nadpisu.
 function formatTransactionDate(value: DateOnlyString): string {
   return new Intl.DateTimeFormat("cs-CZ", {
     day: "numeric",
     month: "long",
-    year: "numeric",
     timeZone: "UTC",
   }).format(dateOnlyToUtcDate(value));
 }
@@ -139,64 +139,78 @@ export default function BudgetTransactionList({
 
             const titleId = `budget-transaction-${transaction.id}`;
 
+            // Vyřazená transakce je ztlumená, vypínač zůstává výrazný.
+            const fadeClass = cn(
+              "transition-opacity",
+              !isIncluded && "opacity-50",
+            );
+
             return (
               <article
                 key={transaction.id}
-                className="flex items-center gap-4 px-4 py-4 md:px-6"
+                /*
+                 * Mřížka, aby prvky stály na společných osách. Na mobilu
+                 * dva řádky: název | částka, kategorie s datem | vypínač.
+                 * Od tabletu jeden: částka a vypínač vedle sebe na středu.
+                 */
+                className={cn(
+                  "grid items-center gap-x-4 gap-y-1 px-4 py-4 md:px-6",
+                  "grid-cols-[auto_minmax(0,1fr)_auto]",
+                  "md:grid-cols-[auto_minmax(0,1fr)_auto_auto]",
+                )}
               >
-                <div
-                  className={cn(
-                    "flex min-w-0 flex-1 items-center gap-4 transition-opacity",
-                    !isIncluded && "opacity-50",
-                  )}
-                >
+                <div className={cn("row-span-2", fadeClass)}>
                   <CategoryIcon
                     icon={transaction.categoryIcon}
                     color={transaction.categoryColor}
-                    size={42}
+                    size={40}
                   />
-
-                  {/*
-                   * Částka v prvním řádku vedle názvu – kategorie s datem
-                   * pod nimi mají celou šířku a na mobilu se nezalamují.
-                   */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <p
-                        id={titleId}
-                        className={cn(
-                          TEXT.item,
-                          "min-w-0 break-words text-foreground",
-                        )}
-                      >
-                        {transaction.title}
-                      </p>
-
-                      {/* Výdaj se znaménkem jako v seznamu transakcí (rozhodnutí 19). */}
-                      <p
-                        className={cn(
-                          TEXT.heading,
-                          "whitespace-nowrap text-foreground",
-                        )}
-                      >
-                        − {formatCurrency(transaction.amount)}
-                      </p>
-                    </div>
-
-                    <p className={cn(TEXT.text, "mt-1 text-foreground-muted")}>
-                      {transaction.categoryName}
-                      {" · "}
-                      {formatTransactionDate(transaction.date)}
-                    </p>
-                  </div>
                 </div>
 
-                <Switch
-                  checked={isIncluded}
-                  onChange={(included) => setIncluded(transaction.id, included)}
-                  ariaLabel={`Zahrnout do rozpočtu: ${transaction.title}`}
-                  ariaDescribedBy={titleId}
-                />
+                <p
+                  id={titleId}
+                  className={cn(
+                    TEXT.item,
+                    "min-w-0 break-words text-foreground",
+                    fadeClass,
+                  )}
+                >
+                  {transaction.title}
+                </p>
+
+                {/* Výdaj se znaménkem jako v seznamu transakcí (rozhodnutí 19). */}
+                <p
+                  className={cn(
+                    TEXT.heading,
+                    "justify-self-end whitespace-nowrap text-foreground md:row-span-2",
+                    fadeClass,
+                  )}
+                >
+                  − {formatCurrency(transaction.amount)}
+                </p>
+
+                <p
+                  className={cn(
+                    TEXT.text,
+                    "col-start-2 row-start-2 min-w-0 text-foreground-muted",
+                    fadeClass,
+                  )}
+                >
+                  {transaction.categoryName}
+                  {" · "}
+                  {formatTransactionDate(transaction.date)}
+                </p>
+
+                <div className="col-start-3 row-start-2 flex justify-self-end md:col-start-4 md:row-span-2 md:row-start-1">
+                  <Switch
+                    checked={isIncluded}
+                    onChange={(included) =>
+                      setIncluded(transaction.id, included)
+                    }
+                    ariaLabel={`Zahrnout do rozpočtu: ${transaction.title}`}
+                    ariaDescribedBy={titleId}
+                  />
+                </div>
               </article>
             );
           })}

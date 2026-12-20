@@ -1,5 +1,3 @@
-import { CalendarDays } from "lucide-react";
-
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/itemClasses";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
@@ -41,19 +39,10 @@ export interface RecurringRowItem {
 }
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
-  daily: "Denně",
-
-  weekly: "Týdně",
-
-  monthly: "Měsíčně",
-
-  yearly: "Ročně",
-};
-
-const statusLabels: Record<RecurringTransactionStatus, string> = {
-  ACTIVE: "Aktivní",
-
-  PAUSED: "Pozastaveno",
+  daily: "denně",
+  weekly: "týdně",
+  monthly: "měsíčně",
+  yearly: "ročně",
 };
 
 function formatDateOnly(value: DateOnlyString): string {
@@ -70,8 +59,9 @@ function formatDateOnly(value: DateOnlyString): string {
 
 /**
  * Řádek pravidelné platby (rozhodnutí 27): klik kamkoli otevře okno
- * úpravy; Pozastavit / Obnovit a Odstranit jsou v něm. Stav je vidět
- * jako odznak. Řádek nemá vlastní ikony akcí.
+ * úpravy; Pozastavit / Obnovit a Odstranit jsou v něm. Řádek nemá
+ * vlastní ikony akcí ani odznak stavu – ten říká nadpis skupiny
+ * (Aktivní / Pozastavené).
  */
 export default function RecurringRow({
   item,
@@ -109,7 +99,11 @@ export default function RecurringRow({
           <CategoryIcon icon={item.icon} color={item.color} size={40} />
         </AuthorBadge>
 
-        <div className="min-w-0 flex-1">
+        {/*
+         * Na mobilu název | částka a pod nimi termín přes celou šířku,
+         * od tabletu je částka uprostřed výšky řádku.
+         */}
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 md:gap-x-4">
           {/* Tlačítko úpravy roztažené přes celý řádek. */}
           <button
             type="button"
@@ -124,50 +118,9 @@ export default function RecurringRow({
             {item.label}
           </button>
 
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span
-              className={cn(
-                TEXT.label,
-                "inline-flex items-center rounded-full bg-primary-subtle px-2.5 py-1 text-primary",
-              )}
-            >
-              {frequencyLabels[item.frequency]}
-            </span>
-
-            <span
-              className={cn(
-                "inline-flex items-center",
-                "rounded-full",
-                "px-2.5 py-1",
-                TEXT.label,
-                "uppercase tracking-wider",
-
-                item.status === "ACTIVE" && "bg-success-subtle text-success",
-
-                item.status === "PAUSED" && "bg-primary-subtle text-primary",
-              )}
-            >
-              {statusLabels[item.status]}
-            </span>
-
-            <span className={cn(TEXT.caption, "flex items-center gap-1.5")}>
-              <CalendarDays
-                size={13}
-                aria-hidden
-                className="text-foreground-disabled"
-              />
-
-              {scheduleLabel}
-            </span>
-
-            {endDate && <span className={TEXT.caption}>Do {endDate}</span>}
-          </div>
-        </div>
-
-        <div className="shrink-0 text-right">
           <p
             className={cn(
-              "whitespace-nowrap",
+              "whitespace-nowrap text-right md:col-start-2 md:row-span-2 md:row-start-1",
               TEXT.heading,
 
               item.tone === "income" && "text-success",
@@ -178,6 +131,22 @@ export default function RecurringRow({
             {item.tone === "expense" ? "− " : "+ "}
 
             {formatCurrency(item.amount)}
+          </p>
+
+          {/* Nejdřív termín příští platby, pak jak často (19. 12. 2026). */}
+          <p
+            className={cn(
+              TEXT.text,
+              "col-span-2 mt-0.5 text-foreground-muted md:col-span-1",
+            )}
+          >
+            {[
+              scheduleLabel,
+              frequencyLabels[item.frequency],
+              endDate && `do ${endDate}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
       </div>

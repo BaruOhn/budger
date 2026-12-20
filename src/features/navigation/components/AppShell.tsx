@@ -48,7 +48,8 @@ export function AppShell({
          * stránky. Odsazení shora (`pt-8`) dává nadpisu místo od horního
          * okraje (sidebar má vlastní, menší odsazení). Obsah je odsazený
          * jen zleva: seznamy a karty sahají až k pravému okraji (viz
-         * PAGE_GUTTER_RIGHT).
+         * PAGE_GUTTER_RIGHT), na mobilu mají okraj vpravo samy
+         * (`rounded-bleed`).
          *
          * Dolní odsazení má jen `main`, stránky si ho nepřidávají (FE-1).
          * Na mobilu je pod obsahem místo pro spodní lištu a plovoucí „+“.

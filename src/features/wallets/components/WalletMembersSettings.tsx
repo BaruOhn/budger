@@ -4,13 +4,15 @@ import { useState, type ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Crown, LogOut, QrCode, UserMinus } from "lucide-react";
+import { Crown, Ellipsis, LogOut, QrCode, UserMinus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import InlinePicker from "@/components/ui/InlinePicker";
+import { optionRowClassName } from "@/components/ui/OptionList";
 import { PageActionButton } from "@/components/ui/PageActions";
 import SectionHeading from "@/components/ui/SectionHeading";
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -226,15 +228,30 @@ export default function WalletMembersSettings({
                 />
 
                 <div className="min-w-0 flex-1">
-                  <p className={cn(TEXT.item, "break-words text-foreground")}>
-                    {memberLabel(member)}
-                    {member.isCurrentUser && (
-                      <span className="font-semibold text-foreground-muted">
-                        {" "}
-                        (ty)
-                      </span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <p
+                      className={cn(
+                        TEXT.item,
+                        "min-w-0 break-words text-foreground",
+                      )}
+                    >
+                      {memberLabel(member)}
+                      {member.isCurrentUser && (
+                        <span className="font-semibold text-foreground-muted">
+                          {" "}
+                          (ty)
+                        </span>
+                      )}
+                    </p>
+
+                    {/*
+                     * Na mobilu odznak u jména – vpravo bral místo e-mailu
+                     * a ten se lámal. Běžný člen tam odznak nemá.
+                     */}
+                    {member.role === "OWNER" && (
+                      <RoleBadge role={member.role} className="md:hidden" />
                     )}
-                  </p>
+                  </div>
 
                   {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
                   {member.name && member.email && (
@@ -252,47 +269,45 @@ export default function WalletMembersSettings({
                 {/*
                  * Správa členů jen pro vlastníka a jen u ostatních. Ikony
                  * jsou vlevo od štítku role, aby štítky všech řádků stály
-                 * zarovnané u pravého okraje.
+                 * zarovnané u pravého okraje. Na mobilu je místo nich
+                 * jedna nabídka „⋯“, aby zbylo místo na e-mail.
                  */}
                 {isOwner && !member.isCurrentUser && (
-                  <div className="flex shrink-0 items-center">
-                    <button
-                      type="button"
-                      onClick={() => transfer(member)}
+                  <>
+                    <MemberActionsMenu
+                      label={memberLabel(member)}
                       disabled={pending}
-                      aria-label={`Předat vlastnictví: ${memberLabel(member)}`}
-                      title="Předat vlastnictví"
-                      className={ROW_ACTION_CLASS}
-                    >
-                      <Crown size={18} aria-hidden="true" />
-                    </button>
+                      onTransfer={() => transfer(member)}
+                      onRemove={() => remove(member)}
+                    />
 
-                    <button
-                      type="button"
-                      onClick={() => remove(member)}
-                      disabled={pending}
-                      aria-label={`Odebrat člena: ${memberLabel(member)}`}
-                      title="Odebrat z peněženky"
-                      className={cn(ROW_ACTION_CLASS, "hover:text-danger")}
-                    >
-                      <UserMinus size={18} aria-hidden="true" />
-                    </button>
-                  </div>
+                    <div className="hidden shrink-0 items-center md:flex">
+                      <button
+                        type="button"
+                        onClick={() => transfer(member)}
+                        disabled={pending}
+                        aria-label={`Předat vlastnictví: ${memberLabel(member)}`}
+                        title="Předat vlastnictví"
+                        className={ROW_ACTION_CLASS}
+                      >
+                        <Crown size={18} aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => remove(member)}
+                        disabled={pending}
+                        aria-label={`Odebrat člena: ${memberLabel(member)}`}
+                        title="Odebrat z peněženky"
+                        className={cn(ROW_ACTION_CLASS, "hover:text-danger")}
+                      >
+                        <UserMinus size={18} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </>
                 )}
 
-                <span
-                  className={cn(
-                    BADGE_CLASS,
-                    member.role === "OWNER"
-                      ? "bg-primary-subtle text-primary"
-                      : "bg-surface-subtle text-foreground-muted",
-                  )}
-                >
-                  {member.role === "OWNER" && (
-                    <Crown size={12} aria-hidden="true" />
-                  )}
-                  {ROLE_LABELS[member.role]}
-                </span>
+                <RoleBadge role={member.role} className="max-md:hidden" />
               </li>
             ))}
           </ul>
@@ -366,4 +381,87 @@ const INVITE_ACTIONS = [
 
 function Strong({ children }: { children: ReactNode }) {
   return <strong className="text-foreground">{children}</strong>;
+}
+
+function RoleBadge({
+  role,
+  className,
+}: {
+  role: keyof typeof ROLE_LABELS;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        BADGE_CLASS,
+        role === "OWNER"
+          ? "bg-primary-subtle text-primary"
+          : "bg-surface-subtle text-foreground-muted",
+        className,
+      )}
+    >
+      {role === "OWNER" && <Crown size={12} aria-hidden="true" />}
+      {ROLE_LABELS[role]}
+    </span>
+  );
+}
+
+/** Akce s členem na mobilu: jedna nabídka místo dvou ikon v řádku. */
+function MemberActionsMenu({
+  label,
+  disabled,
+  onTransfer,
+  onRemove,
+}: {
+  label: string;
+  disabled: boolean;
+  onTransfer: () => void;
+  onRemove: () => void;
+}) {
+  const actions = [
+    { text: "Předat vlastnictví", icon: Crown, onClick: onTransfer },
+    { text: "Odebrat z peněženky", icon: UserMinus, onClick: onRemove },
+  ];
+
+  return (
+    <InlinePicker
+      label={`Akce: ${label}`}
+      panelClassName="bg-surface-raised"
+      renderTrigger={(triggerProps) => (
+        <button
+          {...triggerProps}
+          type="button"
+          disabled={disabled}
+          aria-label={`Akce: ${label}`}
+          className={cn(ROW_ACTION_CLASS, "-mr-2 md:hidden")}
+        >
+          <Ellipsis size={20} aria-hidden="true" />
+        </button>
+      )}
+    >
+      {(close) =>
+        actions.map(({ text, icon: Icon, onClick }) => (
+          <button
+            key={text}
+            type="button"
+            onClick={() => {
+              close();
+              onClick();
+            }}
+            className={cn(
+              optionRowClassName(false, true),
+              "gap-3 hover:bg-surface-raised-hover",
+            )}
+          >
+            <Icon
+              size={18}
+              aria-hidden="true"
+              className="shrink-0 text-foreground-muted"
+            />
+            {text}
+          </button>
+        ))
+      }
+    </InlinePicker>
+  );
 }

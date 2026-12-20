@@ -59,10 +59,11 @@ const variants: Record<ButtonVariant, string> = {
     "hover:bg-surface-hover hover:text-foreground",
   ),
 
+  // Podklad jako karta v menu a pole – barva stránky byla moc tmavá.
   danger: cn(
     "w-full rounded-surface",
     "border border-border",
-    "bg-(--button-secondary-bg) text-danger",
+    "bg-surface-subtle text-danger",
     "hover:bg-danger-subtle",
   ),
 

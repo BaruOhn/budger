@@ -526,6 +526,15 @@ export default function Modal({
 
   const describedBy = ariaDescribedBy;
 
+  /*
+   * Na mobilu křížek jen opakoval úchyt: okno se zavře stažením dolů
+   * (19. 12. 2026). Pro čtečky a klávesnici v něm zůstává, jen není vidět
+   * – tažení by tam nenahradilo nic. Bez úchytu (ukládání) je vidět dál.
+   */
+  const closeButtonVisibility = canSwipeClose
+    ? "max-md:sr-only max-md:focus-within:not-sr-only"
+    : undefined;
+
   const closeButton = (
     <button
       type="button"
@@ -625,7 +634,9 @@ export default function Modal({
 
         {/* Bez standardní hlavičky stojí křížek v rohu okna. */}
         {showCloseButton && !title && (
-          <div className="absolute right-4 top-4 z-20">{closeButton}</div>
+          <div className={closeButtonVisibility}>
+            <div className="absolute right-4 top-4 z-20">{closeButton}</div>
+          </div>
         )}
 
         <div
@@ -715,8 +726,10 @@ export default function Modal({
                     </h2>
 
                     {showCloseButton && (
-                      <div className="absolute right-0 top-0">
-                        {closeButton}
+                      <div className={closeButtonVisibility}>
+                        <div className="absolute right-0 top-0">
+                          {closeButton}
+                        </div>
                       </div>
                     )}
                   </div>

@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronRight } from "lucide-react";
 
 import { formatDateOnlyLabel } from "@/lib/dateLabel";
 import { localDateToDateOnly } from "@/lib/dateOnly";
@@ -56,6 +56,8 @@ export default function HeaderDatePicker({
       >
         <CalendarDays size={16} aria-hidden="true" className="shrink-0" />
         {text}
+        {/* Stejná šipka jako u dlaždic, které otevírají dílčí pohled. */}
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
       </button>
 
       {error && (

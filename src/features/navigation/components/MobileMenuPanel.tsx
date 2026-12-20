@@ -76,104 +76,109 @@ export function MobileMenuPanel({
       role="dialog"
       aria-modal="true"
       aria-labelledby="mobile-menu-title"
-      className={cn(
-        "fixed inset-0 z-50 flex flex-col gap-6 md:hidden",
-        // Podklad jako sidebar – menu je jeho mobilní podoba.
-        "overflow-y-auto overflow-x-hidden bg-surface px-4 pt-5",
-        "pb-[calc(1.5rem+env(safe-area-inset-bottom))]",
-      )}
+      className={cn("fixed inset-0 z-50 flex flex-col bg-surface md:hidden")}
     >
-      <header className="flex shrink-0 items-center justify-between gap-3">
-        <h2 id="mobile-menu-title" className={TEXT.title}>
-          Menu
-        </h2>
+      {/* Obsah se posouvá, Odhlásit se zůstává u spodního okraje. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden px-4 pb-4 pt-5">
+        <header className="flex shrink-0 items-center justify-between gap-3">
+          <h2 id="mobile-menu-title" className={TEXT.title}>
+            Menu
+          </h2>
 
-        {/* Stejné zavírací tlačítko jako v hlavičce oken. */}
-        <button
-          ref={closeButtonRef}
-          type="button"
+          {/* Stejné zavírací tlačítko jako v hlavičce oken. */}
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Zavřít menu"
+            className="flex size-10 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+
+        {/* Karta profilu – celá otevře profil, tužka ukazuje úpravu. */}
+        <Link
+          href="/profil"
           onClick={onClose}
-          aria-label="Zavřít menu"
-          className="flex size-10 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          aria-label={`Profil: ${displayName}`}
+          className="relative flex shrink-0 items-center gap-4 rounded-surface bg-surface-subtle p-5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <X size={20} aria-hidden="true" />
-        </button>
-      </header>
+          <UserAvatar
+            decorative
+            size="lg"
+            name={user.name}
+            email={user.email}
+            colors={user.avatarColors}
+          />
 
-      {/* Karta profilu – celá otevře profil, tužka ukazuje úpravu. */}
-      <Link
-        href="/profil"
-        onClick={onClose}
-        aria-label={`Profil: ${displayName}`}
-        className="relative flex shrink-0 items-center gap-4 rounded-surface bg-surface-subtle p-5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-      >
-        <UserAvatar
-          decorative
-          size="lg"
-          name={user.name}
-          email={user.email}
-          colors={user.avatarColors}
-        />
+          <span className="min-w-0 flex-1 pr-8">
+            <span
+              className={cn(TEXT.heading, "block truncate text-foreground")}
+            >
+              {displayName}
+            </span>
 
-        <span className="min-w-0 flex-1 pr-8">
-          <span className={cn(TEXT.heading, "block truncate text-foreground")}>
-            {displayName}
+            {user.email && user.email !== displayName && (
+              <span
+                className={cn(
+                  TEXT.text,
+                  "block truncate text-foreground-muted",
+                )}
+              >
+                {user.email}
+              </span>
+            )}
           </span>
 
-          {user.email && user.email !== displayName && (
-            <span
-              className={cn(TEXT.text, "block truncate text-foreground-muted")}
-            >
-              {user.email}
-            </span>
-          )}
-        </span>
-
-        <Pencil
-          size={18}
-          aria-hidden="true"
-          className="absolute right-5 top-5 text-foreground-muted"
-        />
-      </Link>
-
-      <MenuSection title="Peněženka">
-        <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
-      </MenuSection>
-
-      <MenuSection title="Nastavení">
-        <MenuList>
-          <MenuRow
-            icon={SETTINGS_NAV_ITEM.icon}
-            label={SETTINGS_NAV_ITEM.name}
-            href={hrefFor(SETTINGS_NAV_ITEM)}
-            isActive={isActive(SETTINGS_NAV_ITEM)}
-            onNavigate={onClose}
+          <Pencil
+            size={18}
+            aria-hidden="true"
+            className="absolute right-5 top-5 text-foreground-muted"
           />
+        </Link>
 
-          {/* Motiv se přepne hned, menu zůstane otevřené. */}
-          <MenuRow
-            icon={theme.current.icon}
-            label="Motiv"
-            value={theme.current.label}
-            ariaLabel={theme.label}
-            onClick={theme.cycle}
-          />
+        <MenuSection title="Peněženka">
+          <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
+        </MenuSection>
 
-          <MenuRow icon={Info} label="O aplikaci" onClick={showAbout} />
-        </MenuList>
-      </MenuSection>
+        <MenuSection title="Nastavení">
+          <MenuList>
+            <MenuRow
+              icon={SETTINGS_NAV_ITEM.icon}
+              label={SETTINGS_NAV_ITEM.name}
+              href={hrefFor(SETTINGS_NAV_ITEM)}
+              isActive={isActive(SETTINGS_NAV_ITEM)}
+              onNavigate={onClose}
+            />
 
-      <Button
-        type="button"
-        variant="danger"
-        className="shrink-0 gap-2"
-        onClick={() => signOut({ callbackUrl: "/login", redirect: true })}
-      >
-        <LogOut size={18} aria-hidden="true" />
-        Odhlásit se
-      </Button>
+            {/* Motiv se přepne hned, menu zůstane otevřené. */}
+            <MenuRow
+              icon={theme.current.icon}
+              label="Motiv"
+              value={theme.current.label}
+              ariaLabel={theme.label}
+              onClick={theme.cycle}
+            />
 
-      <SolarIconsAttribution compact className="mt-auto px-2 text-center" />
+            <MenuRow icon={Info} label="O aplikaci" onClick={showAbout} />
+          </MenuList>
+        </MenuSection>
+
+        <SolarIconsAttribution compact className="mt-auto px-2 text-center" />
+      </div>
+
+      <div className="shrink-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2">
+        <Button
+          type="button"
+          variant="danger"
+          className="gap-2"
+          onClick={() => signOut({ callbackUrl: "/login", redirect: true })}
+        >
+          <LogOut size={18} aria-hidden="true" />
+          Odhlásit se
+        </Button>
+      </div>
     </div>
   );
 }

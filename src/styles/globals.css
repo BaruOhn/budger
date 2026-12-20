@@ -66,11 +66,18 @@
 /*
  * Seznam nebo karta, která sahá k pravému okraji stránky: zaoblená jen
  * vlevo. Na velkém monitoru, kde obsah končí před okrajem (`AppShell`),
- * se zaoblí i vpravo.
+ * se zaoblí i vpravo. Na mobilu je to běžná karta odsazená z obou stran
+ * (19. 12. 2026) – plátno pod hlavičkou má tam zaoblené oba rohy a karta
+ * přes pravý okraj se s ním bila.
  */
 @utility rounded-bleed {
   border-top-left-radius: var(--radius-surface);
   border-bottom-left-radius: var(--radius-surface);
+
+  @media (width < 48rem) {
+    margin-right: 1rem;
+    border-radius: var(--radius-surface);
+  }
 
   @container main (width >= 90rem) {
     border-top-right-radius: var(--radius-surface);

@@ -104,6 +104,10 @@ interface TransactionsChartCardProps {
  */
 const LEGEND_COLUMN_MAX_ITEMS = 6;
 
+// Legenda je drobný popisek (`caption`), název a částka v ní důraz. Na
+// mobilu se tak vedle sebe vejdou i dvě položky.
+const LEGEND_TEXT_CLASS = cn(TEXT.caption, "font-bold text-foreground");
+
 const EMPTY_DESCRIPTION: Record<ChartType, string> = {
   expense: "V tomto výběru nejsou žádné výdaje.",
   income: "V tomto výběru nejsou žádné příjmy.",
@@ -238,6 +242,8 @@ export default function TransactionsChartCard({
             <ul
               className={cn(
                 "flex flex-wrap justify-center gap-1 @2xl:justify-start",
+                // Na mobilu do okrajů karty, aby se vešly i dvě vedle sebe.
+                "max-md:-mx-3 max-md:gap-x-0",
                 legend.length <= LEGEND_COLUMN_MAX_ITEMS &&
                   "@2xl:flex-col @2xl:items-start",
               )}
@@ -254,7 +260,7 @@ export default function TransactionsChartCard({
                        * ani na celý řádek, zalomí se za slovem názvu
                        * a částka s podílem pokračují pod ním.
                        */
-                      "block max-w-full break-words rounded-inner px-2.5 py-1.5 text-left transition-colors",
+                      "block max-w-full break-words rounded-inner px-2.5 py-1.5 text-left transition-colors max-md:px-1.5",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                       item.selected
                         ? "bg-primary-subtle"
@@ -264,17 +270,15 @@ export default function TransactionsChartCard({
                   >
                     <span
                       aria-hidden="true"
-                      className="mr-2 inline-block size-3 rounded-full align-[-0.0625rem]"
+                      className="mr-2 inline-block size-3 rounded-full align-[-0.0625rem] max-md:mr-1.5 max-md:size-2.5"
                       style={{ backgroundColor: displayColor(item.color) }}
                     />
                     {/* Dlouhý název se zalomí, nezkrátí na „…“ (FE-1). */}
-                    <span className={cn(TEXT.strong, "text-foreground")}>
-                      {item.label}
-                    </span>{" "}
+                    <span className={LEGEND_TEXT_CLASS}>{item.label}</span>{" "}
                     <span
                       className={cn(
-                        TEXT.strong,
-                        "ml-1 whitespace-nowrap text-foreground",
+                        LEGEND_TEXT_CLASS,
+                        "ml-1 whitespace-nowrap max-md:ml-0",
                       )}
                     >
                       {item.amountLabel}

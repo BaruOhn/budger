@@ -51,7 +51,7 @@ export default function BudgetListItem({
        * u pravého kraje se s nimi bila. Od tabletu sahá k okraji jako
        * ostatní seznamy (pravidlo T1).
        */
-      className="group relative overflow-hidden max-md:mr-4 max-md:rounded-r-surface"
+      className="group relative overflow-hidden"
     >
       <div className="flex flex-col gap-4 px-5 py-6 md:px-8">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">

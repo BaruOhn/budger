@@ -1,13 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { ChevronDown, Tag } from "lucide-react";
 
 import { TEXT } from "@/components/ui/typography";
 import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
-import { displayColorWithAlpha } from "@/lib/displayColor";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -98,28 +96,13 @@ export function CategoryPicker({
             "disabled:cursor-not-allowed disabled:opacity-60",
             /*
              * Chybějící kategorie: pole o stupeň sytější než teplý podklad
-             * řádku, aby s ním nesplývalo. Zvolená kategorie má podklad
-             * ve své barvě (průhlednost jako u ikony cíle spoření) – je to
-             * hlavní prvek řádku a tlačítko výběru se tak liší od šedého
-             * pole částky.
+             * řádku, aby s ním nesplývalo. Jinak stejný šedý podklad jako
+             * tlačítko Štítek vedle (19. 12. 2026); barvu nese ikona.
              */
             missing
               ? "bg-attention-field text-attention-strong hover:bg-attention-field-hover"
-              : selected
-                ? "bg-(--category-bg) text-foreground hover:bg-(--category-bg-hover)"
-                : "bg-surface-subtle text-foreground hover:bg-surface-hover",
+              : "bg-surface-subtle text-foreground hover:bg-surface-hover",
           )}
-          style={
-            selected && !missing
-              ? ({
-                  "--category-bg": displayColorWithAlpha(selected.color, 16),
-                  "--category-bg-hover": displayColorWithAlpha(
-                    selected.color,
-                    26,
-                  ),
-                } as CSSProperties)
-              : undefined
-          }
         >
           {selected ? (
             <CategoryIcon
