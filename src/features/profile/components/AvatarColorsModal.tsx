@@ -38,7 +38,7 @@ export default function AvatarColorsModal({
   onSaved,
 }: {
   name: string | null;
-  email: string | null;
+  email: string;
   savedColors: AvatarColors | null;
   onClose: () => void;
   onSaved: (colors: AvatarColors | null) => void;

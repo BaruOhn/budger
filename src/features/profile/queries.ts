@@ -41,7 +41,7 @@ export async function getUserProfile(): Promise<UserProfileData> {
   return {
     firstName: user.firstName ?? "",
     lastName: user.lastName ?? "",
-    email: user.email ?? "",
+    email: user.email,
     memberSince: user.createdAt.toISOString(),
     avatarColors: toAvatarColors(user.avatarColor, user.avatarTextColor),
     sharedOwnedWalletNames: sharedOwnedWallets.map((wallet) => wallet.name),

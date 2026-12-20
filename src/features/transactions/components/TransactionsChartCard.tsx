@@ -342,7 +342,7 @@ export default function TransactionsChartCard({
               {members.map(({ author, count }) => (
                 <FilterChip
                   key={author.userId}
-                  label={author.name ?? author.email ?? "Člen peněženky"}
+                  label={author.name ?? author.email}
                   count={count}
                   active={filters.authorIds.includes(author.userId)}
                   onClick={() => onToggleMember(author.userId)}

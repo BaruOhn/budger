@@ -46,8 +46,7 @@ const ROW_ACTION_CLASS = cn(
   "disabled:cursor-not-allowed disabled:opacity-40",
 );
 
-const memberLabel = (member: WalletMemberView) =>
-  member.name ?? member.email ?? "Uživatel";
+const memberLabel = (member: WalletMemberView) => member.name ?? member.email;
 
 /**
  * Záložka Nastavení › Členové (NEW-8 S2b, rozhodnutí 31): kdo má do

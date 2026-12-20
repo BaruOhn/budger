@@ -14,7 +14,7 @@ export interface RecordAuthor {
   // ID autora – podle něj filtr podle člena (NEW-8 S6).
   userId: string;
   name: string | null;
-  email: string | null;
+  email: string;
   avatarColors: AvatarColors | null;
 }
 
@@ -34,7 +34,7 @@ type AuthorRow = {
   id: string;
   firstName: string | null;
   lastName: string | null;
-  email: string | null;
+  email: string;
   avatarColor: string | null;
   avatarTextColor: string | null;
 };

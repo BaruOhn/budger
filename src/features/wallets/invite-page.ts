@@ -21,7 +21,7 @@ export type InvitePageData =
       walletName: string;
       inviter: {
         name: string | null;
-        email: string | null;
+        email: string;
         avatarColors: AvatarColors | null;
       };
       alreadyMember: boolean;

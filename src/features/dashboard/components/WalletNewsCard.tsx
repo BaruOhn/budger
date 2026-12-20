@@ -128,7 +128,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
 
         <span className="min-w-0 flex-1">
           <span className={cn(TEXT.strong, "block break-words")}>
-            {author.name ?? author.email ?? "Člen peněženky"}
+            {author.name ?? author.email}
           </span>
 
           <span className={cn(TEXT.caption, "block")}>{member.text}</span>

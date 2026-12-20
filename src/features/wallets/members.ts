@@ -13,7 +13,7 @@ export interface WalletMemberView {
 
   // Celé jméno, nebo null – pak se ukáže e-mail.
   name: string | null;
-  email: string | null;
+  email: string;
   avatarColors: AvatarColors | null;
   role: WalletRole;
   joinedAt: string;

@@ -24,7 +24,7 @@ export default function AuthorBadge({
     return children;
   }
 
-  const authorName = author.name ?? author.email ?? "neznámý člen";
+  const authorName = author.name ?? author.email;
 
   return (
     <span

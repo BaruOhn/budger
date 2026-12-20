@@ -109,7 +109,7 @@ export default function InviteAcceptCard({
                 )}
               >
                 <strong className="text-foreground">
-                  {data.inviter.name ?? data.inviter.email ?? "Někdo"}
+                  {data.inviter.name ?? data.inviter.email}
                 </strong>{" "}
                 tě zve do peněženky{" "}
                 <strong className="text-foreground">{data.walletName}</strong>.

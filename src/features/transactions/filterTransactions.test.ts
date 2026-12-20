@@ -248,7 +248,7 @@ test("filtr podle člena: jen záznamy vybraných autorů, bez autora ne", () =>
   const author = (userId: string) => ({
     userId,
     name: userId,
-    email: null,
+    email: `${userId}@example.test`,
     avatarColors: null,
   });
 
@@ -299,7 +299,12 @@ test("člen bez pohybů ve vybraném cíli ho odznačí", () => {
 
   const olgaDeposit: TransactionItem = {
     ...holidayDeposit,
-    author: { userId: "olga", name: "Olga", email: null, avatarColors: null },
+    author: {
+      userId: "olga",
+      name: "Olga",
+      email: "olga@example.test",
+      avatarColors: null,
+    },
   };
 
   assert.deepEqual(

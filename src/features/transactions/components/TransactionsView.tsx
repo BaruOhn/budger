@@ -172,8 +172,8 @@ export default function TransactionsView({
           count: monthAuthors.get(author.userId)?.count ?? 0,
         }))
         .sort((a, b) =>
-          (a.author.name ?? a.author.email ?? "").localeCompare(
-            b.author.name ?? b.author.email ?? "",
+          (a.author.name ?? a.author.email).localeCompare(
+            b.author.name ?? b.author.email,
             "cs",
           ),
         ),
