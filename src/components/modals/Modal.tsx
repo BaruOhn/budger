@@ -1,7 +1,13 @@
 "use client";
 
 import type { PointerEvent, ReactNode, Ref } from "react";
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
@@ -394,6 +400,31 @@ export default function Modal({
   }, [isOpen, modalId]);
 
   /*
+   * Dílčí pohled (výběr kategorie, opakování…) se kreslí do stejné
+   * posouvané plochy místo formuláře. Posunutí formuláře se proto průběžně
+   * ukládá a po návratu obnoví (20. 12. 2026) – dřív formulář skočil vždy
+   * nahoru. Dílčí pohled začíná nahoře. `useLayoutEffect` proběhne ještě
+   * před vykreslením, takže formulář neproblikne v jiné poloze.
+   */
+  const isSubView = onBack !== undefined;
+
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const formScrollTopRef = useRef(0);
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      formScrollTopRef.current = 0;
+    }
+  }, [isOpen]);
+
+  useLayoutEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = isSubView ? 0 : formScrollTopRef.current;
+    }
+  }, [isSubView]);
+
+  /*
    * Zavření potažením dolů na mobilu (15. 12. 2026): okno je tam spodní
    * list s úchytem nahoře. Táhne se za úchyt a hlavičku (obsah se
    * posouvá, tažení by se s ním pletlo). Pustí-li uživatel okno po
@@ -746,6 +777,12 @@ export default function Modal({
           )}
 
           <div
+            ref={contentRef}
+            onScroll={(event) => {
+              if (!isSubView) {
+                formScrollTopRef.current = event.currentTarget.scrollTop;
+              }
+            }}
             className={cn(
               "min-h-0 min-w-0 flex-1",
               "-mx-1 px-1 py-1",

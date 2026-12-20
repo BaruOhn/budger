@@ -19,6 +19,10 @@ const PANEL_WIDTH = 272;
 const PANEL_MAX_HEIGHT = 360;
 const GAP = 8;
 
+// Pod tlačítkem musí zbýt aspoň tolik, jinak se nabídka otevře nahoru,
+// je-li tam víc místa (pár řádků seznamu, pole Hledat a Hotovo).
+const MIN_SPACE_BELOW = 280;
+
 interface TriggerProps {
   id: string;
   ref: RefObject<HTMLButtonElement | null>;
@@ -115,7 +119,7 @@ export default function InlinePicker({
 
       const spaceAbove = rect.top - GAP * 2;
 
-      const openUp = spaceBelow < 200 && spaceAbove > spaceBelow;
+      const openUp = spaceBelow < MIN_SPACE_BELOW && spaceAbove > spaceBelow;
 
       const maxHeight = Math.min(
         PANEL_MAX_HEIGHT,
@@ -147,6 +151,18 @@ export default function InlinePicker({
 
     // Posun stránky by nabídku od tlačítka odtrhl – zavře se.
     const handleScroll = (event: Event) => {
+      /*
+       * Klávesnice telefonu po klepnutí do pole Hledat v nabídce stránku
+       * sama posune – to nabídku zavřít nesmí.
+       */
+      if (
+        event.target === document &&
+        document.activeElement instanceof HTMLInputElement &&
+        panelRef.current?.contains(document.activeElement)
+      ) {
+        return;
+      }
+
       if (!panelRef.current?.contains(event.target as Node)) {
         setIsOpen(false);
       }

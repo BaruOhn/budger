@@ -100,23 +100,27 @@ export function CompactTagPicker({
         )}
       >
         {(close) => (
-          <div className="space-y-3 p-2">
+          <div>
             <TagOptionList
+              compact
               tags={tags.map((tag) => ({ ...tag, archived: false }))}
               selectedIds={selectedTagIds}
               onToggle={onToggle}
             />
 
-            <button
-              type="button"
-              onClick={close}
-              className={cn(
-                TEXT.strong,
-                "w-full rounded-full bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover",
-              )}
-            >
-              Hotovo
-            </button>
+            {/* Zůstává u spodního okraje i při dlouhém seznamu. */}
+            <div className="sticky -bottom-2 -mx-2 -mb-2 bg-surface p-2">
+              <button
+                type="button"
+                onClick={close}
+                className={cn(
+                  TEXT.strong,
+                  "w-full rounded-full bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover",
+                )}
+              >
+                Hotovo
+              </button>
+            </div>
           </div>
         )}
       </InlinePicker>

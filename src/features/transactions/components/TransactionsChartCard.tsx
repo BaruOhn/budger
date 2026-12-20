@@ -21,7 +21,7 @@ import type { ChartType, TransactionFilters } from "../filterTransactions";
 import { FilterChip } from "@/components/ui/FilterChip";
 import UserAvatar from "@/components/ui/UserAvatar";
 import type { RecordAuthor } from "@/lib/recordAuthor";
-import TagOptionList from "@/features/tags/components/TagOptionList";
+import TagFilterList from "@/features/tags/components/TagFilterList";
 
 import CategoryTrendChart from "./CategoryTrendChart";
 import { TEXT } from "@/components/ui/typography";
@@ -295,13 +295,12 @@ export default function TransactionsChartCard({
 
             {/*
              * Štítky hned pod legendou – s kategoriemi souvisí víc než
-             * s ostatními filtry. Stejné štítky a výběr jako v oknech
-             * transakcí.
+             * s ostatními filtry.
              */}
             {tags.length > 0 && (
               <div className="flex justify-center px-2.5 @2xl:justify-start">
-                <TagOptionList
-                  tags={tags.map((tag) => ({ ...tag, archived: false }))}
+                <TagFilterList
+                  tags={tags}
                   selectedIds={filters.tagIds}
                   onToggle={onToggleTag}
                 />
