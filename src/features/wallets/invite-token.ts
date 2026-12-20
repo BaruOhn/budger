@@ -80,7 +80,7 @@ export function getInviteStatus(
 export function buildInviteUrl(
   inviteId: string,
   key: string,
-  baseUrl = process.env.AUTH_URL ?? "http://localhost:3000",
+  baseUrl = process.env.AUTH_URL || "http://localhost:3000",
 ): string {
   const url = new URL(`/pozvanka/${encodeURIComponent(inviteId)}`, baseUrl);
 

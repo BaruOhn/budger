@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:recurrence": "tsx --test src/features/recurring-transactions/recurrence.test.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

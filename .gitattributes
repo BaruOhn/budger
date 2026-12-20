@@ -1,0 +1,3 @@
+# Skripty do Linuxového kontejneru musí mít konce řádků LF. Git je ve
+# Windows při klonování jinak převede na CRLF a kontejner nenaběhne.
+*.sh text eol=lf

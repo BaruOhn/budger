@@ -8,26 +8,44 @@ import {
 } from "../passwordReset";
 
 /*
- * Odesílání je volitelné: bez SMTP_HOST (např. Docker distribuce bez
- * e-mailového serveru) se odkaz místo odeslání vypíše do logu serveru,
- * aby šla obnova hesla vyzkoušet. S nastaveným SMTP se nikdy nevypisuje.
+ * Odesílání je volitelné. V Docker Compose se bez vlastního SMTP_HOST
+ * použije testovací schránka Mailpit; mimo Docker zůstane obnova hesla
+ * vypnutá. Odkaz se nikdy nevypisuje do logu – kdo by log četl, mohl by
+ * změnit heslo cizího účtu (CWE-532).
  */
 const smtpHost = process.env.SMTP_HOST;
+
+const smtpPort = Number(process.env.SMTP_PORT) || 587;
+
+const smtpUser = process.env.SMTP_USER;
 
 const transporter = smtpHost
   ? nodemailer.createTransport({
       host: smtpHost,
-      port: Number(process.env.SMTP_PORT),
-      secure: false,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      port: smtpPort,
+
+      // Port 465 šifruje od začátku, ostatní přejdou na TLS samy.
+      secure: smtpPort === 465,
+
+      // Server bez přihlášení (Mailpit) by prázdné údaje odmítl.
+      auth: smtpUser
+        ? { user: smtpUser, pass: process.env.SMTP_PASS }
+        : undefined,
     })
   : null;
+
+const DEFAULT_MAIL_FROM = "Budger <budger@localhost>";
+
+/** Jde odesílat e-maily? Bez serveru obnova hesla rovnou řekne, že nejde. */
+export function isMailConfigured(): boolean {
+  return transporter !== null;
+}
 
 function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
   // AUTH_URL je veřejná adresa aplikace, stejná jakou používá Auth.js.
   const url = new URL(
     "/reset-password",
-    process.env.AUTH_URL ?? "http://localhost:3000",
+    process.env.AUTH_URL || "http://localhost:3000",
   );
 
   url.searchParams.set("id", id);
@@ -70,18 +88,14 @@ export async function sendPasswordResetEmail(
   email: string,
   link: PasswordResetLink,
 ) {
-  const resetLink = buildPasswordResetUrl(link);
-
   if (!transporter) {
-    console.info(
-      `[PASSWORD_RESET] SMTP is not configured, reset link for ${email}: ${resetLink}`,
-    );
-
-    return;
+    throw new Error("SMTP is not configured.");
   }
 
+  const resetLink = buildPasswordResetUrl(link);
+
   await transporter.sendMail({
-    from: process.env.MAIL_FROM || process.env.SMTP_USER,
+    from: process.env.MAIL_FROM || smtpUser || DEFAULT_MAIL_FROM,
     to: email,
     subject: "Obnova zapomenutého hesla",
     html: buildPasswordResetHtml(resetLink),

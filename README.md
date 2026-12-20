@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Budger
 
-## Getting Started
+Webová aplikace pro správu osobních financí. Vznikla jako diplomová práce na Univerzitě Palackého v Olomouci.
 
-First, run the development server:
+Budger eviduje příjmy a výdaje, hlídá rozpočty, sleduje spoření a s pomocí maskota jezevce vysvětluje základy hospodaření s penězi.
+
+- **Transakce** – ruční zápis i import výpisu z banky (Air Bank, Česká spořitelna, ČSOB, univerzální CSV) s návrhem kategorií a štítků
+- **Rozpočty** – měsíční limity celkem i po kategoriích, převod do dalšího měsíce
+- **Spoření** – cíle, pravidelné vklady a odhad, kdy se cíl splní
+- **Pravidelné platby** – nájem, předplatné nebo výplata se zapisují samy
+- **Historie** – porovnání let, měsíců a kategorií
+- **Sdílené peněženky** – pozvání dalších členů QR kódem
+- **Průvodce a tipy** – základy hospodaření podle webu ČNB Peníze na útěku
+- **Asistent** – odpovědi nad vlastními daty (volitelné, potřebuje jazykový model)
+
+## Rychlé spuštění
+
+Potřebuješ [Docker](https://docs.docker.com/get-started/get-docker/) s Docker Compose 2.24 nebo novějším a připojení k internetu pro první sestavení. Nic dalšího se neinstaluje ani nenastavuje.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/BaruOhn/badger.git
+cd badger
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+První sestavení trvá několik minut. Až se u služby `app` objeví `Ready`, otevři:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Co                 | Adresa                  |
+| ------------------ | ----------------------- |
+| Aplikace           | <http://localhost:3000> |
+| Testovací schránka | <http://localhost:8025> |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Demo účet
 
-## Learn More
+Při prvním spuštění se vytvoří účet s ukázkovými daty:
 
-To learn more about Next.js, take a look at the following resources:
+| E-mail           | Heslo        |
+| ---------------- | ------------ |
+| `test@budger.cz` | `Test123456` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Obnova hesla bez poštovního serveru
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+E-maily aplikace zachytí testovací schránka [Mailpit](https://mailpit.axllent.org/), nikam se neodesílají. Zadej na přihlášení **Nepamatuješ si heslo?** a e-mail s odkazem otevři na <http://localhost:8025>.
 
-## Deploy on Vercel
+## Nastavení
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Všechny hodnoty jsou nepovinné. Kdo chce něco změnit, zkopíruje vzor a upraví ho; význam každé proměnné je popsaný přímo v něm.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cp .env.example .env
+```
+
+| Proměnné                                | K čemu jsou                           | Bez nastavení                       |
+| --------------------------------------- | ------------------------------------- | ----------------------------------- |
+| `APP_PORT`, `AUTH_URL`                  | port a veřejná adresa aplikace        | `http://localhost:3000`             |
+| `AUTH_SECRET`                           | klíč, kterým se podepisuje přihlášení | vygeneruje se při prvním spuštění   |
+| `POSTGRES_*`                            | přihlášení k databázi a její port     | `budger` / `budger`, port 5433      |
+| `DEMO_SEED`, `DEMO_USER_*`              | demo účet                             | vytvoří se                          |
+| `SMTP_*`, `MAIL_FROM`                   | odesílání e-mailů                     | testovací schránka Mailpit          |
+| `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | jazykový model asistenta              | asistent je vypnutý, zbytek funguje |
+
+### Asistent
+
+Asistent funguje s každou službou, která nabízí rozhraní OpenAI Chat Completions – s modelem na vlastním počítači i s placeným poskytovatelem. Příklad s [Ollamou](https://ollama.com/) na stejném počítači:
+
+```bash
+ollama pull gemma3:4b
+```
+
+Do `.env` přidej:
+
+```ini
+AI_BASE_URL=http://host.docker.internal:11434/v1
+AI_MODEL=gemma3:4b
+```
+
+Na Linuxu musí Ollama naslouchat i mimo `localhost` (proměnná `OLLAMA_HOST=0.0.0.0`).
+
+Modelu se s otázkou posílá souhrn peněženky: součty, rozpočty, cíle, pravidelné platby a opakované poznámky výdajů. U externího poskytovatele tato data opouštějí tvůj počítač.
+
+
+## Použité zdroje a licence
+
+- **Ikony kategorií** – [Solar Icons](https://solar-icons.vercel.app/) od 480 Design, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), barvy upraveny podle palety aplikace.
+- **Ikony rozhraní** – [Lucide](https://lucide.dev/), licence ISC.
+- **Písmo** – [Nunito](https://fonts.google.com/specimen/Nunito), SIL Open Font License.
+- **Tipy a průvodci** – vlastní texty podle webu [Peníze na útěku](https://www.penizenauteku.cz/), který provozuje Česká národní banka.

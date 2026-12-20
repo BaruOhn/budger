@@ -133,6 +133,13 @@ function timestampDaysAgo(days) {
 }
 
 async function main() {
+  // Na veřejném serveru účet se známým heslem být nesmí (viz README).
+  if (process.env.DEMO_SEED && !isEnabled(process.env.DEMO_SEED)) {
+    console.log("Demo account is turned off (DEMO_SEED). Seed skipped.");
+
+    return;
+  }
+
   const email = process.env.DEMO_USER_EMAIL || "test@budger.cz";
 
   const rawPassword = process.env.DEMO_USER_PASSWORD || "Test123456";

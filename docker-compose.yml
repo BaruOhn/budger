@@ -1,7 +1,15 @@
+# Aplikace se spustí bez nastavování příkazem `docker compose up`.
+# Všechny hodnoty mají výchozí podobu; změnit je jde v souboru .env
+# (vzor je v .env.example), který je nepovinný.
+
 # Uvnitř Docker sítě je databáze dostupná jako "database:5432".
 # Přepisuje DATABASE_URL z .env, která míří na localhost pro lokální vývoj.
 x-database-url: &database-url
-  DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}?schema=public
+  DATABASE_URL: postgresql://${POSTGRES_USER:-budger}:${POSTGRES_PASSWORD:-budger}@database:5432/${POSTGRES_DB:-budger}?schema=public
+
+x-env-file: &env-file
+  - path: .env
+    required: false
 
 services:
   database:
@@ -9,9 +17,9 @@ services:
     container_name: budger_database
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-budger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-budger}
+      POSTGRES_DB: ${POSTGRES_DB:-budger}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
@@ -22,12 +30,25 @@ services:
       timeout: 5s
       retries: 10
 
+  # Testovací poštovní schránka: zachytí e-maily aplikace (obnova hesla)
+  # a ukáže je na http://localhost:8025, nikam je neodesílá. Použije se,
+  # dokud v .env není SMTP_HOST. Přístupná jen z tohoto počítače – odkazy
+  # v e-mailech umožňují změnit heslo.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    environment:
+      MP_SMTP_BIND_ADDR: 0.0.0.0:587
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+      # Pro aplikaci spuštěnou mimo Docker (npm run dev).
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:587"
+
   migrate:
     build:
       context: .
       target: migrator
-    env_file:
-      - .env
+    env_file: *env-file
     environment: *database-url
     depends_on:
       database:
@@ -38,8 +59,7 @@ services:
     build:
       context: .
       target: seed
-    env_file:
-      - .env
+    env_file: *env-file
     environment: *database-url
     depends_on:
       database:
@@ -53,11 +73,20 @@ services:
       context: .
       target: runner
     restart: unless-stopped
-    env_file:
-      - .env
-    environment: *database-url
+    env_file: *env-file
+    environment:
+      <<: *database-url
+      AUTH_URL: ${AUTH_URL:-http://localhost:${APP_PORT:-3000}}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-587}
     ports:
       - "${APP_PORT:-3000}:3000"
+    volumes:
+      - app_data:/app/data
+    # Jazykový model spuštěný na tomto počítači (na Linuxu se jinak
+    # jméno host.docker.internal nepřeloží).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       database:
         condition: service_healthy
@@ -80,3 +109,5 @@ services:
 
 volumes:
   postgres_data:
+  # Vygenerovaný AUTH_SECRET (docker/entrypoint.sh).
+  app_data:

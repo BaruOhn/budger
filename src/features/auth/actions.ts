@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { sendPasswordResetEmail } from "./utils/mail";
+import { isMailConfigured, sendPasswordResetEmail } from "./utils/mail";
 import {
   createPasswordResetToken,
   findValidPasswordResetToken,
@@ -71,6 +71,13 @@ const INVALID_RESET_LINK_MESSAGE =
  */
 export async function requestPasswordReset(formData: FormData) {
   return runAction(async () => {
+    // Stejně pro každý e-mail, takže neprozradí, zda je registrovaný.
+    if (!isMailConfigured()) {
+      throw new ActionError(
+        "Obnova hesla teď nefunguje, odesílání e-mailů není nastavené. Obrať se na správce aplikace.",
+      );
+    }
+
     const email = parseEmail(formData.get("email"));
 
     await enforceIpRateLimit("passwordResetPerIp");
