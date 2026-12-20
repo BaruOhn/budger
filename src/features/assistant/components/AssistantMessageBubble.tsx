@@ -120,6 +120,8 @@ export default function AssistantMessageBubble({
         className={cn(
           TEXT.text,
           "ml-auto max-w-[85%] rounded-surface rounded-br-small px-5 py-4",
+          // Dlouhá adresa nebo slovo bez mezer se zalomí, nepřeteče z bubliny.
+          "break-words",
           "bg-primary leading-relaxed text-primary-foreground",
         )}
       >
@@ -135,6 +137,7 @@ export default function AssistantMessageBubble({
       className={cn(
         TEXT.text,
         "mr-auto max-w-[85%] rounded-surface rounded-bl-small px-5 py-4 md:px-6 md:py-5",
+        "break-words",
         "bg-surface leading-relaxed text-foreground",
       )}
     >

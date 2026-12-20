@@ -546,8 +546,9 @@ export default function AssistantClientPage({
               <span
                 className={cn(
                   TEXT.strong,
-                  // Na mobilu se vedle akcí nevejde (název je i v Historii).
-                  "min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-foreground-muted max-md:hidden",
+                  // Na mobilu a tabletu se vedle akcí nevejde, zbylo by
+                  // z něj pár písmen (název je i v Historii).
+                  "min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-foreground-muted max-lg:hidden",
                 )}
               >
                 {activeConversationTitle}
