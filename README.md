@@ -78,7 +78,6 @@ Na Linuxu musí Ollama naslouchat i mimo `localhost` (proměnná `OLLAMA_HOST=0.
 
 Modelu se s otázkou posílá souhrn peněženky: součty, rozpočty, cíle, pravidelné platby a opakované poznámky výdajů. U externího poskytovatele tato data opouštějí tvůj počítač.
 
-
 ## Použité zdroje a licence
 
 - **Ikony kategorií** – [Solar Icons](https://solar-icons.vercel.app/) od 480 Design, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), barvy upraveny podle palety aplikace.
