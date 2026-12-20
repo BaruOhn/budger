@@ -96,7 +96,7 @@ export default function WalletInviteModal({
           {state.message}
         </InlineAlert>
       ) : (
-        <div className="flex flex-col items-center gap-5 text-center">
+        <div className="flex flex-col items-center gap-4 text-center">
           <p className={cn(TEXT.text, "text-foreground-muted")}>
             Ukaž QR kód nebo pošli odkaz člověku, se kterým chceš sdílet
             peněženku <strong className="text-foreground">{walletName}</strong>.
@@ -134,6 +134,13 @@ export default function WalletInviteModal({
 
           {state.kind === "ready" && (
             <>
+              {/* QR kód a odkaz jsou dvě možnosti, ne dva kroky po sobě. */}
+              <div className="flex w-full items-center gap-3">
+                <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                <span className={TEXT.caption}>nebo</span>
+                <span aria-hidden="true" className="h-px flex-1 bg-border" />
+              </div>
+
               <div className="flex w-full items-center gap-2">
                 <input
                   type="text"
