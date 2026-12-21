@@ -3,17 +3,14 @@ import DashboardPinSettings from "@/features/dashboard/components/DashboardPinSe
 import { isDashboardCardId } from "@/features/dashboard/dashboard-cards";
 import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
-
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
 import { resolveHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 
 /**
- * Záložka Obecné: peněženka (řádek, úprava a smazání v okně) a
- * nastavení Přehledu – připnutý rozpočet a cíl (rozhodnutí 20) a karty
- * (FE-24). Přehled patří k peněžence, proto už
- * nemá vlastní záložku.
+ * Vykreslí záložku Obecné: peněženku a nastavení Přehledu (připnutý
+ * rozpočet a cíl, viditelné karty).
  */
 export default async function WalletGeneralSettingsPage({
   params,
@@ -22,10 +19,9 @@ export default async function WalletGeneralSettingsPage({
 }) {
   const { walletId } = await params;
 
-  // Peněženka i členství se načítají už při ověření přístupu.
+  // Peněženku i členství už načetlo ověření přístupu.
   const { wallet, member, role } = await requireWalletAccess(walletId);
 
-  // Bez parametru měsíce je to aktuální měsíc.
   const currentMonth = resolveHistoryPeriod(undefined);
 
   const [budgets, goals] = await Promise.all([
@@ -47,8 +43,8 @@ export default async function WalletGeneralSettingsPage({
   ]);
 
   /*
-   * Neznámá ID v databázi (např. po odebrání karty) by server
-   * při uložení odmítl, proto formulář dostane jen platná.
+   * Neznámé ID v databázi (např. po odebrání karty) by server při uložení
+   * odmítl, proto formulář dostane jen platná.
    */
   const hiddenCards = member.hiddenDashboardCards.filter(isDashboardCardId);
 
@@ -56,10 +52,9 @@ export default async function WalletGeneralSettingsPage({
     <>
       <WalletSettingsHeader walletId={walletId} />
 
-      {/* Klíč: po přepnutí peněženky se oddíly naplní jejími údaji. */}
+      {/* Klíč zajistí, že se po přepnutí peněženky oddíly naplní jejími údaji. */}
       <WalletGeneralSettings
         key={wallet.id}
-        // Peněženku mění jen vlastník, člen ji vidí pro čtení (NEW-8).
         canEdit={role === "OWNER"}
         wallet={{
           id: wallet.id,

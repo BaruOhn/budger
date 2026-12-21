@@ -1,41 +1,32 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-
 import Link from "next/link";
 import { Info, LogOut, Pencil, X, type LucideIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 
+import { FOCUSABLE_SELECTOR } from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import { TEXT } from "@/components/ui/typography";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
+import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
-import {
-  getUserDisplayName,
-  type UserMenuUser,
-} from "@/components/ui/UserMenu";
-import {
-  useShowAbout,
-  useThemeCycle,
-} from "@/components/ui/use-account-actions";
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
 import { SETTINGS_NAV_ITEM } from "../constants";
+import { useShowAbout, useThemeCycle } from "../use-account-actions";
 import { useWalletNav } from "../use-wallet-nav";
-
-import { WalletSwitcher } from "./WalletSwitcher";
+import { getUserDisplayName, type UserMenuUser } from "./UserMenu";
+import WalletSwitcher from "./WalletSwitcher";
 
 /**
- * Menu na mobilu (pod 768 px, FE-1) přes celou obrazovku – otevře ho
- * tlačítko Menu vpravo v hlavičce stránky. Uspořádání vychází z wireframu
- * obrazovky Nastavení (11. 12. 2026): nahoře karta profilu, pod ní
- * peněženka, oddíl Nastavení a dole Odhlásit se. Stránky s obsahem
- * (i Asistent) jsou ve spodní liště, Historie se otevírá z Přehledu
- * (14. 12. 2026) – v menu zůstávají jen nastavení a účet.
- * Výběr stránky, křížek i Escape menu zavřou.
+ * Vykreslí menu na mobilu přes celou obrazovku: profil, peněženku,
+ * nastavení a odhlášení.
+ *
+ * Stránky pro práci s penězi jsou ve spodní liště, v menu zůstávají jen
+ * nastavení a účet.
  */
-export function MobileMenuPanel({
+export default function MobileMenuPanel({
   walletId,
   wallets,
   user,
@@ -46,26 +37,55 @@ export function MobileMenuPanel({
   user: UserMenuUser;
   onClose: () => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
   const { hrefFor, isActive } = useWalletNav(walletId);
-
   const theme = useThemeCycle();
-
   const showAbout = useShowAbout();
-
   const displayName = getUserDisplayName(user);
 
-  // Po otevření fokus na zavření kvůli klávesnici a čtečce.
+  // Fokus přesuneme do menu, aby s ním mohla pracovat klávesnice a čtečka.
   useEffect(() => {
     closeButtonRef.current?.focus();
   }, []);
 
-  // Escape menu zavře.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      const panel = panelRef.current;
+      const active = document.activeElement;
+      // Po kliknutí na prázdné místo menu je fokus na `body`.
+      const focusInMenu =
+        !active || active === document.body || panel?.contains(active);
+
+      // Nabídky a okna otevřené z menu jsou v portálu a klávesy si řeší samy.
+      if (!panel || !focusInMenu) {
+        return;
+      }
+
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      // Tab nesmí odejít na stránku zakrytou menu.
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.offsetParent !== null);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      const outside = !panel.contains(active);
+
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first?.focus();
       }
     };
 
@@ -76,12 +96,13 @@ export function MobileMenuPanel({
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="mobile-menu-title"
       className={cn("fixed inset-0 z-50 flex flex-col bg-surface md:hidden")}
     >
-      {/* Obsah se posouvá, Odhlásit se zůstává u spodního okraje. */}
+      {/* Posouvá se jen obsah, Odhlásit se zůstává u spodního okraje. */}
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden px-4 pb-4 pt-5">
         <header className="flex shrink-0 items-center justify-between gap-3">
           <h2 id="mobile-menu-title" className={TEXT.title}>
@@ -100,7 +121,6 @@ export function MobileMenuPanel({
           </button>
         </header>
 
-        {/* Karta profilu – celá otevře profil, tužka ukazuje úpravu. */}
         <Link
           href="/profil"
           onClick={onClose}
@@ -155,7 +175,6 @@ export function MobileMenuPanel({
               onNavigate={onClose}
             />
 
-            {/* Motiv se přepne hned, menu zůstane otevřené. */}
             <MenuRow
               icon={theme.current.icon}
               label="Motiv"
@@ -186,11 +205,6 @@ export function MobileMenuPanel({
   );
 }
 
-/*
- * Oddíl menu s malým nadpisem (jako ve wireframu). Nadpis je menší
- * a lehčí než položky (14 px polotučně proti 16 px tučně), aby bylo
- * na první pohled vidět, co je skupina a co položka.
- */
 function MenuSection({
   title,
   children,
@@ -209,20 +223,10 @@ function MenuSection({
   );
 }
 
-/*
- * Řádky oddělené linkou (jako ve wireframu). Linky končí na okrajích
- * obsahu menu, ke krajům obrazovky nesahají.
- */
 function MenuList({ children }: { children: ReactNode }) {
   return <ul className="divide-y divide-border">{children}</ul>;
 }
 
-/**
- * Řádek menu jako řádek seznamu v aplikaci: ikona a tučný název,
- * při najetí podbarvený pás mezi linkami, aktuální stránka fialovou
- * ikonou a textem; vpravo případně hodnota (aktuální motiv). Odsazení
- * `px-3` zarovná ikonu s nadpisem oddílu.
- */
 function MenuRow({
   icon: Icon,
   label,
@@ -244,6 +248,7 @@ function MenuRow({
 }) {
   const className = cn(
     TEXT.item,
+    // Odsazení `px-3` zarovná ikonu s nadpisem oddílu.
     "flex min-h-14 w-full min-w-0 items-center gap-3 px-3 py-3 text-left",
     "transition-colors duration-200 hover:bg-surface-hover",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
@@ -258,7 +263,7 @@ function MenuRow({
         className={cn("shrink-0", !isActive && "text-foreground-muted")}
       />
 
-      <span className="min-w-0 flex-1 break-words">{label}</span>
+      <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
 
       {value && (
         <span className={cn(TEXT.text, "shrink-0 text-foreground-muted")}>

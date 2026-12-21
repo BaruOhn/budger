@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import { getWalletSwitchHref } from "./wallet-switch";
@@ -55,5 +54,17 @@ test("záložka Pravidelné vklady zůstane otevřená, detail cíle ne", () => 
   assert.equal(
     getWalletSwitchHref("/w1/sporeni/goal-1", "w2", null),
     "/w2/sporeni",
+  );
+});
+
+test("záložka Členové i Historie zůstanou otevřené", () => {
+  assert.equal(
+    getWalletSwitchHref("/w1/nastaveni/clenove", "w2", null),
+    "/w2/nastaveni/clenove",
+  );
+
+  assert.equal(
+    getWalletSwitchHref("/w1/historie", "w2", "2026-10"),
+    "/w2/historie?month=2026-10",
   );
 });

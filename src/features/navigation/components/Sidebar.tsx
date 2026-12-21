@@ -1,73 +1,61 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import Link from "next/link";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import Brand from "@/components/ui/Brand";
+import { useMobileMenu } from "@/components/ui/MobileMenuProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
-import { UserMenu, type UserMenuUser } from "@/components/ui/UserMenu";
-import {
-  PRIMARY_NAV,
-  SETTINGS_NAV_ITEM,
-} from "@/features/navigation/constants";
+import { TEXT } from "@/components/ui/typography";
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
+import { PRIMARY_NAV, SETTINGS_NAV_ITEM } from "../constants";
 import { saveSidebarCollapsed } from "../sidebar-state";
 import type { NavItem } from "../types";
 import { useIsDesktop } from "../use-is-desktop";
 import { useWalletNav } from "../use-wallet-nav";
-
-import { useMobileMenu } from "./MobileMenu";
-import { MobileMenuPanel } from "./MobileMenuPanel";
-import { WalletSwitcher } from "./WalletSwitcher";
-import { TEXT } from "@/components/ui/typography";
+import MobileMenuPanel from "./MobileMenuPanel";
+import { UserMenu, type UserMenuUser } from "./UserMenu";
+import WalletSwitcher from "./WalletSwitcher";
 
 type SidebarProps = {
   walletId: string;
-
-  // Všechny peněženky uživatele pro přepínač.
   wallets: WalletData[];
   user: UserMenuUser;
-
-  // Výchozí stav z cookie, aby server vykreslil správnou šířku.
+  // Z cookie, aby server rovnou vykreslil správnou šířku.
   initialCollapsed: boolean;
-
-  // Je nastavené AI? Bez něj se položka Asistent v menu nezobrazí.
+  // Bez nastaveného AI se položka Asistent nezobrazí.
   assistantEnabled: boolean;
 };
 
 /*
- * Stav menu v atributu `data-sidebar` (FE-1, rozhodnutí 32), podle něj
- * CSS varianta `sidebar-compact:` sbalí obsah:
+ * Stav dáváme do atributu `data-sidebar`, podle něj CSS varianta sbalí obsah:
  * - „collapsed“ – ručně sbalené (uložené v cookie), na všech šířkách;
  * - „auto“ – rozbalené od 1024 px, na tabletu (768–1023 px) sbalené;
  * - „overlay“ – na tabletu ručně rozbalené přes obsah (neukládá se).
- * Pod 768 px je sidebar schovaný: stránky pro práci s penězi jsou ve
- * spodní liště, ostatní v menu přes celou obrazovku (MobileMenu).
+ * Pod 768 px je sidebar schovaný a nahrazuje ho spodní lišta a menu
+ * přes celou obrazovku.
  */
 type SidebarMode = "collapsed" | "auto" | "overlay";
 
-export const Sidebar = ({
+/**
+ * Vykreslí postranní panel s logem, přepínačem peněženek, navigací
+ * a uživatelem. Na mobilu vykreslí místo něj menu přes celou obrazovku.
+ */
+export default function Sidebar({
   walletId,
   wallets,
   user,
   initialCollapsed,
   assistantEnabled,
-}: SidebarProps) => {
+}: SidebarProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
-
-  // Tablet: menu vysunuté přes obsah.
+  // Na tabletu menu vysunuté přes obsah.
   const [overlayOpen, setOverlayOpen] = useState(false);
-
   const mobileMenu = useMobileMenu();
 
-  /*
-   * Šířka obrazovky jen pro popisky tlačítka pro čtečky; vzhled řeší
-   * CSS. Na serveru se počítá s počítačem.
-   */
   const isDesktop = useIsDesktop();
 
   const mode: SidebarMode = overlayOpen
@@ -80,14 +68,13 @@ export const Sidebar = ({
 
   const closeOverlay = () => setOverlayOpen(false);
 
-  // Vysunuté menu na tabletu zavře Escape (klik mimo zavře pozadí).
+  // Klik mimo vysunuté menu zachytí ztmavené pozadí.
   useEscape(overlayOpen, closeOverlay);
 
   const toggle = () => {
-    // Na tabletu se menu jen vysune přes obsah, volba se neukládá.
-    if (!window.matchMedia("(min-width: 64rem)").matches) {
+    // Na tabletu se menu jen vysune přes obsah, volbu neukládáme.
+    if (!isDesktop) {
       setOverlayOpen(!overlayOpen);
-
       return;
     }
 
@@ -105,17 +92,13 @@ export const Sidebar = ({
       <div
         data-sidebar={mode}
         className={cn(
-          /*
-           * Zabírá místo vedle obsahu; vysunuté menu přes obsah ne.
-           * Šířka 272 px (15. 12. 2026, dřív 320) – na notebooku zbude
-           * víc místa obsahu, názvy položek i peněženky se vejdou.
-           */
+          // Vysunuté menu přes obsah zabírá vedle obsahu jen šířku sbaleného.
           "relative z-40 hidden shrink-0 md:block",
           "w-68 sidebar-compact:w-20",
           overlayOpen && "max-lg:w-20",
         )}
       >
-        {/* Ztmavené pozadí pod vysunutým menu – klik na něj menu zavře. */}
+        {/* Klik na ztmavené pozadí menu zavře. */}
         {overlayOpen && (
           <div
             aria-hidden="true"
@@ -128,16 +111,12 @@ export const Sidebar = ({
           className={cn(
             "absolute inset-y-0 left-0 z-10 flex min-h-0 flex-col bg-surface",
             "transition-[width] duration-200",
-            // Shora 10 px: logo je ve výšce nadpisu stránky v hlavičce.
+            // Shora jen 10 px, aby logo bylo ve výšce nadpisu stránky.
             "w-68 px-4 pb-5 pt-2.5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:pb-5 sidebar-compact:pt-2.5",
             overlayOpen && "max-lg:shadow-overlay",
           )}
         >
           <header className="shrink-0 border-b border-border pb-5">
-            {/*
-             * Nahoře jen logo – ve výšce nadpisu stránky v hlavičce.
-             * Sbalení menu je v patičce u uživatele (14. 12. 2026).
-             */}
             <div className="flex items-center sidebar-compact:justify-center">
               <BrandLink walletId={walletId} onNavigate={closeOverlay} />
             </div>
@@ -157,9 +136,8 @@ export const Sidebar = ({
 
           <footer className="shrink-0 space-y-3 border-t border-border pt-4">
             {/*
-             * Uživatel a vedle něj sbalení menu (rozhodnuto 14. 12. 2026 –
-             * nahoře mezi logem a nadpisem stránky ikona visela uprostřed
-             * prázdného místa). Ve sbaleném menu je ikona nad avatarem.
+             * Sbalení menu je u uživatele, nahoře u loga ikona visela
+             * uprostřed prázdného místa. Ve sbaleném menu je nad avatarem.
              */}
             <div className="flex items-center gap-1 sidebar-compact:flex-col-reverse sidebar-compact:gap-3">
               <div className="min-w-0 flex-1 sidebar-compact:flex-none">
@@ -189,9 +167,8 @@ export const Sidebar = ({
             </div>
 
             {/*
-             * Licence CC BY 4.0 vyžaduje uvést autora ikon kategorií.
-             * Ve sbaleném menu je plné znění v okně „O aplikaci“
-             * v uživatelském menu.
+             * Licence CC BY 4.0 vyžaduje uvést autora ikon kategorií. Ve
+             * sbaleném menu je plné znění v okně O aplikaci.
              */}
             <SolarIconsAttribution
               compact
@@ -211,10 +188,10 @@ export const Sidebar = ({
       )}
     </>
   );
-};
+}
 
 const ICON_BUTTON_CLASS_NAME =
-  "flex size-9 shrink-0 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground";
+  "flex size-9 shrink-0 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
 
 function BrandLink({
   walletId,
@@ -235,7 +212,6 @@ function BrandLink({
   );
 }
 
-// Stránky peněženky v sidebaru.
 function SidebarNav({
   walletId,
   assistantEnabled,
@@ -266,7 +242,7 @@ function SidebarNav({
         ))}
       </ul>
 
-      {/* Nastavení peněženky je oddělené od běžně používaných stránek. */}
+      {/* Nastavení oddělujeme od běžně používaných stránek. */}
       <div className="mt-6 border-t border-border pt-4">
         <SidebarLink
           item={SETTINGS_NAV_ITEM}
@@ -297,7 +273,7 @@ function SidebarLink({
       href={href}
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
-      // Ve sbaleném menu je název vidět jako tooltip po najetí myší.
+      // Ve sbaleném menu je název vidět aspoň po najetí myší.
       title={item.name}
       className={cn(
         TEXT.item,
@@ -326,7 +302,6 @@ function SidebarLink({
   );
 }
 
-// Escape zavře vysunuté menu (tablet i mobil).
 function useEscape(isActive: boolean, onEscape: () => void) {
   useEffect(() => {
     if (!isActive) {

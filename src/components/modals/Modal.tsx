@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils";
 
 import { useOptionalDialog } from "./DialogProvider";
 
-const FOCUSABLE_SELECTOR = [
+// Prvky, na které jde přejít klávesou Tab; sdílí je i menu na mobilu.
+export const FOCUSABLE_SELECTOR = [
   "button:not([disabled])",
   "[href]",
   "input:not([disabled])",

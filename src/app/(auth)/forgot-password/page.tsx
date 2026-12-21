@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/Button";
@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setIsLoading(true);

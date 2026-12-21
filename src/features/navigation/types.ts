@@ -4,19 +4,13 @@ export interface NavItem {
   name: string;
   icon: LucideIcon;
   href: string;
-
-  /*
-   * Určuje, zda se při přechodu zachová
-   * právě vybraný historický měsíc.
-   */
+  // Stránka s výběrem měsíce, na kterou přeneseme vybraný měsíc.
   preserveMonth?: boolean;
-
-  // Jen když je nastavené AI (asistent) – jinak se položka nezobrazí.
+  // Bez nastaveného AI se položka nezobrazí.
   requiresAssistant?: boolean;
-
   /*
-   * Další stránky (bez peněženky v adrese), na kterých je položka
-   * aktivní – Přehled i na Historii, která v navigaci není.
+   * Stránky mimo navigaci (bez peněženky v adrese), na kterých je
+   * položka aktivní, např. Přehled na Historii.
    */
   activeAlsoOn?: string[];
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -58,7 +58,7 @@ export default function ProfileForm({
     setFeedback(null);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const firstName = form.firstName.trim();

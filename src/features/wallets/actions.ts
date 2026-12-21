@@ -1,34 +1,28 @@
 "use server";
 
-import { ActionError, runAction } from "@/lib/action-result";
-
 import { revalidatePath } from "next/cache";
 
+import { ActionError, runAction } from "@/lib/action-result";
+import { isSignedMoneyAmount } from "@/lib/amount";
+import { requireUserId } from "@/lib/auth-utils";
+import { toNumber } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 
-import { requireUserId } from "@/lib/auth-utils";
-
 import { DEFAULT_CATEGORIES } from "../categories/default-categories";
-
 import { DEFAULT_TAGS } from "../tags/default-tags";
-
-import type { CreateWalletInput, UpdateWalletInput } from "./types";
-
+import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
 import { deleteWalletBlockingData } from "./delete-wallet-data";
-
 import {
   ownedBy,
   requireWalletOwner,
   WALLET_NOT_FOUND_MESSAGE,
 } from "./ownership";
-
-import { parseOpeningBalance, parseWalletInput } from "./validation";
-
-import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
-
-import { isSignedMoneyAmount } from "@/lib/amount";
-
-import { toNumber } from "@/lib/decimal";
+import type { CreateWalletInput, UpdateWalletInput } from "./types";
+import {
+  parseOpeningBalance,
+  parseWalletInput,
+  parseWalletSetup,
+} from "./validation";
 
 // Jiná hodnota než řetězec by v dotazu Prismy skončila obecnou chybou.
 function parseWalletId(value: unknown): string {
@@ -42,62 +36,35 @@ function parseWalletId(value: unknown): string {
 export async function createWallet(data: CreateWalletInput) {
   return runAction(async () => {
     const userId = await requireUserId();
-
     const { name, color } = parseWalletInput(data);
-
     const openingBalance = parseOpeningBalance(data.openingBalance);
+    const setup = parseWalletSetup(data.setup);
 
     const wallet = await prisma.$transaction(async (tx) => {
-      /*
-       * Zdroj načteme ještě před vytvořením
-       * nové peněženky. Současně ověříme,
-       * že k ní má přihlášený uživatel přístup
-       * (vlastní i sdílená, NEW-8).
-       */
+      // Kopírovat jde i ze sdílené peněženky, proto stačí členství.
       const sourceWallet =
-        data.setup.mode === "copy"
+        setup.mode === "copy"
           ? await tx.wallet.findFirst({
               where: {
-                id: data.setup.sourceWalletId,
-
+                id: setup.sourceWalletId,
                 members: { some: { userId } },
               },
-
               select: {
-                id: true,
-
                 categories: {
                   where: { archivedAt: null },
-
                   orderBy: [{ type: "asc" }, { name: "asc" }],
-
-                  select: {
-                    name: true,
-
-                    icon: true,
-
-                    type: true,
-
-                    color: true,
-                  },
+                  select: { name: true, icon: true, type: true, color: true },
                 },
-
                 tags: {
                   where: { archivedAt: null },
-
                   orderBy: { name: "asc" },
-
-                  select: {
-                    name: true,
-
-                    color: true,
-                  },
+                  select: { name: true, color: true },
                 },
               },
             })
           : null;
 
-      if (data.setup.mode === "copy" && !sourceWallet) {
+      if (setup.mode === "copy" && !sourceWallet) {
         throw new ActionError(
           "Zdrojová peněženka nebyla nalezena nebo k ní nemáš přístup.",
         );
@@ -106,86 +73,49 @@ export async function createWallet(data: CreateWalletInput) {
       const createdWallet = await tx.wallet.create({
         data: {
           name,
-
           color,
-
           openingBalance,
-
-          // Kdo peněženku založí, je její vlastník (NEW-8).
           members: { create: { userId, role: "OWNER" } },
         },
+        select: { id: true },
       });
 
-      if (data.setup.mode === "defaults") {
-        await tx.category.createMany({
-          data: DEFAULT_CATEGORIES.map((category) => ({
-            ...category,
+      const categories =
+        setup.mode === "defaults"
+          ? DEFAULT_CATEGORIES
+          : (sourceWallet?.categories ?? []);
 
+      const tags =
+        setup.mode === "defaults" ? DEFAULT_TAGS : (sourceWallet?.tags ?? []);
+
+      if (categories.length > 0) {
+        await tx.category.createMany({
+          data: categories.map(({ name, icon, type, color }) => ({
+            name,
+            icon,
+            type,
+            color,
             walletId: createdWallet.id,
           })),
         });
+      }
 
+      if (tags.length > 0) {
         await tx.tag.createMany({
-          data: DEFAULT_TAGS.map(
-            ({
-              name: tagName,
-
-              color: tagColor,
-            }) => ({
-              name: tagName,
-
-              color: tagColor,
-
-              walletId: createdWallet.id,
-            }),
-          ),
+          data: tags.map(({ name, color }) => ({
+            name,
+            color,
+            walletId: createdWallet.id,
+          })),
         });
       }
 
-      if (data.setup.mode === "copy" && sourceWallet) {
-        if (sourceWallet.categories.length > 0) {
-          await tx.category.createMany({
-            data: sourceWallet.categories.map((category) => ({
-              name: category.name,
-
-              icon: category.icon,
-
-              type: category.type,
-
-              color: category.color,
-
-              walletId: createdWallet.id,
-            })),
-          });
-        }
-
-        if (sourceWallet.tags.length > 0) {
-          await tx.tag.createMany({
-            data: sourceWallet.tags.map((tag) => ({
-              name: tag.name,
-
-              color: tag.color,
-
-              walletId: createdWallet.id,
-            })),
-          });
-        }
-      }
-
-      /*
-       * Režim "empty" nevytváří
-       * žádné kategorie ani štítky.
-       */
       return createdWallet;
     });
 
     // Názvy a zůstatky peněženek jsou v menu všech stránek.
     revalidatePath("/", "layout");
 
-    /*
-     * Klientovi jen ID: řádek obsahuje částku typu Decimal, kterou
-     * server action do prohlížeče neposílá.
-     */
     return { id: wallet.id };
   });
 }
@@ -193,21 +123,20 @@ export async function createWallet(data: CreateWalletInput) {
 export async function updateWallet(walletId: string, data: UpdateWalletInput) {
   return runAction(async () => {
     const userId = await requireUserId();
-
+    const id = parseWalletId(walletId);
     const { name, color } = parseWalletInput(data);
 
-    // Člen sdílené peněženky dostane srozumitelnou hlášku (NEW-8).
-    await requireWalletOwner(parseWalletId(walletId));
+    // Členovi sdílené peněženky vysvětlíme, proč změnu udělat nemůže.
+    await requireWalletOwner(id);
 
     const openingBalance = parseOpeningBalance(data.openingBalance);
 
     /*
-     * updateMany místo update: když peněženka neexistuje nebo patří
-     * někomu jinému, update vyhodí chybu Prismy a uživatel by viděl jen
-     * obecnou hlášku. updateMany vrátí počet změněných řádků.
+     * Podmínka na vlastníka platí i při souběžném předání vlastnictví;
+     * `updateMany` pak místo chyby Prismy vrátí nulový počet.
      */
     const { count } = await prisma.wallet.updateMany({
-      where: { id: parseWalletId(walletId), ...ownedBy(userId) },
+      where: { id, ...ownedBy(userId) },
       data: { name, color, openingBalance },
     });
 
@@ -215,16 +144,17 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
       throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
     }
 
-    // Názvy a zůstatky peněženek jsou v menu všech stránek.
     revalidatePath("/", "layout");
   });
 }
 
 /**
  * Nastaví počáteční zůstatek tak, aby zůstatek peněženky odpovídal
- * zůstatku účtu v bance (WAL-1a) – nabízí se po importu výpisu do
- * peněženky bez počátečního zůstatku. Počítá se ze všech zapsaných
- * transakcí stejně jako zůstatek v menu (vklady do spoření ho snižují).
+ * zůstatku účtu v bance. Aplikace ho nabízí po importu výpisu do
+ * peněženky bez počátečního zůstatku.
+ *
+ * Transakce sčítáme stejně jako zůstatek v menu, takže ho snižují
+ * i vklady do spoření.
  */
 export async function setOpeningBalanceFromBankBalance(
   walletId: string,
@@ -239,18 +169,7 @@ export async function setOpeningBalanceFromBankBalance(
 
     const id = parseWalletId(walletId);
 
-    // Počáteční zůstatek patří k nastavení, které mění jen vlastník.
     await requireWalletOwner(id);
-
-    // Zápis níž hlídá vlastníka i při souběžném předání vlastnictví.
-    const wallet = await prisma.wallet.findFirst({
-      where: { id, ...ownedBy(userId) },
-      select: { id: true },
-    });
-
-    if (!wallet) {
-      throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
-    }
 
     const totals = await prisma.transaction.groupBy({
       by: ["type"],
@@ -258,7 +177,6 @@ export async function setOpeningBalanceFromBankBalance(
       _sum: { amount: true },
     });
 
-    // Zůstatek ze samotných transakcí (bez počátečního zůstatku).
     const transactionsBalance =
       sumWalletBalances(
         totals.map((row) => ({
@@ -280,9 +198,15 @@ export async function setOpeningBalanceFromBankBalance(
       );
     }
 
-    await prisma.wallet.update({ where: { id }, data: { openingBalance } });
+    const { count } = await prisma.wallet.updateMany({
+      where: { id, ...ownedBy(userId) },
+      data: { openingBalance },
+    });
 
-    // Zůstatky peněženek jsou v menu všech stránek.
+    if (count === 0) {
+      throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
+    }
+
     revalidatePath("/", "layout");
 
     return { openingBalance };
@@ -292,17 +216,13 @@ export async function setOpeningBalanceFromBankBalance(
 export async function deleteWallet(walletId: string) {
   return runAction(async () => {
     const userId = await requireUserId();
-
     const id = parseWalletId(walletId);
 
     await requireWalletOwner(id);
 
     const wallet = { id, ...ownedBy(userId) };
 
-    /*
-     * V jedné transakci: buď se smaže peněženka se vším, nebo nic.
-     * Bez ní by při chybě zůstala peněženka bez transakcí.
-     */
+    // Při chybě nesmí zůstat peněženka bez transakcí.
     await prisma.$transaction(async (tx) => {
       await deleteWalletBlockingData(tx, wallet);
 
@@ -313,7 +233,6 @@ export async function deleteWallet(walletId: string) {
       }
     });
 
-    // Názvy a zůstatky peněženek jsou v menu všech stránek.
     revalidatePath("/", "layout");
   });
 }

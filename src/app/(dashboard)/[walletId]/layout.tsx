@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 
-import { AppShell } from "@/features/navigation/components/AppShell";
+import AppShell from "@/features/navigation/components/AppShell";
 import {
   isSidebarCollapsed,
   SIDEBAR_COOKIE_NAME,
@@ -8,8 +9,8 @@ import {
 import { getUserMenuData } from "@/features/profile/queries";
 import GoalCelebration from "@/features/savings/components/GoalCelebration";
 import { getPendingGoalCelebrations } from "@/features/savings/queries";
-import { rememberLastWallet } from "@/features/wallets/last-wallet";
 import { WalletBalanceProvider } from "@/features/wallets/components/WalletBalanceProvider";
+import { rememberLastWallet } from "@/features/wallets/last-wallet";
 import { getWalletsWithBalances } from "@/features/wallets/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
@@ -17,14 +18,14 @@ export default async function DashboardLayout({
   children,
   params,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   params: Promise<{ walletId: string }>;
 }) {
   const { walletId } = await params;
 
   /*
-   * Přístup (a s ním generování pravidelných plateb) se ověří první,
-   * zůstatky v přepínači pak zahrnou i dnes vygenerované platby.
+   * Přístup ověříme první, protože s ním se generují pravidelné platby
+   * a zůstatky v přepínači je pak už zahrnou.
    */
   const { userId } = await requireWalletAccess(walletId);
 
@@ -34,8 +35,7 @@ export default async function DashboardLayout({
       getUserMenuData(),
       cookies(),
       rememberLastWallet(userId, walletId),
-
-      // Splněné cíle čekající na gratulaci (SAV-9), až po pravidelných platbách.
+      // Až po pravidelných platbách, které mohly cíl právě splnit.
       getPendingGoalCelebrations(walletId),
     ],
   );
@@ -49,7 +49,6 @@ export default async function DashboardLayout({
         cookieStore.get(SIDEBAR_COOKIE_NAME)?.value,
       )}
     >
-      {/* Volné peníze pro upozornění v okně vkladu do spoření. */}
       <WalletBalanceProvider
         balance={wallets.find((wallet) => wallet.id === walletId)?.balance ?? 0}
       >

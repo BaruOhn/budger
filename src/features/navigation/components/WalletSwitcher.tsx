@@ -1,24 +1,29 @@
 "use client";
 
 import { useState } from "react";
-
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  Plus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { Wallet } from "@solar-icons/react";
 
 import InlinePicker from "@/components/ui/InlinePicker";
 import { optionRowClassName } from "@/components/ui/OptionList";
-import WalletModal from "@/features/wallets/components/WalletsModal";
+import { TEXT } from "@/components/ui/typography";
 import JoinSharedWalletModal from "@/features/wallets/components/JoinSharedWalletModal";
+import WalletModal from "@/features/wallets/components/WalletModal";
 import type { WalletData } from "@/features/wallets/types";
+import { displayColor } from "@/lib/display-color";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
-import { displayColor } from "@/lib/display-color";
 
 import { getWalletSwitchHref } from "../wallet-switch";
-import { TEXT } from "@/components/ui/typography";
 
 interface WalletSwitcherProps {
   wallets: WalletData[];
@@ -26,29 +31,19 @@ interface WalletSwitcherProps {
 }
 
 /**
- * Přepínač peněženek v sidebaru a v mobilním menu (rozhodnutí 16):
- * názvy, barvy a zůstatky; přepnutí ponechá otevřenou stejnou stránku.
- *
- * Vzhled podle designového systému (14. 12. 2026): dlaždice s ikonou
- * peněženky v její barvě a zůstatkem; nabídka je stejný vyskakovací
- * výběr jako výběr měsíce (`InlinePicker` – portál, Escape, klik mimo,
- * fokus) s řádky ve stylu `OptionList`.
+ * Vykreslí přepínač peněženek se zůstatky pro sidebar a menu na mobilu.
+ * Přepnutí nechá otevřenou stejnou stránku.
  */
-export function WalletSwitcher({
+export default function WalletSwitcher({
   wallets,
   currentWalletId,
 }: WalletSwitcherProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-
-  // Okno Připojit se ke sdílené peněžence (odkaz pozvánky).
   const [isJoinOpen, setIsJoinOpen] = useState(false);
-
   const currentWallet = wallets.find((wallet) => wallet.id === currentWalletId);
-
   const month = searchParams.get(HISTORY_MONTH_QUERY_PARAM);
 
   return (
@@ -57,9 +52,8 @@ export function WalletSwitcher({
         label="Výběr peněženky"
         matchTriggerWidth
         /*
-         * Nabídka se otevírá nad sidebarem, který má stejný podklad –
-         * vyvýšená plocha ji od něj odliší (ve světlém motivu stín, ve
-         * tmavém o stupeň světlejší podklad; obrysy aplikace nepoužívá).
+         * Nabídka se otevírá nad sidebarem se stejným podkladem, proto ji
+         * odlišíme vyvýšenou plochou (obrysy aplikace nepoužívá).
          */
         panelClassName="bg-surface-raised"
         renderTrigger={(triggerProps) => (
@@ -69,13 +63,6 @@ export function WalletSwitcher({
             aria-label={`Peněženka: ${currentWallet?.name ?? ""}. Přepnout peněženku`}
             title={currentWallet?.name}
             className={cn(
-              /*
-               * Peněženka jako řádek sidebaru – bez podkladu i obrysu,
-               * podbarví se jen při najetí a otevření (15. 12. 2026;
-               * tmavší podklad působil jako vrstva pod sidebarem, obrysy
-               * aplikace nepoužívá). Přepínač poznat podle šipek vpravo.
-               * Ve sbaleném sidebaru jen ikona (`sidebar-compact:`, FE-1).
-               */
               "flex w-full items-center gap-3 rounded-surface p-3 text-left transition-colors",
               "hover:bg-surface-hover aria-expanded:bg-surface-hover",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
@@ -85,17 +72,16 @@ export function WalletSwitcher({
             <WalletBadge color={currentWallet?.color} />
 
             <span className="min-w-0 flex-1 sidebar-compact:hidden">
-              {/* Název až na dva řádky – i nejdelší (50 znaků) se vejde celý. */}
+              {/* Na dva řádky se vejde i nejdelší povolený název. */}
               <span
                 className={cn(
                   TEXT.item,
-                  "line-clamp-2 break-words leading-tight text-foreground",
+                  "line-clamp-2 wrap-break-word leading-tight text-foreground",
                 )}
               >
                 {currentWallet?.name}
               </span>
 
-              {/* Zůstatek místo popisku „Změnit peněženku“ – užitečnější. */}
               {currentWallet && (
                 <WalletBalance balance={currentWallet.balance} />
               )}
@@ -123,7 +109,7 @@ export function WalletSwitcher({
                       aria-current={isCurrent ? "true" : undefined}
                       className={cn(
                         optionRowClassName(isCurrent, true),
-                        // Na vyvýšené ploše nabídky vlastní odstín najetí.
+                        // Vyvýšená plocha nabídky potřebuje vlastní odstín najetí.
                         "gap-3 py-2 hover:bg-surface-raised-hover",
                       )}
                     >
@@ -135,7 +121,6 @@ export function WalletSwitcher({
                             {wallet.name}
                           </span>
 
-                          {/* Sdílená peněženka (NEW-8): víc členů než jeden. */}
                           {wallet.isShared && (
                             <Users
                               size={13}
@@ -173,10 +158,6 @@ export function WalletSwitcher({
               }}
             />
 
-            {/*
-             * Připojení ke sdílené peněžence (přání uživatelky 9. 12. 2026) –
-             * nový člen v aplikaci jinou cestu než odkaz pozvánky nemá.
-             */}
             <WalletAction
               icon={Users}
               label="Připojit se ke sdílené"
@@ -203,7 +184,7 @@ export function WalletSwitcher({
   );
 }
 
-// Zůstatek peněženky; záporný s pravým minus a červeně jako na Přehledu.
+// Záporný zůstatek ukážeme s pravým minus a červeně jako na Přehledu.
 function WalletBalance({ balance }: { balance: number }) {
   return (
     <span
@@ -218,13 +199,12 @@ function WalletBalance({ balance }: { balance: number }) {
   );
 }
 
-// Akce pod seznamem peněženek – fialový text jako odkazy v nabídkách.
 function WalletAction({
   icon: Icon,
   label,
   onClick,
 }: {
-  icon: typeof Plus;
+  icon: LucideIcon;
   label: string;
   onClick: () => void;
 }) {
@@ -244,10 +224,8 @@ function WalletAction({
 }
 
 /*
- * Ikona peněženky v její barvě (14. 12. 2026, místo prvního písmene
- * názvu) – stejná sada ikon (Solar, BoldDuotone) jako u kategorií
- * a cílů a stejně jako ony bez rámečku a podkladu. Ve světlém motivu
- * je barva ztmavená (`displayColor`), aby byla na podkladu vidět.
+ * Ikona je ze sady Solar jako u kategorií a cílů, aby peněženka vypadala
+ * jako ostatní barevné položky.
  */
 function WalletBadge({
   color,

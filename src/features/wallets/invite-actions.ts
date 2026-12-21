@@ -18,10 +18,6 @@ import {
 } from "./invite-token";
 import { requireWalletOwner, WALLET_NOT_FOUND_MESSAGE } from "./ownership";
 
-/*
- * Pozvánky do sdílené peněženky (NEW-8 S3, rozhodnutí 31).
- */
-
 export interface CreatedWalletInvite {
   url: string;
   qr: { size: number; d: string };
@@ -42,9 +38,9 @@ function checkRateLimit(
 }
 
 /**
- * Vlastník vytvoří novou pozvánku: odkaz a QR kód. Každá pozvánka
- * přidá jednoho člověka; další člen potřebuje novou. Starší nepoužité
- * pozvánky platí dál – vlastník může zvát víc lidí najednou.
+ * Vytvoří novou jednorázovou pozvánku a vrátí její odkaz a QR kód.
+ *
+ * Starší nepoužité pozvánky platí dál, aby šlo zvát víc lidí najednou.
  */
 export async function createWalletInvite(walletId: string) {
   return runAction(async (): Promise<CreatedWalletInvite> => {
@@ -69,7 +65,7 @@ export async function createWalletInvite(walletId: string) {
     const { key, keyHash } = createInviteKey();
 
     const [, invite] = await prisma.$transaction([
-      // Úklid: prošlé pozvánky všech peněženek už k ničemu nejsou.
+      // Prošlé pozvánky všech peněženek rovnou uklidíme.
       prisma.walletInvite.deleteMany({ where: { expiresAt: { lt: now } } }),
 
       prisma.walletInvite.create({
@@ -85,12 +81,12 @@ export async function createWalletInvite(walletId: string) {
 }
 
 /**
- * Přihlášený uživatel přijme pozvánku a stane se členem peněženky.
- * Vrací ID peněženky, kam ho stránka pošle.
+ * Přidá přihlášeného uživatele do peněženky z pozvánky a vrátí ID
+ * peněženky.
  *
- * V jedné transakci se zamčenou peněženkou: dvě souběžná přijetí
- * nepřekročí limit členů a jednorázová pozvánka se použije nejvýš
- * jednou (podmínka `usedAt: null` při označení).
+ * Peněženku v transakci zamkneme, aby dvě souběžná přijetí nepřekročila
+ * limit členů. Podmínka `usedAt: null` zajistí, že se pozvánka použije
+ * nejvýš jednou.
  */
 export async function acceptWalletInvite(inviteId: string, key: string) {
   return runAction(async () => {
@@ -121,7 +117,7 @@ export async function acceptWalletInvite(inviteId: string, key: string) {
         );
       }
 
-      // Zámek peněženky: souběžná přijetí se seřadí za sebe.
+      // Zamkneme peněženku, aby se souběžná přijetí seřadila za sebe.
       await tx.$queryRaw`
         SELECT "id" FROM "Wallet" WHERE "id" = ${invite.walletId} FOR UPDATE
       `;
@@ -131,7 +127,7 @@ export async function acceptWalletInvite(inviteId: string, key: string) {
         select: { userId: true },
       });
 
-      // Kdo už členem je, pozvánku nespotřebuje – zůstane pro jiného.
+      // Kdo už členem je, pozvánku nespotřebuje, zůstane pro někoho jiného.
       if (existing) {
         return invite.walletId;
       }
@@ -160,7 +156,7 @@ export async function acceptWalletInvite(inviteId: string, key: string) {
       return invite.walletId;
     });
 
-    // Nová peněženka v přepínači na všech stránkách.
+    // Nová peněženka se musí objevit v přepínači na všech stránkách.
     revalidatePath("/", "layout");
 
     return { walletId };

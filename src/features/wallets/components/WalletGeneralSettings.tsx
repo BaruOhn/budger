@@ -1,25 +1,25 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-
 import { ChevronRight, Wallet } from "lucide-react";
 
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { TEXT } from "@/components/ui/typography";
 import { displayColor, displayColorWithAlpha } from "@/lib/display-color";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import WalletEditModal, { type WalletEditData } from "./WalletEditModal";
-import { TEXT } from "@/components/ui/typography";
+import type { WalletEditData } from "../types";
+import WalletModal from "./WalletModal";
 
 /**
- * Záložka Obecné v Nastavení peněženky. Všechny oddíly jsou seznamy
- * řádků jako na záložkách Kategorie a Štítky (rozhodnutí 27): peněženka
- * je jeden řádek a klik na něj otevře okno úpravy (název, barva,
- * počáteční zůstatek, smazání v hlavičce okna). Pod ní `children`
- * (nastavení Přehledu).
+ * Vykreslí záložku Obecné v Nastavení peněženky: řádek peněženky, který
+ * otevře okno úpravy, a pod ním další oddíly z `children`.
+ *
+ * Peněženka je řádek seznamu stejně jako kategorie a štítky na
+ * sousedních záložkách.
  */
 export default function WalletGeneralSettings({
   wallet,
@@ -27,14 +27,8 @@ export default function WalletGeneralSettings({
   children,
 }: {
   wallet: WalletEditData;
-
-  /*
-   * Název, barvu, počáteční zůstatek a smazání mění jen vlastník
-   * (NEW-8, rozhodnutí 31); členovi se řádek ukáže jen pro čtení.
-   */
+  // Členovi sdílené peněženky ukážeme řádek jen pro čtení.
   canEdit: boolean;
-
-  // Další oddíly pod peněženkou (nastavení Přehledu).
   children?: ReactNode;
 }) {
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -63,7 +57,6 @@ export default function WalletGeneralSettings({
               canEdit && "transition-colors hover:bg-surface-hover",
             )}
           >
-            {/* Barva peněženky jako podklad ikony (jako ikona cíle). */}
             <span
               aria-hidden="true"
               className="flex size-10 shrink-0 items-center justify-center rounded-inner"
@@ -76,7 +69,6 @@ export default function WalletGeneralSettings({
             </span>
 
             <div className="min-w-0 flex-1">
-              {/* Tlačítko roztažené přes celý řádek (rozhodnutí 27). */}
               {canEdit ? (
                 <button
                   type="button"
@@ -85,13 +77,13 @@ export default function WalletGeneralSettings({
                   className={cn(
                     ITEM_STRETCHED_CLASS,
                     TEXT.item,
-                    "block max-w-full break-words text-left text-foreground",
+                    "block max-w-full wrap-break-word text-left text-foreground",
                   )}
                 >
                   {wallet.name}
                 </button>
               ) : (
-                <p className={cn(TEXT.item, "break-words text-foreground")}>
+                <p className={cn(TEXT.item, "wrap-break-word text-foreground")}>
                   {wallet.name}
                 </p>
               )}
@@ -99,7 +91,7 @@ export default function WalletGeneralSettings({
               <p
                 className={cn(
                   TEXT.text,
-                  "mt-0.5 break-words text-foreground-muted",
+                  "mt-0.5 wrap-break-word text-foreground-muted",
                 )}
               >
                 {openingBalanceLabel}
@@ -132,7 +124,7 @@ export default function WalletGeneralSettings({
 
       {children}
 
-      <WalletEditModal
+      <WalletModal
         isOpen={canEdit && isEditOpen}
         onClose={() => setIsEditOpen(false)}
         wallet={wallet}

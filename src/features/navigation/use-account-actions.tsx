@@ -32,18 +32,14 @@ function getThemeOptionIndex(theme: string | undefined): number {
  */
 export function useThemeCycle() {
   const { theme, setTheme } = useTheme();
-
   const index = getThemeOptionIndex(theme);
-
   const current = THEME_OPTIONS[index];
-
   const next = THEME_OPTIONS[(index + 1) % THEME_OPTIONS.length];
 
   return {
     current,
     next,
     cycle: () => setTheme(next.value),
-
     label: `Motiv: ${current.label}. Přepnout na ${next.label}`,
   };
 }

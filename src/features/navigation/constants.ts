@@ -1,19 +1,17 @@
 import {
-  LayoutDashboard,
   ArrowLeftRight,
-  Target,
-  PiggyBank,
+  LayoutDashboard,
   MessageSquareText,
+  PiggyBank,
   Settings,
+  Target,
 } from "lucide-react";
 
 import type { NavItem } from "./types";
 
 /*
- * Hlavní stránky – v sidebaru i ve spodní liště na mobilu. Historie
- * v navigaci není (rozhodnuto 14. 12. 2026): je to rozšířený pohled
- * na Přehled, vede na ni odkaz z jeho karet a Přehled je na ní
- * zvýrazněný jako aktivní.
+ * Historie v navigaci není: je to rozšířený pohled na Přehled, vede na
+ * ni odkaz z jeho karet a Přehled je na ní zvýrazněný jako aktivní.
  */
 export const PRIMARY_NAV: NavItem[] = [
   {
@@ -30,9 +28,8 @@ export const PRIMARY_NAV: NavItem[] = [
     preserveMonth: true,
   },
   { name: "Rozpočty", icon: Target, href: "/rozpocty", preserveMonth: true },
-  // Spoření nemá výběr měsíce (rozhodnutí 23).
+  // Cíle spoření nejsou vázané na měsíc.
   { name: "Spoření", icon: PiggyBank, href: "/sporeni" },
-  // Bez nastaveného AI (prázdné AI_BASE_URL / AI_MODEL) se v menu skryje.
   {
     name: "Asistent",
     icon: MessageSquareText,
@@ -41,7 +38,6 @@ export const PRIMARY_NAV: NavItem[] = [
   },
 ];
 
-// Nastavení peněženky (záložky Obecné vč. Přehledu, Kategorie, Štítky).
 export const SETTINGS_NAV_ITEM: NavItem = {
   name: "Nastavení peněženky",
   icon: Settings,

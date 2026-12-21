@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
-import { AppShell } from "@/features/navigation/components/AppShell";
+import AppHeader from "@/features/navigation/components/AppHeader";
+import AppShell from "@/features/navigation/components/AppShell";
 import {
   isSidebarCollapsed,
   SIDEBAR_COOKIE_NAME,
@@ -8,7 +9,6 @@ import {
 import { getUserMenuData } from "@/features/profile/queries";
 import { findHomeWalletId } from "@/features/wallets/last-wallet";
 import { getWalletsWithBalances } from "@/features/wallets/queries";
-import { WalletHeader } from "@/features/wallets/components/WalletsHeader";
 import { requireUserId } from "@/lib/auth-utils";
 
 /**
@@ -31,11 +31,11 @@ export default async function SettingsLayout({
   if (!walletId) {
     return (
       <div className="min-h-dvh bg-background text-foreground">
-        <WalletHeader user={user} />
+        <AppHeader user={user} />
 
         {/*
          * Bez sidebaru je obsah ve sloupci zarovnaném s logem a avatarem
-         * horní lišty (stejná šířka a odsazení jako `WalletHeader`).
+         * horní lišty (stejná šířka a odsazení jako `AppHeader`).
          */}
         <main className="mx-auto max-w-7xl px-4 py-8 2xl:px-0">{children}</main>
       </div>

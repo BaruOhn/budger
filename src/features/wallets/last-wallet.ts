@@ -1,14 +1,16 @@
 import { prisma } from "@/lib/prisma";
 
 /*
- * Naposledy otevřená peněženka (rozhodnutí 16). Ukládá se v databázi,
- * takže platí na všech zařízeních; při smazání peněženky se sloupec
- * vyprázdní (cizí klíč s ON DELETE SET NULL).
+ * Naposledy otevřenou peněženku ukládáme do databáze, takže platí na
+ * všech zařízeních. Po smazání peněženky ji databáze vyprázdní
+ * (`ON DELETE SET NULL`).
  */
 
 /**
- * Zapamatuje si peněženku, kterou uživatel právě otevřel. Zapisuje se
- * jen při změně peněženky – běžné procházení stránek nic nemění.
+ * Zapamatuje si peněženku, kterou uživatel právě otevřel.
+ *
+ * Zapisujeme jen při změně peněženky, běžné procházení stránek databázi
+ * nezatěžuje.
  */
 export async function rememberLastWallet(
   userId: string,
@@ -17,22 +19,22 @@ export async function rememberLastWallet(
   await prisma.user.updateMany({
     where: {
       id: userId,
-
-      // „not“ samo nepropustí NULL, proto i podmínka na prázdnou hodnotu.
+      // `not` samo nepropustí NULL, proto i podmínka na prázdnou hodnotu.
       OR: [{ lastWalletId: null }, { lastWalletId: { not: walletId } }],
     },
-
     data: { lastWalletId: walletId },
   });
 }
 
 /**
- * Peněženka, do které uživatel přijde po přihlášení: naposledy
- * otevřená, jinak nejstarší. `null`, když žádnou nemá.
+ * Vrátí peněženku, do které uživatel přijde po přihlášení: naposledy
+ * otevřenou, jinak nejstarší.
  *
- * Naposledy otevřená platí, jen když je uživatel pořád jejím členem
- * (NEW-8). Po odebrání ze sdílené peněženky by jinak `/` vedlo do
- * peněženky, odkud kontrola přístupu přesměruje zpět na `/` – smyčka.
+ * Naposledy otevřená platí, jen když je uživatel pořád jejím členem.
+ * Po odebrání ze sdílené peněženky by jinak `/` vedlo do peněženky,
+ * odkud by ho kontrola přístupu poslala zpět na `/`, a vznikla by smyčka.
+ *
+ * @returns `null`, když uživatel žádnou peněženku nemá.
  */
 export async function findHomeWalletId(userId: string): Promise<string | null> {
   const user = await prisma.user.findUnique({

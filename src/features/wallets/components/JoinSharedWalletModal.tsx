@@ -1,9 +1,7 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
-
+import { useId, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-
 import { Link2, QrCode } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
@@ -11,17 +9,13 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-
-import { parseInviteLink } from "@/lib/return-path";
 import { TEXT } from "@/components/ui/typography";
+import { parseInviteLink } from "@/lib/return-path";
 import { cn } from "@/lib/utils";
 
 /**
- * Okno „Připojit se ke sdílené peněžence“ (přání uživatelky 9. 12. 2026),
- * otevírá ho položka pod „Nová peněženka“ v nabídce peněženek. Nový člen
- * sdílené peněženky v aplikaci jinou cestu než odkaz nemá – tady ji
- * najde: návod (QR kód fotoaparátem telefonu) a pole pro vložení odkazu.
- * Okno se vykresluje jen otevřené – pole začíná prázdné.
+ * Vykreslí okno Připojit se ke sdílené peněžence s návodem a polem pro
+ * odkaz pozvánky.
  */
 export default function JoinSharedWalletModal({
   onClose,
@@ -29,14 +23,11 @@ export default function JoinSharedWalletModal({
   onClose: () => void;
 }) {
   const formId = useId();
-
   const router = useRouter();
-
   const [link, setLink] = useState("");
-
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const path = parseInviteLink(link);
@@ -45,7 +36,6 @@ export default function JoinSharedWalletModal({
       setError(
         "Tohle není odkaz pozvánky. Zkopíruj celý odkaz, který ti poslal vlastník peněženky.",
       );
-
       return;
     }
 

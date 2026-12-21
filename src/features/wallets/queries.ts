@@ -1,27 +1,22 @@
-import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
+import { prisma } from "@/lib/prisma";
 
 import { sumWalletBalances } from "./balance";
-
 import type { WalletData } from "./types";
 
 /**
- * Peněženky uživatele (vlastní i sdílené) se zůstatky pro přepínač
+ * Vrátí vlastní i sdílené peněženky uživatele se zůstatky pro přepínač
  * v menu.
  *
- * Nevolá generování pravidelných plateb – to už v témže požadavku
- * provedl `requireWalletAccess`, takže zůstatky jsou aktuální.
- *
- * Zůstatek počítá databáze (SUM podle peněženky a typu transakce),
- * takže se do aplikace přenese nejvýš jeden řádek za každý typ
- * transakce (příjmy, výdaje, vklady, výběry), ne všechny transakce.
+ * Pravidelné platby negenerujeme, to už v témže požadavku udělal
+ * `requireWalletAccess`. Součty počítá databáze, takže z ní přijde
+ * nejvýš jeden řádek za peněženku a typ transakce.
  */
 export async function getWalletsWithBalances(
   userId: string,
 ): Promise<WalletData[]> {
   const [wallets, totals] = await Promise.all([
     prisma.wallet.findMany({
-      // Vlastní i sdílené peněženky (NEW-8).
       where: { members: { some: { userId } } },
       orderBy: { createdAt: "asc" },
       select: {
@@ -51,7 +46,7 @@ export async function getWalletsWithBalances(
     ),
   );
 
-  // Počáteční zůstatek (Decimal) do prohlížeče nejde, je už v zůstatku.
+  // Počáteční zůstatek je typu Decimal, který do prohlížeče nepošleme; je už v zůstatku.
   return wallets.map(({ id, name, color, _count }) => ({
     id,
     name,

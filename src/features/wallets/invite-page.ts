@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth-utils";
 import { toAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
+import { prisma } from "@/lib/prisma";
 import { formatUserName } from "@/lib/user-name";
 
 import {
@@ -9,10 +9,6 @@ import {
   type InviteStatus,
 } from "./invite-token";
 
-/*
- * Data stránky pozvánky (NEW-8 S3). Název peněženky a kdo zve se
- * ukážou jen se správným klíčem – bez něj stránka neprozradí nic.
- */
 export type InvitePageData =
   | { status: Exclude<InviteStatus, "valid"> }
   | {
@@ -28,6 +24,12 @@ export type InvitePageData =
       isFull: boolean;
     };
 
+/**
+ * Načte data stránky pozvánky.
+ *
+ * Název peněženky a kdo zve vracíme jen se správným klíčem, bez něj
+ * stránka nic neprozradí.
+ */
 export async function getInvitePageData(
   inviteId: string,
   key: unknown,

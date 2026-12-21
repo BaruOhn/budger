@@ -1,10 +1,9 @@
-import { requireWalletAccess } from "@/lib/auth-utils";
-
 import WalletMembersSettings from "@/features/wallets/components/WalletMembersSettings";
 import { getWalletMembers } from "@/features/wallets/members";
+import { requireWalletAccess } from "@/lib/auth-utils";
 
 /**
- * Záložka Nastavení › Členové (NEW-8 S2b): kdo má do peněženky přístup.
+ * Vykreslí záložku Nastavení › Členové.
  */
 export default async function WalletMembersPage({
   params,
@@ -13,15 +12,14 @@ export default async function WalletMembersPage({
 }) {
   const { walletId } = await params;
 
-  // Ověření přístupu je v cache, řádek peněženky se znovu nenačítá.
+  // Ověření přístupu je v cache, takže řádek peněženky znovu nenačítáme.
   const { wallet } = await requireWalletAccess(walletId);
 
   const data = await getWalletMembers(walletId);
 
   /*
-   * Hlavičku se záložkami vykreslí klientská část – v řádku nadpisu má
-   * akci Pozvat člena (jako Kategorie a Štítky). Klíč: po přepnutí
-   * peněženky se stav (rozpracovaná akce) vynuluje.
+   * Hlavičku vykreslí klientská část, protože v ní má akci Pozvat člena.
+   * Klíč po přepnutí peněženky vynuluje rozpracovanou akci.
    */
   return (
     <WalletMembersSettings

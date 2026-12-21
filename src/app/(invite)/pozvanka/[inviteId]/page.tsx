@@ -6,14 +6,14 @@ import { INVITE_STATUS_MESSAGES } from "@/features/wallets/invite-token";
 
 export const metadata: Metadata = {
   title: "Pozvánka do peněženky",
-  // Odkaz s tajným klíčem nemá skončit ve vyhledávačích.
   robots: { index: false, follow: false },
 };
 
 /**
- * Stránka pozvánky do sdílené peněženky (NEW-8 S3). Odkaz má tvar
- * `/pozvanka/{id}?k={klíč}`; nepřihlášeného pošle proxy na přihlášení
- * a pak sem zpátky.
+ * Vykreslí stránku pozvánky do sdílené peněženky.
+ *
+ * Odkaz má tvar `/pozvanka/{id}?k={klíč}`. Nepřihlášeného pošle proxy
+ * na přihlášení a pak sem zpátky.
  */
 export default async function InvitePage({
   params,

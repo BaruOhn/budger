@@ -6,26 +6,22 @@ import { useRouter } from "next/navigation";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { Button } from "@/components/ui/Button";
 
-import WalletModal from "./WalletsModal";
+import WalletModal from "./WalletModal";
 
 /**
- * Úvod pro uživatele bez peněženky. Seznam peněženek už samostatná
- * stránka není – přepínají se v menu a upravují v Nastavení peněženky
- * (rozhodnutí 16).
+ * Vykreslí úvod pro uživatele bez peněženky.
+ *
+ * Seznam peněženek samostatnou stránku nemá: přepínají se v menu
+ * a upravují v Nastavení peněženky.
  */
-export default function WalletsClient() {
+export default function WalletsClientPage() {
   const router = useRouter();
-
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
 
   return (
-    // Prvek <main> je v layoutu stránky; tady by byl vnořený druhý (FE-19).
+    // Prvek `<main>` už je v layoutu, druhý by byl vnořený.
     <div className="mx-auto w-full max-w-6xl px-4">
-      {/*
-       * Stejný prázdný stav jako ostatní stránky; nadpis je `h1`
-       * (jediný obsah stránky) a stránka nemá postranní panel,
-       * proto bez pravého okraje.
-       */}
+      {/* Stránka nemá postranní panel, proto bez pravého okraje. */}
       <BudgerEmptyState
         headingLevel="h1"
         withPageGutter={false}

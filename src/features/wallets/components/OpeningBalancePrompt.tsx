@@ -1,26 +1,27 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
-
+import { useId, useState, useTransition, type SubmitEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import InlineAlert from "@/components/ui/InlineAlert";
 import MoneyInput from "@/components/ui/form/MoneyInput";
+import InlineAlert from "@/components/ui/InlineAlert";
+import { TEXT } from "@/components/ui/typography";
 import { IMPORT_CONFIRMED_QUERY_PARAM } from "@/features/transactions/constants";
 import { parseSignedAmountInput } from "@/lib/amount";
-
-import { setOpeningBalanceFromBankBalance } from "../actions";
-import { TEXT } from "@/components/ui/typography";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
+import { setOpeningBalanceFromBankBalance } from "../actions";
+
 /**
- * Nabídka po potvrzení importu do peněženky bez počátečního zůstatku
- * (WAL-1a): uživatel zadá, kolik má teď na účtu, a aplikace dopočítá
- * počáteční zůstatek tak, aby zůstatek peněženky seděl s bankou.
- * Zůstatek z výpisu se nečte – banky ho ve výpisech uvádějí různě.
+ * Vykreslí nabídku po importu do peněženky bez počátečního zůstatku:
+ * uživatel zadá, kolik má teď na účtu, a aplikace počáteční zůstatek
+ * dopočítá.
+ *
+ * Zůstatek z výpisu nečteme, protože ho banky uvádějí různě.
  */
 export default function OpeningBalancePrompt({
   walletId,
@@ -28,29 +29,20 @@ export default function OpeningBalancePrompt({
   walletId: string;
 }) {
   const router = useRouter();
-
   const pathname = usePathname();
-
   const searchParams = useSearchParams();
-
   const [isOpen, setIsOpen] = useState(true);
-
   const [bankBalance, setBankBalance] = useState("");
-
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
-
   const formId = useId();
 
-  // Zavření odstraní parametr z adresy, po obnovení se okno neukáže znovu.
+  // Parametr z adresy odstraníme, aby se okno po obnovení neukázalo znovu.
   const close = () => {
     setIsOpen(false);
 
     const params = new URLSearchParams(searchParams.toString());
-
     params.delete(IMPORT_CONFIRMED_QUERY_PARAM);
-
     const query = params.toString();
 
     router.replace(query ? `${pathname}?${query}` : pathname, {
@@ -58,29 +50,30 @@ export default function OpeningBalancePrompt({
     });
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setError(null);
 
     const parsed = parseSignedAmountInput(bankBalance);
 
     if (parsed === null) {
       setError("Zadej zůstatek na účtu, např. 12500 nebo -2500.");
-
       return;
     }
 
     startTransition(async () => {
-      const result = await setOpeningBalanceFromBankBalance(walletId, parsed);
+      try {
+        const result = await setOpeningBalanceFromBankBalance(walletId, parsed);
 
-      if (!result.ok) {
-        setError(result.error);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
 
-        return;
+        close();
+      } catch {
+        setError(CONNECTION_ERROR_MESSAGE);
       }
-
-      close();
     });
   };
 

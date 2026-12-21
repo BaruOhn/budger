@@ -9,7 +9,7 @@ export interface CreateWalletInput {
   name: string;
   color: string;
 
-  // Počáteční zůstatek v korunách (WAL-1), může být záporný.
+  // V korunách, u účtu v mínusu záporný.
   openingBalance: number;
   setup: WalletSetup;
 }
@@ -26,8 +26,13 @@ export interface WalletData {
   color: string;
   balance: number;
 
-  // Peněženka má víc členů než jednoho (NEW-8) – označí se v přepínači.
+  // Víc členů než jeden; přepínač peněženek ji označí ikonou.
   isShared: boolean;
 }
 
 export type WalletCopySource = Pick<WalletData, "id" | "name">;
+
+// Údaje peněženky pro okno úpravy.
+export type WalletEditData = Pick<WalletData, "id" | "name" | "color"> & {
+  openingBalance: number;
+};

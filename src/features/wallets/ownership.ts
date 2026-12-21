@@ -2,9 +2,8 @@ import { ActionError } from "@/lib/action-result";
 import { findWalletAccess } from "@/lib/auth-utils";
 
 /*
- * Pravidla rolí ve sdílené peněžence (NEW-8, rozhodnutí 31): člen čte
- * a zapisuje všechna data, jen vlastník mění Nastavení › Obecné (název,
- * barvu, počáteční zůstatek, smazání) a spravuje členy.
+ * Člen sdílené peněženky čte a zapisuje všechna data. Jen vlastník mění
+ * název, barvu a počáteční zůstatek, maže peněženku a spravuje členy.
  */
 
 export const WALLET_NOT_FOUND_MESSAGE = "Peněženka nebyla nalezena.";
@@ -12,18 +11,20 @@ export const WALLET_NOT_FOUND_MESSAGE = "Peněženka nebyla nalezena.";
 export const OWNER_ONLY_MESSAGE = "Tohle může změnit jen vlastník peněženky.";
 
 /*
- * Podmínka „peněženka, které je uživatel vlastníkem“ pro zápisy do
- * databáze. Drží pravidlo i při souběžném předání vlastnictví mezi
- * kontrolou a zápisem.
+ * Podmínku přidáváme přímo do zápisu, aby platila i při souběžném
+ * předání vlastnictví mezi kontrolou a zápisem.
  */
 export const ownedBy = (userId: string) => ({
   members: { some: { userId, role: "OWNER" as const } },
 });
 
 /**
- * Přístup vlastníka pro server actions. Cizí peněženka hlásí „nebyla
- * nalezena“ (nejde tak zjistit, které peněženky existují), člen
- * srozumitelnou hlášku, že akce patří vlastníkovi.
+ * Ověří, že přihlášený uživatel peněženku vlastní, a vrátí jeho přístup.
+ *
+ * Na cizí peněženku hlásíme „nebyla nalezena“, aby nešlo zjistit, které
+ * peněženky existují. Člen dostane srozumitelnou hlášku.
+ *
+ * @throws {ActionError} když uživatel peněženku nevidí nebo není vlastník.
  */
 export async function requireWalletOwner(walletId: string) {
   const access = await findWalletAccess(walletId);

@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-
 import { useRouter } from "next/navigation";
-
 import { Crown, Ellipsis, LogOut, QrCode, UserMinus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
@@ -17,10 +15,9 @@ import { PageActionButton } from "@/components/ui/PageActions";
 import SectionHeading from "@/components/ui/SectionHeading";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { TEXT } from "@/components/ui/typography";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
-
-import WalletInviteModal from "./WalletInviteModal";
-import WalletSettingsHeader from "./WalletSettingsHeader";
 
 import {
   leaveWallet,
@@ -28,7 +25,8 @@ import {
   transferWalletOwnership,
 } from "../member-actions";
 import type { WalletMemberView, WalletMembersData } from "../members";
-import { TEXT } from "@/components/ui/typography";
+import WalletInviteModal from "./WalletInviteModal";
+import WalletSettingsHeader from "./WalletSettingsHeader";
 
 const ROLE_LABELS = { OWNER: "Vlastník", MEMBER: "Člen" } as const;
 
@@ -37,7 +35,12 @@ const BADGE_CLASS = cn(
   "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-bold",
 );
 
-// Kulaté tlačítko akce v řádku – stejné jako akce v hlavičce okna.
+// Plovoucí „+“ na mobilu nabízí jedinou akci, takže rovnou otevře pozvánku.
+const INVITE_ACTIONS = [
+  { id: "invite", label: "Pozvat člena", icon: "plus" as const },
+];
+
+// Stejný vzhled jako akce v hlavičce okna.
 const ROW_ACTION_CLASS = cn(
   "relative z-10 flex size-10 shrink-0 items-center justify-center",
   "rounded-full text-foreground-muted transition-[background-color,color,transform]",
@@ -49,9 +52,10 @@ const ROW_ACTION_CLASS = cn(
 const memberLabel = (member: WalletMemberView) => member.name ?? member.email;
 
 /**
- * Záložka Nastavení › Členové (NEW-8 S2b, rozhodnutí 31): kdo má do
- * peněženky přístup. Vlastník u členů předává vlastnictví a odebírá je,
- * člen může peněženku opustit. Vidí ji každý člen.
+ * Vykreslí záložku Nastavení › Členové: kdo má do peněženky přístup.
+ *
+ * Vlastník zve, předává vlastnictví a odebírá členy, člen může
+ * peněženku opustit.
  */
 export default function WalletMembersSettings({
   walletId,
@@ -63,21 +67,14 @@ export default function WalletMembersSettings({
   data: WalletMembersData;
 }) {
   const router = useRouter();
-
   const dialog = useDialog();
-
   const [pending, setPending] = useState(false);
-
-  const isOwner = data.currentRole === "OWNER";
-
-  const otherMembers = data.members.filter((member) => !member.isCurrentUser);
-
-  // Pozvánka do peněženky (NEW-8 S3); nejvýš `maxMembers` lidí.
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-
+  const isOwner = data.currentRole === "OWNER";
+  const otherMembers = data.members.filter((member) => !member.isCurrentUser);
   const isFull = data.members.length >= data.maxMembers;
 
-  // Potvrzení, akce na serveru a obnovení stránky; chyba v okně.
+  // Akce se členy mají stejný průběh: potvrzení, server, obnovení stránky.
   const run = async ({
     confirm,
     action,
@@ -95,13 +92,18 @@ export default function WalletMembersSettings({
 
     setPending(true);
 
-    const result = await action();
+    let result: Awaited<ReturnType<typeof action>>;
 
-    setPending(false);
+    try {
+      result = await action();
+    } catch {
+      result = { ok: false, error: CONNECTION_ERROR_MESSAGE };
+    } finally {
+      setPending(false);
+    }
 
     if (!result.ok) {
       await dialog.alert({ title: errorTitle, description: result.error });
-
       return;
     }
 
@@ -166,18 +168,12 @@ export default function WalletMembersSettings({
       },
       action: () => leaveWallet(walletId),
       errorTitle: "Peněženku se nepodařilo opustit",
-      // Peněženka už není dostupná – domů (další peněženka).
+      // Úvodní adresa otevře jinou peněženku, nebo úvod bez peněženky.
       afterSuccess: () => router.replace("/"),
     });
 
   return (
     <>
-      {/*
-       * Pozvání je hlavní akce záložky – v řádku nadpisu stránky jako
-       * Nová kategorie a Nový štítek (15. 12. 2026, dřív menší tlačítko
-       * u nadpisu sekce). Zvát může jen vlastník a jen do limitu členů
-       * (NEW-8 S3); na mobilu je akce v plovoucím „+“.
-       */}
       <WalletSettingsHeader
         walletId={walletId}
         actions={
@@ -227,7 +223,7 @@ export default function WalletMembersSettings({
                     <p
                       className={cn(
                         TEXT.item,
-                        "min-w-0 break-words text-foreground",
+                        "min-w-0 wrap-break-word text-foreground",
                       )}
                     >
                       {memberLabel(member)}
@@ -240,20 +236,20 @@ export default function WalletMembersSettings({
                     </p>
 
                     {/*
-                     * Na mobilu odznak u jména – vpravo bral místo e-mailu
-                     * a ten se lámal. Běžný člen tam odznak nemá.
+                     * Na mobilu je odznak u jména, protože vpravo bral
+                     * místo e-mailu a ten se lámal.
                      */}
                     {member.role === "OWNER" && (
                       <RoleBadge role={member.role} className="md:hidden" />
                     )}
                   </div>
 
-                  {/* E-mail pod jménem; bez jména je e-mail už nahoře. */}
+                  {/* Bez jména je e-mail už nahoře místo něj. */}
                   {member.name && member.email && (
                     <p
                       className={cn(
                         TEXT.text,
-                        "mt-0.5 break-words text-foreground-muted",
+                        "mt-0.5 wrap-break-word text-foreground-muted",
                       )}
                     >
                       {member.email}
@@ -262,10 +258,9 @@ export default function WalletMembersSettings({
                 </div>
 
                 {/*
-                 * Správa členů jen pro vlastníka a jen u ostatních. Ikony
-                 * jsou vlevo od štítku role, aby štítky všech řádků stály
-                 * zarovnané u pravého okraje. Na mobilu je místo nich
-                 * jedna nabídka „⋯“, aby zbylo místo na e-mail.
+                 * Ikony jsou vlevo od odznaku role, aby odznaky všech
+                 * řádků stály zarovnané u pravého okraje. Na mobilu je
+                 * místo nich nabídka „⋯“, aby zbylo místo na e-mail.
                  */}
                 {isOwner && !member.isCurrentUser && (
                   <>
@@ -321,7 +316,7 @@ export default function WalletMembersSettings({
           )}
         </section>
 
-        {/* Odchod jen pro člena – vlastník nejdřív předá vlastnictví. */}
+        {/* Vlastník musí nejdřív předat vlastnictví. */}
         {!isOwner && (
           <section>
             <SectionHeading
@@ -353,7 +348,7 @@ export default function WalletMembersSettings({
           </section>
         )}
 
-        {/* Po zavření obnovit seznam – někdo mohl pozvánku mezitím přijmout. */}
+        {/* Po zavření obnovíme seznam, někdo mohl pozvánku mezitím přijmout. */}
         {isInviteOpen && (
           <WalletInviteModal
             walletId={walletId}
@@ -368,11 +363,6 @@ export default function WalletMembersSettings({
     </>
   );
 }
-
-// Plovoucí „+“ na mobilu nabízí jedinou akci – rovnou otevře pozvánku.
-const INVITE_ACTIONS = [
-  { id: "invite", label: "Pozvat člena", icon: "plus" as const },
-];
 
 function Strong({ children }: { children: ReactNode }) {
   return <strong className="text-foreground">{children}</strong>;
@@ -401,7 +391,6 @@ function RoleBadge({
   );
 }
 
-/** Akce s členem na mobilu: jedna nabídka místo dvou ikon v řádku. */
 function MemberActionsMenu({
   label,
   disabled,

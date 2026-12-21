@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
 
-import { requireUserId } from "@/lib/auth-utils";
-import WalletsClient from "@/features/wallets/components/WalletsClient";
+import WalletsClientPage from "@/features/wallets/components/WalletsClientPage";
 import { findHomeWalletId } from "@/features/wallets/last-wallet";
+import { requireUserId } from "@/lib/auth-utils";
 
 /**
- * Úvod pro uživatele bez peněženky. Kdo peněženku má,
- * přejde rovnou do té naposledy otevřené.
+ * Vykreslí úvod pro uživatele bez peněženky. Kdo peněženku má, přejde
+ * rovnou do naposledy otevřené.
  */
 export default async function WalletsPage() {
   const userId = await requireUserId();
@@ -17,5 +17,5 @@ export default async function WalletsPage() {
     redirect(`/${walletId}`);
   }
 
-  return <WalletsClient />;
+  return <WalletsClientPage />;
 }

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// Od 1024 px (`lg`) je sidebar podle uložené volby, pod ním sbalený (FE-1).
+// Stejná mez jako `lg` v Tailwindu (1024 px).
 const DESKTOP_QUERY = "(min-width: 64rem)";
 
 function subscribe(onChange: () => void) {
@@ -14,9 +14,8 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Je obrazovka široká aspoň 1024 px? Jen pro to, co CSS neumí (popisky
- * pro čtečky); vzhled podle šířky řeší CSS. Server šířku nezná,
- * počítá s počítačem.
+ * Ověří, zda je obrazovka široká aspoň 1024 px.
+ * Jen pro chování, které CSS neumí.
  */
 export function useIsDesktop(): boolean {
   return useSyncExternalStore(

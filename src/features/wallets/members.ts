@@ -1,17 +1,15 @@
-import { prisma } from "@/lib/prisma";
+import type { WalletRole } from "@prisma/client";
+
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
+import { prisma } from "@/lib/prisma";
 import { formatUserName } from "@/lib/user-name";
-
-import type { WalletRole } from "@prisma/client";
 
 import { MAX_WALLET_MEMBERS } from "./invite-token";
 
-// Člen peněženky v záložce Nastavení › Členové (NEW-8 S2b).
 export interface WalletMemberView {
   userId: string;
-
-  // Celé jméno, nebo null – pak se ukáže e-mail.
+  // Bez jména ukážeme e-mail.
   name: string | null;
   email: string;
   avatarColors: AvatarColors | null;
@@ -22,17 +20,16 @@ export interface WalletMemberView {
 
 export interface WalletMembersData {
   members: WalletMemberView[];
-
-  // Role přihlášeného uživatele – podle ní se nabízí správa členů.
+  // Správu členů nabízíme jen vlastníkovi.
   currentRole: WalletRole;
-
-  // Nejvýš lidí v peněžence (NEW-8 S3) – nad limit pozvat nejde.
   maxMembers: number;
 }
 
 /**
- * Členové peněženky: vlastník první, pak podle data připojení. Vidí je
- * každý člen – ve sdílené peněžence je dobré vědět, kdo další data vidí.
+ * Vrátí členy peněženky, vlastníka jako prvního, ostatní podle data
+ * připojení.
+ *
+ * Seznam vidí každý člen, aby věděl, kdo další jeho záznamy vidí.
  */
 export async function getWalletMembers(
   walletId: string,

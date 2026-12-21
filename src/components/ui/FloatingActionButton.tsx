@@ -13,7 +13,7 @@ import {
   LucideIcon,
 } from "lucide-react";
 
-import { useMobileMenu } from "@/features/navigation/components/MobileMenu";
+import { useMobileMenu } from "@/components/ui/MobileMenuProvider";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 

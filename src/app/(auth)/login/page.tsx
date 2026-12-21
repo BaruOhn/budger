@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, type FormEvent } from "react";
+import { use, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
@@ -52,7 +52,7 @@ export default function LoginPage({
     setError(null);
   };
 
-  const handleAuth = async (event: FormEvent<HTMLFormElement>) => {
+  const handleAuth = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!authMode || isLoading) return;

@@ -3,9 +3,9 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /*
- * Volné peníze otevřené peněženky pro klientské komponenty (např.
- * upozornění v okně vkladu do spoření). Hodnotu dodá layout peněženky,
- * který ji počítá pro přepínač peněženek a po každé akci obnoví.
+ * Zůstatek už počítá layout peněženky pro přepínač a po každé akci ho
+ * obnoví, takže ho klientské komponenty (okno vkladu do spoření) nemusí
+ * načítat znovu.
  */
 const WalletBalanceContext = createContext<number | null>(null);
 
@@ -23,7 +23,11 @@ export function WalletBalanceProvider({
   );
 }
 
-// Zůstatek otevřené peněženky; null mimo stránky peněženky.
+/**
+ * Vrátí zůstatek otevřené peněženky.
+ *
+ * @returns `null` mimo stránky peněženky.
+ */
 export function useWalletBalance(): number | null {
   return useContext(WalletBalanceContext);
 }

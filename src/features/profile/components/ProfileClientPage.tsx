@@ -216,7 +216,7 @@ export default function ProfileClientPage({
 
 /*
  * Vrátí např. „prosince 2026“. Samotný měsíc a rok vrací `Intl` v prvním pádě
- * („od prosinec 2026“), druhý pád použije jen v celém datu. 
+ * („od prosinec 2026“), druhý pád použije jen v celém datu.
  */
 function formatMemberSince(date: Date): string {
   const parts = new Intl.DateTimeFormat("cs-CZ", {

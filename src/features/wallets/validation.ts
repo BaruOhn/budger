@@ -2,14 +2,10 @@ import { ActionError } from "@/lib/action-result";
 import { isSignedMoneyAmount } from "@/lib/amount";
 import { parsePaletteColor } from "@/lib/default-colors";
 
-/*
- * Validace vstupu peněženky. Soubor neimportuje nic serverového,
- * takže limit délky může použít i formulář v prohlížeči.
- */
+import type { WalletSetup } from "./types";
 
 export const MAX_WALLET_NAME_LENGTH = 50;
 
-// Popis pole počátečního zůstatku ve formuláři nové peněženky i v Nastavení.
 export const OPENING_BALANCE_DESCRIPTION =
   "Kolik peněz máš teď na účtu nebo v hotovosti. Účet v mínusu zapiš s mínusem, např. -2500.";
 
@@ -19,9 +15,10 @@ export const INVALID_OPENING_BALANCE_MESSAGE =
 /**
  * Ověří název a barvu peněženky a vrátí je v uložitelné podobě.
  *
- * Hodnoty přicházejí z prohlížeče, a TypeScript typy tam nic
- * nezaručují: server action jde zavolat s libovolnými daty. Proto se
- * kontroluje i to, že jde o řetězce.
+ * Server action jde zavolat s libovolnými daty, proto ověřujeme i to,
+ * že jde o řetězce.
+ *
+ * @throws {ActionError} když název chybí, je moc dlouhý nebo barva není z palety.
  */
 export function parseWalletInput(input: { name: unknown; color: unknown }): {
   name: string;
@@ -43,8 +40,10 @@ export function parseWalletInput(input: { name: unknown; color: unknown }): {
 }
 
 /**
- * Ověří počáteční zůstatek peněženky (WAL-1): částka se znaménkem
- * (může být záporná) s nejvýše dvěma desetinnými místy.
+ * Ověří počáteční zůstatek: částku se znaménkem s nejvýše dvěma
+ * desetinnými místy. Účet v mínusu má záporný zůstatek.
+ *
+ * @throws {ActionError} když částka není platná.
  */
 export function parseOpeningBalance(value: unknown): number {
   if (!isSignedMoneyAmount(value)) {
@@ -53,4 +52,27 @@ export function parseOpeningBalance(value: unknown): number {
 
   // Bez záporné nuly („-0“) v databázi.
   return value === 0 ? 0 : value;
+}
+
+/**
+ * Ověří, s jakými kategoriemi a štítky se má nová peněženka založit.
+ *
+ * @throws {ActionError} když volba chybí nebo kopie nemá zdrojovou peněženku.
+ */
+export function parseWalletSetup(value: unknown): WalletSetup {
+  const setup = (value ?? {}) as { mode?: unknown; sourceWalletId?: unknown };
+
+  if (setup.mode === "defaults" || setup.mode === "empty") {
+    return { mode: setup.mode };
+  }
+
+  if (
+    setup.mode === "copy" &&
+    typeof setup.sourceWalletId === "string" &&
+    setup.sourceWalletId
+  ) {
+    return { mode: "copy", sourceWalletId: setup.sourceWalletId };
+  }
+
+  throw new ActionError("Vyber, s jakými kategoriemi a štítky začít.");
 }

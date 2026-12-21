@@ -6,14 +6,12 @@ import { Info, LogOut, MoreHorizontal, User as UserIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 import UserAvatar from "@/components/ui/UserAvatar";
-import {
-  useShowAbout,
-  useThemeCycle,
-} from "@/components/ui/use-account-actions";
+import { TEXT } from "@/components/ui/typography";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import type { AvatarColors } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
-import { TEXT } from "@/components/ui/typography";
+
+import { useShowAbout, useThemeCycle } from "../use-account-actions";
 
 export interface UserMenuUser {
   name: string | null;
@@ -34,23 +32,14 @@ export function getUserDisplayName(user: UserMenuUser): string {
 
 export function UserMenu({ user, variant }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-
   const theme = useThemeCycle();
-
   const ThemeIcon = theme.current.icon;
-
   const showAbout = useShowAbout();
-
   const menuId = useId();
-
   const containerRef = useRef<HTMLDivElement>(null);
-
   const triggerRef = useRef<HTMLButtonElement>(null);
-
   const displayName = getUserDisplayName(user);
-
   const isSidebar = variant === "sidebar";
-
   const close = useCallback(() => setIsOpen(false), []);
 
   useDismiss(isOpen, close, containerRef, triggerRef);

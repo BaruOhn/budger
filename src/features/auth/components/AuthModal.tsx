@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type FormEvent } from "react";
+import { useId, type SubmitEvent } from "react";
 import Link from "next/link";
 
 import Modal from "@/components/modals/Modal";
@@ -30,7 +30,7 @@ export default function AuthModal({
   mode: "login" | "register";
   error: string | null;
   isLoading: boolean;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onClose: () => void;
   onModeChange: () => void;
 }) {

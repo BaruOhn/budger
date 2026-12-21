@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import { Check, Copy } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { TEXT } from "@/components/ui/typography";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { APP_TIME_ZONE } from "@/lib/date-only";
+import { cn } from "@/lib/utils";
 
 import {
   createWalletInvite,
   type CreatedWalletInvite,
 } from "../invite-actions";
-import { TEXT } from "@/components/ui/typography";
-import { APP_TIME_ZONE } from "@/lib/date-only";
-import { cn } from "@/lib/utils";
 
 type InviteState =
   | { kind: "loading" }
@@ -30,10 +30,10 @@ const expiryFormat = new Intl.DateTimeFormat("cs-CZ", {
 });
 
 /**
- * Pozvánka do peněženky (NEW-8 S3, rozhodnutí 31): při otevření se
- * vytvoří nová jednorázová pozvánka platná 24 hodin. QR kód naskenuje
- * telefon, na počítači jde odkaz zkopírovat a poslat. Okno se
- * vykresluje jen otevřené – každé otevření je nová pozvánka.
+ * Vykreslí okno pozvánky do peněženky s QR kódem a odkazem.
+ *
+ * Každé otevření vytvoří novou jednorázovou pozvánku, proto okno
+ * vykreslujeme jen otevřené.
  */
 export default function WalletInviteModal({
   walletId,
@@ -45,25 +45,29 @@ export default function WalletInviteModal({
   onClose: () => void;
 }) {
   const [state, setState] = useState<InviteState>({ kind: "loading" });
-
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    void createWalletInvite(walletId).then((result) => {
-      if (cancelled) {
-        return;
-      }
+    createWalletInvite(walletId).then(
+      (result) => {
+        if (!cancelled) {
+          setState(
+            result.ok
+              ? { kind: "ready", invite: result.data }
+              : { kind: "error", message: result.error },
+          );
+        }
+      },
+      () => {
+        if (!cancelled) {
+          setState({ kind: "error", message: CONNECTION_ERROR_MESSAGE });
+        }
+      },
+    );
 
-      setState(
-        result.ok
-          ? { kind: "ready", invite: result.data }
-          : { kind: "error", message: result.error },
-      );
-    });
-
-    // Při rychlém zavření okna se výsledek už nezapisuje.
+    // Po rychlém zavření okna už výsledek nezapisujeme.
     return () => {
       cancelled = true;
     };
@@ -74,7 +78,7 @@ export default function WalletInviteModal({
       await navigator.clipboard.writeText(url);
       setCopied(true);
     } catch {
-      // Schránka bez HTTPS nebo bez povolení – odkaz jde označit ručně.
+      // Bez HTTPS nebo povolení schránka nefunguje, odkaz pak jde označit ručně.
       setCopied(false);
     }
   };
@@ -104,9 +108,8 @@ export default function WalletInviteModal({
           </p>
 
           {/*
-           * QR kód je vždy černý na bílém (i v tmavém motivu) – světlé
-           * moduly na tmavém podkladu některé čtečky nepřečtou. Bílý
-           * okraj (tichá zóna) je součástí kódu.
+           * QR kód je černý na bílém i v tmavém motivu, protože světlé
+           * moduly na tmavém podkladu některé čtečky nepřečtou. 
            */}
           <div
             aria-busy={state.kind === "loading"}
@@ -134,7 +137,6 @@ export default function WalletInviteModal({
 
           {state.kind === "ready" && (
             <>
-              {/* QR kód a odkaz jsou dvě možnosti, ne dva kroky po sobě. */}
               <div className="flex w-full items-center gap-3">
                 <span aria-hidden="true" className="h-px flex-1 bg-border" />
                 <span className={TEXT.caption}>nebo</span>

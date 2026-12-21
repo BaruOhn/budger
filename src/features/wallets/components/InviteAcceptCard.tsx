@@ -1,20 +1,20 @@
 "use client";
 
 import { useState, useTransition } from "react";
-
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import StandalonePage from "@/components/ui/StandalonePage";
 import InlineAlert from "@/components/ui/InlineAlert";
+import StandalonePage from "@/components/ui/StandalonePage";
+import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { cn } from "@/lib/utils";
 
 import { acceptWalletInvite } from "../invite-actions";
 import type { InvitePageData } from "../invite-page";
-import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 
 const INVALID_TITLES = {
   invalid: "Pozvánka nefunguje",
@@ -23,8 +23,8 @@ const INVALID_TITLES = {
 } as const;
 
 /**
- * Stránka pozvánky do peněženky (NEW-8 S3): kdo zve a do které
- * peněženky, potvrzení „Připojit se“. Vzhled jako stránka obnovy hesla.
+ * Vykreslí stránku pozvánky: kdo zve, do které peněženky, a tlačítko
+ * Připojit se.
  */
 export default function InviteAcceptCard({
   inviteId,
@@ -35,29 +35,28 @@ export default function InviteAcceptCard({
   inviteId: string;
   inviteKey: string;
   data: InvitePageData;
-
-  // Hláška pro neplatnou pozvánku (stejná jako v akci přijetí).
   invalidMessage: string | null;
 }) {
   const router = useRouter();
-
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
 
   const accept = () => {
     setError(null);
 
     startTransition(async () => {
-      const result = await acceptWalletInvite(inviteId, inviteKey);
+      try {
+        const result = await acceptWalletInvite(inviteId, inviteKey);
 
-      if (!result.ok) {
-        setError(result.error);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
 
-        return;
+        router.replace(`/${result.data.walletId}`);
+      } catch {
+        setError(CONNECTION_ERROR_MESSAGE);
       }
-
-      router.replace(`/${result.data.walletId}`);
     });
   };
 
@@ -136,7 +135,7 @@ export default function InviteAcceptCard({
                   size="lg"
                   type="button"
                   onClick={() => router.replace(`/${data.walletId}`)}
-                  className="h-14 w-full"
+                  className="w-full"
                 >
                   Otevřít peněženku
                 </Button>
@@ -154,7 +153,7 @@ export default function InviteAcceptCard({
                   type="button"
                   onClick={accept}
                   disabled={isPending}
-                  className="h-14 w-full"
+                  className="w-full"
                 >
                   {isPending ? "Připojuji…" : "Připojit se"}
                 </Button>

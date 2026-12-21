@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
 import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
@@ -18,7 +18,6 @@ import { changePassword } from "../actions";
 export default function ChangePasswordForm({
   cardEdge = "bleed",
 }: {
-  
   cardEdge?: "full" | "bleed";
 }) {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -27,7 +26,7 @@ export default function ChangePasswordForm({
 
   const [isPending, startTransition] = useTransition();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setError(null);

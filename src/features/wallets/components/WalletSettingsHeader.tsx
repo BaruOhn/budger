@@ -5,18 +5,15 @@ import { PageActions } from "@/components/ui/PageActions";
 import PageTabs from "@/components/ui/PageTabs";
 
 /**
- * Hlavička Nastavení peněženky se záložkami Obecné, Kategorie, Štítky
- * (rozhodnutí 16) a Členové (NEW-8). Každá záložka si přináší vlastní
- * hlavní akci (Nová kategorie, Nový štítek) do řádku nadpisu – stejně
- * jako Transakce a Spoření (`SavingsPageHeader`).
+ * Vykreslí hlavičku Nastavení peněženky se záložkami a hlavní akcí
+ * aktuální záložky v řádku nadpisu.
  */
 export default function WalletSettingsHeader({
   walletId,
   actions,
 }: {
   walletId: string;
-
-  // Hlavní akce záložky; Obecné žádnou nemá.
+  // Záložka Obecné žádnou akci nemá.
   actions?: ReactNode;
 }) {
   const base = `/${walletId}/nastaveni`;
@@ -25,9 +22,8 @@ export default function WalletSettingsHeader({
     <PageHeader
       title="Nastavení peněženky"
       /*
-       * Místo pro akci je vždy (i u Obecné bez akce) a vysoké jako
-       * tlačítko, takže se hlavička při přepnutí záložky nezmění
-       * a obsah pod ní neposkočí. Na mobilu jsou akce v plovoucím „+“.
+       * Místo pro akci necháváme i bez akce, aby obsah při přepnutí
+       * záložky neposkočil. Na mobilu jsou akce v plovoucím „+“.
        */
       rightContent={
         <div className="hidden min-h-12 items-center md:flex">

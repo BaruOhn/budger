@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
@@ -8,6 +7,7 @@ import {
   MAX_WALLET_NAME_LENGTH,
   parseOpeningBalance,
   parseWalletInput,
+  parseWalletSetup,
 } from "./validation";
 
 const COLOR = "#6965A8";
@@ -54,5 +54,32 @@ test("počáteční zůstatek smí být i záporný nebo nulový", () => {
 test("neplatný počáteční zůstatek se odmítne", () => {
   for (const value of [null, undefined, "100", Number.NaN, 1.234, 1e12]) {
     assert.throws(() => parseOpeningBalance(value), ActionError);
+  }
+});
+
+test("sada kategorií: výchozí, prázdná nebo kopie z peněženky", () => {
+  assert.deepEqual(parseWalletSetup({ mode: "defaults" }), {
+    mode: "defaults",
+  });
+  assert.deepEqual(parseWalletSetup({ mode: "empty", extra: 1 }), {
+    mode: "empty",
+  });
+  assert.deepEqual(parseWalletSetup({ mode: "copy", sourceWalletId: "w1" }), {
+    mode: "copy",
+    sourceWalletId: "w1",
+  });
+});
+
+test("chybějící nebo neplatná sada kategorií se odmítne", () => {
+  for (const value of [
+    undefined,
+    null,
+    "defaults",
+    { mode: "other" },
+    { mode: "copy" },
+    { mode: "copy", sourceWalletId: "" },
+    { mode: "copy", sourceWalletId: 42 },
+  ]) {
+    assert.throws(() => parseWalletSetup(value), ActionError);
   }
 });

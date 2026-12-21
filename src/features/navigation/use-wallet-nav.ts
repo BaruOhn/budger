@@ -7,9 +7,10 @@ import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import type { NavItem } from "./types";
 
 /**
- * Adresy položek menu peněženky a která je aktivní. Sdílí je sidebar
- * a mobilní spodní lišta (FE-1), aby se chovaly stejně – včetně
- * zachování vybraného měsíce u stránek, které ho mají.
+ * Vrátí adresy položek navigace peněženky a funkci, která pozná aktivní
+ * položku.
+ *
+ * Sdílí ho sidebar, spodní lišta i menu na mobilu, aby se chovaly stejně.
  */
 export function useWalletNav(walletId: string) {
   const pathname = usePathname();
@@ -17,17 +18,8 @@ export function useWalletNav(walletId: string) {
 
   const selectedMonth = searchParams.get(HISTORY_MONTH_QUERY_PARAM);
 
-  const pathFor = (item: NavItem) => {
-    if (item.href === "/") {
-      return `/${walletId}`;
-    }
-
-    const normalizedPath = item.href.startsWith("/")
-      ? item.href
-      : `/${item.href}`;
-
-    return `/${walletId}${normalizedPath}`;
-  };
+  const pathFor = (item: NavItem) =>
+    item.href === "/" ? `/${walletId}` : `/${walletId}${item.href}`;
 
   const hrefFor = (item: NavItem) => {
     const path = pathFor(item);
@@ -37,7 +29,6 @@ export function useWalletNav(walletId: string) {
     }
 
     const params = new URLSearchParams();
-
     params.set(HISTORY_MONTH_QUERY_PARAM, selectedMonth);
 
     return `${path}?${params.toString()}`;
@@ -56,7 +47,7 @@ export function useWalletNav(walletId: string) {
       return true;
     }
 
-    // Přehled je aktivní jen na své adrese, ne na všech podstránkách.
+    // Přehled je aktivní jen na své adrese, jinak by byl aktivní všude.
     if (path === `/${walletId}`) {
       return pathname === path;
     }

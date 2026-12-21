@@ -1,19 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-
 import type { Prisma } from "@prisma/client";
 
 import { ActionError, runAction } from "@/lib/action-result";
 import { findWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 
-import { requireWalletOwner, WALLET_NOT_FOUND_MESSAGE } from "./ownership";
-
-/*
- * Správa členů sdílené peněženky (NEW-8 S2b, rozhodnutí 31): vlastník
- * odebírá členy a předává vlastnictví, člen může peněženku opustit.
- */
+import {
+  OWNER_ONLY_MESSAGE,
+  requireWalletOwner,
+  WALLET_NOT_FOUND_MESSAGE,
+} from "./ownership";
 
 const MEMBER_NOT_FOUND_MESSAGE = "Tento člen už v peněžence není.";
 
@@ -26,9 +24,9 @@ function parseId(value: unknown, message: string): string {
 }
 
 /*
- * Odchod z peněženky: smaže členství i soukromé konverzace s asistentem
- * v této peněžence – po odchodu by k nim stejně neměl přístup. Data,
- * která člen zapsal (transakce, rozpočty…), patří peněžence a zůstávají.
+ * Konverzace s asistentem jsou soukromé a po odchodu by k nim člen
+ * stejně neměl přístup, proto je smažeme. Transakce, rozpočty a další
+ * záznamy patří peněžence a zůstávají.
  */
 async function removeMembership(
   tx: Prisma.TransactionClient,
@@ -47,8 +45,8 @@ async function removeMembership(
 }
 
 /**
- * Vlastník odebere člena. Sám sebe odebrat nemůže – peněženka by
- * zůstala bez vlastníka (nejdřív předá vlastnictví, pak odejde).
+ * Odebere člena z peněženky. Smí to jen vlastník a sám sebe odebrat
+ * nemůže, aby peněženka nezůstala bez vlastníka.
  */
 export async function removeWalletMember(walletId: string, memberId: string) {
   return runAction(async () => {
@@ -63,15 +61,26 @@ export async function removeWalletMember(walletId: string, memberId: string) {
       );
     }
 
-    await prisma.$transaction((tx) => removeMembership(tx, id, targetId));
+    await prisma.$transaction(async (tx) => {
+      // Vlastnictví mohl mezitím předat v jiném okně.
+      const stillOwner = await tx.walletMember.count({
+        where: { walletId: id, userId, role: "OWNER" },
+      });
+
+      if (stillOwner === 0) {
+        throw new ActionError(OWNER_ONLY_MESSAGE);
+      }
+
+      await removeMembership(tx, id, targetId);
+    });
 
     revalidatePath(`/${id}/nastaveni/clenove`);
   });
 }
 
 /**
- * Člen opustí sdílenou peněženku. Vlastník ji opustit nemůže, dokud
- * vlastnictví nepředá – jinak by peněženka zůstala bez vlastníka.
+ * Odebere přihlášeného člena ze sdílené peněženky. Vlastník musí
+ * nejdřív předat vlastnictví, jinak by peněženka zůstala bez vlastníka.
  */
 export async function leaveWallet(walletId: string) {
   return runAction(async () => {
@@ -97,10 +106,9 @@ export async function leaveWallet(walletId: string) {
 }
 
 /**
- * Vlastník předá vlastnictví jinému členovi a sám se stane členem.
- * V jedné transakci: nejdřív se vlastník změní na člena, pak člen na
- * vlastníka – databáze (částečný unikátní index) nedovolí dva vlastníky
- * ani na okamžik.
+ * Předá vlastnictví jinému členovi, dosavadní vlastník se stane členem.
+ *
+ * Nejdřív vlastníka změníme na člena a teprve pak člena na vlastníka (databáze nedovolí dva vlastníky).
  */
 export async function transferWalletOwnership(
   walletId: string,
@@ -117,7 +125,7 @@ export async function transferWalletOwnership(
     }
 
     await prisma.$transaction(async (tx) => {
-      // Podmínka na roli hlídá souběžné předání z jiného okna.
+      // Podmínka na roli zachytí souběžné předání z jiného okna.
       const demoted = await tx.walletMember.updateMany({
         where: { walletId: id, userId, role: "OWNER" },
         data: { role: "MEMBER" },

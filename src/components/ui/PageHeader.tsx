@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
-import { MobileMenuButton } from "@/features/navigation/components/MobileMenu";
+import { MobileMenuButton } from "@/components/ui/MobileMenuProvider";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 

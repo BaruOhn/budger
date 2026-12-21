@@ -1,18 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
-
 import qrcode from "qrcode-generator";
-
-/*
- * Pozvánka do peněženky (NEW-8 S3, rozhodnutí 31): jednorázová, platná
- * 24 hodin, nejvýš 5 lidí v peněžence. Odkaz nese veřejné `id`
- * pozvánky a tajný klíč; v databázi je jen SHA-256 hash klíče (jako
- * u obnovy hesla), takže ani únik databáze pozvánku nezneužije.
- * Čisté funkce bez databáze, testovatelné.
- */
 
 export const INVITE_TTL_HOURS = 24;
 
-// Vlastník + 4 členové (rozhodnutí 31).
+// Včetně vlastníka.
 export const MAX_WALLET_MEMBERS = 5;
 
 const KEY_BYTES = 32;
@@ -21,7 +12,6 @@ export function hashInviteKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }
 
-// Nový tajný klíč (base64url – bez znaků, které by se v odkazu kódovaly).
 export function createInviteKey(): { key: string; keyHash: string } {
   const key = randomBytes(KEY_BYTES).toString("base64url");
 
@@ -29,8 +19,10 @@ export function createInviteKey(): { key: string; keyHash: string } {
 }
 
 /**
- * Porovná klíč z odkazu s uloženým hashem v konstantním čase (útočník
- * z doby odpovědi nepozná, kolik znaků uhodl).
+ * Ověří klíč z odkazu proti uloženému hashi.
+ *
+ * Porovnáváme v konstantním čase, aby útočník z doby odpovědi nepoznal,
+ * jak velkou část uhodl.
  */
 export function isInviteKeyValid(storedHash: string, key: unknown): boolean {
   if (typeof key !== "string" || !key) {
@@ -45,7 +37,7 @@ export function isInviteKeyValid(storedHash: string, key: unknown): boolean {
 
 export type InviteStatus = "valid" | "invalid" | "expired" | "used";
 
-// Hlášky pro neplatnou pozvánku – stejné na stránce pozvánky i v akci.
+// Stejné hlášky ukazuje stránka pozvánky i akce přijetí.
 export const INVITE_STATUS_MESSAGES: Record<
   Exclude<InviteStatus, "valid">,
   string
@@ -56,9 +48,11 @@ export const INVITE_STATUS_MESSAGES: Record<
 };
 
 /**
- * Stav pozvánky z odkazu. Neexistující pozvánka a špatný klíč vrací
- * shodně „invalid“ – z odpovědi nejde poznat, zda pozvánka s daným ID
- * existuje. O vypršení a použití se dozví jen ten, kdo má správný klíč.
+ * Vrátí stav pozvánky z odkazu.
+ *
+ * Neexistující pozvánka a špatný klíč dávají shodně „invalid“, aby z
+ * odpovědi nešlo poznat, zda pozvánka s daným ID existuje. O vypršení
+ * a použití se dozví jen ten, kdo má správný klíč.
  */
 export function getInviteStatus(
   invite: { keyHash: string; expiresAt: Date; usedAt: Date | null } | null,
@@ -76,7 +70,7 @@ export function getInviteStatus(
   return invite.expiresAt <= now ? "expired" : "valid";
 }
 
-// Odkaz pozvánky; AUTH_URL je veřejná adresa aplikace (jako u e-mailů).
+// `AUTH_URL` je veřejná adresa aplikace, stejně jako u e-mailů.
 export function buildInviteUrl(
   inviteId: string,
   key: string,
@@ -90,10 +84,10 @@ export function buildInviteUrl(
 }
 
 /**
- * QR kód odkazu jako jedna SVG cesta (`d`) v mřížce `size × size`.
- * Kreslí ho React (`<path>`), ne vložené SVG z knihovny – žádné
- * `dangerouslySetInnerHTML`. Oprava chyb úrovně M snese i lehce
- * rozmazanou fotku z telefonu.
+ * Vrátí QR kód odkazu jako jednu SVG cestu (`d`) v mřížce `size × size`.
+ *
+ * Cestu kreslí React, takže nepotřebujeme vkládat SVG z knihovny. 
+ * Oprava chyb úrovně M snese i lehce rozmazanou fotku z telefonu.
  */
 export function buildQrPath(text: string): { size: number; d: string } {
   const qr = qrcode(0, "M");
@@ -102,7 +96,6 @@ export function buildQrPath(text: string): { size: number; d: string } {
   qr.make();
 
   const size = qr.getModuleCount();
-
   const squares: string[] = [];
 
   for (let row = 0; row < size; row++) {

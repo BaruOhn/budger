@@ -1,20 +1,6 @@
-/*
- * Sekce peněženky, které jdou otevřít i v jiné peněžence. Detail
- * (konkrétní rozpočet, import) v jiné peněžence neexistuje, proto
- * se při přepnutí otevře jen jeho sekce.
- */
-/*
- * Podstránky, které existují v každé peněžence: záložky Nastavení
- * a Transakcí, nahrání výpisu (kontrola konkrétního importu ne)
- * a pravidelné vklady na Spoření (detail cíle ne).
- */
-const SECTION_SUBPAGES: Record<string, ReadonlySet<string>> = {
-  nastaveni: new Set(["kategorie", "stitky"]),
-  transakce: new Set(["pravidelne", "import"]),
-  sporeni: new Set(["pravidelne"]),
-};
-
+// Sekce, které existují v každé peněžence.
 const WALLET_SECTIONS = new Set([
+  "historie",
   "transakce",
   "rozpocty",
   "sporeni",
@@ -22,10 +8,20 @@ const WALLET_SECTIONS = new Set([
   "nastaveni",
 ]);
 
+/*
+ * Podstránky, které existují v každé peněžence. Detail (konkrétní
+ * rozpočet, import nebo cíl) v jiné peněžence není, proto se z něj
+ * otevře jen jeho sekce.
+ */
+const SECTION_SUBPAGES: Record<string, ReadonlySet<string>> = {
+  nastaveni: new Set(["kategorie", "stitky", "clenove"]),
+  transakce: new Set(["pravidelne", "import"]),
+  sporeni: new Set(["pravidelne"]),
+};
+
 /**
- * Adresa stejné stránky v jiné peněžence (rozhodnutí 16: při přepnutí
- * peněženky uživatel zůstane na stejné stránce). Vybraný měsíc
- * (`?month=`) zůstává.
+ * Vrátí adresu stejné stránky v jiné peněžence, aby uživatel po
+ * přepnutí zůstal tam, kde byl. Vybraný měsíc (`?month=`) zůstává.
  */
 export function getWalletSwitchHref(
   pathname: string,
@@ -35,13 +31,14 @@ export function getWalletSwitchHref(
   // pathname = /<walletId>/<sekce>/<detail nebo záložka…>
   const [, , section = "", subpage = ""] = pathname.split("/");
 
-  let path = WALLET_SECTIONS.has(section)
-    ? `/${targetWalletId}/${section}`
-    : `/${targetWalletId}`;
+  let path = `/${targetWalletId}`;
 
-  // Záložka (nastavení, pravidelné platby…) zůstane otevřená.
-  if (WALLET_SECTIONS.has(section) && SECTION_SUBPAGES[section]?.has(subpage)) {
-    path += `/${subpage}`;
+  if (WALLET_SECTIONS.has(section)) {
+    path += `/${section}`;
+
+    if (SECTION_SUBPAGES[section]?.has(subpage)) {
+      path += `/${subpage}`;
+    }
   }
 
   return month ? `${path}?month=${encodeURIComponent(month)}` : path;
