@@ -2,6 +2,9 @@ import { Check, Copy, EyeOff } from "lucide-react";
 
 import Checkbox from "@/components/ui/Checkbox";
 import { cn } from "@/lib/utils";
+import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
+import { TEXT } from "@/components/ui/typography";
+
 import type {
   EditableImportRow,
   ImportReviewCategoryOption,
@@ -13,10 +16,8 @@ import type {
 import { getRowPickerValue } from "../utils/import-review";
 import { AmountField, EDITABLE_TEXT_CLASS, TypeSwitch } from "./AmountEditor";
 import { CategoryPicker } from "./CategoryPicker";
-import { CompactTagPicker } from "../../../tags/components/CompactTagPicker";
 import { RepeatPicker } from "./RepeatPicker";
 import { RowDatePicker } from "./RowDatePicker";
-import { TEXT } from "@/components/ui/typography";
 
 interface ImportTransactionCardProps {
   row: EditableImportRow;

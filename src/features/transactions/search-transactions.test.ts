@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
-import {
-  matchesSearch,
-  matchesSearchText,
-  searchTransactionGroups,
-} from "./search-transactions";
-
+import { matchesSearch, searchTransactionGroups } from "./search-transactions";
 import type { CategorizedTransactionItem, TransactionItem } from "./types";
 
 function item(
@@ -83,18 +77,4 @@ test("prázdné hledání nic neskryje, prázdné dny zmizí", () => {
     searchTransactionGroups(groups, "najem").map((group) => group.id),
     ["d2"],
   );
-});
-
-test("matchesSearchText najde text s rozloženou diakritikou (export z banky)", () => {
-  // „Spořící“ zapsané jako písmena + samostatné háčky a čárky (NFD).
-  const bankText = "Převod na Spořící účet".normalize("NFD");
-
-  assert.equal(matchesSearchText(bankText, "Spořící"), true);
-  assert.equal(matchesSearchText(bankText, "sporici"), true);
-  assert.equal(matchesSearchText(bankText, "SPOŘÍCÍ účet"), true);
-  assert.equal(matchesSearchText(bankText, "běžný"), false);
-});
-
-test("matchesSearchText s prázdným dotazem odpovídá všemu", () => {
-  assert.equal(matchesSearchText("cokoli", "   "), true);
 });

@@ -3,10 +3,9 @@ import type { Prisma } from "@prisma/client";
 import { ActionError } from "@/lib/action-result";
 
 export interface UsableTagOptions {
-  /**
-   * Štítky, které smějí zůstat, i když jsou archivované
-   * (už je má upravovaná transakce). Nově přiřadit
-   * archivovaný štítek nelze.
+  /*
+   * Archivované štítky, které už má upravovaná transakce. Nově
+   * přiřadit archivovaný nejde.
    */
   allowArchived?: ReadonlySet<string>;
 }
@@ -17,7 +16,10 @@ export interface TagRecord {
 }
 
 /**
- * Kontrola nad už načtenými štítky (bez databáze, kvůli testům).
+ * Ověří už načtené štítky. Je oddělená od databáze, aby šla testovat.
+ *
+ * @throws {ActionError} když štítek neexistuje nebo je nově přiřazený
+ *   archivovaný.
  */
 export function assertTagsUsable(
   tagIds: readonly string[],
@@ -45,8 +47,10 @@ export function assertTagsUsable(
 
 /**
  * Ověří, že štítky lze přiřadit, a do konce databázové transakce
- * je zamkne sdíleným zámkem (SELECT … FOR SHARE) – archivace
- * ani smazání štítku mezitím neproběhne (viz requireUsableCategories).
+ * je zamkne sdíleným zámkem, aby mezitím
+ * neproběhla archivace ani smazání štítku.
+ *
+ * @throws {ActionError} stejně jako `assertTagsUsable`.
  */
 export async function requireUsableTags(
   tx: Prisma.TransactionClient,
@@ -58,10 +62,10 @@ export async function requireUsableTags(
     return;
   }
 
-  // Seřazení: souběžné zápisy zamykají řádky ve stejném pořadí.
+  // Souběžné zápisy zamykají řádky ve stejném pořadí, jinak hrozí uváznutí.
   const uniqueTagIds = [...new Set(tagIds)].sort();
 
-  // Prisma zámek FOR SHARE nepodporuje; hodnoty jdou jako parametry.
+  // Prisma zámek FOR SHARE nepodporuje, proto SQL; hodnoty jdou jako parametry.
   const tags = await tx.$queryRaw<TagRecord[]>`
     SELECT "id", "archivedAt" FROM "Tag"
     WHERE "walletId" = ${walletId} AND "id" = ANY(${uniqueTagIds})

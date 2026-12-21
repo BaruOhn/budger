@@ -81,11 +81,7 @@ import {
 
 import type { CategoryIconId } from "./category-icon-preset";
 
-/*
- * Všechny Solar ikony mají stejný komponentový typ.
- * Použití typeof Banknote se vyhne ručnímu napodobování
- * interního ForwardRef typu balíčku.
- */
+// Všechny ikony Solar mají stejný typ, jeho vnitřní tvar knihovna neexportuje.
 type SolarCategoryIconComponent = typeof Banknote;
 
 export const CATEGORY_ICON_COMPONENTS = {

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import TagsInteractivity from "@/features/tags/components/TagsInteractivity";
+import TagsClientPage from "@/features/tags/components/TagsClientPage";
 import { getTagsPageData } from "@/features/tags/queries";
 import { getViewModeCookieName, parseViewMode } from "@/lib/view-mode";
 
@@ -16,9 +16,8 @@ export default async function TagsPage({
     cookies(),
   ]);
 
-  // Záložka Nastavení peněženky (rozhodnutí 16).
   return (
-    <TagsInteractivity
+    <TagsClientPage
       data={data}
       walletId={walletId}
       initialViewMode={parseViewMode(

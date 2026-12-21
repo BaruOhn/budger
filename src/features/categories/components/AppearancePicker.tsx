@@ -1,6 +1,6 @@
 "use client";
 
-import { ColorPicker } from "@/components/ui/ColorPicker";
+import ColorPicker from "@/components/ui/ColorPicker";
 import { Field } from "@/components/ui/Field";
 import PickerTile from "@/components/ui/form/PickerTile";
 import { getColorName } from "@/lib/color-names";
@@ -11,14 +11,12 @@ import {
   getCategoryIconDefinition,
   type CategoryIconId,
 } from "../category-icon-preset";
-
 import CategoryIcon from "./CategoryIcon";
 import CategoryIconPickerView from "./CategoryIconPickerView";
 
 /*
- * Vzhled položky (rozhodnutí 25, MOD1c): řádek dlaždic Ikona | Barva
- * (štítek a peněženka jen Barva) a jejich dílčí pohledy. Sdílí ho okna
- * kategorie, cíle spoření, štítku a peněženky.
+ * Sdílí ho okna kategorie, cíle spoření, štítku a peněženky, aby se
+ * vzhled vybíral všude stejně. Štítek a peněženka mají jen barvu.
  */
 export type AppearanceView = "icon" | "color";
 
@@ -27,7 +25,9 @@ export const APPEARANCE_VIEW_TITLES: Record<AppearanceView, string> = {
   color: "Vybrat barvu",
 };
 
-/** Řádek dlaždic; bez `icon` jen Barva přes celou šířku. */
+/**
+ * Vykreslí dlaždice Ikona a Barva, bez `icon` jen Barvu přes celou šířku.
+ */
 export function AppearanceTiles({
   icon,
   color,
@@ -39,7 +39,7 @@ export function AppearanceTiles({
   color: string;
   disabled?: boolean;
   onOpen: (view: AppearanceView) => void;
-  // Předpona id dlaždic (jedinečná v okně).
+  // Musí být v okně jedinečná, tvoří `id` dlaždic.
   idPrefix: string;
 }) {
   return (
@@ -75,7 +75,9 @@ export function AppearanceTiles({
   );
 }
 
-/** Obsah dílčího pohledu: mřížka ikon, nebo barev. */
+/**
+ * Vykreslí dílčí pohled okna s mřížkou ikon, nebo barev.
+ */
 export function AppearanceSubView({
   view,
   icon,

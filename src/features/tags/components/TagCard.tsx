@@ -1,17 +1,14 @@
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import Card from "@/components/ui/Card";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-import type { Tag } from "../types";
 import { describeTagUsage } from "../tag-usage";
-
+import type { Tag } from "../types";
 import TagIcon from "./TagIcon";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Karta štítku v mřížce – stejné chování jako řádek (rozhodnutí 27):
- * klik kamkoli otevře úpravu, u archivovaného nabídku obnovení.
- * Postavená stejně jako karta kategorie (ikona, název, využití).
+ * Vykreslí kartu štítku do mřížky; chová se stejně jako `TagRow`.
  */
 export default function TagCard({
   tag,
@@ -34,7 +31,6 @@ export default function TagCard({
       />
 
       <div className="mt-5">
-        {/* Tlačítko roztažené přes celou kartu. */}
         <button
           type="button"
           onClick={() => onOpen(tag)}
@@ -53,7 +49,6 @@ export default function TagCard({
           {tag.name}
         </button>
 
-        {/* Kolik transakcí ho používá (N1), stejně jako v řádku. */}
         <p className={cn(TEXT.caption, "mt-1")}>
           {describeTagUsage(tag.usage)}
         </p>

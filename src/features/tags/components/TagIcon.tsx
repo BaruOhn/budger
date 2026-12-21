@@ -4,9 +4,10 @@ import { displayColor } from "@/lib/display-color";
 import { cn } from "@/lib/utils";
 
 /**
- * Ikona štítku v barvě štítku – stejný styl jako ikona kategorie
- * (`CategoryIcon`: sada Solar, dvoubarevná „BoldDuotone“), aby seznamy
- * štítků a kategorií v Nastavení vypadaly stejně.
+ * Vykreslí ikonu štítku v jeho barvě.
+ *
+ * Styl je stejný jako u `CategoryIcon`, aby seznamy štítků a kategorií
+ * v Nastavení vypadaly stejně.
  */
 export default function TagIcon({
   color,
@@ -24,7 +25,7 @@ export default function TagIcon({
         "inline-flex shrink-0 items-center justify-center",
         className,
       )}
-      // Barva přes CSS `color` obalu (světlý motiv přes `light-dark()`).
+      // Barvu dáváme obalu, protože `displayColor` vrací `light-dark()` pro oba motivy.
       style={{ width: size, height: size, color: displayColor(color) }}
     >
       <Tag

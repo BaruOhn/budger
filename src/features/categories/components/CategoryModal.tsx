@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type FormEvent } from "react";
-
+import { useId, useState, useTransition, type SubmitEvent } from "react";
 import { Archive } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
@@ -13,7 +12,18 @@ import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
+import { TEXT } from "@/components/ui/typography";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { DEFAULT_COLOR } from "@/lib/default-colors";
+import { cn } from "@/lib/utils";
 
+import { createCategory, updateCategory } from "../actions";
+import {
+  getDefaultCategoryIconId,
+  type CategoryIconId,
+} from "../category-icon-preset";
+import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
+import type { Category, TransactionType } from "../types";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
@@ -21,34 +31,14 @@ import {
   type AppearanceView,
 } from "./AppearancePicker";
 
-import { DEFAULT_COLOR } from "@/lib/default-colors";
-
-import { createCategory, updateCategory } from "../actions";
-
-import {
-  getDefaultCategoryIconId,
-  type CategoryIconId,
-} from "../category-icon-preset";
-
-import type { Category, TransactionType } from "../types";
-
-import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
-import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
-
 interface CategoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved: () => void;
-
+  // Bez kategorie okno kategorii vytváří.
   category?: Category | null;
-
   walletId: string;
-
-  /*
-   * Akce s uloženou položkou v patičce okna úpravy (rozhodnutí 27):
-   * používanou jde jen archivovat, nepoužitou trvale smazat.
-   */
+  // Akce v hlavičce okna úpravy; rodič předá jen tu, která platí.
   onArchive?: () => void;
   onDelete?: () => void;
 }
@@ -58,6 +48,9 @@ interface CategoryFormErrors {
   form?: string;
 }
 
+/**
+ * Vykreslí okno nové kategorie, nebo úpravy existující.
+ */
 export default function CategoryModal({
   isOpen,
   onClose,
@@ -68,29 +61,20 @@ export default function CategoryModal({
   onDelete,
 }: CategoryModalProps) {
   const formId = useId();
-  // Ikona a barva ve vlastních dílčích pohledech (rozhodnutí 25).
   const subView = useSubView<AppearanceView>();
-
   const isEditing = category !== null && category !== undefined;
 
-  const hasUsage = (category?.usage.total ?? 0) > 0;
-
-  const typeIsLocked = isEditing && hasUsage;
+  const typeIsLocked = isEditing && category.usage.total > 0;
 
   const [type, setType] = useState<TransactionType>(
     category?.type ?? "expense",
   );
-
   const [name, setName] = useState(category?.name ?? "");
-
   const [icon, setIcon] = useState<CategoryIconId>(
     category?.icon ?? getDefaultCategoryIconId("expense"),
   );
-
   const [color, setColor] = useState(category?.color || DEFAULT_COLOR);
-
   const [errors, setErrors] = useState<CategoryFormErrors>({});
-
   const [isPending, startTransition] = useTransition();
 
   const handleClose = () => {
@@ -131,7 +115,7 @@ export default function CategoryModal({
     subView.back();
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -167,17 +151,20 @@ export default function CategoryModal({
     startTransition(async () => {
       const payload = { name: trimmedName, type, icon, color };
 
-      const result = category
-        ? await updateCategory(walletId, category.id, payload)
-        : await createCategory(walletId, payload);
+      try {
+        const result = category
+          ? await updateCategory(walletId, category.id, payload)
+          : await createCategory(walletId, payload);
 
-      if (!result.ok) {
-        setErrors({ form: result.error });
+        if (!result.ok) {
+          setErrors({ form: result.error });
+          return;
+        }
 
-        return;
+        onSaved();
+      } catch {
+        setErrors({ form: CONNECTION_ERROR_MESSAGE });
       }
-
-      onSaved();
     });
   };
 
@@ -189,6 +176,7 @@ export default function CategoryModal({
     clearFormError();
     setType(nextType);
 
+    // Výchozí ikona „Ostatní“ se mění s typem, vybraná ikona zůstává.
     if (!isEditing && (icon === "other-income" || icon === "other-expense")) {
       setIcon(getDefaultCategoryIconId(nextType));
     }
@@ -200,7 +188,6 @@ export default function CategoryModal({
     subView.back();
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({ type, name, icon, color });
 
   return (
@@ -253,10 +240,7 @@ export default function CategoryModal({
           id={formId}
           noValidate
           onSubmit={handleSubmit}
-          className="
-      flex min-w-0 w-full
-      flex-col gap-6
-    "
+          className="flex w-full min-w-0 flex-col gap-6"
         >
           {errors.form && (
             <InlineAlert tone="danger" title="Kategorii se nepodařilo uložit">
@@ -264,10 +248,7 @@ export default function CategoryModal({
             </InlineAlert>
           )}
 
-          {/*
-           * Typ používané kategorie nejde změnit: druhá volba je vypnutá,
-           * vybraná zůstává vidět (MOD1a – společný přepínač).
-           */}
+          {/* U zamčeného typu necháme vybranou volbu vidět, druhou vypneme. */}
           <SegmentedControl
             ariaLabel="Typ kategorie"
             fullWidth

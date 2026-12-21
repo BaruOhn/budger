@@ -2,8 +2,11 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+
 import { useDialog } from "@/components/modals/DialogProvider";
 import { parseAmountInput } from "@/lib/amount";
+import { matchesSearchText } from "@/lib/search-text";
+
 import {
   cancelTransactionImport,
   confirmTransactionImport,
@@ -25,7 +28,6 @@ import {
   parsePickerValue,
 } from "../utils/import-review";
 import { PAGE_SIZE } from "../../constants";
-import { matchesSearchText } from "../../search-transactions";
 import { validateConfirmTransactionImportRows } from "../validation";
 
 interface UseImportReviewParams {

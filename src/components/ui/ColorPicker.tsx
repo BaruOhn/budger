@@ -15,7 +15,7 @@ interface ColorPickerProps {
   disabled?: boolean;
 }
 
-export function ColorPicker({
+export default function ColorPicker({
   value,
   onChange,
   label = "Barva",

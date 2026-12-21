@@ -3,17 +3,17 @@
 import { Check, Shapes } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import type { CategoryPickerOption } from "../types";
 import CategoryIcon from "./CategoryIcon";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Seznam kategorií k výběru (rozhodnutí 25, MOD1c) – stejný v okně
- * transakce i pravidelné platby. Výběr jedné kategorie; okno se po
- * výběru samo vrátí do formuláře. `compact` je menší řádek pro nabídku
- * v řádku importu (MOD1c2).
+ * Vykreslí výběr jedné kategorie pro okno transakce, pravidelné platby
+ * a import.
+ *
+ * `compact` je menší řádek pro nabídku v řádku importu.
  */
 export default function CategoryOptionList({
   categories,
@@ -63,9 +63,8 @@ export default function CategoryOptionList({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
               /*
-               * Ve vyskakovací nabídce (import) stejné řádky jako ostatní
-               * seznamy voleb (`OptionList`): bez podkladu, vybraná fialově.
-               * V okně dlaždice jako pole.
+               * V nabídce importu vypadá jako ostatní seznamy voleb
+               * (`OptionList`), v okně jako dlaždice pole formuláře.
                */
               compact
                 ? cn(

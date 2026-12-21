@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 
+import EmptyState from "@/components/ui/EmptyState";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { cn } from "@/lib/utils";
 import type { ViewMode } from "@/lib/view-mode";
 
 import type { Category } from "../types";
-
 import CategoryCard from "./CategoryCard";
 import CategoryRow from "./CategoryRow";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-import EmptyState from "@/components/ui/EmptyState";
-import SectionHeading from "@/components/ui/SectionHeading";
-import { cn } from "@/lib/utils";
 
+/**
+ * Vykreslí oddíl kategorií jako seznam, nebo mřížku karet.
+ */
 export default function CategorySection({
   label,
   emptyMessage,
@@ -23,19 +25,12 @@ export default function CategorySection({
   emptyMessage: string;
   categories: Category[];
   viewMode: ViewMode;
-
-  // Klik na kategorii (rozhodnutí 27): úprava, nebo obnovení archivované.
+  // Aktivní kategorie otevře úpravu, archivovaná nabídku obnovení.
   onOpen: (category: Category) => void;
-
   headerAction?: ReactNode;
 }) {
   return (
     <section>
-      {/*
-       * Nadpis sekce jako na ostatních stránkách (rozhodnutí 19: malé
-       * verzálky jen u štítků karet); přepínač zobrazení zarovnaný
-       * s tlačítky hlavičky.
-       */}
       <SectionHeading
         title={label}
         action={headerAction}
@@ -59,10 +54,8 @@ export default function CategorySection({
       ) : (
         <div
           className={cn(
+            // Sloupců je, kolik se jich vejde podle místa pro obsah, ne podle šířky okna.
             "grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3",
-            // Mřížka karet má okraj vpravo jako dlaždice Přehledu. Sloupců je,
-            // kolik se jich vejde při minimální šířce dlaždice (FE-1) – podle
-            // místa pro obsah, ne podle šířky okna.
             PAGE_GUTTER_RIGHT,
           )}
         >

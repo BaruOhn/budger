@@ -1,19 +1,13 @@
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-import type { Tag } from "../types";
 import { describeTagUsage } from "../tag-usage";
-
+import type { Tag } from "../types";
 import TagIcon from "./TagIcon";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Řádek štítku (rozhodnutí 27): klik kamkoli otevře štítek – aktivní
- * okno úpravy (Archivovat / Smazat jsou v něm), archivovaný nabídku
- * obnovení. Řádek nemá vlastní ikony akcí.
- *
- * Postavený stejně jako řádek kategorie (`CategoryRow`): ikona v barvě
- * štítku, tučně název a pod ním využití.
+ * Vykreslí řádek štítku; chová se stejně jako `CategoryRow`.
  */
 export default function TagRow({
   tag,
@@ -31,7 +25,6 @@ export default function TagRow({
       />
 
       <div className="min-w-0">
-        {/* Tlačítko roztažené přes celý řádek. */}
         <button
           type="button"
           onClick={() => onOpen(tag)}
@@ -50,7 +43,6 @@ export default function TagRow({
           {tag.name}
         </button>
 
-        {/* Kolik transakcí ho používá (N1). */}
         <p
           className={cn(TEXT.text, "mt-0.5 break-words text-foreground-muted")}
         >

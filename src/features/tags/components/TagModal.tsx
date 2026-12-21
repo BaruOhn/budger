@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type FormEvent } from "react";
-
+import { useId, useState, useTransition, type SubmitEvent } from "react";
 import { Archive } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
@@ -11,33 +10,27 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-
-import { DEFAULT_COLOR } from "@/lib/default-colors";
-
-import { createTag, updateTag } from "../actions";
-
-import { MAX_TAG_NAME_LENGTH } from "../constants";
-
-import type { Tag } from "../types";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
   AppearanceTiles,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { DEFAULT_COLOR } from "@/lib/default-colors";
+
+import { createTag, updateTag } from "../actions";
+import { MAX_TAG_NAME_LENGTH } from "../constants";
+import type { Tag } from "../types";
 
 interface TagModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved: () => void;
-
+  // Bez štítku okno štítek vytváří.
   tag?: Tag | null;
   walletId: string;
-
-  /*
-   * Akce s uloženou položkou v patičce okna úpravy (rozhodnutí 27):
-   * používanou jde jen archivovat, nepoužitou trvale smazat.
-   */
+  // Akce v hlavičce okna úpravy; rodič předá jen tu, která platí.
   onArchive?: () => void;
   onDelete?: () => void;
 }
@@ -47,6 +40,9 @@ interface TagFormErrors {
   form?: string;
 }
 
+/**
+ * Vykreslí okno nového štítku, nebo úpravy existujícího.
+ */
 export default function TagModal({
   isOpen,
   onClose,
@@ -60,14 +56,9 @@ export default function TagModal({
   const isEditing = Boolean(tag);
 
   const [name, setName] = useState(() => tag?.name ?? "");
-
   const [color, setColor] = useState(() => tag?.color || DEFAULT_COLOR);
-
   const [errors, setErrors] = useState<TagFormErrors>({});
-
   const [isPending, startTransition] = useTransition();
-
-  // Barva ve vlastním dílčím pohledu (rozhodnutí 25).
   const subView = useSubView<AppearanceView>();
 
   const handleClose = () => {
@@ -105,7 +96,7 @@ export default function TagModal({
     });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -141,22 +132,23 @@ export default function TagModal({
     startTransition(async () => {
       const payload = { name: trimmedName, color };
 
-      const result =
-        isEditing && tag
+      try {
+        const result = tag
           ? await updateTag(walletId, tag.id, payload)
           : await createTag(walletId, payload);
 
-      if (!result.ok) {
-        setErrors({ form: result.error });
+        if (!result.ok) {
+          setErrors({ form: result.error });
+          return;
+        }
 
-        return;
+        onSaved();
+      } catch {
+        setErrors({ form: CONNECTION_ERROR_MESSAGE });
       }
-
-      onSaved();
     });
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({ name, color });
 
   return (
@@ -209,10 +201,7 @@ export default function TagModal({
           id={formId}
           noValidate
           onSubmit={handleSubmit}
-          className="
-          flex min-w-0 w-full
-          flex-col gap-6
-        "
+          className="flex w-full min-w-0 flex-col gap-6"
         >
           {errors.form && (
             <InlineAlert tone="danger" title="Štítek se nepodařilo uložit">

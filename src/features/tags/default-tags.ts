@@ -1,5 +1,4 @@
 import rawDefaultTags from "@/config/default-tags.json";
-
 import { getDefaultColor } from "@/lib/default-colors";
 
 interface RawDefaultTag {
@@ -16,8 +15,8 @@ export interface DefaultTag {
 
 const definitions = rawDefaultTags as RawDefaultTag[];
 
+// Chybu v JSON chceme poznat hned při spuštění aplikace.
 const keys = new Set(definitions.map((definition) => definition.key));
-
 const names = new Set(definitions.map((definition) => definition.name));
 
 if (keys.size !== definitions.length || names.size !== definitions.length) {
@@ -27,9 +26,7 @@ if (keys.size !== definitions.length || names.size !== definitions.length) {
 export const DEFAULT_TAGS = Object.freeze(
   definitions.map((definition): DefaultTag => ({
     key: definition.key,
-
     name: definition.name,
-
     color: getDefaultColor(definition.colorId),
   })),
 );

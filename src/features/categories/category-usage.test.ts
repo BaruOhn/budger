@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
-import { describeCategoryUsage } from "./category-usage";
+import { describeCategoryUsage, toCategoryUsage } from "./category-usage";
 
 test("popis použití kategorie: jen nenulové části", () => {
   assert.equal(
@@ -36,5 +35,17 @@ test("popis použití kategorie: jen nenulové části", () => {
       total: 0,
     }),
     "Zatím nepoužitá",
+  );
+});
+
+test("aktivní pravidelné platby se do součtu nepřičítají podruhé", () => {
+  assert.equal(
+    toCategoryUsage({
+      transactions: 2,
+      recurringTransactions: 3,
+      activeRecurringTransactions: 2,
+      budgetLimits: 1,
+    }).total,
+    6,
   );
 });

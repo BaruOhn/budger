@@ -1,16 +1,17 @@
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import { describeCategoryUsage } from "../category-usage";
 import type { Category } from "../types";
-
 import CategoryIcon from "./CategoryIcon";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Řádek kategorie (rozhodnutí 27): klik kamkoli otevře kategorii –
- * aktivní okno úpravy (Archivovat / Smazat jsou v něm), archivovanou
- * nabídku obnovení. Řádek nemá vlastní ikony akcí.
+ * Vykreslí řádek kategorie; klik kamkoli otevře úpravu, u archivované
+ * nabídku obnovení.
+ *
+ * Archivace a smazání jsou až v okně úpravy, aby se nedaly spustit
+ * omylem při procházení seznamu.
  */
 export default function CategoryRow({
   category,
@@ -31,7 +32,6 @@ export default function CategoryRow({
       />
 
       <div className="min-w-0">
-        {/* Tlačítko roztažené přes celý řádek. */}
         <button
           type="button"
           onClick={() => onOpen(category)}
@@ -43,16 +43,15 @@ export default function CategoryRow({
           className={cn(
             ITEM_STRETCHED_CLASS,
             TEXT.item,
-            "block max-w-full break-words text-left",
+            "block max-w-full wrap-break-word text-left",
             archived ? "text-foreground-muted" : "text-foreground",
           )}
         >
           {category.name}
         </button>
 
-        {/* Kolik ji toho používá (N1). */}
         <p
-          className={cn(TEXT.text, "mt-0.5 break-words text-foreground-muted")}
+          className={cn(TEXT.text, "mt-0.5 wrap-break-word text-foreground-muted")}
         >
           {describeCategoryUsage(category.usage)}
         </p>

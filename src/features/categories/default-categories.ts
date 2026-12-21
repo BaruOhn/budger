@@ -1,14 +1,17 @@
-import { parseTransactionType } from "@/lib/transaction-type";
 import rawDefaultCategories from "@/config/default-categories.json";
-
 import { getDefaultColor } from "@/lib/default-colors";
+import { parseTransactionType } from "@/lib/transaction-type";
 
 import {
   parseCategoryIconId,
   type CategoryIconId,
 } from "./category-icon-preset";
-
 import type { TransactionType } from "./types";
+
+/*
+ * Chybu v JSON (neznámá ikona, duplicitní název) chceme poznat hned při
+ * spuštění aplikace, ne až u prvního uživatele, proto kontroly při načtení.
+ */
 
 interface RawDefaultCategory {
   key: string;
@@ -32,14 +35,9 @@ interface DefaultCategoryDefinition extends DefaultCategory {
 const definitions = (rawDefaultCategories as RawDefaultCategory[]).map(
   (definition): DefaultCategoryDefinition => {
     const type = parseTransactionType(definition.type);
-
     const icon = parseCategoryIconId(definition.icon, type);
 
-    /*
-     * parseCategoryIconId vrací fallback.
-     * Porovnáním ověříme, že hodnota
-     * v JSON skutečně představuje platnou ikonu.
-     */
+    // `parseCategoryIconId` neznámou ikonu nahradí, proto porovnáváme.
     if (icon !== definition.icon) {
       throw new Error(
         `Neplatná ikona "${definition.icon}" u výchozí kategorie "${definition.name}".`,
@@ -57,7 +55,6 @@ const definitions = (rawDefaultCategories as RawDefaultCategory[]).map(
 );
 
 const keys = new Set(definitions.map((definition) => definition.key));
-
 const categoryIdentities = new Set(
   definitions.map(
     (definition) =>
@@ -76,13 +73,10 @@ if (categoryIdentities.size !== definitions.length) {
 }
 
 export const DEFAULT_CATEGORIES = Object.freeze(
-  definitions.map((definition): DefaultCategory => ({
-    name: definition.name,
-
-    icon: definition.icon,
-
-    type: definition.type,
-
-    color: definition.color,
+  definitions.map(({ name, icon, type, color }): DefaultCategory => ({
+    name,
+    icon,
+    type,
+    color,
   })),
 );

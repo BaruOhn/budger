@@ -2,7 +2,6 @@ import { displayColor } from "@/lib/display-color";
 import { cn } from "@/lib/utils";
 
 import type { CategoryIconId } from "../category-icon-preset";
-
 import { CATEGORY_ICON_COMPONENTS } from "../category-icon-registry";
 
 interface CategoryIconProps {
@@ -14,6 +13,11 @@ interface CategoryIconProps {
   label?: string;
 }
 
+/**
+ * Vykreslí ikonu kategorie v její barvě.
+ *
+ * Bez `label` je ikona jen ozdoba a čtečka ji přeskočí.
+ */
 export default function CategoryIcon({
   icon,
   color = "currentColor",
@@ -30,10 +34,7 @@ export default function CategoryIcon({
         "inline-flex shrink-0 items-center justify-center",
         className,
       )}
-      /*
-       * Barva jde přes CSS `color` obalu (ve světlém motivu tmavší
-       * odstín přes `light-dark()`), ikona ji převezme jako currentColor.
-       */
+      // Barvu dáváme obalu, protože `displayColor` vrací `light-dark()` pro oba motivy.
       style={{ width: size, height: size, color: displayColor(color) }}
     >
       <Icon

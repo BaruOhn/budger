@@ -1,9 +1,16 @@
-import type { CategoryIconId } from "./category-icon-preset";
-
 import type { TransactionType } from "@/lib/transaction-type";
 
-// Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
+import type { CategoryIconId } from "./category-icon-preset";
+
+// Typ je společný pro celou aplikaci, modul ho jen znovu exportuje.
 export type { TransactionType };
+
+export interface CategoryInput {
+  name: string;
+  type: TransactionType;
+  icon: CategoryIconId;
+  color: string;
+}
 
 export type DeleteCategoryResult =
   | { mode: "deleted"; usage: CategoryUsageSummary }
@@ -12,6 +19,7 @@ export type DeleteCategoryResult =
 export interface CategoryUsageSummary {
   transactions: number;
   recurringTransactions: number;
+  // Aktivní a pozastavené pravidelné platby, podmnožina `recurringTransactions`.
   activeRecurringTransactions: number;
   budgetLimits: number;
   total: number;
@@ -23,7 +31,6 @@ export interface Category {
   icon: CategoryIconId;
   type: TransactionType;
   color: string;
-
   archived: boolean;
   usage: CategoryUsageSummary;
 }
@@ -31,7 +38,6 @@ export interface Category {
 export interface CategoriesPageData {
   income: Category[];
   expense: Category[];
-
   archivedIncome: Category[];
   archivedExpense: Category[];
 }
@@ -41,7 +47,6 @@ export interface CategoryPickerOption {
   label: string;
   icon: CategoryIconId;
   color: string;
-
   archived?: boolean;
   disabled?: boolean;
   description?: string;

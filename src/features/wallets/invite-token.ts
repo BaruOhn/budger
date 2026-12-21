@@ -86,7 +86,7 @@ export function buildInviteUrl(
 /**
  * Vrátí QR kód odkazu jako jednu SVG cestu (`d`) v mřížce `size × size`.
  *
- * Cestu kreslí React, takže nepotřebujeme vkládat SVG z knihovny. 
+ * Cestu kreslí React, takže nepotřebujeme vkládat SVG z knihovny.
  * Oprava chyb úrovně M snese i lehce rozmazanou fotku z telefonu.
  */
 export function buildQrPath(text: string): { size: number; d: string } {

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import CategoriesInteractivity from "@/features/categories/components/CategoriesInteractivity";
+import CategoriesClientPage from "@/features/categories/components/CategoriesClientPage";
 import { getCategoriesPageData } from "@/features/categories/queries";
 import { getViewModeCookieName, parseViewMode } from "@/lib/view-mode";
 
@@ -16,9 +16,8 @@ export default async function CategoriesPage({
     cookies(),
   ]);
 
-  // Záložka Nastavení peněženky (rozhodnutí 16).
   return (
-    <CategoriesInteractivity
+    <CategoriesClientPage
       data={data}
       walletId={walletId}
       initialViewMode={parseViewMode(

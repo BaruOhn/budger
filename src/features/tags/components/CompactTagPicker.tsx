@@ -1,24 +1,27 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import type { ImportReviewTagOption } from "../../transactions/import/types";
 
 import InlinePicker from "@/components/ui/InlinePicker";
-import TagBadge, { TAG_FOCUS_CLASS } from "@/features/tags/components/TagBadge";
-
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-import TagOptionList from "./TagOptionList";
-import { TEXT } from "@/components/ui/typography";
+import TagBadge, { TAG_FOCUS_CLASS } from "./TagBadge";
+import TagOptionList, { type TagOption } from "./TagOptionList";
 
 interface CompactTagPickerProps {
   selectedTagIds: string[];
-  tags: ImportReviewTagOption[];
+  // Jen aktivní štítky, archivovaný nejde nově přiřadit.
+  tags: Omit<TagOption, "archived">[];
   disabled: boolean;
   onToggle: (tagId: string) => void;
 }
 
-export function CompactTagPicker({
+/**
+ * Vykreslí přiřazené štítky jako malé visačky s křížkem a tlačítko pro
+ * výběr dalších. Je určený pro řádek v kontrole importu, kde je málo místa.
+ */
+export default function CompactTagPicker({
   selectedTagIds,
   tags,
   disabled,
@@ -51,29 +54,15 @@ export function CompactTagPicker({
           <TagBadge label={tag.label} color={tag.color} size="xs" />
 
           <span
-            aria-hidden
-            className="
-        absolute -right-1 -top-1
-        flex size-4
-        items-center justify-center
-        rounded-full
-        bg-surface-active
-        text-foreground-muted
-        shadow-raised
-        transition-colors
-        group-hover:bg-danger-subtle
-        group-hover:text-danger
-      "
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-surface-active text-foreground-muted shadow-raised transition-colors group-hover:bg-danger-subtle group-hover:text-danger"
           >
             <X size={10} />
           </span>
         </button>
       ))}
 
-      {/*
-       * Přidání štítku: nabídka se stejným výběrem jako v okně transakce
-       * (MOD1c2), zůstává otevřená pro více štítků.
-       */}
+      {/* Nabídka zůstává otevřená, aby šlo vybrat víc štítků najednou. */}
       <InlinePicker
         label="Štítky řádku"
         renderTrigger={(triggerProps) => (
@@ -83,15 +72,9 @@ export function CompactTagPicker({
             disabled={disabled}
             title="Přidat nebo odebrat štítky"
             aria-label="Přidat nebo odebrat štítky"
-            /*
-             * Štítky patří k hlavním úkolům importu (FE-27), proto je
-             * tlačítko šedý čip – je vidět, že na něj jde klepnout.
-             * Stejný text i se štítky: přidává se další, odebírá se
-             * křížkem na štítku nebo v nabídce.
-             */
             className={cn(
               TEXT.caption,
-              "font-bold inline-flex h-8 items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60",
+              "inline-flex h-8 font-bold items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
             <Plus size={12} aria-hidden="true" className="shrink-0" />

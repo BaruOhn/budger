@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-
 import { Check } from "lucide-react";
 
 import { optionRowClassName } from "@/components/ui/OptionList";
@@ -20,13 +19,12 @@ export interface TagOption {
 }
 
 /**
- * Výběr štítků (20. 12. 2026): řádky pod sebou podle abecedy jako
- * ostatní seznamy voleb, vybrané fialově s fajfkou. Dřív byly visačky
- * vedle sebe a v delším seznamu se špatně hledalo. Od devíti štítků je
- * nad seznamem pole Hledat, které při posouvání zůstává nahoře.
+ * Vykreslí výběr štítků jako řádky podle abecedy, u delšího seznamu
+ * s hledáním.
  *
- * Vybraných může být víc, proto `checkbox`. Archivovaný štítek jde jen
- * odebrat. `compact` je menší řádek pro nabídku v řádku importu.
+ * Řádky pod sebou se v delším seznamu prohlížejí lépe než visačky vedle
+ * sebe. Vybraných může být víc, proto role `checkbox`. Archivovaný štítek
+ * jde jen odebrat. `compact` je menší řádek pro nabídku v řádku importu.
  */
 export default function TagOptionList({
   tags,

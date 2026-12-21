@@ -109,7 +109,7 @@ export default function WalletInviteModal({
 
           {/*
            * QR kód je černý na bílém i v tmavém motivu, protože světlé
-           * moduly na tmavém podkladu některé čtečky nepřečtou. 
+           * moduly na tmavém podkladu některé čtečky nepřečtou.
            */}
           <div
             aria-busy={state.kind === "loading"}

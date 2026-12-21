@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
 import SearchField from "@/components/ui/SearchField";
+import { TEXT } from "@/components/ui/typography";
+import { matchesSearchText } from "@/lib/search-text";
 import { cn } from "@/lib/utils";
 
 import {
@@ -12,9 +14,7 @@ import {
   type CategoryIconGroup,
   type CategoryIconId,
 } from "../category-icon-preset";
-
 import CategoryIcon from "./CategoryIcon";
-import { TEXT } from "@/components/ui/typography";
 
 interface CategoryIconPickerViewProps {
   value: CategoryIconId;
@@ -22,13 +22,9 @@ interface CategoryIconPickerViewProps {
   onChange: (value: CategoryIconId) => void;
 }
 
-function normalizeSearchValue(value: string): string {
-  return value
-    .toLocaleLowerCase("cs-CZ")
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "");
-}
-
+/**
+ * Vykreslí mřížku ikon kategorií po skupinách s hledáním.
+ */
 export default function CategoryIconPickerView({
   value,
   color,
@@ -36,26 +32,18 @@ export default function CategoryIconPickerView({
 }: CategoryIconPickerViewProps) {
   const [search, setSearch] = useState("");
 
-  const filteredIcons = useMemo(() => {
-    const normalizedQuery = normalizeSearchValue(search.trim());
+  const filteredIcons = useMemo(
+    () =>
+      CATEGORY_ICON_PRESET.filter((item) =>
+        matchesSearchText(
+          [item.label, item.id, ...item.keywords].join(" "),
+          search,
+        ),
+      ),
+    [search],
+  );
 
-    if (!normalizedQuery) {
-      return CATEGORY_ICON_PRESET;
-    }
-
-    return CATEGORY_ICON_PRESET.filter((item) => {
-      const searchable = normalizeSearchValue(
-        [item.label, item.id, ...item.keywords].join(" "),
-      );
-
-      return searchable.includes(normalizedQuery);
-    });
-  }, [search]);
-
-  /*
-   * Ikony po skupinách (FE-25) v pořadí `CATEGORY_ICON_GROUP_LABELS`;
-   * při hledání zůstanou jen skupiny se shodou.
-   */
+  // Při hledání zůstanou jen skupiny se shodou.
   const iconGroups = useMemo(
     () =>
       (Object.keys(CATEGORY_ICON_GROUP_LABELS) as CategoryIconGroup[])
@@ -70,11 +58,7 @@ export default function CategoryIconPickerView({
 
   return (
     <div className="min-w-0">
-      {/*
-       * Vyhledávání zůstane viditelné,
-       * zatímco scrolluje standardní
-       * tělo modalu.
-       */}
+      {/* Pole zůstane nahoře, i když se tělo okna posouvá. */}
       <div className="sticky top-0 z-10 bg-surface pb-4">
         <SearchField
           value={search}
@@ -99,7 +83,7 @@ export default function CategoryIconPickerView({
             >
               <h3
                 id={`icon-group-${group}`}
-                className={cn(TEXT.strong, "text-foreground-muted mb-2 px-1")}
+                className={cn(TEXT.strong, "mb-2 px-1 text-foreground-muted")}
               >
                 {label}
               </h3>
@@ -118,23 +102,11 @@ export default function CategoryIconPickerView({
                       title={item.label}
                       onClick={() => onChange(item.id)}
                       className={cn(
-                        "mx-auto flex size-14",
-                        "items-center justify-center",
-                        "rounded-inner",
-                        "transition-[background-color,transform,box-shadow]",
-                        "hover:bg-surface-hover",
-                        "focus-visible:outline-none",
-                        "focus-visible:ring-2",
-                        "focus-visible:ring-inset",
-                        "focus-visible:ring-focus-ring",
-
+                        "mx-auto flex size-14 items-center justify-center rounded-inner",
+                        "transition-[background-color,transform,box-shadow] hover:bg-surface-hover",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
                         isSelected
-                          ? [
-                              "bg-primary-subtle",
-                              "ring-2",
-                              "ring-inset",
-                              "ring-primary",
-                            ]
+                          ? "bg-primary-subtle ring-2 ring-inset ring-primary"
                           : "bg-transparent",
                       )}
                     >

@@ -5,10 +5,9 @@ import { cn } from "@/lib/utils";
 import TagBadge, { TAG_FOCUS_CLASS } from "./TagBadge";
 
 /**
- * Filtr štítků pod legendou grafu: štítky vedle sebe jako klikací
- * visačky. Tlačítko nemá vlastní podklad – stav ukazuje sám štítek:
- * nevybraný je tlumený, při najetí zesílí, vybraný má plnou barvu.
- * Přiřazení štítků ve formulářích je seznam řádků (`TagOptionList`).
+ * Vykreslí filtr štítků pod legendou grafu jako klikací visačky.
+ *
+ * Stav ukazuje sám štítek: nevybraný je tlumený, vybraný má plnou barvu.
  */
 export default function TagFilterList({
   tags,

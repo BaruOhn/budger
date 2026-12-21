@@ -1,20 +1,17 @@
 import type { CSSProperties } from "react";
 
 import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/display-color";
+import { cn } from "@/lib/utils";
 
 type TagBadgeSize = "xs" | "sm" | "md";
 
 interface TagBadgeProps {
   label: string;
   color: string;
-
-  // `xs` pro přiřazené štítky v řádku importu (MOD1c2).
+  // `xs` je pro přiřazené štítky v řádku importu.
   size?: TagBadgeSize;
-
   archived?: boolean;
-
   className?: string;
 }
 
@@ -41,8 +38,6 @@ const SIZES: Record<
  * CORNER jednotek od jeho vrcholu. U pravých rohů a hrotu (90°) to
  * znamená poloměr CORNER; u tupých přechodů do obdélníku (135°) by
  * stejný poloměr vypadal skoro ostře, proto mají poloměr větší.
- *
- * Levý konec je SVG, zbytek obdélníku CSS se zaoblením CORNER vpravo.
  */
 const UNITS = 20;
 const CORNER = 3;
@@ -107,11 +102,11 @@ export const TAG_FOCUS_CLASS =
 const TIP_PATH = buildTipPath();
 
 /**
- * Štítek jako visačka na oblečení: vlevo špička s dírkou, tělo se
- * zaoblenými rohy v barvě štítku. Jediný vzhled štítku v aplikaci.
+ * Vykreslí štítek jako visačku na oblečení: vlevo špička s dírkou, tělo
+ * v barvě štítku.
  *
- * Dírka je skutečný otvor (CSS maska), takže prosvítá podklad – na kartě,
- * při najetí i ve vybraném stavu, bez ručního ladění barvy otvoru.
+ * Dírka je skutečný otvor (CSS maska), takže prosvítá podklad na kartě,
+ * při najetí i ve vybraném stavu a barvu otvoru nemusíme ladit ručně.
  */
 export default function TagBadge({
   label,
@@ -121,15 +116,10 @@ export default function TagBadge({
   className,
 }: TagBadgeProps) {
   const { height, hole, text, padding } = SIZES[size];
-
   // Pixely na jednotku tvaru.
   const unit = height / UNITS;
-
   const fill = displayColor(color);
-
-  // Střed dírky ve špičce, ve svislém středu štítku.
   const holeX = HOLE_X * unit;
-
   const mask = `radial-gradient(circle at ${holeX}px 50%, transparent ${hole}px, black ${hole + 0.5}px)`;
 
   const style: CSSProperties = {

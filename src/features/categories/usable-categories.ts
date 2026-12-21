@@ -1,24 +1,15 @@
 import type { Prisma } from "@prisma/client";
 
 import { ActionError } from "@/lib/action-result";
-
 import type { TransactionType } from "@/lib/transaction-type";
 
-/**
- * Kategorie, kterou chce akce použít, a typ záznamu,
- * ke kterému ji přiřazuje (transakce, plán, limit rozpočtu…).
- */
+// `type` je typ záznamu, ke kterému akce kategorii přiřazuje.
 export interface CategoryUse {
   categoryId: string;
   type: TransactionType;
 }
 
 export interface UsableCategoryOptions {
-  /**
-   * Kategorie, které smějí zůstat, i když jsou archivované –
-   * např. původní kategorie upravované transakce nebo kategorie,
-   * která už v rozpočtu je. Nově přiřadit archivovanou nelze.
-   */
   allowArchived?: ReadonlySet<string>;
 }
 
@@ -29,7 +20,10 @@ export interface CategoryRecord {
 }
 
 /**
- * Kontrola nad už načtenými kategoriemi (bez databáze, kvůli testům).
+ * Ověří už načtené kategorie. Je oddělená od databáze, aby šla testovat.
+ *
+ * @throws {ActionError} když kategorie neexistuje, nesedí typem, nebo je
+ *   nově přiřazená archivovaná.
  */
 export function assertCategoriesUsable(
   uses: readonly CategoryUse[],
@@ -61,12 +55,14 @@ export function assertCategoriesUsable(
 
 /**
  * Ověří, že kategorie lze použít, a do konce databázové transakce
- * je zamkne sdíleným zámkem (SELECT … FOR SHARE).
+ * je zamkne sdíleným zámkem.
  *
  * Sdílený zámek si může vzít víc zápisů současně, ale archivace,
- * změna typu i smazání kategorie počkají, až zápis skončí (a pak
- * ho započítají do použití). Probíhá-li změna kategorie už teď,
- * počká naopak čtení a ověří až její výsledek.
+ * změna typu i smazání kategorie počkají, až zápis skončí, a pak ho
+ * započítají do použití. Probíhá-li změna kategorie už teď, počká
+ * naopak čtení a ověří až její výsledek.
+ *
+ * @throws {ActionError} stejně jako `assertCategoriesUsable`.
  */
 export async function requireUsableCategories(
   tx: Prisma.TransactionClient,
@@ -78,10 +74,10 @@ export async function requireUsableCategories(
     return;
   }
 
-  // Seřazení: souběžné zápisy zamykají řádky ve stejném pořadí.
+  // Souběžné zápisy zamykají řádky ve stejném pořadí, jinak hrozí uváznutí.
   const categoryIds = [...new Set(uses.map((use) => use.categoryId))].sort();
 
-  // Prisma zámek FOR SHARE nepodporuje; hodnoty jdou jako parametry.
+  // Prisma zámek FOR SHARE nepodporuje, proto SQL; hodnoty jdou jako parametry.
   const categories = await tx.$queryRaw<CategoryRecord[]>`
     SELECT "id", "type", "archivedAt" FROM "Category"
     WHERE "walletId" = ${walletId} AND "id" = ANY(${categoryIds})

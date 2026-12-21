@@ -1,16 +1,14 @@
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import Card from "@/components/ui/Card";
+import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import { describeCategoryUsage } from "../category-usage";
 import type { Category } from "../types";
-
 import CategoryIcon from "./CategoryIcon";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Karta kategorie v mřížce – stejné chování jako řádek (rozhodnutí 27):
- * klik kamkoli otevře úpravu, u archivované nabídku obnovení.
+ * Vykreslí kartu kategorie do mřížky; chová se stejně jako `CategoryRow`.
  */
 export default function CategoryCard({
   category,
@@ -36,7 +34,6 @@ export default function CategoryCard({
       />
 
       <div className="mt-5">
-        {/* Tlačítko roztažené přes celou kartu. */}
         <button
           type="button"
           onClick={() => onOpen(category)}
@@ -55,7 +52,6 @@ export default function CategoryCard({
           {category.name}
         </button>
 
-        {/* Kolik ji toho používá (N1). */}
         <p className={cn(TEXT.caption, "mt-1")}>
           {describeCategoryUsage(category.usage)}
         </p>

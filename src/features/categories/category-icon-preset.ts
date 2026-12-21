@@ -25,8 +25,9 @@ interface CategoryIconDefinition {
 }
 
 /*
- * Tento soubor neobsahuje React komponenty.
- * Může být bezpečně importován do server actions a queries.
+ * Seznam ikon je oddělený od komponent ikon (`category-icon-registry`),
+ * aby ho mohl importovat i server, který React komponenty nepotřebuje.
+ * Pořadí určuje pořadí ve výběru ikon.
  */
 export const CATEGORY_ICON_PRESET = [
   // Peníze
@@ -645,6 +646,11 @@ export function getCategoryIconDefinition(
   return definition;
 }
 
+/**
+ * Vrátí ikonu z databáze, neznámou nahradí výchozí ikonou typu.
+ *
+ * Neznámá ikona v databázi zůstane po odebrání ikony ze seznamu.
+ */
 export function parseCategoryIconId(
   value: string,
   type: TransactionType,
