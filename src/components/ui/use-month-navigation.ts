@@ -56,7 +56,7 @@ export function useMonthNavigation(
     }
 
     const params = createUrlSearchParams(searchParams);
-    
+
     params.set(HISTORY_MONTH_QUERY_PARAM, target);
 
     const queryString = params.toString();

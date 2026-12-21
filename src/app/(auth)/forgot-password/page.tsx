@@ -1,27 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import StandalonePage from "@/components/ui/StandalonePage";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-
-import { requestPasswordReset } from "@/features/auth/actions";
+import StandalonePage from "@/components/ui/StandalonePage";
 import { TEXT } from "@/components/ui/typography";
+import { requestPasswordReset } from "@/features/auth/actions";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
 
 export default function ForgotPasswordPage() {
   const [message, setMessage] = useState<FeedbackMessage | null>(null);
-
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setIsLoading(true);
@@ -29,20 +28,24 @@ export default function ForgotPasswordPage() {
 
     const formData = new FormData(event.currentTarget);
 
-    const result = await requestPasswordReset(formData);
+    try {
+      const result = await requestPasswordReset(formData);
 
-    setMessage(
-      result.ok
-        ? { type: "success", text: result.data }
-        : { type: "error", text: result.error },
-    );
-
-    setIsLoading(false);
+      setMessage(
+        result.ok
+          ? { type: "success", text: result.data }
+          : { type: "error", text: result.error },
+      );
+    } catch {
+      setMessage({ type: "error", text: CONNECTION_ERROR_MESSAGE });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <StandalonePage>
-      <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
+      <Card padding="spacious" className="w-full max-w-md space-y-10">
         <div className="text-center">
           <h1 className={cn(TEXT.title, "text-foreground")}>
             Zapomenuté heslo

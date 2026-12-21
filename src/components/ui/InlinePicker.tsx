@@ -49,15 +49,13 @@ export default function InlinePicker({
 }: {
   label: string;
 
-  // Např. obrys, když se nabídka otevírá nad plochou se stejným podkladem. 
   panelClassName?: string;
 
   matchTriggerWidth?: boolean;
 
-  // Id z `Field`, na které ukazuje popisek pole. 
   triggerId?: string;
   renderTrigger: (props: TriggerProps) => ReactNode;
-  // Obsah dostane funkci pro zavření po výběru položky. 
+
   children: (close: () => void) => ReactNode;
 }) {
   const panelId = useId();
@@ -72,7 +70,6 @@ export default function InlinePicker({
 
   const [isOpen, setIsOpen] = useState(false);
 
-  // Nabídku otevřenou nahoru kotvíme spodkem (`bottom`). 
   const [position, setPosition] = useState<{
     top?: number;
     bottom?: number;
@@ -84,13 +81,11 @@ export default function InlinePicker({
   const close = useCallback(() => {
     setIsOpen(false);
 
-    // Tlačítko hledáme podle id, funkce se předává obsahu a nesmí číst ref. 
     window.requestAnimationFrame(() =>
       document.getElementById(triggerId)?.focus(),
     );
   }, [triggerId]);
 
-  // Po kliknutí mimo fokus nevracíme, uživatel kliká jinam. 
   const dismiss = useCallback(() => setIsOpen(false), []);
 
   useDismiss(isOpen, dismiss, panelRef, triggerRef);
@@ -207,7 +202,7 @@ export default function InlinePicker({
             role="dialog"
             aria-label={label}
             onKeyDown={(event) => {
-              // Escape zastavíme, aby zavřel jen nabídku, ne i okno pod ní. 
+              // Escape zastavíme, aby zavřel jen nabídku, ne i okno pod ní.
               if (event.key === "Escape") {
                 event.nativeEvent.stopImmediatePropagation();
                 close();

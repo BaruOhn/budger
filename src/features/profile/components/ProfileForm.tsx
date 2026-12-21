@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-
+import { useState, useTransition, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -9,14 +8,17 @@ import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
-
-import { NAME_MAX_LENGTH, normalizeEmail } from "@/features/auth/validation";
+import { TEXT } from "@/components/ui/typography";
+import {
+  EMAIL_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  normalizeEmail,
+} from "@/features/auth/validation";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 import { updateProfile } from "../actions";
-
 import type { UpdateProfileInput, UserProfileData } from "../types";
-import { TEXT } from "@/components/ui/typography";
 
 type Feedback =
   | { type: "success"; message: string }
@@ -38,13 +40,14 @@ export default function ProfileForm({
     currentPassword: "",
   });
 
-  // Naposledy uložený e-mail; podle něj se pozná, zda se e-mail mění.
+  /*
+   * Změnu e-mailu poznáme podle naposledy uloženého, ne původního
+   * e-mailu, aby po uložení přestalo být heslo potřeba.
+   */
   const [savedEmail, setSavedEmail] = useState(initialData.email);
-
   const isEmailChanged = normalizeEmail(form.email) !== savedEmail;
 
   const [isPending, startTransition] = useTransition();
-
   const [feedback, setFeedback] = useState<Feedback>(null);
 
   const updateField = <TKey extends keyof UpdateProfileInput>(
@@ -52,53 +55,47 @@ export default function ProfileForm({
     value: UpdateProfileInput[TKey],
   ) => {
     setForm((current) => ({ ...current, [key]: value }));
-
     setFeedback(null);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const firstName = form.firstName.trim();
-
     const lastName = form.lastName.trim();
-
     const email = normalizeEmail(form.email);
-
     const currentPassword = isEmailChanged ? form.currentPassword : undefined;
 
-    // Jméno a příjmení jsou volitelné (MOD1d), povinný je jen e-mail.
     if (!email) {
       setFeedback({ type: "error", message: "Vyplň e-mailovou adresu." });
-
       return;
     }
 
     startTransition(async () => {
-      const result = await updateProfile({
-        firstName,
-        lastName,
-        email,
-        currentPassword,
-      });
+      try {
+        const result = await updateProfile({
+          firstName,
+          lastName,
+          email,
+          currentPassword,
+        });
 
-      if (!result.ok) {
-        setFeedback({ type: "error", message: result.error });
+        if (!result.ok) {
+          setFeedback({ type: "error", message: result.error });
+          return;
+        }
 
-        return;
+        setForm({ firstName, lastName, email, currentPassword: "" });
+        setSavedEmail(email);
+        setFeedback({ type: "success", message: "Profil je uložený." });
+      } catch {
+        setFeedback({ type: "error", message: CONNECTION_ERROR_MESSAGE });
       }
-
-      setForm({ firstName, lastName, email, currentPassword: "" });
-
-      setSavedEmail(email);
-
-      setFeedback({ type: "success", message: "Profil je uložený." });
     });
   };
 
   return (
     <section>
-      {/* Nadpis a karta jako v Nastavení peněženky (PR1). */}
       <SectionHeading title="Osobní údaje" className="mb-0 min-h-15 py-4" />
 
       <Card
@@ -135,7 +132,7 @@ export default function ProfileForm({
                 value={form.email}
                 onChange={(event) => updateField("email", event.target.value)}
                 required
-                maxLength={254}
+                maxLength={EMAIL_MAX_LENGTH}
                 autoComplete="email"
                 placeholder="uzivatel@example.cz"
               />
@@ -168,9 +165,7 @@ export default function ProfileForm({
             className={cn(
               "flex min-h-6 items-center gap-2",
               TEXT.strong,
-
               feedback?.type === "success" && "text-success",
-
               feedback?.type === "error" && "text-danger",
             )}
           >

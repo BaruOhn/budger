@@ -2,13 +2,16 @@ import Link from "next/link";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { buttonClasses } from "@/components/ui/Button";
+import FinanceTexture from "@/components/ui/FinanceTexture";
 
 /**
  * Zobrazí se pro adresu, která v aplikaci neexistuje.
  */
 export default function NotFound() {
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
+    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-background p-6">
+      <FinanceTexture />
+
       <BudgerEmptyState
         title="Stránka nenalezena"
         description="Tahle stránka neexistuje nebo byla přesunuta."

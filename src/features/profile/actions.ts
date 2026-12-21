@@ -1,31 +1,26 @@
 "use server";
 
-import { ActionError, runAction } from "@/lib/action-result";
-
 import { revalidatePath } from "next/cache";
 
-import { prisma } from "@/lib/prisma";
-import { isUniqueConstraintError } from "@/lib/prisma-errors";
-import { requireUserId } from "@/lib/auth-utils";
-import { parseAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
-
+import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
 import {
   parseEmail,
   parseNewPassword,
   parseOptionalName,
 } from "@/features/auth/validation";
-import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
 import { deleteWalletBlockingData } from "@/features/wallets/delete-wallet-data";
+import { ActionError, runAction } from "@/lib/action-result";
+import { requireUserId } from "@/lib/auth-utils";
+import { parseAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
+import { prisma } from "@/lib/prisma";
+import { isUniqueConstraintError } from "@/lib/prisma-errors";
 
 import type { UpdateProfileInput } from "./types";
 
 function revalidateProfile() {
   revalidatePath("/profil");
 
-  /*
-   * Hodí se v případě, že se jméno nebo avatar
-   * zobrazují také v navigaci či společném layoutu.
-   */
+  // Jméno a avatar ukazuje i uživatelské menu ve společném layoutu.
   revalidatePath("/", "layout");
 }
 
@@ -33,11 +28,8 @@ export async function updateProfile(input: UpdateProfileInput) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    // Volitelné jako při registraci (MOD1d); prázdné se uloží jako null.
     const firstName = parseOptionalName(input.firstName, "Jméno");
-
     const lastName = parseOptionalName(input.lastName, "Příjmení");
-
     const email = parseEmail(input.email);
 
     const currentUser = await prisma.user.findUnique({
@@ -84,8 +76,7 @@ export async function updateProfile(input: UpdateProfileInput) {
 }
 
 /**
- * Uloží barvy avatara (NEW-8 S1); `null` vrátí výchozí avatar.
- * Avatar je i v menu (společný layout), proto obnova celého layoutu.
+ * Uloží barvy avatara; `null` vrátí výchozí avatar.
  */
 export async function updateAvatarColors(colors: AvatarColors | null) {
   return runAction(async () => {
@@ -119,14 +110,17 @@ export async function changePassword(
     await verifyCurrentPassword(userId, currentPassword);
 
     const password = parseNewPassword(newPassword);
+    const hashedPassword = await hashPassword(password);
 
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        password: await hashPassword(password),
-        sessionVersion: { increment: 1 },
-      },
-    });
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: { password: hashedPassword, sessionVersion: { increment: 1 } },
+      }),
+
+      // Starším odkazem pro obnovu by šlo nové heslo hned přepsat.
+      prisma.passwordResetToken.deleteMany({ where: { userId } }),
+    ]);
   });
 }
 
@@ -147,10 +141,10 @@ export async function deleteAccount(currentPassword: string) {
       }
 
       /*
-       * Sdílené peněženky, které uživatel vlastní, přejdou na nejdéle
-       * připojeného člena (NEW-8, rozhodnutí 31) – ostatním členům
-       * data zůstanou. Členství vlastníka se smaže dřív, než se člen
-       * stane vlastníkem: databáze nedovolí dva vlastníky ani na chvíli.
+       * Sdílené peněženky, které uživatel vlastní, předáme nejdéle
+       * připojenému členovi, aby ostatním zůstala data. Členství
+       * vlastníka smažeme dřív, než člena povýšíme, protože databáze
+       * nedovolí dva vlastníky ani na chvíli.
        */
       const successors = await tx.walletMember.findMany({
         where: {
@@ -174,9 +168,9 @@ export async function deleteAccount(currentPassword: string) {
       }
 
       /*
-       * Zbylé vlastněné peněženky nemají další členy a smažou se.
-       * Peněženka není navázaná přímo na uživatele, smazání účtu ji
-       * kaskádou neodstraní – maže se výslovně.
+       * Zbylé vlastněné peněženky nemají další členy. Na uživatele
+       * nejsou navázané přímo, takže je kaskáda se smazáním účtu
+       * neodstraní a mažeme je výslovně.
        */
       const ownedWallets = {
         members: { some: { userId, role: "OWNER" as const } },

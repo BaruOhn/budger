@@ -1,10 +1,10 @@
-import { prisma } from "@/lib/prisma";
+import type { UserMenuUser } from "@/components/ui/UserMenu";
 import { requireUserId } from "@/lib/auth-utils";
 import { toAvatarColors } from "@/lib/avatar-colors";
+import { prisma } from "@/lib/prisma";
 import { formatUserName } from "@/lib/user-name";
 
 import type { UserProfileData } from "./types";
-import type { UserMenuUser } from "@/components/ui/UserMenu";
 
 export async function getUserProfile(): Promise<UserProfileData> {
   const userId = await requireUserId();
@@ -25,7 +25,7 @@ export async function getUserProfile(): Promise<UserProfileData> {
     throw new Error("Uživatel nenalezen.");
   }
 
-  // Vlastněné peněženky s dalšími členy – při smazání účtu přejdou na člena.
+  // Okno smazání účtu vyjmenuje peněženky, které přejdou na jiného člena.
   const sharedOwnedWallets = await prisma.wallet.findMany({
     where: {
       AND: [
@@ -37,7 +37,6 @@ export async function getUserProfile(): Promise<UserProfileData> {
     select: { name: true },
   });
 
-  // Jméno a příjmení mají vlastní sloupce (MOD1d), obě jsou volitelné.
   return {
     firstName: user.firstName ?? "",
     lastName: user.lastName ?? "",
@@ -49,8 +48,10 @@ export async function getUserProfile(): Promise<UserProfileData> {
 }
 
 /**
- * Jméno, e-mail a barvy avatara pro uživatelské menu. Čte se
- * z databáze, aby se po úpravě profilu hned ukázaly nové údaje.
+ * Vrátí jméno, e-mail a barvy avatara pro uživatelské menu.
+ *
+ * Čteme je z databáze, ne ze session, aby se po úpravě profilu hned
+ * ukázaly nové údaje.
  */
 export async function getUserMenuData(): Promise<UserMenuUser> {
   const userId = await requireUserId();

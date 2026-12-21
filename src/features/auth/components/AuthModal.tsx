@@ -1,7 +1,6 @@
 "use client";
 
-import { useId } from "react";
-
+import { useId, type FormEvent } from "react";
 import Link from "next/link";
 
 import Modal from "@/components/modals/Modal";
@@ -9,20 +8,16 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { TEXT } from "@/components/ui/typography";
 import {
   NAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
 } from "@/features/auth/validation";
-import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 /**
- * Přihlášení a registrace (MOD1d) ve společném okně `Modal` – stejná
- * hlavička, zavírání (Escape, klik mimo, křížek), zachycení fokusu
- * a mobilní podoba jako ostatní okna. Dřív mělo vlastní překryv.
- *
- * Registrace má volitelné Jméno a Příjmení; bez nich aplikace místo
- * jména zobrazuje e-mail.
+ * Vykreslí okno přihlášení, nebo registrace. Oba režimy sdílí jeden
+ * formulář, takže e-mail a heslo zůstanou vyplněné i po přepnutí.
  */
 export default function AuthModal({
   mode,
@@ -35,7 +30,7 @@ export default function AuthModal({
   mode: "login" | "register";
   error: string | null;
   isLoading: boolean;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
   onModeChange: () => void;
 }) {
@@ -49,7 +44,6 @@ export default function AuthModal({
       onClose={onClose}
       size="md"
       fitContent
-      // Nadpis říká přímo, co okno dělá – stejně jako tlačítko, které ho otevřelo.
       title={isLogin ? "Přihlásit se" : "Vytvořit účet"}
       closeOnEscape={!isLoading}
       closeOnBackdrop={!isLoading}
@@ -57,7 +51,13 @@ export default function AuthModal({
       closeButtonLabel="Zavřít"
       footer={
         <div className="space-y-4">
-          <Button type="submit" form={formId} variant="primary" size="xl">
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            size="xl"
+            disabled={isLoading}
+          >
             {isLoading
               ? isLogin
                 ? "Přihlašuji…"
@@ -81,10 +81,10 @@ export default function AuthModal({
         </div>
       }
     >
-      {/* E-mail a heslo zůstanou vyplněné i po přepnutí režimu. */}
       <form id={formId} className="flex flex-col gap-6" onSubmit={onSubmit}>
         {error && <InlineAlert tone="danger">{error}</InlineAlert>}
 
+        {/* Jméno je volitelné, bez něj aplikace místo jména ukáže e-mail. */}
         {!isLogin && (
           <div className="grid gap-6 sm:grid-cols-2">
             <Field label="Jméno (volitelné)" htmlFor="firstName">

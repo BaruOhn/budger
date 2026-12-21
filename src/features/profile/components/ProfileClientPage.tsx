@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CalendarDays, Mail, Pencil, Trash2 } from "lucide-react";
-
 import { signOut } from "next-auth/react";
 
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
@@ -10,24 +9,23 @@ import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
-import { TEXT } from "@/components/ui/typography";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { TEXT } from "@/components/ui/typography";
+import UserAvatar from "@/components/ui/UserAvatar";
+import { APP_TIME_ZONE } from "@/lib/date-only";
 import { formatUserName } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
+import { deleteAccount } from "../actions";
+import type { UserProfileData } from "../types";
 import AvatarColorsModal from "./AvatarColorsModal";
 import ChangePasswordForm from "./ChangePasswordForm";
 import ProfileForm from "./ProfileForm";
-import UserAvatar from "@/components/ui/UserAvatar";
-
-import { deleteAccount } from "../actions";
-
-import type { UserProfileData } from "../types";
 
 /**
- * Profil jako ostatní podstránky (PR1): nadpis stránky, sekce
- * s nadpisem a kartami k pravému okraji jako v Nastavení peněženky.
+ * Vykreslí stránku profilu se stejnými sekcemi a kartami jako
+ * Nastavení peněženky.
  */
 export default function ProfileClientPage({
   initialData,
@@ -35,33 +33,23 @@ export default function ProfileClientPage({
 }: {
   initialData: UserProfileData;
   /*
-   * Uživatel bez peněženky (15. 12. 2026): stránka nemá sidebar ani
-   * rám aplikace – nadpis s tlačítkem zpět na Peněženky a karty
-   * zaoblené dokola (nesahají k okraji obrazovky).
+   * Uživatel bez peněženky nemá sidebar ani rám aplikace. Nadpis má
+   * tlačítko zpět na Peněženky a karty jsou zaoblené dokola, protože
+   * nesahají k okraji obrazovky.
    */
   standalone?: boolean;
 }) {
   const cardEdge = standalone ? "full" : "bleed";
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
   const [deletePassword, setDeletePassword] = useState("");
 
-  // Uložené barvy avatara; mění je okno otevřené tužkou u avatara.
+  // Barvy drží stránka, aby se po uložení v okně hned změnil i avatar v kartě.
   const [avatarColors, setAvatarColors] = useState(initialData.avatarColors);
-
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
 
   const avatarName = formatUserName(initialData);
-
-  // Sdílené peněženky, které při smazání účtu přejdou na člena (NEW-8).
   const sharedWalletNames = initialData.sharedOwnedWalletNames;
-
-  const fullName =
-    [initialData.firstName, initialData.lastName]
-      .filter(Boolean)
-      .join(" ")
-      .trim() || "Budger uživatel";
 
   const memberSince = formatMemberSince(new Date(initialData.memberSince));
 
@@ -87,12 +75,8 @@ export default function ProfileClientPage({
         <PageHeader title="Můj profil" />
       )}
 
-      {/* Identita: bez ozdob, jako ostatní karty (PR1). */}
       <Card edge={cardEdge} className="flex items-center gap-5">
-        {/*
-         * Tužka v rohu avatara otevře úpravu barev (NEW-8 S1) – je vidět
-         * hned, uživatel ji nemusí hledat v dalších sekcích.
-         */}
+        {/* Úpravu barev nabízíme přímo u avatara, aby ji nebylo nutné hledat. */}
         <div className="relative shrink-0">
           <UserAvatar
             size="lg"
@@ -119,7 +103,9 @@ export default function ProfileClientPage({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className={cn(TEXT.heading, "break-words")}>{fullName}</h2>
+          <h2 className={cn(TEXT.heading, "wrap-break-word")}>
+            {avatarName ?? "Budger uživatel"}
+          </h2>
 
           <div
             className={cn(
@@ -130,7 +116,7 @@ export default function ProfileClientPage({
             <span className="flex min-w-0 items-center gap-2">
               <Mail size={16} aria-hidden className="shrink-0" />
 
-              <span className="break-words">{initialData.email}</span>
+              <span className="wrap-break-word">{initialData.email}</span>
             </span>
 
             <span className="flex items-center gap-2">
@@ -155,7 +141,6 @@ export default function ProfileClientPage({
 
       <ChangePasswordForm cardEdge={cardEdge} />
 
-      {/* Stejně jako smazání peněženky v Nastavení › Obecné. */}
       <section>
         <SectionHeading title="Smazání účtu" className="mb-0 min-h-15 py-4" />
 
@@ -197,7 +182,6 @@ export default function ProfileClientPage({
           <>
             Smaže se účet i všechny tvoje peněženky, transakce, rozpočty a další
             data.{" "}
-            {/* Sdílené peněženky se nemažou – přejdou na člena (NEW-8). */}
             {sharedWalletNames.length > 0 && (
               <>
                 Výjimkou{" "}
@@ -231,14 +215,15 @@ export default function ProfileClientPage({
 }
 
 /*
- * „prosince 2026“ – samotný měsíc a rok vrací `Intl` v prvním pádě
- * („od prosinec 2026“), druhý pád použije jen v celém datu.
+ * Vrátí např. „prosince 2026“. Samotný měsíc a rok vrací `Intl` v prvním pádě
+ * („od prosinec 2026“), druhý pád použije jen v celém datu. 
  */
 function formatMemberSince(date: Date): string {
   const parts = new Intl.DateTimeFormat("cs-CZ", {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: APP_TIME_ZONE,
   }).formatToParts(date);
 
   const getPart = (type: "month" | "year") =>

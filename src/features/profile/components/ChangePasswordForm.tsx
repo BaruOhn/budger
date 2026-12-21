@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-
+import { useState, useTransition, type FormEvent } from "react";
 import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
@@ -9,52 +8,52 @@ import Card from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
-
+import { TEXT } from "@/components/ui/typography";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { cn } from "@/lib/utils";
 
 import { changePassword } from "../actions";
-import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 
 export default function ChangePasswordForm({
   cardEdge = "bleed",
 }: {
-  // Okraj karty podle stránky (viz `ProfileClientPage`).
+  
   cardEdge?: "full" | "bleed";
 }) {
   const [currentPassword, setCurrentPassword] = useState("");
-
   const [newPassword, setNewPassword] = useState("");
-
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setError(null);
 
     startTransition(async () => {
-      const result = await changePassword(currentPassword, newPassword);
+      try {
+        const result = await changePassword(currentPassword, newPassword);
 
-      if (!result.ok) {
-        setError(result.error);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
 
-        return;
+        /*
+         * Změna hesla zneplatnila všechna přihlášení včetně tohoto.
+         * Odhlášením smažeme cookie a pošleme uživatele na přihlášení.
+         */
+        await signOut({ redirectTo: "/login" });
+      } catch {
+        setError(CONNECTION_ERROR_MESSAGE);
       }
-
-      /*
-       * Změna hesla zneplatnila všechna přihlášení včetně tohoto.
-       * Odhlášení smaže cookie a pošle uživatele na přihlášení.
-       */
-      await signOut({ redirectTo: "/login" });
     });
   };
 
   return (
     <section>
-      {/* Nadpis a karta jako v Nastavení peněženky (PR1). */}
       <SectionHeading title="Změna hesla" className="mb-0 min-h-15 py-4" />
 
       <Card

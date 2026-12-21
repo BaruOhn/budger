@@ -5,18 +5,15 @@ import { THEME_COLORS } from "@/styles/theme-colors";
 import {
   PASSWORD_RESET_TOKEN_TTL_MINUTES,
   type PasswordResetLink,
-} from "../password-reset";
+} from "./password-reset";
 
 /*
- * Odesílání je volitelné. V Docker Compose se bez vlastního SMTP_HOST
- * použije testovací schránka Mailpit; mimo Docker zůstane obnova hesla
- * vypnutá. Odkaz se nikdy nevypisuje do logu – kdo by log četl, mohl by
- * změnit heslo cizího účtu (CWE-532).
+ * Odesílání je volitelné. V Docker Compose bez vlastního `SMTP_HOST`
+ * posíláme do testovací schránky Mailpit, mimo Docker zůstane obnova
+ * hesla vypnutá.
  */
 const smtpHost = process.env.SMTP_HOST;
-
 const smtpPort = Number(process.env.SMTP_PORT) || 587;
-
 const smtpUser = process.env.SMTP_USER;
 
 const transporter = smtpHost
@@ -36,13 +33,16 @@ const transporter = smtpHost
 
 const DEFAULT_MAIL_FROM = "Budger <budger@localhost>";
 
-/** Jde odesílat e-maily? Bez serveru obnova hesla rovnou řekne, že nejde. */
+/**
+ * Ověří, zda je nastavený poštovní server. Bez něj obnova hesla rovnou
+ * řekne, že nefunguje.
+ */
 export function isMailConfigured(): boolean {
   return transporter !== null;
 }
 
 function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
-  // AUTH_URL je veřejná adresa aplikace, stejná jakou používá Auth.js.
+  // `AUTH_URL` je veřejná adresa aplikace, stejná jakou používá Auth.js.
   const url = new URL(
     "/reset-password",
     process.env.AUTH_URL || "http://localhost:3000",
@@ -54,12 +54,8 @@ function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
   return url.toString();
 }
 
-/**
- * Obsah e-mailu. Barvy jsou vložené přímo do stylů – poštovní klienti
- * CSS proměnné ani třídy aplikace neznají. Používá světlý motiv.
- * Text se vyhýbá tvarům, které by prozradily rod (rozhodnutí 24).
- */
-export function buildPasswordResetHtml(resetLink: string): string {
+// HTML e-mail pro obnovu hesla. Vzhled je jednoduchý, aby se zobrazil i v poštovních klientech, které neumí CSS.
+function buildPasswordResetHtml(resetLink: string): string {
   const colors = THEME_COLORS.light;
 
   return `

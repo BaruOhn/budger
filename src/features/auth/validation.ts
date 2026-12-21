@@ -1,15 +1,15 @@
 import { ActionError } from "@/lib/action-result";
 
 /*
- * Společná pravidla pro e-mail a heslo. Používá je registrace,
+ * Společná pravidla pro e-mail, heslo a jméno. Používá je registrace,
  * přihlášení, obnova hesla i úprava profilu, aby se e-mail všude
  * ukládal a hledal ve stejném tvaru a heslo mělo všude stejné limity.
  */
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Maximální délka e-mailové adresy podle RFC 5321.
-const EMAIL_MAX_LENGTH = 254;
+// Nejdelší možná e-mailová adresa podle RFC 5321.
+export const EMAIL_MAX_LENGTH = 254;
 
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -18,6 +18,8 @@ export const PASSWORD_MIN_LENGTH = 8;
  * Delší heslo proto odmítneme, aby se nepletlo s jiným se stejným začátkem.
  */
 const PASSWORD_MAX_BYTES = 72;
+
+export const NAME_MAX_LENGTH = 80;
 
 /**
  * Sjednotí zápis e-mailu, aby `Jana@Example.cz` a `jana@example.cz`
@@ -28,7 +30,9 @@ export function normalizeEmail(value: string): string {
 }
 
 /**
- * Vrací normalizovaný e-mail, nebo vyhodí `ActionError`.
+ * Vrátí normalizovaný e-mail.
+ *
+ * @throws {ActionError} Když e-mail chybí nebo nemá platný tvar.
  */
 export function parseEmail(value: FormDataEntryValue | null): string {
   const email = typeof value === "string" ? normalizeEmail(value) : "";
@@ -45,8 +49,12 @@ export function parseEmail(value: FormDataEntryValue | null): string {
 }
 
 /**
- * Ověří nové heslo (registrace, obnova). Při přihlášení se nepoužívá,
- * aby se mohli přihlásit i uživatelé se starším, kratším heslem.
+ * Ověří nové heslo při registraci, obnově a změně hesla.
+ *
+ * Při přihlášení se nepoužívá, aby se mohli přihlásit i uživatelé se
+ * starším, kratším heslem.
+ *
+ * @throws {ActionError} Když je heslo krátké nebo delší než 72 bajtů.
  */
 export function parseNewPassword(value: FormDataEntryValue | null): string {
   const password = typeof value === "string" ? value : "";
@@ -64,12 +72,13 @@ export function parseNewPassword(value: FormDataEntryValue | null): string {
   return password;
 }
 
-export const NAME_MAX_LENGTH = 80;
-
 /**
- * Jméno nebo příjmení (MOD1d): volitelné při registraci i v profilu.
- * Sjednotí mezery; prázdná hodnota je `null` – aplikace pak místo
- * jména zobrazí e-mail. Delší než `NAME_MAX_LENGTH` vyhodí `ActionError`.
+ * Vrátí jméno nebo příjmení se sjednocenými mezerami.
+ *
+ * Obojí je volitelné; prázdná hodnota je `null` a aplikace pak místo
+ * jména ukáže e-mail.
+ *
+ * @throws {ActionError} Když je delší než `NAME_MAX_LENGTH`.
  */
 export function parseOptionalName(
   value: FormDataEntryValue | null | undefined,

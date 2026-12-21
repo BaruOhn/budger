@@ -13,8 +13,8 @@ import { requireUserId } from "@/lib/auth-utils";
 
 /**
  * Profil nepatří k peněžence (adresa `/profil`), ale vypadá jako
- * ostatní stránky (PR1): postranní panel naposledy otevřené peněženky.
- * Uživatel bez peněženky má jen horní lištu jako úvod „Zatím tu nic není“.
+ * ostatní stránky, proto má postranní panel naposledy otevřené
+ * peněženky. Uživatel bez peněženky má jen horní lištu jako úvod.
  */
 export default async function SettingsLayout({
   children,
@@ -36,7 +36,6 @@ export default async function SettingsLayout({
         {/*
          * Bez sidebaru je obsah ve sloupci zarovnaném s logem a avatarem
          * horní lišty (stejná šířka a odsazení jako `WalletHeader`).
-         * Profil tu vypíná rám hlavičky a karty jsou zaoblené dokola.
          */}
         <main className="mx-auto max-w-7xl px-4 py-8 2xl:px-0">{children}</main>
       </div>

@@ -7,9 +7,7 @@ import { LoaderCircle } from "lucide-react";
 import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
 import type { ActionResult } from "@/lib/action-result";
-
-const CONNECTION_ERROR_MESSAGE =
-  "Spojení se serverem se nepodařilo. Zkontroluj připojení a zkus to znovu.";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 
 /**
  * Potvrzovací okno, které samo spustí server action a ukáže její chybu.

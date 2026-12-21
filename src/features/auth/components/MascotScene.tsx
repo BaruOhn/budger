@@ -1,8 +1,8 @@
 import Image from "next/image";
 
 /**
- * Budger vykukující zpoza nadpisu úvodní stránky: rovně nad jeho
- * středem, spodní okraj výřezu sedí na horní hraně nadpisu.
+ * Vykreslí Budgera vykukujícího zpoza nadpisu úvodní stránky: rovně nad
+ * jeho středem, spodní okraj výřezu sedí na horní hraně nadpisu.
  *
  * Vidět je jen horní část obrázku (hlava a mávající tlapka); výřez
  * (`overflow-hidden`) ořízne tělo a spodní okraj se jemně ztrácí

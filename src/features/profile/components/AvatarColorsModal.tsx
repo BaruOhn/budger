@@ -1,34 +1,31 @@
 "use client";
 
 import { useState, useTransition } from "react";
-
 import { RotateCcw } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
-
 import {
   AVATAR_COMBINATION_GROUPS,
   type AvatarColors,
 } from "@/lib/avatar-colors";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { cn } from "@/lib/utils";
 
 import { updateAvatarColors } from "../actions";
-import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 
 const sameColors = (first: AvatarColors | null, second: AvatarColors | null) =>
   first?.background === second?.background && first?.text === second?.text;
 
 /**
- * Úprava barev avatara (NEW-8 S1, rozhodnutí 31) – otevírá ji tužka
- * u avatara v kartě Profilu. Nabízí hotové kombinace pozadí a písma
- * z palety (20. 12. 2026), všechny čitelné; náhled nahoře se mění hned
- * při výběru, uloží se až tlačítkem. „Výchozí barvy“ je akce v hlavičce
- * okna (rozhodnutí 28).
+ * Vykreslí okno pro výběr barev avatara z hotových kombinací pozadí
+ * a písma. Nabízíme jen kombinace, které jsou čitelné.
  *
  * Okno se vykresluje jen otevřené, výběr tak začíná uloženými barvami.
+ * Náhled se mění hned, uložíme až tlačítkem.
  */
 export default function AvatarColorsModal({
   name,
@@ -44,7 +41,6 @@ export default function AvatarColorsModal({
   onSaved: (colors: AvatarColors | null) => void;
 }) {
   const [draft, setDraft] = useState(savedColors);
-
   const [error, setError] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
@@ -58,16 +54,19 @@ export default function AvatarColorsModal({
 
   const save = () => {
     startTransition(async () => {
-      const result = await updateAvatarColors(draft);
+      try {
+        const result = await updateAvatarColors(draft);
 
-      if (!result.ok) {
-        setError(result.error);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
 
-        return;
+        onSaved(draft);
+        onClose();
+      } catch {
+        setError(CONNECTION_ERROR_MESSAGE);
       }
-
-      onSaved(draft);
-      onClose();
     });
   };
 

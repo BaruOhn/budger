@@ -1,4 +1,4 @@
-import type { FormEventHandler, HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, SubmitEventHandler } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -6,14 +6,15 @@ const PADDING = {
   default: "p-5 md:p-6",
   // Dlaždice v mřížce (kategorie, štítky).
   compact: "p-4",
+  // Samostatná karta uprostřed prázdné stránky (obnova hesla, pozvánka).
+  spacious: "p-6 md:p-8",
   // Odsazení si řeší obsah (např. odkaz přes celou dlaždici).
   none: "",
 } as const;
 
 /*
  * Barva karty podle významu: příjmy zeleně, výdaje růžově, spoření modře,
- * tipy žlutě, bilance fialově (v historii). V tmavém motivu jsou karty neutrální; to
- * řeší tokeny `--card-*`, komponenty nic podmiňovat nemusí.
+ * tipy žlutě, bilance fialově (v historii). V tmavém motivu jsou karty neutrální.
  */
 const TONE = {
   default: { bg: "bg-surface", hover: "hover:bg-surface-hover" },
@@ -32,7 +33,7 @@ export type CardTone = keyof typeof TONE;
 interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "onSubmit"> {
   children: ReactNode;
 
-  onSubmit?: FormEventHandler<HTMLFormElement>;
+  onSubmit?: SubmitEventHandler<HTMLFormElement>;
 
   as?: "section" | "article" | "div" | "form";
 
@@ -59,8 +60,7 @@ export default function Card({
 }: CardProps) {
   return (
     <Component
-      // TypeScript u prvku vybraného za běhu zná jen obecný HTMLElement.
-      onSubmit={onSubmit as FormEventHandler<HTMLElement> | undefined}
+      onSubmit={onSubmit as SubmitEventHandler<HTMLElement> | undefined}
       className={cn(
         TONE[tone].bg,
         edge === "bleed" ? "rounded-bleed" : "rounded-surface",

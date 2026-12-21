@@ -2,25 +2,37 @@
 
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { isMailConfigured, sendPasswordResetEmail } from "./utils/mail";
-import {
-  createPasswordResetToken,
-  findValidPasswordResetToken,
-} from "./password-reset";
-import { hashPassword } from "./password";
-import { prisma } from "@/lib/prisma";
+
 import { ActionError, runAction } from "@/lib/action-result";
+import { prisma } from "@/lib/prisma";
+import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import {
   consumeRateLimit,
   getClientIp,
   rateLimitMessage,
   type RateLimitName,
 } from "@/lib/rate-limit";
+
+import { isMailConfigured, sendPasswordResetEmail } from "./mail";
+import { hashPassword } from "./password";
+import {
+  createPasswordResetToken,
+  findValidPasswordResetToken,
+} from "./password-reset";
 import { parseEmail, parseNewPassword, parseOptionalName } from "./validation";
 
+const ACCOUNT_EXISTS_MESSAGE =
+  "Účet s tímto e-mailem už existuje. Přihlas se, nebo použij jiný.";
+
+const PASSWORD_RESET_REQUESTED_MESSAGE =
+  "Pokud je e-mail registrovaný, poslali jsme na něj odkaz pro obnovu hesla.";
+
+const INVALID_RESET_LINK_MESSAGE =
+  "Odkaz pro obnovu hesla je neplatný nebo vypršel. Požádej o nový.";
+
 /*
- * Tyto akce volá nepřihlášený návštěvník, proto se pokusy počítají
- * podle IP adresy. Volá se až po validaci vstupu, aby se překlep ve
+ * Tyto akce volá nepřihlášený návštěvník, proto pokusy počítáme podle
+ * IP adresy. Voláme ji až po kontrole vstupu, aby se překlep ve
  * formuláři do limitu nepočítal.
  */
 async function enforceIpRateLimit(name: RateLimitName): Promise<void> {
@@ -35,8 +47,6 @@ export async function registerUser(formData: FormData) {
   return runAction(async () => {
     const email = parseEmail(formData.get("email"));
     const password = parseNewPassword(formData.get("password"));
-
-    // Jméno a příjmení jsou volitelné (MOD1d), bez nich se zobrazí e-mail.
     const firstName = parseOptionalName(formData.get("firstName"), "Jméno");
     const lastName = parseOptionalName(formData.get("lastName"), "Příjmení");
 
@@ -45,33 +55,35 @@ export async function registerUser(formData: FormData) {
     const existingUser = await prisma.user.findUnique({ where: { email } });
 
     if (existingUser) {
-      throw new ActionError(
-        "Účet s tímto e-mailem už existuje. Přihlas se, nebo použij jiný.",
-      );
+      throw new ActionError(ACCOUNT_EXISTS_MESSAGE);
     }
 
     const hashedPassword = await hashPassword(password);
 
-    await prisma.user.create({
-      data: { email, password: hashedPassword, firstName, lastName },
-    });
+    try {
+      await prisma.user.create({
+        data: { email, password: hashedPassword, firstName, lastName },
+      });
+    } catch (error) {
+      // Dvě souběžné registrace se stejným e-mailem projdou kontrolou výše.
+      if (isUniqueConstraintError(error)) {
+        throw new ActionError(ACCOUNT_EXISTS_MESSAGE);
+      }
+
+      throw error;
+    }
   });
 }
 
-const PASSWORD_RESET_REQUESTED_MESSAGE =
-  "Pokud je e-mail registrovaný, poslali jsme na něj odkaz pro obnovu hesla.";
-
-const INVALID_RESET_LINK_MESSAGE =
-  "Odkaz pro obnovu hesla je neplatný nebo vypršel. Požádej o nový.";
-
 /**
- * Vrací text potvrzení, který se zobrazí uživateli.
+ * Pošle odkaz pro obnovu hesla a vrátí text potvrzení.
  *
- * Odpověď je pro registrovaný i neznámý e-mail stejná a trvá stejně dlouho
+ * Odpověď je pro registrovaný i neznámý e-mail stejná a trvá stejně
+ * dlouho, aby nešlo zjistit, kdo má účet.
  */
 export async function requestPasswordReset(formData: FormData) {
   return runAction(async () => {
-    // Stejně pro každý e-mail, takže neprozradí, zda je registrovaný.
+    // Kontrolujeme dřív než e-mail, aby chyba nezávisela na zadané adrese.
     if (!isMailConfigured()) {
       throw new ActionError(
         "Obnova hesla teď nefunguje, odesílání e-mailů není nastavené. Obrať se na správce aplikace.",
@@ -93,7 +105,7 @@ export async function requestPasswordReset(formData: FormData) {
           const link = await createPasswordResetToken(user.id);
 
           /*
-           * Bez odkazu (opakovaná žádost do minuty) se nic neodešle.
+           * Bez odkazu (opakovaná žádost do minuty) nic neodešleme.
            * Uživatel přesto vidí stejnou hlášku, aby nešlo nic poznat.
            */
           if (link) {
@@ -110,7 +122,7 @@ export async function requestPasswordReset(formData: FormData) {
 }
 
 /**
- * Vrací text potvrzení, který se zobrazí uživateli.
+ * Nastaví nové heslo podle odkazu z e-mailu a vrátí text potvrzení.
  */
 export async function resetPassword(formData: FormData) {
   return runAction(async () => {
@@ -124,14 +136,13 @@ export async function resetPassword(formData: FormData) {
     }
 
     const password = parseNewPassword(formData.get("password"));
-
     const hashedPassword = await hashPassword(password);
 
     await prisma.$transaction(async (tx) => {
       /*
-       * Smazání řádku slouží jako „zabrání“ odkazu. Když se formulář
-       * odešle dvakrát současně, řádek smaže jen jeden požadavek
-       * a druhý skončí chybou, takže odkaz jde použít opravdu jednou.
+       * Smazáním řádku odkaz „zabereme“. Když se formulář odešle dvakrát
+       * současně, řádek smaže jen jeden požadavek a druhý skončí chybou,
+       * takže odkaz jde použít opravdu jednou.
        */
       const { count } = await tx.passwordResetToken.deleteMany({
         where: { id: token.id, expiresAt: { gt: new Date() } },
@@ -145,8 +156,7 @@ export async function resetPassword(formData: FormData) {
         where: { id: token.userId },
         data: {
           password: hashedPassword,
-
-          // Odhlásí všechna zařízení, kde byl uživatel přihlášený.
+          // Odhlásíme všechna zařízení, kde byl uživatel přihlášený.
           sessionVersion: { increment: 1 },
         },
       });

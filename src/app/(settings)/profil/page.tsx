@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
+
 import ProfileClientPage from "@/features/profile/components/ProfileClientPage";
 import { getUserProfile } from "@/features/profile/queries";
 import { findHomeWalletId } from "@/features/wallets/last-wallet";
 import { requireUserId } from "@/lib/auth-utils";
+
+export const metadata: Metadata = { title: "Můj profil" };
 
 export default async function ProfilePage() {
   const userId = await requireUserId();
@@ -11,6 +15,6 @@ export default async function ProfilePage() {
     findHomeWalletId(userId),
   ]);
 
-  // Bez peněženky není sidebar – stránka vypadá jako úvod Peněženek.
+  // Bez peněženky není sidebar, stránka proto vypadá jako úvod Peněženek.
   return <ProfileClientPage initialData={userProfile} standalone={!walletId} />;
 }

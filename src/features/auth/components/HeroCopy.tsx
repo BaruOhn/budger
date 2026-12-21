@@ -1,16 +1,14 @@
 import type { CSSProperties } from "react";
+import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
-import { ArrowRight } from "lucide-react";
 
 import MascotScene from "./MascotScene";
 
-// Česká obdoba „A fun and simple way to track your finances“.
-const HEADLINE = "Zábavný a jednoduchý způsob, jak sledovat finance.";
-
 /*
- * Nadpis po řádcích a slovech (řádky jsou pevné od sm). Slova
- * s `accent` jsou v barvě značky.
+ * Nadpis rozdělený na slova, aby každé mohlo vyjet zvlášť. Řádky jsou
+ * pevné až od `sm`, na mobilu se nadpis zalamuje sám. Slova s `accent`
+ * jsou v barvě značky.
  */
 const HEADLINE_LINES: { text: string; accent?: boolean }[][] = [
   [{ text: "Zábavný" }, { text: "a" }],
@@ -22,36 +20,35 @@ const HEADLINE_LINES: { text: string; accent?: boolean }[][] = [
   ],
 ];
 
-// Slova s pořadím ve vlně (--i) napříč řádky.
-const HEADLINE_WORDS = HEADLINE_LINES.map((line, lineIndex) =>
-  line.map((word, wordInLine) => ({
-    ...word,
-    index:
-      HEADLINE_LINES.slice(0, lineIndex).reduce(
-        (count, previous) => count + previous.length,
-        0,
-      ) + wordInLine,
-  })),
+// Čtečka dostane celou větu najednou.
+const HEADLINE = HEADLINE_LINES.flat()
+  .map((word) => word.text)
+  .join(" ");
+
+// Pořadí slova ve vlně (`--i`) běží napříč řádky.
+let wordIndex = 0;
+const HEADLINE_WORDS = HEADLINE_LINES.map((line) =>
+  line.map((word) => ({ ...word, index: wordIndex++ })),
 );
 
 /*
- * Pořadí animace (stejný princip jako na bohnoutkova.com): slova
- * nadpisu vyjedou zespodu ve vlně (každé o 70 ms později), pak popis
- * a tlačítka (`budger-rise`, krok 90 ms). Budger vyskočí poslední –
- * jeho zpoždění je v `.budger-mascot-peek` (globals.css).
+ * Slova nadpisu vyjedou zespodu ve vlně (každé o 70 ms
+ * později), pak popis a tlačítka (`budger-rise`, krok 90 ms). Budger
+ * vyskočí poslední, jeho zpoždění je v `.budger-mascot-peek`
+ * (`globals.css`).
  */
 const HEADLINE_BASE_DELAY = "150ms";
 
-// Indexy pro `--i`: popis a tlačítka navazují na konec nadpisu.
+// Popis a tlačítka navazují na konec nadpisu.
 const PARAGRAPH_STEP = 6;
 const BUTTONS_STEP = 7;
 
 /**
- * Obsah úvodní stránky uprostřed: Budger vykukující zpoza nadpisu,
+ * Vykreslí střed úvodní stránky: Budgera vykukujícího zpoza nadpisu,
  * nadpis, popis a tlačítka.
  *
- * Svislé mezery používají jednotku svh (výška obrazovky), aby se
- * celá sekce vešla na jednu obrazovku i na nižších displejích.
+ * Svislé mezery jsou v jednotkách `svh` (výška obrazovky), aby se celá
+ * sekce vešla na jednu obrazovku i na nižším displeji.
  */
 export default function HeroCopy({
   onRegister,
@@ -82,12 +79,11 @@ export default function HeroCopy({
                 return (
                   <span key={text}>
                     {/*
-                     * Okno slova: overflow-hidden schová slovo pod
-                     * řádkem; pb/mb nechá místo pro háčky a ocásky
-                     * písmen (ý, j), aniž by se změnila výška řádku.
-                     * px/mx dělá totéž do stran: záporné prostrkání
-                     * (tracking) zkracuje box slova o kus posledního
-                     * písmene, které by okno jinak uřízlo („,“ „.“).
+                     * Okno slova schová slovo pod řádkem, než vyjede.
+                     * Odsazení dolů nechá místo pro ocásky písmen (ý, j)
+                     * beze změny výšky řádku. Odsazení do stran vrací
+                     * kus posledního písmene, který záporné prostrkání
+                     * ubírá a okno by ho jinak uřízlo („,“ „.“).
                      */}
                     <span className="-mx-[0.08em] mb-[-0.14em] inline-block overflow-hidden px-[0.08em] pb-[0.14em] align-bottom">
                       <span
@@ -114,10 +110,6 @@ export default function HeroCopy({
         si nebudeš vědět rady.
       </p>
 
-      {/*
-       * Tlačítka na mobilu pod sebou přes celou šířku (hlavní nahoře),
-       * od sm vedle sebe.
-       */}
       <div
         className="budger-rise mt-[clamp(1.5rem,4.5svh,2.5rem)] flex w-full flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
         style={{ "--i": BUTTONS_STEP } as CSSProperties}
@@ -132,6 +124,7 @@ export default function HeroCopy({
           Vytvořit účet
           <ArrowRight
             size={19}
+            aria-hidden="true"
             className="ml-2 transition-transform duration-200 group-hover:translate-x-1"
           />
         </Button>

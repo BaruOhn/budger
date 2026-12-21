@@ -2,20 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import Card from "@/components/ui/Card";
-import StandalonePage from "@/components/ui/StandalonePage";
 import InlineAlert from "@/components/ui/InlineAlert";
-
-import { findValidPasswordResetToken } from "@/features/auth/password-reset";
-import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
+import StandalonePage from "@/components/ui/StandalonePage";
 import { TEXT } from "@/components/ui/typography";
+import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
+import { findValidPasswordResetToken } from "@/features/auth/password-reset";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Nové heslo" };
 
 /*
- * Platnost odkazu se ověří už při otevření stránky, aby uživatel
- * nevymýšlel nové heslo pro odkaz, který mezitím vypršel.
- * Akce resetPassword ho při odeslání ověřuje znovu.
+ * Platnost odkazu ověříme už při otevření stránky, aby uživatel
+ * nevymýšlel heslo pro odkaz, který mezitím vypršel. Akce
+ * `resetPassword` ho při odeslání ověří znovu.
  */
 export default async function ResetPasswordPage({
   searchParams,
@@ -31,8 +30,8 @@ export default async function ResetPasswordPage({
       <StandalonePage>
         <Card
           as="div"
-          padding="none"
-          className="w-full max-w-md p-6 text-center md:p-8"
+          padding="spacious"
+          className="w-full max-w-md text-center"
         >
           <InlineAlert tone="danger" className="text-left">
             Odkaz pro obnovu hesla je neplatný nebo vypršel.

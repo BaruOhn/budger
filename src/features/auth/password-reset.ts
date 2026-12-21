@@ -15,16 +15,14 @@ export interface PasswordResetLink {
   key: string;
 }
 
-/*
- * Odstup dvou žádostí jednoho uživatele, abychom zabránili spamu.
- */
+// Odstup dvou žádostí jednoho uživatele, aby nešlo zahltit jeho schránku.
 const REQUEST_COOLDOWN_SECONDS = 60;
 
 /**
  * Vytvoří nový odkaz a zneplatní všechny předchozí odkazy uživatele.
  * Zároveň uklidí prošlé odkazy ostatních uživatelů.
  *
- * Vrací `null`, pokud uživatel o odkaz žádal před méně než minutou;
+ * @returns `null`, pokud uživatel o odkaz žádal před méně než minutou;
  * nový odkaz se pak nevytvoří ani neodešle.
  */
 export async function createPasswordResetToken(
@@ -67,7 +65,9 @@ export async function createPasswordResetToken(
 }
 
 /**
- * Vrátí odkaz, pokud existuje, klíč sedí a ještě nevypršel. Jinak `null`.
+ * Vrátí odkaz, pokud existuje, klíč sedí a ještě nevypršel.
+ *
+ * @returns `null` pro neplatný odkaz.
  */
 export async function findValidPasswordResetToken(
   id: unknown,
@@ -86,11 +86,8 @@ export async function findValidPasswordResetToken(
     return null;
   }
 
-  /*
-   * timingSafeEqual porovná hashe vždy celé kvůli timing attackům
-   */
+  // Porovnáváme vždy celé hashe, aby z doby odpovědi nešlo klíč uhodnout.
   const storedHash = Buffer.from(token.keyHash, "hex");
-
   const isKeyValid = timingSafeEqual(storedHash, hashKey(key));
 
   return isKeyValid ? { id: token.id, userId: token.userId } : null;

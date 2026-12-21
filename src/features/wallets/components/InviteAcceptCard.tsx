@@ -64,8 +64,8 @@ export default function InviteAcceptCard({
   return (
     <StandalonePage>
       <Card
-        padding="none"
-        className="w-full max-w-md space-y-8 p-6 text-center md:p-8"
+        padding="spacious"
+        className="w-full max-w-md space-y-8 text-center"
       >
         {data.status !== "valid" ? (
           <>

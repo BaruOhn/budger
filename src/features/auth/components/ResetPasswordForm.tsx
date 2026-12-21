@@ -1,23 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
-
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import StandalonePage from "@/components/ui/StandalonePage";
 import { Field } from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-
+import StandalonePage from "@/components/ui/StandalonePage";
+import { TEXT } from "@/components/ui/typography";
 import { resetPassword } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { TEXT } from "@/components/ui/typography";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 type FeedbackMessage = { type: "error" | "success"; text: string };
+
+// Po úspěchu necháme hlášku chvíli přečíst, než přejdeme na přihlášení.
+const REDIRECT_DELAY_MS = 3000;
 
 export default function ResetPasswordForm({
   id,
@@ -27,12 +29,11 @@ export default function ResetPasswordForm({
   linkKey: string;
 }) {
   const [message, setMessage] = useState<FeedbackMessage | null>(null);
-
   const [isLoading, setIsLoading] = useState(false);
 
   const router = useRouter();
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setIsLoading(true);
@@ -40,26 +41,27 @@ export default function ResetPasswordForm({
 
     const formData = new FormData(event.currentTarget);
 
-    const result = await resetPassword(formData);
+    try {
+      const result = await resetPassword(formData);
 
-    setIsLoading(false);
+      if (!result.ok) {
+        setMessage({ type: "error", text: result.error });
+        return;
+      }
 
-    if (!result.ok) {
-      setMessage({ type: "error", text: result.error });
+      setMessage({ type: "success", text: result.data });
 
-      return;
+      setTimeout(() => router.push("/login"), REDIRECT_DELAY_MS);
+    } catch {
+      setMessage({ type: "error", text: CONNECTION_ERROR_MESSAGE });
+    } finally {
+      setIsLoading(false);
     }
-
-    setMessage({ type: "success", text: result.data });
-
-    setTimeout(() => {
-      router.push("/login");
-    }, 3000);
   };
 
   return (
     <StandalonePage>
-      <Card padding="none" className="w-full max-w-md space-y-10 p-6 md:p-8">
+      <Card padding="spacious" className="w-full max-w-md space-y-10">
         <div className="text-center">
           <h1 className={cn(TEXT.title, "text-foreground")}>Nové heslo</h1>
 
