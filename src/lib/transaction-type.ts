@@ -63,7 +63,7 @@ export function addsToWallet(type: TransactionKind): boolean {
  * Zúží typ transakce na takovou, která má kategorii.
  *
  * Příjem a výdaj kategorii mají vždy, Prisma
- * ale sloupec typuje jako nepovinný kvůli vkladům a výběrům. 
+ * ale sloupec typuje jako nepovinný kvůli vkladům a výběrům.
  */
 export function hasCategory<T extends { categoryId: string | null }>(
   transaction: T,

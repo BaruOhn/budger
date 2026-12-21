@@ -2,10 +2,8 @@
 
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
 import {
   Plus,
   Minus,
@@ -17,9 +15,9 @@ import {
 
 import { useMobileMenu } from "@/features/navigation/components/MobileMenu";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 import { Button } from "./Button";
-import { TEXT } from "@/components/ui/typography";
 
 interface FloatingActionItem {
   readonly id: string;
@@ -34,10 +32,9 @@ interface FloatingActionButtonProps {
   className?: string;
 }
 
-// Prázdné přihlášení pro `useSyncExternalStore` – hodnota se nemění.
 const subscribeNothing = () => () => {};
 
-const ICON_MAP: Record<string, LucideIcon> = {
+const ICON_MAP: Record<FloatingActionItem["icon"], LucideIcon> = {
   upload: FileUp,
   edit: PenSquare,
   target: Target,
@@ -45,6 +42,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   minus: Minus,
 };
 
+/**
+ * Plovoucí tlačítko pro mobilní zobrazení, které se zobrazuje nad spodní lištou.
+ * Na klik se rozbalí nabídka akcí, pokud jich je více. Pokud je jen jedna,
+ * tlačítko ji rovnou spustí.
+ */
 export default function FloatingActionButton({
   actions = [],
   onAction,
@@ -64,7 +66,6 @@ export default function FloatingActionButton({
       }
     };
 
-    // Escape zavře rozbalené akce (FE-8).
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
@@ -81,20 +82,13 @@ export default function FloatingActionButton({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
-
-  /*
-   * Tlačítko se vykresluje přes portál do `body`, až v prohlížeči.
-   * Stránky ho mají v akcích hlavičky, která je na mobilu ve spodní
-   * vrstvě pod obsahem (`PageHeader`) – uvnitř ní by se „+“ schovalo
-   * pod obsah. `useSyncExternalStore` vrátí na serveru `false`.
-   */
   const isClient = useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
   );
 
-  // Přes otevřené mobilní menu se tlačítko nezobrazuje.
+  // Přes otevřené mobilní menu tlačítko nezobrazujeme.
   if (mobileMenu?.isOpen || !isClient) {
     return null;
   }
@@ -120,10 +114,7 @@ export default function FloatingActionButton({
     <div
       ref={containerRef}
       className={cn(
-        /*
-         * Jen na mobilu, nad spodní lištou (64 px + okraj iPhonu, FE-1);
-         * na větší obrazovce jsou akce vedle nadpisu stránky.
-         */
+        // Jen na mobilu nad spodní lištou; jinde jsou akce u nadpisu.
         "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50",
         "md:hidden",
         "flex flex-col items-end gap-3",
@@ -177,7 +168,7 @@ export default function FloatingActionButton({
               : "Přidat"
         }
       >
-        <Plus size={28} />
+        <Plus size={28} aria-hidden="true" />
       </Button>
     </div>,
     document.body,
@@ -191,7 +182,7 @@ function ActionItem({
   action: FloatingActionItem;
   onClick: () => void;
 }) {
-  const Icon = ICON_MAP[action.icon] || Plus;
+  const Icon = ICON_MAP[action.icon];
 
   const content = (
     <>
@@ -201,7 +192,7 @@ function ActionItem({
           "group-hover:text-primary",
         )}
       >
-        <Icon size={18} />
+        <Icon size={18} aria-hidden="true" />
       </span>
 
       <span>{action.label}</span>

@@ -3,9 +3,8 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Vypínač zapnuto / vypnuto (MOD1a) – jeden vzhled v celé aplikaci.
- * Vlastní text nemá, jméno a popis bere z textu vedle sebe
- * (`ariaLabelledBy`, `ariaDescribedBy`), nebo z `ariaLabel`.
+ * Vypínač zapnuto / vypnuto. Vlastní text nemá, jméno a popis bere
+ * z textu vedle (`ariaLabelledBy`, `ariaDescribedBy`), nebo z `ariaLabel`.
  */
 export default function Switch({
   checked,
@@ -43,7 +42,6 @@ export default function Switch({
         className,
       )}
     >
-      {/* Jezdec: vypnuto vlevo, zapnuto vpravo. */}
       <span
         aria-hidden="true"
         className={cn(

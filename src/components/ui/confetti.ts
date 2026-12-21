@@ -1,11 +1,6 @@
 import { DEFAULT_COLORS } from "@/lib/default-colors";
 
-/*
- * Konfety při splnění cíle spoření (SAV-9). Vlastní krátká animace
- * na plátně (canvas) místo knihovny – aplikace má mít co nejméně
- * závislostí. Plátno leží přes celou obrazovku, nepřijímá kliknutí
- * a po doběhnutí se odstraní.
- */
+// Vlastní krátká animace místo knihovny.
 
 const DURATION_MS = 3200;
 const FADE_MS = 900;
@@ -29,9 +24,10 @@ function random(min: number, max: number): number {
 }
 
 /**
- * Vystřelí konfety ze dvou dolních rohů obrazovky. Uživatel, který má
- * v systému omezené animace (`prefers-reduced-motion`), je neuvidí –
- * gratulace se mu ukáže jen v okně.
+ * Vystřelí konfety ze dvou dolních rohů obrazovky (splněný cíl spoření).
+ *
+ * Při omezení pohybu v systému konfety vynecháme, gratulace zůstane
+ * v okně.
  */
 export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
   if (
@@ -74,7 +70,6 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
   const particles: Particle[] = Array.from(
     { length: PARTICLE_COUNT },
     (_, index) => {
-      // Polovina z levého rohu doprava nahoru, polovina zrcadlově.
       const fromLeft = index % 2 === 0;
 
       return {
@@ -97,7 +92,6 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
 
     context.clearRect(0, 0, width, height);
 
-    // Na konci konfety postupně zmizí.
     context.globalAlpha = Math.min(1, (DURATION_MS - elapsed) / FADE_MS);
 
     for (const particle of particles) {
@@ -111,7 +105,7 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
       context.translate(particle.x, particle.y);
       context.rotate(particle.rotation);
       context.fillStyle = particle.color;
-      // Obdélníček, který se otáčením „třepotá“.
+      // Obdélníček se otáčením „třepotá“.
       context.fillRect(
         -particle.size / 2,
         -particle.size / 4,

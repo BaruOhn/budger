@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 /**
- * Celostránkový prázdný stav s jezevcem (prázdná stránka, chyby).
- * Menší prázdný stav na místě seznamu nebo v kartě je `EmptyState`.
+ * Celostránkový prázdný stav s jezevcem (prázdná stránka, chyby). Menší
+ * na místě seznamu je `EmptyState`.
  */
 export default function BudgerEmptyState({
   title,
@@ -17,11 +18,10 @@ export default function BudgerEmptyState({
 }: {
   title: string;
   description: string;
-  /** Akce zobrazené pod popisem (např. tlačítka). */
   children?: ReactNode;
-  /** `h1`, když je prázdný stav jediným obsahem stránky (Peněženky). */
+  // `h1`, když je prázdný stav jediným obsahem stránky.
   headingLevel?: "h1" | "h2";
-  /** Bez okraje vpravo na stránce bez postranního panelu. */
+  // Bez okraje vpravo na stránce bez sidebaru.
   withPageGutter?: boolean;
 }) {
   const Heading = headingLevel;
@@ -30,31 +30,23 @@ export default function BudgerEmptyState({
     <div
       className={cn(
         "flex flex-col items-center justify-center text-center",
-        // Na střed vůči nadpisu stránky, který má okraj vpravo.
+        // Na střed vůči nadpisu stránky, který má odsazení vpravo.
         withPageGutter && PAGE_GUTTER_RIGHT,
-        /*
-         * Jezevec je na všech stránkách ve stejné výšce (15. 12. 2026):
-         * stránky se záložkami ho mají o řádek záložek níž (64 px), proto
-         * ho stránka bez záložek o stejnou výšku odsadí. Jen uvnitř
-         * aplikace – Peněženky a stránky chyb hlavičku se záložkami nemají.
-         */
+        // Stránku bez záložek odsadíme o jejich výšku, aby byl jezevec
+        // na všech stránkách ve stejné výšce.
         "[[data-app-main]:not(:has([data-page-tabs]))_&]:mt-16",
       )}
     >
       <div
         className={cn(
           "relative mb-6 flex items-center justify-center",
-          /*
-           * Velikost podle výšky okna, aby se prázdný stav i se záložkami
-           * vešel a stránka se neposouvala (Safari s lištou okna). Na
-           * vysoké obrazovce zůstává 320 / 384 / 448 px, nejméně 128 px.
-           */
+          // Velikost podle výšky okna, aby se prázdný stav vešel bez
+          // posouvání i v Safari s lištou.
           "size-[max(8rem,min(20rem,calc(100dvh-30rem)))]",
           "sm:size-[max(8rem,min(24rem,calc(100dvh-27rem)))]",
           "md:size-[max(8rem,min(28rem,calc(100dvh-27rem)))]",
         )}
       >
-        {/* Background blob */}
         <div
           aria-hidden="true"
           className="
@@ -70,7 +62,7 @@ export default function BudgerEmptyState({
           "
         />
 
-        {/* Mascot */}
+        {/* Stín obrázku (filtr podle tvaru) je výjimka z tokenů stínů. */}
         <Image
           src="/images/budger_sad.png"
           alt="Smutný Budger"

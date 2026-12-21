@@ -100,7 +100,6 @@ export default function BudgetTransactionList({
         await dialog.alert({
           title: "Rozpočet se nepodařilo upravit",
           description: result.error,
-          tone: "danger",
         });
 
         return;

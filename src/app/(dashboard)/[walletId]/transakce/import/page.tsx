@@ -13,10 +13,9 @@ export default async function ImportPage({
   const pendingImports = await getPendingTransactionImports(walletId);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Nahrát soubor transakcí" />
 
-      {/* Veškerou interaktivitu předáváme klientské komponentě */}
       <ImportClientPage walletId={walletId} />
 
       <PendingImports walletId={walletId} imports={pendingImports} />

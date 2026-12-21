@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
@@ -21,7 +20,7 @@ import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-// Klávesa → posun zaměřeného dne (vzor „date picker“ z WAI-ARIA APG).
+// Vrátí cílové datum pro klávesnicové ovládání.
 function getKeyTarget(event: KeyboardEvent, focused: string): string | null {
   switch (event.key) {
     case "ArrowLeft":
@@ -54,17 +53,11 @@ const NAV_BUTTON_CLASS_NAME = cn(
 );
 
 /**
- * Kalendář pro výběr data (MOD1g) – nahrazuje nativní výběr prohlížeče,
- * který nejde nastylovat a v každém prohlížeči vypadá jinak. Používá ho
- * nabídka u data v řádku importu i dílčí pohled „Vybrat datum“ v oknech.
+ * Kalendář pro výběr data (YYYY-MM-DD) místo nativního výběru, který nejde
+ * nastylovat a v každém prohlížeči vypadá jinak.
  *
- * Hodnoty jsou YYYY-MM-DD. Týden začíná pondělím, dnešek je orámovaný,
- * vybraný den vyplněný. Dny mimo `min`/`max` nejdou vybrat.
- *
- * Ovládání klávesnicí podle vzoru WAI-ARIA: do mřížky vede jediná
- * zastávka tabulátoru (zaměřený den), šipky posouvají o den / týden,
- * Home/End na začátek / konec týdne, PageUp/PageDown o měsíc
- * (se Shiftem o rok), Enter nebo mezerník den vybere.
+ * Do mřížky vede jediná zastávka tabulátoru (zaměřený den), šipky
+ * posouvají o den nebo týden, PageUp/PageDown o měsíc (se Shiftem o rok).
  */
 export default function Calendar({
   value,
@@ -81,9 +74,8 @@ export default function Calendar({
   min?: string;
   max?: string;
   today?: string;
-  // Menší dny pro nabídku v řádku importu.
   compact?: boolean;
-  // Volitelné datum (konec pravidelné platby) jde i odebrat.
+  // Volitelné datum (konec pravidelné platby) jde odebrat.
   onClear?: () => void;
   clearLabel?: string;
 }) {
@@ -91,7 +83,7 @@ export default function Calendar({
 
   const gridRef = useRef<HTMLTableElement>(null);
 
-  // Fokus se přesouvá jen po ovládání klávesnicí, ne po kliknutí na šipku.
+  // Fokus přesouváme jen po ovládání klávesnicí, ne po kliknutí na šipku.
   const moveFocusRef = useRef(false);
 
   const [focused, setFocused] = useState(() =>
@@ -216,11 +208,9 @@ export default function Calendar({
                     <button
                       type="button"
                       data-date={day}
-                      // Do mřížky vede jen zaměřený den (roving tabindex).
                       tabIndex={day === focused ? 0 : -1}
-                      // Nabídka v řádku importu po otevření zaměří tento den.
                       data-autofocus={day === focused || undefined}
-                      // Den mimo rozsah zůstává zaměřitelný šipkami,
+                      // Den mimo rozsah necháváme zaměřitelný šipkami,
                       // jen nejde vybrat.
                       aria-disabled={isDisabled || undefined}
                       aria-current={isToday ? "date" : undefined}

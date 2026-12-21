@@ -13,10 +13,8 @@ export interface OptionListItem<T extends string> {
   hint?: string;
 }
 
-/*
- * Vzhled řádku volby – sdílí ho i seznamy, jejichž řádky jsou odkazy
- * s ikonou (výběr peněženky), aby všechny výběry vypadaly stejně.
- */
+// Vzhled řádku sdílí i seznamy s odkazy (výběr peněženky), aby všechny
+// výběry vypadaly stejně.
 export function optionRowClassName(isSelected: boolean, compact: boolean) {
   return cn(
     "flex w-full items-center gap-2 rounded-inner px-3 text-left",
@@ -28,13 +26,10 @@ export function optionRowClassName(isSelected: boolean, compact: boolean) {
 }
 
 /**
- * Výběr jedné z několika voleb – jediný vzhled seznamu voleb v aplikaci
- * (výběr měsíce v nadpisu, banka v importu, opakování, zdrojová
- * peněženka, filtr kategorie, připnutí na Přehled). Řádky bez vlastního
- * podkladu, při najetí jemně zvýrazněné; vybraná volba fialově s fajfkou.
+ * Výběr jedné z několika voleb (měsíc, banka v importu, opakování…).
  *
- * `compact` je menší řádek pro vyskakovací nabídku, bez něj vyšší řádek
- * pro dílčí pohled okna.
+ * @param compact Menší řádek pro vyskakovací nabídku; bez něj vyšší
+ *   řádek pro dílčí pohled okna.
  */
 export default function OptionList<T extends string>({
   options,

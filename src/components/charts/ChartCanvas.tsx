@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
 import {
   Chart as ChartJS,
   type ChartConfiguration,
@@ -11,25 +10,19 @@ import {
   type TooltipModel,
 } from "chart.js";
 
-import ChartTooltip, { type ChartTooltipData } from "./ChartTooltip";
-
-import { cn } from "@/lib/utils";
-
 import { registerDoughnutChart } from "@/lib/charts/register-doughnut-chart";
-
+import { cn } from "@/lib/utils";
 import {
   readChartThemeColors,
   readRadius,
   type ChartThemeColors,
 } from "@/styles/chart-theme";
 
+import ChartTooltip, { type ChartTooltipData } from "./ChartTooltip";
+
 /*
- * Společný vzhled všech grafů. Chart.js kreslí na canvas a CSS nedědí –
- * bez tohoto by měl vlastní písmo (Helvetica) a odstíny mimo paletu.
- *
- * Písmo: rodina se čte z vypočteného stylu, protože next/font jí dává
- * vygenerované jméno (včetně záložního písma); velikost a tloušťka
- * odpovídají stylu `caption` z `typography.ts`. Sloupce mají drobné zaoblení.
+ * Chart.js kreslí na canvas a CSS třídy ani proměnné nezná.
+ * Motiv aplikace proto čteme z vypočteného stylu stránky.
  */
 function applyChartDefaults(canvas: HTMLCanvasElement) {
   const { defaults } = ChartJS;
@@ -38,23 +31,22 @@ function applyChartDefaults(canvas: HTMLCanvasElement) {
   defaults.font.size = 12;
   defaults.font.weight = 600;
 
-  /*
-   * Knihovna při najetí barvu sama zesytí na odstín mimo paletu. Barva
-   * proto zůstává, najetí ukazuje bublina s hodnotou.
+  /**
+   * Knihovna by při najetí barvu zesytila na odstín mimo paletu.
+   * Najetí proto ukazuje jen bublina s hodnotou.
    */
   defaults.hoverBackgroundColor = (_context, options) =>
     options.backgroundColor as Color;
 
-  // Sloupce jsou zaregistrované jen na stránkách, které je používají.
+  // Sloupce jsou zaregistrované jen na stránkách, které je mají.
   if (defaults.elements.bar) {
     defaults.elements.bar.borderRadius = readRadius(canvas, "small");
   }
 }
 
 /*
- * Bublinu s hodnotou kreslí místo knihovny `ChartTooltip`. Knihovna dál
- * rozhoduje, kdy a s jakým textem se ukáže (`callbacks` v konfiguraci
- * grafu); tady se její údaje jen předají ven.
+ * Bublinu s hodnotou kreslíme vlastní komponentou (`ChartTooltip`), aby
+ * měla vzhled aplikace a plátno ji neořízlo.
  */
 function withHtmlTooltip<TType extends ChartType>(
   config: ChartConfiguration<TType>,
@@ -92,7 +84,7 @@ function withHtmlTooltip<TType extends ChartType>(
         tooltip: {
           ...options.plugins?.tooltip,
           enabled: false,
-          // Souřadnice hned konečné, ne rozpracované animací.
+          // Bez animace, jinak bychom dostali souřadnice uprostřed pohybu.
           animation: false,
           external,
         },
@@ -111,7 +103,7 @@ interface ChartCanvasProps<TType extends ChartType> {
 
   /**
    * Sestaví konfiguraci grafu z aktuálních barev motivu. Volající ji
-   * má obalit `useCallback`: nová funkce znamená aktualizaci grafu.
+   * obalí `useCallback`, protože nová funkce znamená aktualizaci grafu.
    */
   createConfig: ChartConfigFactory<TType>;
 }
@@ -127,14 +119,12 @@ export default function ChartCanvas<TType extends ChartType>({
 
   const [tooltip, setTooltip] = useState<ChartTooltipData | null>(null);
 
-  // Poslední sestavení konfigurace, aby ho mohl použít i observer motivu.
+  // Observer motivu potřebuje poslední sestavení konfigurace.
   const buildConfigRef = useRef<(() => ChartConfiguration<TType>) | null>(null);
 
   /*
-   * Změna dat nebo barev: existující graf se jen aktualizuje
-   * (chart.update), takže výseče plynule změní barvu. Dřív se graf
-   * při každé změně zničil a vytvořil znovu, přehrála se úvodní
-   * animace a kliknutí během ní trefilo jinou výseč.
+   * Při změně dat existující graf jen aktualizujeme. Nový graf by
+   * přehrál úvodní animaci a kliknutí během ní by trefilo jinou výseč.
    */
   useEffect(() => {
     registerDoughnutChart();
@@ -160,10 +150,7 @@ export default function ChartCanvas<TType extends ChartType>({
     const chart = chartRef.current;
 
     if (chart && (chart.config as { type?: string }).type === nextConfig.type) {
-      /*
-       * Datové sady se upravují na místě. Nový objekt sady by Chart.js
-       * považoval za novou sadu a výseče by znovu roztočil od nuly.
-       */
+      // Sady upravujeme na místě; nový objekt by Chart.js roztočil od nuly.
       chart.data.labels = nextConfig.data.labels;
 
       nextConfig.data.datasets.forEach((dataset, index) => {
@@ -192,10 +179,7 @@ export default function ChartCanvas<TType extends ChartType>({
     chartRef.current = new ChartJS<TType>(canvas, nextConfig);
   }, [createConfig]);
 
-  /*
-   * Téma je class-based (<html class="dark">). Při jeho změně se
-   * znovu načtou CSS proměnné a graf se vytvoří znovu.
-   */
+  // Motiv mění třídu na <html>; graf pak vytvoříme znovu s novými barvami.
   useEffect(() => {
     const canvas = canvasRef.current;
 
@@ -206,7 +190,7 @@ export default function ChartCanvas<TType extends ChartType>({
         return;
       }
 
-      // Nový graf o otevřené bublině neví, sama by nezmizela.
+      // Nový graf o otevřené bublině neví a sama by nezmizela.
       setTooltip(null);
 
       chartRef.current?.destroy();
@@ -219,11 +203,8 @@ export default function ChartCanvas<TType extends ChartType>({
       attributeFilter: ["class", "style"],
     });
 
-    /*
-     * Když se graf vykreslí dřív, než se Nunito stáhne, canvas použije
-     * záložní písmo a sám se nepřekreslí. Po načtení písem se proto
-     * graf jednou překreslí (bez animace).
-     */
+    // Graf vykreslený před stažením písma by zůstal se záložním písmem,
+    // proto ho po načtení písem jednou překreslíme.
     let isMounted = true;
 
     void document.fonts?.ready.then(() => {

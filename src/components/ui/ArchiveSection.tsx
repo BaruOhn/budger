@@ -7,10 +7,8 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Sbalitelná sekce archivu pod seznamem (archivované kategorie,
- * archivované štítky). Obě stránky tak mají stejný vzhled: ikona
- * archivu, nadpis a počet položek, šipka otevření. Na položkách uvnitř
- * se „Archivováno“ už neopakuje – říká to nadpis sekce.
+ * Sbalitelná sekce archivovaných položek pod seznamem (kategorie, štítky).
+ *
  */
 export default function ArchiveSection({
   title,
@@ -19,7 +17,7 @@ export default function ArchiveSection({
 }: {
   title: string;
 
-  // Počet se správným tvarem slova („3 štítky“, „5 kategorií“).
+  // Počet i se slovem („3 štítky“, „5 kategorií“).
   countLabel: string;
   children: ReactNode;
 }) {
@@ -33,7 +31,7 @@ export default function ArchiveSection({
         aria-expanded={isOpen}
         className={cn(
           "flex w-full items-center justify-between gap-4",
-          // Na mobilu má `rounded-bleed` vpravo okraj 1 rem, šířka ho odečte.
+          // Na mobilu má `rounded-bleed` vpravo okraj, šířka ho odečte.
           "max-md:w-[calc(100%-1rem)]",
           "rounded-bleed bg-surface-subtle px-4 py-4 text-left md:px-6",
           "transition-colors hover:bg-surface-hover",

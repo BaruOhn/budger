@@ -391,11 +391,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
   // Proč import zatím nejde dokončit (nebo proč ho server odmítl).
   const showImportError = (description: string) =>
-    dialog.alert({
-      title: "Import nejde dokončit",
-      description,
-      tone: "danger",
-    });
+    dialog.alert({ title: "Import nejde dokončit", description });
 
   const confirmImport = () => {
     if (includedRows.length === 0) {
@@ -479,7 +475,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
         await dialog.alert({
           title: "Import se nepodařilo uložit",
           description: result.error,
-          tone: "danger",
         });
 
         return;
@@ -513,7 +508,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
         await dialog.alert({
           title: "Import se nepodařilo zrušit",
           description: result.error,
-          tone: "danger",
         });
 
         return;

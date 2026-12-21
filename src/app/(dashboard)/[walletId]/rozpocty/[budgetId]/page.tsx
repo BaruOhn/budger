@@ -23,8 +23,7 @@ export default async function BudgetDetailPage({
   }
 
   return (
-    // Hlavička jako na ostatních stránkách, dole odsazení pod seznamem.
-    <div className="flex w-full flex-col gap-10">
+    <div className="flex w-full flex-col gap-6">
       <BudgetDetailHeader walletId={walletId} data={data} />
 
       <BudgetPaceCard

@@ -3,26 +3,19 @@
 import { useEffect, useRef } from "react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-
 import { EDIT_QUERY_PARAM } from "@/lib/edit-link";
 
-/*
- * Odkaz přímo na záznam (NEW-8 S5 B): `?upravit=<id>` na stránce se
- * seznamem otevře okno úpravy daného záznamu – např. z karty novinek
- * na Přehledu. Parametr se po otevření z adresy odebere (replaceState,
- * bez nového načtení), aby obnovení stránky okno neotevíralo znovu.
- */
-
+/** Otevře okno úpravy záznamu podle `?upravit=<id>` v adrese */
 export function useOpenFromUrl<TItem extends { id: string }>(
   items: readonly TItem[],
   open: (item: TItem) => void,
 ) {
   const dialog = useDialog();
 
-  // Jen jednou po načtení stránky, ne při každé změně seznamu.
+  // Jen jednou po načtení, ne při každé změně seznamu.
   const handledRef = useRef(false);
 
-  // Poslední verze funkcí bez toho, aby efekt závisel na každém vykreslení.
+  // Poslední verze hodnot, aby efekt nezávisel na každém vykreslení.
   const latest = useRef({ items, open, dialog });
 
   useEffect(() => {

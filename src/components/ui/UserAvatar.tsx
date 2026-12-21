@@ -1,21 +1,15 @@
 import type { AvatarColors } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
 
+// Velikost iniciál určuje průměr kolečka, proto mimo styly `TEXT`.
 const SIZE_CLASS = {
-  // Mini avatar autora záznamu na ikoně řádku (NEW-8 S4).
+  // Autor záznamu na ikoně řádku.
   xs: "size-5 text-[8px]",
-
-  // Uživatelské menu (postranní menu, horní lišta).
   sm: "size-9 text-sm",
-
-  // Karta identity v Profilu.
   lg: "size-16 text-2xl",
 } as const;
 
-/*
- * Iniciály ze jména („Barbora Novák“ → „BN“). Jméno je nepovinné,
- * bez něj se použije první písmeno e-mailu.
- */
+// Jméno je nepovinné, bez něj použijeme první písmeno e-mailu.
 function getInitials(name: string | null, email: string | null): string {
   const fromName = (name ?? "")
     .trim()
@@ -29,13 +23,7 @@ function getInitials(name: string | null, email: string | null): string {
   return initials.toLocaleUpperCase("cs-CZ");
 }
 
-/**
- * Výchozí avatar uživatele: iniciály na klidné fialové skvrně, stejně
- * tlumené jako jezevec nahoře v menu (barva `avatar` vychází z jeho
- * skvrny). Nemá plnou primární barvu, aby nestrhával pozornost, a je
- * o stupeň tmavší (v tmavém motivu světlejší) než zvýraznění při
- * najetí, takže na tlačítku menu nesplyne s podkladem.
- */
+/** Avatar uživatele s iniciálami. */
 export default function UserAvatar({
   name,
   email,
@@ -47,12 +35,10 @@ export default function UserAvatar({
   email: string | null;
   size?: keyof typeof SIZE_CLASS;
 
-  // Uvnitř tlačítka s vlastním popiskem čtečka avatar přeskočí.
+  // Uvnitř tlačítka s vlastním popiskem avatar čtečka přeskočí.
   decorative?: boolean;
 
-  /*
-   * Barvy, které si uživatel vybral v Profilu (NEW-8 S1). Bez nich výchozí fialová podle motivu.
-   */
+  // Barvy vybrané v Profilu; bez nich výchozí fialová podle motivu.
   colors?: AvatarColors | null;
 }) {
   const initials = getInitials(name, email);

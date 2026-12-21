@@ -2,11 +2,8 @@ import { ChevronDown } from "lucide-react";
 
 /**
  * Obsah tlačítka, kterým je celý nadpis stránky („Rozpočty na
- * prosinec 2025 ⌄“) – sdílí ho výběr měsíce a výběr roku v Historii.
+ * prosinec 2025“).
  *
- * Když se nadpis na mobilu nevejde, zalomí se. Dřív se zkracoval na
- * „Rozpočty na prosine…“ a zmizelo z něj to hlavní (FE-1 R2). Hodnota
- * a šipka drží pohromadě, zalomí se jen před nimi.
  */
 export default function TitlePickerLabel({
   lead,

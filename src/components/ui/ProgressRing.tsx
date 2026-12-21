@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/display-color";
 
 /**
- * Kruhový ukazatel plnění (cíle spoření, rozhodnutí 23 – odlišení od
- * vodorovných lišt rozpočtů). Čistě SVG bez Chart.js: obvod kruhu se
- * vykreslí přerušovanou čarou, jejíž první úsek má délku podle hodnoty.
+ * Kruhový ukazatel plnění cíle spoření (rozpočty mají vodorovnou lištu).
+ *
+ * Kreslíme ho v SVG jako přerušovanou čáru, jejíž první úsek má délku
+ * podle hodnoty – Chart.js by tu byl zbytečně těžký.
  */
 export default function ProgressRing({
   value,
@@ -16,16 +17,15 @@ export default function ProgressRing({
   className,
   children,
 }: {
-  // 0–100; hodnoty mimo rozsah se oříznou.
+  // 0–100, hodnoty mimo rozsah ořízneme.
   value: number;
   size?: number;
   strokeWidth?: number;
 
-  // Barva výplně (např. barva cíle); bez ní zelená spoření.
+  // Barva cíle; bez ní zelená spoření.
   color?: string;
   className?: string;
 
-  // Obsah uprostřed kruhu (procenta, ikona).
   children?: ReactNode;
 }) {
   const normalizedValue = Math.max(0, Math.min(value, 100));
@@ -39,7 +39,7 @@ export default function ProgressRing({
       className={cn("relative shrink-0", className)}
       style={{ width: size, height: size }}
     >
-      {/* Otočení o −90° – plnění začíná nahoře jako ručička hodin. */}
+      {/* Otočení o −90°, aby plnění začínalo nahoře jako ručička hodin. */}
       <svg
         width={size}
         height={size}
@@ -62,7 +62,7 @@ export default function ProgressRing({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          // Při 0 % bez zaoblení – kulatý konec by nakreslil tečku.
+          // Při 0 % bez zaoblení, kulatý konec by nakreslil tečku.
           strokeLinecap={normalizedValue > 0 ? "round" : "butt"}
           strokeDasharray={`${(normalizedValue / 100) * circumference} ${circumference}`}
           className={cn(

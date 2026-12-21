@@ -15,7 +15,6 @@ interface InlineAlertProps extends Omit<
   children: ReactNode;
 }
 
-// Bez rámečku – plochy v aplikaci se odlišují podkladem, ne obrysem.
 const toneStyles: Record<InlineAlertTone, string> = {
   info: "bg-info-subtle text-info",
   success: "bg-success-subtle text-success",

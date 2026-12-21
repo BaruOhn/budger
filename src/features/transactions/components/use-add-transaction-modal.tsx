@@ -43,7 +43,6 @@ export function useAddTransactionModal(
         await dialog.alert({
           title: "Formulář se nepodařilo otevřít",
           description: result.error,
-          tone: "danger",
         });
 
         return;

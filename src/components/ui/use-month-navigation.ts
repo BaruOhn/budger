@@ -33,13 +33,11 @@ function createUrlSearchParams(
 }
 
 /**
- * Přepnutí zobrazovaného měsíce přes parametr ?month= v URL.
- * Ostatní parametry stránky (filtry, stránkování) zůstanou zachované.
- * Používá ho MonthDropdown (výběr měsíce vedle nadpisu stránky).
+ * Přepíná zobrazený měsíc přes `?month=` a ostatní parametry stránky
+ * zachová.
  *
- * `month` je měsíc, na který se právě přechází (`useOptimistic`): ukáže
- * se hned, ne až po načtení stránky, a další klik na šipku počítá od
- * něj – dvě rychlá kliknutí tak posunou o dva měsíce (UX2-3).
+ * `month` je měsíc, na který se právě přechází (`useOptimistic`), aby
+ * se ukázal hned a dvě rychlá kliknutí posunula o dva měsíce.
  */
 export function useMonthNavigation(
   value: MonthKey,
@@ -58,11 +56,7 @@ export function useMonthNavigation(
     }
 
     const params = createUrlSearchParams(searchParams);
-
-    /*
-     * set odstraní i případné duplicitní
-     * hodnoty month z původního URL.
-     */
+    
     params.set(HISTORY_MONTH_QUERY_PARAM, target);
 
     const queryString = params.toString();

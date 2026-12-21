@@ -1,11 +1,8 @@
 "use client";
 
 import { useCallback, useId, useRef, useState } from "react";
-
 import Link from "next/link";
-
 import { Info, LogOut, MoreHorizontal, User as UserIcon } from "lucide-react";
-
 import { signOut } from "next-auth/react";
 
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -14,13 +11,10 @@ import {
   useThemeCycle,
 } from "@/components/ui/use-account-actions";
 import { useDismiss } from "@/components/ui/use-dismiss";
-
 import type { AvatarColors } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-// Jméno se načítá ze serveru (z databáze), ne ze session v JWT,
-// která by po úpravě profilu ukazovala staré jméno.
 export interface UserMenuUser {
   name: string | null;
   email: string | null;
@@ -30,11 +24,7 @@ export interface UserMenuUser {
 interface UserMenuProps {
   user: UserMenuUser;
 
-  /*
-   * Dole v sidebaru se nabídka otevírá nahoru, v horní liště dolů.
-   * Ve sbaleném sidebaru je vidět jen avatar (CSS `sidebar-compact:`).
-   * Na mobilu jsou položky účtu v menu (MobileMenu, FE-1).
-   */
+  // Dole v sidebaru se nabídka otevírá nahoru, v horní liště dolů.
   variant: "sidebar" | "header";
 }
 
@@ -63,7 +53,6 @@ export function UserMenu({ user, variant }: UserMenuProps) {
 
   const close = useCallback(() => setIsOpen(false), []);
 
-  // Klik mimo nabídku nebo Escape ji zavře (FE-8).
   useDismiss(isOpen, close, containerRef, triggerRef);
 
   const itemClassName = cn(
@@ -112,10 +101,6 @@ export function UserMenu({ user, variant }: UserMenuProps) {
               {displayName}
             </span>
 
-            {/*
-              Tři tečky = „další možnosti“. Šipka dřív působila, jako by
-              šla sbalit nebo skrýt (např. celé menu), ne otevřít nabídku.
-            */}
             <MoreHorizontal
               size={18}
               aria-hidden="true"
@@ -131,11 +116,7 @@ export function UserMenu({ user, variant }: UserMenuProps) {
           className={cn(
             "absolute z-50 w-64",
             "rounded-surface",
-            /*
-             * Vyvýšená plocha jako výběr peněženky (15. 12. 2026): menu
-             * se otevírá nad sidebarem se stejným podkladem – ve světlém
-             * motivu ho odliší stín, ve tmavém světlejší podklad.
-             */
+            // Vyvýšená plocha, menu se otevírá nad sidebarem se stejným podkladem.
             "bg-surface-raised p-2 shadow-overlay",
             isSidebar
               ? "bottom-full left-0 mb-2 origin-bottom-left"
@@ -143,7 +124,11 @@ export function UserMenu({ user, variant }: UserMenuProps) {
           )}
         >
           <Link href="/profil" onClick={close} className={itemClassName}>
-            <UserIcon size={18} className="text-foreground-muted" />
+            <UserIcon
+              size={18}
+              aria-hidden="true"
+              className="text-foreground-muted"
+            />
 
             <span className="min-w-0 flex-1">
               <span className="block truncate">{displayName}</span>
@@ -154,17 +139,18 @@ export function UserMenu({ user, variant }: UserMenuProps) {
 
           <div className="my-1 border-t border-border" />
 
-          {/*
-           * Jedna položka s aktuální volbou; menu zůstane otevřené,
-           * takže je hned vidět nový text i změna na stránce.
-           */}
+          {/* Menu necháme otevřené, aby byla hned vidět změna motivu. */}
           <button
             type="button"
             onClick={theme.cycle}
             aria-label={theme.label}
             className={itemClassName}
           >
-            <ThemeIcon size={18} className="text-foreground-muted" />
+            <ThemeIcon
+              size={18}
+              aria-hidden="true"
+              className="text-foreground-muted"
+            />
 
             <span>Motiv: {theme.current.label}</span>
           </button>
@@ -177,7 +163,11 @@ export function UserMenu({ user, variant }: UserMenuProps) {
             }}
             className={itemClassName}
           >
-            <Info size={18} className="text-foreground-muted" />
+            <Info
+              size={18}
+              aria-hidden="true"
+              className="text-foreground-muted"
+            />
 
             <span>O aplikaci</span>
           </button>
@@ -189,7 +179,7 @@ export function UserMenu({ user, variant }: UserMenuProps) {
             onClick={() => signOut({ callbackUrl: "/login", redirect: true })}
             className={cn(itemClassName, "text-danger hover:bg-danger-subtle")}
           >
-            <LogOut size={18} />
+            <LogOut size={18} aria-hidden="true" />
 
             <span>Odhlásit se</span>
           </button>

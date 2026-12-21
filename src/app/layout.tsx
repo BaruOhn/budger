@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import "@/styles/globals.css";
-import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { DialogProvider } from "@/components/modals/DialogProvider";
 
 const nunito = Nunito({

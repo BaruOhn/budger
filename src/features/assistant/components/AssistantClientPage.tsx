@@ -313,7 +313,6 @@ export default function AssistantClientPage({
       await dialog.alert({
         title: "Konverzaci se nepodařilo načíst",
         description: "Zkus to prosím znovu.",
-        tone: "danger",
       });
     } finally {
       setIsLoadingConversation(false);
@@ -418,7 +417,6 @@ export default function AssistantClientPage({
       await dialog.alert({
         title: "Konverzaci se nepodařilo smazat",
         description: "Zkus to prosím znovu.",
-        tone: "danger",
       });
 
       return false;

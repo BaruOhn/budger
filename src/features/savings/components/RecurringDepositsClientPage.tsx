@@ -149,7 +149,6 @@ export default function RecurringDepositsClientPage({
       await dialog.alert({
         title: actionErrorMessages[action],
         description: result.error,
-        tone: "danger",
         confirmLabel: "Zavřít",
       });
 

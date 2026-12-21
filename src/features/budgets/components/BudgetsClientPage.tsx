@@ -85,7 +85,6 @@ export default function BudgetsClientPage({
       await dialog.alert({
         title: "Rozpočet se nepodařilo převést",
         description: result.error,
-        tone: "danger",
       });
 
       return;
@@ -95,7 +94,6 @@ export default function BudgetsClientPage({
       await dialog.alert({
         title: "Rozpočet je převedený",
         description: `Rozpočet „${item.name}“ je převedený, archivované kategorie se ale nepřevedly: ${result.data.skippedCategoryNames.join(", ")}.`,
-        tone: "warning",
       });
     }
   };

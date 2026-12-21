@@ -5,52 +5,42 @@ import { useId } from "react";
 
 import Modal from "@/components/modals/Modal";
 import InlineAlert from "@/components/ui/InlineAlert";
-
-import type { DialogTone } from "./dialog.types";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-interface DialogModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-
-  title: ReactNode;
-  description?: ReactNode;
-
-  children?: ReactNode;
-  footer: ReactNode;
-  error?: ReactNode;
-
-  tone?: DialogTone;
-
-  role?: "dialog" | "alertdialog";
-
-  closeOnEscape?: boolean;
-  closeOnBackdrop?: boolean;
-  closeButtonDisabled?: boolean;
-}
-
+/**
+ * Malé okno s nadpisem, sdělením a tlačítky – základ upozornění
+ * a potvrzení (`SystemDialog`, `ConfirmationModal`).
+ */
 export default function DialogModal({
   isOpen,
   onClose,
-
   title,
   description,
-
   children,
   footer,
   error,
   role = "dialog",
-
   closeOnEscape = true,
   closeOnBackdrop = true,
   closeButtonDisabled = false,
-}: DialogModalProps) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+  footer: ReactNode;
+  error?: ReactNode;
+  role?: "dialog" | "alertdialog";
+  closeOnEscape?: boolean;
+  closeOnBackdrop?: boolean;
+  closeButtonDisabled?: boolean;
+}) {
   const descriptionId = useId();
-
   const errorId = useId();
 
-  // Sdělení i chyba popisují dialog (čtečka je přečte s nadpisem).
+  // Sdělení i chybu přečte čtečka spolu s nadpisem.
   const describedBy =
     [description ? descriptionId : null, error ? errorId : null]
       .filter(Boolean)
@@ -71,10 +61,7 @@ export default function DialogModal({
       footer={<div className="flex flex-col gap-3">{footer}</div>}
       contentClassName="space-y-5"
     >
-      {/*
-       * Sdělení dialogu je v obsahu, ne jako podnadpis – hlavička okna
-       * má jen nadpis (MOD1b).
-       */}
+      {/* Sdělení dáváme do obsahu, hlavička okna má jen nadpis. */}
       {description && (
         <div
           id={descriptionId}

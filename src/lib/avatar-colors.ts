@@ -5,7 +5,7 @@ import { contrastRatio, mixColors } from "@/lib/display-color";
 import { THEME_COLORS } from "@/styles/theme-colors";
 
 /*
- * Uživatel vybírá z hotových kombinací pozadí a písma, 
+ * Uživatel vybírá z hotových kombinací pozadí a písma,
  * aby se barvy hodily k paletě a byly čitelné.
  */
 export interface AvatarColors {
@@ -129,7 +129,7 @@ function normalizeHex(value: string | null): string | null {
 
 /**
  * Převede barvy avatara z databáze na dvojici pro zobrazení.
- * 
+ *
  * @returns `null` (výchozí avatar), pokud chybí nebo je neplatná
  *   některá z barev.
  */

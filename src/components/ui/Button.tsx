@@ -1,6 +1,8 @@
 import React from "react";
-import { TEXT } from "./typography";
+
 import { cn } from "@/lib/utils";
+
+import { TEXT } from "./typography";
 
 type ButtonVariant =
   "primary" | "secondary" | "ghost" | "danger" | "dangerSolid" | "icon";
@@ -17,9 +19,8 @@ interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleOptions {}
 
 /*
- * Najetí jen změní barvu; tlačítko se nikam neposouvá (dřívější
- * „poskok“ nahoru utíkal kurzoru u spodního okraje). Odezvou na klik
- * je jemné stlačení (`active:scale`), které tlačítko drží na místě.
+ * Najetí mění jen barvu: posun tlačítka nahoru by u spodního okraje
+ * utíkal kurzoru. Odezvou na klik je jemné stlačení na místě.
  */
 const baseStyles = cn(
   "inline-flex items-center justify-center",
@@ -39,13 +40,7 @@ const variants: Record<ButtonVariant, string> = {
     "hover:bg-primary-hover",
   ),
 
-  /*
-   * Vedlejší tlačítko – jediný vzhled v aplikaci (vzor „Nahrát soubor“):
-   * tenký rámeček, podklad stránky (v okně podklad pole, viz `globals.css`)
-   * a barevný text. Varianta `danger` je
-   * totéž tlačítko s červeným textem. Dřívější `outline` (silný šedý
-   * rámeček) a obrysové `danger` (silný červený rámeček) zrušeny.
-   */
+  // Podklad se v okně mění na barvu pole (`--button-secondary-bg`).
   secondary: cn(
     "w-full rounded-surface",
     "border border-border",
@@ -59,7 +54,6 @@ const variants: Record<ButtonVariant, string> = {
     "hover:bg-surface-hover hover:text-foreground",
   ),
 
-  // Podklad jako karta v menu a pole – barva stránky byla moc tmavá.
   danger: cn(
     "w-full rounded-surface",
     "border border-border",
@@ -68,9 +62,8 @@ const variants: Record<ButtonVariant, string> = {
   ),
 
   /*
-   * Plné červené tlačítko pro potvrzení smazání v dialogu (MOD1b).
-   * Text v barvě „inverzního“ popředí: bílý ve světlém motivu, tmavý
-   * v tmavém, kde je červená světlá a bílý text by měl nízký kontrast.
+   * Potvrzení smazání. Text v inverzní barvě, protože v tmavém motivu je
+   * červená světlá a bílý text by na ní měl nízký kontrast.
    */
   dangerSolid: cn(
     "w-full rounded-surface",
@@ -104,13 +97,10 @@ const iconSizes: Record<ButtonSize, string> = {
 };
 
 /**
- * Vrátí třídy tlačítka pro jiný prvek než `<button>`, typicky odkaz,
- * který má vypadat jako tlačítko:
+ * Vrátí třídy tlačítka pro odkaz, který má vypadat jako tlačítko.
  *
- *   <Link href="/" className={buttonClasses({ variant: "ghost" })}>
- *
- * Odkaz zůstane v HTML odkazem (`<a>`), takže ho jde otevřít v nové
- * záložce a čtečky obrazovky ho ohlásí správně.
+ * Odkaz necháváme odkazem (`<a>`), aby šel otevřít v nové záložce
+ * a čtečka ho ohlásila správně.
  */
 export function buttonClasses({
   variant = "primary",
@@ -119,7 +109,7 @@ export function buttonClasses({
 }: ButtonStyleOptions = {}): string {
   return cn(
     baseStyles,
-    // Velikost před variantou: barvu textu určuje varianta.
+    // Velikost před variantou, aby barvu textu určila varianta.
     variant === "icon" ? iconSizes[size] : regularSizes[size],
     variants[variant],
     className,

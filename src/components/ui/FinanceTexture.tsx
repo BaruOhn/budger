@@ -1,5 +1,4 @@
 import { useId } from "react";
-
 import {
   Banknote,
   ChartPie,
@@ -17,19 +16,9 @@ import { getDefaultColor } from "@/lib/default-colors";
 import { cn } from "@/lib/utils";
 
 /*
- * Textura z ikonek financí (mince, prasátko, peněženka, graf…)
- * v barvách palety (`config/default-colors.json`). Fialová značky
- * je nejčastější, ostatní barvy ji doplňují.
- *
- * Ikony jsou Lucide (licence ISC – na rozdíl od Solar nevyžaduje
- * uvádět autora na stránce). Tvoří jednu dlaždici SVG `<pattern>`,
- * kterou prohlížeč
- * opakuje přes celou plochu – v DOM je jen pár desítek prvků bez
- * ohledu na velikost obrazovky. Sílu textury řídí proměnná
- * `--texture-opacity` (v tmavém motivu je slabší).
- *
- * Zatím na úvodní stránce; jde použít i jinde (prázdné stavy,
- * pozadí karty) – stačí ji dát do prvku s `relative` a `isolate`.
+ * Textura z ikonek financí v barvách palety. Ikony tvoří jednu dlaždici
+ * SVG `<pattern>`, kterou prohlížeč opakuje, takže v DOM je jen pár
+ * desítek prvků bez ohledu na velikost obrazovky. Ikony jsou z Lucide.
  */
 
 const TILE_WIDTH = 264;
@@ -44,7 +33,7 @@ const AMBER = getDefaultColor("amber");
 const CORAL = getDefaultColor("coral");
 const MAGENTA = getDefaultColor("magenta");
 
-// Rozmístění v dlaždici: posunuté řady, lehce natočené ikony.
+// Posunuté řady a natočení skrývají, že se dlaždice opakuje.
 const TILE_ICONS: {
   Icon: LucideIcon;
   x: number;
@@ -69,10 +58,7 @@ export default function FinanceTexture({
 }: {
   className?: string;
 
-  /*
-   * `center`: uprostřed (za textem) textura mizí, k okrajům sílí –
-   * obsah zůstane čitelný. `none`: stejná síla všude.
-   */
+  // `center`: uprostřed za textem textura mizí, aby text zůstal čitelný.
   fade?: "center" | "none";
 }) {
   const patternId = useId();

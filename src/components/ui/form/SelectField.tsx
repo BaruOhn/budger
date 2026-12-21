@@ -13,13 +13,8 @@ import {
 } from "./field-control";
 
 /**
- * Výběr se vzhledem pole a nabídkou ve stylu aplikace – náhrada
- * nativního `<select>`, jehož systémový seznam nejde nastylovat.
- * Plocha je stejná jako ostatní pole (popisek a chybu dodá `Field`),
- * nabídka pod ní je stejně široká a používá `OptionList`.
- *
- * Pro stránky (import, nastavení). V oknech se výběr otevírá jako
- * dílčí pohled přes `PickerTile` (rozhodnutí 25).
+ * Výběr se vzhledem pole – náhrada nativního `<select>`, jehož systémový
+ * seznam nejde nastylovat.
  */
 export default function SelectField<T extends string>({
   value,
@@ -52,6 +47,7 @@ export default function SelectField<T extends string>({
         <button
           {...triggerProps}
           aria-describedby={fieldProps["aria-describedby"]}
+          data-invalid={fieldProps["aria-invalid"] ? "true" : undefined}
           aria-labelledby={labelId}
           type="button"
           disabled={disabled}

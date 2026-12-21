@@ -2,10 +2,10 @@
 
 import { Grid2X2, List } from "lucide-react";
 
-import SegmentedControl, { type SegmentedOption } from "./SegmentedControl";
 import type { ViewMode } from "@/lib/view-mode";
 
-// Jen ikony – jméno volby dostane čtečka i bublina přes `ariaLabel`.
+import SegmentedControl, { type SegmentedOption } from "./SegmentedControl";
+
 const VIEW_OPTIONS: readonly SegmentedOption<ViewMode>[] = [
   {
     value: "list",
@@ -19,10 +19,7 @@ const VIEW_OPTIONS: readonly SegmentedOption<ViewMode>[] = [
   },
 ];
 
-/**
- * Seznam / mřížka u kategorií a štítků – společný `SegmentedControl`
- * (MOD1e), dřív vlastní přepínač s hranatými tlačítky.
- */
+/** Přepínač Seznam / Mřížka u kategorií a štítků. */
 export default function ViewModeToggle({
   value,
   onChange,

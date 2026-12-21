@@ -10,7 +10,7 @@ interface FilterChipProps {
   onClick: () => void;
   tone?: "default" | "warning";
 
-  // Obrázek před popiskem, např. mini avatar člena (NEW-8 S6).
+  // Např. mini avatar člena.
   leading?: ReactNode;
 }
 
@@ -23,7 +23,7 @@ export function FilterChip({
   leading,
 }: FilterChipProps) {
   return (
-    // Přepínač (zapnuto/vypnuto) – kombinuje se s ostatními filtry.
+    // Přepínač, protože se filtry kombinují (ne výběr jednoho).
     <button
       type="button"
       aria-pressed={active}

@@ -9,21 +9,20 @@ export interface SegmentedOption<T extends string> {
   value: T;
   label: ReactNode;
 
-  // Zvýraznění vybrané volby: příjem zeleně (rozhodnutí 19), jinak běžně.
+  // Příjem zvýrazňujeme zeleně jako jinde v aplikaci.
   tone?: "default" | "success";
 
   disabled?: boolean;
   title?: string;
 
-  // Jméno volby, která má jen ikonu (seznam / mřížka) – zároveň užší pilulka.
+  // Jméno volby, která má jen ikonu; taková volba má užší pilulku.
   ariaLabel?: string;
 }
 
 /**
- * Přepínač mezi několika volbami (MOD1a) – Výdaj / Příjem, 6 / 12 měsíců,
- * seznam / mřížka. Vybraná volba je světlá „pilulka“ na šedém podkladu.
- * `fullWidth` rozdělí šířku rovným dílem (formuláře v oknech). Používají
- * ho okna i stránky (MOD1e), vlastní kopie přepínače už v kódu nejsou.
+ * Přepínač mezi několika volbami (Výdaj / Příjem, 6 / 12 měsíců).
+ *
+ * @param fullWidth Rozdělí šířku rovným dílem (formuláře v oknech).
  */
 export default function SegmentedControl<T extends string>({
   options,
@@ -41,10 +40,7 @@ export default function SegmentedControl<T extends string>({
   ariaLabel: string;
   disabled?: boolean;
   fullWidth?: boolean;
-  /*
-   * `sm`: výška 36 px jako filtrační čipy a hledání (lišta filtrů
-   * kontroly importu), menší písmo. Výchozí `md` je pro okna a stránky.
-   */
+  // `sm` má výšku filtračních čipů (lišta filtrů v kontrole importu).
   size?: "sm" | "md";
   className?: string;
 }) {

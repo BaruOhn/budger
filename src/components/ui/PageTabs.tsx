@@ -12,9 +12,8 @@ export interface PageTab {
 }
 
 /**
- * Záložky stránky jako odkazy na podstránky. Každá záložka má vlastní
- * adresu: načtou se jen její data, funguje tlačítko Zpět a záložku jde
- * otevřít přímo z odkazu. Vzhled odpovídá přepínači Výdaje / Příjmy.
+ * Záložky stránky jako odkazy na podstránky. Každá má vlastní adresu,
+ * aby se načetla jen její data a fungovalo tlačítko Zpět.
  */
 export default function PageTabs({
   tabs,
@@ -22,7 +21,7 @@ export default function PageTabs({
 }: {
   tabs: PageTab[];
 
-  // Popisek pro čtečky obrazovky, např. „Sekce nastavení“.
+  // Popisek pro čtečky, např. „Sekce nastavení“.
   label: string;
 }) {
   const pathname = usePathname();

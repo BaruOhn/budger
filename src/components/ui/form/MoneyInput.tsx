@@ -13,17 +13,14 @@ import {
 } from "./field-control";
 
 /**
- * Částka v korunách (MOD1f): plocha je `<label>` s „Kč“ a polem vedle
- * sebe, takže kliknutí kamkoli – i na „Kč“ – zaměří pole nativně.
- * Jméno pole je popisek nad plochou (`aria-labelledby`), nebo vlastní
- * `aria-label` (limity kategorií rozpočtu), „Kč“ se do něj nepočítá.
+ * Velké pole částky v korunách.
  *
- * Velikost písma je ve všech oknech stejná (`TEXT.display`), „Kč“ i číslo
- * ji zdědí. `compact` je nižší plocha v seznamu limitů.
+ * Plocha je `<label>`, takže kliknutí kamkoli, i na „Kč“, zaměří pole.
+ * Pole je jen tak široké jako jeho obsah, aby se „−“ u výdaje drželo
+ * těsně u čísla.
  *
- * `negative` (výdaj) ukáže „−“ těsně před číslem (MOD1b). Pole je proto
- * jen tak široké jako jeho obsah (`ch` + číslice stejné šířky), volné
- * místo vlevo je dál součástí popisku a kliknutí do něj zaměří pole.
+ * @param compact Nižší plocha pro seznam limitů rozpočtu.
+ * @param negative Ukáže „−“ před číslem (výdaj).
  */
 export default function MoneyInput({
   className,
@@ -39,7 +36,6 @@ export default function MoneyInput({
 
   const labelId = useFieldLabelId();
 
-  // Šířka podle obsahu: zadaná částka, jinak zástupný text („0“).
   const characters = Math.max(
     props.value.length || (props.placeholder ?? "0").length,
     1,
@@ -50,7 +46,6 @@ export default function MoneyInput({
       className={cn(
         FIELD_SURFACE_WITHIN_CLASS_NAME,
         "flex cursor-text items-center gap-3",
-        // Jedna velikost částky ve všech oknech (rozhodnutí 25).
         compact ? "min-h-12 px-3 font-black" : TEXT.display,
         className,
       )}

@@ -162,7 +162,6 @@ function WalletEditModalContent({
         await dialog.alert({
           title: "Peněženku se nepodařilo smazat",
           description: result.error,
-          tone: "danger",
         });
 
         return;

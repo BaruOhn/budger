@@ -19,8 +19,10 @@ const PANEL_WIDTH = 272;
 const PANEL_MAX_HEIGHT = 360;
 const GAP = 8;
 
-// Pod tlačítkem musí zbýt aspoň tolik, jinak se nabídka otevře nahoru,
-// je-li tam víc místa (pár řádků seznamu, pole Hledat a Hotovo).
+/**
+ * Méně místa pod tlačítkem nestačí ani na pár řádků s polem Hledat,
+ * nabídku pak otevřeme nahoru, je-li tam víc místa.
+ */
 const MIN_SPACE_BELOW = 280;
 
 interface TriggerProps {
@@ -33,14 +35,9 @@ interface TriggerProps {
 }
 
 /**
- * Vyskakovací výběr přímo v řádku (MOD1c2) – kontrola importu, kde by
- * okno při desítkách řádků zdržovalo. Obsah jsou stejné seznamy jako
- * v oknech (`CategoryOptionList`, `TagOptionList`).
- *
- * Nabídka se vykreslí přes portál s pevnou pozicí u tlačítka, aby ji
- * neořízl řádek s `overflow-hidden`; když se dolů nevejde, otevře se
- * nahoru. Zavře ji Escape, kliknutí mimo nebo posun stránky; po
- * otevření dostane fokus, po zavření ho vrátí tlačítku.
+ * Vyskakovací nabídka u tlačítka (výběr měsíce, výběr v poli, kategorie
+ * v řádku importu).
+ * Posun stránky ji zavře, protože by se od tlačítka odtrhla.
  */
 export default function InlinePicker({
   label,
@@ -50,22 +47,17 @@ export default function InlinePicker({
   triggerId: customTriggerId,
   panelClassName,
 }: {
-  // Jméno nabídky pro čtečky („Kategorie řádku“).
   label: string;
 
-  /*
-   * Doplňkové třídy panelu – např. obrys, když se nabídka otevírá nad
-   * plochou se stejným podkladem (výběr peněženky v sidebaru).
-   */
+  // Např. obrys, když se nabídka otevírá nad plochou se stejným podkladem. 
   panelClassName?: string;
 
-  // Nabídka široká jako tlačítko (výběr se vzhledem pole, `SelectField`).
   matchTriggerWidth?: boolean;
 
-  // Vlastní id tlačítka (pole ve `Field`, na které ukazuje popisek).
+  // Id z `Field`, na které ukazuje popisek pole. 
   triggerId?: string;
   renderTrigger: (props: TriggerProps) => ReactNode;
-  // Obsah dostane funkci pro zavření (po výběru jedné položky).
+  // Obsah dostane funkci pro zavření po výběru položky. 
   children: (close: () => void) => ReactNode;
 }) {
   const panelId = useId();
@@ -80,7 +72,7 @@ export default function InlinePicker({
 
   const [isOpen, setIsOpen] = useState(false);
 
-  // Nahoru se nabídka ukotví spodkem nad tlačítko (`bottom`).
+  // Nabídku otevřenou nahoru kotvíme spodkem (`bottom`). 
   const [position, setPosition] = useState<{
     top?: number;
     bottom?: number;
@@ -92,13 +84,13 @@ export default function InlinePicker({
   const close = useCallback(() => {
     setIsOpen(false);
 
-    // Tlačítko podle id – funkce se předává obsahu a nesmí číst ref.
+    // Tlačítko hledáme podle id, funkce se předává obsahu a nesmí číst ref. 
     window.requestAnimationFrame(() =>
       document.getElementById(triggerId)?.focus(),
     );
   }, [triggerId]);
 
-  // Klik mimo zavře bez vrácení fokusu (uživatel kliká jinam).
+  // Po kliknutí mimo fokus nevracíme, uživatel kliká jinam. 
   const dismiss = useCallback(() => setIsOpen(false), []);
 
   useDismiss(isOpen, dismiss, panelRef, triggerRef);
@@ -149,11 +141,10 @@ export default function InlinePicker({
 
     place();
 
-    // Posun stránky by nabídku od tlačítka odtrhl – zavře se.
     const handleScroll = (event: Event) => {
-      /*
-       * Klávesnice telefonu po klepnutí do pole Hledat v nabídce stránku
-       * sama posune – to nabídku zavřít nesmí.
+      /**
+       * Klávesnice telefonu po klepnutí do pole Hledat posune stránku sama,
+       * to nabídku zavřít nesmí.
        */
       if (
         event.target === document &&
@@ -171,9 +162,10 @@ export default function InlinePicker({
     window.addEventListener("resize", place);
     window.addEventListener("scroll", handleScroll, true);
 
-    // Fokus na vybranou položku (den v kalendáři, kategorie), jinak na
-    // první tlačítko. Selektory se zkoušejí postupně – jeden seznam
-    // selektorů by vrátil první shodu v pořadí dokumentu.
+    /**
+     * Fokus dáme na vybranou položku, jinak na první tlačítko. Selektory
+     * zkoušíme postupně, jeden seznam by vrátil první shodu v dokumentu.
+     */
     const frame = window.requestAnimationFrame(() => {
       const panel = panelRef.current;
 
@@ -206,7 +198,6 @@ export default function InlinePicker({
         "aria-controls": panelId,
         "aria-haspopup": "dialog",
       })}
-
       {isOpen &&
         position &&
         createPortal(
@@ -216,10 +207,7 @@ export default function InlinePicker({
             role="dialog"
             aria-label={label}
             onKeyDown={(event) => {
-              /*
-               * Escape zavře jen nabídku. Zastaví se i ostatní posluchače
-               * na dokumentu – jinak by Escape zavřel i okno pod nabídkou.
-               */
+              // Escape zastavíme, aby zavřel jen nabídku, ne i okno pod ní. 
               if (event.key === "Escape") {
                 event.nativeEvent.stopImmediatePropagation();
                 close();

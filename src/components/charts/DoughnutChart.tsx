@@ -1,60 +1,40 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-
 import type { ArcElement, Chart, ChartConfiguration, Plugin } from "chart.js";
 
-import ChartCanvas from "./ChartCanvas";
-
+import { dimChartColor } from "@/lib/charts/chart-colors";
 import { chartDisplayColor } from "@/lib/display-color";
 import type { ChartThemeColors } from "@/styles/chart-theme";
+
+import ChartCanvas from "./ChartCanvas";
 
 export interface DoughnutChartSegment {
   label: string;
   value: number;
-
-  // Barva kategorie nebo štítku z palety; ve světlém motivu se ztmaví.
+  // Barva z palety (kategorie nebo štítku); ve světlém motivu ji ztmavíme.
   color: string;
-
-  /**
-   * Ztlumená výseč (např. kategorie mimo aktuální výběr).
-   */
+  // Výseč mimo aktuální výběr.
   dimmed?: boolean;
 }
 
-/*
- * Ztlumení výseče průhledností. Canvas potřebuje konkrétní barvu,
- * proto se k hex barvě (#RRGGBB) přidá alfa kanál (4D ≈ 30 %).
- */
-function withDimming(color: string, dimmed: boolean | undefined): string {
-  return dimmed && /^#[0-9a-f]{6}$/i.test(color) ? `${color}4D` : color;
-}
+// Výseč mimo výběr je průhlednější než sloupce grafů.
+const DOUGHNUT_DIM_ALPHA = "4D";
 
-/*
- * Konec prstence: graf začíná nahoře (−90°) a jde po směru hodinových
- * ručiček celý kruh, takže končí opět nahoře, o 360° dál.
- */
+// Graf začíná nahoře (−90°) a po celém kruhu končí opět nahoře.
 const RING_END_ANGLE = -Math.PI / 2 + 2 * Math.PI;
 
-// Grafy a výseče, které už byly aspoň jednou vykreslené.
 const settledCharts = new WeakSet<Chart<"doughnut">>();
 const settledArcs = new WeakSet<ArcElement>();
 
 /*
- * Nové výseče se otevřou z konce prstence.
- *
- * Když má nový měsíc víc kategorií než předchozí, Chart.js přidá
- * výseče a jejich výchozí polohu spočítá z nových částek, ale ještě ze
- * starého součtu. U měsíce s málo výdaji (např. začátek měsíce) tak
- * výseč začínala i několik otáček za koncem kruhu a při animaci
- * „kroužila“ kolem grafu. Tady se nové výseče před animací nastaví na
- * nulovou šířku na konci prstence, odkud se plynule rozevřou.
+ * Nové výseče otevíráme z konce prstence.
  */
 const growNewArcsPlugin: Plugin<"doughnut"> = {
   id: "budgerGrowNewArcs",
 
   beforeDatasetsUpdate(chart) {
-    // První vykreslení zůstává beze změny – graf se ukáže hned hotový.
+    // První vykreslení necháme beze změny, graf se ukáže hned hotový.
     if (!settledCharts.has(chart)) {
       return;
     }
@@ -83,40 +63,28 @@ const growNewArcsPlugin: Plugin<"doughnut"> = {
   },
 };
 
-interface DoughnutChartProps {
-  ariaLabel: string;
-  segments: DoughnutChartSegment[];
-
-  className?: string;
-
-  cutout?: string | number;
-
-  // Text hodnoty v bublině; `index` je pořadí výseče v poli `segments`.
-  tooltipValueFormatter?: (value: number, index: number) => string;
-
-  /**
-   * Kliknutí na výseč (index v poli segments). Pro ovládání
-   * klávesnicí má mít graf i klikatelnou legendu.
-   */
-  onSegmentClick?: (index: number) => void;
-}
-
+/** Prstencový graf podílů (výdaje podle kategorií, štítků). */
 export default function DoughnutChart({
   ariaLabel,
   segments,
-
   className,
-
   cutout = "46%",
-
   tooltipValueFormatter,
   onSegmentClick,
-}: DoughnutChartProps) {
+}: {
+  ariaLabel: string;
+  segments: DoughnutChartSegment[];
+  className?: string;
+  cutout?: string | number;
+  // Text hodnoty v bublině; `index` je pořadí výseče v `segments`.
+  tooltipValueFormatter?: (value: number, index: number) => string;
+  // Klik na výseč; pro klávesnici má mít graf i klikatelnou legendu.
+  onSegmentClick?: (index: number) => void;
+}) {
   const normalizedSegments = useMemo(
     () =>
       segments.map((segment) => ({
         ...segment,
-
         value: Math.max(segment.value, 0),
       })),
     [segments],
@@ -129,65 +97,49 @@ export default function DoughnutChart({
         0,
       );
 
+      // Bez dat kreslíme šedý prstenec, aby karta nezůstala prázdná.
       const safeSegments =
         total > 0
           ? normalizedSegments.map((segment) => ({
               ...segment,
-
-              resolvedColor: withDimming(
+              resolvedColor: dimChartColor(
                 chartDisplayColor(segment.color, theme.isLight),
                 segment.dimmed,
+                DOUGHNUT_DIM_ALPHA,
               ),
             }))
           : [
               {
                 label: "Bez dat",
                 value: 1,
-
                 resolvedColor: theme.surfaceActive,
               },
             ];
 
       return {
         type: "doughnut",
-
         plugins: [growNewArcsPlugin],
-
         data: {
           labels: safeSegments.map((segment) => segment.label),
-
           datasets: [
             {
               data: safeSegments.map((segment) => segment.value),
-
               backgroundColor: safeSegments.map(
                 (segment) => segment.resolvedColor,
               ),
-
               borderWidth: 0,
-
               spacing: 0,
-
               hoverOffset: 4,
             },
           ],
         },
-
         options: {
           responsive: true,
-
           maintainAspectRatio: false,
-
           cutout,
-
-          /*
-           * Graf se při načtení zobrazí rovnou hotový, bez úvodního
-           * „roztočení“ od nuly. Změny dat a barev se animují dál.
-           */
+          // Při načtení bez „roztočení“ od nuly; změny dat animujeme dál.
           animation: { animateRotate: false },
-
           interaction: { mode: "nearest", intersect: true },
-
           ...(onSegmentClick && total > 0
             ? {
                 onClick: (_event, elements) => {
@@ -197,8 +149,6 @@ export default function DoughnutChart({
                     onSegmentClick(element.index);
                   }
                 },
-
-                // Ruka nad výsečí naznačí, že jde kliknout.
                 onHover: (event, elements) => {
                   const target = event.native?.target;
 
@@ -210,22 +160,19 @@ export default function DoughnutChart({
                 },
               }
             : {}),
-
           plugins: {
             legend: { display: false },
-
             tooltip: {
+              // Bez dat bublina nezobrazuje hodnotu, jen popisek.
+              filter: () => total > 0,
               callbacks: {
                 label: (context) => {
                   const label = context.label ?? "";
-
                   const value = Number(context.raw ?? 0);
 
-                  if (tooltipValueFormatter) {
-                    return `${label}: ${tooltipValueFormatter(value, context.dataIndex)}`;
-                  }
-
-                  return `${label}: ${value}`;
+                  return tooltipValueFormatter
+                    ? `${label}: ${tooltipValueFormatter(value, context.dataIndex)}`
+                    : `${label}: ${value}`;
                 },
               },
             },

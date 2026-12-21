@@ -1,15 +1,10 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-
 import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-/*
- * Hlavní akce stránky jako tlačítka v řádku nadpisu (rozhodnutí 17).
- * Na úzkém displeji se tlačítka skryjí a místo nich je plovoucí „+“
- * (FloatingActionButton, jen na mobilu).
- */
+// Akce stránky v řádku nadpisu; na mobilu je místo nich plovoucí „+“.
 export function PageActions({ children }: { children: ReactNode }) {
   return <div className="flex items-center gap-2">{children}</div>;
 }
@@ -17,13 +12,10 @@ export function PageActions({ children }: { children: ReactNode }) {
 interface PageActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: LucideIcon;
 
-  // Hlavní akce je zvýrazněná, ostatní jsou vedlejší.
   variant?: "primary" | "secondary";
 
-  /*
-   * Akce, kterou plovoucí „+“ nenabízí (Upravit v detailu rozpočtu
-   * a cíle): na úzkém displeji zůstane jako kulatá ikona místo skrytí.
-   */
+  // Akce, kterou plovoucí „+“ nenabízí (Upravit); na mobilu zůstane
+  // jako kulatá ikona.
   iconOnlyOnMobile?: boolean;
 }
 

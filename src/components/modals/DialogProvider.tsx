@@ -12,22 +12,25 @@ import {
 } from "react";
 
 import SystemDialog from "./SystemDialog";
-
 import type {
   AlertDialogOptions,
   ConfirmDialogOptions,
   DialogApi,
   DialogRequest,
-  PromptDialogOptions,
 } from "./dialog.types";
 
 const DialogContext = createContext<DialogApi | null>(null);
 
+/**
+ * Poskytne aplikaci `useDialog()` – upozornění a potvrzení jako
+ * `await dialog.confirm(…)` místo nativních `alert` a `confirm`.
+ *
+ * Dialogy, které přijdou současně, ukazujeme postupně ve frontě, aby se
+ * nepřekrývaly.
+ */
 export function DialogProvider({ children }: { children: ReactNode }) {
   const requestIdRef = useRef(0);
-
   const activeRequestRef = useRef<DialogRequest | null>(null);
-
   const queueRef = useRef<DialogRequest[]>([]);
 
   const [activeRequest, setActiveRequest] = useState<DialogRequest | null>(
@@ -38,7 +41,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     const nextRequest = queueRef.current.shift() ?? null;
 
     activeRequestRef.current = nextRequest;
-
     setActiveRequest(nextRequest);
   }, []);
 
@@ -49,7 +51,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     }
 
     activeRequestRef.current = request;
-
     setActiveRequest(request);
   }, []);
 
@@ -57,7 +58,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     (options: AlertDialogOptions): Promise<void> =>
       new Promise((resolve) => {
         requestIdRef.current += 1;
-
         enqueueRequest({
           id: requestIdRef.current,
           kind: "alert",
@@ -72,7 +72,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     (options: ConfirmDialogOptions): Promise<boolean> =>
       new Promise((resolve) => {
         requestIdRef.current += 1;
-
         enqueueRequest({
           id: requestIdRef.current,
           kind: "confirm",
@@ -83,25 +82,10 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     [enqueueRequest],
   );
 
-  const prompt = useCallback(
-    (options: PromptDialogOptions): Promise<string | null> =>
-      new Promise((resolve) => {
-        requestIdRef.current += 1;
-
-        enqueueRequest({
-          id: requestIdRef.current,
-          kind: "prompt",
-          options,
-          resolve,
-        });
-      }),
-    [enqueueRequest],
-  );
-
   const resolveAlert = useCallback(() => {
     const request = activeRequestRef.current;
 
-    if (!request || request.kind !== "alert") {
+    if (request?.kind !== "alert") {
       return;
     }
 
@@ -113,7 +97,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     (confirmed: boolean) => {
       const request = activeRequestRef.current;
 
-      if (!request || request.kind !== "confirm") {
+      if (request?.kind !== "confirm") {
         return;
       }
 
@@ -123,20 +107,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     [showNextRequest],
   );
 
-  const resolvePrompt = useCallback(
-    (value: string | null) => {
-      const request = activeRequestRef.current;
-
-      if (!request || request.kind !== "prompt") {
-        return;
-      }
-
-      request.resolve(value);
-      showNextRequest();
-    },
-    [showNextRequest],
-  );
-
+  // Při odchodu ze stránky dořešíme čekající dialogy, aby `await` nevisel.
   useEffect(() => {
     return () => {
       const pendingRequests = [
@@ -147,28 +118,17 @@ export function DialogProvider({ children }: { children: ReactNode }) {
       activeRequestRef.current = null;
       queueRef.current = [];
 
-      pendingRequests.forEach((request) => {
-        switch (request.kind) {
-          case "alert":
-            request.resolve();
-            break;
-
-          case "confirm":
-            request.resolve(false);
-            break;
-
-          case "prompt":
-            request.resolve(null);
-            break;
+      for (const request of pendingRequests) {
+        if (request.kind === "alert") {
+          request.resolve();
+        } else {
+          request.resolve(false);
         }
-      });
+      }
     };
   }, []);
 
-  const api = useMemo<DialogApi>(
-    () => ({ alert, confirm, prompt }),
-    [alert, confirm, prompt],
-  );
+  const api = useMemo<DialogApi>(() => ({ alert, confirm }), [alert, confirm]);
 
   return (
     <DialogContext.Provider value={api}>
@@ -180,7 +140,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
           request={activeRequest}
           onAlertClose={resolveAlert}
           onConfirmResolve={resolveConfirm}
-          onPromptResolve={resolvePrompt}
         />
       )}
     </DialogContext.Provider>
@@ -198,9 +157,10 @@ export function useDialog(): DialogApi {
 }
 
 /**
- * Dialogy, pokud je okno uvnitř `DialogProvider` – jinak `null`.
- * Používá ho `Modal` pro dotaz „Zahodit změny?“, který nesmí spadnout,
- * když se okno vykreslí mimo poskytovatele (např. samotné dialogy).
+ * Vrátí dialogy, nebo `null` mimo `DialogProvider`.
+ *
+ * Používá ho `Modal` pro dotaz „Zahodit změny?“, protože okno se může
+ * vykreslit i mimo poskytovatele (např. samotné dialogy).
  */
 export function useOptionalDialog(): DialogApi | null {
   return useContext(DialogContext);

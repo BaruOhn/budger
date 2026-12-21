@@ -6,11 +6,11 @@ import { ChevronRight, History } from "lucide-react";
 
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { optionRowClassName } from "@/components/ui/OptionList";
-import TitlePickerLabel from "./TitlePickerLabel";
 import { formatMonthTitle } from "@/lib/month-format";
 import type { HistoryMonthOption, MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
+import TitlePickerLabel from "./TitlePickerLabel";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
@@ -20,21 +20,15 @@ interface MonthDropdownProps {
   value: MonthKey;
   options: HistoryMonthOption[];
   searchParams?: SearchParamsSnapshot;
-  // Název stránky na začátku nadpisu („Přehled“).
   pageTitle: string;
-
-  // Předložka před měsícem: „Přehled za prosinec“, „Rozpočty na prosinec“.
   preposition: "za" | "na";
 }
 
 /**
- * Měsíc jako součást nadpisu stránky (UX2-3): „Přehled za prosinec ⌄“.
- * Celý nadpis se šipkou je tlačítko, které otevře souvislý seznam
- * měsíců s aktuálním nahoře. Vykresluje se uvnitř `<h1>` (`PageHeader`
- * `titleMonth`), čtečka tak slyší celý nadpis i tlačítko.
+ * Nadpis stránky jako výběr měsíce („Přehled za prosinec ⌄“).
  *
- * Dřív byl měsíc samostatnou „pilulkou“ vedle nadpisu s průhledným
- * nativním `<select>` – systémový seznam do aplikace nezapadal.
+ * Vykreslujeme ho uvnitř `<h1>`, aby čtečka slyšela celý nadpis
+ * i tlačítko.
  */
 export default function MonthDropdown({
   value,
@@ -45,16 +39,14 @@ export default function MonthDropdown({
 }: MonthDropdownProps) {
   const { month, navigateToMonth } = useMonthNavigation(value, searchParams);
 
-  // Výběr měsíce je jen na stránkách peněženky (adresa `/[walletId]/…`).
   const { walletId } = useParams<{ walletId: string }>();
 
-  // Nabídka začíná aktuálním měsícem (nejnovější v historii).
+  // Nabídka začíná aktuálním měsícem.
   const currentMonth = options[0]?.value ?? month;
 
   const title = formatMonthTitle(month, currentMonth);
 
   return (
-    // Celý nadpis je tlačítko – nabídku otevře klik kamkoli na něj.
     <InlinePicker
       label="Výběr měsíce"
       renderTrigger={(triggerProps) => (
@@ -77,7 +69,6 @@ export default function MonthDropdown({
     >
       {(close) => (
         <>
-          {/* Stejný seznam voleb jako ostatní výběry v aplikaci. */}
           <OptionList
             compact
             ariaLabel="Měsíc"
@@ -94,13 +85,9 @@ export default function MonthDropdown({
           />
 
           {/*
-           * Proklik do Historie (15. 12. 2026): výběr nabízí jen
-           * 12 měsíců, takže kdo hledá starší data, otevře právě ho.
-           * Historie není v navigaci – tady je k ní cesta na každé
-           * stránce s měsícem, i na mobilu a se skrytými kartami
-           * Přehledu. Seznam měsíců se posouvá, řádek proto zůstává
-           * přichycený dole (`sticky`, s pozadím panelu a přes jeho
-           * vnitřní okraj 8 px), aby byl vidět hned po otevření.
+           * Výběr nabízí jen 12 měsíců a Historie není v navigaci, proto
+           * k ní vede cesta odsud. Řádek přichytíme dole, aby byl vidět
+           * hned po otevření i u dlouhého seznamu.
            */}
           <div className="sticky -bottom-2 -mx-2 -mb-2 bg-surface px-2 pb-2 pt-1">
             <Link

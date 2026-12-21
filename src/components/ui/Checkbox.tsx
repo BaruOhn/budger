@@ -5,10 +5,9 @@ import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Zaškrtávátko ve stylu aplikace (FE-27). Nativní `<input>` zůstává
- * (klávesnice, čtečky, klik na popisek), jen je průhledný a vzhled
- * kreslí čtvereček pod ním: zaoblený, bez rámečku, podklad jako pole,
- * zaškrtnutý fialově s bílou fajfkou. `indeterminate` = část vybraná.
+ * Zaškrtávátko ve stylu aplikace.
+ *
+ * @param indeterminate Část položek je vybraná.
  */
 export default function Checkbox({
   checked,
@@ -34,8 +33,8 @@ export default function Checkbox({
       className={cn(
         "relative inline-flex size-5 shrink-0 items-center justify-center rounded-small",
         "transition-colors",
-        // Fokus z klávesnice na skrytém poli se ukáže na čtverečku.
-        "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring",
+        // Fokus na průhledném poli ukážeme na čtverečku.
+        "has-focus-visible:ring-2 has-focus-visible:ring-focus-ring",
         filled
           ? "bg-primary text-primary-foreground"
           : "bg-surface-active text-transparent",

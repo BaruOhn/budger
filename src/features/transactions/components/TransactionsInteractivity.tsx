@@ -106,7 +106,6 @@ export default function TransactionsInteractivity({
       await dialog.alert({
         title: "Transakci se nepodařilo smazat",
         description: result.error,
-        tone: "danger",
         confirmLabel: "Zavřít",
       });
 

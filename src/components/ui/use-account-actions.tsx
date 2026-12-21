@@ -5,19 +5,11 @@ import { useTheme } from "next-themes";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
-
 import TipSourcesAttribution from "@/features/tips/components/TipSourcesAttribution";
 
-/*
- * Akce uživatelského účtu sdílené uživatelským menu v sidebaru
- * a menu na mobilu (FE-1): přepnutí motivu a okno O aplikaci.
- */
+// Akce účtu sdílené uživatelským menu v sidebaru a menu na mobilu.
 
-/*
- * Volba motivu (FE-13): „Systém“ se řídí nastavením zařízení. Položka
- * v menu ukazuje aktuální volbu a kliknutí přepne na další v pořadí
- * Systém → Světlý → Tmavý → Systém.
- */
+// Jedna položka menu přepíná dokola Systém → Světlý → Tmavý.
 const THEME_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "system", label: "Systém", icon: Monitor },
   { value: "light", label: "Světlý", icon: Sun },
@@ -25,7 +17,7 @@ const THEME_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
 ];
 
 function getThemeOptionIndex(theme: string | undefined): number {
-  // Neznámá nebo ještě nenačtená volba se bere jako „Systém“ (výchozí).
+  // Neznámou nebo ještě nenačtenou volbu bereme jako výchozí „Systém“.
   return Math.max(
     0,
     THEME_OPTIONS.findIndex((option) => option.value === theme),
@@ -33,9 +25,10 @@ function getThemeOptionIndex(theme: string | undefined): number {
 }
 
 /**
- * Aktuální motiv a přepnutí na další. `theme` je uložená volba (i
- * „system“), ne skutečně použitý motiv; na serveru není známá, proto
- * se položka motivu vykresluje až v otevřeném menu.
+ * Vrátí zvolený motiv a funkci pro přepnutí na další.
+ *
+ * Volba na serveru není známá, proto položku motivu vykreslujeme až
+ * v otevřeném menu.
  */
 export function useThemeCycle() {
   const { theme, setTheme } = useTheme();
@@ -51,12 +44,11 @@ export function useThemeCycle() {
     next,
     cycle: () => setTheme(next.value),
 
-    // Popis pro čtečky: co je zvolené a na co klik přepne.
     label: `Motiv: ${current.label}. Přepnout na ${next.label}`,
   };
 }
 
-// Okno O aplikaci se zdroji tipů a autorem ikon (licence CC BY 4.0).
+// Licence ikon (CC BY 4.0) vyžaduje uvést autora, proto okno O aplikaci.
 export function useShowAbout() {
   const dialog = useDialog();
 
@@ -72,7 +64,6 @@ export function useShowAbout() {
           <SolarIconsAttribution className="text-foreground-muted" />
         </div>
       ),
-      tone: "info",
       confirmLabel: "Zavřít",
     });
   };

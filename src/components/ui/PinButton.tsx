@@ -2,11 +2,7 @@ import { Pin, PinOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/*
- * Kulaté tlačítko v hlavičce detailu, stejné jako akce vedle něj: od
- * tabletu vedlejší tlačítko (rámeček, výška 48 px jako „Upravit“), na
- * mobilu kulatá ikona jako „Upravit“ (`PageActionButton iconOnlyOnMobile`).
- */
+// Vypadá stejně jako akce vedle něj.
 const PIN_BUTTON_CLASS = cn(
   "flex shrink-0 items-center justify-center rounded-full",
   "transition-colors active:scale-[0.98]",
@@ -16,12 +12,7 @@ const PIN_BUTTON_CLASS = cn(
   "disabled:cursor-wait disabled:opacity-60",
 );
 
-/**
- * Připnutí položky (rozpočtu, cíle spoření) na Přehled – stejné
- * tlačítko na stránkách Rozpočty a Spoření (rozhodnutí 20).
- *
- * aria-pressed: čtečka obrazovky oznámí, zda je položka připnutá.
- */
+/** Připne rozpočet nebo cíl spoření na Přehled, nebo ho odepne. */
 export default function PinButton({
   pinned,
   itemName,
@@ -31,7 +22,7 @@ export default function PinButton({
 }: {
   pinned: boolean;
 
-  // Název položky do popisku pro čtečky („Připnout rozpočet Jídlo…“).
+  // Do popisku pro čtečky.
   itemName: string;
   disabled?: boolean;
   onToggle: () => void;
@@ -53,10 +44,6 @@ export default function PinButton({
       title={label}
       className={cn(
         PIN_BUTTON_CLASS,
-        /*
-         * Zapnuté připnutí: fialová ikona na fialovém podkladu. Vypnuté
-         * jako ostatní akce (na mobilu šedá ikona, od tabletu fialová).
-         */
         pinned
           ? "bg-primary-subtle text-primary md:border-primary/30 md:bg-primary-subtle"
           : "text-foreground-muted md:text-primary",

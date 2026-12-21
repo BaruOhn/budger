@@ -5,12 +5,11 @@ import { useLayoutEffect, useRef } from "react";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-// Mezera mezi bodem grafu a bublinou a nejmenší odstup od okraje okna.
 const OFFSET = 12;
 const VIEWPORT_MARGIN = 8;
 
 export interface ChartTooltipData {
-  // Bod grafu, ke kterému bublina patří (px od rohu plátna).
+  // Bod grafu v px od rohu plátna.
   x: number;
   y: number;
 
@@ -20,19 +19,17 @@ export interface ChartTooltipData {
 }
 
 /**
- * Bublina s hodnotou nad grafem. Je to běžný prvek stránky, ne kresba
- * knihovny na plátno: používá stejné třídy jako vyskakovací nabídky
- * (vyvýšená plocha a stín, bez obrysů) a plátno ji neořízne.
+ * Bublina s hodnotou nad grafem.
  *
- * Pro čtečky je skrytá – stejně jako samotné plátno nejde ovládat
- * klávesnicí, graf popisuje `aria-label`.
+ * Pro čtečky ji skrýváme, protože graf jako celek popisuje `aria-label`
+ * a bublina jde ukázat jen myší.
  */
 export default function ChartTooltip({ data }: { data: ChartTooltipData }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  /*
-   * Umístění podle skutečné velikosti: vedle bodu směrem do středu
-   * grafu, svisle na jeho úrovni, a vždy uvnitř grafu a obrazovky.
+  /**
+   * Bublinu dáváme vedle bodu směrem do středu grafu, aby nevyjela
+   * z grafu ani z obrazovky.
    */
   useLayoutEffect(() => {
     const element = ref.current;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, type ReactNode, type Ref } from "react";
-
 import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -13,10 +12,8 @@ import {
 } from "./field-control";
 
 /**
- * Dlaždice výběru (rozhodnutí 25, MOD1c): pole se vzhledem ostatních
- * polí, které otevře dílčí pohled okna s výběrem – kategorie, štítky,
- * ikona, barva. Vlevo náhled (ikona, kolečko barvy), uprostřed vybraná
- * hodnota, vpravo šipka. Popisek a chybu dodá `Field`.
+ * Pole se vzhledem ostatních polí, které otevře dílčí pohled okna
+ * s výběrem (kategorie, štítky, ikona, barva).
  */
 export default function PickerTile({
   leading,
@@ -41,7 +38,9 @@ export default function PickerTile({
   return (
     <button
       ref={ref}
-      {...fieldProps}
+      id={fieldProps.id}
+      aria-describedby={fieldProps["aria-describedby"]}
+      data-invalid={fieldProps["aria-invalid"] ? "true" : undefined}
       type="button"
       disabled={disabled}
       onClick={onOpen}

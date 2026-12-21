@@ -10,8 +10,8 @@ import {
 } from "./field-control";
 
 /**
- * Jednořádkové pole (text, e-mail, heslo, datum). Prvek je sám celou
- * šedou plochou, kliknutí kamkoli do ní funguje nativně (MOD1f).
+ * Jednořádkové pole. Prvek je sám celou šedou plochou, aby kliknutí
+ * kamkoli do ní fungovalo bez JavaScriptu.
  */
 export default function TextInput({
   className,

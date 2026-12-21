@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-
 import { CalendarDays, ChevronRight } from "lucide-react";
 
 import { formatDateOnlyLabel } from "@/lib/date-label";
@@ -10,10 +9,8 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Datum pod nadpisem okna (MOD1b): „Dnes, 5. prosince 2026“ s ikonou
- * kalendáře. Kliknutí na celé datum otevře dílčí pohled okna
- * „Vybrat datum“ s kalendářem (`Calendar`, MOD1g) – stejně jako dlaždice
- * kategorie. Čtečka slyší „Datum: …. Změnit“.
+ * Datum pod nadpisem okna („Dnes, 5. prosince 2026“), které otevře
+ * dílčí pohled s kalendářem.
  */
 export default function HeaderDatePicker({
   id,
@@ -23,7 +20,7 @@ export default function HeaderDatePicker({
   disabled = false,
   error,
 }: {
-  // Id tlačítka – na něj se přesune fokus při chybě.
+  // Na tlačítko přesuneme fokus při chybě formuláře.
   id?: string;
   value: string;
   onOpen: () => void;
@@ -56,7 +53,6 @@ export default function HeaderDatePicker({
       >
         <CalendarDays size={16} aria-hidden="true" className="shrink-0" />
         {text}
-        {/* Stejná šipka jako u dlaždic, které otevírají dílčí pohled. */}
         <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
       </button>
 

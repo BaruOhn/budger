@@ -3,6 +3,7 @@
 import { useId, useMemo, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 import {
   FIELD_HINT_CLASS,
@@ -10,15 +11,12 @@ import {
   FieldControlContext,
   type FieldControlContextValue,
 } from "./form/field-control";
-import { TEXT } from "@/components/ui/typography";
 
 interface FieldProps {
   label: string;
 
-  // Prvek pole: `TextInput`, `TextArea`, `Select`, `MoneyInput` nebo tlačítko výběru.
   children: ReactNode;
 
-  // Pevné id prvku (jinak se vytvoří samo).
   htmlFor?: string;
   description?: ReactNode;
   error?: ReactNode;
@@ -28,9 +26,8 @@ interface FieldProps {
 }
 
 /**
- * Popisek, popis a chyba pole (MOD1f). Šedou plochu kreslí sám prvek
- * pole; `Field` mu přes kontext předá id (na něj ukazuje popisek),
- * odkaz na popis nebo chybu a stav chyby – formuláře je nepíšou ručně.
+ * Popisek, popis a chyba pole. Prvku pole předá přes kontext id a stav
+ * chyby, šedou plochu kreslí prvek sám.
  */
 export function Field({
   label,

@@ -100,11 +100,7 @@ export default function WalletMembersSettings({
     setPending(false);
 
     if (!result.ok) {
-      await dialog.alert({
-        title: errorTitle,
-        description: result.error,
-        tone: "danger",
-      });
+      await dialog.alert({ title: errorTitle, description: result.error });
 
       return;
     }

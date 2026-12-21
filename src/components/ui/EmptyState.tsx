@@ -1,17 +1,10 @@
 import type { ReactNode } from "react";
-
 import type { LucideIcon } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-/*
- * Menší prázdný stav (rozhodnutí 19 – jednotné stavební prvky) pro
- * místo seznamu nebo obsah karty: volitelná ikona v kruhu, volitelný
- * nadpis, popis a volitelná akce. Celostránkový prázdný stav s jezevcem
- * je `BudgerEmptyState`; karty Přehledu mají jen jednu větu.
- */
 interface EmptyStateProps {
   description: ReactNode;
 
@@ -22,18 +15,18 @@ interface EmptyStateProps {
   // Akce pod popisem (např. tlačítko „Zrušit filtry“).
   children?: ReactNode;
 
-  /*
-   * `subtle`: uvnitř karty nebo okna na šedém podkladu;
-   * `card`: samostatně na místě seznamu jako karta (`Card`).
-   */
+  // `subtle` uvnitř karty nebo okna, `card` samostatně na místě seznamu.
   variant?: "subtle" | "card";
 
-  // Zaoblení karty u varianty `card` (u pravého okraje stránky `bleed`).
   edge?: "full" | "bleed";
 
   className?: string;
 }
 
+/**
+ * Prázdný stav na místě seznamu nebo v kartě. Celostránkový s jezevcem
+ * je `BudgerEmptyState`.
+ */
 export default function EmptyState({
   description,
   title,

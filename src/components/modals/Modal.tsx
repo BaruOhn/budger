@@ -9,12 +9,10 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-
-import { cn } from "@/lib/utils";
-
 import { ArrowLeft, Trash2, X, type LucideIcon } from "lucide-react";
 
 import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 import { useOptionalDialog } from "./DialogProvider";
 
@@ -28,13 +26,10 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 /*
- * Tři šířky oken (rozhodnutí 28):
- * sm 440 px – potvrzení a okna s 1–2 poli (vklad, štítek, konverzace);
- * md 560 px – běžné formuláře (transakce, pravidelná platba, kategorie,
- *             cíl, peněženka, přihlášení);
- * lg 720 px – okna se seznamem (rozpočet s limity, historie asistenta).
- * Výška je u všech nejvýš 85 % obrazovky a 760 px, obsah mezi pevnou
- * hlavičkou a patičkou se posouvá.
+ * Tři šířky oken: `sm` (440 px) pro potvrzení a okna s 1–2 poli, `md`
+ * (560 px) pro běžné formuláře a `lg` (720 px) pro okna se seznamem.
+ * Výšku omezujeme na 85 % obrazovky, posouvá se jen obsah mezi hlavičkou
+ * a patičkou.
  */
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -52,7 +47,6 @@ export interface ModalHeaderAction {
   disabled?: boolean;
 }
 
-// Kulaté tlačítko v hlavičce okna – křížek i zpět vypadají stejně.
 const MODAL_ICON_BUTTON_CLASS_NAME = cn(
   "flex size-10 items-center justify-center",
   "rounded-full bg-surface-subtle text-foreground-muted",
@@ -63,15 +57,16 @@ const MODAL_ICON_BUTTON_CLASS_NAME = cn(
   "disabled:cursor-not-allowed disabled:opacity-40",
 );
 
-// Na mobilu (pod 768 px) je okno spodní list, který jde stáhnout dolů.
+// Na mobilu je okno spodní list, který jde stáhnout dolů.
 const MOBILE_SHEET_QUERY = "(max-width: 47.99rem)";
 
-// Tah začne po 8 px; zavře se po čtvrtině výšky nebo švihnutím (px/ms).
+// Tah začne až po 8 px, aby klepnutí na tlačítko v hlavičce zůstalo klikem.
 const DRAG_START_DISTANCE = 8;
 const CLOSE_DISTANCE_RATIO = 0.25;
 const CLOSE_VELOCITY = 0.5;
 const SHEET_ANIMATION_MS = 200;
 
+// Otevřená okna od nejspodnějšího; Escape a klávesnici obsluhuje jen horní.
 const modalStack: string[] = [];
 
 let bodyScrollLockCount = 0;
@@ -99,6 +94,7 @@ function isTopMostModal(modalId: string) {
   return modalStack[modalStack.length - 1] === modalId;
 }
 
+// Počítadlo, protože okna se můžou otevřít nad sebou (dotaz nad formulářem).
 function lockBodyScroll() {
   if (bodyScrollLockCount === 0) {
     originalBodyOverflow = document.body.style.overflow;
@@ -116,10 +112,8 @@ function lockBodyScroll() {
   };
 }
 
-const subscribeToClientEnvironment = () => {
-  return () => {};
-};
-
+// Portál potřebuje `document`, proto okno vykreslíme až v prohlížeči.
+const subscribeToClientEnvironment = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
@@ -129,33 +123,24 @@ interface ModalProps {
 
   children: ReactNode;
 
-  /*
-   * Standardní hlavička (MOD1a): jen nadpis uprostřed (textový podnadpis
-   * se nepoužívá, MOD1b); `subtitle` je jen pro ovládací prvek těsně pod
-   * nadpisem (datum s výběrem data),
-   * u dílčích pohledů tlačítko zpět vlevo. `header` přidá další obsah
-   * pod nadpis (např. přepínač Výdaj / Příjem). Hlavička i patička
-   * stojí pevně, posouvá se jen obsah mezi nimi.
-   */
   title?: ReactNode;
+  // Ovládací prvek těsně pod nadpisem (datum s výběrem data), ne text.
   subtitle?: ReactNode;
   onBack?: () => void;
   backLabel?: string;
 
-  // Po přepnutí na dílčí pohled se na tlačítko zpět přesune fokus.
   backButtonRef?: Ref<HTMLButtonElement>;
 
   /*
-   * Akce s upravovanou položkou jako ikony vlevo v hlavičce (rozhodnutí
-   * 28) – Smazat, Archivovat, Pozastavit… Křížek zůstává sám vpravo, aby
-   * se Smazat nedalo kliknout místo zavření. V dílčím pohledu (zpět) se
-   * nezobrazují.
+   * Akce s položkou (Smazat, Archivovat…) jako ikony vlevo v hlavičce.
+   * Křížek necháváme samotný vpravo, aby se Smazat nedalo kliknout místo
+   * zavření.
    */
   headerActions?: readonly ModalHeaderAction[];
 
   /*
-   * Okno s formulářem: `true` / `false` podle rozpracovaných změn
-   * (`useIsDirty`). Klik mimo takové okno nezavře nikdy; křížek a Escape
+   * Jen u okna s formulářem (`useIsDirty`). Takové okno klik mimo nezavře
+   * nikdy, aby se rozpracovaný formulář neztratil omylem; křížek a Escape
    * se při změnách zeptají „Zahodit změny?“.
    */
   isDirty?: boolean;
@@ -163,7 +148,7 @@ interface ModalProps {
   header?: ReactNode;
   footer?: ReactNode;
 
-  // Na mobilu jen tak vysoké, jak je obsah (krátká okna a potvrzení).
+  // Na mobilu jen tak vysoké jako obsah (krátká okna a potvrzení).
   fitContent?: boolean;
 
   size?: ModalSize;
@@ -238,10 +223,7 @@ export default function Modal({
 
   const isDirtyRef = useRef(isDirty ?? false);
 
-  /*
-   * Zavření křížkem nebo Escapem: s rozpracovanými změnami se nejdřív
-   * zeptá (dotaz je další okno nad tímto, Escape v něm zavře jen dotaz).
-   */
+  // Dotaz je další okno nad tímto, Escape v něm proto zavře jen dotaz.
   const requestCloseRef = useRef(async () => {});
 
   const isClient = useSyncExternalStore(
@@ -274,7 +256,6 @@ export default function Modal({
     };
   }, [onClose, closeOnEscape, isDirty, dialog]);
 
-  // Formulář (`isDirty` zadané) se klikem mimo okno nezavírá.
   const backdropCloses = closeOnBackdrop && isDirty === undefined;
 
   useEffect(() => {
@@ -366,7 +347,7 @@ export default function Modal({
 
       const focusableElements = getFocusableElements();
 
-      // Fokus nejdřív do obsahu, ne na křížek ani na Smazat v hlavičce.
+      // Fokus dáváme do obsahu, ne na křížek ani na Smazat v hlavičce.
       const firstContentFocusableElement = focusableElements.find(
         (element) =>
           !element.hasAttribute("data-modal-close") &&
@@ -400,11 +381,8 @@ export default function Modal({
   }, [isOpen, modalId]);
 
   /*
-   * Dílčí pohled (výběr kategorie, opakování…) se kreslí do stejné
-   * posouvané plochy místo formuláře. Posunutí formuláře se proto průběžně
-   * ukládá a po návratu obnoví (20. 12. 2026) – dřív formulář skočil vždy
-   * nahoru. Dílčí pohled začíná nahoře. `useLayoutEffect` proběhne ještě
-   * před vykreslením, takže formulář neproblikne v jiné poloze.
+   * Dílčí pohled kreslíme do stejné posouvané plochy místo formuláře,
+   * proto posunutí formuláře ukládáme a po návratu obnovíme.
    */
   const isSubView = onBack !== undefined;
 
@@ -425,22 +403,15 @@ export default function Modal({
   }, [isSubView]);
 
   /*
-   * Zavření potažením dolů na mobilu (15. 12. 2026): okno je tam spodní
-   * list s úchytem nahoře. Táhne se za úchyt a hlavičku (obsah se
-   * posouvá, tažení by se s ním pletlo). Pustí-li uživatel okno po
-   * čtvrtině výšky nebo rychlým švihnutím, zavře se – s rozpracovanými
-   * změnami se vrátí a zeptá se jako křížek. Jinak se vrátí na místo.
-   * Jen tam, kde jde zavřít Escapem a křížkem (ne při ukládání).
+   * Zavření stažením dolů na mobilu. Táhnout jde jen za úchyt a hlavičku,
+   * protože obsah se posouvá a tažení by se s ním pletlo. Povolujeme ho
+   * jen tam, kde jde okno zavřít i křížkem (ne během ukládání).
    */
   const canSwipeClose =
     showCloseButton && !closeButtonDisabled && closeOnEscape;
 
-  /*
-   * Stisk na úchytu nebo hlavičce začne sledovat ukazatel na celém okně
-   * prohlížeče – myš (a pero) po vyjetí z úchytu míří na jiné prvky,
-   * prst je k prvku přichycený sám. Tah začne až po pár pixelech, takže
-   * obyčejné klepnutí na tlačítko v hlavičce zůstane klikem.
-   */
+  // Ukazatel sledujeme na celém okně prohlížeče: myš po vyjetí z úchytu
+  // míří na jiné prvky (prst je k prvku přichycený sám).
   const handleDragStart = (event: PointerEvent<HTMLElement>) => {
     const sheet = dialogRef.current;
 
@@ -502,7 +473,7 @@ export default function Modal({
         return;
       }
 
-      // Klik, který po tahu prohlížeč vyšle, nemá nic spustit.
+      // Klik, který prohlížeč po tahu vyšle, nemá nic spustit.
       window.addEventListener("click", suppressClick, {
         capture: true,
         once: true,
@@ -549,18 +520,13 @@ export default function Modal({
     ? { onPointerDown: handleDragStart }
     : {};
 
-  // V dílčím pohledu je vlevo tlačítko zpět, akce se skryjí.
+  // V dílčím pohledu je vlevo tlačítko zpět, akce tam nepatří.
   const visibleHeaderActions = onBack ? [] : headerActions;
-
-  // Se standardní hlavičkou se okno pojmenuje nadpisem.
   const labelledBy = ariaLabelledBy ?? (title ? titleId : undefined);
 
-  const describedBy = ariaDescribedBy;
-
   /*
-   * Na mobilu křížek jen opakoval úchyt: okno se zavře stažením dolů
-   * (19. 12. 2026). Pro čtečky a klávesnici v něm zůstává, jen není vidět
-   * – tažení by tam nenahradilo nic. Bez úchytu (ukládání) je vidět dál.
+   * Na mobilu křížek skrýváme, protože okno zavře stažení dolů. Pro
+   * čtečky a klávesnici zůstává, těm tažení nic nenahradí.
    */
   const closeButtonVisibility = canSwipeClose
     ? "max-md:sr-only max-md:focus-within:not-sr-only"
@@ -645,12 +611,11 @@ export default function Modal({
         aria-modal="true"
         aria-label={labelledBy ? undefined : ariaLabel}
         aria-labelledby={labelledBy}
-        aria-describedby={describedBy}
+        aria-describedby={ariaDescribedBy}
       >
         {/*
-         * Úchyt listu na mobilu. Plocha pro tažení je celý pruh nahoře
-         * (ne jen čárka), `touch-none` – prohlížeč při tahu neposouvá
-         * stránku ani ji neobnovuje.
+         * Úchyt pro tažení je celý pruh nahoře, ne jen čárka. `touch-none`
+         * zabrání, aby prohlížeč při tahu posouval nebo obnovoval stránku.
          */}
         <div
           aria-hidden="true"
@@ -663,7 +628,7 @@ export default function Modal({
           <div className="mx-auto h-1.5 w-12 rounded-full bg-border-strong" />
         </div>
 
-        {/* Bez standardní hlavičky stojí křížek v rohu okna. */}
+        {/* Bez nadpisu dáváme křížek do rohu okna. */}
         {showCloseButton && !title && (
           <div className={closeButtonVisibility}>
             <div className="absolute right-4 top-4 z-20">{closeButton}</div>
@@ -674,7 +639,7 @@ export default function Modal({
           className={cn(
             "flex min-h-0 flex-1 flex-col",
             "p-5 sm:p-6 md:p-7",
-            // Na iPhonu zůstane tlačítko v patičce nad lištou gest.
+            // Tlačítko v patičce musí zůstat nad lištou gest na iPhonu.
             "max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
 
             containerClassName,
@@ -684,21 +649,16 @@ export default function Modal({
             <header
               className={cn(
                 "shrink-0 space-y-5 pb-5",
-                // Za hlavičku jde okno na mobilu také stáhnout.
                 canSwipeClose && "max-md:touch-none",
               )}
               {...dragHandleProps}
             >
               {title && (
                 <div>
-                  {/*
-                   * Zpět vlevo, křížek vpravo, nadpis uprostřed na jedné
-                   * ose; px-12 drží nadpis na středu i s tlačítky.
-                   */}
+                  {/* Odsazení drží nadpis na středu i s tlačítky po stranách. */}
                   <div
                     className={cn(
                       "relative flex min-h-10 items-center justify-center",
-                      // Nadpis zůstává na středu i s ikonami vlevo.
                       visibleHeaderActions.length > 1 ? "px-24" : "px-12",
                     )}
                   >
@@ -765,7 +725,6 @@ export default function Modal({
                     )}
                   </div>
 
-                  {/* Těsně pod nadpisem (datum s výběrem data). */}
                   {subtitle && (
                     <div className="mt-1 flex justify-center">{subtitle}</div>
                   )}
@@ -806,8 +765,8 @@ export default function Modal({
 }
 
 /**
- * Akce s upravovanou položkou pro `headerActions` v jednotném pořadí:
- * nejdřív vedlejší akce (Pozastavit, Archivovat…), nakonec Smazat.
+ * Sestaví `headerActions` v jednotném pořadí: vedlejší akce (Pozastavit,
+ * Archivovat…), nakonec Smazat.
  */
 export function modalItemActions({
   actions = [],

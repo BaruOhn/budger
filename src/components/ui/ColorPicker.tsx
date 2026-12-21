@@ -11,7 +11,6 @@ interface ColorPickerProps {
   onChange: (color: string) => void;
 
   label?: string;
-  // V dílčím pohledu okna nadpis „Barva“ nahrazuje nadpis okna.
   legendHidden?: boolean;
   disabled?: boolean;
 }

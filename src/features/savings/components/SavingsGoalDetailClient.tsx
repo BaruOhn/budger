@@ -100,7 +100,6 @@ export default function SavingsGoalDetailClient({
         await dialog.alert({
           title: "Cíl se nepodařilo smazat",
           description: result.error,
-          tone: "danger",
         });
 
         return;
@@ -128,7 +127,6 @@ export default function SavingsGoalDetailClient({
               ? "Pravidelný vklad se nepodařilo pozastavit"
               : "Pravidelné vklady se nepodařilo pozastavit",
           description: result.error,
-          tone: "danger",
         });
 
         // Už pozastavené vklady se ukážou po obnovení stránky.
@@ -164,7 +162,6 @@ export default function SavingsGoalDetailClient({
         await dialog.alert({
           title: "Připnutí se nepodařilo změnit",
           description: result.error,
-          tone: "danger",
         });
       }
     });
@@ -190,7 +187,6 @@ export default function SavingsGoalDetailClient({
       await dialog.alert({
         title: "Záznam se nepodařilo smazat",
         description: result.error,
-        tone: "danger",
       });
 
       return false;

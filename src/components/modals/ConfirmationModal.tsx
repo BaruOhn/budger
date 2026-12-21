@@ -8,41 +8,40 @@ import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
 import type { ActionResult } from "@/lib/action-result";
 
-interface ConfirmationModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => Promise<ActionResult<unknown>>;
+const CONNECTION_ERROR_MESSAGE =
+  "Spojení se serverem se nepodařilo. Zkontroluj připojení a zkus to znovu.";
 
-  title: string;
-  description: ReactNode;
-
-  // Volitelný obsah pod popisem, např. pole pro ověření heslem.
-  children?: ReactNode;
-
-  confirmVariant?: "primary" | "danger";
-
-  confirmLabel?: string;
-  pendingLabel?: string;
-  cancelLabel?: string;
-}
-
+/**
+ * Potvrzovací okno, které samo spustí server action a ukáže její chybu.
+ *
+ * Během zpracování okno nejde zavřít, aby uživatel neodešel od
+ * rozpracované akce.
+ */
 export default function ConfirmationModal({
   isOpen,
   onClose,
   onConfirm,
-
   title,
   description,
   children,
-
   confirmVariant = "primary",
-
   confirmLabel = "Potvrdit",
   pendingLabel = "Zpracovávám…",
   cancelLabel = "Zrušit",
-}: ConfirmationModalProps) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => Promise<ActionResult<unknown>>;
+  title: string;
+  description: ReactNode;
+  // Obsah pod popisem, např. pole pro ověření heslem.
+  children?: ReactNode;
+  confirmVariant?: "primary" | "danger";
+  confirmLabel?: string;
+  pendingLabel?: string;
+  cancelLabel?: string;
+}) {
   const [isPending, setIsPending] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
 
   const handleClose = () => {
@@ -62,12 +61,17 @@ export default function ConfirmationModal({
     setIsPending(true);
     setError(null);
 
-    const result = await onConfirm();
+    try {
+      const result = await onConfirm();
 
-    setIsPending(false);
-
-    if (!result.ok) {
-      setError(result.error);
+      if (!result.ok) {
+        setError(result.error);
+      }
+    } catch {
+      // Server action vyhodí jen při výpadku spojení.
+      setError(CONNECTION_ERROR_MESSAGE);
+    } finally {
+      setIsPending(false);
     }
   };
 
@@ -76,7 +80,6 @@ export default function ConfirmationModal({
       isOpen={isOpen}
       onClose={handleClose}
       role="alertdialog"
-      tone={confirmVariant === "danger" ? "danger" : "primary"}
       title={title}
       description={description}
       error={error}
@@ -87,7 +90,6 @@ export default function ConfirmationModal({
         <>
           <Button
             type="button"
-            // Potvrzení smazání plným červeným tlačítkem (MOD1b).
             variant={confirmVariant === "danger" ? "dangerSolid" : "primary"}
             disabled={isPending}
             aria-busy={isPending}

@@ -4,19 +4,18 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Jezevec na skvrně `brand-backdrop` – bez ní logo na světlém podkladu
- * splývá. Stejný v menu (`Brand`) i u „Budger přemýšlí…“ v Asistentovi.
+ * Jezevec na skvrně `brand-backdrop`; bez ní logo na světlém podkladu
+ * splývá.
  */
 export function BrandMark({
   className,
   imageClassName,
   decorative = false,
 }: {
-  // Velikost obalu (skvrna se mu přizpůsobí).
+  // Velikost obalu, skvrna se jí přizpůsobí.
   className?: string;
-  // Šířka obrázku.
   imageClassName?: string;
-  // Jen ozdoba vedle textu – bez popisu pro čtečky.
+  // Ozdoba vedle textu, čtečka ji přeskočí.
   decorative?: boolean;
 }) {
   return (
@@ -42,10 +41,12 @@ export function BrandMark({
   );
 }
 
-/*
- * Ve sbaleném sidebaru se ukazuje jen logo bez názvu: `compact`, nebo
- * `nameClassName` (např. `sidebar-compact:hidden`, když o sbalení
- * rozhoduje CSS – FE-1).
+/**
+ * Logo s názvem „Budger.“.
+ *
+ * @param compact Jen logo bez názvu.
+ * @param nameClassName Např. `sidebar-compact:hidden`, když o sbalení
+ *   rozhoduje CSS.
  */
 export default function Brand({
   compact = false,

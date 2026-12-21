@@ -7,19 +7,17 @@ interface AmountInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "inputMode" | "value" | "onChange"
 > {
-  // Text v poli; na číslo se převádí až při odeslání (`parseAmountInput`).
+  // Text převedeme na číslo až při odeslání (`parseAmountInput`).
   value: string;
   onValueChange: (value: string) => void;
 
-  // Povolí mínus na začátku (počáteční zůstatek peněženky, WAL-1).
+  // Povolí mínus na začátku (počáteční zůstatek peněženky).
   allowNegative?: boolean;
 }
 
 /**
- * Pole pro zadání částky. Je textové, takže přijme desetinnou čárku
- * i tečku; `inputMode="decimal"` na mobilu otevře číselnou klávesnici.
- *
- * Velikost písma určuje volající přes `className` (např. `TEXT.display`).
+ * Textové pole pro částku (přijme desetinnou čárku i tečku). Velikost
+ * písma určuje volající přes `className`.
  */
 export default function AmountInput({
   value,
@@ -32,10 +30,7 @@ export default function AmountInput({
   return (
     <input
       type="text"
-      /*
-       * Číselná klávesnice na mobilu nemá mínus (iOS), pole se
-       * znaménkem proto otevře běžnou.
-       */
+      // Číselná klávesnice iOS nemá mínus, pole se znaménkem otevře běžnou.
       inputMode={allowNegative ? "text" : "decimal"}
       autoComplete="off"
       value={value}

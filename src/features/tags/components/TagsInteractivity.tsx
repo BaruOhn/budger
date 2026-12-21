@@ -147,7 +147,6 @@ export default function TagsInteractivity({
       await dialog.alert({
         title: "Štítek se nepodařilo smazat",
         description: result.error,
-        tone: "danger",
         confirmLabel: "Zavřít",
       });
 
@@ -200,7 +199,6 @@ export default function TagsInteractivity({
       await dialog.alert({
         title: "Štítek se nepodařilo obnovit",
         description: result.error,
-        tone: "danger",
         confirmLabel: "Zavřít",
       });
 

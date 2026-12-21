@@ -9,7 +9,7 @@ import {
   useFieldControlProps,
 } from "./field-control";
 
-/** Víceřádkové pole se vzhledem ostatních polí (MOD1f). */
+/** Víceřádkové pole se vzhledem ostatních polí. */
 export default function TextArea({
   className,
   ref,

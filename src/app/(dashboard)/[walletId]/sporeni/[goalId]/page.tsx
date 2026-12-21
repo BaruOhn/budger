@@ -21,8 +21,7 @@ export default async function SavingsGoalPage({
   }
 
   return (
-    // Hlavička jako na ostatních stránkách, dole odsazení pod seznamem.
-    <div className="flex w-full flex-col gap-10">
+    <div className="flex w-full flex-col gap-6">
       <SavingsGoalDetailClient walletId={walletId} data={data} />
     </div>
   );

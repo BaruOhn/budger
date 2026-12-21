@@ -124,7 +124,6 @@ export default function CategoriesInteractivity({
           activeRecurringCount === 1
             ? `Kategorie „${category.name}“ je používána aktivní nebo pozastavenou pravidelnou platbou. Nejdřív jí vyber jinou kategorii, nebo pravidelnou platbu smaž.`
             : `Kategorie „${category.name}“ je používána ${activeRecurringCount} aktivními nebo pozastavenými pravidelnými platbami. Nejdřív jim vyber jinou kategorii, nebo pravidelné platby smaž.`,
-        tone: "warning",
         confirmLabel: "Rozumím",
       });
 
@@ -173,7 +172,6 @@ export default function CategoriesInteractivity({
       await dialog.alert({
         title: "Kategorii se nepodařilo smazat",
         description: result.error,
-        tone: "danger",
         confirmLabel: "Zavřít",
       });
 
@@ -226,7 +224,6 @@ export default function CategoriesInteractivity({
       await dialog.alert({
         title: "Kategorii se nepodařilo obnovit",
         description: result.error,
-        tone: "danger",
         confirmLabel: "Zavřít",
       });
 

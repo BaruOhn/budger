@@ -7,8 +7,9 @@ import { TEXT } from "@/components/ui/typography";
 
 /**
  * Pole Hledat s lupou a křížkem, který text smaže (stejně jako Escape).
- * Text má velikost `field` (16 px) – při menším by Safari na iPhonu po
- * klepnutí do pole stránku přiblížilo.
+ *
+ * Písmo má 16 px, při menším by Safari na iPhonu po klepnutí do pole
+ * stránku přiblížilo.
  */
 export default function SearchField({
   value,
@@ -23,10 +24,9 @@ export default function SearchField({
   placeholder: string;
   ariaLabel: string;
 
-  // Šířka a výška pole (výchozí 40 px).
   className?: string;
 
-  // Dílčí pohled, kde se hned píše (výběr ikony).
+  // Pro dílčí pohled, kde se hned píše (výběr ikony).
   autoFocus?: boolean;
 }) {
   return (
@@ -43,10 +43,7 @@ export default function SearchField({
         autoFocus={autoFocus}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          /*
-           * Escape nejdřív smaže hledání. Zastaví se, aby zároveň nezavřel
-           * okno nebo nabídku, ve které pole je; podruhé už je zavře.
-           */
+          // Escape nejdřív smaže hledání a zastavíme ho, aby nezavřel i okno (podruhé ho zavře).
           if (event.key === "Escape" && value) {
             event.preventDefault();
             event.stopPropagation();
@@ -60,8 +57,8 @@ export default function SearchField({
           "h-full w-full rounded-full bg-surface-subtle pl-10 pr-10",
           TEXT.field,
           "text-foreground placeholder:text-foreground-disabled",
-          "outline-none transition-[box-shadow] focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
-          // Prohlížečový křížek nahrazuje vlastní.
+          "outline-none transition-shadow focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
+          // Křížek prohlížeče skryjeme, máme vlastní.
           "[&::-webkit-search-cancel-button]:appearance-none",
         )}
       />

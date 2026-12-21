@@ -3,6 +3,12 @@ import { displayColor } from "@/lib/display-color";
 
 type ProgressTone = "default" | "success" | "danger";
 
+const TONES: Record<ProgressTone, string> = {
+  default: "bg-primary",
+  success: "bg-success",
+  danger: "bg-danger",
+};
+
 export default function ProgressBar({
   value,
   tone = "default",
@@ -12,16 +18,10 @@ export default function ProgressBar({
   value: number;
   tone?: ProgressTone;
 
-  // Vlastní barva (např. barva kategorie); má přednost před tónem.
+  // Barva kategorie; má přednost před tónem.
   color?: string;
   className?: string;
 }) {
-  const tones: Record<ProgressTone, string> = {
-    default: "bg-primary",
-    success: "bg-success",
-    danger: "bg-danger",
-  };
-
   const normalizedValue = Math.max(0, Math.min(value, 100));
 
   return (
@@ -34,7 +34,7 @@ export default function ProgressBar({
       <div
         className={cn(
           "h-full rounded-full transition-[width] duration-500 ease-out",
-          !color && tones[tone],
+          !color && TONES[tone],
         )}
         style={{
           width: `${normalizedValue}%`,

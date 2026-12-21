@@ -1,9 +1,8 @@
 import Attribution from "@/components/ui/Attribution";
 
 /*
- * Ikony kategorií jsou pod licencí CC BY 4.0, která vyžaduje uvést
- * autora, licenci a provedené změny. Plné znění je v okně „O aplikaci“
- * (dostupné i ve sbaleném sidebaru), v patičce sidebaru zkrácené.
+ * Licence CC BY 4.0 ikon kategorií vyžaduje uvést autora, licenci
+ * a provedené změny.
  */
 const SOLAR_ICONS = {
   work: "Solar Icons",
@@ -14,6 +13,7 @@ const SOLAR_ICONS = {
   changes: "Barvy ikon jsou upraveny podle palety aplikace.",
 };
 
+/** @param compact Zkrácený text pro patičku sidebaru. */
 export default function SolarIconsAttribution({
   compact = false,
   className,

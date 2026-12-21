@@ -3,8 +3,8 @@
 import { useEffect, type RefObject } from "react";
 
 /**
- * Zavře rozbalovací nabídku po kliknutí mimo ni nebo klávesou Escape
- * (po Escape se fokus vrátí na tlačítko, které nabídku otevřelo).
+ * Zavře nabídku po kliknutí mimo ni nebo klávesou Escape; po Escape vrátí
+ * fokus na tlačítko, které ji otevřelo.
  */
 export function useDismiss(
   isOpen: boolean,
@@ -21,10 +21,8 @@ export function useDismiss(
       const target = event.target as Node;
 
       /*
-       * Klik na tlačítko nabídky řeší samo tlačítko (přepne ji).
-       * U nabídky v portálu (InlinePicker) tlačítko neleží v kontejneru:
-       * bez této výjimky by ji stisk myši zavřel a následný klik hned
-       * znovu otevřel – nabídka by nešla zavřít tlačítkem.
+       * Klik na tlačítko nabídky necháme na tlačítku. U nabídky v portálu
+       * by ji jinak stisk myši zavřel a následný klik hned znovu otevřel.
        */
       if (
         containerRef.current?.contains(target) ||

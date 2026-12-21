@@ -12,11 +12,8 @@ import {
 } from "@/lib/view-mode";
 
 /**
- * Zobrazení Seznam / Mřížka, které si stránka pamatuje. Server předá
- * volbu z cookie (`initialMode`), takže první vykreslení už sedí.
- *
- * V prohlížeči se čte přímo cookie: po návratu tlačítkem zpět použije
- * Next.js uloženou podobu stránky, kde by `initialMode` mohl být starý.
+ * Vrátí zobrazení Seznam / Mřížka, které si stránka pamatuje, a funkci
+ * pro jeho změnu.
  */
 export function useViewMode(page: ViewModePage, initialMode: ViewMode) {
   const [viewMode, setViewMode] = useState<ViewMode>(() =>

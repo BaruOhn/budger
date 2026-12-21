@@ -75,7 +75,6 @@ export default function BudgetDetailHeader({
         await dialog.alert({
           title: "Rozpočet se nepodařilo smazat",
           description: result.error,
-          tone: "danger",
         });
 
         return;
@@ -97,7 +96,6 @@ export default function BudgetDetailHeader({
         await dialog.alert({
           title: "Připnutí se nepodařilo změnit",
           description: result.error,
-          tone: "danger",
         });
       }
     });
