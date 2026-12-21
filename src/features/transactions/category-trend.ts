@@ -4,25 +4,17 @@ import { isTransactionType } from "@/lib/transaction-type";
 
 import type { TransactionType } from "./types";
 
-/*
- * Graf útraty vybraných kategorií po měsících na stránce Transakce
- * (rozhodnutí 18). Soubor neimportuje nic serverového, proto ho
- * používá server action i komponenta v prohlížeči.
- */
-
-// Horní mez výběru – víc kategorií ani štítků peněženka běžně nemá.
+// Víc kategorií ani štítků peněženka běžně nemá, delší výběr odmítneme.
 const MAX_SELECTED_IDS = 100;
 
 export interface CategoryTrendInput {
   type: TransactionType;
   categoryIds: string[];
-
-  // Prázdný seznam = bez filtru štítků.
+  // Prázdný seznam znamená bez filtru štítků.
   tagIds: string[];
-
   /*
-   * Měsíc zobrazený na stránce (YYYY-MM). U měsíce staršího než 12
-   * měsíců graf končí jím (H4), jinak aktuálním měsícem. Ověří server.
+   * Měsíc zobrazený na stránce. U měsíce staršího než 12
+   * měsíců graf končí jím, jinak aktuálním měsícem. Ověří server.
    */
   endMonth?: string;
 }

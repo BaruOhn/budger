@@ -4,27 +4,24 @@ import { useMemo } from "react";
 import { X } from "lucide-react";
 
 import DoughnutChart from "@/components/charts/DoughnutChart";
-import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
-
-import { calculatePercentage } from "@/lib/formatters";
-import type { MonthKey } from "@/lib/month-period";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
+import FilterChip from "@/components/ui/FilterChip";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
-import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
+import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
+import UserAvatar from "@/components/ui/UserAvatar";
+import TagFilterList from "@/features/tags/components/TagFilterList";
 import { displayColor } from "@/lib/display-color";
+import { calculatePercentage } from "@/lib/formatters";
+import type { MonthKey } from "@/lib/month-period";
+import type { RecordAuthor } from "@/lib/record-author";
+import { cn } from "@/lib/utils";
 
 import type { ChartType, TransactionFilters } from "../filter-transactions";
-
-import { FilterChip } from "@/components/ui/FilterChip";
-import UserAvatar from "@/components/ui/UserAvatar";
-import type { RecordAuthor } from "@/lib/record-author";
-import TagFilterList from "@/features/tags/components/TagFilterList";
-
 import CategoryTrendChart from "./CategoryTrendChart";
-import { TEXT } from "@/components/ui/typography";
 
 export interface TagFilterOption {
   id: string;
@@ -32,7 +29,7 @@ export interface TagFilterOption {
   color: string;
 }
 
-// Člen sdílené peněženky ve filtru (NEW-8 S6) a počet jeho transakcí.
+// Člen sdílené peněženky ve filtru a počet jeho transakcí v měsíci.
 export interface MemberFilterOption {
   author: RecordAuthor;
   count: number;
@@ -63,7 +60,6 @@ interface TransactionsChartCardProps {
 
   filters: TransactionFilters;
 
-  // Typ grafu – mění jen graf, seznam ukazuje celý měsíc.
   chartType: ChartType;
   onTypeChange: (type: ChartType) => void;
 
@@ -81,7 +77,7 @@ interface TransactionsChartCardProps {
   tags: TagFilterOption[];
   onToggleTag: (id: string) => void;
 
-  // Členové sdílené peněženky (NEW-8 S6); v nesdílené prázdné.
+  // V nesdílené peněžence prázdné.
   members: MemberFilterOption[];
   onToggleMember: (id: string) => void;
 
@@ -103,9 +99,6 @@ interface TransactionsChartCardProps {
  * vedle sebe, aby nebyla delší než graf.
  */
 const LEGEND_COLUMN_MAX_ITEMS = 6;
-
-// Legenda je drobný popisek (`caption`), název a částka v ní důraz. Na
-// mobilu se tak vedle sebe vejdou i dvě položky.
 const LEGEND_TEXT_CLASS = cn(TEXT.caption, "font-bold text-foreground");
 
 const EMPTY_DESCRIPTION: Record<ChartType, string> = {
@@ -115,7 +108,7 @@ const EMPTY_DESCRIPTION: Record<ChartType, string> = {
 };
 
 /**
- * Graf, který zároveň slouží jako filtr (přepracováno 15. 12. 2026).
+ * Vykreslí graf, který zároveň slouží jako filtr seznamu transakcí.
  *
  * - Přepínač Výdaje / Příjmy / Spoření mění jen graf: u výdajů
  *   a příjmů je podle kategorií, u spoření podle cílů. Seznam ukazuje
@@ -154,7 +147,7 @@ export default function TransactionsChartCard({
     () => [
       { value: "expense", label: "Výdaje" },
 
-      // Příjmy zeleně jako ve formulářích (rozhodnutí 19).
+      // Příjmy zeleně jako ve formulářích.
       { value: "income", label: "Příjmy", tone: "success" },
       ...(hasSavings || chartType === "savings"
         ? [{ value: "savings" as const, label: "Spoření" }]
@@ -177,11 +170,6 @@ export default function TransactionsChartCard({
   );
 
   return (
-    /*
-     * Sahá k pravému okraji stránky, proto je zaoblená jen vlevo. Karta
-     * je kontejner (`@container`): graf vedle legendy se řídí šířkou
-     * karty, ne okna – s rozbaleným sidebarem je karta užší (FE-1).
-     */
     <Card edge="bleed" className="@container">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className={TEXT.heading}>{title}</h2>
@@ -200,8 +188,8 @@ export default function TransactionsChartCard({
         /*
          * Graf a vedle něj (od 672 px karty) sloupec s legendou a štítky.
          * Sloupec je nejvýš 36 rem široký, aby legenda zůstala u grafu
-         * a zalomila se do více řádků – na širokém monitoru v jednom
-         * řádku přes celou kartu kolem zbývalo hodně prázdného místa.
+         * a zalomila se do více řádků. V jednom řádku přes celou kartu
+         * by na širokém monitoru kolem zbývalo hodně prázdného místa.
          */
         <div className="grid items-center gap-8 @2xl:grid-cols-[15rem_minmax(0,36rem)]">
           <div className="relative mx-auto size-60">
@@ -232,13 +220,6 @@ export default function TransactionsChartCard({
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
-            {/*
-             * Kompaktní legenda (15. 12. 2026): tečka, název, částka
-             * a podíl u sebe, položky vedle sebe a celá položka se
-             * zalomí na další řádek. Pod grafem na střed, vedle grafu
-             * zarovnaná vlevo; vedle grafu při málo položkách jedna
-             * na řádek (seznam vyplní výšku grafu).
-             */}
             <ul
               className={cn(
                 "flex flex-wrap justify-center gap-1 @2xl:justify-start",
@@ -260,7 +241,7 @@ export default function TransactionsChartCard({
                        * ani na celý řádek, zalomí se za slovem názvu
                        * a částka s podílem pokračují pod ním.
                        */
-                      "block max-w-full break-words rounded-inner px-2.5 py-1.5 text-left transition-colors max-md:px-1.5",
+                      "block max-w-full wrap-break-word rounded-inner px-2.5 py-1.5 text-left transition-colors max-md:px-1.5",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                       item.selected
                         ? "bg-primary-subtle"
@@ -273,7 +254,6 @@ export default function TransactionsChartCard({
                       className="mr-2 inline-block size-3 rounded-full align-[-0.0625rem] max-md:mr-1.5 max-md:size-2.5"
                       style={{ backgroundColor: displayColor(item.color) }}
                     />
-                    {/* Dlouhý název se zalomí, nezkrátí na „…“ (FE-1). */}
                     <span className={LEGEND_TEXT_CLASS}>{item.label}</span>{" "}
                     <span
                       className={cn(
@@ -329,10 +309,6 @@ export default function TransactionsChartCard({
        */}
       {(members.length > 0 || isFiltered) && (
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-5">
-          {/*
-           * Členové sdílené peněženky (NEW-8 S6): jen transakce, které
-           * vybraní členové přidali. Jen ve sdílené peněžence.
-           */}
           {members.length > 0 && (
             <div
               role="group"

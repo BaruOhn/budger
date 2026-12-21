@@ -3,10 +3,8 @@ import { matchesSearchText, normalizeSearchText } from "@/lib/search-text";
 import type { TransactionGroup, TransactionItem } from "./types";
 
 /*
- * Hledání v Transakcích (UX2-2): v transakcích zobrazeného měsíce,
- * okamžitě při psaní a spolu s filtrem kategorií a štítků z grafu.
- * Nerozlišuje velikost písmen ani diakritiku („jidlo“ najde „Jídlo“);
- * víc slov musí sedět všechna („oběd kolegy“).
+ * Hledáme jen v transakcích zobrazeného měsíce, které už jsou
+ * v prohlížeči, takže výsledek je vidět hned při psaní.
  */
 
 // Částka tak, jak ji uživatel nejspíš napíše: „1250“, „1250,5“, „1250,50“.

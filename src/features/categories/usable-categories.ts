@@ -10,6 +10,10 @@ export interface CategoryUse {
 }
 
 export interface UsableCategoryOptions {
+  /*
+   * Archivované kategorie, které záznam už má (upravovaná transakce,
+   * limit rozpočtu). Nově přiřadit archivovanou nejde.
+   */
   allowArchived?: ReadonlySet<string>;
 }
 
@@ -55,7 +59,7 @@ export function assertCategoriesUsable(
 
 /**
  * Ověří, že kategorie lze použít, a do konce databázové transakce
- * je zamkne sdíleným zámkem.
+ * je zamkne sdíleným zámkem (SELECT … FOR SHARE).
  *
  * Sdílený zámek si může vzít víc zápisů současně, ale archivace,
  * změna typu i smazání kategorie počkají, až zápis skončí, a pak ho

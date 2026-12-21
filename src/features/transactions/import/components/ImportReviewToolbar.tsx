@@ -7,6 +7,8 @@ import SegmentedControl, {
 } from "@/components/ui/SegmentedControl";
 import { pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import FilterChip from "@/components/ui/FilterChip";
+import { TEXT } from "@/components/ui/typography";
 
 import type {
   ImportReviewCategoryOption,
@@ -16,11 +18,8 @@ import type {
   ReviewTypeFilter,
   TransactionType,
 } from "../types";
-
 import { CategoryPicker } from "./CategoryPicker";
 import { SelectAllRows } from "./SelectAllRows";
-import { FilterChip } from "@/components/ui/FilterChip";
-import { TEXT } from "@/components/ui/typography";
 
 interface ImportReviewToolbarProps {
   fileName: string;

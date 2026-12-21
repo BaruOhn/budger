@@ -3,23 +3,17 @@
 import type { ReactNode } from "react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
-
-import TransactionListItem from "./TransactionListItem";
-
-import { TransactionGroup, TransactionItem } from "../types";
-
-import { addsToWallet } from "@/lib/transaction-type";
+import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
+import { addsToWallet } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
-import { TEXT } from "@/components/ui/typography";
+
+import type { TransactionGroup, TransactionItem } from "../types";
+import TransactionListItem from "./TransactionListItem";
 
 function getGroupTotal(transactions: TransactionItem[]): number {
-  /*
-   * Přesný součet – částky se zobrazují s haléři (rozhodnutí 22), dřívější
-   * zaokrouhlení každé transakce na koruny dávalo např. 120 + 80,50 = 201.
-   * Výsledek se zaokrouhlí na haléře kvůli chybě desetinných čísel.
-   */
+  // Součet zaokrouhlíme na haléře kvůli chybě desetinných čísel.
   return roundMoneyAmount(
     transactions.reduce((total, transaction) => {
       const amount = Math.abs(transaction.amount);
@@ -59,28 +53,18 @@ export default function TransactionList({
 
         return (
           <section key={group.id}>
-            <div
-              className="
-                flex items-center
-                justify-between gap-4
-                px-4 py-3
-                md:px-6
-              "
-            >
+            <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
               <h2 className={cn(TEXT.strong, "text-foreground-muted")}>
                 {group.dateLabel}
               </h2>
 
-              {/*
-               * Součet jen u dvou a více transakcí – u jediné by opakoval
-               * její částku (rozhodnuto 4. 12. 2026).
-               */}
+              {/* U jediné transakce by součet jen opakoval její částku. */}
               {group.items.length > 1 && (
                 <span
                   className={cn(
                     TEXT.strong,
                     "whitespace-nowrap",
-                    // Záporný součet dne není problém (rozhodnutí 19).
+                    // Záporný součet dne není problém, proto ne červeně.
                     total > 0
                       ? "text-success"
                       : total < 0

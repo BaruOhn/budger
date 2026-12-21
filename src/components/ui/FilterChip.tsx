@@ -14,7 +14,7 @@ interface FilterChipProps {
   leading?: ReactNode;
 }
 
-export function FilterChip({
+export default function FilterChip({
   label,
   count,
   active,

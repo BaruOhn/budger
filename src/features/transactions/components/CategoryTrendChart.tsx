@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
@@ -30,30 +29,27 @@ import {
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
+import { TEXT } from "@/components/ui/typography";
 
 import { loadCategoryTrend } from "../actions";
 import type { CategoryTrend, CategoryTrendInput } from "../category-trend";
 import type { TransactionType } from "../types";
-import { TEXT } from "@/components/ui/typography";
 
 registerTrendChart();
 
 interface LoadResult {
-  // Výběr, pro který výsledek platí (viz isLoading).
   key: string;
   trend: CategoryTrend | null;
   error: string | null;
 }
 
 /**
- * Útrata (nebo příjmy) vybraných kategorií po měsících (rozhodnutí 18).
- * Zobrazí se v kartě „Podle kategorií“ při výběru kategorie. Více
- * kategorií tvoří skládané sloupce v jejich barvách. Osa vždy končí
- * aktuálním měsícem, vybraný měsíc je zvýrazněný a kliknutím na
- * sloupec se stránka přepne na daný měsíc – jako na Přehledu.
+ * Vykreslí útratu (nebo příjmy) vybraných kategorií po měsících jako
+ * skládané sloupce. Klik na sloupec přepne stránku na daný měsíc, stejně
+ * jako na Přehledu.
  *
- * Součty závisí na vybraných kategoriích i štítcích, proto se
- * načítají ze serveru až při změně výběru (rozhodnuto 30. 11. 2026).
+ * Součty závisí na vybraných kategoriích i štítcích, proto je načítáme
+ * ze serveru až při změně výběru.
  */
 export default function CategoryTrendChart({
   walletId,
@@ -69,8 +65,7 @@ export default function CategoryTrendChart({
   categoryIds: string[];
   tagIds: string[];
   selectedMonth: MonthKey;
-
-  // Od aktuálního měsíce do minulosti (historie je omezená, FE-3).
+  // Od aktuálního měsíce do minulosti.
   availableMonths: readonly MonthKey[];
   searchParams: SearchParamsSnapshot;
 }) {
@@ -83,8 +78,6 @@ export default function CategoryTrendChart({
     type,
     categoryIds: [...categoryIds].sort(),
     tagIds: [...tagIds].sort(),
-
-    // U staršího měsíce graf končí jím (H4); server to ověří.
     endMonth: selectedMonth,
   } satisfies CategoryTrendInput);
 

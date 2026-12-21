@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import Link from "next/link";
 import { Upload } from "lucide-react";
 
@@ -9,8 +8,8 @@ import { PageActions } from "@/components/ui/PageActions";
 import PageTabs from "@/components/ui/PageTabs";
 
 /**
- * Hlavička stránky Transakce se záložkami Pohyby a Pravidelné platby
- * a tlačítkem pro nahrání výpisu (rozhodnutí 16 a 17).
+ * Vykreslí hlavičku stránky Transakce se záložkami Pohyby a Pravidelné
+ * platby a tlačítkem pro nahrání výpisu.
  */
 export default function TransactionsPageHeader({
   walletId,

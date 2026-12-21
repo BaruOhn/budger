@@ -1,12 +1,8 @@
 import type { RecordAuthor } from "@/lib/record-author";
 import type { DateOnlyString } from "@/lib/date-only";
-
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-
 import type { CategoryPickerOption } from "@/features/categories/types";
-
 import type { MonthKey } from "@/lib/month-period";
-
 import type {
   SavingsMovementType,
   TransactionType,
@@ -47,7 +43,7 @@ interface TransactionItemBase {
 
   excludedBudgetIds: string[];
 
-  // Kdo záznam přidal – jen ve sdílené peněžence (NEW-8 S4).
+  // Jen ve sdílené peněžence, jinde autora neukazujeme.
   author: RecordAuthor | null;
 }
 
@@ -64,11 +60,11 @@ export interface SavingsMovementItem extends TransactionItemBase {
   categoryId: null;
   savingsGoalName: string;
 
-  // Cíl pohybu – graf a filtr Spoření podle cílů (15. 12. 2026).
+  // Graf a filtr Spoření sčítají pohyby podle cílů.
   savingsGoalId: string;
   savingsGoalColor: string;
 
-  // Pohyb smazaného cíle (SAV-3) zůstává jen v historii – nejde upravit.
+  // Pohyb smazaného cíle zůstává v historii, ale nejde upravit.
   savingsGoalDeleted: boolean;
 }
 

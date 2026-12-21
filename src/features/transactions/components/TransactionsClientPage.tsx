@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
-
 import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
+import { compareCzech } from "@/lib/czech-sort";
+import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
+import type { RecordAuthor } from "@/lib/record-author";
 
 import {
   EMPTY_FILTERS,
@@ -18,35 +20,28 @@ import {
   type ChartType,
   type TransactionFilters,
 } from "../filter-transactions";
-
+import { searchTransactionGroups } from "../search-transactions";
 import type {
   AddTransactionFormOptions,
   TransactionGroup,
   TransactionItem,
 } from "../types";
-
-import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
-
+import EditableTransactionList from "./EditableTransactionList";
 import TransactionsChartCard, {
   type ChartCenter,
   type ChartLegendItem,
   type MemberFilterOption,
   type TagFilterOption,
 } from "./TransactionsChartCard";
-import type { RecordAuthor } from "@/lib/record-author";
-import TransactionsInteractivity from "./TransactionsInteractivity";
 import { useTransactionSearch } from "./TransactionSearch";
-import { searchTransactionGroups } from "../search-transactions";
 
-interface TransactionsViewProps {
+interface TransactionsClientPageProps {
   groups: TransactionGroup[];
   formOptions: AddTransactionFormOptions;
   walletId: string;
-
   // Kategorie z adresy (proklik z Přehledu), podle které se má filtrovat.
   initialCategoryId?: string | null;
-
-  // Zobrazený měsíc a měsíce, na které jde přepnout (graf po měsících).
+  // Graf po měsících potřebuje zobrazený měsíc a měsíce, na které jde přepnout.
   selectedMonth: MonthKey;
   availableMonths: readonly MonthKey[];
   searchParams: SearchParamsSnapshot;
@@ -57,14 +52,14 @@ function toggle(ids: string[], id: string): string[] {
 }
 
 /**
- * Obsah stránky Transakce pod nadpisem: graf kategorií (zároveň filtr)
- * a seznam transakcí.
+ * Vykreslí obsah stránky Transakce pod nadpisem: graf kategorií, který
+ * zároveň filtruje, a seznam transakcí.
  *
- * Transakce celého měsíce už jsou v prohlížeči, takže filtrování
- * běží okamžitě bez dalších dotazů na server. Výběr štítků zůstává
- * zachovaný i při přepnutí měsíce.
+ * Transakce celého měsíce už jsou v prohlížeči, takže filtrování běží
+ * okamžitě bez dalších dotazů na server. Výběr štítků zůstává zachovaný
+ * i při přepnutí měsíce.
  */
-export default function TransactionsView({
+export default function TransactionsClientPage({
   groups,
   formOptions,
   walletId,
@@ -72,11 +67,8 @@ export default function TransactionsView({
   selectedMonth,
   availableMonths,
   searchParams,
-}: TransactionsViewProps) {
-  /*
-   * Kategorie z adresy se použije, jen když v peněžence existuje;
-   * graf se přepne na její typ (výdaje / příjmy).
-   */
+}: TransactionsClientPageProps) {
+  // Kategorie z adresy platí, jen když v peněžence existuje; graf přepne na její typ.
   const initialCategory = formOptions.categories.find(
     (category) => category.value === initialCategoryId,
   );
@@ -87,7 +79,7 @@ export default function TransactionsView({
       : EMPTY_FILTERS,
   );
 
-  // Typ grafu – mění jen graf, ne seznam (vrácено 15. 12. 2026).
+  // Typ mění jen graf; seznam ukazuje celý měsíc, dokud uživatel nic nevybere.
   const [chartType, setChartType] = useState<ChartType>(
     () => initialCategory?.type ?? "expense",
   );
@@ -98,9 +90,8 @@ export default function TransactionsView({
   );
 
   /*
-   * Nabízí se štítky, které se v měsíci u typu v grafu vyskytují
-   * (u spoření žádné – vklady a výběry štítky nemají), a k nim vždy
-   * i vybrané (aby šly odebrat i v měsíci bez takových transakcí).
+   * Nabízíme štítky, které se v měsíci u typu v grafu vyskytují, a k nim
+   * vždy i vybrané, aby šly odebrat i v měsíci bez takových transakcí.
    */
   const tagOptions = useMemo<TagFilterOption[]>(() => {
     const usedTagIds = new Set(
@@ -109,20 +100,19 @@ export default function TransactionsView({
         .flatMap((item) => item.tagIds),
     );
 
+    // Štítky z `formOptions` už jsou seřazené podle abecedy.
     return formOptions.tags
       .filter(
         (tag) => usedTagIds.has(tag.id) || filters.tagIds.includes(tag.id),
       )
-      .map((tag) => ({ id: tag.id, label: tag.label, color: tag.color }))
-      .sort((a, b) => a.label.localeCompare(b.label, "cs"));
+      .map((tag) => ({ id: tag.id, label: tag.label, color: tag.color }));
   }, [allItems, chartType, filters.tagIds, formOptions.tags]);
 
   /*
-   * Členové sdílené peněženky pro filtr (NEW-8 S6): autoři transakcí
-   * měsíce s počtem. Autor je jen ve sdílené peněžence, jinak je seznam
-   * prázdný a řádek Členové se neukáže. Vybraný člen bez transakcí
-   * v měsíci zůstává v nabídce (aby šel odebrat), proto se autoři
-   * pamatují i z dříve zobrazených měsíců.
+   * Autor je jen ve sdílené peněžence, jinak je seznam prázdný a filtr
+   * členů se neukáže. Vybraný člen bez transakcí v měsíci musí zůstat
+   * v nabídce, aby šel odebrat, proto si autory pamatujeme i z dříve
+   * zobrazených měsíců.
    */
   const [knownAuthors, setKnownAuthors] = useState<
     ReadonlyMap<string, RecordAuthor>
@@ -148,7 +138,7 @@ export default function TransactionsView({
     return counts;
   }, [allItems]);
 
-  // Zapamatuje si autory nového měsíce (úprava stavu při vykreslení).
+  // Stav upravujeme při vykreslení, aby nový měsíc nevykreslil filtr bez autorů.
   if ([...monthAuthors.keys()].some((id) => !knownAuthors.has(id))) {
     const next = new Map(knownAuthors);
 
@@ -172,15 +162,15 @@ export default function TransactionsView({
           count: monthAuthors.get(author.userId)?.count ?? 0,
         }))
         .sort((a, b) =>
-          (a.author.name ?? a.author.email).localeCompare(
+          compareCzech(
+            a.author.name ?? a.author.email,
             b.author.name ?? b.author.email,
-            "cs",
           ),
         ),
     [knownAuthors, monthAuthors, filters.authorIds],
   );
 
-  // Text z pole Hledat v hlavičce (UX2-2), kombinuje se s filtrem grafu.
+  // Pole Hledat je v hlavičce stránky, hledání se kombinuje s filtrem grafu.
   const { query } = useTransactionSearch();
 
   const filteredGroups = useMemo(
@@ -189,7 +179,7 @@ export default function TransactionsView({
     [groups, filters, query],
   );
 
-  // Vklady a výběry v měsíci – jen pak přepínač nabídne Spoření (SAV-4).
+  // Spoření přepínač nabídne, jen když jsou v měsíci vklady nebo výběry.
   const hasSavings = allItems.some((item) => item.categoryId === null);
 
   const shownCount = filteredGroups.reduce(
@@ -219,7 +209,7 @@ export default function TransactionsView({
   const changeType = (type: ChartType) => {
     setChartType(type);
 
-    // Vybrané kategorie a cíle patří k předchozímu typu, proto se zruší.
+    // Vybrané kategorie a cíle patří k předchozímu typu.
     setFilters((current) => ({ ...current, categoryIds: [], goalIds: [] }));
   };
 
@@ -239,7 +229,7 @@ export default function TransactionsView({
 
   if (allItems.length === 0) {
     return (
-      <TransactionsInteractivity
+      <EditableTransactionList
         groups={groups}
         formOptions={formOptions}
         walletId={walletId}
@@ -263,10 +253,6 @@ export default function TransactionsView({
         }
         onLegendClick={handleLegendClick}
         tags={tagOptions}
-        /*
-         * Štítek nebo člen může zúžit legendu – vybraná kategorie či cíl,
-         * který z ní zmizí, se zároveň odznačí.
-         */
         onToggleTag={(id) =>
           setFilters((current) =>
             pruneHiddenSelection(allItems, {
@@ -293,7 +279,7 @@ export default function TransactionsView({
         searchParams={searchParams}
       />
 
-      <TransactionsInteractivity
+      <EditableTransactionList
         groups={filteredGroups}
         formOptions={formOptions}
         walletId={walletId}
@@ -324,9 +310,8 @@ const TYPE_LABEL: Record<ChartType, string> = {
 };
 
 /**
- * Data grafu podle typu (15. 12. 2026): u výdajů a příjmů podle
- * kategorií, u spoření podle cílů. `items` už jsou zúžené štítky
- * a členy.
+ * Sestaví data grafu: u výdajů a příjmů podle kategorií, u spoření
+ * podle cílů. `items` už jsou zúžené štítky a členy.
  */
 function buildChart(
   items: TransactionItem[],

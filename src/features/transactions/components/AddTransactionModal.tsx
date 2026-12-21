@@ -1,51 +1,49 @@
 "use client";
 
-import { useId, useMemo, useState, type FormEvent } from "react";
-
-import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
-
-import type {
-  AddTransactionFormOptions,
-  TransactionCategoryOption,
-  CategorizedTransactionItem,
-  TransactionType,
-} from "../types";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
+import { Button } from "@/components/ui/Button";
+import Calendar from "@/components/ui/Calendar";
+import { Field } from "@/components/ui/Field";
 import {
   FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
   FIELD_VALUE_CLASS,
 } from "@/components/ui/form/field-control";
-import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
-import MoneyInput from "@/components/ui/form/MoneyInput";
-import TextArea from "@/components/ui/form/TextArea";
-import Calendar from "@/components/ui/Calendar";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
+import TextArea from "@/components/ui/form/TextArea";
+import InlineAlert from "@/components/ui/InlineAlert";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import Switch from "@/components/ui/Switch";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
+import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import TagOptionList from "@/features/tags/components/TagOptionList";
-import SegmentedControl from "@/components/ui/SegmentedControl";
-import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
-import Switch from "@/components/ui/Switch";
-
 import {
-  INVALID_AMOUNT_MESSAGE,
   formatAmountInput,
+  INVALID_AMOUNT_MESSAGE,
   parseAmountInput,
 } from "@/lib/amount";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
+import { cn } from "@/lib/utils";
 
 import { createTransaction, updateTransaction } from "../actions";
-import { budgetTracksCategory } from "@/features/budgets/budget-spending";
-
-import InlineAlert from "@/components/ui/InlineAlert";
-import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { NOTE_MAX_LENGTH } from "../constants";
+import { findEligibleBudgets } from "../eligible-budgets";
+import type {
+  AddTransactionFormOptions,
+  CategorizedTransactionItem,
+  TransactionCategoryOption,
+  TransactionType,
+} from "../types";
 
 interface TransactionFormErrors {
   amount?: string;
@@ -63,11 +61,15 @@ interface AddTransactionModalProps {
   walletId: string;
   // Jen příjem nebo výdaj; vklad a výběr mají okno pohybu spoření.
   transactionToEdit?: CategorizedTransactionItem | null;
-
-  // Smazat v patičce okna úpravy (rozhodnutí 27).
   onDelete?: () => void;
 }
 
+/**
+ * Vykreslí okno nové transakce, nebo úpravy příjmu či výdaje.
+ *
+ * Kategorie, štítky a datum se vybírají v dílčích pohledech okna. Výdaj
+ * navíc ukáže rozpočty, do kterých se započítá, s vypínačem pro výjimku.
+ */
 export default function AddTransactionModal({
   isOpen,
   onClose,
@@ -77,37 +79,28 @@ export default function AddTransactionModal({
   onDelete,
 }: AddTransactionModalProps) {
   const formId = useId();
-  // Kategorie a štítky ve vlastních dílčích pohledech (rozhodnutí 25).
   const subView = useSubView<"category" | "tags" | "date">();
 
   const [transactionType, setTransactionType] = useState<TransactionType>(
     () => transactionToEdit?.type ?? "expense",
   );
-
   const [amount, setAmount] = useState(() =>
     transactionToEdit ? formatAmountInput(transactionToEdit.rawAmount) : "",
   );
-
   const [categoryId, setCategoryId] = useState(
     () => transactionToEdit?.categoryId ?? "",
   );
-
   const [note, setNote] = useState(() => transactionToEdit?.note ?? "");
-
   const [transactionDate, setTransactionDate] = useState<string>(
     () => transactionToEdit?.date ?? localDateToDateOnly(new Date()),
   );
-
   const [selectedTags, setSelectedTags] = useState<string[]>(() => [
     ...(transactionToEdit?.tagIds ?? []),
   ]);
-
   const [excludedBudgetIds, setExcludedBudgetIds] = useState<string[]>(() => [
     ...(transactionToEdit?.excludedBudgetIds ?? []),
   ]);
-
   const [isPending, setIsPending] = useState(false);
-
   const [errors, setErrors] = useState<TransactionFormErrors>({});
 
   const clearFieldError = (field: TransactionField) => {
@@ -120,31 +113,24 @@ export default function AddTransactionModal({
     });
   };
 
+  // Archivovanou kategorii ukážeme, jen když ji upravovaná transakce má.
   const currentArchivedCategory =
     useMemo<TransactionCategoryOption | null>(() => {
-      if (!transactionToEdit) {
-        return null;
-      }
-
-      const isStillActive = options.categories.some(
-        (category) => category.value === transactionToEdit.categoryId,
-      );
-
-      if (isStillActive) {
+      if (
+        !transactionToEdit ||
+        options.categories.some(
+          (category) => category.value === transactionToEdit.categoryId,
+        )
+      ) {
         return null;
       }
 
       return {
         value: transactionToEdit.categoryId,
-
         label: transactionToEdit.category,
-
         type: transactionToEdit.type,
-
         icon: transactionToEdit.icon,
-
         color: transactionToEdit.categoryColor,
-
         archived: true,
       };
     }, [options.categories, transactionToEdit]);
@@ -154,14 +140,7 @@ export default function AddTransactionModal({
       (category) => category.type === transactionType,
     );
 
-    /*
-     * Archivovanou kategorii vložíme
-     * pouze tehdy, když je právě současnou
-     * hodnotou editované transakce.
-     *
-     * Jakmile uživatel zvolí jinou kategorii,
-     * archivovaná možnost ze seznamu zmizí.
-     */
+    // Jakmile uživatel zvolí jinou kategorii, archivovaná ze seznamu zmizí.
     if (
       currentArchivedCategory &&
       currentArchivedCategory.type === transactionType &&
@@ -178,13 +157,11 @@ export default function AddTransactionModal({
     categoryId,
   ]);
 
-  const selectedCategory = useMemo(
-    () =>
-      availableCategories.find((category) => category.value === categoryId) ??
-      null,
-    [availableCategories, categoryId],
-  );
+  const selectedCategory =
+    availableCategories.find((category) => category.value === categoryId) ??
+    null;
 
+  // Archivovaný štítek jde jen odebrat, proto ho nabízíme jen vybraný.
   const visibleTags = useMemo(
     () =>
       options.tags.filter(
@@ -193,30 +170,34 @@ export default function AddTransactionModal({
     [options.tags, selectedTags],
   );
 
-  const selectedTagOptions = useMemo(
-    () => visibleTags.filter((tag) => selectedTags.includes(tag.id)),
-    [visibleTags, selectedTags],
+  const selectedTagOptions = visibleTags.filter((tag) =>
+    selectedTags.includes(tag.id),
   );
 
-  const transactionMonth = isDateOnlyString(transactionDate)
-    ? transactionDate.slice(0, 7)
-    : null;
+  const eligibleBudgets = useMemo(
+    () =>
+      findEligibleBudgets(options.budgets, {
+        type: transactionType,
+        date: transactionDate,
+        categoryId,
+      }),
+    [options.budgets, transactionType, transactionDate, categoryId],
+  );
 
   /*
-   * Rozpočet je způsobilý k automatickému zahrnutí, když odpovídá
-   * měsíci a sleduje kategorii (rozpočet bez kategorií sleduje všechny).
+   * Výjimku z rozpočtu necháme, jen když do něj transakce po změně data
+   * nebo kategorie pořád patří. Jinak by se přenesla k jinému rozpočtu.
    */
-  const eligibleBudgets = useMemo(() => {
-    if (transactionType !== "expense" || !transactionMonth || !categoryId) {
-      return [];
-    }
-
-    return options.budgets.filter(
-      (budget) =>
-        budget.month === transactionMonth &&
-        budgetTracksCategory(budget.categoryIds, categoryId),
+  const keepValidExclusions = (next: { date: string; categoryId: string }) => {
+    const validIds = new Set(
+      findEligibleBudgets(options.budgets, {
+        type: transactionType,
+        ...next,
+      }).map((budget) => budget.id),
     );
-  }, [options.budgets, transactionMonth, transactionType, categoryId]);
+
+    setExcludedBudgetIds((current) => current.filter((id) => validIds.has(id)));
+  };
 
   const changeTransactionType = (type: TransactionType) => {
     if (type === transactionType) {
@@ -224,87 +205,24 @@ export default function AddTransactionModal({
     }
 
     setErrors({});
-
     setTransactionType(type);
-
-    /*
-     * Kategorie předchozího typu už
-     * pro nový typ není platná.
-     */
+    // Kategorie a výjimky z rozpočtů patří k předchozímu typu.
     setCategoryId("");
-
-    /*
-     * Po změně typu už předchozí výjimky
-     * nemusejí odpovídat automatickým pravidlům.
-     */
     setExcludedBudgetIds([]);
   };
 
-  const changeTransactionDate = (value: string) => {
+  const pickDate = (value: string) => {
     clearFieldError("date");
-
     setTransactionDate(value);
-
-    if (
-      transactionType !== "expense" ||
-      !isDateOnlyString(value) ||
-      !categoryId
-    ) {
-      setExcludedBudgetIds([]);
-      return;
-    }
-
-    const month = value.slice(0, 7);
-
-    const validBudgetIds = new Set(
-      options.budgets
-        .filter(
-          (budget) =>
-            budget.month === month &&
-            budgetTracksCategory(budget.categoryIds, categoryId),
-        )
-        .map((budget) => budget.id),
-    );
-
-    /*
-     * Ponecháme pouze výjimky, které jsou
-     * stále platné pro nové datum.
-     */
-    setExcludedBudgetIds((current) =>
-      current.filter((budgetId) => validBudgetIds.has(budgetId)),
-    );
+    keepValidExclusions({ date: value, categoryId });
+    subView.back();
   };
 
-  const changeCategory = (value: string) => {
+  const pickCategory = (value: string) => {
     clearFieldError("category");
-
     setCategoryId(value);
-
-    if (transactionType !== "expense" || !isDateOnlyString(transactionDate)) {
-      setExcludedBudgetIds([]);
-      return;
-    }
-
-    const month = transactionDate.slice(0, 7);
-
-    const validBudgetIds = new Set(
-      options.budgets
-        .filter(
-          (budget) =>
-            budget.month === month &&
-            budgetTracksCategory(budget.categoryIds, value),
-        )
-        .map((budget) => budget.id),
-    );
-
-    /*
-     * Výjimka rozpočtu se nesmí přenést
-     * ke kategorii, pro kterou rozpočet
-     * automaticky neplatí.
-     */
-    setExcludedBudgetIds((current) =>
-      current.filter((budgetId) => validBudgetIds.has(budgetId)),
-    );
+    keepValidExclusions({ date: transactionDate, categoryId: value });
+    subView.back();
   };
 
   const toggleBudgetVisibility = (budgetId: string) => {
@@ -329,21 +247,7 @@ export default function AddTransactionModal({
     }
   };
 
-  // Den v kalendáři – po výběru se okno vrátí do formuláře.
-  const pickDate = (value: string) => {
-    changeTransactionDate(value);
-
-    subView.back();
-  };
-
-  // Kategorie je jedna – po výběru se okno samo vrátí do formuláře.
-  const pickCategory = (value: string) => {
-    changeCategory(value);
-
-    subView.back();
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -351,7 +255,6 @@ export default function AddTransactionModal({
     }
 
     const numericAmount = parseAmountInput(amount);
-
     const nextErrors: TransactionFormErrors = {};
 
     if (numericAmount === null) {
@@ -368,7 +271,7 @@ export default function AddTransactionModal({
       nextErrors.date = "Vyber platné datum.";
     }
 
-    if (Object.keys(nextErrors).length > 0) {
+    if (numericAmount === null || Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
 
       const firstInvalidField = nextErrors.amount
@@ -384,24 +287,10 @@ export default function AddTransactionModal({
       return;
     }
 
-    // Částka už prošla kontrolou výše; podmínka je jen pro TypeScript.
-    if (numericAmount === null) {
-      return;
-    }
-
     setErrors({});
     setIsPending(true);
 
-    const eligibleBudgetIdSet = new Set(
-      eligibleBudgets.map((budget) => budget.id),
-    );
-
-    const validExcludedBudgetIds =
-      transactionType === "expense"
-        ? excludedBudgetIds.filter((budgetId) =>
-            eligibleBudgetIdSet.has(budgetId),
-          )
-        : [];
+    const eligibleIds = new Set(eligibleBudgets.map((budget) => budget.id));
 
     const payload = {
       amount: numericAmount,
@@ -410,22 +299,25 @@ export default function AddTransactionModal({
       note: note.trim(),
       date: transactionDate,
       tagIds: selectedTags,
-      excludedBudgetIds: validExcludedBudgetIds,
+      excludedBudgetIds: excludedBudgetIds.filter((id) => eligibleIds.has(id)),
     };
 
-    const result = transactionToEdit
-      ? await updateTransaction(walletId, transactionToEdit.id, payload)
-      : await createTransaction(walletId, payload);
+    try {
+      const result = transactionToEdit
+        ? await updateTransaction(walletId, transactionToEdit.id, payload)
+        : await createTransaction(walletId, payload);
 
-    setIsPending(false);
+      if (!result.ok) {
+        setErrors({ form: result.error });
+        return;
+      }
 
-    if (!result.ok) {
-      setErrors({ form: result.error });
-
-      return;
+      onClose();
+    } catch {
+      setErrors({ form: CONNECTION_ERROR_MESSAGE });
+    } finally {
+      setIsPending(false);
     }
-
-    onClose();
   };
 
   const handleClose = () => {
@@ -437,7 +329,6 @@ export default function AddTransactionModal({
     onClose();
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({
     transactionType,
     amount,
@@ -475,7 +366,7 @@ export default function AddTransactionModal({
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře transakce"
       backButtonRef={subView.backButtonRef}
-      // Datum těsně pod nadpisem místo samostatného pole (MOD1b).
+      // Datum těsně pod nadpisem šetří místo samostatného pole.
       subtitle={
         subView.isForm && (
           <HeaderDatePicker
@@ -500,10 +391,6 @@ export default function AddTransactionModal({
         )
       }
       footer={
-        /*
-         * Různé key zajistí, že React tlačítka nezamění. Bez nich by
-         * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
-         */
         subView.isForm ? (
           <Button
             key="submit"
@@ -537,10 +424,7 @@ export default function AddTransactionModal({
           id={formId}
           noValidate
           onSubmit={handleSubmit}
-          className="
-      flex min-w-0 w-full
-      flex-col gap-6
-    "
+          className="flex w-full min-w-0 flex-col gap-6"
         >
           {errors.form && (
             <InlineAlert tone="danger" title="Transakci se nepodařilo uložit">
@@ -562,7 +446,6 @@ export default function AddTransactionModal({
             />
           </Field>
 
-          {/* Kategorie a štítky vedle sebe, každý s vlastním výběrem. */}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Kategorie"
@@ -609,7 +492,7 @@ export default function AddTransactionModal({
               </p>
             )}
 
-          {transactionType === "expense" && eligibleBudgets.length > 0 && (
+          {eligibleBudgets.length > 0 && (
             <fieldset disabled={isPending} className="space-y-3">
               <legend className={FIELD_LABEL_CLASS}>
                 Zahrnutí do rozpočtů
@@ -621,39 +504,39 @@ export default function AddTransactionModal({
               </p>
 
               <div className="flex flex-col gap-2">
-                {eligibleBudgets.map((budget) => {
-                  const isIncluded = !excludedBudgetIds.includes(budget.id);
-
-                  return (
-                    // Řádek s vypínačem jako jinde v aplikaci (MOD1a).
-                    <div
-                      key={budget.id}
-                      className="flex min-h-16 items-center justify-between gap-4 rounded-surface bg-surface-subtle px-4 py-2"
+                {eligibleBudgets.map((budget) => (
+                  <div
+                    key={budget.id}
+                    className="flex min-h-16 items-center justify-between gap-4 rounded-surface bg-surface-subtle px-4 py-2"
+                  >
+                    <span
+                      id={`budget-include-${budget.id}`}
+                      className={FIELD_VALUE_CLASS}
                     >
-                      <span
-                        id={`budget-include-${budget.id}`}
-                        className={FIELD_VALUE_CLASS}
-                      >
-                        {budget.label}
-                      </span>
+                      {budget.label}
+                    </span>
 
-                      <Switch
-                        checked={isIncluded}
-                        onChange={() => toggleBudgetVisibility(budget.id)}
-                        ariaLabelledBy={`budget-include-${budget.id}`}
-                      />
-                    </div>
-                  );
-                })}
+                    <Switch
+                      checked={!excludedBudgetIds.includes(budget.id)}
+                      onChange={() => toggleBudgetVisibility(budget.id)}
+                      ariaLabelledBy={`budget-include-${budget.id}`}
+                    />
+                  </div>
+                ))}
               </div>
             </fieldset>
           )}
 
-          <Field label="Poznámka (volitelné)" htmlFor="note">
+          <Field
+            label="Poznámka (volitelné)"
+            htmlFor="note"
+            description={`${note.length}/${NOTE_MAX_LENGTH} znaků`}
+          >
             <TextArea
               disabled={isPending}
               value={note}
               onChange={(event) => setNote(event.target.value)}
+              maxLength={NOTE_MAX_LENGTH}
               rows={2}
               placeholder="Např. oběd s kolegy…"
             />

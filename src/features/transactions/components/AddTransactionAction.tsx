@@ -7,13 +7,12 @@ import { PageActionButton } from "@/components/ui/PageActions";
 
 import { getTransactionActions } from "../constants";
 import type { AddTransactionFormOptions } from "../types";
-
 import { useAddTransactionModal } from "./use-add-transaction-modal";
 
 /**
- * Tlačítko „Přidat transakci“ v řádku nadpisu (Přehled, Transakce)
- * s formulářem nové transakce. Na mobilu plovoucí „+“, které nabídne
- * i nahrání výpisu. Otevírání okna je ve `useAddTransactionModal`.
+ * Vykreslí tlačítko Přidat transakci do řádku nadpisu s oknem nové
+ * transakce. Na mobilu místo něj plovoucí „+“, které nabídne i nahrání
+ * výpisu.
  */
 export default function AddTransactionAction({
   walletId,

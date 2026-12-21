@@ -1,24 +1,21 @@
 import MonthDropdown from "@/components/ui/MonthDropdown";
-
-import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
-import TransactionsView from "@/features/transactions/components/TransactionsView";
+import TransactionsClientPage from "@/features/transactions/components/TransactionsClientPage";
+import TransactionsPageHeader from "@/features/transactions/components/TransactionsPageHeader";
 import {
   TransactionSearchField,
   TransactionSearchProvider,
 } from "@/features/transactions/components/TransactionSearch";
-
 import {
   IMPORT_CONFIRMED_QUERY_PARAM,
   IMPORT_CONFIRMED_QUERY_VALUE,
   TRANSACTIONS_CATEGORY_QUERY_PARAM,
 } from "@/features/transactions/constants";
 import { getTransactionsPageData } from "@/features/transactions/queries";
-
-import { resolveHistoryPeriod } from "@/lib/month-period";
+import OpeningBalancePrompt from "@/features/wallets/components/OpeningBalancePrompt";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
-import OpeningBalancePrompt from "@/features/wallets/components/OpeningBalancePrompt";
+import { resolveHistoryPeriod } from "@/lib/month-period";
 
 type TransactionsSearchParams = Record<string, string | string[] | undefined>;
 
@@ -29,7 +26,6 @@ function firstParam(value: string | string[] | undefined): string | null {
 
 interface TransactionsPageProps {
   params: Promise<{ walletId: string }>;
-
   searchParams: Promise<TransactionsSearchParams>;
 }
 
@@ -52,9 +48,8 @@ export default async function TransactionsPage({
   const { wallet, role } = await requireWalletAccess(walletId);
 
   /*
-   * Po potvrzení importu do peněženky bez počátečního zůstatku se
-   * nabídne jeho nastavení podle banky (WAL-1a) – jen vlastníkovi,
-   * počáteční zůstatek mění jen on (NEW-8).
+   * Po importu do peněženky bez počátečního zůstatku nabídneme jeho
+   * nastavení podle banky (jen vlastníkovi).
    */
   const offerOpeningBalance =
     role === "OWNER" &&
@@ -63,7 +58,7 @@ export default async function TransactionsPage({
     toNumber(wallet.openingBalance) === 0;
 
   return (
-    // Hledání sdílí pole v hlavičce a seznam pod ní (UX2-2).
+    // Hledání sdílí pole v hlavičce a seznam pod ní.
     <TransactionSearchProvider>
       <div className="relative">
         <div className="flex w-full flex-col">
@@ -87,7 +82,7 @@ export default async function TransactionsPage({
             }
           />
 
-          <TransactionsView
+          <TransactionsClientPage
             groups={data.groups}
             formOptions={data.formOptions}
             walletId={walletId}

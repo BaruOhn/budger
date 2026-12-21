@@ -1,23 +1,6 @@
-import {
-  isWalletShared,
-  RECORD_AUTHOR_SELECT,
-  toRecordAuthor,
-} from "@/lib/record-author";
 import { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/prisma";
-import { toNumber } from "@/lib/decimal";
-
-import { requireWalletAccess } from "@/lib/auth-utils";
-
-import { utcDateToDateOnly } from "@/lib/date-only";
-
-import { capitalizeFirstLetter } from "@/lib/formatters";
-
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
-
-import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/month-period";
-
 import {
   getTrailingMonthKeys,
   getTrendEndMonth,
@@ -25,7 +8,23 @@ import {
   shiftMonthKey,
   TREND_MAX_MONTHS,
 } from "@/features/dashboard/trend";
-
+import {
+  SAVINGS_MOVEMENT_COLOR,
+  SAVINGS_MOVEMENT_ICON,
+  savingsMovementSubtitle,
+} from "@/features/savings/savings-display";
+import { requireWalletAccess } from "@/lib/auth-utils";
+import { sortByCzechName } from "@/lib/czech-sort";
+import { utcDateToDateOnly } from "@/lib/date-only";
+import { toNumber } from "@/lib/decimal";
+import { capitalizeFirstLetter } from "@/lib/formatters";
+import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/month-period";
+import { prisma } from "@/lib/prisma";
+import {
+  isWalletShared,
+  RECORD_AUTHOR_SELECT,
+  toRecordAuthor,
+} from "@/lib/record-author";
 import {
   addsToWallet,
   hasCategory,
@@ -33,72 +32,56 @@ import {
 } from "@/lib/transaction-type";
 
 import {
-  SAVINGS_MOVEMENT_COLOR,
-  SAVINGS_MOVEMENT_ICON,
-  savingsMovementSubtitle,
-} from "@/features/savings/savings-display";
-
-import {
   buildCategoryTrend,
   type CategoryTrend,
   type CategoryTrendInput,
 } from "./category-trend";
-
+import { getAddTransactionFormOptions } from "./get-add-transaction-form-options";
 import type {
   TransactionGroup,
   TransactionItem,
   TransactionsPageData,
 } from "./types";
-import { getAddTransactionFormOptions } from "./get-add-transaction-form-options";
 
-interface GetTransactionsPageDataInput {
-  walletId: string;
+const DAY_LABEL_FORMAT = new Intl.DateTimeFormat("cs-CZ", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-  /**
-   * Query potřebuje pouze databázové
-   * hranice vybraného měsíce.
-   *
-   * Nezávisí na hodnotách pickeru.
-   */
-  period: Pick<HistoryPeriod, "start" | "endExclusive">;
-}
-
+/**
+ * Načte transakce vybraného měsíce seskupené po dnech a možnosti okna
+ * transakce.
+ *
+ * Souhrn a součty podle kategorií počítá až prohlížeč z vyfiltrovaných
+ * transakcí, aby filtrování nepotřebovalo další dotazy.
+ */
 export async function getTransactionsPageData({
   walletId,
   period,
-}: GetTransactionsPageDataInput): Promise<TransactionsPageData> {
+}: {
+  walletId: string;
+  period: Pick<HistoryPeriod, "start" | "endExclusive">;
+}): Promise<TransactionsPageData> {
   await requireWalletAccess(walletId);
 
   const [transactionsDb, formOptions, isShared] = await Promise.all([
     prisma.transaction.findMany({
-      where: {
-        walletId,
-
-        date: {
-          gte: period.start,
-
-          lt: period.endExclusive,
-        },
-      },
-
+      where: { walletId, date: { gte: period.start, lt: period.endExclusive } },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-
       include: {
         category: true,
         tags: true,
-
         budgetExclusions: { select: { budgetId: true } },
-
         savingsGoal: {
           select: { id: true, name: true, color: true, deletedAt: true },
         },
-
         createdBy: RECORD_AUTHOR_SELECT,
       },
     }),
-
     getAddTransactionFormOptions(walletId),
-
     isWalletShared(walletId),
   ]);
 
@@ -106,21 +89,11 @@ export async function getTransactionsPageData({
 
   transactionsDb.forEach((transaction) => {
     const type = parseTransactionKind(transaction.type);
-
     const dateString = utcDateToDateOnly(transaction.date);
-
-    const rawDateLabel = new Intl.DateTimeFormat("cs-CZ", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(transaction.date);
-
-    const dateLabel = capitalizeFirstLetter(rawDateLabel);
-
+    const dateLabel = capitalizeFirstLetter(
+      DAY_LABEL_FORMAT.format(transaction.date),
+    );
     const rawAmount = toNumber(transaction.amount);
-
     const displayAmount = addsToWallet(type)
       ? Math.abs(rawAmount)
       : -Math.abs(rawAmount);
@@ -129,16 +102,18 @@ export async function getTransactionsPageData({
       id: transaction.id,
       amount: displayAmount,
       rawAmount,
-
       note: transaction.note || "",
       date: dateString,
       tagIds: transaction.tags.map((tag) => tag.id),
-
-      // Štítky v řádku podle názvu (stejně jako ve výběru štítků).
-      tags: transaction.tags
-        .map((tag) => ({ id: tag.id, label: tag.name, color: tag.color }))
-        .sort((a, b) => a.label.localeCompare(b.label, "cs")),
-
+      // Stejné pořadí jako ve výběru štítků.
+      tags: sortByCzechName(
+        transaction.tags.map((tag) => ({
+          id: tag.id,
+          label: tag.name,
+          color: tag.color,
+        })),
+        (tag) => tag.label,
+      ),
       excludedBudgetIds: transaction.budgetExclusions.map(
         (exclusion) => exclusion.budgetId,
       ),
@@ -149,17 +124,15 @@ export async function getTransactionsPageData({
     let item: TransactionItem;
 
     if (type === "deposit" || type === "withdrawal") {
-      // Vklad a výběr nemají kategorii; jmenují se podle cíle spoření.
+      // Vklad a výběr nemají kategorii, jmenují se podle cíle spoření.
       const goalName = transaction.savingsGoal?.name ?? "";
-
       const goalDeleted = Boolean(transaction.savingsGoal?.deletedAt);
 
       item = {
         ...common,
         type,
         title: transaction.note || goalName,
-
-        // Pod nadpisem vždy i cíl (SAV-4).
+        // Cíl je pod nadpisem vždy, i když nadpisem je poznámka.
         category: savingsMovementSubtitle({
           type,
           goalName,
@@ -181,7 +154,6 @@ export async function getTransactionsPageData({
         ...common,
         type,
         title: transaction.note || transaction.category.name,
-
         category: transaction.category.name,
         categoryId: transaction.categoryId,
         categoryColor: transaction.category.color,
@@ -198,36 +170,23 @@ export async function getTransactionsPageData({
 
     if (existingGroup) {
       existingGroup.items.push(item);
-
       return;
     }
 
     groupsMap.set(dateString, { id: dateString, dateLabel, items: [item] });
   });
 
-  /*
-   * Souhrn a součty podle kategorií se počítají v prohlížeči
-   * z vyfiltrovaných transakcí (viz filter-transactions.ts).
-   */
-  return {
-    groups: Array.from(groupsMap.values()),
-
-    formOptions,
-  };
+  return { groups: Array.from(groupsMap.values()), formOptions };
 }
 
 /**
- * Útrata (nebo příjmy) vybraných kategorií po měsících pro graf
- * na stránce Transakce (rozhodnutí 18). Období je 12 měsíců končících
- * aktuálním měsícem jako graf vývoje na Přehledu – při přepnutí
- * měsíce se osa nemění, jen zvýraznění; u měsíce staršího než 12
- * měsíců končí jím (H4).
+ * Načte výdaje nebo příjmy vybraných kategorií po měsících pro graf
+ * na stránce Transakce.
  *
- * Vybrané štítky zúží součty stejně jako seznam: transakce musí mít
- * aspoň jeden z nich. Sčítá databáze; hodnoty jdou do dotazu jako
- * parametry (${…} v $queryRaw), takže nehrozí SQL injection.
- * Podmínka na peněženku platí pro transakce i kategorie, cizí ID
- * proto nic nevrátí.
+ * Období je 12 měsíců končících aktuálním měsícem jako graf vývoje na
+ * Přehledu, takže se osa při přepnutí měsíce nemění. U měsíce staršího
+ * než 12 měsíců graf končí jím. Vybrané štítky zúží součty stejně jako
+ * seznam. 
  */
 export async function getCategoryTrend(
   walletId: string,
@@ -235,7 +194,7 @@ export async function getCategoryTrend(
 ): Promise<CategoryTrend> {
   const currentMonth = resolveHistoryPeriod(undefined).key;
 
-  // Neplatný měsíc vede na aktuální; starší měsíc ukončí graf (H4).
+  // Neplatný měsíc vede na aktuální.
   const endMonth = getTrendEndMonth(
     resolveHistoryPeriod(input.endMonth).key,
     currentMonth,
@@ -252,6 +211,7 @@ export async function getCategoryTrend(
       : Prisma.empty;
 
   const [rows, categories] = await Promise.all([
+    // Hodnoty v ${…} jdou do databáze jako parametry, ne jako text SQL.
     prisma.$queryRaw<
       { month: string; categoryId: string; amount: Prisma.Decimal }[]
     >`

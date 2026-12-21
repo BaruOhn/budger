@@ -29,7 +29,10 @@ export const TRANSACTIONS_CATEGORY_QUERY_PARAM = "category";
 
 /*
  * Parametr adresy po potvrzení importu: Transakce podle něj nabídnou
- * nastavení počátečního zůstatku podle banky (WAL-1a).
+ * nastavení počátečního zůstatku podle banky.
  */
 export const IMPORT_CONFIRMED_QUERY_PARAM = "import";
 export const IMPORT_CONFIRMED_QUERY_VALUE = "hotovo";
+
+// Delší text patří spíš do názvu kategorie nebo štítku než do poznámky.
+export const NOTE_MAX_LENGTH = 500;

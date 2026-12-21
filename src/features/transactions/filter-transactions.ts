@@ -16,30 +16,20 @@ import type {
  */
 
 /*
- * Typ v přepínači nad grafem (15. 12. 2026): výdaje, příjmy, nebo
- * spoření (vklady a výběry podle cílů). Mění jen graf – seznam ukazuje
- * celý měsíc, dokud uživatel nevybere kategorii, cíl nebo štítek.
+ * Typ v přepínači nad grafem mění jen graf. Seznam ukazuje celý měsíc,
+ * dokud uživatel nevybere kategorii, cíl nebo štítek.
  */
 export type ChartType = TransactionType | "savings";
 
 export interface TransactionFilters {
-  // Kategorie – vybírají se v grafu výdajů nebo příjmů.
   categoryIds: string[];
-
-  // Cíle spoření – vybírají se v grafu Spoření (vklady a výběry kategorii nemají).
+  // Vklady a výběry kategorii nemají, v grafu Spoření se vybírají cíle.
   goalIds: string[];
-
   tagIds: string[];
-
-  /*
-   * Členové sdílené peněženky (NEW-8 S6) podle autora záznamu (kdo
-   * transakci přidal – úpravy na tom nic nemění). Vlastní skupina:
-   * „Olga nebo Marek“ a zároveň kategorie a štítky.
-   */
+  // Podle toho, kdo transakci přidal; pozdější úpravy na tom nic nemění.
   authorIds: string[];
 }
 
-// Patří transakce do grafu daného typu? Vklad a výběr jsou jediné pohyby bez kategorie.
 export function matchesType(item: TransactionItem, type: ChartType): boolean {
   return type === "savings" ? item.categoryId === null : item.type === type;
 }

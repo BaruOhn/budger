@@ -6,10 +6,9 @@ import SearchField from "@/components/ui/SearchField";
 import { cn } from "@/lib/utils";
 
 /*
- * Hledání v Transakcích (UX2-2). Pole stojí v hlavičce stránky vedle
- * záložek Pohyby / Pravidelné platby, výsledky filtruje seznam pod ní –
- * obě části sdílí text přes kontext. Stránka je obalí poskytovatelem,
- * takže hledání zůstane zachované i při přepnutí měsíce.
+ * Pole stojí v hlavičce stránky, seznam pod ní, proto text sdílíme přes
+ * kontext. Poskytovatel obaluje celou stránku, takže hledání zůstane
+ * zachované i při přepnutí měsíce.
  */
 
 interface TransactionSearchContextValue {
