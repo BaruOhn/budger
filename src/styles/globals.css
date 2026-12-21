@@ -1,11 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Sbalený sidebar (FE-1, rozhodnutí 32): `sidebar-compact:` platí, když je
- * menu ručně sbalené (`data-sidebar="collapsed"`), nebo na tabletu
- * (768–1023 px), kde je sbalené automaticky (`data-sidebar="auto"`).
- * Řeší to CSS, ne JavaScript: server šířku obrazovky nezná a menu by
- * po načtení stránky na tabletu poskočilo.
+ * Varianta `sidebar-compact:` platí pro ručně sbalené menu a tablet
+ * (768–1023 px), kde se menu sbalí samo. 
  */
 @custom-variant sidebar-compact {
   &:where([data-sidebar="collapsed"], [data-sidebar="collapsed"] *) {
@@ -20,11 +17,9 @@
 }
 
 /*
- * Zaoblení a stíny (designový systém, 19. 12. 2026). Jména říkají, kam
- * hodnota patří. `initial` ruší výchozí stupnici Tailwindu – třídy jako
- * `rounded-3xl` nebo `shadow-lg` neexistují, takže nejde omylem použít
- * hodnotu mimo systém. Nové jméno je potřeba přidat i do `cn()`
- * (`lib/utils.ts`), aby správně řešilo přebíjení tříd.
+ * `initial` ruší výchozí stupnici Tailwindu, aby nešlo omylem použít
+ * hodnotu mimo designový systém (`rounded-3xl`, `shadow-lg`). Nové jméno
+ * musíme přidat i do `cn()` v `lib/utils.ts`.
  */
 @theme {
   --radius-*: initial;
@@ -48,15 +43,15 @@
 
   --shadow-*: initial;
 
-  /* 1. Zvolená volba přepínače a menu – sotva nad plochou. */
+  /* Zvolená volba přepínače a menu – sotva nad plochou. */
   --shadow-raised:
     0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 
-  /* 2. Hlavní tlačítko, plovoucí „+“ a připnutá lišta – nad obsahem. */
+  /* Hlavní tlačítko, plovoucí „+“ a připnutá lišta – nad obsahem. */
   --shadow-floating:
     0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 
-  /* 3. Okna a nabídky – nad celou stránkou. */
+  /* Okna a nabídky – nad celou stránkou. */
   --shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 
   /* Spodní lišta na mobilu: stejný smysl jako 2, ale stín míří nahoru. */
@@ -64,11 +59,9 @@
 }
 
 /*
- * Seznam nebo karta, která sahá k pravému okraji stránky: zaoblená jen
- * vlevo. Na velkém monitoru, kde obsah končí před okrajem (`AppShell`),
- * se zaoblí i vpravo. Na mobilu je to běžná karta odsazená z obou stran
- * (19. 12. 2026) – plátno pod hlavičkou má tam zaoblené oba rohy a karta
- * přes pravý okraj se s ním bila.
+ * Seznam sahající k pravému okraji je zaoblený jen vlevo. Na velkém
+ * monitoru, kde obsah končí před okrajem, se zaoblí i vpravo. Na mobilu
+ * je to běžná karta.
  */
 @utility rounded-bleed {
   border-top-left-radius: var(--radius-surface);
@@ -86,12 +79,11 @@
 }
 
 /*
- * Class-based dark mode:
- * <html class="dark">
+ * Z tokenů vytvoří Tailwind třídy (`bg-surface`…). Hodnoty jsou níže:
+ * pro světlý motiv v `:root`, pro tmavý ve třídě `.dark` na <html>.
  */
-
 @theme inline {
-  /* Neutral surfaces */
+  /* Plochy */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
@@ -109,35 +101,33 @@
   --color-foreground-disabled: var(--foreground-disabled);
   --color-foreground-inverse: var(--foreground-inverse);
 
-  /* Brand */
+  /* Hlavní fialová */
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-foreground: var(--primary-foreground);
 
   /*
-   * Fialový text a ikony (`text-primary`) mají vlastní odstín, oddělený od
-   * výplní (`bg-primary`): Tailwind u tříd `text-*` čte `--text-color-*`
-   * přednostně před `--color-*`. Třídy v komponentách zůstávají stejné.
+   * Fialový text potřebuje v tmavém motivu světlejší odstín než výplň.
    */
   --text-color-primary: var(--primary-text);
   --text-color-primary-hover: var(--primary-text-hover);
 
-  /* Secondary */
+  /* Doplňková fialová */
   --color-secondary-subtle: var(--secondary-subtle);
   --color-brand-backdrop: var(--brand-backdrop);
   --color-avatar: var(--avatar);
   --color-avatar-foreground: var(--avatar-foreground);
 
-  /* Accent */
+  /* Akcent */
   --color-accent: var(--accent);
 
-  /* Structure and focus */
+  /* Okraje a zaměření */
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-focus-ring: var(--focus-ring);
 
-  /* Feedback */
+  /* Stavy: informace, úspěch, varování, chyba */
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
 
@@ -172,11 +162,11 @@
   --color-card-attention-hover: var(--card-attention-hover);
 }
 
-/* Light theme */
+/* Světlý motiv */
 :root {
   color-scheme: light;
 
-  /* Neutral surfaces */
+  /* Plochy */
   --background: #ffffff;
   --surface: #f7f7fc;
   /*
@@ -187,17 +177,15 @@
   --surface-hover: #ebeaff;
   --surface-active: #e2e1ed;
   /*
-   * Vyskakovací plocha nad plochou se stejným podkladem (nabídka nad
-   * sidebarem, 15. 12. 2026): ve světlém motivu ji odliší stín, ve
-   * tmavém je o stupeň světlejší – stín tam skoro není vidět.
+   * Nabídka nad plochou se stejným podkladem: ve světlém motivu ji odliší
+   * stín, v tmavém je o stupeň světlejší, protože stín tam není vidět.
    */
   --surface-raised: var(--surface);
   /* Řádek nabídky při najetí – na vyvýšené ploše musí být vidět. */
   --surface-raised-hover: var(--surface-hover);
   /*
-   * Odznak na kartě při najetí: karta dostane `surface-hover` (stejná
-   * barva jako `primary-subtle`), odznak proto o stupeň ztmavne
-   * (1,14 : 1 proti kartě). Fialový text je o stupeň tmavší (4,8 : 1).
+   * Karta při najetí dostane stejnou barvu jako odznak na ní, proto odznak
+   * o stupeň ztmavne (1,14 : 1) a jeho text také (4,8 : 1).
    */
   --badge-hover: #dddbf7;
   --badge-hover-primary: #5b5798;
@@ -209,7 +197,7 @@
   --foreground-disabled: #9a9cab;
   --foreground-inverse: #ffffff;
 
-  /* Brand */
+  /* Hlavní fialová */
   --primary: #6965a8;
   --primary-hover: #5b5798;
   --primary-subtle: #ebeaff;
@@ -217,35 +205,29 @@
   --primary-text: var(--primary);
   --primary-text-hover: var(--primary-hover);
 
-  /* Secondary */
+  /* Doplňková fialová */
   --secondary: #8d88c9;
   --secondary-subtle: #f1f0ff;
 
-  /*
-   * Skvrna za logem jezevce: ve světlém motivu výraznější než
-   * secondary-subtle, se kterým logo na světlém menu splývalo.
-   */
+  /* Skvrna za logem; se `secondary-subtle` */
   --brand-backdrop: #d6d3ef;
 
   /* Síla textury z ikonek financí (FinanceTexture). */
   --texture-opacity: 0.5;
 
-  /*
-   * Výchozí avatar (iniciály): ve světlém motivu skvrna jezevce,
-   * odlišná od zvýraznění při najetí (surface-hover). Text 4,4 : 1.
-   */
+  /* Výchozí avatar se nesmí plést se zvýrazněním při najetí. Text 4,4 : 1. */
   --avatar: var(--brand-backdrop);
   --avatar-foreground: var(--primary-hover);
 
-  /* Accent */
+  /* Akcent */
   --accent: #377e65;
 
-  /* Structure and focus */
+  /* Okraje a zaměření */
   --border: #d9d9e2;
   --border-strong: #adafbd;
   --focus-ring: #6965a8;
 
-  /* Feedback */
+  /* Stavy: informace, úspěch, varování, chyba */
   --info: #2f639d;
   --info-subtle: #e9f4ff;
 
@@ -256,9 +238,9 @@
   --warning-subtle: #ffe8cf;
 
   /*
-   * Řádek, který čeká na doplnění (import bez kategorie): jemnější
-   * než varování. Pole v něm je o stupeň sytější, aby se vrstvy
-   * (řádek, najetí, pole) navzájem odlišily.
+   * Řádek, který čeká na doplnění (import bez kategorie), je jemnější než
+   * varování. Pole v něm je o stupeň sytější, aby se řádek, najetí a pole
+   * navzájem odlišily.
    */
   --attention-subtle: #fff6e6;
   --attention-hover: #ffefd6;
@@ -269,36 +251,25 @@
   --attention-strong: #9a5b00;
   --attention-strong-foreground: #ffffff;
 
-  /*
-   * Vybraný řádek (kontrola importu): fialový podklad jako
-   * `--primary-subtle` a pole v něm o stupeň sytější, stejně jako
-   * u teplého řádku. Běžná pole by na fialové splynula.
-   */
+  /* Pole ve vybraném řádku importu jsou sytější, na fialové by splynula. */
   --selection-subtle: #ebeaff;
   --selection-field: #dcd9fb;
   --selection-field-hover: #d0ccf8;
 
   /*
-   * Pole v řádku na podkladu `--surface` (kontrola importu). Ve světlém
-   * motivu o stupeň tmavší než řádek, v tmavém o stupeň světlejší –
-   * tmavší pole v tmavém motivu působila jako propadlé díry (FE-27).
+   * Pole v řádku importu: v tmavém motivu světlejší než řádek, tmavší
+   * pole tam působila jako propadlé díry.
    */
   --row-field: #ececf4;
   --row-field-hover: #e2e1f3;
 
-  /*
-   * Zvolená volba přepínače uvnitř pole v řádku (− / + u částky):
-   * o stupeň světlejší než pole, jako `SegmentedControl` na formuláři.
-   */
+  /* Zvolená volba (− / +) uvnitř pole je světlejší, jako u `SegmentedControl`. */
   --row-field-active: #ffffff;
 
   --danger: #b13a3f;
   --danger-subtle: #ffe6e9;
 
-  /*
-   * Barevné karty podle významu (`Card tone`, 13. 12. 2026): ve světlém
-   * motivu jemné odstíny, v tmavém neutrální (viz `.dark`).
-   */
+  /* Barevné karty podle významu (`Card tone`); v tmavém motivu neutrální. */
   --card-primary: var(--primary-subtle);
   --card-success: var(--success-subtle);
   --card-danger: var(--danger-subtle);
@@ -329,11 +300,11 @@
   --card-attention-hover: var(--attention-hover);
 }
 
-/* Dark theme */
+/* Tmavý motiv */
 .dark {
   color-scheme: dark;
 
-  /* Neutral surfaces */
+  /* Plochy */
   --background: #242428;
   --surface: #303036;
   --surface-subtle: #29292f;
@@ -352,20 +323,19 @@
   --foreground-disabled: #777985;
   --foreground-inverse: #1f1f25;
 
-  /* Brand */
+  /* Hlavní fialová */
   --primary: #736eb2;
   --primary-hover: #6965a8;
   --primary-subtle: #34324b;
   --primary-foreground: #ffffff;
   /*
-   * Barva výplně je jako text na tmavé ploše málo čitelná (2,9 : 1),
-   * text proto světlejší odstín stejné fialové – na kartě i na fialovém
-   * podkladu přes 4,5 : 1 (20. 12. 2026). Při najetí ještě zesvětlí.
+   * Fialová výplně má jako text kontrast jen 2,9 : 1, text proto dostane
+   * světlejší odstín (přes 4,5 : 1 na kartě i na fialovém podkladu).
    */
   --primary-text: #a8a3ea;
   --primary-text-hover: #c5c1f5;
 
-  /* Secondary */
+  /* Doplňková fialová */
   --secondary: #b5b1e3;
   --secondary-subtle: #37354f;
   --brand-backdrop: #37354f;
@@ -373,22 +343,19 @@
   /* Na tmavém podkladu působí barevné ikonky výrazněji. */
   --texture-opacity: 0.32;
 
-  /*
-   * Skvrna jezevce by v tmavém motivu splývala se zvýrazněním při
-   * najetí, proto o stupeň světlejší fialová. Text 4,3 : 1.
-   */
+  /* Světlejší než skvrna jezevce, ta by splývala se zvýrazněním. Text 4,3 : 1. */
   --avatar: #4a4768;
   --avatar-foreground: var(--secondary);
 
-  /* Accent */
+  /* Akcent */
   --accent: #84dcc6;
 
-  /* Structure and focus */
+  /* Okraje a zaměření */
   --border: #4b4b55;
   --border-strong: #676876;
   --focus-ring: #b8b4f0;
 
-  /* Feedback */
+  /* Stavy: informace, úspěch, varování, chyba */
   --info: #8ec5ff;
   --info-subtle: #24384d;
 
@@ -398,16 +365,10 @@
   --warning: #ffd07f;
   --warning-subtle: #493821;
 
-  /*
-   * Tlumená teplá zlatavá místo oranžovohnědé warning-subtle; pole je
-   * jako ostatní pole v tmavém motivu tmavší než řádek.
-   */
+  /* Oranžovohnědá `warning-subtle` byla pro řádek čekající na doplnění moc výrazná. */
   --attention-subtle: #3a3529;
   --attention-hover: #433d2f;
-  /*
-   * Pole je světlejší než řádek a text tlumený: tmavé pole se sytou
-   * žlutou na sebe stahovalo moc pozornosti.
-   */
+  /* Tmavé pole se sytou žlutou na sebe stahovalo moc pozornosti. */
   --attention-field: #4d4637;
   --attention-field-hover: #575040;
 
@@ -425,11 +386,7 @@
   --danger: #ff8588;
   --danger-subtle: #4b292c;
 
-  /*
-   * Rozhodnuto 13. 12. 2026 (platí v celé aplikaci): tmavý motiv zůstává
-   * jednodušší – barevné podklady karet v něm nepůsobily dobře, karty
-   * jsou proto neutrální jako ostatní. Barvu nesou jen texty a ikony.
-   */
+  /* Barevné podklady karet v tmavém motivu nepůsobily dobře, barvu nesou jen texty. */
   --card-primary: var(--surface);
   --card-success: var(--surface);
   --card-danger: var(--surface);
@@ -443,10 +400,7 @@
 }
 
 @layer base {
-  /*
-   * Podklad vedlejšího tlačítka: na stránce barva stránky, v okně barva
-   * pole (`surface-subtle`) – podklad stránky byl na okně moc tmavý.
-   */
+  /* Vedlejší tlačítko v okně: barva stránky byla na okně moc tmavá. */
   :root {
     --button-secondary-bg: var(--background);
   }
@@ -464,9 +418,8 @@
   }
 
   /*
-   * Tailwind 4 tlačítkům nastavuje běžnou šipku kurzoru (jako prohlížeč).
-   * V aplikaci má ručičku každé aktivní tlačítko; třídy jako
-   * `cursor-not-allowed` nebo `cursor-wait` ji dál přebijí.
+   * Tailwind 4 nechává tlačítkům šipku kurzoru jako prohlížeč; v aplikaci
+   * má každé aktivní tlačítko ručičku. Třídy `cursor-*` ji dál přebijí.
    */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
@@ -474,19 +427,14 @@
   }
 
   body {
-    /* Tloušťka textu bez vlastního stylu (viz `typography.ts`). */
+    /* Text bez vlastního stylu má tloušťku souvislého textu (`typography.ts`). */
     @apply min-h-dvh bg-background text-foreground antialiased font-semibold;
 
     font-family: var(--font-nunito), sans-serif;
   }
 }
 
-/* Mascot animations */
-
-/*
- * Asistent přemýšlí: tečky za textem se postupně rozsvěcují („vlna“)
- * – klidnější než skákání teček.
- */
+/* Animace vypínáme při omezení pohybu v systému (`@media` na konci souboru). */
 @keyframes budger-thinking-dot {
   0%,
   70%,
@@ -501,13 +449,9 @@
   }
 }
 
-/* Authentication animations */
-
 /*
- * Úvodní stránka – text (podle bohnoutkova.com): slova nadpisu
- * vyjedou zespodu ze svého okna s lehkým natočením, každé o 70 ms
- * později (vlna); popis a tlačítka pak jemně vystoupají. Pořadí
- * určuje `--i`, začátek nadpisu `--base`.
+ * Slova nadpisu a pak popis s tlačítky vyjíždějí postupně. Pořadí prvku určuje `--i`, začátek
+ * nadpisu `--base`.
  */
 @keyframes budger-unmask {
   from {
@@ -525,10 +469,9 @@
 }
 
 /*
- * Úvodní stránka – Budger: vysunutí zpoza nadpisu (až po textu,
- * plynule bez přeskoku), občasné jemné zhoupnutí na pozdrav a malé
- * nadskočení při najetí myší. Pohyby jsou decentní, aby nerušily
- * text. Každý je na vlastní vrstvě, aby se navzájem nepřepisovaly.
+ * Jezevce na úvodní stránce vysuneme až po textu. Každý
+ * pohyb dáváme na vlastní prvek, protože animace `transform` na jednom
+ * prvku by se navzájem přepisovaly.
  */
 @keyframes budger-mascot-peek {
   from {
@@ -542,7 +485,6 @@
   }
 }
 
-/* Pozdrav: dlouho klid, pak pomalé mírné zhoupnutí kolem spodku těla. */
 @keyframes budger-mascot-greet {
   0%,
   72%,
@@ -576,7 +518,6 @@
 
 @layer utilities {
   .budger-mascot-peek {
-    /* Křivka „ease-out expo“: rychlý start, dlouhé měkké dojetí. */
     animation: budger-mascot-peek 1.2s 1s cubic-bezier(0.16, 1, 0.3, 1) both;
     will-change: transform, opacity;
   }
@@ -622,10 +563,8 @@
 }
 
 /*
- * Plátno přes hlavičku (`PageHeader`, mobil 14. 12. 2026, web
- * 15. 12. 2026): obsah stránky za okrajem plátna je ve vrstvě 2 – nad
- * plátnem (1) i nad připnutou hlavičkou (0), takže ji při posouvání
- * překryje.
+ * Obsah pod plátnem (`PageHeader`) dáváme nad plátno i nad připnutou
+ * hlavičku, aby ji při posouvání překryl.
  */
 [data-page-canvas] ~ * {
   position: relative;

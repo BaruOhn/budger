@@ -1,9 +1,7 @@
 import rawDefaultColors from "@/config/default-colors.json";
 
-/*
- * České názvy barev palety (MOD1c) – pro dlaždici „Barva“ a pro čtečky
- * ve výběru barvy (dřív „Vybrat barvu #6965A8“).
- */
+// Paleta v JSON má jen technické identifikátory, české názvy proto
+// doplňujeme zde (pro popisky v rozhraní a čtečky obrazovky).
 const COLOR_NAMES_BY_ID: Record<string, string> = {
   violet: "Fialová",
   lavender: "Levandulová",
@@ -30,7 +28,7 @@ const COLOR_NAMES_BY_VALUE = new Map(
   ]),
 );
 
-/** Název barvy z palety, u neznámé barvy obecné „Vlastní barva“. */
+/** Vrátí český název barvy z palety, u jiné barvy „Vlastní barva“. */
 export function getColorName(color: string): string {
   return COLOR_NAMES_BY_VALUE.get(color.toLowerCase()) ?? "Vlastní barva";
 }

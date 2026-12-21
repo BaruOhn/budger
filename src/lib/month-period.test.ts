@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ActionError } from "../action-result";
-import { requireHistoryPeriod, resolveHistoryPeriod } from "./period";
+import { ActionError } from "./action-result";
+import { requireHistoryPeriod, resolveHistoryPeriod } from "./month-period";
 
 // 10. prosince 2026 v poledne (Praha) – aktuální měsíc 2026-12.
 const NOW = new Date("2026-12-10T11:00:00Z");

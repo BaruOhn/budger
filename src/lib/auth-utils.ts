@@ -1,27 +1,19 @@
+import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { auth } from "@/auth";
-
-import { redirect } from "next/navigation";
-
+import { ensureUserRecurringTransactionsCurrent } from "@/features/recurring-transactions/ensure-user-recurring-transactions-current";
 import { prisma } from "@/lib/prisma";
 
-import { ensureUserRecurringTransactionsCurrent } from "@/features/recurring-transactions/ensure-user-recurring-transactions-current";
-
 /*
- * Všechny funkce jsou obalené Reactím cache(): při vykreslení jedné
- * stránky je volá layout, hlavička i dotaz stránky, ale skutečně
- * se provedou jen jednou. Paměť platí pouze pro jeden požadavek,
- * takže se data mezi uživateli ani požadavky nesdílí.
+ * Funkce obalujeme do `cache()`, protože je během jednoho požadavku volá
+ * layout, hlavička i dotazy stránky.
  *
- * Funkce get… / find… jen zjišťují a vrací null. Funkce require…
- * jsou pro stránky a server actions: místo null přesměrují. API routy
- * používají vlastní varianty z api-route.ts, které vrací HTTP chybu.
+ * Varianty require… přesměrují, proto je používáme jen pro stránky
+ * a server actions (API routy mají vlastní v `api-route.ts`).
  */
 
-/**
- * Vrátí ID přihlášeného uživatele, nebo null.
- */
+/** Vrátí ID přihlášeného uživatele, nebo null. */
 export const getCurrentUserId = cache(async (): Promise<string | null> => {
   const session = await auth();
 
@@ -29,10 +21,12 @@ export const getCurrentUserId = cache(async (): Promise<string | null> => {
 });
 
 /**
- * Vrátí peněženku, ke které má přihlášený uživatel přístup (je jejím
- * vlastníkem nebo členem, NEW-8), s jeho rolí a členstvím. Null, pokud
- * uživatel není přihlášen nebo peněženka neexistuje či k ní přístup
- * nemá. Před návratem zajistí aktuální pravidelné transakce.
+ * Vrátí peněženku přihlášeného uživatele a jeho roli v ní.
+ *
+ * Před návratem doplníme splatné pravidelné platby, aby stránka i akce
+ * pracovaly s aktuálním zůstatkem.
+ *
+ * @returns `null`, pokud uživatel není přihlášen nebo k peněžence nemá přístup.
  */
 export const findWalletAccess = cache(async (walletId: string) => {
   const userId = await getCurrentUserId();
@@ -41,11 +35,8 @@ export const findWalletAccess = cache(async (walletId: string) => {
     return null;
   }
 
-  /*
-   * Nejprve ověříme členství.
-   * Cizí uživatel nesmí přes libovolné walletId
-   * spouštět synchronizaci jiné peněženky.
-   */
+  // Členství ověřujeme před doplněním plateb, aby cizí ID peněženky
+  // nespustilo zápis do cizí peněženky.
   const membership = await prisma.walletMember.findUnique({
     where: { walletId_userId: { walletId, userId } },
     include: { wallet: true },
@@ -55,11 +46,6 @@ export const findWalletAccess = cache(async (walletId: string) => {
     return null;
   }
 
-  /*
-   * Funkce se dokončí před pokračováním
-   * query nebo action, která si vyžádala
-   * přístup k peněžence.
-   */
   await ensureUserRecurringTransactionsCurrent(userId);
 
   const { wallet, ...member } = membership;
@@ -67,11 +53,7 @@ export const findWalletAccess = cache(async (walletId: string) => {
   return { userId, wallet, role: member.role, member };
 });
 
-/**
- * Získá ID aktuálně přihlášeného uživatele.
- * Pokud uživatel není přihlášen, přesměruje
- * ho na přihlášení.
- */
+/** Vrátí ID přihlášeného uživatele; nepřihlášeného přesměruje na přihlášení. */
 export const requireUserId = cache(async (): Promise<string> => {
   const userId = await getCurrentUserId();
 
@@ -83,8 +65,10 @@ export const requireUserId = cache(async (): Promise<string> => {
 });
 
 /**
- * Ověří přístup k peněžence (vlastník nebo člen). Nepřihlášeného
- * uživatele přesměruje na přihlášení, z cizí peněženky do jeho vlastní.
+ * Vrátí peněženku přihlášeného uživatele a jeho roli v ní.
+ *
+ * Nepřihlášeného uživatele přesměruje na přihlášení, z cizí peněženky do
+ * jeho vlastní.
  */
 export const requireWalletAccess = cache(async (walletId: string) => {
   await requireUserId();

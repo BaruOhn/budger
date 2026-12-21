@@ -1,20 +1,21 @@
 import { ActionError } from "@/lib/action-result";
 
-/*
- * Typ peněžního pohybu – společný pro transakce, kategorie,
- * pravidelné platby i import. V databázi je uložen jako text.
- */
+// V databázi je typ uložený jako text, proto ho při čtení i zápisu ověřujeme.
 export const TRANSACTION_TYPES = ["income", "expense"] as const;
 
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
 export function isTransactionType(value: unknown): value is TransactionType {
-  return value === "income" || value === "expense";
+  return TRANSACTION_TYPES.includes(value as TransactionType);
 }
 
 /**
- * Ověří typ z databáze nebo z formuláře. Neplatná hodnota
- * se nesmí tiše převést na příjem ani na výdaj.
+ * Ověří typ příjem/výdaj z databáze nebo z formuláře.
+ *
+ * Neplatnou hodnotu nesmíme tiše převést na příjem ani na výdaj (částka by
+ * se započítala s opačným znaménkem).
+ *
+ * @throws {ActionError} Neplatný typ.
  */
 export function parseTransactionType(value: unknown): TransactionType {
   if (isTransactionType(value)) {
@@ -25,22 +26,26 @@ export function parseTransactionType(value: unknown): TransactionType {
 }
 
 /*
- * Pohyby spoření (rozhodnutí 2): vklad odloží peníze stranou do cíle,
- * výběr je vrátí. Nejsou to příjmy ani výdaje a nemají kategorii.
+ * Vklad a výběr ze spoření nejsou příjmy ani výdaje (peníze jen přesouvají
+ * mezi peněženkou a cílem), proto nemají kategorii.
  */
 export const SAVINGS_MOVEMENT_TYPES = ["deposit", "withdrawal"] as const;
 
 export type SavingsMovementType = (typeof SAVINGS_MOVEMENT_TYPES)[number];
 
-// Typ libovolné transakce: příjem, výdaj, vklad nebo výběr.
 export type TransactionKind = TransactionType | SavingsMovementType;
 
 export function isSavingsMovementType(
   value: unknown,
 ): value is SavingsMovementType {
-  return value === "deposit" || value === "withdrawal";
+  return SAVINGS_MOVEMENT_TYPES.includes(value as SavingsMovementType);
 }
 
+/**
+ * Ověří typ libovolné transakce včetně vkladu a výběru.
+ *
+ * @throws {ActionError} Neplatný typ.
+ */
 export function parseTransactionKind(value: unknown): TransactionKind {
   if (isTransactionType(value) || isSavingsMovementType(value)) {
     return value;
@@ -49,19 +54,16 @@ export function parseTransactionKind(value: unknown): TransactionKind {
   throw new ActionError(`Neplatný typ transakce: ${String(value)}.`);
 }
 
-/**
- * Zda pohyb přidává peníze peněžence (příjem, výběr ze spoření),
- * nebo je z ní ubírá (výdaj, vklad do spoření).
- */
+/** Zjistí, zda pohyb peníze do peněženky přidává (příjem, výběr ze spoření). */
 export function addsToWallet(type: TransactionKind): boolean {
   return type === "income" || type === "withdrawal";
 }
 
 /**
- * Příjem a výdaj mají vždy kategorii (hlídá to i CHECK v databázi),
- * Prisma ale sloupec typuje jako nepovinný kvůli vkladům a výběrům.
- * Filtr nad výsledkem dotazu na příjmy/výdaje tak nic neodebere,
- * jen TypeScriptu potvrdí, že kategorie existuje.
+ * Zúží typ transakce na takovou, která má kategorii.
+ *
+ * Příjem a výdaj kategorii mají vždy, Prisma
+ * ale sloupec typuje jako nepovinný kvůli vkladům a výběrům. 
  */
 export function hasCategory<T extends { categoryId: string | null }>(
   transaction: T,

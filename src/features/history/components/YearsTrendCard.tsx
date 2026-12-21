@@ -9,7 +9,7 @@ import type { ChartConfiguration } from "chart.js";
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
-import { dimChartColor } from "@/lib/charts/month-chart-format";
+import { dimChartColor } from "@/lib/charts/chart-colors";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import { formatAxisCurrency, formatCurrency } from "@/lib/formatters";
 

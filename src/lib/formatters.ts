@@ -1,4 +1,6 @@
-// Formátovače se vytvoří jednou, ne při každém volání.
+import { hasHalere } from "@/lib/amount";
+
+// Vytvoření formátovače je drahé, proto ho sdílíme mezi voláními.
 const CURRENCY_FORMAT = new Intl.NumberFormat("cs-CZ", {
   style: "currency",
   currency: "CZK",
@@ -13,21 +15,20 @@ const WHOLE_CURRENCY_FORMAT = new Intl.NumberFormat("cs-CZ", {
 });
 
 /**
- * Částka v Kč s haléři jen tehdy, když nějaké má (rozhodnutí 22, upřesněno
- * 4. 12. 2026): „1 250 Kč“, ale „80,50 Kč“ – jedno pravidlo v celé
- * aplikaci, i pro součty. Nic se nezaokrouhluje na koruny, takže
- * částky vždy sedí; „,00“ by u většiny částek byl jen šum.
+ * Naformátuje částku v Kč, haléře zobrazí jen u částky, která je má
+ * („1 250 Kč“, „80,50 Kč“).
+ *
+ * Na koruny nezaokrouhlujeme, aby součet vždy odpovídal položkám.
  */
 export function formatCurrency(value: number): string {
-  // Porovnání v haléřích, aby 12,999999 (chyba desetinných čísel) nebylo „13,00“.
-  const hasHalere = Math.round(Math.abs(value) * 100) % 100 !== 0;
-
-  return (hasHalere ? CURRENCY_FORMAT : WHOLE_CURRENCY_FORMAT).format(value);
+  return (hasHalere(value) ? CURRENCY_FORMAT : WHOLE_CURRENCY_FORMAT).format(
+    value,
+  );
 }
 
 /**
- * Částka se znaménkem jako v seznamech: „+ 1 000 Kč“, „− 550,50 Kč“
- * (pravé minus a mezera). Nula je bez znaménka.
+ * Naformátuje částku se znaménkem pro seznamy („+ 1 000 Kč“,
+ * „− 550,50 Kč“). Nula znaménko nemá.
  */
 export function formatSignedCurrency(value: number): string {
   const sign = value > 0 ? "+ " : value < 0 ? "− " : "";
@@ -36,27 +37,32 @@ export function formatSignedCurrency(value: number): string {
 }
 
 /**
- * Popisek osy grafu bez haléřů („10 000 Kč“) – jediná výjimka, aby
- * osa nebyla přeplněná; jde o zaokrouhlené značky, ne o částky.
+ * Naformátuje popisek osy grafu bez haléřů („10 000 Kč“).
+ *
+ * Jediná výjimka z pravidla `formatCurrency` (značky na ose jsou
+ * zaokrouhlené hodnoty, ne skutečné částky, a haléře by osu přeplnily).
  */
 export function formatAxisCurrency(value: number): string {
   return WHOLE_CURRENCY_FORMAT.format(value);
 }
 
 /**
- * Vypočítá procentuální podíl a ošetří mezní stavy.
- * $$ \text{result} = \min\left(\text{round}\left(\frac{\text{current}}{\text{target}} \times 100\right), 100\right) $$
+ * Vrátí, kolik procent z cíle je splněno, v rozsahu 0–100 pro ukazatel
+ * průběhu.
+ *
+ * @returns 0, pokud cíl není kladný.
  */
 export function calculatePercentage(current: number, target: number): number {
-  if (target <= 0) return 0;
+  if (target <= 0) {
+    return 0;
+  }
+
   const percentage = Math.round((current / target) * 100);
+
   return Math.max(0, Math.min(percentage, 100));
 }
 
-/**
- * Převede první písmeno na velké podle českých pravidel
- * (např. „úterý 3. listopadu“ → „Úterý 3. listopadu“).
- */
+/** Převede první písmeno na velké („úterý“ → „Úterý“). */
 export function capitalizeFirstLetter(value: string): string {
   if (!value) {
     return value;
@@ -66,8 +72,8 @@ export function capitalizeFirstLetter(value: string): string {
 }
 
 /**
- * Tvar slova podle počtu v češtině: 1 transakce, 2–4 transakce,
- * 0 nebo 5+ transakcí. Desetinná čísla se nepočítají.
+ * Vybere tvar slova podle počtu: 1 transakce, 2–4 transakce, jinak
+ * transakcí. Počítá jen s celými čísly.
  */
 export function pluralize(
   count: number,

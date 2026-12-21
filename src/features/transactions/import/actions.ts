@@ -13,9 +13,11 @@ import { redirect } from "next/navigation";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
-
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateOnlyToUtcDate,
+  dateToDateOnlyInTimeZone,
+} from "@/lib/date-only";
 
 import { prisma } from "@/lib/prisma";
 
@@ -311,7 +313,7 @@ export async function confirmTransactionImport(
      */
     const validatedRows = validateConfirmTransactionImportRows(rows);
 
-    const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+    const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
     await runTransactionWithRetry(
       async (tx) => {

@@ -15,7 +15,7 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 
-import { requireHistoryPeriod } from "@/lib/history/period";
+import { requireHistoryPeriod } from "@/lib/month-period";
 
 import {
   isSavingsMovementType,

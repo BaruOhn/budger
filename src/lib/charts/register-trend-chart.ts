@@ -13,10 +13,11 @@ import {
 
 let isRegistered = false;
 
-/*
- * Části Chart.js pro sloupcový graf s čárou (graf vývoje na Přehledu).
- * Registrují se zvlášť od prstencového grafu (registerChartJs), takže
- * se kód os a sloupců pošle jen na stránky, které graf vývoje mají.
+/**
+ * Zaregistruje části Chart.js pro sloupcový graf s čárou (vývoj na Přehledu).
+ *
+ * Registruje se zvlášť od prstencového grafu, aby kód os a sloupců
+ * dostaly jen stránky s tímto grafem.
  */
 export function registerTrendChart() {
   if (isRegistered) return;

@@ -5,14 +5,8 @@ import { contrastRatio, mixColors } from "@/lib/display-color";
 import { THEME_COLORS } from "@/styles/theme-colors";
 
 /*
- * Barvy avatara (NEW-8 S1, rozhodnutí 31). Od 20. 12. 2026 si uživatel
- * vybírá z hotových kombinací pozadí a písma, dřív každou barvu zvlášť –
- * většina takových dvojic se špatně četla. `null` = výchozí fialový
- * avatar podle motivu.
- *
- * Barvy se zobrazují přesně, v obou motivech stejně. Ztmavení palety pro
- * světlý motiv (`displayColor`) tu není potřeba: čitelnost zajišťuje
- * písmo, ne kontrast plochy s okolím.
+ * Uživatel vybírá z hotových kombinací pozadí a písma, 
+ * aby se barvy hodily k paletě a byly čitelné.
  */
 export interface AvatarColors {
   background: string;
@@ -24,30 +18,23 @@ export interface AvatarCombination extends AvatarColors {
   name: string;
 }
 
-// Kontrast písma s pozadím – minimum WCAG AA pro běžný text.
+// Minimum WCAG AA pro běžný text.
 export const AVATAR_MIN_CONTRAST = 4.5;
-
-/*
- * Barevné písmo na světlém a tmavém odstínu má přísnější cíl: iniciály
- * jsou drobné a u tmavě fialové nebo vínové bylo 4,5 : 1 slabé.
- */
 const TONAL_CONTRAST = 6;
 
 const WHITE = "#ffffff";
 const BLACK = "#000000";
 
-// Světlé a tmavé písmo = barvy textu aplikace.
 const LIGHT_TEXT = THEME_COLORS.dark.foreground;
 const DARK_TEXT = THEME_COLORS.light.foreground;
 
-// Podíl bílé / černé, kterou se barva palety zesvětlí nebo ztmaví.
 const LIGHT_SHARE = 0.65;
 const DARK_SHARE = 0.55;
 const SHADE_STEP = 0.02;
 
-/**
- * Odstín barvy čitelný na daném pozadí: přidává bílou nebo černou, dokud
- * kontrast nestačí. Písmo tak zůstane v barvě avatara, ne šedé.
+/*
+ * Barvu písma zesvětluje nebo ztmavuje jen tolik, aby byla čitelná –
+ * písmo tak zůstane v barvě avatara, místo aby zešedlo.
  */
 function readableShade(
   color: string,
@@ -75,7 +62,7 @@ function lightCombination(color: string): AvatarColors {
   };
 }
 
-// Barva palety beze změny a světlé nebo tmavé písmo – to čitelnější.
+// Syté barvy jsou z palety, aby se hodily k ostatním prvkům.
 function vividCombination(color: string): AvatarColors {
   const isLightTextBetter =
     contrastRatio(LIGHT_TEXT, color) > contrastRatio(DARK_TEXT, color);
@@ -113,8 +100,10 @@ function buildCombinations(
 }
 
 /**
- * Nabídka avatarů: každá barva palety ve třech podobách. Odstíny se
- * počítají z palety, takže změna palety změní i nabídku.
+ * Nabídka avatarů: každá barva palety ve světlé, syté a tmavé podobě.
+ *
+ * Odstíny se počítají z palety, aby se nabídka po její změně nemusela
+ * upravovat ručně.
  */
 export const AVATAR_COMBINATION_GROUPS: readonly {
   title: string;
@@ -139,9 +128,10 @@ function normalizeHex(value: string | null): string | null {
 }
 
 /**
- * Barvy z databáze (dva volitelné sloupce) pro zobrazení. Nemusí být
- * v dnešní nabídce: dřív uložené dvojice platí dál a změna odstínů
- * uživateli avatar nezmění. Neplatná nebo poloviční dvojice = výchozí.
+ * Převede barvy avatara z databáze na dvojici pro zobrazení.
+ * 
+ * @returns `null` (výchozí avatar), pokud chybí nebo je neplatná
+ *   některá z barev.
  */
 export function toAvatarColors(
   background: string | null,
@@ -158,8 +148,9 @@ export function toAvatarColors(
 }
 
 /**
- * Ověří barvy z formuláře: `null` vrátí avatar na výchozí, jinak musí
- * jít o kombinaci z nabídky.
+ * Ověří barvy avatara z formuláře; `null` znamená výchozí avatar.
+ *
+ * @throws {ActionError} Dvojice není v nabídce.
  */
 export function parseAvatarColors(value: unknown): AvatarColors | null {
   if (value === null) {

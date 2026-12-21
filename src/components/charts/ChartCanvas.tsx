@@ -15,7 +15,7 @@ import ChartTooltip, { type ChartTooltipData } from "./ChartTooltip";
 
 import { cn } from "@/lib/utils";
 
-import { registerChartJs } from "@/lib/charts/register-chart-js";
+import { registerDoughnutChart } from "@/lib/charts/register-doughnut-chart";
 
 import {
   readChartThemeColors,
@@ -137,7 +137,7 @@ export default function ChartCanvas<TType extends ChartType>({
    * animace a kliknutí během ní trefilo jinou výseč.
    */
   useEffect(() => {
-    registerChartJs();
+    registerDoughnutChart();
 
     const canvas = canvasRef.current;
 

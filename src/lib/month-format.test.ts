@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
-import { formatMonthTitle } from "./month-picker";
+import { formatMonthName, formatMonthTitle } from "./month-format";
+
+test("název měsíce podle zadaného tvaru, zkratka bez tečky", () => {
+  assert.equal(formatMonthName("2026-11", { month: "short" }), "lis");
+  assert.equal(
+    formatMonthName("2026-11", { month: "long", year: "numeric" }),
+    "listopad 2026",
+  );
+});
 
 test("měsíc aktuálního roku bez roku, malým písmenem", () => {
   assert.equal(formatMonthTitle("2026-12", "2026-12"), "prosinec");

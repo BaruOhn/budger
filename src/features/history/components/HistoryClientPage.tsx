@@ -16,7 +16,8 @@ import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
-import { dimChartColor, formatMonthKey } from "@/lib/charts/month-chart-format";
+import { dimChartColor } from "@/lib/charts/chart-colors";
+import { formatMonthName } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
@@ -24,7 +25,7 @@ import {
   formatCurrency,
   formatSignedCurrency,
 } from "@/lib/formatters";
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
+import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
 import type { HistoryPageData } from "../queries";
@@ -54,7 +55,9 @@ const METRIC_LABELS: Record<Metric, string> = {
 // Měsíce „leden–listopad“ pro poznámku o srovnatelném období.
 function describeMonthRange(monthCount: number): string {
   const name = (month: number) =>
-    formatMonthKey(`2000-${String(month).padStart(2, "0")}`, { month: "long" });
+    formatMonthName(`2000-${String(month).padStart(2, "0")}`, {
+      month: "long",
+    });
 
   return monthCount === 1 ? name(1) : `${name(1)}–${name(monthCount)}`;
 }
@@ -409,7 +412,7 @@ function MonthlyComparisonCard({
         type: "bar",
         data: {
           labels: months.map((month) =>
-            formatMonthKey(month.month, { month: "short" }),
+            formatMonthName(month.month, { month: "short" }),
           ),
           datasets,
         },
@@ -424,7 +427,7 @@ function MonthlyComparisonCard({
               callbacks: {
                 title: (items) =>
                   capitalizeFirstLetter(
-                    formatMonthKey(months[items[0].dataIndex].month, {
+                    formatMonthName(months[items[0].dataIndex].month, {
                       month: "long",
                     }),
                   ),

@@ -1,6 +1,15 @@
 import { dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
 
+// Data formátujeme v UTC, aby se den neposunul podle časového pásma
+// prohlížeče.
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const RELATIVE_DAYS: Record<number, string> = {
+  [-1]: "Včera",
+  0: "Dnes",
+  1: "Zítra",
+};
 
 const dateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   day: "numeric",
@@ -9,12 +18,6 @@ const dateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   timeZone: "UTC",
 });
 
-const RELATIVE_DAYS: Record<number, string> = {
-  [-1]: "Včera",
-  0: "Dnes",
-  1: "Zítra",
-};
-
 const shortDateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   day: "numeric",
   month: "numeric",
@@ -22,7 +25,7 @@ const shortDateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   timeZone: "UTC",
 });
 
-/** Krátké datum v řádku importu (MOD1g): „5. 12. 2026“. */
+/** Naformátuje datum krátce („5. 12. 2026“), neplatné jako výzvu „Vyber datum“. */
 export function formatDateOnlyShort(value: string): string {
   return isDateOnlyString(value)
     ? shortDateFormatter.format(dateOnlyToUtcDate(value))
@@ -30,9 +33,11 @@ export function formatDateOnlyShort(value: string): string {
 }
 
 /**
- * Datum pod nadpisem okna (MOD1b): „Dnes, 5. prosince 2026“, „Včera, …“,
- * „Zítra, …“, jinak jen „5. prosince 2026“. Obě data jsou YYYY-MM-DD,
- * počítá se v UTC, aby výsledek nezávisel na časovém pásmu prohlížeče.
+ * Naformátuje datum pod nadpisem okna („Dnes, 5. prosince 2026“).
+ *
+ * Včerejšek, dnešek a zítřek doplníme slovem, protože jsou to nejčastější
+ * volby a z data samotného nejsou hned poznat. Neplatné datum vrátí
+ * výzvu „Vyber datum“.
  */
 export function formatDateOnlyLabel(value: string, today: string): string {
   if (!isDateOnlyString(value)) {

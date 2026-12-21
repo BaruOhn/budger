@@ -1,5 +1,5 @@
 import { roundMoneyAmount } from "@/lib/amount";
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 import type { RecurrenceFrequency } from "@/features/recurring-transactions/types";
 
 /*

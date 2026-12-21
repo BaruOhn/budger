@@ -7,7 +7,7 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
 
 import { calculatePercentage } from "@/lib/formatters";
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import SegmentedControl, {

@@ -2,7 +2,7 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { DateOnlyString } from "@/lib/date-only";
 
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 import type { BudgetCarryOverItem } from "./budget-carry-over";
 import type { BudgetPace } from "./budget-pace";

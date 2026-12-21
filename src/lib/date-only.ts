@@ -1,3 +1,17 @@
+/*
+ * Data bez času (např. datum transakce) předáváme jako text YYYY-MM-DD
+ * a v databázi ukládáme jako půlnoc UTC. Kdybychom počítali v místním
+ * čase, půlnoc v Praze by v UTC byla předchozí den.
+ */
+
+/**
+ * Časové pásmo, podle kterého určujeme „dnešek“ a aktuální měsíc.
+ *
+ * Server v kontejneru běží v UTC; bez pevného pásma bychom po půlnoci
+ * v Praze ještě hodinu (v létě dvě) počítali včerejšek.
+ */
+export const APP_TIME_ZONE = "Europe/Prague";
+
 export type DateOnlyString = string;
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -18,19 +32,15 @@ function parseDateOnly(value: string): DateOnlyParts | null {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-
   const date = new Date(Date.UTC(year, month - 1, day));
 
+  // Neexistující den (31. 2.) by Date tiše posunul do dalšího měsíce.
   const isValid =
     date.getUTCFullYear() === year &&
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day;
 
-  if (!isValid) {
-    return null;
-  }
-
-  return { year, month, day };
+  return isValid ? { year, month, day } : null;
 }
 
 function formatDateOnlyParts({
@@ -45,21 +55,18 @@ function formatDateOnlyParts({
   ].join("-");
 }
 
-/**
- * Ověří formát YYYY-MM-DD i skutečnou
- * existenci kalendářního dne.
- */
+function assertValidDate(value: Date): void {
+  if (Number.isNaN(value.getTime())) {
+    throw new Error("Nelze převést neplatné datum.");
+  }
+}
+
+/** Ověří formát YYYY-MM-DD i to, že den v kalendáři existuje. */
 export function isDateOnlyString(value: string): value is DateOnlyString {
   return parseDateOnly(value) !== null;
 }
 
-/**
- * Převede kalendářní datum YYYY-MM-DD
- * na půlnoc UTC.
- *
- * Používá se při zápisu date-only hodnot
- * do Prisma/PostgreSQL.
- */
+/** Převede YYYY-MM-DD na půlnoc UTC pro zápis do databáze. */
 export function dateOnlyToUtcDate(value: string): Date {
   const parts = parseDateOnly(value);
 
@@ -72,17 +79,9 @@ export function dateOnlyToUtcDate(value: string): Date {
   return new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
 }
 
-/**
- * Převede date-only hodnotu načtenou
- * z databáze na YYYY-MM-DD.
- *
- * Používá UTC části, protože date-only
- * hodnoty ukládáme jako půlnoc UTC.
- */
+/** Převede datum z databáze (půlnoc UTC) na YYYY-MM-DD. */
 export function utcDateToDateOnly(value: Date): DateOnlyString {
-  if (Number.isNaN(value.getTime())) {
-    throw new Error("Nelze převést neplatné datum.");
-  }
+  assertValidDate(value);
 
   return formatDateOnlyParts({
     year: value.getUTCFullYear(),
@@ -91,17 +90,9 @@ export function utcDateToDateOnly(value: Date): DateOnlyString {
   });
 }
 
-/**
- * Převede lokální kalendářní den uživatele
- * na YYYY-MM-DD.
- *
- * Používá se například pro výchozí hodnotu
- * HTML inputu type="date".
- */
+/** Vrátí den v místním časovém pásmu (v prohlížeči pásmo uživatele). */
 export function localDateToDateOnly(value: Date): DateOnlyString {
-  if (Number.isNaN(value.getTime())) {
-    throw new Error("Nelze převést neplatné datum.");
-  }
+  assertValidDate(value);
 
   return formatDateOnlyParts({
     year: value.getFullYear(),
@@ -110,21 +101,14 @@ export function localDateToDateOnly(value: Date): DateOnlyString {
   });
 }
 
-/**
- * Vrátí kalendářní datum pro konkrétní
- * časové pásmo.
- *
- * Používá se například pro cílový den
- * generování pravidelných transakcí.
- */
+/** Vrátí den, na který okamžik připadá v daném časovém pásmu. */
 export function dateToDateOnlyInTimeZone(
   value: Date,
   timeZone: string,
 ): DateOnlyString {
-  if (Number.isNaN(value.getTime())) {
-    throw new Error("Nelze převést neplatné datum.");
-  }
+  assertValidDate(value);
 
+  // Části skládáme ručně, protože tvar celého výstupu Intl nezaručuje.
   const parts = new Intl.DateTimeFormat("en-CA", {
     year: "numeric",
     month: "2-digit",
@@ -132,13 +116,10 @@ export function dateToDateOnlyInTimeZone(
     timeZone,
   }).formatToParts(value);
 
-  const year = parts.find((part) => part.type === "year")?.value;
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
 
-  const month = parts.find((part) => part.type === "month")?.value;
-
-  const day = parts.find((part) => part.type === "day")?.value;
-
-  const result = `${year ?? ""}-${month ?? ""}-${day ?? ""}`;
+  const result = `${part("year")}-${part("month")}-${part("day")}`;
 
   if (!isDateOnlyString(result)) {
     throw new Error(

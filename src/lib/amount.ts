@@ -1,24 +1,21 @@
 /*
- * Převod částky mezi textem ve formuláři a číslem.
- *
- * Pole částky je textové, ne <input type="number">: číselné pole se
- * v českém prostředí chová v každém prohlížeči jinak (některé nepřijmou
- * desetinnou čárku), má šipky a kolečko myši v něm hodnotu přepisuje.
+ * Pole částky necháváme textové, ne <input type="number">: číselné pole se
+ * v každém prohlížeči chová jinak (některé nepřijmou desetinnou čárku)
+ * a kolečko myši v něm přepisuje hodnotu.
  */
 
-// Hláška pro text, který `parseAmountInput` odmítne.
 export const INVALID_AMOUNT_MESSAGE = "Zadej platnou částku, např. 1250,50.";
 
-// Celá část a nejvýše dvě desetinná místa (haléře), oddělená čárkou nebo tečkou.
 const AMOUNT_PATTERN = /^\d+(?:[.,]\d{1,2})?$/;
 
 /**
  * Převede text z pole částky na číslo. Přijme desetinnou čárku i tečku
- * a mezery mezi tisíci („1 250,50“). Vrací `null`, když text není
- * platná nezáporná částka.
+ * a mezery mezi tisíci („1 250,50“).
+ *
+ * @returns `null`, pokud text není platná nezáporná částka.
  */
 export function parseAmountInput(value: string): number | null {
-  // \s zahrnuje i nedělitelnou mezeru, kterou vkládá české formátování.
+  // \s zahrnuje i nedělitelnou mezeru, kterou vkládá české formátování čísel.
   const normalized = value.replace(/\s/g, "");
 
   if (!AMOUNT_PATTERN.test(normalized)) {
@@ -29,44 +26,51 @@ export function parseAmountInput(value: string): number | null {
 }
 
 /**
- * Číslo jako text pro pole částky při úpravě záznamu: celé koruny bez
- * haléřů („1250“), jinak dvě místa („1250,50“, ne „1250,5“) – stejně
- * jako zobrazení částek (rozhodnutí 22).
+ * Zjistí, zda má částka haléře.
+ *
+ * Porovnáváme po zaokrouhlení na haléře, aby nepřesnost desetinných čísel
+ * (12,999999) nevypadala jako haléře.
  */
-export function formatAmountInput(value: number): string {
-  const hasHalere = Math.round(Math.abs(value) * 100) % 100 !== 0;
-
-  return hasHalere ? value.toFixed(2).replace(".", ",") : value.toFixed(0);
+export function hasHalere(value: number): boolean {
+  return Math.round(Math.abs(value) * 100) % 100 !== 0;
 }
 
 /**
- * Odstraní znaky, které do částky nepatří (písmena, znaménko mínus…),
- * už při psaní. Platnost celé hodnoty ověřuje až `parseAmountInput`.
+ * Převede částku na text pro pole formuláře: „1250“, nebo „1250,50“
+ * (vždy dvě místa, ne „1250,5“) – stejně jako `formatCurrency`.
+ */
+export function formatAmountInput(value: number): string {
+  return hasHalere(value)
+    ? value.toFixed(2).replace(".", ",")
+    : value.toFixed(0);
+}
+
+/**
+ * Odstraní při psaní znaky, které do částky nepatří.
+ *
+ * Celou hodnotu ověříme až při odeslání (`parseAmountInput`), aby
+ * rozepsaná částka („12,“) nehlásila chybu.
  */
 export function sanitizeAmountInput(value: string): string {
   return value.replace(/[^\d.,\s]/g, "");
 }
 
-/*
- * Kontrola částky na serveru. Formulář sice částku ověří, ale server
- * action jde zavolat s libovolnou hodnotou, proto se kontroluje znovu.
- */
-
-// Nejvyšší částka, kterou aplikace přijme (vejde se do Decimal(12,2)).
+// Největší hodnota, která se vejde do sloupce Decimal(12,2).
 export const MAX_MONEY_AMOUNT = 999_999_999.99;
 
-/**
- * Zaokrouhlí částku na haléře.
- */
+/** Zaokrouhlí částku na haléře. */
 export function roundMoneyAmount(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
 /**
- * Ověří, že hodnota je použitelná částka: konečné kladné číslo
- * s nejvýše dvěma desetinnými místy, které nepřekračuje strop.
+ * Ověří, že hodnota je kladná částka s nejvýše dvěma desetinnými místy
+ * a nepřekračuje `MAX_MONEY_AMOUNT`.
  *
- * `allowZero` povolí i nulu (např. limit kategorie v rozpočtu).
+ * Na serveru ověřujeme i částku, kterou už ověřil formulář, protože server
+ * action jde zavolat s libovolnou hodnotou.
+ *
+ * @param allowZero Povolí i nulu (např. limit kategorie v rozpočtu).
  */
 export function isMoneyAmount(
   value: unknown,
@@ -80,18 +84,17 @@ export function isMoneyAmount(
     return false;
   }
 
-  // Částka s haléři se zaokrouhlením nezmění; 12,345 ano.
+  // Zaokrouhlení na haléře změní jen částku s víc desetinnými místy.
   return value <= MAX_MONEY_AMOUNT && roundMoneyAmount(value) === value;
 }
 
-/*
- * Částka se znaménkem – počáteční zůstatek peněženky (WAL-1) může být
- * záporný (účet v mínusu). Mínus se píše na začátek, „−“ i „-“.
- */
+// Částku se znaménkem používáme jen pro počáteční zůstatek peněženky
+// (účet v mínusu).
 
 /**
- * Odstraní znaky, které do částky se znaménkem nepatří. Mínus nechá
- * jen na začátku a typografické „−“ převede na „-“.
+ * Odstraní při psaní znaky, které do částky se znaménkem nepatří. Mínus
+ * nechá jen na začátku; typografické „−“ (např. zkopírované z výpisu)
+ * převede na „-“.
  */
 export function sanitizeSignedAmountInput(value: string): string {
   const normalized = value.replace(/−/g, "-").trimStart();
@@ -101,8 +104,9 @@ export function sanitizeSignedAmountInput(value: string): string {
 }
 
 /**
- * Převede text z pole částky se znaménkem na číslo. Vrací `null`, když
- * text není platná částka; „-0“ je nula.
+ * Převede text z pole částky se znaménkem na číslo; „-0“ je nula.
+ *
+ * @returns `null`, pokud text není platná částka.
  */
 export function parseSignedAmountInput(value: string): number | null {
   const normalized = value.replace(/−/g, "-").trim();
@@ -120,8 +124,8 @@ export function parseSignedAmountInput(value: string): number | null {
 }
 
 /**
- * Ověří částku se znaménkem na serveru: konečné číslo s nejvýše dvěma
- * desetinnými místy, v absolutní hodnotě nejvýše strop.
+ * Ověří částku se znaménkem: nejvýše dvě desetinná místa a absolutní
+ * hodnota do `MAX_MONEY_AMOUNT`.
  */
 export function isSignedMoneyAmount(value: unknown): value is number {
   return (

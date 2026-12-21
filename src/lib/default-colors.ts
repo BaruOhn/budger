@@ -1,6 +1,11 @@
 import rawDefaultColors from "@/config/default-colors.json";
-
 import { ActionError } from "@/lib/action-result";
+
+/*
+ * Paletu ověřujeme už při načtení modulu, aby se chyba
+ * v `config/default-colors.json` projevila hned při startu aplikace,
+ * ne až při ukládání barvy.
+ */
 
 interface DefaultColorDefinition {
   id: string;
@@ -41,8 +46,10 @@ const DEFAULT_COLOR_MAP = new Map(
 );
 
 /**
- * Vrátí barvu z palety přesně tak, jak je zapsaná v paletě
- * (bez ohledu na velikost písmen a okolní mezery), jinak `null`.
+ * Vrátí barvu z palety v jejím původním zápisu; velikost písmen a mezery
+ * na okrajích nehrají roli.
+ *
+ * @returns `null`, pokud barva v paletě není.
  */
 export function normalizeDefaultColor(value: unknown): string | null {
   if (typeof value !== "string") {
@@ -58,8 +65,12 @@ export function normalizeDefaultColor(value: unknown): string | null {
 }
 
 /**
- * Ověří barvu z formuláře (peněženka, kategorie, štítek).
- * Do databáze se smí uložit jen barva z palety.
+ * Ověří barvu z formuláře a vrátí ji v zápisu palety.
+ *
+ * Ukládáme jen barvy z palety, aby v aplikaci ladily a každá měla český
+ * název.
+ *
+ * @throws {ActionError} Barva v paletě není.
  */
 export function parsePaletteColor(value: unknown): string {
   const color = normalizeDefaultColor(value);
@@ -71,6 +82,7 @@ export function parsePaletteColor(value: unknown): string {
   return color;
 }
 
+/** Vrátí barvu palety podle identifikátoru, např. `"violet"`. */
 export function getDefaultColor(id: string): string {
   const color = DEFAULT_COLOR_MAP.get(id);
 

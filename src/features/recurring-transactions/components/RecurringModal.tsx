@@ -33,9 +33,11 @@ import {
 import InlineAlert from "@/components/ui/InlineAlert";
 
 import { formatDateOnlyLabel } from "@/lib/date-label";
-import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/date-only";
-
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateToDateOnlyInTimeZone,
+  isDateOnlyString,
+} from "@/lib/date-only";
 
 import {
   createRecurringTransaction,
@@ -109,7 +111,7 @@ export default function RecurringModal({
 
   const isEditing = item !== null && item !== undefined;
 
-  const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
   const defaultExpenseCategory = categories.find(
     (category) => category.type === "expense",

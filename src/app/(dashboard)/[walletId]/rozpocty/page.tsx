@@ -4,12 +4,12 @@ import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 
 import { getBudgetsPageData } from "@/features/budgets/queries";
 
-import { formatMonthTitle } from "@/lib/history/month-picker";
+import { formatMonthTitle } from "@/lib/month-format";
 
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
-} from "@/lib/history/period";
+} from "@/lib/month-period";
 
 type BudgetSearchParams = Record<string, string | string[] | undefined>;
 

@@ -17,7 +17,7 @@ import {
 import { toNumber } from "@/lib/decimal";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { editHref } from "@/lib/edit-link";
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
+import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import {
   addsToWallet,
   isSavingsMovementType,

@@ -6,7 +6,7 @@ import CreateBudgetModal from "./CreateBudgetModal";
 
 import { BUDGET_ACTIONS } from "../constants";
 
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 import type { BudgetCategoryOption, BudgetEditData } from "../types";
 

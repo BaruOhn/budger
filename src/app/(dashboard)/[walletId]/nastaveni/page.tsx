@@ -6,7 +6,7 @@ import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHe
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
-import { resolveHistoryPeriod } from "@/lib/history/period";
+import { resolveHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 
 /**

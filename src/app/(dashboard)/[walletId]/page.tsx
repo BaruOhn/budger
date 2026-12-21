@@ -37,7 +37,7 @@ import {
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
-} from "@/lib/history/period";
+} from "@/lib/month-period";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 

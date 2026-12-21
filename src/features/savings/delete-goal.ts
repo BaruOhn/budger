@@ -4,11 +4,13 @@ import { ActionError } from "@/lib/action-result";
 
 import { toNumber } from "@/lib/decimal";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
+import {
+  APP_TIME_ZONE,
+  dateOnlyToUtcDate,
+  dateToDateOnlyInTimeZone,
+} from "@/lib/date-only";
 
 import { formatCurrency } from "@/lib/formatters";
-
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 import { netSavedAmount } from "./goal-balance";
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
@@ -73,7 +75,7 @@ export async function withdrawAndDeleteSavingsGoal(
        * chvíli nebyl v minusu.
        */
       const today = dateOnlyToUtcDate(
-        dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
+        dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE),
       );
 
       const date = movements.reduce(

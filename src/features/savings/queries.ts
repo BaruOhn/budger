@@ -11,15 +11,16 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { capitalizeFirstLetter } from "@/lib/formatters";
 
-import { formatMonthKey } from "@/lib/charts/month-chart-format";
+import { formatMonthName } from "@/lib/month-format";
 
 import {
+  APP_TIME_ZONE,
   dateToDateOnlyInTimeZone,
   utcDateToDateOnly,
   type DateOnlyString,
 } from "@/lib/date-only";
 
-import { HISTORY_TIME_ZONE, type MonthKey } from "@/lib/history/period";
+import { type MonthKey } from "@/lib/month-period";
 
 import {
   isSavingsMovementType,
@@ -84,7 +85,7 @@ const GOAL_SELECT = {
 } as const;
 
 function currentMonthKey(): MonthKey {
-  return dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE).slice(0, 7);
+  return dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE).slice(0, 7);
 }
 
 /**
@@ -105,7 +106,7 @@ function summarizeGoal(
   // Cíl vznikl v měsíci založení, nebo dřív, má-li starší vklad.
   const createdMonthKey = dateToDateOnlyInTimeZone(
     goalDb.createdAt,
-    HISTORY_TIME_ZONE,
+    APP_TIME_ZONE,
   ).slice(0, 7);
 
   const oldestMovementMonthKey = movements
@@ -296,7 +297,7 @@ export async function getSavingsGoalDetail(
       group = {
         id: monthKey,
         monthLabel: capitalizeFirstLetter(
-          formatMonthKey(monthKey, { month: "long", year: "numeric" }),
+          formatMonthName(monthKey, { month: "long", year: "numeric" }),
         ),
         items: [],
       };

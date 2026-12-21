@@ -3,7 +3,7 @@ import { localDateToDateOnly, type DateOnlyString } from "@/lib/date-only";
 import {
   EARLIEST_HISTORY_DATE,
   resolveHistoryPeriod,
-} from "@/lib/history/period";
+} from "@/lib/month-period";
 
 export interface ContributionDateBounds {
   min: DateOnlyString;

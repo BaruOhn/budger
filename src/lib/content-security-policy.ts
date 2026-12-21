@@ -1,18 +1,14 @@
 /*
- * Content Security Policy (CSP) říká prohlížeči, odkud smí stránka
- * načítat skripty, styly, obrázky a další zdroje. Hlavní ochranou je
- * script-src: spustí se jen skripty z vlastní domény označené nonce,
- * náhodným kódem, který server vytvoří pro každý požadavek zvlášť.
- * Skript vložený útočníkem (XSS) nonce nezná, takže se nespustí.
+ * Prohlížeč spustí jen skripty označené nonce z aktuálního požadavku,
+ * takže skript vložený útočníkem se nespustí.
  */
 
-/**
- * Vytvoří náhodný nonce pro jeden požadavek.
- */
+/** Vytvoří náhodný nonce pro jeden požadavek. */
 export function createNonce(): string {
   return btoa(crypto.randomUUID());
 }
 
+/** Sestaví hlavičku Content-Security-Policy pro jeden požadavek. */
 export function createContentSecurityPolicy(nonce: string): string {
   const isDevelopment = process.env.NODE_ENV === "development";
 
@@ -20,39 +16,35 @@ export function createContentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
 
     /*
-     * 'strict-dynamic' povolí skripty, které načte už povolený skript
-     * (Next.js takto načítá části aplikace). Vývojový režim Reactu
-     * navíc potřebuje eval kvůli ladicím informacím.
+     * 'strict-dynamic' povolí skripty, které načte už povolený skript –
+     * tak Next.js načítá části aplikace. Vývojový režim Reactu potřebuje
+     * eval pro ladicí informace.
      */
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${
       isDevelopment ? " 'unsafe-eval'" : ""
     }`,
 
-    /*
-     * Styly zapsané přímo v HTML (atribut style) jsou běžné v Reactu
-     * i knihovnách. Útočník přes ně skript nespustí, proto je povolíme.
-     */
+    // Inline styly používá React i knihovny; skript se přes ně spustit nedá.
     "style-src 'self' 'unsafe-inline'",
 
-    // next/image a grafy mohou používat data: a blob: adresy.
+    // Adresy data: a blob: vytváří next/image a grafy.
     "img-src 'self' data: blob:",
 
-    // Písmo Nunito servíruje next/font z vlastní domény.
     "font-src 'self'",
 
-    // Ve vývoji se změny kódu přenášejí přes WebSocket (ws:).
+    // Vývojový server posílá změny kódu přes WebSocket.
     `connect-src 'self'${isDevelopment ? " ws:" : ""}`,
 
-    // Zakáže zastaralé pluginy (<object>, <embed>).
+    // Pluginy (<object>, <embed>) aplikace nepoužívá.
     "object-src 'none'",
 
-    // Útočník nesmí změnit základní adresu relativních odkazů.
+    // Podvržený <base> by přesměroval všechny relativní odkazy.
     "base-uri 'self'",
 
-    // Formuláře smí odesílat data jen na vlastní server.
+    // Formulář vložený útočníkem nesmí odeslat data jinam.
     "form-action 'self'",
 
-    // Novější obdoba X-Frame-Options: DENY.
+    // Zakáže vložení aplikace do cizí stránky (clickjacking).
     "frame-ancestors 'none'",
   ].join("; ");
 }

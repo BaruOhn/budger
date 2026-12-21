@@ -1,7 +1,7 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
 import type { DateOnlyString } from "@/lib/date-only";
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 /*
  * Čerpání rozpočtu oproti rovnoměrnému tempu (rozhodnutí 18, detail

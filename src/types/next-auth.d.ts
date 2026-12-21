@@ -1,10 +1,7 @@
 import "next-auth";
 import "next-auth/jwt";
 
-/*
- * Rozšíření typů Auth.js o vlastní údaje, které aplikace ukládá
- * do přihlášeného uživatele a do JWT tokenu v cookie.
- */
+// Verze session v tokenu umožní zneplatnit starší přihlášení po změně hesla.
 
 declare module "next-auth" {
   interface User {

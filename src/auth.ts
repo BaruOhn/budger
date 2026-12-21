@@ -1,19 +1,20 @@
-import NextAuth, { CredentialsSignin } from "next-auth";
-import { prisma } from "@/lib/prisma";
-import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import NextAuth, { CredentialsSignin } from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+
 import { normalizeEmail } from "@/features/auth/validation";
-import { formatUserName } from "@/lib/user-name";
+import { prisma } from "@/lib/prisma";
 import {
   consumeRateLimit,
   getClientIp,
   resetRateLimit,
 } from "@/lib/rate-limit";
+import { formatUserName } from "@/lib/user-name";
 
 /*
- * Chyba pro překročený limit pokusů. Auth.js předá `code` klientovi
- * (výsledek signIn), takže přihlašovací stránka pozná, že nejde
- * o špatné heslo, a zobrazí jinou hlášku.
+ * Při neúspěšném přihlášení klientovi nepošleme text chyby, jen její
+ * vlastnost `code` (odlišuje překročený limit od špatného hesla),
+ * aby přihlašovací stránka ukázala správnou hlášku.
  */
 class RateLimitedSignin extends CredentialsSignin {
   code = "rate_limited";
@@ -23,18 +24,16 @@ class RateLimitedSignin extends CredentialsSignin {
 const MAX_EMAIL_KEY_LENGTH = 254;
 
 /*
- * Bcrypt hash náhodného hesla se stejnou cenou (10) jako při registraci.
- * Když e-mail neexistuje, porovná se heslo s ním, takže odpověď trvá
- * stejně dlouho a z doby odezvy nejde poznat, zda je e-mail registrovaný.
+ * Náhodný hash se stejnou cenou jako při registraci. U neznámého
+ * e-mailu heslo porovnáme s ním, aby odpověď trvala stejně dlouho
+ * (brání odhadu, které e-maily jsou registrované).
  */
 const DUMMY_PASSWORD_HASH =
   "$2b$10$nLYf3cBAb72posOmms/92eJAOnd89rIyLqZ/LGcQCPMTBxYvW9rAq";
 
 export const { handlers, auth } = NextAuth({
-  /*
-   * Bez databázového adaptéru: přihlášení heslem ukládá session jen do
-   * podepsané cookie (JWT) a uživatele si aplikace čte z databáze sama.
-   */
+  // Přihlášení heslem nepotřebuje databázový adaptér; session je jen
+  // v podepsané cookie.
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   providers: [
@@ -44,11 +43,8 @@ export const { handlers, auth } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      /*
-       * Vrácení null znamená neúspěšné přihlášení. Všechny důvody
-       * (chybějící údaj, neznámý e-mail, špatné heslo) vypadají navenek
-       * stejně, aby nešlo zjistit, které e-maily jsou registrované.
-       */
+      // Všechny důvody neúspěchu vrací stejné `null`, aby nešlo zjistit,
+      // které e-maily jsou registrované.
       async authorize(credentials, request) {
         const email = credentials?.email;
         const password = credentials?.password;
@@ -62,9 +58,8 @@ export const { handlers, auth } = NextAuth({
         const emailKey = normalizedEmail.slice(0, MAX_EMAIL_KEY_LENGTH);
 
         /*
-         * Limit se kontroluje před porovnáním hesla, takže zablokovaný
-         * pokus heslo vůbec neověřuje. Platí pro každý e-mail, i pro
-         * neregistrovaný, aby z něj nešlo poznat, které účty existují.
+         * Limit kontrolujeme před porovnáním hesla, aby zablokovaný pokus
+         * heslo vůbec neověřoval. Platí i pro neregistrovaný e-mail.
          */
         const isAllowed =
           consumeRateLimit("loginPerIp", getClientIp(request.headers))
@@ -95,7 +90,7 @@ export const { handlers, auth } = NextAuth({
           return null;
         }
 
-        // Po úspěšném přihlášení se neúspěšné pokusy k účtu zapomenou.
+        // Uživatel, který se jednou spletl, nemá zůstat blízko blokace.
         resetRateLimit("loginPerEmail", emailKey);
 
         // Hash hesla nesmí opustit tuto funkci.
@@ -110,7 +105,6 @@ export const { handlers, auth } = NextAuth({
   ],
   callbacks: {
     async jwt({ token, user }) {
-      // Přihlášení: do tokenu se uloží aktuální verze session.
       if (user) {
         token.id = user.id;
         token.sessionVersion = user.sessionVersion;
@@ -119,11 +113,9 @@ export const { handlers, auth } = NextAuth({
       }
 
       /*
-       * Každý další požadavek: JWT v cookie je podepsaný, ale server si
-       * jinak nepamatuje, zda ještě platí. Proto se verze porovná
-       * s databází. Po změně hesla se verze zvýší a starší přihlášení
-       * přestanou platit. Neexistující uživatel (smazaný účet) také.
-       * Vrácení null session zruší a Auth.js smaže cookie.
+       * Podepsanou cookie server sám zrušit neumí, proto verzi session
+       * porovnáme s databází (po změně hesla nebo smazání účtu tak starší
+       * přihlášení přestanou platit a `null` cookie smaže).
        */
       if (!token.id) {
         return null;
@@ -144,6 +136,7 @@ export const { handlers, auth } = NextAuth({
       if (session.user && token.id) {
         session.user.id = token.id;
       }
+
       return session;
     },
   },

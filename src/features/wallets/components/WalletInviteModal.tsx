@@ -7,13 +7,13 @@ import { Check, Copy } from "lucide-react";
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import InlineAlert from "@/components/ui/InlineAlert";
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
 
 import {
   createWalletInvite,
   type CreatedWalletInvite,
 } from "../invite-actions";
 import { TEXT } from "@/components/ui/typography";
+import { APP_TIME_ZONE } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 
 type InviteState =
@@ -26,7 +26,7 @@ const expiryFormat = new Intl.DateTimeFormat("cs-CZ", {
   month: "numeric",
   hour: "numeric",
   minute: "2-digit",
-  timeZone: HISTORY_TIME_ZONE,
+  timeZone: APP_TIME_ZONE,
 });
 
 /**

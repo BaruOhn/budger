@@ -6,18 +6,18 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 
-import {
-  HISTORY_TIME_ZONE,
-  utcDateToMonthKey,
-  type HistoryPeriod,
-} from "@/lib/history/period";
+import { utcDateToMonthKey, type HistoryPeriod } from "@/lib/month-period";
 
-import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/date-only";
+import {
+  APP_TIME_ZONE,
+  dateToDateOnlyInTimeZone,
+  utcDateToDateOnly,
+} from "@/lib/date-only";
 
 import { hasCategory } from "@/lib/transaction-type";
 
 import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
-import { formatMonthKey } from "@/lib/charts/month-chart-format";
+import { formatMonthName } from "@/lib/month-format";
 
 import { buildBudgetCarryOver } from "./budget-carry-over";
 import { buildBudgetPace } from "./budget-pace";
@@ -156,7 +156,7 @@ export async function getBudgetsPageData({
 
   const monthKey = utcDateToMonthKey(period.start);
 
-  const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
   const budgets: BudgetItem[] = budgetsDb.map((budget) => {
     const categoryLimits: Record<string, number> = {};
@@ -226,7 +226,7 @@ export async function getBudgetsPageData({
     budgets,
     categories,
     carryOver: {
-      monthLabel: formatMonthKey(previousMonthKey, {
+      monthLabel: formatMonthName(previousMonthKey, {
         month: "long",
         year: "numeric",
       }),
@@ -388,7 +388,7 @@ export async function getBudgetDetailData(
 
     monthKey,
 
-    monthLabel: formatMonthKey(monthKey, { month: "long", year: "numeric" }),
+    monthLabel: formatMonthName(monthKey, { month: "long", year: "numeric" }),
 
     total,
 
@@ -406,7 +406,7 @@ export async function getBudgetDetailData(
       monthKey,
       total,
       transactions,
-      today: dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
+      today: dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE),
     }),
 
     editData: {

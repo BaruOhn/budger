@@ -5,8 +5,8 @@ import { isForeignKeyConstraintError } from "@/lib/prisma-errors";
 /**
  * Výsledek server action.
  *
- * Next.js v produkčním buildu skrývá text vyhozených chyb,
- * proto akce chyby nevyhazují ke klientovi, ale vracejí je.
+ * Next.js v produkci skrývá text vyhozených chyb, proto chybu klientovi
+ * vracíme jako hodnotu.
  */
 export type ActionResult<T = void> =
   { ok: true; data: T } | { ok: false; error: string };
@@ -18,18 +18,18 @@ const CONCURRENT_CHANGE_MESSAGE =
   "Související záznam byl mezitím změněn nebo smazán. Obnov stránku a zkus to znovu.";
 
 /**
- * Chyba, jejíž text je určený uživateli.
+ * Chyba, jejíž text ukážeme uživateli.
  *
- * Ostatní chyby (např. z databáze) se uživateli nezobrazí,
- * protože mohou obsahovat interní detaily.
+ * Text ostatních chyb (např. z databáze) nezobrazujeme, může obsahovat
+ * interní detaily.
  */
 export class ActionError extends Error {}
 
 /**
- * Spustí tělo server action a převede výsledek na ActionResult.
+ * Spustí tělo server action a převede výsledek nebo chybu na `ActionResult`.
  *
- * Uvnitř akce se chyby dál vyhazují – díky tomu se
- * např. databázová transakce při chybě vrátí zpět.
+ * Uvnitř akce chyby dál vyhazujeme, aby se databázová transakce vrátila
+ * zpět.
  */
 export async function runAction<T>(
   action: () => Promise<T>,
@@ -37,10 +37,7 @@ export async function runAction<T>(
   try {
     return { ok: true, data: await action() };
   } catch (error) {
-    /*
-     * redirect() a notFound() fungují přes vyhozenou chybu,
-     * kterou musí zpracovat Next.js.
-     */
+    // redirect() a notFound() vyhazují chybu, kterou musí zpracovat Next.js.
     unstable_rethrow(error);
 
     if (error instanceof ActionError) {
@@ -49,10 +46,8 @@ export async function runAction<T>(
 
     console.error("[SERVER_ACTION]", error);
 
-    /*
-     * Souběžný požadavek mezitím smazal záznam, na který
-     * se akce odkazuje (např. kategorii nové transakce).
-     */
+    // Odkazovaný záznam (např. kategorii nové transakce) mezitím smazal
+    // souběžný požadavek.
     if (isForeignKeyConstraintError(error)) {
       return { ok: false, error: CONCURRENT_CHANGE_MESSAGE };
     }

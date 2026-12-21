@@ -1,15 +1,14 @@
 import { dateOnlyToUtcDate, utcDateToDateOnly } from "@/lib/date-only";
 
 /*
- * Výpočty pro kalendář výběru data (MOD1g). Pracuje jen s řetězci
- * YYYY-MM-DD a počítá v UTC, takže výsledek nezávisí na časovém pásmu
- * prohlížeče. Řetězce ve formátu YYYY-MM-DD se dají přímo porovnávat
- * (`<`, `>`), pořadí znaků odpovídá pořadí dnů.
+ * S daty pracujeme jako s řetězci YYYY-MM-DD a počítáme v UTC, aby
+ * výsledek nezávisel na časovém pásmu prohlížeče. Řetězce pak porovnáváme
+ * přímo (`<`, `>`), protože pořadí znaků odpovídá pořadí dnů.
  */
 
 const DAYS_IN_WEEK = 7;
 
-// Šest týdnů = vždy stejně vysoký kalendář (měsíc zabere 4–6 řádků).
+// Měsíc zabere 4–6 týdnů; zobrazíme vždy šest, aby kalendář neměnil výšku.
 const WEEKS_IN_GRID = 6;
 
 export const WEEKDAY_LABELS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
@@ -38,7 +37,7 @@ const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
   timeZone: "UTC",
 });
 
-/** Posun o daný počet dnů (i záporný). */
+/** Posune datum o daný počet dnů (i záporný). */
 export function addDays(value: string, days: number): string {
   const date = dateOnlyToUtcDate(value);
 
@@ -48,8 +47,10 @@ export function addDays(value: string, days: number): string {
 }
 
 /**
- * Posun o měsíce; den se zkrátí na konec cílového měsíce
- * (31. 1. + 1 měsíc = 28. nebo 29. 2.).
+ * Posune datum o daný počet měsíců.
+ *
+ * Den, který v cílovém měsíci není, zkrátíme na jeho konec, aby datum
+ * nepřeteklo do dalšího měsíce (31. 1. + 1 měsíc = 28. nebo 29. 2.).
  */
 export function addMonths(value: string, months: number): string {
   const date = dateOnlyToUtcDate(value);
@@ -68,19 +69,19 @@ export function addMonths(value: string, months: number): string {
   return utcDateToDateOnly(date);
 }
 
-/** První den měsíce, do kterého datum patří. */
+/** Vrátí první den měsíce, do kterého datum patří. */
 export function startOfMonth(value: string): string {
   return `${value.slice(0, 7)}-01`;
 }
 
-/** Den v týdnu od pondělí: 0 = pondělí … 6 = neděle. */
+/** Vrátí pořadí dne v týdnu od pondělí (0 = pondělí, 6 = neděle). */
 export function weekdayIndex(value: string): number {
   return (dateOnlyToUtcDate(value).getUTCDay() + 6) % DAYS_IN_WEEK;
 }
 
 /**
- * Týdny pro zobrazení měsíce: šest řádků po sedmi dnech, týden začíná
- * pondělím. Dny sousedních měsíců vyplní okraje.
+ * Vrátí týdny pro zobrazení měsíce, od pondělí. Okraje vyplní dny
+ * sousedních měsíců.
  */
 export function getCalendarWeeks(month: string): string[][] {
   const first = startOfMonth(month);
@@ -94,7 +95,7 @@ export function getCalendarWeeks(month: string): string[][] {
   );
 }
 
-/** Leží datum v povoleném rozsahu? Hranice jsou volitelné. */
+/** Zjistí, zda datum leží v rozsahu; chybějící hranice neomezuje. */
 export function isWithinRange(
   value: string,
   min?: string,
@@ -103,7 +104,7 @@ export function isWithinRange(
   return (!min || value >= min) && (!max || value <= max);
 }
 
-/** Přitáhne datum do povoleného rozsahu. */
+/** Posune datum mimo rozsah na nejbližší hranici. */
 export function clampDate(value: string, min?: string, max?: string): string {
   if (min && value < min) {
     return min;
@@ -116,12 +117,12 @@ export function clampDate(value: string, min?: string, max?: string): string {
   return value;
 }
 
-/** Nadpis kalendáře: „prosinec 2026“. */
+/** Vrátí nadpis kalendáře, např. „prosinec 2026“. */
 export function formatCalendarMonth(month: string): string {
   return monthFormatter.format(dateOnlyToUtcDate(startOfMonth(month)));
 }
 
-/** Celé jméno dne pro čtečky: „sobota 5. prosince 2026“. */
+/** Vrátí celý název dne pro čtečky obrazovky („sobota 5. prosince 2026“). */
 export function formatCalendarDay(value: string): string {
   return dayFormatter.format(dateOnlyToUtcDate(value));
 }

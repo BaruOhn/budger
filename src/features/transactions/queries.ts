@@ -16,7 +16,7 @@ import { capitalizeFirstLetter } from "@/lib/formatters";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 
-import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/history/period";
+import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/month-period";
 
 import {
   getTrailingMonthKeys,

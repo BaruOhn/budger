@@ -16,7 +16,7 @@ import BudgetCarryOverList from "./BudgetCarryOverList";
 import BudgetListItem from "./BudgetListItem";
 import BudgetsInteractivity from "./BudgetsInteractivity";
 
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 import type { BudgetCarryOverItem } from "../budget-carry-over";
 import type { BudgetsPageData } from "../types";

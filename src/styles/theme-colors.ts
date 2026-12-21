@@ -1,12 +1,7 @@
 /*
- * Barvy motivu pro místa, kam CSS proměnné nedosáhnou: e-mail (poštovní
- * klienti proměnné nepodporují), výpočet kontrastu na serveru a barvy
- * avatara uložené v databázi.
- *
- * Zdrojem je `globals.css`, tady jsou jen opsané hodnoty tokenů. Že se
- * obě místa shodují, hlídá `theme-colors.test.ts` – po změně barvy
- * v CSS test připomene i tenhle soubor. Komponenty ho nepoužívají, ty
- * mají třídy (`bg-surface`, `text-primary`…).
+ * Hodnoty tokenů z `globals.css` opisujeme pro místa, kam CSS proměnné
+ * nedosáhnou (e-mail a výpočty kontrastu v JavaScriptu). Shodu
+ * s `globals.css` hlídá `theme-colors.test.ts`.
  */
 export const THEME_COLORS = {
   light: {

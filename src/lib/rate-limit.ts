@@ -1,59 +1,51 @@
 /*
- * Omezení počtu požadavků (rate limiting).
+ * Počítadla pokusů držíme jen v paměti procesu, bez databáze a další
+ * závislosti. Aplikace běží jako jeden kontejner, takže to stačí (ve více
+ * instancích by každá počítala zvlášť a bylo by potřeba sdílené úložiště).
  *
- * Počítadla žijí jen v paměti procesu, bez další závislosti a bez
- * databáze. Aplikace běží jako jeden kontejner, takže to stačí; po
- * restartu se počítadla vynulují. Při běhu ve více instancích by každá
- * počítala zvlášť a bylo by potřeba sdílené úložiště.
- *
- * Soubor neimportuje nic z Next.js ani Prismy, aby šel testovat samostatně.
  */
 
 import { pluralize } from "@/lib/formatters";
 
 export interface RateLimitRule {
-  // Kolik pokusů je v jednom okně povoleno.
   limit: number;
 
-  // Délka okna v sekundách.
   windowSeconds: number;
 }
 
 export interface RateLimitResult {
   allowed: boolean;
 
-  // Za kolik sekund okno skončí (0, pokud je pokus povolen).
+  // 0, pokud je pokus povolen.
   retryAfterSeconds: number;
 }
 
 /*
- * Přehled všech limitů na jednom místě.
- *
- * Klíčem je buď IP adresa (nepřihlášený návštěvník), e-mail (hádání
- * hesla k jednomu účtu z více adres), nebo ID přihlášeného uživatele.
+ * Limit počítáme podle IP adresy (nepřihlášený návštěvník), e-mailu
+ * (hádání hesla k jednomu účtu z více adres) nebo ID uživatele.
  */
 export const RATE_LIMITS = {
-  // Přihlášení: chrání jeden účet před hádáním hesla.
+  // Chrání jeden účet před hádáním hesla.
   loginPerEmail: { limit: 10, windowSeconds: 15 * 60 },
 
-  // Přihlášení: chrání před zkoušením jednoho hesla na mnoha účtech.
+  // Chrání před zkoušením jednoho hesla na mnoha účtech.
   loginPerIp: { limit: 30, windowSeconds: 15 * 60 },
 
-  // Registrace: hashování hesla je záměrně drahé a účty plní databázi.
+  // Hashování hesla je záměrně drahé a každý účet plní databázi.
   registerPerIp: { limit: 10, windowSeconds: 60 * 60 },
 
-  // Žádost o obnovu hesla: každá může odeslat e-mail.
+  // Každá žádost může odeslat e-mail.
   passwordResetPerIp: { limit: 5, windowSeconds: 15 * 60 },
 
-  // Ověření současného hesla v profilu (změna e-mailu, hesla, smazání účtu).
+  // Současné heslo ověřuje profil; bez limitu by šlo heslo hádat zevnitř účtu.
   passwordCheckPerUser: { limit: 10, windowSeconds: 15 * 60 },
 
-  // Pozvánky do peněženky (NEW-8): vytváření plní databázi, přijímání
-  // brání zkoušení klíčů (klíč je náhodný, limit je pojistka navíc).
+  // Vytváření pozvánek plní databázi. U přijímání je limit pojistkou proti
+  // zkoušení klíčů, i když je klíč náhodný.
   walletInvitePerUser: { limit: 20, windowSeconds: 60 * 60 },
   walletInviteAcceptPerUser: { limit: 20, windowSeconds: 15 * 60 },
 
-  // Asistent: každá otázka zatěžuje (nebo platí) AI model.
+  // Každá otázka zatěžuje AI model, u placeného poskytovatele stojí peníze.
   assistantPerUser: { limit: 15, windowSeconds: 5 * 60 },
   assistantPerUserDaily: { limit: 150, windowSeconds: 24 * 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
@@ -63,20 +55,20 @@ export type RateLimitName = keyof typeof RATE_LIMITS;
 interface Counter {
   count: number;
 
-  // Čas (ms), kdy okno skončí a počítadlo přestane platit.
+  // Konec okna v ms.
   resetAt: number;
 }
 
-// Pojistka proti zaplnění paměti (např. zkoušením milionu různých e-mailů).
+// Pojistka proti zaplnění paměti, např. zkoušením milionu různých e-mailů.
 const MAX_COUNTERS = 50_000;
 
 const CLEANUP_INTERVAL_MS = 60_000;
 
 /**
- * Počítadlo s pevným oknem: první pokus otevře okno, další pokusy se
- * v něm sčítají a po vypršení okna se začíná od nuly.
+ * Počítadlo s pevným oknem: první pokus okno otevře, další se v něm
+ * sčítají a po jeho vypršení se začíná od nuly.
  *
- * Čas se předává zvenku, aby testy nemusely čekat.
+ * Čas předáváme zvenku, aby testy nemusely čekat.
  */
 export class RateLimiter {
   private readonly counters = new Map<string, Counter>();
@@ -86,8 +78,10 @@ export class RateLimiter {
   constructor(private readonly now: () => number = Date.now) {}
 
   /**
-   * Započítá jeden pokus. Odmítnutý pokus se nezapočítává, takže
-   * opakované zkoušení během blokace ji neprodlužuje.
+   * Započítá jeden pokus.
+   *
+   * Odmítnutý pokus nezapočítáváme, aby opakované zkoušení během blokace
+   * blokaci neprodlužovalo.
    */
   consume(key: string, rule: RateLimitRule): RateLimitResult {
     const now = this.now();
@@ -97,7 +91,7 @@ export class RateLimiter {
     const counter = this.counters.get(key);
 
     if (!counter || counter.resetAt <= now) {
-      // Smazání a nové vložení posune klíč na konec (pořadí vložení).
+      // Map drží pořadí vložení; nové vložení posune klíč mezi nejnovější.
       this.counters.delete(key);
 
       this.counters.set(key, {
@@ -120,9 +114,7 @@ export class RateLimiter {
     return { allowed: true, retryAfterSeconds: 0 };
   }
 
-  /**
-   * Vynuluje počítadlo, např. po úspěšném přihlášení.
-   */
+  /** Vynuluje počítadlo, např. po úspěšném přihlášení. */
   reset(key: string): void {
     this.counters.delete(key);
   }
@@ -142,7 +134,7 @@ export class RateLimiter {
       }
     }
 
-    // Když nestačí smazat prošlá počítadla, zahodí se nejstarší.
+    // Když smazání prošlých počítadel nestačí, zahodíme nejstarší.
     for (const key of this.counters.keys()) {
       if (this.counters.size < MAX_COUNTERS) {
         break;
@@ -153,11 +145,8 @@ export class RateLimiter {
   }
 }
 
-/*
- * Jedna sdílená instance pro celý proces. V globalThis je proto, aby ji
- * vývojový server při každém přenačtení modulu nevytvářel znovu
- * (stejný postup jako u Prisma klienta).
- */
+// Vývojový server modul po každé změně načte znovu; bez uložení do
+// globalThis by se počítadla pokaždé vynulovala.
 const globalForRateLimiter = globalThis as unknown as {
   rateLimiter?: RateLimiter;
 };
@@ -169,8 +158,9 @@ function counterKey(name: RateLimitName, subject: string): string {
 }
 
 /**
- * Započítá pokus do limitu `name` pro daný subjekt (IP adresu, e-mail
- * nebo ID uživatele).
+ * Započítá pokus do limitu.
+ *
+ * @param subject IP adresa, e-mail nebo ID uživatele podle druhu limitu.
  */
 export function consumeRateLimit(
   name: RateLimitName,
@@ -183,9 +173,7 @@ export function resetRateLimit(name: RateLimitName, subject: string): void {
   rateLimiter.reset(counterKey(name, subject));
 }
 
-/**
- * Text pro uživatele, např. „Příliš mnoho pokusů. Zkus to znovu za 5 minut.“
- */
+/** Vrátí hlášku pro uživatele („Příliš mnoho pokusů. Zkus to znovu za 5 minut.“). */
 export function rateLimitMessage(retryAfterSeconds: number): string {
   return `Příliš mnoho pokusů. Zkus to znovu za ${formatWait(retryAfterSeconds)}.`;
 }
@@ -209,13 +197,10 @@ function formatWait(seconds: number): string {
 /**
  * Vrátí IP adresu klienta z hlavičky X-Forwarded-For.
  *
- * Next.js do hlavičky doplní adresu spojení, pokud v požadavku chybí.
- * Reverzní proxy připisuje adresu klienta na konec seznamu, proto se
- * bere poslední položka: tu jedinou nemůže klient za proxy podvrhnout.
- *
- * Bez proxy před aplikací může klient poslat hlavičku vlastní a limit
- * podle IP tím obejít. Limity podle e-mailu a podle uživatele na IP
- * adrese nezávisí.
+ * Bereme poslední položku, protože reverzní proxy připisuje adresu klienta
+ * na konec a jen tu klient nemůže podvrhnout. Bez proxy může klient poslat
+ * vlastní hlavičku a limit podle IP obejít (limity podle e-mailu
+ * a uživatele na IP nezávisí).
  */
 export function getClientIp(headers: Headers): string {
   const forwardedFor = headers.get("x-forwarded-for") ?? "";

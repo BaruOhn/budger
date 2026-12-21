@@ -7,7 +7,7 @@ import type { ChartConfiguration } from "chart.js";
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
 import { type TrendMonthCount } from "@/features/dashboard/trend";
-import { formatMonthKey } from "@/lib/charts/month-chart-format";
+import { formatMonthName } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import {
@@ -58,7 +58,7 @@ export default function SavingsGoalHistoryCard({
       type: "bar",
       data: {
         labels: visible.map((month) =>
-          formatMonthKey(month.month, { month: "short" }),
+          formatMonthName(month.month, { month: "short" }),
         ),
         datasets: [
           {
@@ -100,7 +100,7 @@ export default function SavingsGoalHistoryCard({
             callbacks: {
               title: (items) =>
                 capitalizeFirstLetter(
-                  formatMonthKey(visible[items[0].dataIndex].month, {
+                  formatMonthName(visible[items[0].dataIndex].month, {
                     month: "long",
                     year: "numeric",
                   }),

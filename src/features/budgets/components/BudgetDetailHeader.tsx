@@ -11,7 +11,7 @@ import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PinButton from "@/components/ui/PinButton";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import { localDateToDateOnly } from "@/lib/date-only";
-import { formatMonthTitle } from "@/lib/history/month-picker";
+import { formatMonthTitle } from "@/lib/month-format";
 
 import { deleteBudget, setBudgetPinned } from "../actions";
 import type { BudgetDetailData } from "../types";

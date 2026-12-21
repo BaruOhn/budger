@@ -1,6 +1,6 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import type { DateOnlyString } from "@/lib/date-only";
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 import {
   TREND_MAX_MONTHS,

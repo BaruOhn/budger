@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
+import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 
 import type { NavItem } from "./types";
 

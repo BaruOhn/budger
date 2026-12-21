@@ -6,9 +6,11 @@ import {
 import { prisma } from "@/lib/prisma";
 import { toNumber } from "@/lib/decimal";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
-
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateOnlyToUtcDate,
+  dateToDateOnlyInTimeZone,
+} from "@/lib/date-only";
 
 import {
   getDueOccurrenceSchedule,
@@ -127,7 +129,7 @@ export async function ensureUserRecurringTransactionsCurrent(
   userId: string,
 ): Promise<void> {
   const today = dateOnlyToUtcDate(
-    dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
+    dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE),
   );
 
   /*

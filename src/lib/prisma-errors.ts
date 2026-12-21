@@ -1,11 +1,10 @@
 /*
- * Rozpoznání chyb Prismy podle kódu.
- *
- * Kontroluje se jen vlastnost `code`, ne třída chyby: modul tak nezávisí
- * na vygenerovaném Prisma klientovi a jde otestovat bez databáze.
+ * Chyby rozpoznáváme jen podle vlastnosti `code`, ne podle třídy, aby modul
+ * nezávisel na vygenerovaném Prisma klientovi a šel otestovat bez databáze.
  * Kódy: https://www.prisma.io/docs/orm/reference/error-reference
  */
 
+/** Zjistí, zda má chyba Prismy daný kód */
 export function hasPrismaErrorCode(error: unknown, code: string): boolean {
   return (
     typeof error === "object" &&
@@ -16,25 +15,25 @@ export function hasPrismaErrorCode(error: unknown, code: string): boolean {
 }
 
 /**
- * P2034: databáze zrušila transakci kvůli souběžnému zápisu
- * nebo vzájemnému zablokování (deadlock). Stačí ji zopakovat.
+ * Zjistí, zda databáze zrušila transakci kvůli souběžnému zápisu nebo
+ * zablokování (P2034). Takovou transakci stačí zopakovat.
  */
 export function isWriteConflictError(error: unknown): boolean {
   return hasPrismaErrorCode(error, "P2034");
 }
 
 /**
- * P2002: porušení unikátního omezení (např. dva štítky
- * stejného jména v jedné peněžence).
+ * Zjistí, zda zápis porušil unikátní omezení (P2002), např. dva štítky
+ * stejného jména v jedné peněžence.
  */
 export function isUniqueConstraintError(error: unknown): boolean {
   return hasPrismaErrorCode(error, "P2002");
 }
 
 /**
- * P2003: porušení cizího klíče – záznam, na který se odkazuje,
- * mezitím smazal souběžný požadavek (nebo ho nelze smazat,
- * protože se na něj odkazuje jiný záznam).
+ * Zjistí, zda zápis porušil cizí klíč (P2003). Nastane, když odkazovaný
+ * záznam mezitím smazal souběžný požadavek, nebo když mazaný záznam ještě
+ * něco používá.
  */
 export function isForeignKeyConstraintError(error: unknown): boolean {
   return hasPrismaErrorCode(error, "P2003");
@@ -43,8 +42,8 @@ export function isForeignKeyConstraintError(error: unknown): boolean {
 export const MAX_WRITE_CONFLICT_ATTEMPTS = 3;
 
 /**
- * Spustí operaci a při konfliktu zápisu (P2034) ji zkusí znovu,
- * nejvýše `maxAttempts`krát. Jiné chyby se předají hned.
+ * Spustí operaci a při konfliktu zápisu (P2034) ji zopakuje, nejvýše
+ * `maxAttempts`krát. Jiné chyby vyhodí hned.
  */
 export async function retryOnWriteConflict<T>(
   operation: () => Promise<T>,

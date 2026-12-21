@@ -1,14 +1,15 @@
 /*
- * Odkaz přímo na úpravu záznamu (NEW-8 S5 B): `?upravit=<id>` otevře na
- * stránce se seznamem okno úpravy (`useOpenFromUrl`). V obyčejném
- * modulu, ne v klientském hooku – serverový kód (karta novinek) by
- * z modulu „use client“ nedostal řetězec, ale klientskou referenci.
+ * Parametr držíme v obyčejném modulu, ne v klientském hooku
+ * `useOpenFromUrl`, protože serverový kód by z modulu „use client“
+ * nedostal řetězec, ale klientskou referenci.
  */
 export const EDIT_QUERY_PARAM = "upravit";
 
 /**
- * Adresa stránky s parametrem úpravy, např. Transakce ve správném
- * měsíci: `editHref("/w1/transakce", "t1", { month: "2026-12" })`.
+ * Vrátí adresu stránky, která po načtení otevře úpravu záznamu.
+ *
+ * @param params Další parametry adresy, např. `{ month: "2026-12" }`, aby
+ *   se stránka otevřela v měsíci, kam záznam patří.
  */
 export function editHref(
   path: string,

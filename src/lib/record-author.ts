@@ -4,21 +4,16 @@ import { toAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
 import { prisma } from "@/lib/prisma";
 import { formatUserName } from "@/lib/user-name";
 
-/*
- * Autor záznamu (NEW-8 S4, rozhodnutí 31): ve sdílené peněžence má
- * transakce, vklad i pravidelná platba malý avatar toho, kdo ji
- * přidal. V peněžence jen pro jednoho člověka se autor neposílá
- * (byl by to vždy on sám).
- */
+/** Autor transakce, vkladu nebo pravidelné platby ve sdílené peněžence. */
 export interface RecordAuthor {
-  // ID autora – podle něj filtr podle člena (NEW-8 S6).
+  // Potřebné pro filtr transakcí podle člena.
   userId: string;
   name: string | null;
   email: string;
   avatarColors: AvatarColors | null;
 }
 
-// Výběr autora v dotazech Prismy: `createdBy: RECORD_AUTHOR_SELECT`.
+/** Sloupce autora pro dotaz Prismy: `createdBy: RECORD_AUTHOR_SELECT`. */
 export const RECORD_AUTHOR_SELECT = {
   select: {
     id: true,
@@ -40,8 +35,11 @@ type AuthorRow = {
 };
 
 /**
- * Autor pro zobrazení, nebo null: v nesdílené peněžence a u záznamu,
- * jehož autor smazal účet.
+ * Převede uživatele z dotazu na autora pro zobrazení.
+ *
+ * V peněžence jen pro jednoho člověka se autor neposílá.
+ *
+ * @returns `null` v nesdílené peněžence a u záznamu, jehož autor smazal účet.
  */
 export function toRecordAuthor(
   user: AuthorRow | null,
@@ -59,10 +57,7 @@ export function toRecordAuthor(
   };
 }
 
-/**
- * Má peněženka víc členů než jednoho? V jednom požadavku se zjistí
- * jen jednou (React `cache`), i když se ptá víc dotazů stránky.
- */
+/** Zjistí, zda má peněženka víc než jednoho člena. */
 export const isWalletShared = cache(async (walletId: string) => {
   const memberCount = await prisma.walletMember.count({ where: { walletId } });
 

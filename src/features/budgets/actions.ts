@@ -20,7 +20,7 @@ import {
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { requireHistoryPeriod, type MonthKey } from "@/lib/history/period";
+import { requireHistoryPeriod, type MonthKey } from "@/lib/month-period";
 
 import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
 import { toNumber } from "@/lib/decimal";

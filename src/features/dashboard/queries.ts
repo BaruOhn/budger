@@ -11,8 +11,11 @@ import {
   isCategoryIconId,
   parseCategoryIconId,
 } from "@/features/categories/category-icon-preset";
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateOnlyToUtcDate,
+  dateToDateOnlyInTimeZone,
+} from "@/lib/date-only";
 import { parseTransactionType } from "@/lib/transaction-type";
 
 import { buildUpcomingPayments, type UpcomingPlan } from "./upcoming-payments";
@@ -35,7 +38,7 @@ import {
   type TrendMonth,
 } from "./trend";
 
-import type { HistoryPeriod, MonthKey } from "@/lib/history/period";
+import type { HistoryPeriod, MonthKey } from "@/lib/month-period";
 
 import type { DashboardData } from "./types";
 
@@ -73,7 +76,7 @@ export async function getDashboardData({
   const showExpenseCategories = visibleCards.includes("expense-categories");
   const showUpcoming = visibleCards.includes("upcoming-payments");
 
-  const todayDateOnly = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+  const todayDateOnly = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
   const monthWhere = {
     walletId,

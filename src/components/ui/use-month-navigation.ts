@@ -3,7 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/history/period";
+import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
 
 export type SearchParamsSnapshot = Record<
   string,

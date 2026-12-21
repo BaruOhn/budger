@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { BudgetCategoryOption, BudgetEditData } from "../types";
 
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";

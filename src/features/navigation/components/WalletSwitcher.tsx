@@ -13,7 +13,7 @@ import WalletModal from "@/features/wallets/components/WalletsModal";
 import JoinSharedWalletModal from "@/features/wallets/components/JoinSharedWalletModal";
 import type { WalletData } from "@/features/wallets/types";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/history/period";
+import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/display-color";
 

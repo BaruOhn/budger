@@ -8,8 +8,12 @@ import { toNumber, withNumberAmounts } from "@/lib/decimal";
  * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
  */
 import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
-import { dateToDateOnlyInTimeZone, utcDateToDateOnly } from "@/lib/date-only";
-import { HISTORY_TIME_ZONE, resolveHistoryPeriod } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateToDateOnlyInTimeZone,
+  utcDateToDateOnly,
+} from "@/lib/date-only";
+import { resolveHistoryPeriod } from "@/lib/month-period";
 import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
 import { buildBudgetPace } from "@/features/budgets/budget-pace";
@@ -206,7 +210,7 @@ export async function getAssistantWalletContext(
 
   const month = resolveHistoryPeriod(undefined);
 
-  const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
   const year = month.start.getUTCFullYear();
 

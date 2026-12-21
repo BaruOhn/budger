@@ -15,7 +15,7 @@ import {
 } from "@/features/transactions/constants";
 import { getTransactionsPageData } from "@/features/transactions/queries";
 
-import { resolveHistoryPeriod } from "@/lib/history/period";
+import { resolveHistoryPeriod } from "@/lib/month-period";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
 import OpeningBalancePrompt from "@/features/wallets/components/OpeningBalancePrompt";

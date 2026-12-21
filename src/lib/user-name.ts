@@ -1,6 +1,7 @@
 /**
- * Celé jméno pro zobrazení (MOD1d): „Jméno Příjmení“, jen jedna část,
- * nebo `null`, když uživatel jméno nevyplnil – místo něj se ukáže e-mail.
+ * Vrátí celé jméno uživatele, nebo jen tu část, kterou vyplnil.
+ *
+ * @returns `null`, pokud jméno nevyplnil – rozhraní pak ukáže e-mail.
  */
 export function formatUserName(user: {
   firstName: string | null;

@@ -5,7 +5,7 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 
 import type { CategoryPickerOption } from "@/features/categories/types";
 
-import type { MonthKey } from "@/lib/history/period";
+import type { MonthKey } from "@/lib/month-period";
 
 import type {
   SavingsMovementType,

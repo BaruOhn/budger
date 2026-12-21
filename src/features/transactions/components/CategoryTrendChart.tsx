@@ -19,14 +19,15 @@ import {
   getTrendEndMonth,
   type TrendMonthCount,
 } from "@/features/dashboard/trend";
-import { dimChartColor, formatMonthKey } from "@/lib/charts/month-chart-format";
+import { dimChartColor } from "@/lib/charts/chart-colors";
+import { formatMonthName } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
-import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/history/period";
+import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 
@@ -178,7 +179,7 @@ export default function CategoryTrendChart({
         type: "bar",
         data: {
           labels: months.map((month) =>
-            formatMonthKey(month, { month: "short" }),
+            formatMonthName(month, { month: "short" }),
           ),
           datasets: (visible?.series ?? []).map((series) => ({
             label: series.name,
@@ -205,7 +206,7 @@ export default function CategoryTrendChart({
               callbacks: {
                 title: (items) =>
                   capitalizeFirstLetter(
-                    formatMonthKey(months[items[0].dataIndex], {
+                    formatMonthName(months[items[0].dataIndex], {
                       month: "long",
                       year: "numeric",
                     }),

@@ -23,9 +23,11 @@ import { requireUsableTags } from "@/features/tags/usable-tags";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 
-import { dateOnlyToUtcDate, dateToDateOnlyInTimeZone } from "@/lib/date-only";
-
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateOnlyToUtcDate,
+  dateToDateOnlyInTimeZone,
+} from "@/lib/date-only";
 
 import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "./constants";
 
@@ -230,9 +232,7 @@ async function resolveScheduleUpdate(
 
 /** Dnešní datum v časovém pásmu aplikace. */
 function getToday(): Date {
-  return dateOnlyToUtcDate(
-    dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE),
-  );
+  return dateOnlyToUtcDate(dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE));
 }
 
 export async function createRecurringTransaction(

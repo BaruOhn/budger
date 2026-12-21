@@ -32,8 +32,11 @@ import {
   parseAmountInput,
 } from "@/lib/amount";
 import { formatDateOnlyLabel } from "@/lib/date-label";
-import { dateToDateOnlyInTimeZone, isDateOnlyString } from "@/lib/date-only";
-import { HISTORY_TIME_ZONE } from "@/lib/history/period";
+import {
+  APP_TIME_ZONE,
+  dateToDateOnlyInTimeZone,
+  isDateOnlyString,
+} from "@/lib/date-only";
 
 interface FormErrors {
   amount?: string;
@@ -79,7 +82,7 @@ export default function RecurringDepositModal({
 
   const isEditing = item !== null;
 
-  const today = dateToDateOnlyInTimeZone(new Date(), HISTORY_TIME_ZONE);
+  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
   // Jediný cíl se předvybere; cíl může mít pravidelných vkladů víc.
   const [goalId, setGoalId] = useState(
