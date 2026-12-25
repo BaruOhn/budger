@@ -13,6 +13,7 @@ import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import {
+  getCurrentMonthKey,
   getTrailingMonthKeys,
   monthKeyToUtcStart,
   resolveHistoryPeriod,
@@ -192,7 +193,7 @@ export async function getCategoryTrend(
   walletId: string,
   input: CategoryTrendInput,
 ): Promise<CategoryTrend> {
-  const currentMonth = resolveHistoryPeriod(undefined).key;
+  const currentMonth = getCurrentMonthKey();
 
   // Neplatný měsíc vede na aktuální.
   const endMonth = getTrendEndMonth(

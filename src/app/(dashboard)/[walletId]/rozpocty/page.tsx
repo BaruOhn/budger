@@ -3,6 +3,7 @@ import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 import { getBudgetsPageData } from "@/features/budgets/queries";
 import { formatMonthTitle } from "@/lib/month-format";
 import {
+  getCurrentMonthKey,
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
@@ -44,11 +45,7 @@ export default async function BudgetPage({
         walletId={walletId}
         monthKey={period.key}
         monthLabel={period.label}
-        // Měsíc ve větě stejně jako v nadpisu („na červen“).
-        titleMonthLabel={formatMonthTitle(
-          period.key,
-          period.availableMonths[0]?.value ?? period.key,
-        )}
+        titleMonthLabel={formatMonthTitle(period.key, getCurrentMonthKey())}
         canCreate={period.isRecent}
       />
     </div>

@@ -7,8 +7,8 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { buttonClasses } from "@/components/ui/Button";
 
 /**
- * Vykreslí stránku nenalezeného záznamu uvnitř peněženky (se sidebarem),
- * např. smazaného rozpočtu nebo importu.
+ * Vykreslí stránku nenalezeného záznamu uvnitř peněženky s postranním
+ * panelem, např. smazaného rozpočtu nebo importu.
  *
  * `not-found` nedostává `params`, proto je klientská a `walletId` čte
  * z adresy.
@@ -23,7 +23,7 @@ export default function WalletNotFound() {
         description="Hledaný záznam neexistuje nebo byl smazán."
       >
         <Link href={`/${walletId}`} className={buttonClasses()}>
-          Zpět na přehled
+          Zpět na Přehled
         </Link>
       </BudgerEmptyState>
     </div>

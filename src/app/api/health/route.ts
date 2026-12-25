@@ -8,20 +8,18 @@ export const dynamic = "force-dynamic";
 
 interface HealthResponse {
   status: "ok" | "unavailable";
-
   checks: { database: "up" | "down" };
-
   timestamp: string;
 }
 
 function createHealthResponse(body: HealthResponse, status: number): Response {
   return Response.json(body, {
     status,
-
     headers: { "Cache-Control": "no-store, max-age=0" },
   });
 }
 
+/** Ověří, že aplikace běží a dosáhne na databázi, pro kontrolu stavu kontejneru. */
 export async function GET(): Promise<Response> {
   try {
     /*
@@ -35,23 +33,19 @@ export async function GET(): Promise<Response> {
     return createHealthResponse(
       {
         status: "ok",
-
         checks: { database: "up" },
-
         timestamp: new Date().toISOString(),
       },
       200,
     );
   } catch (error) {
-    // Detail chyby zůstane pouze v serverových logách.
+    // Detail chyby necháme jen v logu serveru.
     console.error("[HEALTH_CHECK_DATABASE]", error);
 
     return createHealthResponse(
       {
         status: "unavailable",
-
         checks: { database: "down" },
-
         timestamp: new Date().toISOString(),
       },
       503,

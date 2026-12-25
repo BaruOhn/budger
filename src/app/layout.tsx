@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
@@ -23,8 +24,8 @@ export const metadata: Metadata = {
 };
 
 /*
- * `viewport-fit=cover`: stránka sahá až pod zaoblené rohy a výřez
- * iPhonu; spodní lišta na mobilu si odsazení dorovná přes
+ * Díky `viewport-fit=cover` sahá stránka až pod zaoblené rohy a výřez
+ * iPhonu. Spodní lišta na mobilu si odsazení dorovná přes
  * `env(safe-area-inset-bottom)`.
  */
 export const viewport: Viewport = {
@@ -36,7 +37,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   /*
    * `next-themes` vkládá malý skript, který nastaví motiv ještě před

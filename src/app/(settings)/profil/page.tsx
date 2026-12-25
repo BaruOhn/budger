@@ -15,6 +15,6 @@ export default async function ProfilePage() {
     findHomeWalletId(userId),
   ]);
 
-  // Bez peněženky není sidebar, stránka proto vypadá jako úvod Peněženek.
+  // Bez peněženky není postranní panel, stránka proto vypadá jako úvod Peněženek.
   return <ProfileClientPage initialData={userProfile} standalone={!walletId} />;
 }

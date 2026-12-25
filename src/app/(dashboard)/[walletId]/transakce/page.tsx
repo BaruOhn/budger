@@ -15,7 +15,10 @@ import { getTransactionsPageData } from "@/features/transactions/queries";
 import OpeningBalancePrompt from "@/features/wallets/components/OpeningBalancePrompt";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
-import { resolveHistoryPeriod } from "@/lib/month-period";
+import {
+  HISTORY_MONTH_QUERY_PARAM,
+  resolveHistoryPeriod,
+} from "@/lib/month-period";
 
 type TransactionsSearchParams = Record<string, string | string[] | undefined>;
 
@@ -37,11 +40,10 @@ export default async function TransactionsPage({
     params,
     searchParams,
   ]);
-
   const { walletId } = routeParams;
-
-  const period = resolveHistoryPeriod(resolvedSearchParams.month);
-
+  const period = resolveHistoryPeriod(
+    resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
+  );
   const data = await getTransactionsPageData({ walletId, period });
 
   // Ověření přístupu je v cache, takže řádek peněženky znovu nenačítáme.

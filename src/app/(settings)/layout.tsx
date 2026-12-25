@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 
 import AppHeader from "@/features/navigation/components/AppHeader";
@@ -21,7 +22,7 @@ import { requireUserId } from "@/lib/auth-utils";
 export default async function SettingsLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const userId = await requireUserId();
 
@@ -36,8 +37,8 @@ export default async function SettingsLayout({
         <AppHeader user={user} />
 
         {/*
-         * Bez sidebaru je obsah ve sloupci zarovnaném s logem a avatarem
-         * horní lišty (stejná šířka a odsazení jako `AppHeader`).
+         * Bez postranního panelu zarovnáme obsah s logem a avatarem horní
+         * lišty, proto má stejnou šířku a odsazení jako `AppHeader`.
          */}
         <main className="mx-auto max-w-7xl px-4 py-8 2xl:px-0">{children}</main>
       </div>

@@ -4,7 +4,7 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
 import {
   EARLIEST_HISTORY_YEAR,
-  resolveHistoryPeriod,
+  getCurrentMonthKey,
   type MonthKey,
 } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
@@ -53,7 +53,7 @@ export async function getHistoryPageData(
   rawCompare: unknown,
 ): Promise<HistoryPageData> {
   const { userId } = await requireWalletAccess(walletId);
-  const currentMonth = resolveHistoryPeriod(undefined).key;
+  const currentMonth = getCurrentMonthKey();
   const currentYear = Number(currentMonth.slice(0, 4));
   const yearRows = await prisma.$queryRaw<{ year: number }[]>`
     SELECT DISTINCT EXTRACT(YEAR FROM "date")::int AS "year"

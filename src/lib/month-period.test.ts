@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { ActionError } from "./action-result";
 import {
+  getCurrentMonthKey,
   getTrailingMonthKeys,
   monthKeyToUtcStart,
   requireHistoryPeriod,
@@ -72,6 +73,17 @@ describe("requireHistoryPeriod", () => {
     for (const value of ["2027-01", "1999-12", "2026-1"]) {
       assert.throws(() => requireHistoryPeriod(value, {}, NOW), ActionError);
     }
+  });
+});
+
+describe("getCurrentMonthKey", () => {
+  it("aktuální měsíc v Praze, ne v UTC", () => {
+    assert.equal(getCurrentMonthKey(NOW), "2026-12");
+    // 31. 12. ve 23:30 UTC je v Praze už leden.
+    assert.equal(
+      getCurrentMonthKey(new Date("2026-12-31T23:30:00Z")),
+      "2027-01",
+    );
   });
 });
 

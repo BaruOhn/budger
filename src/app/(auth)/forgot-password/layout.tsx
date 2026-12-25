@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
 /*
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Zapomenuté heslo" };
 export default function ForgotPasswordLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return children;
 }

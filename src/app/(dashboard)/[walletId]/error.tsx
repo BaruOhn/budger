@@ -7,8 +7,8 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { Button, buttonClasses } from "@/components/ui/Button";
 
 /**
- * Zachytí neočekávanou chybu stránky uvnitř peněženky.
- * Sidebar a hlavička zůstanou funkční.
+ * Zachytí neočekávanou chybu stránky uvnitř peněženky. Postranní panel
+ * a hlavička zůstanou funkční.
  */
 export default function WalletError({ reset }: { reset: () => void }) {
   const { walletId } = useParams<{ walletId: string }>();
@@ -25,7 +25,7 @@ export default function WalletError({ reset }: { reset: () => void }) {
           href={`/${walletId}`}
           className={buttonClasses({ variant: "ghost" })}
         >
-          Zpět na přehled
+          Zpět na Přehled
         </Link>
       </BudgerEmptyState>
     </div>

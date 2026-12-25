@@ -12,7 +12,7 @@ import {
 import { toNumber } from "@/lib/decimal";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
-import type { MonthKey } from "@/lib/month-period";
+import { getCurrentMonthKey, type MonthKey } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import {
   isWalletShared,
@@ -59,10 +59,6 @@ const GOAL_SELECT = {
     orderBy: { createdAt: "asc" },
   },
 } satisfies Prisma.SavingsGoalSelect;
-
-function currentMonthKey(): MonthKey {
-  return dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE).slice(0, 7);
-}
 
 /**
  * Vrátí naspořenou částku a odhad splnění cíle, stejně pro seznam
@@ -172,7 +168,7 @@ export async function loadSavingsGoals(
     movementsByGoal.set(movement.savingsGoalId, goalMovements);
   }
 
-  const nowMonthKey = currentMonthKey();
+  const nowMonthKey = getCurrentMonthKey();
 
   return {
     goals: goalsDb.map((goalDb) =>
@@ -270,7 +266,7 @@ export async function getSavingsGoalDetail(
     });
   }
 
-  const nowMonthKey = currentMonthKey();
+  const nowMonthKey = getCurrentMonthKey();
 
   return {
     ...summarizeGoal(goalDb, signedMovements, nowMonthKey),

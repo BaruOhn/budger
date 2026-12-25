@@ -38,7 +38,9 @@ export default function LoginPage({
   };
 
   const closeAuth = () => {
-    if (isLoading) return;
+    if (isLoading) {
+      return;
+    }
 
     setAuthMode(null);
     setError(null);
@@ -52,7 +54,9 @@ export default function LoginPage({
   const handleAuth = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!authMode || isLoading) return;
+    if (!authMode || isLoading) {
+      return;
+    }
 
     setIsLoading(true);
     setError(null);

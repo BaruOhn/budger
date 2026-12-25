@@ -84,13 +84,15 @@ export default function ChatInput({
             )}
             disabled={isLoading || isDisabled}
             onKeyDown={(event) => {
-              /**
-               * Při skládání znaku (`isComposing`, např. čínština nebo háček 
+              /*
+               * Při skládání znaku (`isComposing`, např. čínština nebo háček
                * na macOS) Enter dokončí znak, zprávu neodešle.
                */
-              if (event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing) {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
                 event.preventDefault();
                 onSend();
               }

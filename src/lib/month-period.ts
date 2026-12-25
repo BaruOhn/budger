@@ -112,6 +112,11 @@ function formatMonthLabel(value: Date): string {
   );
 }
 
+/** Vrátí aktuální měsíc v časovém pásmu aplikace. */
+export function getCurrentMonthKey(now = new Date()): MonthKey {
+  return formatMonthKey(getCurrentMonthStart(now));
+}
+
 function getCurrentMonthStart(now: Date): Date {
   if (Number.isNaN(now.getTime())) {
     throw new Error("Nelze určit období z neplatného data.");
