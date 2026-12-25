@@ -1,19 +1,16 @@
 import { roundMoneyAmount } from "@/lib/amount";
 
 /*
- * Pravidla rozpočtu na jednom místě. Používá je stránka rozpočtů,
- * přehled, formulář transakce i AI asistent, aby všude vycházela
- * stejná čísla.
- *
- * Soubor neimportuje nic serverového, takže ho může použít
- * i komponenta v prohlížeči.
+ * Pravidla rozpočtu na jednom místě, aby stránka rozpočtů, Přehled,
+ * okno transakce i asistent počítaly stejně. Soubor neimportuje nic
+ * serverového, takže ho může použít i komponenta v prohlížeči.
  */
 
 /**
- * Zda rozpočet sleduje výdaje dané kategorie.
+ * Zjistí, jestli rozpočet sleduje výdaje dané kategorie.
  *
- * Rozpočet bez kategorií je celkový: sleduje všechny výdaje měsíce
- * (rozhodnutí 3 v TODO). Rozpočet s kategoriemi sleduje jen ty vybrané.
+ * Rozpočet bez kategorií je celkový a sleduje všechny výdaje měsíce,
+ * rozpočet s kategoriemi jen ty vybrané.
  */
 export function budgetTracksCategory(
   budgetCategoryIds: readonly string[],
@@ -38,9 +35,9 @@ interface BudgetForSpending {
 /**
  * Vybere výdaje, které se do rozpočtu započítávají.
  *
- * Předané transakce musí být výdaje z období rozpočtu. Započítá se ta,
- * kterou rozpočet sleduje (`budgetTracksCategory`) a nemá pro něj
- * explicitní výjimku.
+ * Předané transakce musí být výdaje z období rozpočtu. Započítáme ty,
+ * které rozpočet sleduje (`budgetTracksCategory`) a nemají pro něj
+ * výjimku.
  */
 export function filterBudgetTransactions<T extends BudgetSpendingTransaction>(
   budget: BudgetForSpending,
@@ -60,7 +57,8 @@ export function filterBudgetTransactions<T extends BudgetSpendingTransaction>(
 }
 
 /**
- * Sečte výdaje, které se do rozpočtu započítávají (`filterBudgetTransactions`).
+ * Sečte výdaje, které se do rozpočtu započítávají
+ * (`filterBudgetTransactions`).
  */
 export function calculateBudgetSpentAmount(
   budget: BudgetForSpending,

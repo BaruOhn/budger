@@ -1,27 +1,22 @@
 import { roundMoneyAmount } from "@/lib/amount";
-import { formatCurrency } from "@/lib/formatters";
 import type { DateOnlyString } from "@/lib/date-only";
+import { formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
-
-/*
- * Čerpání rozpočtu oproti rovnoměrnému tempu (rozhodnutí 18, detail
- * rozpočtu). Počítá se z transakcí, které rozpočet sleduje – vyřazené
- * transakce a kategorie mimo rozpočet už jsou vynechané.
- */
 
 export interface BudgetPace {
   // Měsíc rozpočtu vůči dnešku: minulý, aktuální, nebo budoucí.
   period: "past" | "current" | "future";
 
-  // Kolik by mělo být utraceno k dnešku (včetně) při rovnoměrném
-  // čerpání limitu; jen v aktuálním měsíci, jinak null.
+  /*
+   * Kolik by mělo být utraceno k dnešku včetně při rovnoměrném čerpání.
+   * Mimo aktuální měsíc `null`, stejně jako u dalších dvou údajů.
+   */
   plannedToDate: number | null;
 
-  // Utraceno k dnešku minus plannedToDate (kladné = rychleji než plán).
+  // Utraceno k dnešku minus `plannedToDate`, kladné znamená rychleji než plán.
   aheadOfPace: number | null;
 
-  // Kolik zbývá utratit na každý zbývající den včetně dneška;
-  // null mimo aktuální měsíc nebo při vyčerpaném limitu.
+  // Kolik zbývá na každý zbývající den včetně dneška, při vyčerpání `null`.
   perDayRemaining: number | null;
 }
 
@@ -33,9 +28,11 @@ function daysInMonth(monthKey: MonthKey): number {
 }
 
 /**
- * Porovná čerpání s rovnoměrným tempem. `today` je dnešní datum
- * v časovém pásmu aplikace; transakce po něm (naplánované dopředu)
- * se do čerpání „k dnešku“ nepočítají.
+ * Porovná čerpání rozpočtu s rovnoměrným tempem. Předané transakce už
+ * musí být jen ty, které rozpočet sleduje.
+ *
+ * `today` je dnešek v časovém pásmu aplikace. Transakce zapsané dopředu
+ * do čerpání „k dnešku“ nepočítáme.
  */
 export function buildBudgetPace({
   monthKey,
@@ -60,11 +57,9 @@ export function buildBudgetPace({
   }
 
   const dayCount = daysInMonth(monthKey);
-
-  // Kolik dní měsíce už uplynulo (dnešek se počítá).
+  // Uplynulé dny měsíce včetně dneška.
   const elapsedDays = Number(today.slice(8, 10));
-
-  // Řetězce YYYY-MM-DD se dají porovnávat přímo.
+  // Data ve tvaru YYYY-MM-DD porovnáváme přímo jako text.
   const spentToDate = roundMoneyAmount(
     transactions
       .filter(
@@ -76,7 +71,6 @@ export function buildBudgetPace({
   );
 
   const plannedToDate = roundMoneyAmount((total * elapsedDays) / dayCount);
-
   const remaining = roundMoneyAmount(total - spentToDate);
 
   return {
@@ -91,9 +85,11 @@ export function buildBudgetPace({
 }
 
 /**
- * Věta o tempu na dlaždici rozpočtu: kolik jde v aktuálním měsíci
- * utratit na každý zbývající den. Mimo aktuální měsíc nebo při
- * vyčerpaném limitu `null` – stav pak ukazuje text „zbývá / překročeno“.
+ * Vrátí větu o tempu na kartě rozpočtu: kolik jde v aktuálním měsíci
+ * utratit na každý zbývající den.
+ *
+ * @returns `null` mimo aktuální měsíc nebo při vyčerpaném limitu, stav
+ *   pak ukazuje text „zbývá / překročeno“.
  */
 export function describeDailyAllowance(pace: BudgetPace): string | null {
   if (pace.period !== "current" || pace.perDayRemaining === null) {

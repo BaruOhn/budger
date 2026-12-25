@@ -1,45 +1,37 @@
 "use server";
 
-import { parsePaletteColor } from "@/lib/default-colors";
-
-import { ActionError, runAction } from "@/lib/action-result";
-import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
-
 import { revalidatePath } from "next/cache";
-
-import { prisma } from "@/lib/prisma";
-
-import { runTransactionWithRetry } from "@/lib/prisma-transaction";
-
-import { lockWalletRow } from "@/lib/row-lock";
 
 import {
   requireUsableCategories,
   type CategoryUse,
 } from "@/features/categories/usable-categories";
-
-import { requireWalletAccess } from "@/lib/auth-utils";
-
-import { requireHistoryPeriod, type MonthKey } from "@/lib/month-period";
-
 import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
+import { ActionError, runAction } from "@/lib/action-result";
+import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
+import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
+import { parsePaletteColor } from "@/lib/default-colors";
+import { requireHistoryPeriod, type MonthKey } from "@/lib/month-period";
+import { prisma } from "@/lib/prisma";
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { lockWalletRow } from "@/lib/row-lock";
 
-import { buildBudgetCarryOver } from "./budget-carry-over";
+import { buildBudgetCarryOver, canCarryOverBudget } from "./budget-carry-over";
 import { budgetTracksCategory } from "./budget-spending";
+import { MAX_BUDGET_NAME_LENGTH } from "./constants";
 
-interface BudgetAmountsInput {
+interface BudgetInput {
   name: string;
   totalAmount: number;
   categoryLimits?: Record<string, number>;
 
-  // Barva z palety (přání uživatelky 9. 12. 2026); bez ní výchozí.
+  // Bez barvy použije nový rozpočet výchozí a úprava barvu nezmění.
   color?: string;
 }
 
-interface CreateBudgetInput extends BudgetAmountsInput {
+interface CreateBudgetInput extends BudgetInput {
   month: MonthKey;
-  note?: string;
 }
 
 interface NormalizedCategoryLimit {
@@ -47,10 +39,6 @@ interface NormalizedCategoryLimit {
   amount: number;
 }
 
-/*
- * Barva rozpočtu z formuláře: jen z palety (jako u peněženek a cílů).
- * Bez hodnoty `undefined` – databáze použije výchozí, úprava barvu nezmění.
- */
 function parseBudgetColor(color: unknown): string | undefined {
   return color === undefined ? undefined : parsePaletteColor(color);
 }
@@ -60,6 +48,12 @@ function normalizeBudgetName(name: string): string {
 
   if (!normalized) {
     throw new ActionError("Název rozpočtu je povinný.");
+  }
+
+  if (normalized.length > MAX_BUDGET_NAME_LENGTH) {
+    throw new ActionError(
+      `Název rozpočtu může mít maximálně ${MAX_BUDGET_NAME_LENGTH} znaků.`,
+    );
   }
 
   return normalized;
@@ -73,15 +67,15 @@ function validateTotalAmount(amount: number): void {
   }
 }
 
+// Nulový limit znamená kategorii bez limitu, proto ji vynecháme.
 function normalizeCategoryLimits(
   totalAmount: number,
   limits: Record<string, number> | undefined,
 ): NormalizedCategoryLimit[] {
   const normalized: NormalizedCategoryLimit[] = [];
-
   let allocatedAmount = 0;
 
-  Object.entries(limits ?? {}).forEach(([categoryId, amount]) => {
+  for (const [categoryId, amount] of Object.entries(limits ?? {})) {
     if (!isMoneyAmount(amount, { allowZero: true })) {
       throw new ActionError(
         "Limit kategorie musí být nezáporné číslo s nejvýše dvěma desetinnými místy.",
@@ -89,14 +83,13 @@ function normalizeCategoryLimits(
     }
 
     if (amount === 0) {
-      return;
+      continue;
     }
 
     normalized.push({ categoryId, amount });
-
     // Bez zaokrouhlení by součet 0,1 + 0,2 překročil rozpočet 0,3.
     allocatedAmount = roundMoneyAmount(allocatedAmount + amount);
-  });
+  }
 
   if (allocatedAmount > totalAmount) {
     throw new ActionError(
@@ -107,7 +100,7 @@ function normalizeCategoryLimits(
   return normalized;
 }
 
-// Limity rozpočtu se nastavují jen výdajovým kategoriím.
+// Limity rozpočtu nastavujeme jen výdajovým kategoriím.
 function toExpenseCategoryUses(
   limits: NormalizedCategoryLimit[],
 ): CategoryUse[] {
@@ -119,7 +112,6 @@ function toExpenseCategoryUses(
 
 function revalidateBudgetViews(walletId: string, budgetId?: string): void {
   revalidatePath(`/${walletId}`);
-
   revalidatePath(`/${walletId}/rozpocty`);
 
   if (budgetId) {
@@ -129,18 +121,14 @@ function revalidateBudgetViews(walletId: string, budgetId?: string): void {
 
 export async function createBudget(walletId: string, data: CreateBudgetInput) {
   return runAction(async () => {
-    // Autor nového záznamu (NEW-8 S4).
     const { userId } = await requireWalletAccess(walletId);
-
     const name = normalizeBudgetName(data.name);
-
     const color = parseBudgetColor(data.color);
 
     validateTotalAmount(data.totalAmount);
 
-    // Nový rozpočet jen v posledních 12 měsících (rozhodnutí 33).
+    // Starší měsíce rozpočty jen ukazují, nový jde založit v posledních 12.
     const period = requireHistoryPeriod(data.month, { recentOnly: true });
-
     const categoryLimits = normalizeCategoryLimits(
       data.totalAmount,
       data.categoryLimits,
@@ -156,21 +144,12 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
       return tx.budget.create({
         data: {
           walletId,
-
           createdById: userId,
-
           name,
-
           totalAmount: data.totalAmount,
-
-          note: data.note?.trim() || null,
-
           color,
-
           startDate: period.start,
-
           endDate: period.endExclusive,
-
           categoryLimits: { create: categoryLimits },
         },
       });
@@ -183,14 +162,11 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
 export async function updateBudget(
   walletId: string,
   budgetId: string,
-  data: BudgetAmountsInput,
+  data: BudgetInput,
 ) {
   return runAction(async () => {
-    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
     const { userId } = await requireWalletAccess(walletId);
-
     const name = normalizeBudgetName(data.name);
-
     const color = parseBudgetColor(data.color);
 
     validateTotalAmount(data.totalAmount);
@@ -201,60 +177,41 @@ export async function updateBudget(
     );
 
     const budget = await runTransactionWithRetry(async (tx) => {
-      /*
-       * Zámek: dvě souběžná uložení téhož rozpočtu proběhnou
-       * postupně. Jinak by se jejich limity kategorií smíchaly.
-       */
+      // Bez zámku by se limity dvou souběžných uložení smíchaly.
       await lockWalletRow(tx, "budget", walletId, budgetId);
 
       const existingBudget = await tx.budget.findFirst({
-        where: {
-          id: budgetId,
-
-          walletId,
-        },
-
-        select: {
-          id: true,
-
-          categoryLimits: { select: { categoryId: true } },
-        },
+        where: { id: budgetId, walletId },
+        select: { id: true, categoryLimits: { select: { categoryId: true } } },
       });
 
       if (!existingBudget) {
         throw new ActionError("Rozpočet nebyl nalezen.");
       }
 
-      const existingCategoryIds = new Set(
-        existingBudget.categoryLimits.map((limit) => limit.categoryId),
-      );
-
       // Archivovaná kategorie smí v rozpočtu jen zůstat.
       await requireUsableCategories(
         tx,
         walletId,
         toExpenseCategoryUses(categoryLimits),
-        { allowArchived: existingCategoryIds },
+        {
+          allowArchived: new Set(
+            existingBudget.categoryLimits.map((limit) => limit.categoryId),
+          ),
+        },
       );
-
       await tx.budgetCategoryLimit.deleteMany({ where: { budgetId } });
 
       return tx.budget.update({
         where: { id: existingBudget.id },
-
         data: {
-          // Poslední úprava (NEW-8 S5); autor se nemění.
+          // Autora úprava nemění, karta novinek ale ukazuje poslední úpravu.
           lastEditedById: userId,
           lastEditedAt: new Date(),
-
-          name,
-
-          totalAmount: data.totalAmount,
-
-          color,
-
           lastActivityAt: new Date(),
-
+          name,
+          totalAmount: data.totalAmount,
+          color,
           categoryLimits: { create: categoryLimits },
         },
       });
@@ -264,6 +221,13 @@ export async function updateBudget(
   });
 }
 
+/**
+ * Zahrne transakci do čerpání rozpočtu, nebo ji z něj vyřadí. Transakci
+ * samotnou ani ostatní rozpočty vyřazení nemění.
+ *
+ * @throws {ActionError} když transakce do rozpočtu podle jeho pravidel
+ *   nepatří.
+ */
 export async function setBudgetTransactionIncluded(
   walletId: string,
   budgetId: string,
@@ -281,11 +245,9 @@ export async function setBudgetTransactionIncluded(
             id: true,
             startDate: true,
             endDate: true,
-
             categoryLimits: { select: { categoryId: true } },
           },
         }),
-
         tx.transaction.findFirst({
           where: { id: transactionId, walletId },
           select: { id: true, type: true, date: true, categoryId: true },
@@ -303,7 +265,6 @@ export async function setBudgetTransactionIncluded(
           budget.categoryLimits.map((limit) => limit.categoryId),
           transaction.categoryId,
         );
-
       const dateIsIncluded =
         transaction.date >= budget.startDate &&
         transaction.date < budget.endDate;
@@ -325,16 +286,13 @@ export async function setBudgetTransactionIncluded(
       } else {
         await tx.budgetTransactionExclusion.upsert({
           where: { budgetId_transactionId: { budgetId, transactionId } },
-
           update: {},
-
           create: { budgetId, transactionId },
         });
       }
 
       await tx.budget.update({
         where: { id: budget.id },
-
         data: { lastActivityAt: new Date() },
       });
     });
@@ -360,9 +318,8 @@ export async function deleteBudget(walletId: string, budgetId: string) {
 }
 
 /**
- * Připne rozpočet na Přehled, nebo ho odepne (rozhodnutí 20).
- * V měsíci smí být připnutý jen jeden rozpočet: připnutí ostatní
- * rozpočty téhož měsíce odepne.
+ * Připne rozpočet na Přehled, nebo ho odepne. V měsíci smí být připnutý
+ * jen jeden rozpočet, připnutí proto ostatní rozpočty měsíce odepne.
  */
 export async function setBudgetPinned(
   walletId: string,
@@ -386,10 +343,7 @@ export async function setBudgetPinned(
         throw new ActionError("Rozpočet nebyl nalezen.");
       }
 
-      /*
-       * Zámek všech rozpočtů měsíce: dvě souběžná připnutí v témže
-       * měsíci proběhnou po sobě a připnutý zůstane jen jeden.
-       */
+      // Zámek rozpočtů měsíce: dvě souběžná připnutí proběhnou po sobě.
       await tx.$queryRaw`
         SELECT "id" FROM "Budget"
         WHERE "walletId" = ${walletId} AND "startDate" = ${budget.startDate}
@@ -398,7 +352,7 @@ export async function setBudgetPinned(
 
       /*
        * Přímý SQL příkaz jako u cílů spoření: připnutí není úprava
-       * rozpočtu, proto nemění čas poslední úpravy (@updatedAt).
+       * rozpočtu, proto nemění `updatedAt`.
        */
       if (pinned) {
         await tx.$executeRaw`
@@ -415,17 +369,19 @@ export async function setBudgetPinned(
     });
 
     revalidateBudgetViews(walletId);
-
     revalidatePath(`/${walletId}/nastaveni`);
   });
 }
 
 /**
- * Převod rozpočtu z minulého měsíce (NEW-5, rozhodnuto 1. 12. 2026:
- * převádí se rovnou, bez formuláře). Nový rozpočet má název, částku
- * a limity aktivních kategorií zdroje; čerpání začíná od nuly a
- * upravit ho jde jako každý jiný rozpočet. Archivované kategorie se
- * vynechají a vrátí se jejich názvy, aby na ně stránka upozornila.
+ * Převede rozpočet z minulého měsíce do vybraného měsíce s názvem,
+ * částkou, barvou a limity aktivních kategorií zdroje. Čerpání začíná
+ * od nuly.
+ *
+ * @returns názvy vynechaných archivovaných kategorií, aby na ně stránka
+ *   upozornila.
+ * @throws {ActionError} když rozpočet se stejným názvem v měsíci už je,
+ *   nebo zdroji zbyly jen archivované kategorie.
  */
 export async function carryOverBudget(
   walletId: string,
@@ -433,19 +389,14 @@ export async function carryOverBudget(
   month: MonthKey,
 ) {
   return runAction(async () => {
-    // Autor nového záznamu (NEW-8 S4).
     const { userId } = await requireWalletAccess(walletId);
-
-    // Převod jen do měsíce z posledních 12 (rozhodnutí 33).
     const period = requireHistoryPeriod(month, { recentOnly: true });
-
     const previousMonthStart = monthKeyToUtcStart(shiftMonthKey(month, -1));
 
     const result = await runTransactionWithRetry(async (tx) => {
       /*
-       * Zámek zdroje: dvojklik nebo dvě okna převedou rozpočet
-       * jen jednou – druhý požadavek počká a pak už uvidí
-       * převedený rozpočet se stejným názvem.
+       * Zámek zdroje: při dvojkliku nebo ze dvou oken druhý požadavek
+       * počká a pak už uvidí převedený rozpočet se stejným názvem.
        */
       await lockWalletRow(tx, "budget", walletId, sourceBudgetId);
 
@@ -471,10 +422,7 @@ export async function carryOverBudget(
         throw new ActionError("Rozpočet z minulého měsíce nebyl nalezen.");
       }
 
-      /*
-       * Zámek rozpočtů cílového měsíce: připnutý může být jen jeden
-       * (rozhodnutí 20), stejně jako v setBudgetPinned.
-       */
+      // Zámek rozpočtů cílového měsíce hlídá jediný připnutý jako `setBudgetPinned`.
       const monthBudgets = await tx.$queryRaw<
         { name: string; pinned: boolean }[]
       >`
@@ -507,11 +455,7 @@ export async function carryOverBudget(
         );
       }
 
-      /*
-       * Bez limitů by rozpočet sledoval všechny výdaje měsíce
-       * (rozhodnutí 3) – to by byl jiný rozpočet, než jaký byl.
-       */
-      if (item.hadCategories && Object.keys(item.categoryLimits).length === 0) {
+      if (!canCarryOverBudget(item)) {
         throw new ActionError(
           "Všechny kategorie tohoto rozpočtu jsou archivované, proto ho nejde převést. Vytvoř nový rozpočet.",
         );
@@ -534,14 +478,10 @@ export async function carryOverBudget(
           createdById: userId,
           name: item.name,
           totalAmount: item.totalAmount,
-          // Převedený rozpočet si nese barvu zdroje.
           color: source.color,
           startDate: period.start,
           endDate: period.endExclusive,
-
-          // Připnutý zdroj se připne, jen když měsíc žádný připnutý nemá.
           pinned: item.pinned && !monthBudgets.some((budget) => budget.pinned),
-
           categoryLimits: { create: categoryLimits },
         },
         select: { id: true, pinned: true },
@@ -552,7 +492,7 @@ export async function carryOverBudget(
 
     revalidateBudgetViews(walletId, result.budget.id);
 
-    // Převedené připnutí se ukáže i v Nastavení peněženky (záložka Obecné).
+    // Připnutý rozpočet ukazuje i Nastavení peněženky.
     if (result.budget.pinned) {
       revalidatePath(`/${walletId}/nastaveni`);
     }

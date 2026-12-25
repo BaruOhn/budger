@@ -638,7 +638,6 @@ async function main() {
 
           totalAmount: 24500,
 
-          note: "Ukázka historického rozpočtu.",
 
           startDate: dateInMonth(-1, 1),
 
@@ -680,7 +679,6 @@ async function main() {
 
           totalAmount: 22000,
 
-          note: "Starší varianta rozpočtu pro tento měsíc.",
 
           startDate: dateInMonth(0, 1),
 
@@ -722,7 +720,6 @@ async function main() {
 
           totalAmount: 28000,
 
-          note: "Aktivní rozpočet vybraný podle poslední aktivity.",
 
           startDate: dateInMonth(0, 1),
 

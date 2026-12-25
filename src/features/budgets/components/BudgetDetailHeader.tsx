@@ -6,23 +6,20 @@ import { useRouter } from "next/navigation";
 import { Edit2 } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-import PageHeader from "@/components/ui/PageHeader";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
+import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
+import { APP_TIME_ZONE, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 import { capitalizeFirstLetter } from "@/lib/formatters";
-import { localDateToDateOnly } from "@/lib/date-only";
 import { formatMonthTitle } from "@/lib/month-format";
 
 import { deleteBudget, setBudgetPinned } from "../actions";
 import type { BudgetDetailData } from "../types";
-
-import CreateBudgetModal from "./CreateBudgetModal";
+import BudgetModal from "./BudgetModal";
 
 /**
- * Hlavička detailu rozpočtu jako na ostatních stránkách: zpět na
- * rozpočty měsíce, název s měsícem a akce Připnout a Upravit
- * (rozhodnuto 1. 12. 2026, R2). Úprava otevře stejný formulář
- * jako na stránce Rozpočty.
+ * Vykreslí hlavičku detailu rozpočtu: odkaz zpět na rozpočty měsíce,
+ * název s měsícem a akce Připnout a Upravit.
  */
 export default function BudgetDetailHeader({
   walletId,
@@ -41,19 +38,15 @@ export default function BudgetDetailHeader({
   >;
 }) {
   const dialog = useDialog();
-
-  const [isEditOpen, setIsEditOpen] = useState(false);
-
-  const [isPinPending, startPinTransition] = useTransition();
-
   const router = useRouter();
-
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isPinPending, startPinTransition] = useTransition();
   const [, startDeleteTransition] = useTransition();
+  const monthLabel = capitalizeFirstLetter(data.monthLabel);
 
   /*
-   * Smazání z okna úpravy (rozhodnutí 27). Smazání i přechod na seznam
-   * běží v jednom přechodu, aby se mezitím neukázala stránka „nenalezeno“
-   * smazaného rozpočtu.
+   * Smazání i přechod na seznam běží v jednom přechodu, aby se mezitím
+   * neukázala stránka „nenalezeno“ smazaného rozpočtu.
    */
   const handleDelete = async () => {
     const confirmed = await dialog.confirm({
@@ -85,9 +78,7 @@ export default function BudgetDetailHeader({
     });
   };
 
-  const monthLabel = capitalizeFirstLetter(data.monthLabel);
-
-  // Připnutí na Přehled (rozhodnutí 20); jiný rozpočet měsíce se odepne.
+  // Připnutím se jiný rozpočet měsíce odepne.
   const togglePin = () => {
     startPinTransition(async () => {
       const result = await setBudgetPinned(walletId, data.id, !data.pinned);
@@ -107,7 +98,7 @@ export default function BudgetDetailHeader({
         // Měsíc je součástí nadpisu jako u Rozpočtů: „Jídlo na prosinec“.
         title={`${data.name} na ${formatMonthTitle(
           data.monthKey,
-          localDateToDateOnly(new Date()).slice(0, 7),
+          dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE).slice(0, 7),
         )}`}
         back={{
           href: `/${walletId}/rozpocty?month=${data.monthKey}`,
@@ -134,7 +125,7 @@ export default function BudgetDetailHeader({
       />
 
       {isEditOpen && (
-        <CreateBudgetModal
+        <BudgetModal
           isOpen
           onClose={() => setIsEditOpen(false)}
           categories={data.categoryOptions}

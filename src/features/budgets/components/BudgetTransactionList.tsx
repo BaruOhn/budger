@@ -1,29 +1,21 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-
 import { useRouter } from "next/navigation";
-
 import { Receipt } from "lucide-react";
 
-import CategoryIcon from "@/features/categories/components/CategoryIcon";
-
 import { useDialog } from "@/components/modals/DialogProvider";
-
 import EmptyState from "@/components/ui/EmptyState";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
-
+import { TEXT } from "@/components/ui/typography";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
-
 import { formatCurrency } from "@/lib/formatters";
-
 import { cn } from "@/lib/utils";
 
 import { setBudgetTransactionIncluded } from "../actions";
-
 import type { BudgetTransactionDetail } from "../types";
-import { TEXT } from "@/components/ui/typography";
 
 interface BudgetTransactionListProps {
   walletId: string;
@@ -47,12 +39,12 @@ const rowListClassName =
   "flex flex-col divide-y divide-border overflow-hidden rounded-bleed bg-surface";
 
 /**
- * Transakce rozpočtu s vypínačem zahrnutí (15. 12. 2026, dřív dvě sekce
- * Zahrnuté / Vyřazené s tlačítky Nezahrnovat / Znovu zahrnout). Jeden
- * seznam od nejnovější, vypínač stejný jako v okně transakce u zahrnutí
- * do rozpočtů. Vyřazená transakce zůstává na svém místě, jen ztlumená –
- * při přepnutí neodskočí do jiné sekce. Vyřazení se nepotvrzuje: jde
- * hned vrátit a samotnou transakci ani ostatní rozpočty nemění.
+ * Vykreslí transakce rozpočtu od nejnovější s vypínačem zahrnutí do
+ * čerpání.
+ *
+ * Vyřazená transakce zůstává na svém místě, jen ztlumená, takže při
+ * přepnutí neodskočí. Vyřazení nepotvrzujeme, jde hned vrátit a transakci
+ * ani ostatní rozpočty nemění.
  */
 export default function BudgetTransactionList({
   walletId,
@@ -61,14 +53,12 @@ export default function BudgetTransactionList({
   excludedTransactions,
 }: BudgetTransactionListProps) {
   const router = useRouter();
-
   const dialog = useDialog();
-
   const [, startTransition] = useTransition();
 
   /*
-   * Vypínač se přepne hned (optimisticky); po uložení a obnovení dat
-   * platí hodnota ze serveru, při chybě se vrátí původní stav.
+   * Vypínač přepneme hned. Po uložení a obnovení dat platí hodnota ze
+   * serveru, při chybě se vrátí původní stav.
    */
   const [includedOverrides, setIncludedOverride] = useOptimistic(
     {} as Record<string, boolean>,
@@ -79,8 +69,7 @@ export default function BudgetTransactionList({
   );
 
   const excludedIds = new Set(excludedTransactions.map(({ id }) => id));
-
-  // Oba seznamy dohromady od nejnovější (datum je text RRRR-MM-DD).
+  // Data ve tvaru YYYY-MM-DD řadíme přímo jako text.
   const allTransactions = [...transactions, ...excludedTransactions].sort(
     (a, b) => b.date.localeCompare(a.date),
   );
@@ -115,7 +104,6 @@ export default function BudgetTransactionList({
       <div>
         <SectionHeading title="Transakce" className="mb-1" />
 
-        {/* Vysvětlivka k vypínači (15. 12. 2026). */}
         <p className={cn(TEXT.text, "text-foreground-muted")}>
           Vypínačem určíš, jestli se transakce počítá do čerpání tohoto
           rozpočtu. Samotnou transakci ani ostatní rozpočty to nezmění.
@@ -137,7 +125,6 @@ export default function BudgetTransactionList({
               !excludedIds.has(transaction.id);
 
             const titleId = `budget-transaction-${transaction.id}`;
-
             // Vyřazená transakce je ztlumená, vypínač zůstává výrazný.
             const fadeClass = cn(
               "transition-opacity",
@@ -170,14 +157,14 @@ export default function BudgetTransactionList({
                   id={titleId}
                   className={cn(
                     TEXT.item,
-                    "min-w-0 break-words text-foreground",
+                    "min-w-0 wrap-break-word text-foreground",
                     fadeClass,
                   )}
                 >
                   {transaction.title}
                 </p>
 
-                {/* Výdaj se znaménkem jako v seznamu transakcí (rozhodnutí 19). */}
+                {/* Výdaj má znaménko jako v seznamu transakcí. */}
                 <p
                   className={cn(
                     TEXT.heading,

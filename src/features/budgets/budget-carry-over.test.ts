@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
-import { buildBudgetCarryOver } from "./budget-carry-over";
+import { buildBudgetCarryOver, canCarryOverBudget } from "./budget-carry-over";
 
 const household = {
   id: "b-household",
@@ -33,7 +32,7 @@ const holiday = {
   limits: [],
 };
 
-test("archivovaná kategorie se nepřevede, ale formulář ji zmíní", () => {
+test("archivovaná kategorie se nepřevede, ale zůstane v seznamu vynechaných", () => {
   assert.deepEqual(buildBudgetCarryOver([household], []), [
     {
       id: "b-household",
@@ -58,10 +57,10 @@ test("rozpočet se stejným názvem ve vybraném měsíci se nenabízí", () => 
 
 test("rozpočet bez kategorií zůstane bez kategorií", () => {
   const [item] = buildBudgetCarryOver([holiday], ["Domácnost"]);
-
   assert.equal(item.hadCategories, false);
   assert.deepEqual(item.categoryLimits, {});
   assert.deepEqual(item.skippedCategoryNames, []);
+  assert.equal(canCarryOverBudget(item), true);
 });
 
 test("rozpočet jen s archivovanými kategoriemi si pamatuje, že kategorie měl", () => {
@@ -73,4 +72,31 @@ test("rozpočet jen s archivovanými kategoriemi si pamatuje, že kategorie měl
   assert.equal(item.hadCategories, true);
   assert.deepEqual(item.categoryLimits, {});
   assert.deepEqual(item.skippedCategoryNames, ["Staré"]);
+  assert.equal(canCarryOverBudget(item), false);
+});
+
+test("vynechané kategorie jsou seřazené podle české abecedy", () => {
+  const [item] = buildBudgetCarryOver(
+    [
+      {
+        ...household,
+        limits: ["Drogerie", "Dárky", "Chovatelství", "Hobby"].map(
+          (categoryName, index) => ({
+            categoryId: `c-${index}`,
+            categoryName,
+            amount: 100,
+            archived: true,
+          }),
+        ),
+      },
+    ],
+    [],
+  );
+
+  assert.deepEqual(item.skippedCategoryNames, [
+    "Dárky",
+    "Drogerie",
+    "Hobby",
+    "Chovatelství",
+  ]);
 });

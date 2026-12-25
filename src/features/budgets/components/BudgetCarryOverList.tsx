@@ -3,20 +3,14 @@ import { CopyPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { formatCurrency } from "@/lib/formatters";
-
-import type { BudgetCarryOverItem } from "../budget-carry-over";
 import { TEXT } from "@/components/ui/typography";
+import { formatCurrency, pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-/*
- * Rozpočet, jehož kategorie jsou všechny archivované, převést nejde:
- * bez limitů by sledoval všechny výdaje měsíce (rozhodnutí 3).
- * Server to ověří znovu, tady jen místo tlačítka vysvětlení.
- */
-function canCarryOver(item: BudgetCarryOverItem): boolean {
-  return !item.hadCategories || Object.keys(item.categoryLimits).length > 0;
-}
+import {
+  canCarryOverBudget,
+  type BudgetCarryOverItem,
+} from "../budget-carry-over";
 
 function describeCategories(item: BudgetCarryOverItem): string {
   const count = Object.keys(item.categoryLimits).length;
@@ -25,13 +19,12 @@ function describeCategories(item: BudgetCarryOverItem): string {
     return item.hadCategories ? "kategorie archivované" : "bez kategorií";
   }
 
-  return `${count} ${count < 5 ? "kategorie" : "kategorií"}`;
+  return `${count} ${pluralize(count, "kategorie", "kategorie", "kategorií")}`;
 }
 
 /**
- * Rozpočty minulého měsíce, které ve vybraném měsíci ještě nejsou
- * (NEW-5, rozhodnuto 1. 12. 2026: nabídka je v měsíci, kam se
- * převádí). „Převést“ rozpočet rovnou založí s původním nastavením.
+ * Vykreslí rozpočty minulého měsíce, které ve vybraném měsíci ještě
+ * nejsou. „Převést“ rozpočet rovnou založí s původním nastavením.
  */
 export default function BudgetCarryOverList({
   monthLabel,
@@ -44,7 +37,7 @@ export default function BudgetCarryOverList({
   items: BudgetCarryOverItem[];
   onCarryOver: (item: BudgetCarryOverItem) => void;
 
-  // Právě převáděný rozpočet; tlačítka jsou mezitím vypnutá.
+  // Během převodu jsou tlačítka vypnutá.
   pendingId: string | null;
 }) {
   if (items.length === 0) {
@@ -52,7 +45,8 @@ export default function BudgetCarryOverList({
   }
 
   return (
-    <section className="mt-10">
+    // Větší odstup odděluje nabídku od vlastních rozpočtů měsíce.
+    <section className="mt-4">
       <div className={PAGE_GUTTER_RIGHT}>
         <SectionHeading title="Převést z minulého měsíce" className="mb-1" />
 
@@ -70,7 +64,7 @@ export default function BudgetCarryOverList({
             className="flex items-center justify-between gap-4 rounded-bleed bg-surface px-5 py-4 md:px-8"
           >
             <div className="min-w-0">
-              <p className={cn(TEXT.item, "break-words text-foreground")}>
+              <p className={cn(TEXT.item, "wrap-break-word text-foreground")}>
                 {item.name}
               </p>
 
@@ -79,7 +73,8 @@ export default function BudgetCarryOverList({
               </p>
             </div>
 
-            {canCarryOver(item) ? (
+            {/* Server převod ověří znovu, tady místo tlačítka jen vysvětlíme proč ne. */}
+            {canCarryOverBudget(item) ? (
               <Button
                 variant="secondary"
                 size="sm"

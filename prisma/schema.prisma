@@ -433,13 +433,11 @@ model Budget {
   name        String
   totalAmount Decimal @db.Decimal(12, 2)
 
-  // Barva rozpočtu z palety (přání uživatelky 9. 12. 2026) – lišta
-  // čerpání na dlaždici, v detailu a na Přehledu. Výchozí fialová.
+  // Barva z palety pro lištu čerpání na dlaždici, v detailu a na Přehledu.
   color String @default("#6965A8")
 
-  // Připnutý rozpočet se ukáže na Přehledu (jeden v měsíci, rozhodnutí 20).
+  // Připnutý rozpočet se ukáže na Přehledu, v měsíci nejvýš jeden.
   pinned Boolean @default(false)
-  note   String? @db.Text
 
   startDate DateTime
   endDate   DateTime

@@ -1,7 +1,11 @@
-import BudgetCategoryItem from "./BudgetCategoryItem";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { BudgetCategoryDetail } from "../types";
 
+import type { BudgetCategoryDetail } from "../types";
+import BudgetCategoryItem from "./BudgetCategoryItem";
+
+/**
+ * Vykreslí čerpání rozpočtu po kategoriích v detailu rozpočtu.
+ */
 export default function BudgetCategoryList({
   categories,
 }: {

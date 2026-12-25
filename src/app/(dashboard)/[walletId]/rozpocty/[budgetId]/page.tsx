@@ -4,7 +4,6 @@ import BudgetCategoryList from "@/features/budgets/components/BudgetCategoryList
 import BudgetDetailHeader from "@/features/budgets/components/BudgetDetailHeader";
 import BudgetPaceCard from "@/features/budgets/components/BudgetPaceCard";
 import BudgetTransactionList from "@/features/budgets/components/BudgetTransactionList";
-
 import { getBudgetDetailData } from "@/features/budgets/queries";
 
 interface BudgetDetailPageProps {
@@ -15,7 +14,6 @@ export default async function BudgetDetailPage({
   params,
 }: BudgetDetailPageProps) {
   const { walletId, budgetId } = await params;
-
   const data = await getBudgetDetailData(walletId, budgetId);
 
   if (!data) {
@@ -33,7 +31,7 @@ export default async function BudgetDetailPage({
         color={data.editData.color}
       />
 
-      {data.showCategories && data.categories && data.categories.length > 0 && (
+      {data.categories.length > 0 && (
         <BudgetCategoryList categories={data.categories} />
       )}
 

@@ -4,8 +4,10 @@ import test from "node:test";
 
 import { getBudgetRemainingLabel } from "./budget-remaining-label";
 
-// Intl odděluje tisíce i měnu nedělitelnou mezerou; pro čitelnost testů
-// ji nahradíme obyčejnou.
+/*
+ * Intl odděluje tisíce i měnu nedělitelnou mezerou; pro čitelnost testů
+ * ji nahradíme obyčejnou.
+ */
 function label(spent: number, limit: number) {
   const result = getBudgetRemainingLabel(spent, limit);
 

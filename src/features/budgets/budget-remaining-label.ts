@@ -4,13 +4,13 @@ import { formatCurrency } from "@/lib/formatters";
 export interface BudgetRemainingLabel {
   text: string;
 
-  // Čerpání přesáhlo limit (text se zvýrazní jako chyba).
+  // Čerpání přesáhlo limit, text zvýrazníme jako chybu.
   isOver: boolean;
 }
 
 /**
- * Text pod čerpáním rozpočtu nebo kategorie: kolik zbývá, že je limit
- * přesně vyčerpaný, nebo o kolik je překročený.
+ * Vrátí text pod čerpáním rozpočtu nebo kategorie: kolik zbývá, že je
+ * limit přesně vyčerpaný, nebo o kolik je překročený.
  */
 export function getBudgetRemainingLabel(
   spent: number,

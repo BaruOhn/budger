@@ -1,50 +1,56 @@
 "use client";
 
 import {
-  FIELD_HINT_CLASS,
-  FIELD_VALUE_CLASS,
-} from "@/components/ui/form/field-control";
-import React, { useId, useMemo, useState, useTransition } from "react";
-
+  useId,
+  useMemo,
+  useState,
+  useTransition,
+  type SubmitEvent,
+} from "react";
 import { Grid2x2 } from "lucide-react";
-
-import CategoryIcon from "@/features/categories/components/CategoryIcon";
-
-import {
-  formatAmountInput,
-  INVALID_AMOUNT_MESSAGE,
-  parseAmountInput,
-  roundMoneyAmount,
-} from "@/lib/amount";
-import { formatCurrency } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
-
-import { BudgetCategoryOption, BudgetEditData } from "../types";
-
-import type { MonthKey } from "@/lib/month-period";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
+import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import TextInput from "@/components/ui/form/TextInput";
+import {
+  FIELD_HINT_CLASS,
+  FIELD_VALUE_CLASS,
+} from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
+import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Switch from "@/components/ui/Switch";
-
-import { createBudget, updateBudget } from "../actions";
-
-import { useSubView } from "@/components/modals/use-sub-view";
+import { TEXT } from "@/components/ui/typography";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
   AppearanceTiles,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import {
+  formatAmountInput,
+  INVALID_AMOUNT_MESSAGE,
+  parseAmountInput,
+  roundMoneyAmount,
+} from "@/lib/amount";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
-import { TEXT } from "@/components/ui/typography";
+import { formatCurrency } from "@/lib/formatters";
+import type { MonthKey } from "@/lib/month-period";
+import { cn } from "@/lib/utils";
 
-export default function CreateBudgetModal({
+import { createBudget, updateBudget } from "../actions";
+import { MAX_BUDGET_NAME_LENGTH } from "../constants";
+import type { BudgetCategoryOption, BudgetEditData } from "../types";
+
+/**
+ * Vykreslí okno nového nebo upravovaného rozpočtu. Průběžný stav
+ * rozdělení limitů je v pevné patičce, aby byl vidět i u dlouhého
+ * seznamu kategorií.
+ */
+export default function BudgetModal({
   isOpen,
   onClose,
   categories,
@@ -62,26 +68,21 @@ export default function CreateBudgetModal({
   monthLabel: string;
   budgetToEdit?: BudgetEditData | null;
 
-  // Smazat v patičce okna úpravy (rozhodnutí 27, z detailu rozpočtu).
+  // Smazání nabízí jen okno úpravy v detailu rozpočtu.
   onDelete?: () => void;
 }) {
+  const formId = useId();
+  const subView = useSubView<AppearanceView>();
   const [name, setName] = useState(() => budgetToEdit?.name ?? "");
-
-  // Barva rozpočtu; nový rozpočet začíná výchozí fialovou.
   const [color, setColor] = useState(
     () => budgetToEdit?.color ?? DEFAULT_COLOR,
   );
-
-  const subView = useSubView<AppearanceView>();
-
   const [totalAmount, setTotalAmount] = useState(() =>
     budgetToEdit ? formatAmountInput(budgetToEdit.totalAmount) : "",
   );
-
   const [useCategories, setUseCategories] = useState(() =>
     budgetToEdit ? Object.keys(budgetToEdit.categoryLimits).length > 0 : true,
   );
-
   const [categoryAmounts, setCategoryAmounts] = useState<
     Record<string, string>
   >(() =>
@@ -91,13 +92,10 @@ export default function CreateBudgetModal({
       ),
     ),
   );
-
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
 
-  const formId = useId();
-
+  // Archivovanou kategorii ukážeme jen u rozpočtu, který ji už má.
   const visibleCategories = useMemo(() => {
     const existingCategoryIds = new Set(
       Object.keys(budgetToEdit?.categoryLimits ?? {}),
@@ -109,9 +107,8 @@ export default function CreateBudgetModal({
   }, [categories, budgetToEdit]);
 
   const stats = useMemo(() => {
-    // Rozepsaná nebo neplatná částka se do průběžného součtu nepočítá.
+    // Rozepsanou nebo neplatnou částku do průběžného součtu nepočítáme.
     const total = parseAmountInput(totalAmount) ?? 0;
-
     const allocated = useCategories
       ? Object.values(categoryAmounts).reduce(
           (sum, value) =>
@@ -119,28 +116,31 @@ export default function CreateBudgetModal({
           0,
         )
       : 0;
-
     const balance = roundMoneyAmount(total - allocated);
 
     return {
       total,
-      allocated,
-
       remaining: Math.max(balance, 0),
-
       overAllocated: Math.max(-balance, 0),
     };
   }, [totalAmount, categoryAmounts, useCategories]);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setError(null);
 
     const normalizedName = name.trim();
 
     if (!normalizedName) {
       setError("Zadej název rozpočtu.");
+
+      return;
+    }
+
+    if (normalizedName.length > MAX_BUDGET_NAME_LENGTH) {
+      setError(
+        `Název rozpočtu může mít maximálně ${MAX_BUDGET_NAME_LENGTH} znaků.`,
+      );
 
       return;
     }
@@ -180,21 +180,17 @@ export default function CreateBudgetModal({
       }
     }
 
+    const payload = {
+      name: normalizedName,
+      totalAmount: stats.total,
+      categoryLimits: finalCategoryLimits,
+      color,
+    };
+
     startTransition(async () => {
       const result = budgetToEdit
-        ? await updateBudget(walletId, budgetToEdit.id, {
-            name: normalizedName,
-            totalAmount: stats.total,
-            categoryLimits: finalCategoryLimits,
-            color,
-          })
-        : await createBudget(walletId, {
-            name: normalizedName,
-            month: monthKey,
-            totalAmount: stats.total,
-            categoryLimits: finalCategoryLimits,
-            color,
-          });
+        ? await updateBudget(walletId, budgetToEdit.id, payload)
+        : await createBudget(walletId, { ...payload, month: monthKey });
 
       if (!result.ok) {
         setError(result.error);
@@ -206,7 +202,6 @@ export default function CreateBudgetModal({
     });
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({
     name,
     color,
@@ -228,7 +223,6 @@ export default function CreateBudgetModal({
       closeOnEscape={!isPending}
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
-      // Standardní hlavička a tlačítko v pevné patičce (MOD1b).
       title={
         subView.isForm
           ? budgetToEdit
@@ -236,17 +230,12 @@ export default function CreateBudgetModal({
             : "Nový rozpočet"
           : APPEARANCE_VIEW_TITLES.color
       }
-      // Výběr barvy jako dílčí pohled okna (rozhodnutí 25).
       onBack={subView.isForm ? undefined : subView.back}
       backButtonRef={subView.backButtonRef}
       footer={
         subView.isForm && (
-          /*
-           * Stav rozdělení je v pevné patičce nad tlačítkem (rozhodnutí 28),
-           * aby byl vidět i při posouvání dlouhého seznamu limitů. Mění se při
-           * psaní, proto zdvořilé oznámení („status“), ne přerušující („alert“).
-           */
           <div className="flex flex-col gap-4">
+            {/* Stav se mění při psaní, proto zdvořilé oznámení, ne přerušující. */}
             {useCategories && (
               <InlineAlert
                 role="status"
@@ -305,23 +294,24 @@ export default function CreateBudgetModal({
       ) : (
         <form
           id={formId}
+          noValidate
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
-          {/*
-           * Popisky a pole přes `Field` jako v ostatních formulářích (R3):
-           * popisek bez verzálek, pole bez rámečku, stejný stav při zaměření.
-           */}
-          <Field label="Název rozpočtu" htmlFor="budget-name">
+          <Field
+            label="Název rozpočtu"
+            htmlFor="budget-name"
+            description={`${name.length}/${MAX_BUDGET_NAME_LENGTH} znaků`}
+          >
             <TextInput
               value={name}
               onChange={(event) => setName(event.target.value)}
+              maxLength={MAX_BUDGET_NAME_LENGTH}
               placeholder="Např. Rodinný rozpočet"
               required
             />
           </Field>
 
-          {/* Barva lišty čerpání (přání uživatelky 9. 12. 2026). */}
           <AppearanceTiles
             idPrefix="budget"
             color={color}
@@ -340,27 +330,10 @@ export default function CreateBudgetModal({
             />
           </Field>
 
-          {/*
-           * Přepínač kategorií – plocha stejně vysoká a odsazená jako pole
-           * nad ním (`min-h-16`, `px-4`); delší popis na úzkém displeji
-           * ji může zvětšit.
-           */}
-          <div
-            className={cn(
-              "flex min-h-16 items-center justify-between gap-3",
-              "rounded-surface",
-              "bg-surface-subtle px-4 py-2",
-            )}
-          >
+          {/* Plocha přepínače je stejně vysoká a odsazená jako pole nad ní. */}
+          <div className="flex min-h-16 items-center justify-between gap-3 rounded-surface bg-surface-subtle px-4 py-2">
             <div className="flex min-w-0 items-center gap-3">
-              <div
-                className={cn(
-                  "flex size-9 shrink-0",
-                  "items-center justify-center",
-                  "rounded-inner",
-                  "bg-primary-subtle text-primary",
-                )}
-              >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary">
                 <Grid2x2 size={18} aria-hidden="true" />
               </div>
 
@@ -383,10 +356,7 @@ export default function CreateBudgetModal({
               </div>
             </div>
 
-            {/*
-             * Přepínač nemá vlastní text – čtečka by oznámila jen „přepínač,
-             * vypnuto“. Jméno a popis si proto bere z textů vlevo (FE-22).
-             */}
+            {/* Přepínač nemá vlastní text, jméno a popis bere z textů vlevo. */}
             <Switch
               checked={useCategories}
               onChange={setUseCategories}
@@ -395,59 +365,54 @@ export default function CreateBudgetModal({
             />
           </div>
 
-          {/* Kategorie */}
+          {/*
+           * Seznam nemá vlastní posuvník, posouvá se celé okno. Dva posuvníky
+           * v sobě se špatně ovládají.
+           */}
           {useCategories && (
-            <div className="space-y-6">
-              {/*
-               * Bez vlastního posuvníku (rozhodnutí 28) – posouvá se celý
-               * obsah okna, dva posuvníky v sobě se špatně ovládaly. Řádky
-               * jsou nižší, aby se jich do okna vešlo víc.
-               */}
-              <div className="flex flex-col divide-y divide-border">
-                {visibleCategories.map((category) => (
-                  <div
-                    key={category.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
-                  >
-                    <CategoryIcon
-                      icon={category.icon}
-                      color={category.color}
-                      size={32}
-                    />
+            <div className="flex flex-col divide-y divide-border">
+              {visibleCategories.map((category) => (
+                <div
+                  key={category.id}
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
+                >
+                  <CategoryIcon
+                    icon={category.icon}
+                    color={category.color}
+                    size={32}
+                  />
 
-                    <div className="min-w-0">
-                      <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
-                        {category.name}
-                      </p>
+                  <div className="min-w-0">
+                    <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
+                      {category.name}
+                    </p>
 
-                      {category.archived && (
-                        <span
-                          className={cn(
-                            TEXT.label,
-                            "mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5",
-                          )}
-                        >
-                          Archivováno
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Menší pole částky v seznamu limitů (MOD1f). */}
-                    <MoneyInput
-                      compact
-                      className="w-32 md:w-48"
-                      aria-label={`Limit kategorie ${category.name}`}
-                      value={categoryAmounts[category.id] ?? ""}
-                      onValueChange={(value) =>
-                        setCategoryAmounts((current) => ({
-                          ...current,
-                          [category.id]: value,
-                        }))
-                      }
-                    />
+                    {category.archived && (
+                      <span
+                        className={cn(
+                          TEXT.label,
+                          "mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5",
+                        )}
+                      >
+                        Archivováno
+                      </span>
+                    )}
                   </div>
-                ))}
-              </div>
+
+                  <MoneyInput
+                    compact
+                    className="w-32 md:w-48"
+                    aria-label={`Limit kategorie ${category.name}`}
+                    value={categoryAmounts[category.id] ?? ""}
+                    onValueChange={(value) =>
+                      setCategoryAmounts((current) => ({
+                        ...current,
+                        [category.id]: value,
+                      }))
+                    }
+                  />
+                </div>
+              ))}
             </div>
           )}
 

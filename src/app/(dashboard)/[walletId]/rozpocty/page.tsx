@@ -1,11 +1,7 @@
 import MonthDropdown from "@/components/ui/MonthDropdown";
-
 import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
-
 import { getBudgetsPageData } from "@/features/budgets/queries";
-
 import { formatMonthTitle } from "@/lib/month-format";
-
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
@@ -15,7 +11,6 @@ type BudgetSearchParams = Record<string, string | string[] | undefined>;
 
 interface BudgetPageProps {
   params: Promise<{ walletId: string }>;
-
   searchParams: Promise<BudgetSearchParams>;
 }
 
@@ -27,20 +22,15 @@ export default async function BudgetPage({
     params,
     searchParams,
   ]);
-
   const { walletId } = routeParams;
-
   const period = resolveHistoryPeriod(
     resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
   );
-
   const data = await getBudgetsPageData({ walletId, period });
 
   return (
-    // Odsazení pod posledním rozpočtem jako na ostatních stránkách.
     <div className="flex flex-col gap-6">
       <BudgetsClientPage
-        // Nadpis „Rozpočty“ i tlačítka akcí vykreslí klientská část.
         monthDropdown={
           <MonthDropdown
             pageTitle="Rozpočty"
@@ -59,7 +49,6 @@ export default async function BudgetPage({
           period.key,
           period.availableMonths[0]?.value ?? period.key,
         )}
-        // Nový rozpočet jen v posledních 12 měsících (rozhodnutí 33).
         canCreate={period.isRecent}
       />
     </div>

@@ -1,3 +1,1 @@
-export const BUDGET_ACTIONS = [
-  { id: "create", label: "Nový rozpočet", icon: "target" },
-] as const;
+export const MAX_BUDGET_NAME_LENGTH = 50;

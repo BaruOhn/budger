@@ -1,13 +1,13 @@
+import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
+import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
-import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import type { BudgetPace } from "../budget-pace";
-import { TEXT } from "@/components/ui/typography";
 
-// Podíl částky z limitu v procentech, oříznutý na 0–100 kvůli liště.
+// Na rozdíl od `calculatePercentage` nezaokrouhlujeme, ryska potřebuje přesnou polohu.
 function toPercent(amount: number, total: number): number {
   if (total <= 0) {
     return 0;
@@ -16,8 +16,8 @@ function toPercent(amount: number, total: number): number {
   return Math.max(0, Math.min((amount / total) * 100, 100));
 }
 
-// Zvýrazněná část věty: plná barva a tučnější písmo proti tlumenému textu.
 function PaceComparison({ aheadOfPace }: { aheadOfPace: number }) {
+  // Rozdíl pod 50 haléřů bereme jako přesně podle plánu.
   if (Math.round(aheadOfPace) === 0) {
     return <>Utrácíš přesně podle plánu.</>;
   }
@@ -31,11 +31,9 @@ function PaceComparison({ aheadOfPace }: { aheadOfPace: number }) {
 }
 
 /*
- * Celá věta stejným písmem (19. 12. 2026) – napůl tučná se četla hůř.
- * Stav rozpočtu jednou větou (rozhodnuto 1. 12. 2026): samostatné údaje
- * Zbývá / Na den / Tempo se při prvním čtení nedaly pochopit. Rozdíl proti
- * plánu v korunách se neuvádí – ukazuje ho ryska a na začátku měsíce se
- * pletl s částkou na den.
+ * Stav rozpočtu popíšeme jednou větou, samostatné údaje by se hůř chápaly.
+ * Rozdíl proti plánu v korunách neuvádíme, ukazuje ho ryska a na začátku
+ * měsíce by se pletl s částkou na den.
  */
 function PaceSummary({
   remaining,
@@ -80,11 +78,10 @@ function PaceSummary({
 }
 
 /**
- * Souhrn čerpání v detailu rozpočtu (rozhodnuto 1. 12. 2026, R2: místo
- * prstence). Lišta ukazuje utraceno z limitu; v aktuálním měsíci na ní
- * ryska označuje, kolik by k dnešku bylo utraceno při rovnoměrném čerpání
- * (rozhodnutí 18). Lišta za ryskou = utrácí se rychleji než plán.
- * Čárový graf kumulativního čerpání byl na první pohled nesrozumitelný.
+ * Vykreslí souhrn čerpání v detailu rozpočtu. Lišta ukazuje utraceno
+ * z limitu a v aktuálním měsíci na ní ryska označuje, kolik by k dnešku
+ * bylo utraceno při rovnoměrném čerpání. Výplň za ryskou znamená, že
+ * uživatel utrácí rychleji než podle plánu.
  */
 export default function BudgetPaceCard({
   total,
@@ -99,14 +96,10 @@ export default function BudgetPaceCard({
   // Barva rozpočtu pro lištu čerpání.
   color: string;
 }) {
-  // Zaokrouhlení na haléře: rozdíl desetinných čísel nesmí vyjít např. -0,0000001.
+  // Rozdíl desetinných čísel nesmí vyjít např. -0,0000001.
   const remaining = roundMoneyAmount(total - spent);
-
-  // Červená jen pro problém (rozhodnutí 19): překročený limit.
   const isOver = remaining < 0;
-
   const spentPercent = toPercent(spent, total);
-
   const plannedPercent =
     pace.plannedToDate !== null ? toPercent(pace.plannedToDate, total) : null;
 
@@ -118,7 +111,6 @@ export default function BudgetPaceCard({
       : ".");
 
   return (
-    // Sahá k pravému okraji stránky jako ostatní karty a seznamy.
     <Card edge="bleed">
       <h2 className={TEXT.heading}>Čerpání</h2>
 
@@ -133,7 +125,7 @@ export default function BudgetPaceCard({
       </p>
 
       <div role="img" aria-label={barLabel} className="relative mt-5">
-        {/* Lišta v barvě rozpočtu, při překročení červená (rozhodnutí 19). */}
+        {/* Červenou vyhrazujeme pro překročený limit, jinak má lišta barvu rozpočtu. */}
         <ProgressBar
           value={spentPercent}
           tone={isOver ? "danger" : "default"}
@@ -170,12 +162,7 @@ export default function BudgetPaceCard({
         )}
       </div>
 
-      {/*
-       * Pod ryskou je popisek, proto větší odstup. Písmo jako ostatní
-       * popisky v kartách (15. 12. 2026, dřív 16 px tučně) a přes celou
-       * šířku karty jako lišta nad ním – omezení na 672 px text
-       * zbytečně zalamovalo.
-       */}
+      {/* Pod ryskou je popisek, proto větší odstup. */}
       <p
         className={cn(
           TEXT.text,
