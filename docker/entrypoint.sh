@@ -1,10 +1,7 @@
 #!/bin/sh
-# Spuštění aplikace v kontejneru.
-#
-# AUTH_SECRET podepisuje přihlášení. Když není v .env, vygeneruje se při
-# prvním startu náhodně a uloží do svazku, takže uživatelé zůstanou
-# přihlášení i po restartu. Pevná výchozí hodnota v repozitáři by byla
-# nebezpečná – kdokoli by s ní uměl podvrhnout cizí přihlášení.
+# AUTH_SECRET podepisuje přihlášení. Když není v .env, vygenerujeme ho při
+# prvním startu náhodně a uložíme do svazku, takže uživatelé zůstanou
+# přihlášení i po restartu.
 set -e
 
 SECRET_FILE=/app/data/auth-secret

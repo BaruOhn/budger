@@ -6,7 +6,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// Plán, který skončí, se smaže (transakce zůstanou), proto stav „ukončeno“ není.
+// Skončený plán mažeme a jeho transakce zůstanou, stav „ukončeno“ proto nemáme.
 enum RecurringTransactionStatus {
   ACTIVE
   PAUSED
@@ -17,7 +17,7 @@ enum RecurringOccurrenceStatus {
   SKIPPED
 }
 
-// Role ve sdílené peněžence (NEW-8, rozhodnutí 31).
+// Role ve sdílené peněžence.
 enum WalletRole {
   OWNER
   MEMBER
@@ -25,50 +25,50 @@ enum WalletRole {
 
 model User {
   id             String  @id @default(cuid())
-  /// Jméno a příjmení jsou volitelné; bez nich aplikace zobrazí e-mail.
+  /// Jméno a příjmení jsou volitelné, bez nich aplikace ukáže e-mail.
   firstName      String?
   lastName       String?
   email          String  @unique
   password       String
-  /// Zvyšuje se při změně hesla; přihlášení se starší verzí přestanou platit.
+  /// Při změně hesla verzi zvýšíme a přihlášení se starší verzí přestanou platit.
   sessionVersion Int     @default(0)
 
-  // Barvy avatara (NEW-8 S1) jako hex z nabídky kombinací
-  // (`lib/avatar-colors.ts`); obě vyplněné, nebo obě
-  // prázdné = výchozí fialový avatar podle motivu.
+  /**
+   * Barvy avatara jako hex z nabídky `lib/avatar-colors.ts`. Vyplněné jsou
+   * obě, nebo žádná, pak má uživatel výchozí fialový avatar podle motivu.
+   */
   avatarColor     String?
   avatarTextColor String?
 
-  // Kdy uživatel poprvé porovnal dva roky v Historii – tip na porovnání
-  // se pak už neukazuje (rozhodnutí 33). Prázdné = ještě neporovnal.
+  // Po prvním porovnání dvou let v Historii tip na porovnání už neukážeme.
   yearComparisonUsedAt DateTime?
 
   passwordResetTokens PasswordResetToken[]
 
-  // Peněženky, kterých je uživatel vlastníkem nebo členem (NEW-8).
+  // Peněženky, kterých je uživatel vlastníkem nebo členem.
   walletMemberships WalletMember[]
 
-  // Soukromé konverzace s asistentem (každý člen vidí jen svoje).
+  // Konverzace s asistentem jsou soukromé, každý člen vidí jen svoje.
   assistantConversations AssistantConversation[]
 
-  // Pozvánky do peněženek, které uživatel vytvořil a přijal (NEW-8 S3).
+  // Pozvánky do peněženek, které uživatel vytvořil a přijal.
   walletInvitesCreated WalletInvite[] @relation("WalletInvitesCreated")
   walletInvitesUsed    WalletInvite[] @relation("WalletInvitesUsed")
 
-  // Záznamy, které uživatel přidal (NEW-8 S4).
+  // Záznamy, které uživatel přidal.
   transactionsCreated          Transaction[]          @relation("TransactionAuthor")
   recurringTransactionsCreated RecurringTransaction[] @relation("RecurringTransactionAuthor")
   budgetsCreated               Budget[]               @relation("BudgetAuthor")
   savingsGoalsCreated          SavingsGoal[]          @relation("SavingsGoalAuthor")
   transactionImportsCreated    TransactionImport[]    @relation("TransactionImportAuthor")
 
-  // Záznamy, které uživatel naposledy upravil (NEW-8 S5).
+  // Záznamy, které uživatel naposledy upravil.
   transactionsEdited          Transaction[]          @relation("TransactionEditor")
   recurringTransactionsEdited RecurringTransaction[] @relation("RecurringTransactionEditor")
   budgetsEdited               Budget[]               @relation("BudgetEditor")
   savingsGoalsEdited          SavingsGoal[]          @relation("SavingsGoalEditor")
 
-  // Naposledy otevřená peněženka – otevře se po přihlášení a na adrese /.
+  // Naposledy otevřenou peněženku otevřeme po přihlášení a na adrese `/`.
   lastWalletId String?
   lastWallet   Wallet? @relation("LastWallet", fields: [lastWalletId], references: [id], onDelete: SetNull)
 
@@ -76,7 +76,7 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
-/// Odkaz pro obnovu hesla: veřejné `id` a tajný klíč, z něhož se ukládá jen SHA-256 hash.
+/// Odkaz pro obnovu hesla má veřejné `id` a tajný klíč, z klíče ukládáme jen hash SHA-256.
 model PasswordResetToken {
   id        String   @id @default(cuid())
   userId    String
@@ -93,18 +93,16 @@ model Wallet {
   name  String
   color String
 
-  /*
-   * Počáteční zůstatek (WAL-1): peníze, které uživatel měl, než začal
-   * zapisovat transakce. Přičítá se jen k zůstatku peněženky, nikdy
-   * k příjmům, bilanci, grafům ani rozpočtům. Může být záporný (účet
-   * v mínusu).
+  /**
+   * Peníze, které uživatel měl, než začal zapisovat transakce. Přičítáme
+   * je jen k zůstatku peněženky, nikdy k příjmům, bilanci, grafům ani
+   * rozpočtům. Záporný zůstatek znamená účet v mínusu.
    */
   openingBalance Decimal @default(0) @db.Decimal(12, 2)
 
-  // Vlastník a členové (NEW-8); vlastník je právě jeden.
+  // Vlastník a členové, vlastník je právě jeden.
   members WalletMember[]
 
-  // Pozvánky QR kódem (NEW-8 S3).
   invites WalletInvite[]
 
   // Uživatelé, kteří mají tuto peněženku jako naposledy otevřenou.
@@ -123,10 +121,9 @@ model Wallet {
   updatedAt DateTime @updatedAt
 }
 
-/*
- * Členství v peněžence (NEW-8 S2a, rozhodnutí 31): uživatel je vlastník,
- * nebo člen. Vlastníka má peněženka právě jednoho – hlídá to částečný
- * unikátní index v migraci (Prisma ho do schématu zapsat neumí).
+/**
+ * Vlastníka má peněženka právě jednoho. Hlídá to částečný unikátní index
+ * v migraci, Prisma ho do schématu zapsat neumí.
  */
 model WalletMember {
   walletId String
@@ -137,26 +134,22 @@ model WalletMember {
 
   role WalletRole @default(MEMBER)
 
-  // Od kdy je členem – při smazání účtu vlastníka přejde peněženka
-  // na nejdéle připojeného člena.
+  // Při smazání účtu vlastníka přejde peněženka na nejdéle připojeného člena.
   joinedAt DateTime @default(now())
 
-  // ID karet skrytých na Přehledu – každý člen má svoje; nová karta je
-  // tak u všech hned vidět.
+  // Ukládáme skryté karty, ne viditelné, aby nová karta byla u všech hned vidět.
   hiddenDashboardCards String[] @default([])
 
-  // Do kdy člen viděl novinky od ostatních (NEW-8 S5) – karta novinek
-  // ukáže, co ostatní přidali a upravili potom. Prázdné = od připojení.
+  // Karta novinek ukáže změny ostatních po tomto čase, bez něj od připojení.
   seenUntil DateTime?
 
   @@id([walletId, userId])
   @@index([userId])
 }
 
-/*
- * Pozvánka do peněženky (NEW-8 S3, rozhodnutí 31): QR kód s odkazem,
- * jednorázová a platná 24 hodin. Jako odkaz pro obnovu hesla: veřejné
- * `id` a tajný klíč, z něhož se ukládá jen SHA-256 hash.
+/**
+ * Pozvánka je jednorázová a platí 24 hodin. Stejně jako odkaz pro obnovu
+ * hesla má veřejné `id` a tajný klíč, z klíče ukládáme jen hash SHA-256.
  */
 model WalletInvite {
   id      String @id @default(cuid())
@@ -165,13 +158,13 @@ model WalletInvite {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  // Kdo pozval – ukáže se na stránce pozvánky.
+  // Kdo pozval, ukážeme na stránce pozvánky.
   createdById String
   createdBy   User   @relation("WalletInvitesCreated", fields: [createdById], references: [id], onDelete: Cascade)
 
   expiresAt DateTime
 
-  // Použitá pozvánka (jednorázová) – kdo a kdy ji přijal.
+  // Kdo a kdy pozvánku přijal, podruhé použít nejde.
   usedAt   DateTime?
   usedById String?
   usedBy   User?     @relation("WalletInvitesUsed", fields: [usedById], references: [id], onDelete: SetNull)
@@ -227,27 +220,25 @@ model Tag {
 }
 
 /**
- * Pohyb peněz v peněžence. Typ (src/lib/transaction-type.ts):
- * - "income" / "expense": příjem a výdaj, vždy s kategorií,
- * - "deposit" / "withdrawal": vklad do cíle spoření a výběr z něj,
- * bez kategorie, vždy s cílem (rozhodnutí 2).
- * Pravidlo hlídá i CHECK omezení "Transaction_type_check" v databázi
- * (migrace 20261124120000).
+ * Příjem a výdaj (`income`, `expense`) mají vždy kategorii, vklad a výběr
+ * (`deposit`, `withdrawal`) místo ní cíl spoření. Pravidlo hlídá i CHECK
+ * `Transaction_type_check` v databázi, typy jsou v `lib/transaction-type.ts`.
  */
 model Transaction {
-  id     String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  // Kdo záznam přidal (NEW-8 S4) – ve sdílené peněžence se ukáže jeho
-  // avatar. Po smazání účtu autora zůstane prázdné.
+  // Po smazání účtu autora zůstane prázdné, záznam v peněžence zůstává.
   createdById String?
   createdBy   User?   @relation("TransactionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
-  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
-  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
-  // @updatedAt (ten mění i systémové změny).
+  /**
+   * Poslední úprava od uživatele pro kartu novinek. Nastavují ji jen akce
+   * úprav, `@updatedAt` mění i systémové změny, třeba generátor plánů.
+   */
   lastEditedById String?
   lastEditedBy   User?     @relation("TransactionEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
   lastEditedAt   DateTime?
+
   amount Decimal  @db.Decimal(12, 2)
   type   String
   date   DateTime
@@ -265,8 +256,7 @@ model Transaction {
 
   recurringOccurrence RecurringTransactionOccurrence?
 
-  // Cíl vkladu/výběru. Cíl se maže jen měkce (deletedAt), pohyby zůstanou;
-  // kaskáda se uplatní jen při smazání celé peněženky.
+  // Cíl mažeme jen měkce (`deletedAt`), kaskáda platí až při smazání peněženky.
   savingsGoalId String?
   savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
 
@@ -292,19 +282,20 @@ model BudgetTransactionExclusion {
 }
 
 model RecurringTransaction {
-  id        String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  // Kdo záznam přidal (NEW-8 S4) – ve sdílené peněžence se ukáže jeho
-  // avatar. Po smazání účtu autora zůstane prázdné.
+  // Po smazání účtu autora zůstane prázdné, záznam v peněžence zůstává.
   createdById String?
   createdBy   User?   @relation("RecurringTransactionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
-  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
-  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
-  // @updatedAt (ten mění i systémové změny).
+  /**
+   * Poslední úprava od uživatele pro kartu novinek. Nastavují ji jen akce
+   * úprav, `@updatedAt` mění i systémové změny, třeba generátor plánů.
+   */
   lastEditedById String?
   lastEditedBy   User?     @relation("RecurringTransactionEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
   lastEditedAt   DateTime?
+
   name      String
   amount    Decimal @db.Decimal(12, 2)
   type      String
@@ -319,18 +310,17 @@ model RecurringTransaction {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  // Příjem a výdaj mají kategorii, pravidelný vklad do spoření (SAV-6)
-  // místo ní cíl – hlídá to CHECK v databázi jako u transakcí.
+  // Pravidelný vklad má místo kategorie cíl, hlídá to CHECK jako u transakcí.
   categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  // Cíl pravidelného vkladu; cíl může mít pravidelných vkladů víc.
+  // Jeden cíl může mít pravidelných vkladů víc.
   savingsGoalId String?
   savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
 
   occurrences RecurringTransactionOccurrence[]
 
-  /// Štítky se kopírují do každé vytvořené transakce.
+  /// Štítky zkopírujeme do každé vytvořené transakce.
   tags Tag[]
 
   createdAt DateTime @default(now())
@@ -357,7 +347,7 @@ model RecurringTransactionOccurrence {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Stejný plánovaný výskyt nesmí vzniknout dvakrát.
+  // Unikátnost brání tomu, aby souběžný generátor vytvořil výskyt dvakrát.
   @@unique([recurringTransactionId, scheduledDate])
   @@index([scheduledDate, status])
 }
@@ -366,14 +356,13 @@ model TransactionImport {
   id       String @id @default(cuid())
   bankId   String
   fileName String
-  status   String @default("pending") // pending | confirmed | cancelled
+  status   String @default("pending") // "pending", "confirmed" nebo "cancelled"
 
-  // Kdo import nahrál (NEW-8 S4) – u rozpracovaného importu ve sdílené
-  // peněžence se ukáže jeho avatar. Po smazání účtu autora zůstane prázdné.
+  // Po smazání účtu autora zůstane prázdné, import v peněžence zůstává.
   createdById String?
   createdBy   User?   @relation("TransactionImportAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
-  // Řádky v cizí měně, které se z výpisu nenahrály.
+  // Řádky v cizí měně z výpisu nenahrajeme, uživateli ale řekneme, kolik jich bylo.
   skippedForeignRows Int      @default(0)
   skippedCurrencies  String[] @default([])
 
@@ -391,7 +380,7 @@ model TransactionImportRow {
 
   date           DateTime
   amount         Decimal  @db.Decimal(12, 2)
-  type           String // income | expense
+  type           String // "income" nebo "expense", s cílem znamená vklad nebo výběr
   note           String?  @db.Text
   counterparty   String?
   variableSymbol String?
@@ -399,13 +388,12 @@ model TransactionImportRow {
 
   categoryId String?
   tagIds     String[] @default([])
-  repeat     String   @default("none") // none | weekly | monthly | yearly
+  repeat     String   @default("none") // "none" nebo frekvence pravidelné platby
 
-  // Řádek vyřazený z importu při kontrole (uloženo „Dokončit později“).
+  // Vyřazení z kontroly ukládáme, aby „Dokončit později“ nic neztratilo.
   excluded Boolean @default(false)
 
-  // Navržený cíl spoření (vklad/výběr) podle dřívějších transakcí se
-  // stejnou poznámkou. Smazáním cíle návrh jen zmizí.
+  // Cíl navržený podle dřívějších transakcí se stejnou poznámkou, smazáním cíle návrh zmizí.
   savingsGoalId String?
   savingsGoal   SavingsGoal? @relation(fields: [savingsGoalId], references: [id], onDelete: SetNull)
 
@@ -417,26 +405,27 @@ model TransactionImportRow {
 }
 
 model Budget {
-  id          String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  // Kdo záznam přidal (NEW-8 S4) – ve sdílené peněžence se ukáže jeho
-  // avatar. Po smazání účtu autora zůstane prázdné.
+  // Po smazání účtu autora zůstane prázdné, záznam v peněžence zůstává.
   createdById String?
   createdBy   User?   @relation("BudgetAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
-  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
-  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
-  // @updatedAt (ten mění i systémové změny).
+  /**
+   * Poslední úprava od uživatele pro kartu novinek. Nastavují ji jen akce
+   * úprav, `@updatedAt` mění i systémové změny, třeba generátor plánů.
+   */
   lastEditedById String?
   lastEditedBy   User?     @relation("BudgetEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
   lastEditedAt   DateTime?
+
   name        String
   totalAmount Decimal @db.Decimal(12, 2)
 
-  // Barva z palety pro lištu čerpání na dlaždici, v detailu a na Přehledu.
+  // Barva lišty čerpání z palety.
   color String @default("#6965A8")
 
-  // Připnutý rozpočet se ukáže na Přehledu, v měsíci nejvýš jeden.
+  // Připnutý rozpočet ukážeme na Přehledu, v měsíci může být připnutý nejvýš jeden.
   pinned Boolean @default(false)
 
   startDate DateTime
@@ -460,7 +449,7 @@ model Budget {
 
 model BudgetCategoryLimit {
   id     String  @id @default(cuid())
-  amount Decimal @db.Decimal(12, 2) // Limit nastavený pro tuto kategorii
+  amount Decimal @db.Decimal(12, 2)
 
   budgetId String
   budget   Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
@@ -471,54 +460,56 @@ model BudgetCategoryLimit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // V jednom rozpočtu může mít kategorie limit jen jednou
+  // V jednom rozpočtu může mít kategorie limit jen jednou.
   @@unique([budgetId, categoryId])
 }
 
 model SavingsGoal {
-  id           String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  // Kdo záznam přidal (NEW-8 S4) – ve sdílené peněžence se ukáže jeho
-  // avatar. Po smazání účtu autora zůstane prázdné.
+  // Po smazání účtu autora zůstane prázdné, záznam v peněžence zůstává.
   createdById String?
   createdBy   User?   @relation("SavingsGoalAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
-  // Poslední úprava od uživatele (NEW-8 S5) – pro kartu novinek. Autor
-  // (`createdBy`) se úpravou nemění. Nastavují ji jen akce úprav, ne
-  // @updatedAt (ten mění i systémové změny).
+  /**
+   * Poslední úprava od uživatele pro kartu novinek. Nastavují ji jen akce
+   * úprav, `@updatedAt` mění i systémové změny, třeba generátor plánů.
+   */
   lastEditedById String?
   lastEditedBy   User?     @relation("SavingsGoalEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
   lastEditedAt   DateTime?
+
   name         String
   targetAmount Decimal @db.Decimal(12, 2)
 
-  // Vzhled cíle jako u kategorie (rozhodnutí 23): ikona ze sady Solar, barva z palety.
+  // Vzhled jako u kategorie, ikona ze sady Solar a barva z palety.
   icon  String @default("savings")
   color String
 
-  // Připnutý cíl se ukáže na Přehledu (jeden v peněžence, rozhodnutí 20).
+  // Připnutý cíl ukážeme na Přehledu, v peněžence může být připnutý nejvýš jeden.
   pinned Boolean @default(false)
 
-  // Cílová částka, ke které už uživatel dostal gratulaci (SAV-9). Splněný
-  // cíl čeká na gratulaci, dokud tu není aspoň jeho cílová částka – po
-  // výběru a vrácení peněz se tak neopakuje, po zvýšení cíle ano.
+  /**
+   * Cílová částka, ke které už uživatel dostal gratulaci. Po výběru
+   * a vrácení peněz se gratulace neopakuje, po zvýšení cíle ano.
+   */
   celebratedTarget Decimal? @db.Decimal(12, 2)
 
-  // Smazaný cíl (SAV-3) se jen skryje: jeho vklady a výběry zůstávají
-  // v historii transakcí i s názvem cíle. Peníze se před smazáním
-  // vyberou zpět, takže smazaný cíl je vždy prázdný.
+  /**
+   * Smazaný cíl jen skryjeme, jeho vklady a výběry zůstávají v historii
+   * i s názvem cíle. Peníze před smazáním vybereme, smazaný cíl je prázdný.
+   */
   deletedAt DateTime?
 
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  // Vklady a výběry jsou transakce s vyplněným savingsGoalId (rozhodnutí 2).
+  // Vklady a výběry jsou transakce s vyplněným `savingsGoalId`.
   transactions Transaction[]
 
   // Řádky rozpracovaných importů, kterým byl cíl navržen.
   importRows TransactionImportRow[]
 
-  // Pravidelné vklady do cíle (SAV-6), může jich být víc.
   recurringDeposits RecurringTransaction[]
 
   createdAt DateTime @default(now())
@@ -532,7 +523,7 @@ model AssistantConversation {
   walletId String
   wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  // Autor – konverzace jsou soukromé i ve sdílené peněžence (NEW-8).
+  // Konverzace jsou soukromé i ve sdílené peněžence.
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -547,7 +538,7 @@ model AssistantConversation {
 
 model AssistantMessage {
   id      String @id @default(cuid())
-  role    String // "user" | "assistant"
+  role    String // "user" nebo "assistant"
   content String @db.Text
 
   conversationId String
@@ -555,6 +546,5 @@ model AssistantMessage {
 
   createdAt DateTime @default(now())
 
-  @@index([conversationId])
   @@index([conversationId, createdAt])
 }
