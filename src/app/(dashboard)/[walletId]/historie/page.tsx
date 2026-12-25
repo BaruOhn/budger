@@ -5,10 +5,7 @@ import {
   HISTORY_YEAR_PARAM,
 } from "@/features/history/year-summary";
 
-/**
- * Stránka Historie (FE-3, rozhodnutí 33): analýza po letech
- * a porovnání dvou let. Roky v adrese: ?rok=2025&porovnat=2024.
- */
+/** Vykreslí stránku Historie s analýzou po letech a porovnáním dvou let. */
 export default async function HistoryPage({
   params,
   searchParams,
@@ -17,7 +14,6 @@ export default async function HistoryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [{ walletId }, query] = await Promise.all([params, searchParams]);
-
   const data = await getHistoryPageData(
     walletId,
     query[HISTORY_YEAR_PARAM],

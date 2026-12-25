@@ -1,29 +1,26 @@
 "use client";
 
 import { useState } from "react";
-
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import ProgressBar from "@/components/ui/ProgressBar";
+import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
-
-import type { CategoryComparison } from "../year-summary";
-import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-// Kolik kategorií je vidět, než uživatel rozbalí celý seznam.
+import type { CategoryComparison } from "../year-summary";
+
+// Kolik kategorií ukážeme, než uživatel rozbalí celý seznam.
 const VISIBLE_COUNT = 8;
 
 /**
- * Výdaje podle kategorií (H3, rozhodnutí 33): za vybraný rok od
- * největšího výdaje, lišta podle podílu na největší kategorii (jako
- * karta Výdaje podle kategorií na Přehledu), vpravo změna proti
- * porovnávanému roku a pod názvem jeho částka. Počítá se za srovnatelné
- * měsíce obou let (u aktuálního roku jen uplynulé).
+ * Vykreslí výdaje podle kategorií vybraného roku a pod každou částku
+ * a změnu proti porovnávanému roku. Lišta ukazuje podíl na největší
+ * kategorii, sčítáme jen srovnatelné měsíce obou let.
  */
 export default function CategoryComparisonCard({
   categories,
@@ -35,9 +32,7 @@ export default function CategoryComparisonCard({
   compareYear: number | null;
 }) {
   const [showAll, setShowAll] = useState(false);
-
   const visible = showAll ? categories : categories.slice(0, VISIBLE_COUNT);
-
   const maxAmount = Math.max(...categories.map((item) => item.amount), 0);
 
   return (
@@ -63,7 +58,10 @@ export default function CategoryComparisonCard({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
                     <p
-                      className={cn(TEXT.strong, "break-words text-foreground")}
+                      className={cn(
+                        TEXT.strong,
+                        "wrap-break-word text-foreground",
+                      )}
                     >
                       {item.name}
                     </p>
@@ -84,7 +82,7 @@ export default function CategoryComparisonCard({
                     className="mt-1.5 h-2"
                   />
 
-                  {/* Porovnávaný rok a změna – neutrálně, bez červené. */}
+                  {/* Změnu ukážeme neutrálně, víc výdajů nemusí být problém. */}
                   {compareYear !== null && item.compareAmount !== null && (
                     <div
                       className={cn(
@@ -92,7 +90,7 @@ export default function CategoryComparisonCard({
                         "mt-1 flex items-center justify-between gap-3",
                       )}
                     >
-                      <span className="break-words">
+                      <span className="wrap-break-word">
                         {compareYear}: {formatCurrency(item.compareAmount)}
                       </span>
 
@@ -108,6 +106,7 @@ export default function CategoryComparisonCard({
                         </span>
                       )}
 
+                      {/* Bez výdaje v porovnávaném roce procento spočítat nejde. */}
                       {item.change === null && (
                         <span className="shrink-0">nové</span>
                       )}

@@ -1,9 +1,7 @@
 /*
- * Slovníček pojmů (UX2-8 / NEW-3): krátká vysvětlení za ikonou „?“.
- * Texty jsou pevné (rozhodnutí 10 – u AI hrozí nepřesnosti) a jen
- * u pojmů, které na stránce nemají vysvětlení napsané přímo u sebe.
- * Popisují, jak Budger hodnotu opravdu počítá – při změně výpočtu je
- * potřeba upravit i text.
+ * Vysvětlení pojmů za ikonou „?“ píšeme pevně, u AI by hrozily
+ * nepřesnosti. Texty popisují, jak Budger hodnotu opravdu počítá, při
+ * změně výpočtu je proto musíme upravit i tady.
  */
 export interface GlossaryTerm {
   title: string;

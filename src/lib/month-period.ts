@@ -15,7 +15,7 @@ const HISTORY_MONTH_COUNT = 12;
  * Spodní mez proti nesmyslným adresám (?month=0001-01); starší osobní
  * data nečekáme.
  */
-const EARLIEST_HISTORY_YEAR = 2000;
+export const EARLIEST_HISTORY_YEAR = 2000;
 
 export const HISTORY_MONTH_QUERY_PARAM = "month";
 

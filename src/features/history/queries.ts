@@ -2,55 +2,50 @@ import type { Prisma } from "@prisma/client";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
-import { resolveHistoryPeriod } from "@/lib/month-period";
+import {
+  EARLIEST_HISTORY_YEAR,
+  resolveHistoryPeriod,
+  type MonthKey,
+} from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 
 import {
   buildYearMonths,
   buildYearTotals,
-  compareCategoryExpenses,
   comparableMonthCount,
+  compareCategoryExpenses,
   resolveYearSelection,
   summarizeYear,
-  type HistoryMonth,
   type CategoryComparison,
-  type YearTotals,
+  type HistoryMonth,
   type YearSummary,
+  type YearTotals,
 } from "./year-summary";
 
 export interface HistoryPageData {
-  // Roky s daty peněženky (a aktuální), od nejnovějšího.
+  // Roky s daty peněženky a vždy aktuální rok, od nejnovějšího.
   years: number[];
-
   year: number;
   compareYear: number | null;
 
-  // Aktuální měsíc YYYY-MM (budoucí měsíce aktuálního roku graf vynechá).
-  currentMonth: string;
+  // Budoucí měsíce aktuálního roku graf vynechá.
+  currentMonth: MonthKey;
 
-  /*
-   * Kolik měsíců od ledna se v souhrnu sčítá – u aktuálního roku jen
-   * uplynulé, a stejně tolik u porovnávaného roku.
-   */
+  // Kolik měsíců od ledna sčítáme, u obou let stejně.
   comparedMonthCount: number;
-
   months: HistoryMonth[];
   summary: YearSummary;
-
   compareMonths: HistoryMonth[] | null;
   compareSummary: YearSummary | null;
-
-  // Příjmy, výdaje a bilance po letech (graf Napříč lety, H3).
   yearTotals: YearTotals[];
-
-  // Výdaje podle kategorií za srovnatelné měsíce obou let (H3).
   categories: CategoryComparison[];
 }
 
 /**
- * Data stránky Historie (FE-3, rozhodnutí 33): součty vybraného
- * a porovnávaného roku po měsících. Sčítá databáze (jeden dotaz se
- * seskupením podle měsíce a typu), do aplikace jde nejvýš 24 × 4 řádků.
+ * Vrátí data stránky Historie: součty vybraného a porovnávaného roku po
+ * měsících, vývoj napříč lety a výdaje podle kategorií.
+ *
+ * Sčítá databáze, do aplikace jde jen pár řádků za měsíc a typ.
  */
 export async function getHistoryPageData(
   walletId: string,
@@ -58,23 +53,18 @@ export async function getHistoryPageData(
   rawCompare: unknown,
 ): Promise<HistoryPageData> {
   const { userId } = await requireWalletAccess(walletId);
-
   const currentMonth = resolveHistoryPeriod(undefined).key;
   const currentYear = Number(currentMonth.slice(0, 4));
-
-  // Roky, ve kterých má peněženka nějakou transakci.
   const yearRows = await prisma.$queryRaw<{ year: number }[]>`
     SELECT DISTINCT EXTRACT(YEAR FROM "date")::int AS "year"
     FROM "Transaction"
     WHERE "walletId" = ${walletId}
   `;
-
   const years = [
     ...new Set([currentYear, ...yearRows.map((row) => Number(row.year))]),
   ]
-    .filter((year) => year >= 2000 && year <= currentYear)
+    .filter((year) => year >= EARLIEST_HISTORY_YEAR && year <= currentYear)
     .sort((a, b) => b - a);
-
   const { year, compareYear } = resolveYearSelection(
     years,
     rawYear,
@@ -83,8 +73,8 @@ export async function getHistoryPageData(
   );
 
   /*
-   * První porovnání si zapamatuje (rozhodnutí 33): tip na porovnání
-   * let se pak už neukáže. Podmínka na prázdné datum = zapíše se jednou.
+   * První porovnání si zapamatujeme, tip na porovnání let se pak už
+   * neukáže. Podmínka na prázdné datum zajistí, že ho zapíšeme jen jednou.
    */
   if (compareYear !== null) {
     await prisma.user.updateMany({
@@ -97,9 +87,8 @@ export async function getHistoryPageData(
   const toYear = Math.max(year, compareYear ?? year);
 
   /*
-   * Seskupení podle měsíce Prisma v groupBy neumí, proto SQL dotaz.
-   * Hodnoty jdou jako parametry (${…} v $queryRaw), ne do textu dotazu.
-   * Mezi porovnávanými roky se načtou i roky mezi nimi – řádků je málo.
+   * Seskupit podle měsíce Prisma v `groupBy` neumí, proto SQL dotaz.
+   * Načteme i roky mezi porovnávanými, řádků je málo.
    */
   const rows = await prisma.$queryRaw<
     { month: string; type: string; amount: Prisma.Decimal }[]
@@ -111,24 +100,19 @@ export async function getHistoryPageData(
       AND "date" < ${new Date(Date.UTC(toYear + 1, 0, 1))}
     GROUP BY 1, 2
   `;
-
   const totals = rows.map((row) => ({
     month: row.month,
     type: row.type,
     amount: toNumber(row.amount),
   }));
-
   const comparedMonthCount = comparableMonthCount(
     year,
     compareYear,
     currentMonth,
   );
-
   const months = buildYearMonths(year, totals);
-
   const compareMonths =
     compareYear === null ? null : buildYearMonths(compareYear, totals);
-
   const [yearTotals, categories] = await Promise.all([
     getYearTotals(walletId),
     getCategoryComparison(walletId, year, compareYear, comparedMonthCount),
@@ -151,10 +135,7 @@ export async function getHistoryPageData(
   };
 }
 
-/**
- * Příjmy a výdaje po letech za celou dobu peněženky (graf Napříč lety).
- * Sčítá databáze – jeden řádek za rok a typ.
- */
+// Vrátí příjmy a výdaje po letech za celou dobu peněženky.
 async function getYearTotals(walletId: string): Promise<YearTotals[]> {
   const rows = await prisma.$queryRaw<
     { year: number; type: string; amount: Prisma.Decimal }[]
@@ -175,7 +156,7 @@ async function getYearTotals(walletId: string): Promise<YearTotals[]> {
   );
 }
 
-// Výdaje podle kategorie za prvních `monthCount` měsíců roku.
+// Vrátí výdaje podle kategorie za prvních `monthCount` měsíců roku.
 async function getCategoryExpenses(
   walletId: string,
   year: number,
@@ -203,10 +184,9 @@ async function getCategoryExpenses(
   );
 }
 
-/**
- * Výdaje podle kategorií vybraného roku proti porovnávanému – za stejné
- * (srovnatelné) měsíce obou let. Kategorie i archivované (výdaje v nich
- * v minulých letech zůstávají).
+/*
+ * Porovná výdaje podle kategorií za stejné měsíce obou let. Archivované
+ * kategorie necháme, výdaje v nich v minulých letech zůstávají.
  */
 async function getCategoryComparison(
   walletId: string,
@@ -221,14 +201,12 @@ async function getCategoryComparison(
   const [current, compare] = await Promise.all([
     getCategoryExpenses(walletId, year, monthCount),
     compareYear === null
-      ? Promise.resolve(null)
+      ? null
       : getCategoryExpenses(walletId, compareYear, monthCount),
   ]);
-
   const categoryIds = [
     ...new Set([...current.keys(), ...(compare?.keys() ?? [])]),
   ];
-
   const categories = await prisma.category.findMany({
     where: { walletId, id: { in: categoryIds } },
     select: { id: true, name: true, icon: true, color: true },

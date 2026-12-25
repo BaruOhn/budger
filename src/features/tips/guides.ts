@@ -1,27 +1,23 @@
-/*
- * Průvodci finanční gramotností (NEW-7, rozhodnutí 30): dva krátké
- * carousely oken – jak sestavit rozpočet a jak spořit. Otevírá je
- * žárovka v hlavičce stránky Rozpočty a Spoření.
- *
- * Fakta jsou z webu ČNB Peníze na útěku, texty jsou vlastní
- * parafráze (ne citace). Příklady s částkami jsou vlastní ilustrace
- * a v textu jsou tak označené („Příklad:“). Pravidla, která zdroj
- * neuvádí (50/30/20, „nejdřív zaplať sobě“), se nepoužívají.
- */
-
 import { CNB_BUDGET, CNB_SAVING, type TipSource } from "./sources";
+
+/*
+ * Fakta průvodců jsou z webu ČNB Peníze na útěku, texty jsou vlastní
+ * parafráze. Příklady s částkami jsou vlastní ilustrace, v textu je
+ * proto označujeme „Příklad:“. Pravidla, která zdroj neuvádí (50/30/20,
+ * „nejdřív zaplať sobě“), nepoužíváme.
+ */
 
 export interface GuideSlide {
   id: string;
   title: string;
 
-  // Krátké odstavce okna (2–3 věty celkem).
+  // Krátké odstavce, celkem 2–3 věty.
   paragraphs: readonly string[];
 
   // Obrázek Budgera k tématu okna.
   image: { src: string; alt: string };
 
-  // Odkud fakta okna pocházejí (nezobrazuje se, viz sources.ts).
+  // Doložení faktů, v okně ho neukazujeme.
   source: TipSource;
 }
 
@@ -34,9 +30,8 @@ export interface Guide {
 }
 
 /*
- * Obrázky Budgera k oknům jsou v `public/images/guides` a jmenují se
- * podle průvodce a pořadí okna s podtržítkem jako ostatní obrázky
- * (`budget_1.png` … `budget_6.png`, `savings_1.png` … `savings_6.png`).
+ * Obrázky jsou v `public/images/guides` a jmenují se podle průvodce
+ * a pořadí okna, např. `budget_1.png`.
  */
 const guideImage = (guide: Guide["id"], slideNumber: number) =>
   `/images/guides/${guide}_${slideNumber}.png`;

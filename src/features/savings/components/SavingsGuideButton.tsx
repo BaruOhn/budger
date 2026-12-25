@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { GuideButton } from "@/features/tips/components/GuideButton";
+import GuideButton from "@/features/tips/components/GuideButton";
 import { SAVINGS_GUIDE } from "@/features/tips/guides";
 
 import SavingsGoalModal from "./SavingsGoalModal";

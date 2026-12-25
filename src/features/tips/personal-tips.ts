@@ -1,39 +1,39 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
+import { monthKeyToUtcStart, shiftMonthKey } from "@/lib/month-period";
 
 import type { WalletTipFacts } from "./types";
 
 /*
- * Tipy na míru spočítané z dat peněženky (NEW-1 T2, rozhodnutí 29),
- * bez AI. Na kartě Tip mají přednost před běžnými tipy: tip dne je
- * tip na míru, dokud nějaký platí. Čisté funkce, testovatelné.
+ * Tipy na míru počítáme z dat peněženky bez AI. Na kartě Tip mají
+ * přednost, tip dne je tip na míru, dokud nějaký platí.
  */
 
 export interface PersonalTip {
   id: string;
   text: string;
 
-  // Cesta relativní k peněžence.
+  // Cesta relativní k peněžence, bez `/walletId`.
   link: { label: string; path: string } | null;
 
-  // Akce v kartě (T3): odložit zbylé peníze do spoření.
+  // Akce karty, zatím jen odložit zbylé peníze do spoření.
   action?: { kind: "save"; amount: number };
 
-  // Tip dne bez střídání s ostatními tipy na míru (gratulace).
+  // Gratulace je tip dne celé své období, se zbytkem se nestřídá.
   alwaysFirst?: boolean;
 }
 
-// Gratulace za rozpočet minulého měsíce jen v prvních dnech měsíce.
+// Gratulace za minulý měsíc má smysl jen v prvních dnech nového.
 export const BUDGET_CONGRATS_LAST_DAY = 10;
 
-// ČNB: úspory pro případ ztráty práce alespoň ve výši šesti platů.
+// ČNB doporučuje úspory pro případ ztráty práce aspoň ve výši šesti platů.
 export const RESERVE_SALARIES = 6;
 
-// Průměrný příjem se počítá z posledních nejvýš 6 ukončených měsíců.
+// Průměrný příjem počítáme z nejvýš šesti posledních ukončených měsíců.
 export const INCOME_AVERAGE_MONTHS = 6;
 
 export interface TipMonthRanges {
-  // Začátek aktuálního a minulého měsíce (00:00 UTC, jako u rozpočtů).
+  // Začátky měsíců jako půlnoc UTC, stejně jako u rozpočtů.
   currentStart: Date;
   previousStart: Date;
   nextStart: Date;
@@ -43,14 +43,13 @@ export interface TipMonthRanges {
 }
 
 /**
- * Hranice měsíců podle dnešního data (YYYY-MM-DD v časovém pásmu
- * aplikace). Rozpočty mají v databázi začátek a konec měsíce v UTC.
+ * Vrátí hranice měsíců podle dneška.
+ *
+ * @param today dnešek ve tvaru YYYY-MM-DD v časovém pásmu aplikace.
  */
 export function tipMonthRanges(today: string): TipMonthRanges {
-  const [year, month] = today.split("-").map(Number);
-
   const monthStart = (offset: number) =>
-    new Date(Date.UTC(year, month - 1 + offset, 1));
+    monthKeyToUtcStart(shiftMonthKey(today.slice(0, 7), offset));
 
   return {
     currentStart: monthStart(0),
@@ -61,10 +60,10 @@ export function tipMonthRanges(today: string): TipMonthRanges {
 }
 
 /**
- * Je první transakce peněženky starší než rok (tip na porovnání let)?
- * Rok zpět od dneška: 9. 12. 2026 → transakce před 9. 12. 2025.
+ * Zjistí, jestli je první transakce peněženky starší než rok, např.
+ * 9. 12. 2026 to znamená transakci před 9. 12. 2025.
  *
- * @param today dnešní datum YYYY-MM-DD
+ * @param today dnešek ve tvaru YYYY-MM-DD.
  */
 export function isOlderThanYear(
   firstTransactionDate: Date | null,
@@ -80,10 +79,12 @@ export function isOlderThanYear(
 }
 
 /**
- * Průměrný měsíční příjem za ukončené měsíce v okně. Počítají se jen
- * měsíce od první transakce peněženky – u nové peněženky by prázdné
- * měsíce průměr zkreslily. Bez ukončeného měsíce nebo bez příjmů
- * vrátí null (tip na rezervu se pak nespočítá).
+ * Vrátí průměrný měsíční příjem za ukončené měsíce v okně.
+ *
+ * Počítáme jen měsíce od první transakce, u nové peněženky by prázdné
+ * měsíce průměr zkreslily.
+ *
+ * @returns `null` bez ukončeného měsíce nebo bez příjmů.
  */
 export function averageMonthlyIncome({
   incomeTotal,
@@ -106,12 +107,10 @@ export function averageMonthlyIncome({
       1,
     ),
   );
-
   const from =
     firstMonthStart > ranges.incomeWindowStart
       ? firstMonthStart
       : ranges.incomeWindowStart;
-
   const months =
     (ranges.currentStart.getUTCFullYear() - from.getUTCFullYear()) * 12 +
     (ranges.currentStart.getUTCMonth() - from.getUTCMonth());
@@ -124,16 +123,17 @@ export function averageMonthlyIncome({
 }
 
 /**
- * Gratulace za nepřekročený rozpočet minulého měsíce (T3, rozhodnutí
- * 29): v prvních 10 dnech měsíce, dokud v něm není vklad do spoření.
- * Když něco zbylo, nabídne to odložit do spoření.
+ * Vrátí gratulaci za nepřekročený rozpočet minulého měsíce. Platí
+ * v prvních dnech měsíce, dokud v něm není vklad do spoření, a když něco
+ * zbylo, nabídne to odložit.
+ *
+ * @returns `null`, když gratulace neplatí.
  */
 export function buildBudgetCongratsTip(
   facts: WalletTipFacts,
   today: string,
 ): PersonalTip | null {
   const budget = facts.previousBudget;
-
   const dayOfMonth = Number(today.slice(8, 10));
 
   if (
@@ -158,7 +158,7 @@ export function buildBudgetCongratsTip(
 
   return {
     id: "personal-budget-congrats",
-    // Neutrální tvar („zůstal v limitu“), ne „jsi nepřekročil(a)“.
+    // Píšeme „zůstal v limitu“, ne „jsi nepřekročil(a)“, rod uživatele neznáme.
     text: `Gratulace! Rozpočet „${budget.name}“ za minulý měsíc zůstal v limitu a zbylo z něj ${formatCurrency(leftover)}. Co je odložit do spoření nebo do rezervy?`,
     link: null,
     action: { kind: "save", amount: leftover },
@@ -167,8 +167,8 @@ export function buildBudgetCongratsTip(
 }
 
 /**
- * Tip na rezervu na míru má smysl, když známe příjem a ve spoření
- * ještě není doporučených šest platů.
+ * Zjistí, jestli ukázat tip na rezervu na míru: příjem známe a ve
+ * spoření ještě není doporučených šest platů.
  */
 export function shouldShowPersonalReserveTip(facts: WalletTipFacts): boolean {
   const income = facts.averageMonthlyIncome;
@@ -181,17 +181,15 @@ export function shouldShowPersonalReserveTip(facts: WalletTipFacts): boolean {
 }
 
 /**
- * Tipy na míru, které pro peněženku právě platí (v pořadí, ve kterém
- * se střídají).
+ * Vrátí tipy na míru, které pro peněženku právě platí, v pořadí střídání.
  *
- * @param today dnešní datum YYYY-MM-DD v časovém pásmu aplikace
+ * @param today dnešek ve tvaru YYYY-MM-DD v časovém pásmu aplikace.
  */
 export function buildPersonalTips(
   facts: WalletTipFacts,
   today: string,
 ): PersonalTip[] {
   const tips: PersonalTip[] = [];
-
   const congrats = buildBudgetCongratsTip(facts, today);
 
   if (congrats) {
@@ -206,7 +204,7 @@ export function buildPersonalTips(
             text: "Na tento měsíc ještě nemáš rozpočet. Ten z minulého měsíce převedeš na stránce Rozpočty tlačítkem Převést, i s limity kategorií.",
             link: { label: "Rozpočty", path: "rozpocty" },
           }
-        : // Postup podle ČNB – Peníze na útěku: Tvorba rozpočtu.
+        : // Postup podle ČNB, Peníze na útěku: Tvorba rozpočtu.
           {
             id: "personal-budget-create",
             text: "Na tento měsíc ještě nemáš rozpočet. Začni pravidelnými výdaji (nájem, energie), přidej proměnlivé (jídlo, doprava) a zbytek rozděl na větší plánované nákupy a rezervu.",
@@ -217,7 +215,6 @@ export function buildPersonalTips(
 
   if (shouldShowPersonalReserveTip(facts) && facts.averageMonthlyIncome) {
     const income = facts.averageMonthlyIncome;
-
     const savingsSentence =
       facts.savingsTotal > 0
         ? `Ve spoření teď máš ${formatCurrency(facts.savingsTotal)}.`

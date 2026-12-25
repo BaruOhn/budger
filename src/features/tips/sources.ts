@@ -1,12 +1,8 @@
 /*
- * Zdroje obecných tipů a průvodců (rozhodnutí 8): web České národní
- * banky o osobních financích Peníze na útěku. Texty jsou vlastní
- * parafráze.
- *
- * U jednotlivých tipů a oken průvodce se zdroj nezobrazuje (opakoval
- * by se pořád dokola) – v katalogu zůstává jako doložení, odkud fakt
- * pochází. Uživateli se zdroje ukazují souhrnně v okně „O aplikaci“
- * (`TIP_SOURCES`), v diplomové práci jsou uvedené v textu.
+ * Obecné tipy a průvodce čerpají z webu ČNB Peníze na útěku, texty jsou
+ * vlastní parafráze. U jednotlivých tipů zdroj neukazujeme, opakoval by
+ * se pořád dokola. V katalogu ho necháváme jako doložení faktu a uživateli
+ * ukážeme zdroje souhrnně v okně „O aplikaci“.
  */
 
 export interface TipSource {
@@ -46,7 +42,7 @@ export const CNB_TEN_RULES: TipSource = {
   url: "https://www.penizenauteku.cz/mohlo-by-se-vam-hodit/desatero-o-penezich/",
 };
 
-// Všechny zdroje pro okno „O aplikaci“ (test hlídá, že žádný nechybí).
+// Zdroje pro okno „O aplikaci“, test hlídá, že žádný nechybí.
 export const TIP_SOURCES: readonly TipSource[] = [
   CNB_BUDGET,
   CNB_SAVING,

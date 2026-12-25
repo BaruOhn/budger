@@ -1,36 +1,28 @@
 "use client";
 
-import { useCallback } from "react";
-
-import { useRouter } from "next/navigation";
-
+import { useCallback, type ComponentProps } from "react";
 import type { ChartConfiguration } from "chart.js";
+import { useRouter } from "next/navigation";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
+import { TEXT } from "@/components/ui/typography";
 import { dimChartColor } from "@/lib/charts/chart-colors";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import { formatAxisCurrency, formatCurrency } from "@/lib/formatters";
-
-import {
-  HISTORY_COMPARE_PARAM,
-  HISTORY_YEAR_PARAM,
-  NO_COMPARE_VALUE,
-  type YearTotals,
-} from "../year-summary";
-import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
+
+import { buildHistoryHref, type YearTotals } from "../year-summary";
 
 registerTrendChart();
 
 type YearsChartType = "bar" | "line";
 
 /**
- * Napříč lety (H3, rozhodnutí 33): příjmy a výdaje každého roku jako
- * sloupce, bilance jako čára – stejný vzhled jako karta Příjmy a výdaje
- * na Přehledu. Vybraný rok je zvýrazněný, ostatní tlumené; klik na rok
- * ho vybere (porovnávaný rok zůstane, pokud to není tentýž).
+ * Vykreslí graf Napříč lety: příjmy a výdaje každého roku jako sloupce
+ * a bilanci jako čáru, stejně jako karta Příjmy a výdaje na Přehledu.
+ * Klik na rok ho vybere a porovnávaný rok nechá.
  */
 export default function YearsTrendCard({
   walletId,
@@ -44,32 +36,19 @@ export default function YearsTrendCard({
   compareYear: number | null;
 }) {
   const router = useRouter();
-
   const openYear = useCallback(
-    (nextYear: number) => {
-      const params = new URLSearchParams({
-        [HISTORY_YEAR_PARAM]: String(nextYear),
-      });
-
-      // Porovnání se stejným rokem nedává smysl – pak výchozí porovnání.
-      if (compareYear !== nextYear) {
-        params.set(
-          HISTORY_COMPARE_PARAM,
-          compareYear === null ? NO_COMPARE_VALUE : String(compareYear),
-        );
-      }
-
-      router.push(`/${walletId}/historie?${params.toString()}`);
-    },
+    (nextYear: number) =>
+      router.push(buildHistoryHref(walletId, nextYear, compareYear)),
     [compareYear, router, walletId],
   );
 
   const createConfig = useCallback(
     (
       theme: Parameters<
-        React.ComponentProps<typeof ChartCanvas<YearsChartType>>["createConfig"]
+        ComponentProps<typeof ChartCanvas<YearsChartType>>["createConfig"]
       >[0],
     ): ChartConfiguration<YearsChartType> => {
+      // Vybraný rok zvýrazníme, ostatní ztlumíme.
       const isDimmed = (index: number) => yearTotals[index].year !== year;
 
       return {
@@ -105,7 +84,11 @@ export default function YearsTrendCard({
               backgroundColor: theme.foreground,
               borderWidth: 2,
               pointRadius: 3,
+
+              // Plynulá čára, která mezi body nepřestřelí, např. pod nulu.
               cubicInterpolationMode: "monotone",
+
+              // Nižší `order` kreslí čáru nad sloupce.
               order: 1,
             },
           ],
@@ -135,6 +118,8 @@ export default function YearsTrendCard({
               ticks: {
                 color: theme.foregroundMuted,
                 maxTicksLimit: 5,
+
+                // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
                 callback: (value) => formatAxisCurrency(Number(value)),
               },
             },

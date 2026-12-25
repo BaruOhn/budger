@@ -14,12 +14,11 @@ export interface CalculationRow {
 }
 
 /**
- * Nápověda „?“ u pojmu (UX2-8): po kliknutí bublina s krátkým
- * vysvětlením a případně výpočtem s čísly uživatele. Otevírá se
- * kliknutím, ne najetím, aby fungovala i na dotyku a klávesnici.
+ * Vykreslí nápovědu „?“ u pojmu: bublinu s krátkým vysvětlením
+ * a případně výpočtem s čísly uživatele.
  *
- * Umístění, zavření (křížek, Escape, klik mimo, posun stránky) a fokus řeší
- * `InlinePicker` – stejná vyskakovací plocha jako ostatní nabídky.
+ * Otevíráme ji kliknutím, ne najetím, aby fungovala i na dotyku
+ * a klávesnici. Umístění, zavření a fokus řeší `InlinePicker`.
  */
 export default function TermHelp({
   term,
@@ -47,8 +46,8 @@ export default function TermHelp({
           aria-label={`Co znamená ${title}?`}
           className={cn(
             /*
-             * Větší plocha pro klik (záporný okraj ji vyruší, řádek se
-             * nezvětší). Vrstva nad odkazem přes celou kartu Přehledu.
+             * Plochu pro klik zvětšíme a záporný okraj to vyrovná, řádek
+             * se nezvětší. `z-10` ji drží nad odkazem přes kartu Přehledu.
              */
             "relative z-10 -m-1.5 shrink-0 rounded-full p-1.5",
             "text-foreground-muted transition-colors hover:text-foreground",
@@ -61,12 +60,12 @@ export default function TermHelp({
       )}
     >
       {(close) => (
-        // Fokus na text, aby ho čtečka po otevření přečetla.
+        // Fokus dáme na text, aby ho čtečka po otevření přečetla.
         <div data-autofocus tabIndex={-1} className="outline-none">
           <div className="flex items-center justify-between gap-3">
             <p className={cn(TEXT.strong, "text-foreground")}>{title}</p>
 
-            {/* Křížek jako v oknech, jen menší; okraj ho srovná s rohem. */}
+            {/* Křížek je menší než v oknech, záporný okraj ho srovná s rohem. */}
             <button
               type="button"
               onClick={close}

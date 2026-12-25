@@ -1,18 +1,3 @@
-/*
- * Statický katalog tipů (NEW-1, rozhodnutí 8 a 29). Je to soubor
- * v kódu, ne tabulka v databázi: nepotřebuje migraci ani seed
- * a tipy fungují hned po nasazení.
- *
- * Dva druhy tipů:
- * - finance: obecná rada k hospodaření, vždy s citovatelným zdrojem
- *   (texty jsou vlastní parafráze, ne citace),
- * - feature: méně viditelná funkce aplikace s odkazem na místo,
- *   kde ji uživatel najde.
- *
- * Pořadí v seznamu je i pořadí, ve kterém se tipy po dnech střídají,
- * proto se druhy prolínají.
- */
-
 import { shouldShowPersonalReserveTip } from "./personal-tips";
 import {
   CNB_BUDGET,
@@ -24,16 +9,21 @@ import {
 } from "./sources";
 import type { WalletTipFacts } from "./types";
 
-// Místo v aplikaci; cesta je relativní k peněžence (bez /walletId).
+/*
+ * Katalog tipů. Obecná rada (`finance`) má vždy citovatelný zdroj, 
+ * tip na funkci (`feature`) odkaz na místo v aplikaci.
+ * Pořadí seznamu je pořadím střídání po dnech, druhy proto prolínáme.
+ */
+
+// Cesta je relativní k peněžence, bez `/walletId`.
 export interface TipAppLink {
   label: string;
   path: string;
 }
 
 /*
- * Podmínka tipu (T2): tip se ukáže jen peněžence, pro kterou má
- * smysl – např. tip na pravidelné platby jen tomu, kdo je ještě
- * nepoužívá. Bez podmínky se tip ukazuje vždy.
+ * Tip ukážeme jen peněžence, pro kterou má smysl, např. tip na pravidelné
+ * platby jen té, která je ještě nepoužívá. Tip bez podmínky platí vždy.
  */
 type TipCondition = (facts: WalletTipFacts) => boolean;
 
@@ -43,7 +33,7 @@ export type Tip =
       kind: "finance";
       text: string;
 
-      // Odkud fakt pochází (nezobrazuje se, viz sources.ts).
+      // Zdroj faktu, odkazujeme se na něj v O aplikaci.
       source: TipSource;
       isRelevant?: TipCondition;
     }
@@ -52,7 +42,7 @@ export type Tip =
       kind: "feature";
       text: string;
 
-      // Bez odkazu, když funkce je přímo na Přehledu.
+      // Funkce přímo na Přehledu odkaz nezobrazuje.
       link?: TipAppLink;
       isRelevant?: TipCondition;
     };
@@ -77,7 +67,7 @@ export const TIPS: readonly Tip[] = [
     text: "Na běžné nečekané výdaje se hodí rezerva ve výši jednoho platu. Úspory pro případ ztráty práce by měly odpovídat alespoň šesti platům.",
     source: CNB_BUDGET,
 
-    // Obecná verze jen tehdy, když se neukáže rezerva spočítaná na míru.
+    // Obecnou verzi ukážeme, jen když se neukáže rezerva spočítaná na míru.
     isRelevant: (facts) => !shouldShowPersonalReserveTip(facts),
   },
   {
@@ -99,7 +89,7 @@ export const TIPS: readonly Tip[] = [
     text: "Rozpočet z minulého měsíce nemusíš zakládat znovu. Na stránce Rozpočty ho převedeš tlačítkem Převést i s limity kategorií.",
     link: { label: "Rozpočty", path: "rozpocty" },
 
-    // Bez rozpočtu v tomto měsíci to řekne tip na míru (personal-tips).
+    // Bez rozpočtu v tomto měsíci to řekne tip na míru.
     isRelevant: (facts) => facts.hasBudgetThisMonth,
   },
   {
@@ -140,7 +130,7 @@ export const TIPS: readonly Tip[] = [
     text: "Na stránce Historie můžeš porovnat dva roky. Vedle roku v nadpisu vyber rok k porovnání a uvidíš, jak se změnily příjmy, výdaje i útrata v kategoriích.",
     link: { label: "Historie", path: "historie" },
 
-    // Jen s daty staršími než rok a dokud uživatel porovnání nepoužil.
+    // Až s daty staršími než rok a jen dokud uživatel porovnání nezkusil.
     isRelevant: (facts) =>
       facts.hasDataOlderThanYear && !facts.hasComparedYears,
   },
@@ -193,7 +183,6 @@ export const TIPS: readonly Tip[] = [
     source: CNB_TEN_RULES,
   },
   {
-    // Průvodci finanční gramotností (NEW-7) se schovávají za žárovkou.
     id: "guides",
     kind: "feature",
     text: "Nevíš, jak začít? Na stránkách Rozpočty a Spoření najdeš pod ikonou žárovky krátké průvodce, jak sestavit rozpočet a jak spořit.",

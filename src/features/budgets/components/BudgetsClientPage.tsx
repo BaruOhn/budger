@@ -8,7 +8,7 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
-import { GuideButton } from "@/features/tips/components/GuideButton";
+import GuideButton from "@/features/tips/components/GuideButton";
 import { BUDGET_GUIDE } from "@/features/tips/guides";
 import type { MonthKey } from "@/lib/month-period";
 

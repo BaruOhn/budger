@@ -1,23 +1,20 @@
 "use client";
 
 import { useState, type KeyboardEvent, type ReactNode } from "react";
-
 import Image, { getImageProps } from "next/image";
-
 import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import type { Guide } from "../guides";
-import { TEXT } from "@/components/ui/typography";
 
 /*
- * Rozměry a `sizes` obrázku v okně průvodce. Sdílí je komponenta
- * `Image` i přednačtení – jen se stejnými hodnotami vygeneruje Next
- * stejné adresy (`/_next/image?…&w=…`) a prohlížeč použije mezipaměť.
- * 1448 × 1086 jsou rozměry dodaných obrázků (4:3).
+ * Rozměry a `sizes` sdílí komponenta `Image` i přednačtení. Jen se
+ * stejnými hodnotami vygeneruje Next stejné adresy obrázků a prohlížeč
+ * použije mezipaměť. 1448 × 1086 jsou rozměry dodaných obrázků.
  */
 const GUIDE_IMAGE_PROPS = {
   width: 1448,
@@ -25,15 +22,14 @@ const GUIDE_IMAGE_PROPS = {
   sizes: "(max-width: 600px) 100vw, 500px",
 } as const;
 
-// Průvodci, jejichž obrázky už se stahují – přednačítá se jen jednou.
+// Obrázky každého průvodce přednačteme jen jednou.
 const preloadedGuides = new Set<Guide["id"]>();
 
-/**
- * Stáhne obrázky průvodce do mezipaměti prohlížeče dřív, než se okno
- * otevře. `getImageProps` vrátí stejné `srcSet` jako komponenta `Image`
- * a skrytý `window.Image` si z něj vybere stejnou velikost jako okno.
- * (Na rozdíl od `<link rel="preload">` nehlásí konzole varování, když
- * se okno nakonec neotevře.)
+/*
+ * Stáhne obrázky průvodce do mezipaměti dřív, než se okno otevře.
+ * Skrytý `window.Image` si ze stejného `srcSet` vybere stejnou velikost
+ * jako okno. Na rozdíl od `<link rel="preload">` nehlásí konzole
+ * varování, když se okno nakonec neotevře.
  */
 function preloadGuideImages(guide: Guide) {
   if (preloadedGuides.has(guide.id)) {
@@ -50,29 +46,27 @@ function preloadGuideImages(guide: Guide) {
     });
     const image = new window.Image();
 
-    // `sizes` musí být nastavené před `srcset`, jinak prohlížeč
-    // vybere velikost podle celé šířky okna.
+    // `sizes` nastavíme před `srcset`, jinak by velikost určila celá šířka okna.
     image.sizes = props.sizes ?? "";
     image.srcset = props.srcSet ?? "";
     image.src = props.src;
   }
 }
 
-// Akce do aplikace na posledním okně průvodce (např. „Vytvořit rozpočet“).
+// Akce na posledním okně průvodce, např. „Vytvořit rozpočet“.
 export interface GuideAction {
   label: string;
   onClick: () => void;
 }
 
 /**
- * Žárovka v hlavičce stránky (NEW-7, rozhodnutí 30): kulatá ikona
- * vlevo od tlačítek akcí. Otevře průvodce – carousel oken s obrázkem
- * Budgera a krátkým textem (zdroje jsou souhrnně v okně „O aplikaci“).
+ * Vykreslí žárovku v hlavičce stránky, která otevře průvodce: okna
+ * s obrázkem Budgera a krátkým textem.
  *
- * Na rozdíl od tlačítek akcí (`PageActionButton`) se na mobilu
- * neskrývá – průvodce plovoucí „+“ nenahrazuje.
+ * Na rozdíl od tlačítek akcí ji na mobilu neskrýváme, plovoucí „+“
+ * průvodce nenahrazuje.
  */
-export function GuideButton({
+export default function GuideButton({
   guide,
   action,
 }: {
@@ -81,8 +75,7 @@ export function GuideButton({
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Obrázky se začnou stahovat už při najetí myší / dotyku / fokusu
-  // na žárovku – do otevření okna jsou většinou v mezipaměti.
+  // Obrázky stahujeme už při najetí, dotyku nebo fokusu, aby byly včas připravené.
   const preload = () => preloadGuideImages(guide);
 
   return (
@@ -107,7 +100,7 @@ export function GuideButton({
         <Lightbulb size={20} aria-hidden="true" />
       </button>
 
-      {/* Okno se při každém otevření vytvoří znovu – začíná prvním oknem. */}
+      {/* Okno vytvoříme při každém otevření znovu, aby začínalo prvním oknem. */}
       {isOpen && (
         <GuideModal
           guide={guide}
@@ -129,7 +122,6 @@ function GuideModal({
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(0);
-
   const slides = guide.slides;
   const slide = slides[index];
   const isFirst = index === 0;
@@ -138,7 +130,7 @@ function GuideModal({
   const goTo = (next: number) =>
     setIndex(Math.min(Math.max(next, 0), slides.length - 1));
 
-  // Šipky vlevo / vpravo listují okny (mimo odkazy a tlačítka to nevadí).
+  // Šipky na klávesnici listují okny, v okně nejsou pole, kterým by to vadilo.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -149,7 +141,6 @@ function GuideModal({
     }
   };
 
-  // Bez akce do aplikace se průvodce zavírá křížkem jako každé okno.
   const finish = () => {
     onClose();
     action?.onClick();
@@ -163,11 +154,7 @@ function GuideModal({
       size="md"
       footer={
         <div className="flex flex-col gap-4">
-          {/*
-           * Jeden úzký řádek: šipka – tečky – šipka. Šipky mají stejný
-           * kulatý styl jako křížek v hlavičce okna. Na prvním / posledním
-           * okně je příslušná šipka jen neviditelná, aby tečky neposkočily.
-           */}
+          {/* Krajní šipku jen zneviditelníme, aby tečky neposkočily. */}
           <div className="flex items-center justify-center gap-4">
             <ArrowButton
               label="Předchozí okno"
@@ -177,7 +164,7 @@ function GuideModal({
               <ChevronLeft size={20} aria-hidden="true" />
             </ArrowButton>
 
-            {/* Tečky průběhu – zároveň přechod na libovolné okno. */}
+            {/* Tečky ukazují průběh a zároveň přeskočí na libovolné okno. */}
             <div className="flex items-center gap-2">
               {slides.map((item, itemIndex) => (
                 <button
@@ -206,7 +193,7 @@ function GuideModal({
             </ArrowButton>
           </div>
 
-          {/* Jediné hlavní tlačítko – jen na posledním okně. */}
+          {/* Bez akce průvodce zavře křížek jako každé okno. */}
           {isLast && action && (
             <Button variant="primary" onClick={finish} className="h-12 w-full">
               {action.label}
@@ -222,20 +209,15 @@ function GuideModal({
         aria-label={`${index + 1} z ${slides.length}: ${slide.title}`}
         className="flex flex-col items-center text-center"
       >
-        {/*
-         * Obrázek Budgera přes celou šířku okna v poměru 4:3 (jako
-         * dodané obrázky) na podkladu jako u prázdných stavů. Výška je
-         * omezená, aby se okno vešlo i na nižší obrazovku notebooku.
-         */}
+        {/* Výšku obrázku omezíme, aby se okno vešlo i na nižší obrazovku. */}
         <div className="relative mb-5 flex aspect-[4/3] max-h-[40vh] w-full items-center justify-center">
           <div
             aria-hidden="true"
             className="absolute inset-x-[8%] inset-y-[4%] rotate-[-3deg] rounded-blob bg-secondary-subtle"
           />
           {/*
-           * Obrázky všech oken jsou v okně najednou, přes sebe, a vidět je
-           * jen ten aktuální. Načtou se hned při otevření (`eager`), takže
-           * přechod na další okno je okamžitý.
+           * Obrázky všech oken leží přes sebe a vidět je jen aktuální.
+           * Načteme je hned při otevření (`eager`), přechod je tak okamžitý.
            */}
           {slides.map((item, itemIndex) => {
             const isCurrent = itemIndex === index;
@@ -258,13 +240,9 @@ function GuideModal({
         </div>
 
         {/*
-         * Texty všech oken leží v jedné buňce mřížky přes sebe a vidět
-         * je jen ten aktuální (`invisible` drží místo, ale skryje text
-         * i před čtečkou). Výška textu je tak vždy podle nejdelšího okna
-         * a okno průvodce při listování nemění výšku – šipky v patičce
-         * zůstávají na stejném místě pod kurzorem.
-         *
-         * Čtečka oznámí nový obsah po přechodu na další okno.
+         * Texty všech oken leží v jedné buňce mřížky přes sebe, `invisible`
+         * drží místo a skryje je i čtečce. Okno tak při listování nemění
+         * výšku a šipky zůstávají pod kurzorem.
          */}
         <div aria-live="polite" className="grid w-full">
           {slides.map((item, itemIndex) => (
@@ -282,7 +260,10 @@ function GuideModal({
               {item.paragraphs.map((paragraph) => (
                 <p
                   key={paragraph}
-                  className="max-w-md leading-relaxed text-foreground-muted"
+                  className={cn(
+                    TEXT.text,
+                    "max-w-md leading-relaxed text-foreground-muted",
+                  )}
                 >
                   {paragraph}
                 </p>
@@ -295,7 +276,7 @@ function GuideModal({
   );
 }
 
-// Kulatá šipka v patičce průvodce – stejný vzhled jako křížek okna.
+// Šipka má stejný kulatý styl jako křížek v hlavičce okna.
 function ArrowButton({
   label,
   hidden,

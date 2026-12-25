@@ -1,20 +1,20 @@
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import { TIP_SOURCES, TIP_SOURCES_SITE } from "../sources";
-import { TEXT } from "@/components/ui/typography";
 
-/*
- * Souhrnný zdroj tipů na Přehledu a průvodců (Rozpočty, Spoření) pro
- * okno „O aplikaci“. U jednotlivých tipů se zdroj neopakuje. Podmínky
- * ČNB pro převzetí obsahu: uvést ČNB jako zdroj a odkazy otevírat
- * v novém okně.
+/**
+ * Vykreslí souhrnný zdroj tipů a průvodců pro okno „O aplikaci“.
+ *
+ * Podmínky ČNB pro převzetí obsahu chtějí uvést ČNB jako zdroj a odkazy
+ * otevírat v novém okně.
  */
 export default function TipSourcesAttribution({
   className,
 }: {
   className?: string;
 }) {
-  // Stejný vzhled odkazů jako u licence ikon (Attribution).
+  // Odkazy vypadají stejně jako u licence ikon.
   const linkClassName = cn(
     "underline underline-offset-2",
     "transition-colors",

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  buildHistoryHref,
   buildYearMonths,
   buildYearTotals,
   compareCategoryExpenses,
@@ -17,8 +18,6 @@ const ROWS = [
   { month: "2025-01", type: "expense", amount: 15000.5 },
   { month: "2025-01", type: "deposit", amount: 3000 },
   { month: "2025-01", type: "withdrawal", amount: 1000 },
-  { month: "2025-03", type: "expense", amount: 2000 },
-  // Jiný rok se do roku 2025 nepočítá.
   { month: "2024-12", type: "income", amount: 99999 },
 ];
 
@@ -98,7 +97,7 @@ describe("resolveYearSelection", () => {
     });
   });
 
-  it("vybraný rok a porovnání z adresy, „ne“ porovnání vypne", () => {
+  it("vybraný rok a porovnání z adresy, neplatná hodnota porovnání vypne", () => {
     assert.deepEqual(resolveYearSelection(YEARS, "2025", "2023", 2026), {
       year: 2025,
       compareYear: 2023,
@@ -129,6 +128,17 @@ describe("resolveYearSelection", () => {
       year: 2026,
       compareYear: null,
     });
+  });
+});
+
+describe("buildHistoryHref", () => {
+  it("porovnání jen s jiným rokem", () => {
+    assert.equal(
+      buildHistoryHref("w1", 2025, 2024),
+      "/w1/historie?rok=2025&porovnat=2024",
+    );
+    assert.equal(buildHistoryHref("w1", 2025, null), "/w1/historie?rok=2025");
+    assert.equal(buildHistoryHref("w1", 2025, 2025), "/w1/historie?rok=2025");
   });
 });
 

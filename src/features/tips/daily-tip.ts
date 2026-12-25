@@ -5,45 +5,34 @@ import { TIPS, type Tip } from "./catalog";
 import { buildPersonalTips, type PersonalTip } from "./personal-tips";
 import type { WalletTipFacts } from "./types";
 
-/*
- * Výběr tipu dne pro kartu Tip na Přehledu (NEW-1, rozhodnutí 29).
- * Čisté funkce bez databáze, testovatelné.
- */
-
-// Tip připravený pro kartu: odkaz do aplikace už má celou adresu.
+// Tip připravený pro kartu, odkaz do aplikace už má celou adresu.
 export interface TipView {
   id: string;
   text: string;
   link: { label: string; href: string } | null;
 
-  // Akce v kartě (T3): odložit zbylé peníze do spoření.
+  // Akce karty, zatím jen odložit zbylé peníze do spoření.
   action: { kind: "save"; amount: number } | null;
 }
 
 export interface DailyTips {
-  /*
-   * Tipy v pořadí, ve kterém se střídají: první je tip dne,
-   * „Další tip“ jde na další.
-   */
+  // Tipy v pořadí střídání, první je tip dne.
   items: TipView[];
 
-  /*
-   * Cíle pro okno vkladu, když některý tip nabízí „Odložit do
-   * spoření“ (T3); jinak null – cíle se zbytečně nenačítají.
-   */
+  // Cíle pro okno vkladu načteme, jen když některý tip nabízí „Odložit do spoření“.
   savings: TipSavingsContext | null;
 }
 
 export interface TipSavingsContext {
   goals: SavingsGoal[];
 
-  // Navržená cílová částka nového cíle Finanční rezerva (6 platů).
+  // Navržená cílová částka nového cíle Finanční rezerva, šest platů.
   suggestedReserveTarget: number | null;
 }
 
-/**
- * Jednoduchý hash textu (FNV-1a, 32 bitů). Stačí na to, aby každá
- * peněženka začínala v seznamu jinde; nejde o bezpečnost.
+/*
+ * Jednoduchý hash FNV-1a stačí, aby každá peněženka začínala v seznamu
+ * jinde. O bezpečnost tu nejde.
  */
 function hashString(value: string): number {
   let hash = 0x811c9dc5;
@@ -57,12 +46,12 @@ function hashString(value: string): number {
 }
 
 /**
- * Index tipu dne: s každým dnem o jeden dál, takže se tipy neopakují,
- * dokud se neprojde celý seznam. Posun podle peněženky zajistí, že dvě
- * peněženky nemají ve stejný den stejný tip. Stejný den a peněženka
- * dají vždy stejný tip – po obnovení stránky se nemění.
+ * Vrátí index tipu dne. Každý den posuneme o jeden, takže se tipy
+ * neopakují, dokud se neprojde celý seznam, a obnovení stránky tip
+ * nezmění. Posun podle peněženky zajistí, že dvě peněženky nemají ve
+ * stejný den stejný tip.
  *
- * @param today datum ve tvaru YYYY-MM-DD (v časovém pásmu aplikace)
+ * @param today dnešek ve tvaru YYYY-MM-DD v časovém pásmu aplikace.
  */
 export function dailyTipIndex(
   today: string,
@@ -78,18 +67,17 @@ export function dailyTipIndex(
   return (dayNumber + hashString(walletId)) % count;
 }
 
-// Seznam otočený tak, aby začínal prvkem na daném indexu.
+// Otočí seznam tak, aby začínal prvkem na indexu `start`.
 function rotate<T>(items: readonly T[], start: number): T[] {
   return [...items.slice(start), ...items.slice(0, start)];
 }
 
 /**
- * Tipy pro peněženku v pořadí, ve kterém je karta ukazuje: první je
- * tip dne, „Další tip“ jde po seznamu dokola.
+ * Vrátí tipy pro peněženku v pořadí, ve kterém je karta ukazuje.
  *
- * Nejdřív tipy na míru (rozhodnutí 29 – mají přednost, mezi sebou se
- * po dnech střídají), pak běžné tipy od dnešního tipu dne. Tipy, jejichž
- * podmínka pro peněženku neplatí, se vynechají.
+ * Tipy na míru mají přednost a mezi sebou se po dnech střídají, za nimi
+ * jdou běžné tipy od dnešního tipu dne. Tipy, jejichž podmínka pro
+ * peněženku neplatí, vynecháme.
  */
 export function buildDailyTips({
   walletId,
@@ -103,9 +91,7 @@ export function buildDailyTips({
   tips?: readonly Tip[];
 }): DailyTips {
   const toHref = (path: string) => `/${walletId}/${path}`;
-
   const personal = buildPersonalTips(facts, today);
-
   const toPersonalView = (tip: PersonalTip): TipView => ({
     id: tip.id,
     text: tip.text,
@@ -115,13 +101,11 @@ export function buildDailyTips({
     action: tip.action ?? null,
   });
 
-  // Gratulace je tip dne celé své období, ostatní tipy na míru se střídají.
+  // Gratulaci dáme vždy na začátek, ostatní tipy na míru střídáme po dnech.
   const leading = personal.filter((tip) => tip.alwaysFirst).map(toPersonalView);
-
   const rotating = personal
     .filter((tip) => !tip.alwaysFirst)
     .map(toPersonalView);
-
   const regular = tips
     .filter((tip) => tip.isRelevant?.(facts) ?? true)
     .map((tip): TipView => ({

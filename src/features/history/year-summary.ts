@@ -1,26 +1,25 @@
 import { roundMoneyAmount } from "@/lib/amount";
+import { compareCzech } from "@/lib/czech-sort";
+import type { MonthKey } from "@/lib/month-period";
 
-/*
- * Stránka Historie (FE-3, rozhodnutí 33): součty po měsících a po roce
- * a porovnání dvou let. Čisté funkce bez databáze, testovatelné.
- */
+// Parametry adresy stránky Historie, např. `?rok=2025&porovnat=2024`.
+export const HISTORY_YEAR_PARAM = "rok";
+export const HISTORY_COMPARE_PARAM = "porovnat";
 
-// Součet transakcí jednoho typu v měsíci (z dotazu do databáze).
+// Součet transakcí jednoho typu v měsíci, jak ho vrátí databáze.
 export interface MonthTotalRow {
-  // Měsíc YYYY-MM.
-  month: string;
+  month: MonthKey;
   type: string;
   amount: number;
 }
 
 export interface HistoryMonth {
-  // Měsíc YYYY-MM.
-  month: string;
+  month: MonthKey;
   income: number;
   expenses: number;
   balance: number;
 
-  // Čistě odloženo do spoření: vklady − výběry.
+  // Čistě odloženo do spoření, vklady minus výběry.
   saved: number;
 }
 
@@ -30,13 +29,47 @@ export interface YearSummary {
   balance: number;
   saved: number;
 
-  // Kolik procent příjmů se čistě odložilo do spoření (bez příjmů null).
+  // Kolik procent příjmů se čistě odložilo, bez příjmů `null`.
   savedShare: number | null;
 }
 
+export interface YearSelection {
+  year: number;
+  compareYear: number | null;
+}
+
+// Součet transakcí jednoho typu za rok, jak ho vrátí databáze.
+export interface YearTotalRow {
+  year: number;
+  type: string;
+  amount: number;
+}
+
+export interface YearTotals {
+  year: number;
+  income: number;
+  expenses: number;
+  balance: number;
+}
+
+export interface CategoryInfo {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+}
+
+export interface CategoryComparison extends CategoryInfo {
+  amount: number;
+
+  // Výdaj v porovnávaném roce, bez porovnání `null`.
+  compareAmount: number | null;
+  change: number | null;
+}
+
 /**
- * Dvanáct měsíců roku (leden–prosinec) se součty; měsíc bez transakcí
- * má nuly.
+ * Vrátí dvanáct měsíců roku se součty. Měsíc bez transakcí dostane nuly,
+ * aby v grafu nechyběl sloupec.
  */
 export function buildYearMonths(
   year: number,
@@ -44,14 +77,12 @@ export function buildYearMonths(
 ): HistoryMonth[] {
   return Array.from({ length: 12 }, (_, index) => {
     const month = `${year}-${String(index + 1).padStart(2, "0")}`;
-
     const sum = (type: string) =>
       roundMoneyAmount(
         rows
           .filter((row) => row.month === month && row.type === type)
           .reduce((total, row) => total + row.amount, 0),
       );
-
     const income = sum("income");
     const expenses = sum("expense");
 
@@ -66,18 +97,16 @@ export function buildYearMonths(
 }
 
 /**
- * Souhrn prvních `monthCount` měsíců roku (u porovnání aktuálního roku
- * jen uplynulé měsíce, aby se srovnávalo srovnatelné).
+ * Sečte prvních `monthCount` měsíců roku. U porovnání s aktuálním rokem
+ * tak srovnáváme jen uplynulé měsíce.
  */
 export function summarizeYear(
   months: readonly HistoryMonth[],
   monthCount = months.length,
 ): YearSummary {
   const counted = months.slice(0, monthCount);
-
   const total = (pick: (month: HistoryMonth) => number) =>
     roundMoneyAmount(counted.reduce((sum, month) => sum + pick(month), 0));
-
   const income = total((month) => month.income);
   const expenses = total((month) => month.expenses);
   const saved = total((month) => month.saved);
@@ -92,12 +121,12 @@ export function summarizeYear(
 }
 
 /**
- * Kolik měsíců roku už uplynulo (včetně aktuálního): u minulého roku 12,
- * u aktuálního číslo aktuálního měsíce.
+ * Vrátí, kolik měsíců roku už uplynulo včetně aktuálního: u minulého roku
+ * 12, u aktuálního číslo měsíce, u budoucího 0.
  */
 export function elapsedMonthsOfYear(
   year: number,
-  currentMonth: string,
+  currentMonth: MonthKey,
 ): number {
   const [currentYear, month] = currentMonth.split("-").map(Number);
 
@@ -109,15 +138,14 @@ export function elapsedMonthsOfYear(
 }
 
 /**
- * Kolik měsíců se při porovnání dvou let sčítá: u aktuálního roku jen
- * uplynulé měsíce, a stejně tolik i u druhého roku (leden–listopad
- * letos proti lednu–listopadu loni). Bez porovnání celý vybraný rok
- * (do aktuálního měsíce).
+ * Vrátí, kolik měsíců od ledna sčítáme. Při porovnání s aktuálním rokem
+ * dostanou oba roky stejně měsíců (leden–listopad letos proti
+ * lednu–listopadu loni), jinak by porovnání nedávalo smysl.
  */
 export function comparableMonthCount(
   year: number,
   compareYear: number | null,
-  currentMonth: string,
+  currentMonth: MonthKey,
 ): number {
   const own = elapsedMonthsOfYear(year, currentMonth);
 
@@ -127,8 +155,9 @@ export function comparableMonthCount(
 }
 
 /**
- * Změna v procentech proti porovnávané hodnotě (zaokrouhlená na celá
- * procenta). Bez porovnávané hodnoty (0) se procento nedá spočítat.
+ * Vrátí změnu proti porovnávané hodnotě v celých procentech.
+ *
+ * @returns `null`, když je porovnávaná hodnota 0 a procento nejde spočítat.
  */
 export function percentChange(
   current: number,
@@ -141,22 +170,12 @@ export function percentChange(
   return Math.round(((current - previous) / Math.abs(previous)) * 100);
 }
 
-// Parametry adresy stránky Historie: ?rok=2025&porovnat=2024 (nebo „ne“).
-export const HISTORY_YEAR_PARAM = "rok";
-export const HISTORY_COMPARE_PARAM = "porovnat";
-export const NO_COMPARE_VALUE = "ne";
-
-export interface YearSelection {
-  year: number;
-  compareYear: number | null;
-}
-
 /**
- * Vybraný a porovnávaný rok z adresy. Nabízejí se jen roky s daty
- * (a vždy aktuální rok). Výchozí je aktuální rok **bez porovnání**
- * (změna 10. 12. 2026 – porovnání hned po otevření mátlo; na porovnání
- * upozorní tip). Porovnání jen s jiným rokem s daty z adresy; neplatná
- * hodnota nebo „ne“ porovnání vypne.
+ * Vrátí vybraný a porovnávaný rok z adresy.
+ *
+ * Nabízíme jen roky s daty a vždy aktuální rok. Výchozí je aktuální rok
+ * bez porovnání, porovnání hned po otevření stránky mátlo. Neplatnou
+ * hodnotu a stejný rok jako vybraný bereme jako bez porovnání.
  */
 export function resolveYearSelection(
   years: readonly number[],
@@ -169,9 +188,7 @@ export function resolveYearSelection(
 
     return Number.isInteger(year) && years.includes(year) ? year : null;
   };
-
   const year = parseYear(rawYear) ?? currentYear;
-
   const requested = parseYear(rawCompare);
 
   return {
@@ -180,23 +197,28 @@ export function resolveYearSelection(
   };
 }
 
-// Součet transakcí jednoho typu za rok (z dotazu do databáze).
-export interface YearTotalRow {
-  year: number;
-  type: string;
-  amount: number;
-}
+/**
+ * Vrátí adresu Historie s vybraným a porovnávaným rokem. Porovnání se
+ * stejným rokem nedává smysl, adresa ho pak vynechá.
+ */
+export function buildHistoryHref(
+  walletId: string,
+  year: number,
+  compareYear: number | null,
+): string {
+  const params = new URLSearchParams({ [HISTORY_YEAR_PARAM]: String(year) });
 
-export interface YearTotals {
-  year: number;
-  income: number;
-  expenses: number;
-  balance: number;
+  if (compareYear !== null && compareYear !== year) {
+    params.set(HISTORY_COMPARE_PARAM, String(compareYear));
+  }
+
+  return `/${walletId}/historie?${params.toString()}`;
 }
 
 /**
- * Příjmy, výdaje a bilance po letech od nejstaršího (graf Napříč lety).
- * Rok bez příjmů i výdajů (jen spoření) se vynechá.
+ * Vrátí příjmy, výdaje a bilanci po letech od nejstaršího pro graf
+ * Napříč lety. Rok jen se spořením vynecháme, v grafu by měl prázdné
+ * sloupce.
  */
 export function buildYearTotals(rows: readonly YearTotalRow[]): YearTotals[] {
   const years = [...new Set(rows.map((row) => row.year))].sort((a, b) => a - b);
@@ -209,7 +231,6 @@ export function buildYearTotals(rows: readonly YearTotalRow[]): YearTotals[] {
             .filter((row) => row.year === year && row.type === type)
             .reduce((total, row) => total + row.amount, 0),
         );
-
       const income = sum("income");
       const expenses = sum("expense");
 
@@ -223,25 +244,11 @@ export function buildYearTotals(rows: readonly YearTotalRow[]): YearTotals[] {
     .filter((totals) => totals.income > 0 || totals.expenses > 0);
 }
 
-export interface CategoryInfo {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-}
-
-export interface CategoryComparison extends CategoryInfo {
-  amount: number;
-
-  // Výdaj v porovnávaném roce (bez porovnání null).
-  compareAmount: number | null;
-  change: number | null;
-}
-
 /**
- * Výdaje podle kategorií vybraného roku proti porovnávanému roku: každá
- * kategorie s výdajem aspoň v jednom z let, od největšího výdaje ve
- * vybraném roce (pak podle porovnávaného roku).
+ * Porovná výdaje podle kategorií vybraného roku s porovnávaným rokem.
+ *
+ * Vrátí kategorie s výdajem aspoň v jednom z let, od největšího výdaje
+ * ve vybraném roce. Při shodě rozhodne porovnávaný rok a pak název.
  */
 export function compareCategoryExpenses(
   categories: readonly CategoryInfo[],
@@ -268,6 +275,6 @@ export function compareCategoryExpenses(
       (a, b) =>
         b.amount - a.amount ||
         (b.compareAmount ?? 0) - (a.compareAmount ?? 0) ||
-        a.name.localeCompare(b.name, "cs"),
+        compareCzech(a.name, b.name),
     );
 }

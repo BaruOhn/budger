@@ -1,38 +1,33 @@
-import { prisma } from "@/lib/prisma";
-import { toNumber } from "@/lib/decimal";
-
 import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";
-
 import { roundMoneyAmount } from "@/lib/amount";
+import { toNumber } from "@/lib/decimal";
+import { prisma } from "@/lib/prisma";
 
+import { buildDailyTips, type DailyTips } from "./daily-tip";
 import {
   averageMonthlyIncome,
   BUDGET_CONGRATS_LAST_DAY,
-  RESERVE_SALARIES,
   isOlderThanYear,
+  RESERVE_SALARIES,
   tipMonthRanges,
   type TipMonthRanges,
 } from "./personal-tips";
-import { buildDailyTips, type DailyTips } from "./daily-tip";
 import type { WalletTipFacts } from "./types";
 
-/**
- * Fakta o peněžence pro výběr tipů (NEW-1 T2). Jen existence záznamů
- * a součty z databáze, žádné jednotlivé transakce. Přístup
- * k peněžence ověřuje volající (Přehled).
- *
- * @param today dnešní datum YYYY-MM-DD v časovém pásmu aplikace
+/*
+ * Zjistí fakta o peněžence pro výběr tipů. Stačí existence záznamů a součty,
+ * jednotlivé transakce nenačítáme. Přístup k peněžence ověřil volající.
  */
-export async function getWalletTipFacts(
+async function getWalletTipFacts(
   walletId: string,
   today: string,
   userId: string,
 ): Promise<WalletTipFacts> {
   const ranges = tipMonthRanges(today);
 
-  // Stačí vědět, jestli záznam existuje: findFirst s jediným sloupcem.
+  // Stačí vědět, jestli záznam existuje, načteme proto jediný sloupec.
   const exists = { select: { id: true } } as const;
 
   const [
@@ -54,7 +49,7 @@ export async function getWalletTipFacts(
       ...exists,
     }),
 
-    // I zrušený import znamená, že funkci uživatel zná.
+    // Zrušený import počítáme taky, funkci uživatel už zná.
     prisma.transactionImport.findFirst({ where: { walletId }, ...exists }),
 
     prisma.transaction.findFirst({
@@ -72,13 +67,13 @@ export async function getWalletTipFacts(
       ...exists,
     }),
 
-    // Rozpočet měsíce má začátek a konec na hranicích měsíce (UTC).
+    // Rozpočet měsíce začíná na hranici měsíce v UTC, stačí porovnat začátek.
     prisma.budget.findFirst({
       where: { walletId, startDate: ranges.currentStart },
       ...exists,
     }),
 
-    // Připnutý, jinak první rozpočet minulého měsíce (rozhodnutí 20).
+    // Připnutý rozpočet minulého měsíce, jinak ten nejdřív založený.
     prisma.budget.findFirst({
       where: { walletId, startDate: ranges.previousStart },
       orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
@@ -90,7 +85,7 @@ export async function getWalletTipFacts(
       },
     }),
 
-    // Příjmy ukončených měsíců v okně (bez aktuálního měsíce).
+    // Aktuální měsíc do průměru příjmů nepočítáme, ještě neskončil.
     prisma.transaction.aggregate({
       where: {
         walletId,
@@ -177,9 +172,12 @@ export async function getWalletTipFacts(
 }
 
 /**
- * Tipy pro kartu Tip na Přehledu. Když některý tip nabízí „Odložit
- * do spoření“ (T3), přidá cíle pro okno vkladu a navrženou cílovou
- * částku nového cíle Finanční rezerva (6 průměrných příjmů podle ČNB).
+ * Vrátí tipy pro kartu Tip na Přehledu.
+ *
+ * Když některý tip nabízí „Odložit do spoření“, přidá cíle pro okno
+ * vkladu a navrženou cílovou částku nového cíle Finanční rezerva.
+ *
+ * @param today dnešek ve tvaru YYYY-MM-DD v časovém pásmu aplikace.
  */
 export async function getDailyTips(
   walletId: string,
@@ -187,7 +185,6 @@ export async function getDailyTips(
   userId: string,
 ): Promise<DailyTips> {
   const facts = await getWalletTipFacts(walletId, today, userId);
-
   const tips = buildDailyTips({ walletId, today, facts });
 
   if (!tips.items.some((tip) => tip.action)) {
@@ -207,12 +204,10 @@ export async function getDailyTips(
   };
 }
 
-/**
- * Čerpání rozpočtu minulého měsíce pro gratulaci (T3). Stejné
- * pravidlo jako na stránce Rozpočty (`budget-spending.ts`): výdaje
- * sledovaných kategorií (rozpočet bez kategorií sleduje všechny) bez
- * transakcí vyřazených z rozpočtu. Počítá se jen v období gratulace,
- * jinak vrátí null a dotaz se nespustí.
+/*
+ * Spočítá čerpání rozpočtu minulého měsíce pro gratulaci podle stejného
+ * pravidla jako `budget-spending.ts`. Mimo období gratulace vrátí `null`
+ * a dotaz vůbec nespustí.
  */
 async function getPreviousBudgetSpent(
   walletId: string,

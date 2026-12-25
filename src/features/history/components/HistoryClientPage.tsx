@@ -1,23 +1,26 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
-
-import { useRouter } from "next/navigation";
-
+import {
+  useCallback,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import type { ChartConfiguration } from "chart.js";
+import { useRouter } from "next/navigation";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
 import Card, { type CardTone } from "@/components/ui/Card";
-import TermHelp from "@/features/glossary/components/TermHelp";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
+import { TEXT } from "@/components/ui/typography";
+import TermHelp from "@/features/glossary/components/TermHelp";
 import { dimChartColor } from "@/lib/charts/chart-colors";
-import { formatMonthName } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
@@ -25,34 +28,69 @@ import {
   formatCurrency,
   formatSignedCurrency,
 } from "@/lib/formatters";
+import { formatMonthName } from "@/lib/month-format";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
 import type { HistoryPageData } from "../queries";
-import { percentChange, type HistoryMonth } from "../year-summary";
+import {
+  percentChange,
+  type HistoryMonth,
+  type YearSummary,
+} from "../year-summary";
 import CategoryComparisonCard from "./CategoryComparisonCard";
-import { CompareYearPicker, YearTitlePicker } from "./YearPickers";
+import CompareYearPicker from "./CompareYearPicker";
 import YearsTrendCard from "./YearsTrendCard";
-import { TEXT } from "@/components/ui/typography";
+import YearTitlePicker from "./YearTitlePicker";
 
 registerTrendChart();
 
 type Metric = "expenses" | "income" | "balance";
 
-// Příjmy zeleně jako ve formulářích (rozhodnutí 19).
-const METRIC_OPTIONS: readonly SegmentedOption<Metric>[] = [
-  { value: "expenses", label: "Výdaje" },
-  { value: "income", label: "Příjmy", tone: "success" },
-  { value: "balance", label: "Bilance" },
-];
+type ChartTheme = Parameters<
+  ComponentProps<typeof ChartCanvas<"bar">>["createConfig"]
+>[0];
 
-const METRIC_LABELS: Record<Metric, string> = {
-  expenses: "Výdaje",
-  income: "Příjmy",
-  balance: "Bilance",
+const METRICS: Record<
+  Metric,
+  { label: string; dotClass: string; color: (theme: ChartTheme) => string }
+> = {
+  expenses: {
+    label: "Výdaje",
+    dotClass: "bg-primary",
+    color: (theme) => theme.primary,
+  },
+  income: {
+    label: "Příjmy",
+    dotClass: "bg-success",
+    color: (theme) => theme.success,
+  },
+  balance: {
+    label: "Bilance",
+    dotClass: "bg-info",
+    color: (theme) => theme.info,
+  },
 };
 
-// Měsíce „leden–listopad“ pro poznámku o srovnatelném období.
+// Příjmy jsou zelené jako ve formulářích.
+const METRIC_OPTIONS: readonly SegmentedOption<Metric>[] = [
+  { value: "expenses", label: METRICS.expenses.label },
+  { value: "income", label: METRICS.income.label, tone: "success" },
+  { value: "balance", label: METRICS.balance.label },
+];
+
+const CHANGE_ICONS = {
+  up: ArrowUpRight,
+  down: ArrowDownRight,
+  same: Minus,
+} as const;
+
+interface SummaryChange {
+  direction: keyof typeof CHANGE_ICONS;
+  text: string;
+}
+
+// Vrátí rozsah měsíců od ledna, např. „leden–listopad“.
 function describeMonthRange(monthCount: number): string {
   const name = (month: number) =>
     formatMonthName(`2000-${String(month).padStart(2, "0")}`, {
@@ -62,10 +100,47 @@ function describeMonthRange(monthCount: number): string {
   return monthCount === 1 ? name(1) : `${name(1)}–${name(monthCount)}`;
 }
 
+// Vrátí změnu v procentech, např. „+9 % proti 2025“.
+function describePercentChange(
+  current: number,
+  previous: number,
+  compareYear: number,
+): SummaryChange {
+  const percent = percentChange(current, previous);
+
+  if (percent === null) {
+    return { direction: "same", text: `V roce ${compareYear} nic` };
+  }
+
+  if (percent === 0) {
+    return { direction: "same", text: `Stejně jako ${compareYear}` };
+  }
+
+  return {
+    direction: percent > 0 ? "up" : "down",
+    text: `${percent > 0 ? "+" : "−"}${Math.abs(percent)} % proti ${compareYear}`,
+  };
+}
+
+// Bilanci porovnáme v korunách, u záporné bilance by procenta mátla.
+function describeAmountChange(
+  difference: number,
+  compareYear: number,
+): SummaryChange {
+  if (Math.abs(difference) < 0.005) {
+    return { direction: "same", text: `Stejně jako ${compareYear}` };
+  }
+
+  return {
+    direction: difference > 0 ? "up" : "down",
+    text: `${formatSignedCurrency(difference)} proti ${compareYear}`,
+  };
+}
+
 /**
- * Stránka Historie (FE-3, rozhodnutí 33): rok jako součást nadpisu,
- * porovnávaný rok vedle, souhrn roku s rozdíly a graf po měsících obou
- * let. Klik na sloupec otevře Transakce daného měsíce.
+ * Vykreslí stránku Historie: rok v nadpisu, porovnávaný rok vedle, souhrn
+ * roku se změnami, graf po měsících, vývoj napříč lety a výdaje podle
+ * kategorií.
  */
 export default function HistoryClientPage({
   walletId,
@@ -75,10 +150,9 @@ export default function HistoryClientPage({
   data: HistoryPageData;
 }) {
   const { year, compareYear, summary, compareSummary } = data;
-
   const isPartial = data.comparedMonthCount < 12;
 
-  // Porovnání má smysl až se dvěma roky.
+  // Porovnání nabídneme až se dvěma roky.
   const comparePicker = data.years.length > 1 && (
     <CompareYearPicker
       walletId={walletId}
@@ -88,11 +162,19 @@ export default function HistoryClientPage({
     />
   );
 
+  // Změnu proti porovnávanému roku spočítáme jen s porovnáním.
+  const changeFrom = (
+    describe: (compared: YearSummary, compareYear: number) => SummaryChange,
+  ) =>
+    compareSummary && compareYear !== null
+      ? describe(compareSummary, compareYear)
+      : null;
+
   return (
     <div className="flex flex-col">
       <PageHeader
         title="Historie"
-        // Historie se otevírá z Přehledu, v navigaci není (14. 12. 2026).
+        // Historie v navigaci není, otevírá se z Přehledu.
         back={{ href: `/${walletId}`, label: "Zpět na Přehled" }}
         titleMonth={
           <YearTitlePicker
@@ -102,7 +184,7 @@ export default function HistoryClientPage({
             compareYear={compareYear}
           />
         }
-        // Na mobilu je výběr pod hlavičkou, vedle nadpisu by se nevešel.
+        // Na mobilu se výběr vedle nadpisu nevejde, dáme ho pod hlavičku.
         rightContent={
           comparePicker && <div className="max-md:hidden">{comparePicker}</div>
         }
@@ -111,10 +193,7 @@ export default function HistoryClientPage({
       <div className={cn("@container flex flex-col gap-6", PAGE_GUTTER_RIGHT)}>
         {comparePicker && <div className="md:hidden">{comparePicker}</div>}
 
-        {/*
-         * U aktuálního roku se sčítají jen uplynulé měsíce – u obou let
-         * stejně, aby porovnání dávalo smysl. Řekneme to nahlas.
-         */}
+        {/* U aktuálního roku sčítáme jen uplynulé měsíce, proto to řekneme nahlas. */}
         {isPartial && data.comparedMonthCount > 0 && (
           <p className={cn(TEXT.text, "-mt-2 text-foreground-muted")}>
             {compareYear === null
@@ -129,28 +208,22 @@ export default function HistoryClientPage({
             tone="success"
             value={formatCurrency(summary.income)}
             valueClassName="text-success"
-            change={
-              compareSummary &&
-              describePercentChange(
-                summary.income,
-                compareSummary.income,
-                compareYear!,
-              )
-            }
+            change={changeFrom((compared, compareTo) =>
+              describePercentChange(summary.income, compared.income, compareTo),
+            )}
           />
 
           <SummaryCard
             label="Výdaje"
             tone="danger"
             value={formatCurrency(summary.expenses)}
-            change={
-              compareSummary &&
+            change={changeFrom((compared, compareTo) =>
               describePercentChange(
                 summary.expenses,
-                compareSummary.expenses,
-                compareYear!,
-              )
-            }
+                compared.expenses,
+                compareTo,
+              ),
+            )}
           />
 
           <SummaryCard
@@ -174,20 +247,15 @@ export default function HistoryClientPage({
             tone="primary"
             value={formatSignedCurrency(summary.balance)}
             valueClassName={summary.balance < 0 ? "text-danger" : undefined}
-            change={
-              compareSummary &&
+            change={changeFrom((compared, compareTo) =>
               describeAmountChange(
-                summary.balance - compareSummary.balance,
-                compareYear!,
-              )
-            }
+                summary.balance - compared.balance,
+                compareTo,
+              ),
+            )}
           />
 
-          {/*
-           * Hlavní číslo v korunách jako u ostatních karet, podíl příjmů
-           * jen jako doplněk pod ním. Změna proti roku jako u příjmů
-           * a výdajů (dřív v „procentních bodech“ – nesrozumitelné).
-           */}
+          {/* Hlavní číslo je v korunách jako u ostatních karet, podíl příjmů jen doplní. */}
           <SummaryCard
             label="Odloženo do spoření"
             tone="info"
@@ -198,20 +266,14 @@ export default function HistoryClientPage({
                 ? null
                 : `${Math.round(summary.savedShare)} % příjmů`
             }
-            change={
-              compareSummary &&
-              describePercentChange(
-                summary.saved,
-                compareSummary.saved,
-                compareYear!,
-              )
-            }
+            change={changeFrom((compared, compareTo) =>
+              describePercentChange(summary.saved, compared.saved, compareTo),
+            )}
           />
         </div>
 
         <MonthlyComparisonCard walletId={walletId} data={data} />
 
-        {/* Vývoj napříč lety a výdaje podle kategorií (H3). */}
         <div className="grid grid-cols-1 items-start gap-6 @3xl:grid-cols-2">
           <YearsTrendCard
             walletId={walletId}
@@ -231,60 +293,10 @@ export default function HistoryClientPage({
   );
 }
 
-interface SummaryChange {
-  // Směr šipky: nahoru, dolů, beze změny.
-  direction: "up" | "down" | "same";
-  text: string;
-}
-
-// Změna v procentech: „+9 % proti 2025“.
-function describePercentChange(
-  current: number,
-  previous: number,
-  compareYear: number,
-): SummaryChange {
-  const percent = percentChange(current, previous);
-
-  if (percent === null) {
-    return { direction: "same", text: `V roce ${compareYear} nic` };
-  }
-
-  if (percent === 0) {
-    return { direction: "same", text: `Stejně jako ${compareYear}` };
-  }
-
-  return {
-    direction: percent > 0 ? "up" : "down",
-    text: `${percent > 0 ? "+" : "−"}${Math.abs(percent)} % proti ${compareYear}`,
-  };
-}
-
-// Změna v korunách (bilance může být záporná – procenta by mátla).
-function describeAmountChange(
-  difference: number,
-  compareYear: number,
-): SummaryChange {
-  if (Math.abs(difference) < 0.005) {
-    return { direction: "same", text: `Stejně jako ${compareYear}` };
-  }
-
-  return {
-    direction: difference > 0 ? "up" : "down",
-    text: `${difference > 0 ? "+" : "−"} ${formatCurrency(Math.abs(difference))} proti ${compareYear}`,
-  };
-}
-
-const CHANGE_ICONS = {
-  up: ArrowUpRight,
-  down: ArrowDownRight,
-  same: Minus,
-} as const;
-
-/**
- * Karta souhrnu: štítek karty malými verzálkami (rozhodnutí 19), velké
- * číslo (nezalomí se – znaménko a částka drží pohromadě), případně
- * doplněk pod ním a změna proti porovnávanému roku. Změna je neutrální
- * (šipka, bez červené) – víc výdajů nemusí být problém.
+/*
+ * Změnu proti porovnávanému roku ukážeme neutrálně, šipkou bez červené,
+ * protože víc výdajů nemusí být problém. Částka se nezalomí, aby znaménko
+ * zůstalo u čísla.
  */
 function SummaryCard({
   label,
@@ -316,7 +328,6 @@ function SummaryCard({
 
       <p
         className={cn(
-          // Ve čtyřech sloupcích (@5xl) menší, aby se částka vešla na řádek.
           TEXT.title,
           "mt-3 whitespace-nowrap text-foreground",
           valueClassName,
@@ -344,11 +355,10 @@ function SummaryCard({
   );
 }
 
-/**
- * Graf po měsících: vybraný rok plnou barvou, porovnávaný rok tlumeně
- * vedle (stejný měsíc vedle sebe). Přepínač Výdaje / Příjmy / Bilance.
- * Budoucí měsíce aktuálního roku se nekreslí. Klik na sloupec otevře
- * Transakce daného měsíce (i staršího než 12 měsíců, H1).
+/*
+ * Graf po měsících ukazuje vybraný rok plnou barvou a porovnávaný tlumeně
+ * vedle. Klik na sloupec otevře Transakce daného měsíce, i staršího než
+ * 12 měsíců.
  */
 function MonthlyComparisonCard({
   walletId,
@@ -358,35 +368,24 @@ function MonthlyComparisonCard({
   data: HistoryPageData;
 }) {
   const router = useRouter();
-
   const [metric, setMetric] = useState<Metric>("expenses");
-
   const { year, compareYear, months, compareMonths, currentMonth } = data;
-
+  const { label, dotClass } = METRICS[metric];
   const hasData = [...months, ...(compareMonths ?? [])].some(
     (month) => month.income > 0 || month.expenses > 0,
   );
 
   const createConfig = useCallback(
-    (
-      theme: Parameters<
-        React.ComponentProps<typeof ChartCanvas<"bar">>["createConfig"]
-      >[0],
-    ): ChartConfiguration<"bar"> => {
-      const color =
-        metric === "income"
-          ? theme.success
-          : metric === "balance"
-            ? theme.info
-            : theme.primary;
+    (theme: ChartTheme): ChartConfiguration<"bar"> => {
+      const color = METRICS[metric].color(theme);
 
-      // Budoucí měsíc nemá hodnotu (žádný sloupec, ani nulový).
+      // Budoucí měsíc dostane `null`, aby neměl ani nulový sloupec.
       const values = (list: readonly HistoryMonth[]) =>
         list.map((month) =>
           month.month > currentMonth ? null : month[metric],
         );
-
       const datasets: ChartConfiguration<"bar">["data"]["datasets"] = [];
+      const datasetYears: number[] = [];
 
       if (compareMonths && compareYear !== null) {
         datasets.push({
@@ -395,6 +394,7 @@ function MonthlyComparisonCard({
           backgroundColor: dimChartColor(color, true),
           maxBarThickness: 22,
         });
+        datasetYears.push(compareYear);
       }
 
       datasets.push({
@@ -403,10 +403,7 @@ function MonthlyComparisonCard({
         backgroundColor: color,
         maxBarThickness: 22,
       });
-
-      // Datové řady jsou [porovnávaný?, vybraný] – rok podle pořadí.
-      const yearOf = (datasetIndex: number) =>
-        datasets.length === 2 && datasetIndex === 0 ? compareYear! : year;
+      datasetYears.push(year);
 
       return {
         type: "bar",
@@ -447,7 +444,8 @@ function MonthlyComparisonCard({
               ticks: {
                 color: theme.foregroundMuted,
                 maxTicksLimit: 5,
-                // Osa bez haléřů – zaokrouhlené značky, ne částky.
+
+                // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
                 callback: (value) => formatAxisCurrency(Number(value)),
               },
             },
@@ -462,7 +460,7 @@ function MonthlyComparisonCard({
             const monthNumber = String(element.index + 1).padStart(2, "0");
 
             router.push(
-              `/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${yearOf(element.datasetIndex)}-${monthNumber}`,
+              `/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${datasetYears[element.datasetIndex]}-${monthNumber}`,
             );
           },
           onHover: (event, elements) => {
@@ -501,44 +499,29 @@ function MonthlyComparisonCard({
         />
       </div>
 
-      {/* Legenda: vybraný rok plnou barvou, porovnávaný tlumeně. */}
       <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
         <li className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className={cn(
-              "size-3 rounded-full",
-              metric === "income"
-                ? "bg-success"
-                : metric === "balance"
-                  ? "bg-info"
-                  : "bg-primary",
-            )}
+            className={cn("size-3 rounded-full", dotClass)}
           />
-          {METRIC_LABELS[metric]} {year}
+          {label} {year}
         </li>
 
         {compareYear !== null && (
           <li className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={cn(
-                "size-3 rounded-full opacity-40",
-                metric === "income"
-                  ? "bg-success"
-                  : metric === "balance"
-                    ? "bg-info"
-                    : "bg-primary",
-              )}
+              className={cn("size-3 rounded-full opacity-40", dotClass)}
             />
-            {METRIC_LABELS[metric]} {compareYear}
+            {label} {compareYear}
           </li>
         )}
       </ul>
 
       {hasData ? (
         <ChartCanvas
-          ariaLabel={`${METRIC_LABELS[metric]} po měsících v roce ${year}${compareYear === null ? "" : ` a ${compareYear}`}. Kliknutím na sloupec zobrazíš transakce daného měsíce.`}
+          ariaLabel={`${label} po měsících v roce ${year}${compareYear === null ? "" : ` a ${compareYear}`}. Kliknutím na sloupec zobrazíš transakce daného měsíce.`}
           className="mt-3 h-72"
           createConfig={createConfig}
         />
