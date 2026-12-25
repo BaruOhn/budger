@@ -30,13 +30,16 @@ První sestavení trvá několik minut. Až se u služby `app` objeví `Ready`, 
 | Aplikace           | <http://localhost:3000> |
 | Testovací schránka | <http://localhost:8025> |
 
-### Demo účet
+### Demo účty
 
-Při prvním spuštění se vytvoří účet s ukázkovými daty:
+Při prvním spuštění se vytvoří dva účty s ukázkovými daty:
 
-| E-mail           | Heslo        |
-| ---------------- | ------------ |
-| `test@budger.cz` | `Test123456` |
+| Účet                          | E-mail           | Heslo        |
+| ----------------------------- | ---------------- | ------------ |
+| Demo Uživatel (hlavní ukázka) | `test@budger.cz` | `Test123456` |
+| Jana Nováková                 | `jana@budger.cz` | `Test123456` |
+
+Demo Uživatel má soukromou peněženku a s Janou sdílí peněženku Společná domácnost. Ve sdílené peněžence jsou záznamy obou s jejich avatary a po prvním přihlášení karta novinek se změnami, které Jana udělala v posledních dnech. Peněženky přepíná nabídka pod logem. Celá ukázková data vrátí do původního stavu `DEMO_SEED_RESET=true` v `.env`.
 
 ### Obnova hesla bez poštovního serveru
 
@@ -50,14 +53,14 @@ Všechny hodnoty jsou nepovinné. Kdo chce něco změnit, zkopíruje vzor a upra
 cp .env.example .env
 ```
 
-| Proměnné                                | K čemu jsou                           | Bez nastavení                       |
-| --------------------------------------- | ------------------------------------- | ----------------------------------- |
-| `APP_PORT`, `AUTH_URL`                  | port a veřejná adresa aplikace        | `http://localhost:3000`             |
-| `AUTH_SECRET`                           | klíč, kterým se podepisuje přihlášení | vygeneruje se při prvním spuštění   |
-| `POSTGRES_*`                            | přihlášení k databázi a její port     | `budger` / `budger`, port 5433      |
-| `DEMO_SEED`, `DEMO_USER_*`              | demo účet                             | vytvoří se                          |
-| `SMTP_*`, `MAIL_FROM`                   | odesílání e-mailů                     | testovací schránka Mailpit          |
-| `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | jazykový model asistenta              | asistent je vypnutý, zbytek funguje |
+| Proměnné                                         | K čemu jsou                           | Bez nastavení                       |
+| ------------------------------------------------ | ------------------------------------- | ----------------------------------- |
+| `APP_PORT`, `AUTH_URL`                           | port a veřejná adresa aplikace        | `http://localhost:3000`             |
+| `AUTH_SECRET`                                    | klíč, kterým se podepisuje přihlášení | vygeneruje se při prvním spuštění   |
+| `POSTGRES_*`                                     | přihlášení k databázi a její port     | `budger` / `budger`, port 5433      |
+| `DEMO_SEED`, `DEMO_USER_*`, `DEMO_PARTNER_EMAIL` | demo účty                             | vytvoří se                          |
+| `SMTP_*`, `MAIL_FROM`                            | odesílání e-mailů                     | testovací schránka Mailpit          |
+| `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`          | jazykový model asistenta              | asistent je vypnutý, zbytek funguje |
 
 ### Asistent
 

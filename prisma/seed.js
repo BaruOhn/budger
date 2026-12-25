@@ -58,6 +58,10 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 const APP_TIME_ZONE = "Europe/Prague";
 const DEMO_WALLET_NAME = "Demo peněženka";
+const SHARED_WALLET_NAME = "Společná domácnost";
+
+// Kombinace z nabídky `lib/avatar-colors.ts`, aby se Jana od demo uživatele lišila.
+const PARTNER_AVATAR = { background: "#FFD6DA", text: "#754044" };
 
 function isEnabled(value) {
   return /^(1|true|yes)$/i.test(value ?? "");
@@ -114,6 +118,265 @@ function timestampDaysAgo(days) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
 
+// Vytvoří výchozí kategorie a štítky peněženky a vrátí je podle klíče.
+async function createDefaultLists(tx, walletId) {
+  const categories = {};
+  const tags = {};
+
+  for (const definition of DEFAULT_CATEGORY_DEFINITIONS) {
+    categories[definition.key] = await tx.category.create({
+      data: {
+        name: definition.name,
+        icon: definition.icon,
+        type: definition.type,
+        color: definition.color,
+        walletId,
+      },
+    });
+  }
+
+  for (const definition of DEFAULT_TAG_DEFINITIONS) {
+    tags[definition.key] = await tx.tag.create({
+      data: { name: definition.name, color: definition.color, walletId },
+    });
+  }
+
+  return { categories, tags };
+}
+
+// Den termínu měsíční platby: tento měsíc, pokud ještě nenastal, jinak příští.
+function nextMonthlyDate(day) {
+  return today.day >= day ? dateInMonth(1, day) : dateInMonth(0, day);
+}
+
+/*
+ * Sdílená peněženka ukáže spolupráci dvou uživatelů: záznamy obou autorů
+ * s avatary a kartu novinek. Novinky počítáme podle `createdAt`, starším
+ * záznamům ho proto posuneme do minulosti a čerstvých zůstane jen pár
+ * Janiných změn z posledních dnů.
+ */
+async function createSharedWallet(tx, owner, partner) {
+  const newsSince = timestampDaysAgo(3);
+  const wallet = await tx.wallet.create({
+    data: {
+      name: SHARED_WALLET_NAME,
+      color: getSeedColor("teal"),
+      members: {
+        create: [
+          {
+            userId: owner.id,
+            role: "OWNER",
+            joinedAt: timestampDaysAgo(120),
+            seenUntil: newsSince,
+          },
+          {
+            userId: partner.id,
+            role: "MEMBER",
+            joinedAt: timestampDaysAgo(100),
+            seenUntil: new Date(),
+          },
+        ],
+      },
+    },
+  });
+  const { categories, tags } = await createDefaultLists(tx, wallet.id);
+
+  // Starší záznam „vznikl“ v den svého data, nejpozději ale před novinkami.
+  const pastCreatedAt = (date) => {
+    const cutoff = timestampDaysAgo(4);
+
+    return date < cutoff ? date : cutoff;
+  };
+  const addTransaction = (author, data) => {
+    const { tagIds = [], createdAt, ...fields } = data;
+
+    return tx.transaction.create({
+      data: {
+        ...fields,
+        walletId: wallet.id,
+        createdById: author.id,
+        createdAt: createdAt ?? pastCreatedAt(fields.date),
+        tags:
+          tagIds.length > 0
+            ? { connect: tagIds.map((id) => ({ id })) }
+            : undefined,
+      },
+    });
+  };
+
+  // Oba posílají do společné kasy stejný příspěvek, z něj platí domácnost.
+  for (const monthOffset of [-3, -2, -1, 0]) {
+    const contributionDate =
+      monthOffset === 0 ? dateInCurrentMonth(1) : dateInMonth(monthOffset, 1);
+
+    for (const member of [owner, partner]) {
+      await addTransaction(member, {
+        amount: 12000,
+        type: "income",
+        date: contributionDate,
+        note: "Příspěvek do společné kasy",
+        categoryId: categories.donation.id,
+      });
+    }
+  }
+
+  // Běžné výdaje domácnosti, v aktuálním měsíci jen ty, jejichž den už nastal.
+  const householdExpenses = [
+    [owner, 2400, 10, "Energie", "utilities", ["essential"]],
+    [partner, 3200, 6, "Velký nákup", "groceries", ["card"]],
+    [owner, 2600, 18, "Nákup potravin", "groceries", ["card"]],
+    [partner, 540, 21, "Drogerie", "drugstore", []],
+    [owner, 1100, 24, "Večeře venku", "dining", ["leisure"]],
+  ];
+
+  for (const monthOffset of [-3, -2, -1, 0]) {
+    // Částky se mezi měsíci trochu liší, aby graf nebyl plochý.
+    const variation = Math.abs(monthOffset) * 120;
+
+    for (const [
+      author,
+      amount,
+      day,
+      note,
+      category,
+      tagKeys,
+    ] of householdExpenses) {
+      if (monthOffset === 0 && day > today.day) {
+        continue;
+      }
+
+      await addTransaction(author, {
+        amount: category === "utilities" ? amount : amount + variation,
+        type: "expense",
+        date: dateInMonth(monthOffset, day),
+        note,
+        categoryId: categories[category].id,
+        tagIds: tagKeys.map((key) => tags[key].id),
+      });
+    }
+  }
+
+  await tx.budget.create({
+    data: {
+      name: "Domácnost",
+      totalAmount: 18000,
+      color: getSeedColor("teal"),
+      startDate: dateInMonth(0, 1),
+      endDate: dateInMonth(1, 1),
+      walletId: wallet.id,
+      createdById: owner.id,
+      createdAt: pastCreatedAt(dateInMonth(0, 1)),
+
+      // Jana rozpočet nedávno upravila, karta novinek to ukáže.
+      lastEditedById: partner.id,
+      lastEditedAt: timestampDaysAgo(1),
+      categoryLimits: {
+        create: [
+          { categoryId: categories.groceries.id, amount: 9000 },
+          { categoryId: categories.utilities.id, amount: 2500 },
+          { categoryId: categories.drugstore.id, amount: 1500 },
+          { categoryId: categories.dining.id, amount: 2500 },
+        ],
+      },
+    },
+  });
+
+  const goal = await tx.savingsGoal.create({
+    data: {
+      name: "Letní dovolená",
+      icon: "beach",
+      color: getSeedColor("orange"),
+      targetAmount: 40000,
+      walletId: wallet.id,
+      createdById: owner.id,
+      createdAt: pastCreatedAt(dateInMonth(-3, 2)),
+    },
+  });
+
+  for (const [author, amount, date] of [
+    [owner, 4000, dateInMonth(-2, 12)],
+    [partner, 4000, dateInMonth(-1, 12)],
+    [owner, 3000, dateInCurrentMonth(2)],
+  ]) {
+    await addTransaction(author, {
+      amount,
+      type: "deposit",
+      date,
+      savingsGoalId: goal.id,
+    });
+  }
+
+  // Čerstvé Janiny změny, které demo uživatel uvidí v kartě novinek.
+  await addTransaction(partner, {
+    amount: 1460,
+    type: "expense",
+    date: dateInCurrentMonth(today.day),
+    note: "Nákup na víkend",
+    categoryId: categories.groceries.id,
+    tagIds: [tags.card.id],
+    createdAt: timestampDaysAgo(1),
+  });
+  await addTransaction(partner, {
+    amount: 380,
+    type: "expense",
+    date: dateInCurrentMonth(today.day),
+    note: "Drogerie",
+    categoryId: categories.drugstore.id,
+    createdAt: timestampDaysAgo(2),
+  });
+  await addTransaction(partner, {
+    amount: 2000,
+    type: "deposit",
+    date: dateInCurrentMonth(today.day),
+    savingsGoalId: goal.id,
+    createdAt: timestampDaysAgo(1),
+  });
+
+  // Termíny plánů jsou v budoucnosti, aby generátor nic nedoplňoval.
+  await tx.recurringTransaction.createMany({
+    data: [
+      {
+        name: "Energie",
+        amount: 2400,
+        type: "expense",
+        frequency: "monthly",
+        anchorDate: dateInMonth(-3, 10),
+        nextDate: nextMonthlyDate(10),
+        walletId: wallet.id,
+        categoryId: categories.utilities.id,
+        createdById: owner.id,
+        createdAt: pastCreatedAt(dateInMonth(-3, 10)),
+      },
+      {
+        name: "Pojištění domácnosti",
+        amount: 3600,
+        type: "expense",
+        frequency: "yearly",
+        anchorDate: dateInMonth(-5, 20),
+        nextDate: dateInMonth(7, 20),
+        walletId: wallet.id,
+        categoryId: categories.insurance.id,
+        createdById: partner.id,
+        createdAt: pastCreatedAt(dateInMonth(-5, 20)),
+      },
+      {
+        name: goal.name,
+        amount: 2000,
+        type: "deposit",
+        frequency: "monthly",
+        anchorDate: dateInMonth(-1, 25),
+        nextDate: nextMonthlyDate(25),
+        walletId: wallet.id,
+        savingsGoalId: goal.id,
+        createdById: partner.id,
+        createdAt: pastCreatedAt(dateInMonth(-1, 25)),
+      },
+    ],
+  });
+
+  return wallet;
+}
+
 async function main() {
   // Na veřejném serveru účet se známým heslem být nesmí, README proto popisuje vypnutí.
   if (process.env.DEMO_SEED && !isEnabled(process.env.DEMO_SEED)) {
@@ -123,13 +386,17 @@ async function main() {
   }
 
   const email = process.env.DEMO_USER_EMAIL || "test@budger.cz";
+  const partnerEmail = process.env.DEMO_PARTNER_EMAIL || "jana@budger.cz";
   const rawPassword = process.env.DEMO_USER_PASSWORD || "Test123456";
   const shouldResetDemo = isEnabled(process.env.DEMO_SEED_RESET);
-
-  const existingUser = await prisma.user.findUnique({
-    where: { email },
-    select: { id: true },
-  });
+  const [existingUser, existingPartner] = await Promise.all(
+    [email, partnerEmail].map((address) =>
+      prisma.user.findUnique({
+        where: { email: address },
+        select: { id: true },
+      }),
+    ),
+  );
 
   // Běžný start nesmí přepsat změny, které v demo účtu udělal tester.
   if (existingUser && !shouldResetDemo) {
@@ -140,19 +407,30 @@ async function main() {
     return;
   }
 
+  // Cizí účet se stejným e-mailem jako druhý demo účet nesmíme smazat.
+  if (existingPartner && !existingUser) {
+    throw new Error(
+      `E-mail ${partnerEmail} už používá jiný účet. Změň DEMO_PARTNER_EMAIL.`,
+    );
+  }
+
   const password = await bcrypt.hash(rawPassword, 10);
 
   const summary = await prisma.$transaction(
     async (tx) => {
-      // Obnovujeme jen demo uživatele s e-mailem z nastavení.
+      // Obnovujeme jen oba demo účty s e-maily z nastavení.
       if (existingUser) {
+        const demoUserIds = [existingUser.id, existingPartner?.id].filter(
+          Boolean,
+        );
+
         /*
          * Peněženku drží členství, smazání uživatele ji kaskádou neodstraní.
-         * Peněženky demo uživatele proto smažeme výslovně a předem i řádky,
+         * Peněženky demo účtů proto smažeme výslovně a předem i řádky,
          * které kaskádu blokují, stejně jako `deleteWalletBlockingData`.
          */
         const ownedWallets = {
-          members: { some: { userId: existingUser.id, role: "OWNER" } },
+          members: { some: { userId: { in: demoUserIds }, role: "OWNER" } },
         };
 
         await tx.budgetCategoryLimit.deleteMany({
@@ -167,47 +445,32 @@ async function main() {
 
         await tx.wallet.deleteMany({ where: ownedWallets });
 
-        await tx.user.delete({ where: { id: existingUser.id } });
+        await tx.user.deleteMany({ where: { id: { in: demoUserIds } } });
       }
 
       const user = await tx.user.create({
         data: { firstName: "Demo", lastName: "Uživatel", email, password },
       });
 
+      // Jana má stejné heslo, oponent si tak nemusí pamatovat další.
+      const partner = await tx.user.create({
+        data: {
+          firstName: "Jana",
+          lastName: "Nováková",
+          email: partnerEmail,
+          password,
+          avatarColor: PARTNER_AVATAR.background,
+          avatarTextColor: PARTNER_AVATAR.text,
+        },
+      });
       const wallet = await tx.wallet.create({
         data: {
           name: DEMO_WALLET_NAME,
           color: getSeedColor("violet"),
-
           members: { create: { userId: user.id, role: "OWNER" } },
         },
       });
-
-      const categories = {};
-
-      for (const definition of DEFAULT_CATEGORY_DEFINITIONS) {
-        categories[definition.key] = await tx.category.create({
-          data: {
-            name: definition.name,
-            icon: definition.icon,
-            type: definition.type,
-            color: definition.color,
-            walletId: wallet.id,
-          },
-        });
-      }
-
-      const tags = {};
-
-      for (const definition of DEFAULT_TAG_DEFINITIONS) {
-        tags[definition.key] = await tx.tag.create({
-          data: {
-            name: definition.name,
-            color: definition.color,
-            walletId: wallet.id,
-          },
-        });
-      }
+      const { categories, tags } = await createDefaultLists(tx, wallet.id);
 
       async function createTransaction({
         amount,
@@ -675,6 +938,21 @@ async function main() {
       await tx.budget.updateMany(authored);
       await tx.savingsGoal.updateMany(authored);
 
+      const sharedWallet = await createSharedWallet(tx, user, partner);
+
+      // Demo uživatel začne v soukromé peněžence, sdílenou otevře přepínačem.
+      await tx.user.update({
+        where: { id: user.id },
+        data: { lastWalletId: wallet.id },
+      });
+      await tx.user.update({
+        where: { id: partner.id },
+        data: { lastWalletId: sharedWallet.id },
+      });
+
+      const sharedTransactionCount = await tx.transaction.count({
+        where: { walletId: sharedWallet.id },
+      });
       const transactionCount = await tx.transaction.count({
         where: { walletId: wallet.id },
       });
@@ -698,6 +976,7 @@ async function main() {
         budgetCount,
         savingsGoalCount,
         recurringCount,
+        sharedTransactionCount,
       };
     },
     { timeout: 30_000 },
@@ -717,6 +996,8 @@ async function main() {
   console.log(`Savings goals: ${summary.savingsGoalCount}`);
 
   console.log(`Recurring plans: ${summary.recurringCount}`);
+  console.log(`Shared wallet member: ${partnerEmail} (same password)`);
+  console.log(`Shared wallet transactions: ${summary.sharedTransactionCount}`);
 }
 
 main()
