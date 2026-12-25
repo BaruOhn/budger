@@ -16,7 +16,6 @@ const plain = (text: string) => text.replace(/\s/g, " ");
 
 test("přeplněný cíl: skutečná částka, rozdíl a pochvala navíc", () => {
   const message = celebrationMessage([goal("Rezerva", 70000, 60000)]);
-
   assert.equal(message.title, "Cíl je splněný, a dokonce překonaný!");
   assert.match(
     plain(message.description),
@@ -26,7 +25,6 @@ test("přeplněný cíl: skutečná částka, rozdíl a pochvala navíc", () => 
 
 test("přesně splněný cíl", () => {
   const message = celebrationMessage([goal("Kolo", 8000, 8000)]);
-
   assert.equal(message.title, "Cíl je splněný!");
   assert.match(
     plain(message.description),

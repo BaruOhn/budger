@@ -1,50 +1,42 @@
-import {
-  isWalletShared,
-  RECORD_AUTHOR_SELECT,
-  toRecordAuthor,
-} from "@/lib/record-author";
-import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
+
+import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
 import { roundMoneyAmount } from "@/lib/amount";
-import { toNumber } from "@/lib/decimal";
-
 import { requireWalletAccess } from "@/lib/auth-utils";
-
-import { capitalizeFirstLetter } from "@/lib/formatters";
-
-import { formatMonthName } from "@/lib/month-format";
-
 import {
   APP_TIME_ZONE,
   dateToDateOnlyInTimeZone,
   utcDateToDateOnly,
   type DateOnlyString,
 } from "@/lib/date-only";
-
-import { type MonthKey } from "@/lib/month-period";
-
+import { toNumber } from "@/lib/decimal";
+import { capitalizeFirstLetter } from "@/lib/formatters";
+import { formatMonthName } from "@/lib/month-format";
+import type { MonthKey } from "@/lib/month-period";
+import { prisma } from "@/lib/prisma";
+import {
+  isWalletShared,
+  RECORD_AUTHOR_SELECT,
+  toRecordAuthor,
+} from "@/lib/record-author";
 import {
   isSavingsMovementType,
   parseTransactionKind,
 } from "@/lib/transaction-type";
-
-import { isCategoryIconId } from "@/features/categories/category-icon-preset";
-import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
 
 import {
   awaitsCelebration,
   netSavedByGoal,
   netSavedInMonth,
 } from "./goal-balance";
-
 import { buildGoalForecast } from "./goal-forecast";
-
 import { buildGoalHistory } from "./goal-history";
-
+import { parseGoalIconId } from "./savings-display";
 import type {
+  PendingGoalCelebration,
   SavingsContributionGroup,
   SavingsGoalDetailData,
   SavingsGoalListEntry,
-  PendingGoalCelebration,
   SavingsPageData,
 } from "./types";
 
@@ -52,22 +44,6 @@ import type {
 interface SignedMovement {
   date: DateOnlyString;
   amount: number;
-}
-
-interface GoalRow {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-  pinned: boolean;
-  targetAmount: Parameters<typeof toNumber>[0];
-  createdAt: Date;
-  recurringDeposits: {
-    id: string;
-    amount: Parameters<typeof toNumber>[0];
-    frequency: string;
-    status: string;
-  }[];
 }
 
 const GOAL_SELECT = {
@@ -82,33 +58,30 @@ const GOAL_SELECT = {
     select: { id: true, amount: true, frequency: true, status: true },
     orderBy: { createdAt: "asc" },
   },
-} as const;
+} satisfies Prisma.SavingsGoalSelect;
 
 function currentMonthKey(): MonthKey {
   return dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE).slice(0, 7);
 }
 
 /**
- * Naspořená částka a odhad splnění cíle – stejně pro seznam i detail.
+ * Vrátí naspořenou částku a odhad splnění cíle, stejně pro seznam
+ * i detail.
  */
 function summarizeGoal(
-  goalDb: GoalRow,
+  goalDb: Prisma.SavingsGoalGetPayload<{ select: typeof GOAL_SELECT }>,
   movements: readonly SignedMovement[],
   nowMonthKey: MonthKey,
 ): SavingsGoalListEntry {
-  // Naspořeno = vklady − výběry (výběry jsou záporné).
   const currentAmount = roundMoneyAmount(
     movements.reduce((sum, movement) => sum + movement.amount, 0),
   );
-
   const targetAmount = toNumber(goalDb.targetAmount);
-
-  // Cíl vznikl v měsíci založení, nebo dřív, má-li starší vklad.
+  // Za vznik cíle bereme měsíc založení, nebo dřívější měsíc nejstaršího pohybu.
   const createdMonthKey = dateToDateOnlyInTimeZone(
     goalDb.createdAt,
     APP_TIME_ZONE,
   ).slice(0, 7);
-
   const oldestMovementMonthKey = movements
     .map((movement) => movement.date.slice(0, 7))
     .reduce(
@@ -120,23 +93,19 @@ function summarizeGoal(
     goal: {
       id: goalDb.id,
       name: goalDb.name,
-
-      // Neznámá ikona (např. odebraná ze sady) se nahradí ikonou spoření.
-      icon: isCategoryIconId(goalDb.icon) ? goalDb.icon : "savings",
+      icon: parseGoalIconId(goalDb.icon),
       color: goalDb.color,
       pinned: goalDb.pinned,
       currentAmount,
       targetAmount,
-
       recurringDeposits: goalDb.recurringDeposits.map((deposit) => ({
         id: deposit.id,
         amount: toNumber(deposit.amount),
         frequency: parseRecurrenceFrequency(deposit.frequency),
-        // Skončený plán se maže, v databázi je jen aktivní a pozastavený.
+        // Skončený plán mažeme, v databázi proto zbývá jen aktivní, nebo pozastavený.
         status: deposit.status === "PAUSED" ? "PAUSED" : "ACTIVE",
       })),
     },
-
     forecast: buildGoalForecast({
       targetAmount,
       currentAmount,
@@ -148,9 +117,8 @@ function summarizeGoal(
 }
 
 /**
- * Cíle peněženky s naspořenou částkou a odhadem splnění pro stránku
- * Spoření (rozhodnutí 23: dlaždice cílů, výběr měsíce na ni nepůsobí)
- * a kolik se do nich odložilo v aktuálním měsíci (SAV-8).
+ * Vrátí cíle peněženky s naspořenou částkou a odhadem splnění a kolik se
+ * do nich odložilo v aktuálním měsíci.
  */
 export async function getSavingsGoals(
   walletId: string,
@@ -161,17 +129,15 @@ export async function getSavingsGoals(
 }
 
 /**
- * Načte cíle se součty a odhadem splnění bez kontroly přístupu – tu
- * musí udělat volající (stránka Spoření, kontext asistenta přes API).
+ * Vrátí totéž co `getSavingsGoals`, ale bez kontroly přístupu. Tu musí
+ * udělat volající, např. kontext asistenta v API.
  */
 export async function loadSavingsGoals(
   walletId: string,
 ): Promise<SavingsPageData> {
   const goalsDb = await prisma.savingsGoal.findMany({
     where: { walletId, deletedAt: null },
-
     orderBy: { createdAt: "asc" },
-
     select: GOAL_SELECT,
   });
 
@@ -180,36 +146,31 @@ export async function loadSavingsGoals(
   }
 
   /*
-   * Vklady a výběry jsou transakce s vyplněným cílem (rozhodnutí 2).
-   * Odhad potřebuje data pohybů, proto se načtou celé (u spoření jich
-   * bývá málo), ne jen součty.
+   * Odhad potřebuje data pohybů, proto je načteme celé, ne jen součty.
+   * U spoření jich bývá málo.
    */
   const movementsDb = await prisma.transaction.findMany({
     where: { walletId, savingsGoalId: { in: goalsDb.map((goal) => goal.id) } },
-
     select: { savingsGoalId: true, type: true, amount: true, date: true },
   });
 
   const movementsByGoal = new Map<string, SignedMovement[]>();
 
-  movementsDb.forEach((movement) => {
+  for (const movement of movementsDb) {
     const type = parseTransactionKind(movement.type);
 
     if (!movement.savingsGoalId || !isSavingsMovementType(type)) {
-      return;
+      continue;
     }
 
     const amount = toNumber(movement.amount);
-
     const goalMovements = movementsByGoal.get(movement.savingsGoalId) ?? [];
-
     goalMovements.push({
       date: utcDateToDateOnly(movement.date),
       amount: type === "deposit" ? amount : -amount,
     });
-
     movementsByGoal.set(movement.savingsGoalId, goalMovements);
-  });
+  }
 
   const nowMonthKey = currentMonthKey();
 
@@ -217,7 +178,6 @@ export async function loadSavingsGoals(
     goals: goalsDb.map((goalDb) =>
       summarizeGoal(goalDb, movementsByGoal.get(goalDb.id) ?? [], nowMonthKey),
     ),
-
     savedThisMonth: netSavedInMonth(
       [...movementsByGoal.values()].flat(),
       nowMonthKey,
@@ -226,8 +186,10 @@ export async function loadSavingsGoals(
 }
 
 /**
- * Detail cíle: všechny vklady a výběry po měsících (od nejnovějšího)
- * a odhad splnění. Cizí nebo neexistující cíl vrátí null.
+ * Vrátí detail cíle: vklady a výběry po měsících od nejnovějšího, odhad
+ * splnění a stav na konci měsíců pro graf.
+ *
+ * @returns `null` u cizího nebo smazaného cíle.
  */
 export async function getSavingsGoalDetail(
   walletId: string,
@@ -237,7 +199,6 @@ export async function getSavingsGoalDetail(
 
   const goalDb = await prisma.savingsGoal.findFirst({
     where: { id: goalId, walletId, deletedAt: null },
-
     select: GOAL_SELECT,
   });
 
@@ -247,9 +208,7 @@ export async function getSavingsGoalDetail(
 
   const movementsDb = await prisma.transaction.findMany({
     where: { walletId, savingsGoalId: goalDb.id },
-
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-
     select: {
       id: true,
       type: true,
@@ -260,7 +219,6 @@ export async function getSavingsGoalDetail(
   });
 
   const isShared = await isWalletShared(walletId);
-
   const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
     day: "numeric",
     month: "long",
@@ -268,21 +226,18 @@ export async function getSavingsGoalDetail(
   });
 
   const groups: SavingsContributionGroup[] = [];
-
   const signedMovements: SignedMovement[] = [];
 
-  movementsDb.forEach((movement) => {
+  for (const movement of movementsDb) {
     const type = parseTransactionKind(movement.type);
 
-    // Dotaz vrací jen pohyby cíle; kontrola zúží typy pro TypeScript.
+    // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
     if (!isSavingsMovementType(type)) {
-      return;
+      continue;
     }
 
     const amount = toNumber(movement.amount);
-
     const rawDate = utcDateToDateOnly(movement.date);
-
     const monthKey: MonthKey = rawDate.slice(0, 7);
 
     signedMovements.push({
@@ -290,7 +245,7 @@ export async function getSavingsGoalDetail(
       amount: type === "deposit" ? amount : -amount,
     });
 
-    // Pohyby jsou seřazené od nejnovějšího, skupina měsíce je vždy poslední.
+    // Pohyby jdou od nejnovějšího, skupinu jejich měsíce proto stačí hledat na konci.
     let group = groups.at(-1);
 
     if (group?.id !== monthKey) {
@@ -313,15 +268,13 @@ export async function getSavingsGoalDetail(
       rawDate,
       author: toRecordAuthor(movement.createdBy, isShared),
     });
-  });
+  }
 
   const nowMonthKey = currentMonthKey();
 
   return {
     ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
-
     groups,
-
     history: buildGoalHistory({
       movements: signedMovements,
       currentMonthKey: nowMonthKey,
@@ -330,19 +283,17 @@ export async function getSavingsGoalDetail(
 }
 
 /**
- * Splněné cíle peněženky, které čekají na gratulaci (SAV-9). Volá ji
- * layout peněženky, takže gratulace přijde na kterékoli stránce, ať se
- * cíl splnil jakkoli (vklad, import, pravidelný vklad, snížení cíle).
- * Přístup k peněžence ověřil layout.
+ * Vrátí splněné cíle peněženky, které čekají na gratulaci.
+ *
+ * Volá ji layout peněženky, který už ověřil přístup. Gratulace tak přijde
+ * na kterékoli stránce, ať se cíl splnil jakkoli.
  */
 export async function getPendingGoalCelebrations(
   walletId: string,
 ): Promise<PendingGoalCelebration[]> {
   const goals = await prisma.savingsGoal.findMany({
     where: { walletId, deletedAt: null },
-
     orderBy: { createdAt: "asc" },
-
     select: {
       id: true,
       name: true,
@@ -357,9 +308,7 @@ export async function getPendingGoalCelebrations(
 
   const totals = await prisma.transaction.groupBy({
     by: ["savingsGoalId", "type"],
-
     where: { savingsGoalId: { in: goals.map((goal) => goal.id) } },
-
     _sum: { amount: true },
   });
 
@@ -373,10 +322,8 @@ export async function getPendingGoalCelebrations(
 
   return goals.flatMap((goal) => {
     const targetAmount = toNumber(goal.targetAmount);
-
     const celebratedTarget =
       goal.celebratedTarget === null ? null : toNumber(goal.celebratedTarget);
-
     const savedAmount = savedByGoal.get(goal.id) ?? 0;
 
     return awaitsCelebration(savedAmount, targetAmount, celebratedTarget)

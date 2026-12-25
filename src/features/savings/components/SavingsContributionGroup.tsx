@@ -1,18 +1,17 @@
+import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import SavingsContributionItem from "./SavingsContributionItem";
-
-import {
+import type {
   SavingsContributionGroup as SavingsContributionGroupType,
   SavingsContributionItem as SavingsContributionItemType,
 } from "../types";
-import { TEXT } from "@/components/ui/typography";
+import SavingsContributionItem from "./SavingsContributionItem";
 
 /**
- * Pohyby jednoho měsíce – stejně jako den v seznamu Transakcí:
- * nadpis se součtem vpravo a pod ním řádky oddělené čarou.
+ * Vykreslí pohyby jednoho měsíce stejně jako den v seznamu Transakcí:
+ * nadpis se součtem vpravo a pod ním řádky.
  */
 export default function SavingsContributionGroup({
   group,
@@ -21,7 +20,7 @@ export default function SavingsContributionGroup({
   group: SavingsContributionGroupType;
   onEditContribution: (item: SavingsContributionItemType) => void;
 }) {
-  // Kolik se za měsíc do cíle odložilo (vklady − výběry).
+  // Součet měsíce počítáme z pohledu cíle, vklady minus výběry.
   const total = roundMoneyAmount(
     group.items.reduce(
       (sum, item) =>
@@ -37,10 +36,7 @@ export default function SavingsContributionGroup({
           {group.monthLabel}
         </h2>
 
-        {/*
-         * Součet jen u dvou a více pohybů – u jediného by opakoval jeho
-         * částku (rozhodnuto 4. 12. 2026). Znaménko jako v Transakcích.
-         */}
+        {/* Součet ukážeme až u dvou pohybů, u jediného by jen opakoval jeho částku. */}
         {group.items.length > 1 && (
           <span
             className={cn(

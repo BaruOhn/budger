@@ -9,16 +9,17 @@ const NEXT_STEPS_ONE =
 const NEXT_STEPS_MANY =
   "V detailu každého cíle můžeš peníze použít, cíl zvýšit, nebo ho smazat.";
 
-// O kolik je cíl přeplněný (0, když je naspořeno přesně podle cíle).
+// Vrátí, o kolik je cíl přeplněný, při přesném splnění 0.
 function overAmount(goal: PendingGoalCelebration): number {
   return Math.max(0, roundMoneyAmount(goal.savedAmount - goal.targetAmount));
 }
 
 /**
- * Text gratulace ke splněným cílům (SAV-9). Uvádí skutečně naspořenou
- * částku, ne cílovou – vklad (např. z importu) mohl cíl přeplnit,
- * a za to si uživatel zaslouží pochvalu navíc. Bez rodu („naspořil/a“),
- * aplikace pohlaví uživatele nezná.
+ * Vrátí nadpis a text gratulace ke splněným cílům.
+ *
+ * Uvádíme skutečně naspořenou částku, ne cílovou: vklad mohl cíl
+ * přeplnit a to si zaslouží pochvalu navíc. Rodu se v textu vyhýbáme,
+ * pohlaví uživatele neznáme.
  */
 export function celebrationMessage(goals: readonly PendingGoalCelebration[]): {
   title: string;
@@ -26,7 +27,6 @@ export function celebrationMessage(goals: readonly PendingGoalCelebration[]): {
 } {
   if (goals.length === 1) {
     const [goal] = goals;
-
     const over = overAmount(goal);
 
     if (over > 0) {

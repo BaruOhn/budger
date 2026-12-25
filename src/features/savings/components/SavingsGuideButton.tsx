@@ -5,14 +5,14 @@ import { useState } from "react";
 import { GuideButton } from "@/features/tips/components/GuideButton";
 import { SAVINGS_GUIDE } from "@/features/tips/guides";
 
-import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
+import SavingsGoalModal from "./SavingsGoalModal";
 
 const RESERVE_GOAL_NAME = "Finanční rezerva";
 
 /**
- * Žárovka průvodce Jak spořit (NEW-7) v hlavičce obou záložek Spoření.
- * Na konci průvodce nabídne založit cíl Finanční rezerva; když ho
- * peněženka už má, nabídne obecný nový cíl.
+ * Vykreslí žárovku průvodce Jak spořit. Na konci průvodce nabídne
+ * založit cíl Finanční rezerva, a když ho peněženka už má, obecný
+ * nový cíl.
  */
 export default function SavingsGuideButton({
   walletId,
@@ -41,7 +41,7 @@ export default function SavingsGuideButton({
         }}
       />
 
-      <CreateSavingsGoalModal
+      <SavingsGoalModal
         isOpen={isGoalModalOpen}
         onClose={() => setIsGoalModalOpen(false)}
         walletId={walletId}

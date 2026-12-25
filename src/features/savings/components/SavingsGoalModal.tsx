@@ -1,22 +1,24 @@
 "use client";
 
-import type { FormEvent } from "react";
-
-import { useId, useMemo, useState, useTransition } from "react";
-
+import {
+  useId,
+  useMemo,
+  useState,
+  useTransition,
+  type SubmitEvent,
+} from "react";
 import { CalendarDays } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import Field from "@/components/ui/Field";
 import Calendar from "@/components/ui/Calendar";
+import Field from "@/components/ui/Field";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import TextInput from "@/components/ui/form/TextInput";
-import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import {
   APPEARANCE_VIEW_TITLES,
@@ -24,37 +26,29 @@ import {
   AppearanceTiles,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
-
+import { formatAmountInput, parseAmountInput } from "@/lib/amount";
+import { formatDateOnlyLabel } from "@/lib/date-label";
+import { isDateOnlyString } from "@/lib/date-only";
 import { getDefaultColor } from "@/lib/default-colors";
 
-import { formatAmountInput, parseAmountInput } from "@/lib/amount";
-
-import { formatDateOnlyLabel } from "@/lib/date-label";
-import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
-
+import { createSavingsGoal, updateSavingsGoal } from "../actions";
+import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "../constants";
 import {
   getContributionDateBounds,
   getDefaultContributionDate,
 } from "../contribution-date";
-
-import { createSavingsGoal, updateSavingsGoal } from "../actions";
-
 import type { SavingsGoal } from "../types";
 
-interface CreateSavingsGoalModalProps {
+interface SavingsGoalModalProps {
   isOpen: boolean;
   onClose: () => void;
   walletId: string;
   goalToEdit?: SavingsGoal | null;
 
-  // Smazat v patičce okna úpravy (rozhodnutí 27, z detailu cíle).
+  // Smazání nabízí jen okno úpravy v detailu cíle.
   onDelete?: () => void;
 
-  /*
-   * Předvyplnění nového cíle (T3 – „Odložit do spoření“ z karty Tip,
-   * když ještě žádný cíl není): název, cílová částka a počáteční vklad.
-   * Z průvodce Jak spořit (NEW-7) jen název, bez vkladu.
-   */
+  // Předvyplnění nového cíle z karty Tip nebo z průvodce Jak spořit.
   initialValues?: {
     name: string;
     targetAmount: number | null;
@@ -62,38 +56,21 @@ interface CreateSavingsGoalModalProps {
   };
 }
 
-type SavingsGoalFormProps = CreateSavingsGoalModalProps;
-
-export default function CreateSavingsGoalModal({
-  isOpen,
-  onClose,
-  walletId,
-  goalToEdit,
-  onDelete,
-  initialValues,
-}: CreateSavingsGoalModalProps) {
-  /*
-   * Změna klíče vytvoří novou instanci
-   * formuláře při každém otevření, změně
-   * cíle nebo peněženky.
-   */
+/**
+ * Vykreslí okno nového nebo upravovaného cíle spoření. Nový cíl může mít
+ * rovnou počáteční vklad.
+ *
+ * Při každém otevření vytvoříme novou instanci formuláře, takže se stav
+ * nastaví z aktuálních vlastností bez synchronizace v `useEffect`.
+ */
+export default function SavingsGoalModal(props: SavingsGoalModalProps) {
   const formKey = [
-    isOpen ? "open" : "closed",
-    goalToEdit?.id ?? "new",
-    walletId,
+    props.isOpen ? "open" : "closed",
+    props.goalToEdit?.id ?? "new",
+    props.walletId,
   ].join(":");
 
-  return (
-    <SavingsGoalForm
-      key={formKey}
-      isOpen={isOpen}
-      onClose={onClose}
-      walletId={walletId}
-      goalToEdit={goalToEdit}
-      onDelete={onDelete}
-      initialValues={initialValues}
-    />
-  );
+  return <SavingsGoalForm key={formKey} {...props} />;
 }
 
 function SavingsGoalForm({
@@ -103,66 +80,55 @@ function SavingsGoalForm({
   goalToEdit,
   onDelete,
   initialValues,
-}: SavingsGoalFormProps) {
+}: SavingsGoalModalProps) {
+  const formId = useId();
+  const subView = useSubView<AppearanceView | "depositDate">();
   const [name, setName] = useState(
     () => goalToEdit?.name ?? initialValues?.name ?? "",
   );
-
-  // Vzhled cíle (S1b): nový cíl začíná ikonou spoření a zelenou.
   const [icon, setIcon] = useState<CategoryIconId>(
     () => goalToEdit?.icon ?? "savings",
   );
-
   const [color, setColor] = useState(
     () => goalToEdit?.color ?? getDefaultColor("green"),
   );
+  const [targetAmount, setTargetAmount] = useState(() => {
+    const preset = goalToEdit?.targetAmount ?? initialValues?.targetAmount;
 
-  // Ikona a barva ve vlastních dílčích pohledech (rozhodnutí 25).
-  const subView = useSubView<AppearanceView | "depositDate">();
-
-  const [targetAmount, setTargetAmount] = useState(() =>
-    goalToEdit
-      ? formatAmountInput(goalToEdit.targetAmount)
-      : initialValues?.targetAmount
-        ? formatAmountInput(initialValues.targetAmount)
-        : "",
-  );
-
+    return preset ? formatAmountInput(preset) : "";
+  });
   const [initialDeposit, setInitialDeposit] = useState(() =>
     initialValues?.depositAmount
       ? formatAmountInput(initialValues.depositAmount)
       : "",
   );
-
   const [initialDepositDate, setInitialDepositDate] = useState(() =>
     getDefaultContributionDate(),
   );
-
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
-
-  const formId = useId();
-
-  // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setError(null);
-
     const normalizedName = name.trim();
-
     const numericTarget = parseAmountInput(targetAmount);
-
-    // Prázdné pole znamená „bez počátečního vkladu“.
+    // Prázdné pole znamená cíl bez počátečního vkladu.
     const numericInitialDeposit = initialDeposit.trim()
       ? parseAmountInput(initialDeposit)
       : 0;
 
     if (!normalizedName || numericTarget === null || numericTarget <= 0) {
       setError("Zadej platný název a cílovou částku.");
+
+      return;
+    }
+
+    if (normalizedName.length > MAX_SAVINGS_GOAL_NAME_LENGTH) {
+      setError(
+        `Název cíle může mít maximálně ${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků.`,
+      );
 
       return;
     }
@@ -179,19 +145,18 @@ function SavingsGoalForm({
       return;
     }
 
+    const goalData = {
+      name: normalizedName,
+      targetAmount: numericTarget,
+      icon,
+      color,
+    };
+
     startTransition(async () => {
       const result = goalToEdit
-        ? await updateSavingsGoal(walletId, goalToEdit.id, {
-            name: normalizedName,
-            targetAmount: numericTarget,
-            icon,
-            color,
-          })
+        ? await updateSavingsGoal(walletId, goalToEdit.id, goalData)
         : await createSavingsGoal(walletId, {
-            name: normalizedName,
-            targetAmount: numericTarget,
-            icon,
-            color,
+            ...goalData,
             initialContribution:
               numericInitialDeposit > 0
                 ? { amount: numericInitialDeposit, date: initialDepositDate }
@@ -208,18 +173,6 @@ function SavingsGoalForm({
     });
   };
 
-  const pickIcon = (nextIcon: CategoryIconId) => {
-    setIcon(nextIcon);
-    subView.back();
-  };
-
-  const pickColor = (nextColor: string) => {
-    setColor(nextColor);
-    subView.back();
-  };
-
-  // Stav formuláře zůstává v této komponentě, výběr ikony ho nesmaže.
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({
     name,
     icon,
@@ -242,13 +195,13 @@ function SavingsGoalForm({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       title={
-        subView.isForm
+        subView.view === "form"
           ? goalToEdit
             ? "Upravit cíl spoření"
             : "Nový cíl spoření"
           : subView.view === "depositDate"
             ? "Vybrat datum"
-            : APPEARANCE_VIEW_TITLES[subView.view as AppearanceView]
+            : APPEARANCE_VIEW_TITLES[subView.view]
       }
       onBack={subView.isForm ? undefined : subView.back}
       backButtonRef={subView.backButtonRef}
@@ -281,24 +234,36 @@ function SavingsGoalForm({
             subView.back();
           }}
         />
-      ) : !subView.isForm ? (
+      ) : subView.view !== "form" ? (
         <AppearanceSubView
-          view={subView.view as AppearanceView}
+          view={subView.view}
           icon={icon}
           color={color}
-          onIconChange={pickIcon}
-          onColorChange={pickColor}
+          onIconChange={(nextIcon) => {
+            setIcon(nextIcon);
+            subView.back();
+          }}
+          onColorChange={(nextColor) => {
+            setColor(nextColor);
+            subView.back();
+          }}
         />
       ) : (
         <form
           id={formId}
+          noValidate
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
-          <Field label="Název cíle" htmlFor="goal-name">
+          <Field
+            label="Název cíle"
+            htmlFor="goal-name"
+            description={`${name.length}/${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků`}
+          >
             <TextInput
               value={name}
               onChange={(event) => setName(event.target.value)}
+              maxLength={MAX_SAVINGS_GOAL_NAME_LENGTH}
               required
               placeholder="Např. Dovolená, auto…"
             />
@@ -312,7 +277,6 @@ function SavingsGoalForm({
             />
           </Field>
 
-          {/* Ikona | Barva za částkou (rozhodnutí 25). */}
           <AppearanceTiles
             idPrefix="goal"
             icon={icon}
@@ -345,7 +309,7 @@ function SavingsGoalForm({
                   >
                     {formatDateOnlyLabel(
                       initialDepositDate,
-                      localDateToDateOnly(new Date()),
+                      getDefaultContributionDate(),
                     )}
                   </PickerTile>
                 </Field>

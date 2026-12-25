@@ -2,6 +2,7 @@
 
 import { Check, Shapes } from "lucide-react";
 
+import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -103,16 +104,7 @@ export default function CategoryOptionList({
                 </span>
               )}
 
-              {category.archived && (
-                <span
-                  className={cn(
-                    TEXT.label,
-                    "mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5",
-                  )}
-                >
-                  Archivováno
-                </span>
-              )}
+              {category.archived && <Badge className="mt-1">Archivováno</Badge>}
             </span>
 
             {isSelected && (

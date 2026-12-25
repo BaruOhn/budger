@@ -638,7 +638,6 @@ async function main() {
 
           totalAmount: 24500,
 
-
           startDate: dateInMonth(-1, 1),
 
           endDate: dateInMonth(0, 1),
@@ -679,7 +678,6 @@ async function main() {
 
           totalAmount: 22000,
 
-
           startDate: dateInMonth(0, 1),
 
           endDate: dateInMonth(1, 1),
@@ -719,7 +717,6 @@ async function main() {
           name: "Rodinný rozpočet",
 
           totalAmount: 28000,
-
 
           startDate: dateInMonth(0, 1),
 

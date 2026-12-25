@@ -1,45 +1,40 @@
 import type { Prisma } from "@prisma/client";
 
 import { ActionError } from "@/lib/action-result";
-
-import { toNumber } from "@/lib/decimal";
-
 import {
   APP_TIME_ZONE,
   dateOnlyToUtcDate,
   dateToDateOnlyInTimeZone,
 } from "@/lib/date-only";
-
+import { toNumber } from "@/lib/decimal";
 import { formatCurrency } from "@/lib/formatters";
 
 import { netSavedAmount } from "./goal-balance";
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
 
 /**
- * Smazání cíle (SAV-3) uvnitř databázové transakce. Cíl se jen skryje
- * (`deletedAt`), jeho vklady a výběry zůstanou v historii transakcí.
- * Kdyby se smazaly, zmizely by zpětně z „Odloženo“ minulých měsíců
- * a volné peníze peněženky by najednou vyskočily nahoru.
+ * Vybere naspořené peníze zpět a cíl skryje. Vrátí vybranou částku,
+ * u prázdného cíle 0.
  *
- * Naspořené peníze se proto nejdřív vyberou zpět výběrem s dnešním
- * datem – jako když se spořicí účet zruší a peníze se převedou zpět.
- * `withdrawSaved` potvrzuje, že uživatel výběr v okně odsouhlasil;
- * bez něj jde smazat jen prázdný cíl.
+ * Vklady a výběry v historii zůstanou. Kdybychom je smazali, zmizely by
+ * zpětně z odloženého v minulých měsících a volné peníze peněženky by
+ * najednou vyskočily. Výběr proto napodobí zrušení spořicího účtu.
  *
- * Vrací vybranou částku (0, když byl cíl prázdný).
+ * @param withdrawSaved potvrzení výběru z okna, bez něj jde smazat jen
+ *   prázdný cíl.
+ * @throws {ActionError} když cíl není, nebo má peníze a výběr nebyl
+ *   potvrzený.
  */
 export async function withdrawAndDeleteSavingsGoal(
   tx: Prisma.TransactionClient,
   walletId: string,
   goalId: string,
   withdrawSaved: boolean,
-
-  // Kdo cíl maže – je autorem výběru (NEW-8 S4).
+  // Výběr zapíšeme za toho, kdo cíl maže.
   createdById: string,
 ): Promise<number> {
   const goal = await tx.savingsGoal.findFirst({
     where: { id: goalId, walletId, deletedAt: null },
-
     select: { id: true },
   });
 
@@ -47,14 +42,12 @@ export async function withdrawAndDeleteSavingsGoal(
     throw new ActionError("Cíl spoření nebyl nalezen.");
   }
 
-  // Zámek cíle: souběžný vklad počká a výběr pak vezme i jeho částku.
+  // Kontrola cíl zamkne, souběžný vklad proto počká a výběr vezme i jeho částku.
   return withSavingsGoalBalanceCheck(tx, walletId, goal.id, async () => {
     const movements = await tx.transaction.findMany({
       where: { savingsGoalId: goal.id },
-
       select: { type: true, amount: true, date: true },
     });
-
     const saved = netSavedAmount(
       movements.map((movement) => ({
         type: movement.type,
@@ -69,21 +62,15 @@ export async function withdrawAndDeleteSavingsGoal(
         );
       }
 
-      /*
-       * Dnešní datum; jen když má cíl vklad s pozdějším datem (v rámci
-       * měsíce jde zadat), výběr dostane jeho datum, aby cíl ani na
-       * chvíli nebyl v minusu.
-       */
       const today = dateOnlyToUtcDate(
         dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE),
       );
-
+      // Výběr dáme na dnešek, nebo na pozdější datum vkladu zapsaného dopředu, jinak by byl cíl do té doby v minusu.
       const date = movements.reduce(
         (latest, movement) => (movement.date > latest ? movement.date : latest),
         today,
       );
 
-      // Výběr jako každý jiný (rozhodnutí 2): bez kategorie, s cílem.
       await tx.transaction.create({
         data: {
           walletId,
@@ -96,25 +83,20 @@ export async function withdrawAndDeleteSavingsGoal(
       });
     }
 
-    // Smazaný cíl už nesmí zůstat připnutý na Přehledu.
+    // Cíl zároveň odepneme, aby ho Přehled po smazání neukazoval.
     await tx.savingsGoal.update({
       where: { id: goal.id },
-
       data: { deletedAt: new Date(), pinned: false },
     });
 
-    /*
-     * Pravidelný vklad do smazaného cíle končí (SAV-6). Vklady, které
-     * už vytvořil, zůstávají v historii jako ostatní pohyby cíle.
-     */
+    // Pravidelné vklady ukončíme, už vytvořené vklady v historii zůstanou.
     await tx.recurringTransaction.deleteMany({
       where: { savingsGoalId: goal.id },
     });
 
-    // Rozpracovaný import ho už jako cíl vkladu nenabídne.
+    // Řádky rozpracovaného importu od cíle odpojíme, aby ho už nenabízely.
     await tx.transactionImportRow.updateMany({
       where: { savingsGoalId: goal.id },
-
       data: { savingsGoalId: null },
     });
 

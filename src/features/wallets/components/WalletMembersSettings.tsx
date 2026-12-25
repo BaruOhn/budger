@@ -6,6 +6,7 @@ import { Crown, Ellipsis, LogOut, QrCode, UserMinus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
+import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
@@ -30,17 +31,12 @@ import WalletSettingsHeader from "./WalletSettingsHeader";
 
 const ROLE_LABELS = { OWNER: "Vlastník", MEMBER: "Člen" } as const;
 
-const BADGE_CLASS = cn(
-  TEXT.caption,
-  "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-bold",
-);
-
-// Plovoucí „+“ na mobilu nabízí jedinou akci, takže rovnou otevře pozvánku.
+// Plovoucímu „+“ na mobilu dáme jedinou akci, aby pozvánku otevřelo rovnou.
 const INVITE_ACTIONS = [
   { id: "invite", label: "Pozvat člena", icon: "plus" as const },
 ];
 
-// Stejný vzhled jako akce v hlavičce okna.
+// Tlačítka v řádku stylujeme jako akce v hlavičce okna, aby vypadala stejně.
 const ROW_ACTION_CLASS = cn(
   "relative z-10 flex size-10 shrink-0 items-center justify-center",
   "rounded-full text-foreground-muted transition-[background-color,color,transform]",
@@ -74,7 +70,7 @@ export default function WalletMembersSettings({
   const otherMembers = data.members.filter((member) => !member.isCurrentUser);
   const isFull = data.members.length >= data.maxMembers;
 
-  // Akce se členy mají stejný průběh: potvrzení, server, obnovení stránky.
+  // Akce se členy mají stejný průběh, spouštíme je proto jednou funkcí.
   const run = async ({
     confirm,
     action,
@@ -167,7 +163,7 @@ export default function WalletMembersSettings({
       },
       action: () => leaveWallet(walletId),
       errorTitle: "Peněženku se nepodařilo opustit",
-      // Úvodní adresa otevře jinou peněženku, nebo úvod bez peněženky.
+      // Přístup skončil, úvodní adresa proto otevře jinou peněženku, nebo úvod.
       afterSuccess: () => router.replace("/"),
     });
 
@@ -235,15 +231,15 @@ export default function WalletMembersSettings({
                     </p>
 
                     {/*
-                     * Na mobilu je odznak u jména, protože vpravo by bral
-                     * místo e-mailu a ten by se lámal.
+                     * Na mobilu dáme odznak k jménu, vpravo by bral místo
+                     * e-mailu a ten by se lámal.
                      */}
                     {member.role === "OWNER" && (
                       <RoleBadge role={member.role} className="md:hidden" />
                     )}
                   </div>
 
-                  {/* Bez jména je e-mail už nahoře místo něj. */}
+                  {/* Bez jména ukazujeme e-mail už nahoře, podruhé ho nevypisujeme. */}
                   {member.name && member.email && (
                     <p
                       className={cn(
@@ -257,9 +253,9 @@ export default function WalletMembersSettings({
                 </div>
 
                 {/*
-                 * Ikony jsou vlevo od odznaku role, aby odznaky všech
-                 * řádků stály zarovnané u pravého okraje. Na mobilu je
-                 * místo nich nabídka „⋯“, aby zbylo místo na e-mail.
+                 * Ikony dáme vlevo od odznaku role, aby odznaky všech řádků
+                 * stály zarovnané u pravého okraje. Na mobilu je nahradíme
+                 * nabídkou „⋯“, aby zbylo místo na e-mail.
                  */}
                 {isOwner && !member.isCurrentUser && (
                   <>
@@ -315,7 +311,7 @@ export default function WalletMembersSettings({
           )}
         </section>
 
-        {/* Vlastník musí nejdřív předat vlastnictví. */}
+        {/* Odchod nabízíme jen členovi, vlastník musí nejdřív předat vlastnictví. */}
         {!isOwner && (
           <section>
             <SectionHeading
@@ -375,18 +371,13 @@ function RoleBadge({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        BADGE_CLASS,
-        role === "OWNER"
-          ? "bg-primary-subtle text-primary"
-          : "bg-surface-subtle text-foreground-muted",
-        className,
-      )}
+    <Badge
+      tone={role === "OWNER" ? "primary" : "neutral"}
+      icon={role === "OWNER" ? Crown : undefined}
+      className={className}
     >
-      {role === "OWNER" && <Crown size={12} aria-hidden="true" />}
       {ROLE_LABELS[role]}
-    </span>
+    </Badge>
   );
 }
 

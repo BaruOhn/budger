@@ -1,13 +1,10 @@
 import type { Prisma } from "@prisma/client";
 
 import { ActionError } from "@/lib/action-result";
-
-import { toNumber } from "@/lib/decimal";
-
-import { lockWalletRow } from "@/lib/row-lock";
-
 import { formatDateOnlyShort } from "@/lib/date-label";
 import { utcDateToDateOnly } from "@/lib/date-only";
+import { toNumber } from "@/lib/decimal";
+import { lockWalletRow } from "@/lib/row-lock";
 
 import {
   findFirstOverdrawnDate,
@@ -15,14 +12,14 @@ import {
 } from "./goal-balance";
 
 /**
- * Provede změnu vkladů nebo výběrů cíle (vytvoření, úpravu, smazání)
- * a ověří, že cíl nebude v minusu v žádném dni: výběr nesmí převýšit
- * to, co v cíli k jeho datu bylo naspořeno.
+ * Provede změnu vkladů nebo výběrů cíle a ověří, že cíl nebude v žádném
+ * dni v minusu.
  *
- * Cíl se nejdřív zamkne (SELECT … FOR UPDATE), takže dvě souběžné
- * změny téhož cíle proběhnou postupně a kontrola vidí výsledek té
- * předchozí. Při neúspěchu kontroly se celá databázová transakce
- * vrátí, změna se tedy neuloží.
+ * Cíl nejdřív zamkneme, takže dvě souběžné změny téhož cíle proběhnou
+ * postupně a kontrola vidí výsledek té předchozí. Neúspěšná kontrola
+ * vrátí celou databázovou transakci.
+ *
+ * @throws {ActionError} když by cíl byl v některém dni v minusu.
  */
 export function withSavingsGoalBalanceCheck<T>(
   tx: Prisma.TransactionClient,
@@ -34,14 +31,14 @@ export function withSavingsGoalBalanceCheck<T>(
 }
 
 /**
- * Totéž pro změnu, která se týká více cílů najednou (import výpisu).
+ * Provede změnu, která se týká více cílů najednou (import výpisu),
+ * a ověří, že žádný cíl nebude v minusu.
  *
- * Cíle se zamykají vždy ve stejném pořadí (podle ID). Dva souběžné
- * požadavky, které zamykají stejné cíle, tak nemůžou čekat jeden
- * na druhý do nekonečna (deadlock).
+ * Cíle zamykáme vždy podle ID, aby dva souběžné požadavky nečekaly
+ * jeden na druhý donekonečna. Stav kontrolujeme po celé změně, vklad
+ * i výběr z téhož výpisu tak posoudíme dohromady.
  *
- * Kontroluje se stav po celé změně, ne po jednotlivých řádcích:
- * výběr i vklad z téhož výpisu se posoudí dohromady.
+ * @throws {ActionError} když by některý cíl byl v minusu.
  */
 export async function withSavingsGoalsBalanceCheck<T>(
   tx: Prisma.TransactionClient,
@@ -62,12 +59,11 @@ export async function withSavingsGoalsBalanceCheck<T>(
   }
 
   /*
-   * Pohyby cílů se načtou celé (u spoření jich bývá málo), protože
-   * se kontroluje zůstatek den po dni, ne jen celkový součet.
+   * Pohyby načteme celé, protože zůstatek kontrolujeme den po dni.
+   * Cílů i pohybů bývá málo, dotaz tedy databázi nezatíží.
    */
   const movements = await tx.transaction.findMany({
     where: { savingsGoalId: { in: sortedGoalIds } },
-
     select: { savingsGoalId: true, type: true, amount: true, date: true },
   });
 
@@ -79,7 +75,6 @@ export async function withSavingsGoalsBalanceCheck<T>(
     }
 
     const goalMovements = movementsByGoal.get(movement.savingsGoalId) ?? [];
-
     goalMovements.push({
       date: utcDateToDateOnly(movement.date),
       type: movement.type,
@@ -109,7 +104,6 @@ export async function withSavingsGoalsBalanceCheck<T>(
 
     const goal = await tx.savingsGoal.findUnique({
       where: { id: goalId },
-
       select: { name: true },
     });
 

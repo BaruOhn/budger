@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Pin } from "lucide-react";
 
+import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -49,20 +50,10 @@ export default function BudgetListItem({
             </Link>
           </h2>
 
-          {/*
-           * Při najetí dostane karta `surface-hover`, stejnou barvu jako
-           * `primary-subtle`, odznak proto přepne na `badge-hover`.
-           */}
           {budget.pinned && (
-            <p
-              className={cn(
-                TEXT.caption,
-                "font-bold inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-primary transition-colors group-hover:bg-badge-hover group-hover:text-badge-hover-primary",
-              )}
-            >
-              <Pin size={12} aria-hidden="true" />
+            <Badge tone="primary" icon={Pin} insideHoverCard>
               Na Přehledu
-            </p>
+            </Badge>
           )}
         </div>
 

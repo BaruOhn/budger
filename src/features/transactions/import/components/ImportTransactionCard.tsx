@@ -1,5 +1,6 @@
 import { Check, Copy, EyeOff } from "lucide-react";
 
+import Badge from "@/components/ui/Badge";
 import Checkbox from "@/components/ui/Checkbox";
 import { TEXT } from "@/components/ui/typography";
 import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
@@ -250,16 +251,14 @@ export default function ImportTransactionCard({
           )}
 
           {row.possibleDuplicate && (
-            <span
+            <Badge
+              tone="warning"
+              icon={Copy}
               title="V peněžence už je pohyb se stejným datem, směrem peněz a částkou."
-              className={cn(
-                TEXT.caption,
-                "font-bold ml-1 flex items-center gap-1 whitespace-nowrap rounded-full bg-warning/15 px-2 py-0.5 text-warning",
-              )}
+              className="ml-1 whitespace-nowrap"
             >
-              <Copy size={11} aria-hidden="true" />
               Možná duplicita
-            </span>
+            </Badge>
           )}
         </div>
 

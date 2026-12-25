@@ -1,14 +1,13 @@
 import { roundMoneyAmount } from "@/lib/amount";
 
 export interface SavingsMovementTotal {
-  // "deposit" (vklad) nebo "withdrawal" (výběr); jiné typy se ignorují.
+  // Jiné typy než `deposit` a `withdrawal` přeskočíme.
   type: string;
   amount: number;
 }
 
 /**
- * Kolik je odloženo: součet vkladů minus součet výběrů.
- * Používá se pro naspořenou částku cíle i pro „Odloženo“ za měsíc.
+ * Vrátí, kolik je odloženo: součet vkladů minus součet výběrů.
  */
 export function netSavedAmount(
   totals: readonly SavingsMovementTotal[],
@@ -29,8 +28,8 @@ export function netSavedAmount(
 }
 
 /**
- * Sečte vklady a výběry po cílech (vstupem jsou řádky groupBy podle
- * cíle a typu). Cíl bez pohybů v mapě chybí.
+ * Sečte vklady a výběry po cílech z řádků `groupBy` podle cíle a typu.
+ * Cíl bez pohybů v mapě chybí.
  */
 export function netSavedByGoal(
   rows: readonly (SavingsMovementTotal & { savingsGoalId: string | null })[],
@@ -43,9 +42,7 @@ export function netSavedByGoal(
     }
 
     const goalRows = rowsByGoal.get(row.savingsGoalId) ?? [];
-
     goalRows.push(row);
-
     rowsByGoal.set(row.savingsGoalId, goalRows);
   }
 
@@ -63,14 +60,13 @@ export interface DatedSavingsMovement extends SavingsMovementTotal {
 }
 
 /**
- * První den, na jehož konci by cíl byl v minusu, jinak null.
+ * Najde první den, na jehož konci by cíl byl v minusu.
  *
- * Nestačí, aby výběry celkem nepřevýšily vklady: výběr ze spořicího
- * účtu jde až z peněz, které tam k tomu dni už jsou. Výběr datovaný
- * před vkladem by cíl na čas poslal do minusu (graf, odhad splnění).
+ * Nestačí, aby výběry celkem nepřevýšily vklady: vybrat jde jen peníze,
+ * které v cíli k tomu dni už jsou. Pořadí pohybů v rámci dne neznáme,
+ * proto posuzujeme stav na konci dne.
  *
- * Pořadí pohybů v rámci jednoho dne neznáme, proto se posuzuje stav
- * na konci dne – vklad a výběr téhož dne se vzájemně vyrovnají.
+ * @returns `null`, když cíl v minusu nikdy není.
  */
 export function findFirstOverdrawnDate(
   movements: readonly DatedSavingsMovement[],
@@ -79,15 +75,13 @@ export function findFirstOverdrawnDate(
 
   for (const movement of movements) {
     const dayMovements = byDay.get(movement.date) ?? [];
-
     dayMovements.push(movement);
-
     byDay.set(movement.date, dayMovements);
   }
 
   let balance = 0;
 
-  // Data YYYY-MM-DD jdou řadit jako text.
+  // Data ve tvaru YYYY-MM-DD řadíme přímo jako text.
   for (const day of [...byDay.keys()].sort()) {
     balance = roundMoneyAmount(balance + netSavedAmount(byDay.get(day) ?? []));
 
@@ -100,9 +94,10 @@ export function findFirstOverdrawnDate(
 }
 
 /**
- * Kolik se v daném měsíci odložilo do spoření: vklady − výběry
- * s datem v měsíci (`monthKey` je YYYY-MM, `amount` se znaménkem:
- * vklad kladně, výběr záporně). Záporné číslo = víc se vybralo.
+ * Vrátí, kolik se v měsíci `monthKey` odložilo do spoření. Částky mají
+ * znaménko, vklad kladné a výběr záporné.
+ *
+ * @returns záporné číslo, když se v měsíci víc vybralo.
  */
 export function netSavedInMonth(
   movements: readonly { date: string; amount: number }[],
@@ -116,14 +111,11 @@ export function netSavedInMonth(
 }
 
 /**
- * Zda splněný cíl čeká na gratulaci (SAV-9): naspořeno je aspoň
- * tolik, kolik je cílová částka, a gratulace zatím nebyla k této ani
- * vyšší cílové částce (`celebratedTarget`). Nezáleží na tom, jak se
- * cíl splnil – vkladem v okně, importem, pravidelným vkladem, snížením
- * cíle nebo smazáním výběru.
+ * Zjistí, jestli splněný cíl čeká na gratulaci: naspořeno je aspoň tolik
+ * jako cílová částka a gratulace zatím nebyla k této ani vyšší částce.
  *
- * Výběr a vrácení peněz gratulaci neopakuje; zvýšený a znovu splněný
- * cíl ji dostane.
+ * Výběr a vrácení peněz gratulaci neopakuje, zvýšený a znovu splněný cíl
+ * ji dostane.
  */
 export function awaitsCelebration(
   saved: number,

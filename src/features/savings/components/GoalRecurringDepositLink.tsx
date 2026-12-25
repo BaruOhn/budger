@@ -1,18 +1,16 @@
 import Link from "next/link";
-
 import { ChevronRight, Plus, Repeat } from "lucide-react";
 
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import { recurringDepositLabel } from "../savings-display";
 import type { GoalRecurringDeposit } from "../types";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Štítek pravidelných vkladů pod částkou v detailu cíle (SAV-6), stejný
- * jako odznak na dlaždici cíle. Vklady se vytváří a upravují jen
- * v záložce Pravidelné vklady (stejně jako pravidelné platby
- * v Transakcích), štítek tam proto odkazuje. Cíl jich může mít víc.
+ * Vykreslí odkaz s pravidelnými vklady cíle pod částkou v detailu cíle.
+ * Vklady jdou založit a upravit jen v záložce Pravidelné vklady, odkaz
+ * proto vede tam.
  */
 export default function GoalRecurringDepositLink({
   walletId,
@@ -22,11 +20,9 @@ export default function GoalRecurringDepositLink({
   deposits: readonly GoalRecurringDeposit[];
 }) {
   const label = recurringDepositLabel(deposits);
-
   const allPaused =
     deposits.length > 0 &&
     deposits.every((deposit) => deposit.status === "PAUSED");
-
   const text =
     label === null
       ? "Nastavit pravidelný vklad"
@@ -35,7 +31,6 @@ export default function GoalRecurringDepositLink({
           ? "Pravidelný vklad pozastaven"
           : "Pravidelné vklady pozastaveny"
         : label;
-
   const Icon = label === null ? Plus : Repeat;
 
   return (
@@ -51,7 +46,7 @@ export default function GoalRecurringDepositLink({
     >
       <Icon size={14} aria-hidden="true" className="shrink-0" />
 
-      {/* Čtečka u aktivního vkladu uslyší, o co jde. */}
+      {/* U aktivního vkladu čtečkám doplníme, k čemu částka patří. */}
       {label !== null && !allPaused && (
         <span className="sr-only">Pravidelný vklad: </span>
       )}

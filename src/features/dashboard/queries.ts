@@ -7,10 +7,8 @@ import { toNumber } from "@/lib/decimal";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 import { netSavedAmount } from "@/features/savings/goal-balance";
-import {
-  isCategoryIconId,
-  parseCategoryIconId,
-} from "@/features/categories/category-icon-preset";
+import { parseGoalIconId } from "@/features/savings/savings-display";
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import {
   APP_TIME_ZONE,
   dateOnlyToUtcDate,
@@ -370,8 +368,7 @@ export async function getDashboardData({
     ? {
         id: latestGoal.id,
         name: latestGoal.name,
-        // Neznámá ikona se nahradí ikonou spoření (jako na stránce Spoření).
-        icon: isCategoryIconId(latestGoal.icon) ? latestGoal.icon : "savings",
+        icon: parseGoalIconId(latestGoal.icon),
         color: latestGoal.color,
         savedAmount: netSavedAmount(toTotals(goalTotals)),
         targetAmount: toNumber(latestGoal.targetAmount),
@@ -443,9 +440,7 @@ export async function getDashboardData({
                   anchorDate: plan.anchorDate,
                   nextDate: plan.nextDate,
                   endsAt: plan.endsAt,
-                  categoryIcon: isCategoryIconId(plan.savingsGoal.icon)
-                    ? plan.savingsGoal.icon
-                    : "savings",
+                  categoryIcon: parseGoalIconId(plan.savingsGoal.icon),
                   categoryColor: plan.savingsGoal.color,
                 },
               ];

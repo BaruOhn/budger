@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 
+import Badge from "@/components/ui/Badge";
 import { optionRowClassName } from "@/components/ui/OptionList";
 import SearchField from "@/components/ui/SearchField";
 import { TEXT } from "@/components/ui/typography";
@@ -102,11 +103,7 @@ export default function TagOptionList({
                 />
               </span>
 
-              {tag.archived && (
-                <span className={cn(TEXT.caption, "shrink-0")}>
-                  Archivováno
-                </span>
-              )}
+              {tag.archived && <Badge>Archivováno</Badge>}
 
               {isSelected && (
                 <Check

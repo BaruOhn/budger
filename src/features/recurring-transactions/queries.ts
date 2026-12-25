@@ -1,9 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
-import {
-  isCategoryIconId,
-  parseCategoryIconId,
-} from "@/features/categories/category-icon-preset";
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { parseGoalIconId } from "@/features/savings/savings-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { utcDateToDateOnly } from "@/lib/date-only";
@@ -73,11 +71,6 @@ function toRecurringPlan(
     endsAt: plan.endsAt ? utcDateToDateOnly(plan.endsAt) : null,
     author: toRecordAuthor(plan.createdBy, isShared),
   };
-}
-
-// Neznámou ikonu nahradíme ikonou spoření jako na stránce Spoření.
-function toGoalIcon(icon: string) {
-  return isCategoryIconId(icon) ? icon : "savings";
 }
 
 export async function getRecurringPageData(
@@ -196,7 +189,7 @@ export async function getRecurringDepositsPageData(
         ...toRecurringPlan(plan, isShared),
         goalId: plan.savingsGoal.id,
         goalName: plan.savingsGoal.name,
-        goalIcon: toGoalIcon(plan.savingsGoal.icon),
+        goalIcon: parseGoalIconId(plan.savingsGoal.icon),
         goalColor: plan.savingsGoal.color,
       },
     ];
@@ -205,7 +198,7 @@ export async function getRecurringDepositsPageData(
   const goals: RecurringDepositGoalOption[] = goalsDb.map((goal) => ({
     id: goal.id,
     name: goal.name,
-    icon: toGoalIcon(goal.icon),
+    icon: parseGoalIconId(goal.icon),
     color: goal.color,
   }));
 

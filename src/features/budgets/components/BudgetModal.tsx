@@ -12,6 +12,7 @@ import { Grid2x2 } from "lucide-react";
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
+import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import {
@@ -22,7 +23,6 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Switch from "@/components/ui/Switch";
-import { TEXT } from "@/components/ui/typography";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
@@ -388,14 +388,7 @@ export default function BudgetModal({
                     </p>
 
                     {category.archived && (
-                      <span
-                        className={cn(
-                          TEXT.label,
-                          "mt-1 inline-flex rounded-full bg-surface-active px-2 py-0.5",
-                        )}
-                      >
-                        Archivováno
-                      </span>
+                      <Badge className="mt-1">Archivováno</Badge>
                     )}
                   </div>
 

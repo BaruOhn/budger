@@ -1,10 +1,12 @@
-import SavingsContributionGroup from "./SavingsContributionGroup";
-
-import {
+import type {
   SavingsContributionGroup as GroupType,
   SavingsContributionItem as ItemType,
 } from "../types";
+import SavingsContributionGroup from "./SavingsContributionGroup";
 
+/**
+ * Vykreslí vklady a výběry cíle po měsících od nejnovějšího.
+ */
 export default function SavingsContributionList({
   groups,
   onEditContribution,
@@ -13,8 +15,7 @@ export default function SavingsContributionList({
   onEditContribution: (item: ItemType) => void;
 }) {
   return (
-    // Dolní odsazení přidává layout (`AppShell`, FE-1).
-    <section className="space-y-6">
+    <div className="space-y-6">
       {groups.map((group) => (
         <SavingsContributionGroup
           key={group.id}
@@ -22,6 +23,6 @@ export default function SavingsContributionList({
           onEditContribution={onEditContribution}
         />
       ))}
-    </section>
+    </div>
   );
 }

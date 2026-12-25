@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-
 import { Edit2, Minus, PiggyBank, Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
@@ -11,9 +10,9 @@ import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
+import { pauseRecurringTransaction } from "@/features/recurring-transactions/actions";
 import { formatCurrency } from "@/lib/formatters";
 import type { SavingsMovementType } from "@/lib/transaction-type";
-import { pauseRecurringTransaction } from "@/features/recurring-transactions/actions";
 
 import {
   deleteSavingsGoal,
@@ -21,18 +20,17 @@ import {
   setSavingsGoalPinned,
 } from "../actions";
 import type { SavingsContributionItem, SavingsGoalDetailData } from "../types";
-
 import ContributionModal from "./ContributionModal";
-import CreateSavingsGoalModal from "./CreateSavingsGoalModal";
+import GoalRecurringDepositLink from "./GoalRecurringDepositLink";
 import SavingsContributionList from "./SavingsContributionList";
 import SavingsGoalHistoryCard from "./SavingsGoalHistoryCard";
-import GoalRecurringDepositLink from "./GoalRecurringDepositLink";
+import SavingsGoalModal from "./SavingsGoalModal";
 import SavingsGoalOverview from "./SavingsGoalOverview";
 
 /**
- * Detail cíle spoření (rozhodnutí 23): hlavička se zpětným odkazem,
- * připnutím, úpravou a akcemi vklad / výběr, kruh plnění s řádkem stavu
- * a časová osa vkladů a výběrů po měsících (podle předlohy uživatelky).
+ * Vykreslí detail cíle spoření: hlavičku s připnutím, úpravou a akcemi
+ * vklad a výběr, kruh plnění s řádkem stavu, graf vývoje a vklady
+ * a výběry po měsících.
  */
 export default function SavingsGoalDetailClient({
   walletId,
@@ -42,41 +40,31 @@ export default function SavingsGoalDetailClient({
   data: SavingsGoalDetailData;
 }) {
   const { goal } = data;
-
   const dialog = useDialog();
-
+  const router = useRouter();
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
-
   const [isMovementModalOpen, setIsMovementModalOpen] = useState(false);
-
-  // Vklad, nebo výběr – podle zvolené akce.
   const [newMovementType, setNewMovementType] =
     useState<SavingsMovementType>("deposit");
-
   const [movementToEdit, setMovementToEdit] =
     useState<SavingsContributionItem | null>(null);
-
-  // Předvyplněná částka nového pohybu („Použít peníze“, SAV-9).
+  // Předvyplněná částka výběru u akce „Použít peníze“.
   const [newMovementAmount, setNewMovementAmount] = useState<
     number | undefined
   >(undefined);
-
   const [isPinPending, startPinTransition] = useTransition();
-
-  const router = useRouter();
-
   const [, startDeleteTransition] = useTransition();
+  // Aktivní pravidelné vklady nabídneme u splněného cíle pozastavit.
+  const activeDeposits = goal.recurringDeposits.filter(
+    (deposit) => deposit.status === "ACTIVE",
+  );
 
   /*
-   * Smazání cíle z okna úpravy (rozhodnutí 27). Smazání i přechod na
-   * Spoření běží v jednom přechodu, aby se mezitím neukázala stránka
-   * „nenalezeno“ smazaného cíle.
+   * Smazání i přechod na Spoření spustíme v jednom přechodu, aby se mezitím
+   * neukázala stránka „nenalezeno“ smazaného cíle.
    */
   const handleDeleteGoal = async () => {
-    /*
-     * Cíl s penězi (SAV-3): peníze se nejdřív vyberou zpět, jako při
-     * zrušení spořicího účtu. Vklady a výběry zůstanou v historii.
-     */
+    // Peníze z cíle nejdřív vybereme zpět jako při zrušení spořicího účtu.
     const hasSavings = goal.currentAmount > 0;
 
     const confirmed = await dialog.confirm({
@@ -110,12 +98,6 @@ export default function SavingsGoalDetailClient({
     });
   };
 
-  // Aktivní pravidelné vklady cíle (SAV-6) – po splnění jdou pozastavit.
-  const activeDeposits = goal.recurringDeposits.filter(
-    (deposit) => deposit.status === "ACTIVE",
-  );
-
-  // Pozastavení všech aktivních pravidelných vkladů splněného cíle.
   const pauseRecurringDeposits = async () => {
     for (const deposit of activeDeposits) {
       const result = await pauseRecurringTransaction(walletId, deposit.id);
@@ -129,7 +111,7 @@ export default function SavingsGoalDetailClient({
           description: result.error,
         });
 
-        // Už pozastavené vklady se ukážou po obnovení stránky.
+        // Další vklady už nepozastavujeme, ty pozastavené před chybou ukáže obnovení stránky.
         break;
       }
     }
@@ -149,7 +131,7 @@ export default function SavingsGoalDetailClient({
     setMovementToEdit(null);
   };
 
-  // Připnutí cíle na Přehled (rozhodnutí 20); jiný cíl se odepne.
+  // Připnutý může být jen jeden cíl, ostatní odepne server.
   const togglePin = () => {
     startPinTransition(async () => {
       const result = await setSavingsGoalPinned(
@@ -167,7 +149,7 @@ export default function SavingsGoalDetailClient({
     });
   };
 
-  // Vrací, zda se smazalo – okno úpravy se pak zavře.
+  // Vrátíme, jestli se pohyb smazal, okno úpravy se pak zavře.
   const handleDeleteMovement = async (movementId: string): Promise<boolean> => {
     const confirmed = await dialog.confirm({
       title: "Smazat záznam?",
@@ -240,12 +222,11 @@ export default function SavingsGoalDetailClient({
         goal={goal}
         forecast={data.forecast}
         nextSteps={{
-          // Výběr všeho předvyplněný; uživatel ho ještě potvrdí v okně.
+          // Výběr všeho předvyplníme, uživatel ho ještě potvrdí v okně.
           onUseMoney: () => openNewMovement("withdrawal", goal.currentAmount),
           onRaiseTarget: () => setIsGoalModalOpen(true),
           onDelete: handleDeleteGoal,
-
-          // Pravidelné vklady po splnění pokračují; jdou tu pozastavit (SAV-6).
+          // Pravidelné vklady po splnění pokračují, dokud je uživatel nepozastaví.
           pauseRecurringDeposits:
             activeDeposits.length > 0
               ? {
@@ -262,8 +243,7 @@ export default function SavingsGoalDetailClient({
         }
       />
 
-      {/* Graf vývoje nad seznamem vkladů (přání uživatelky); bez pohybů
-          by ukazoval jen nuly. */}
+      {/* Graf bez pohybů neukazujeme, byly by v něm jen nuly. */}
       {data.groups.length > 0 && (
         <SavingsGoalHistoryCard
           history={data.history}
@@ -272,7 +252,7 @@ export default function SavingsGoalDetailClient({
         />
       )}
 
-      {/* Bez viditelného nadpisu (přání uživatelky), název jen pro čtečky. */}
+      {/* Sekce nemá viditelný nadpis, název proto dáme čtečkám. */}
       <section aria-label="Vklady a výběry">
         {data.groups.length > 0 ? (
           <SavingsContributionList
@@ -302,7 +282,7 @@ export default function SavingsGoalDetailClient({
         }
       />
 
-      <CreateSavingsGoalModal
+      <SavingsGoalModal
         isOpen={isGoalModalOpen}
         onClose={() => setIsGoalModalOpen(false)}
         walletId={walletId}

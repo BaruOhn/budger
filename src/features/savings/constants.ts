@@ -1,0 +1,1 @@
+export const MAX_SAVINGS_GOAL_NAME_LENGTH = 50;

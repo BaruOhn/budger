@@ -29,8 +29,8 @@ import {
   parseCategoryIconId,
 } from "@/features/categories/category-icon-preset";
 import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
+import { RECURRENCE_FREQUENCY_ADVERBS } from "@/features/recurring-transactions/constants";
 import {
-  FREQUENCY_ADVERBS,
   SAVINGS_MOVEMENT_COLOR,
   SAVINGS_MOVEMENT_ICON,
   savingsMovementSubtitle,
@@ -318,7 +318,9 @@ export async function getWalletNews(
                   ? "income"
                   : "expense",
             },
-            note: FREQUENCY_ADVERBS[parseRecurrenceFrequency(frequency)],
+            note: RECURRENCE_FREQUENCY_ADVERBS[
+              parseRecurrenceFrequency(frequency)
+            ],
             href: editHref(
               isDeposit
                 ? `${base}/sporeni/pravidelne`

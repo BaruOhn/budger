@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 
-import PageHeader from "@/components/ui/PageHeader";
 import { PageActions } from "@/components/ui/PageActions";
+import PageHeader from "@/components/ui/PageHeader";
 import PageTabs from "@/components/ui/PageTabs";
 
 import SavingsGuideButton from "./SavingsGuideButton";
 
 /**
- * Hlavička stránky Spoření se záložkami Cíle a Pravidelné vklady
- * (SAV-6) – stejně jako Transakce mají Pohyby a Pravidelné platby.
- * Každá záložka si přináší vlastní hlavní akce.
+ * Vykreslí hlavičku stránky Spoření se záložkami Cíle a Pravidelné
+ * vklady, stejně jako mají Transakce Pohyby a Pravidelné platby. Každá
+ * záložka si přináší vlastní hlavní akce.
  */
 export default function SavingsPageHeader({
   walletId,
@@ -20,16 +20,14 @@ export default function SavingsPageHeader({
 }: {
   walletId: string;
 
-  // Názvy cílů – průvodce podle nich nabídne cíl Finanční rezerva.
+  // Podle názvů cílů průvodce pozná, jestli nabídnout Finanční rezervu.
   goalNames: readonly string[];
-
-  // Hlavní akce záložky (nový cíl a vklad, nový pravidelný vklad).
   actions?: ReactNode;
 
-  // Nápověda „?“ hned za záložkami (co je pravidelný vklad).
+  // Nápověda „?“ hned za záložkami.
   tabsHelp?: ReactNode;
 
-  // Obsah pod záložkami (souhrn naspořených peněz u záložky Cíle).
+  // Obsah pod záložkami, např. souhrn naspořených peněz.
   children?: ReactNode;
 }) {
   const base = `/${walletId}/sporeni`;
@@ -38,7 +36,6 @@ export default function SavingsPageHeader({
     <PageHeader
       title="Spoření"
       rightContent={
-        // Žárovka průvodce (NEW-7) vlevo od tlačítek akcí.
         <PageActions>
           <SavingsGuideButton walletId={walletId} goalNames={goalNames} />
           {actions}

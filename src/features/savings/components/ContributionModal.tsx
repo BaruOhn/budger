@@ -1,44 +1,40 @@
 "use client";
 
-import type { FormEvent } from "react";
-
-import { useId, useMemo, useState, useTransition } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  useTransition,
+  type SubmitEvent,
+} from "react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import Field from "@/components/ui/Field";
-import MoneyInput from "@/components/ui/form/MoneyInput";
-import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import Calendar from "@/components/ui/Calendar";
+import Field from "@/components/ui/Field";
+import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
+import MoneyInput from "@/components/ui/form/MoneyInput";
+import PickerTile from "@/components/ui/form/PickerTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
-import PickerTile from "@/components/ui/form/PickerTile";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-
-import { formatCurrency } from "@/lib/formatters";
-
-import { formatAmountInput, parseAmountInput } from "@/lib/amount";
-
-import { isDateOnlyString } from "@/lib/date-only";
-
 import { useWalletBalance } from "@/features/wallets/components/WalletBalanceProvider";
+import { formatAmountInput, parseAmountInput } from "@/lib/amount";
+import { isDateOnlyString } from "@/lib/date-only";
+import { formatCurrency } from "@/lib/formatters";
+import type { SavingsMovementType } from "@/lib/transaction-type";
 
-import {
-  availableForDeposit,
-  depositExceedsAvailable,
-} from "../deposit-warning";
-
+import { createSavingsMovement, updateSavingsMovement } from "../actions";
 import {
   getContributionDateBounds,
   getDefaultContributionDate,
 } from "../contribution-date";
-
-import type { SavingsMovementType } from "@/lib/transaction-type";
-
-import { createSavingsMovement, updateSavingsMovement } from "../actions";
-
+import {
+  availableForDeposit,
+  depositExceedsAvailable,
+} from "../deposit-warning";
 import type { SavingsContributionItem, SavingsGoal } from "../types";
 
 interface ContributionModalProps {
@@ -46,19 +42,14 @@ interface ContributionModalProps {
   onClose: () => void;
   walletId: string;
 
-  // Cíl nového pohybu; při úpravě (např. z Transakcí) není potřeba.
+  // Cíl nového pohybu, úprava ho nepotřebuje.
   goalId?: string;
 
-  /*
-   * Cíle na výběr, když okno neotevírá detail cíle (vklad rovnou ze
-   * stránky Spoření). Okno pak nahoře ukáže pole Cíl.
-   */
+  // Cíle na výběr pro vklad rovnou ze stránky Spoření, okno pak ukáže pole Cíl.
   goals?: readonly SavingsGoal[];
-
-  // Smazat v patičce okna úpravy (rozhodnutí 27).
   onDelete?: () => void;
 
-  // Typ nového pohybu; při úpravě se bere z upravovaného záznamu.
+  // Typ nového pohybu, úprava ho bere z upravovaného záznamu.
   movementType: SavingsMovementType;
   contributionToEdit?: SavingsContributionItem | null;
 
@@ -98,45 +89,20 @@ const TEXTS: Record<
   },
 };
 
-type ContributionFormProps = ContributionModalProps;
-
-export default function ContributionModal({
-  isOpen,
-  onClose,
-  walletId,
-  goalId,
-  goals,
-  movementType,
-  contributionToEdit,
-  onDelete,
-  initialAmount,
-}: ContributionModalProps) {
-  /*
-   * Při každém otevření vytvoříme novou
-   * instanci formuláře. Lokální stav se tak
-   * inicializuje přímo z aktuálních props
-   * bez synchronizačního useEffectu.
-   */
+/**
+ * Vykreslí okno nového nebo upravovaného vkladu či výběru z cíle.
+ *
+ * Při každém otevření vytvoříme novou instanci formuláře, takže se stav
+ * nastaví z aktuálních vlastností bez synchronizace v `useEffect`.
+ */
+export default function ContributionModal(props: ContributionModalProps) {
   const formKey = [
-    isOpen ? "open" : "closed",
-    contributionToEdit?.id ?? `new-${movementType}`,
-    goalId,
+    props.isOpen ? "open" : "closed",
+    props.contributionToEdit?.id ?? `new-${props.movementType}`,
+    props.goalId,
   ].join(":");
 
-  return (
-    <ContributionForm
-      key={formKey}
-      isOpen={isOpen}
-      onClose={onClose}
-      walletId={walletId}
-      goalId={goalId}
-      goals={goals}
-      movementType={movementType}
-      contributionToEdit={contributionToEdit}
-      onDelete={onDelete}
-      initialAmount={initialAmount}
-    />
-  );
+  return <ContributionForm key={formKey} {...props} />;
 }
 
 function ContributionForm({
@@ -149,37 +115,34 @@ function ContributionForm({
   contributionToEdit,
   onDelete,
   initialAmount,
-}: ContributionFormProps) {
+}: ContributionModalProps) {
+  const formId = useId();
+  const subView = useSubView<"date" | "goal">();
   const type = contributionToEdit?.type ?? movementType;
-
   const texts = TEXTS[type];
-
   const [amount, setAmount] = useState(() => {
     const preset = contributionToEdit?.amount ?? initialAmount;
 
     return preset === undefined ? "" : formatAmountInput(preset);
   });
-
   const [contributionDate, setContributionDate] = useState(
     () => contributionToEdit?.rawDate ?? getDefaultContributionDate(),
   );
-
-  // S jediným cílem je vybraný rovnou, jinak si ho uživatel vybere.
+  // Jediný cíl předvybereme, víc jich nabídneme ve výběru.
   const [selectedGoalId, setSelectedGoalId] = useState(
     () => goalId ?? (goals?.length === 1 ? goals[0].id : ""),
   );
-
-  const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
-
   const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
+  const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
   /*
-   * Vklad vyšší než volné peníze peněženky (jen upozornění, uložit
-   * jde i tak): jde nejspíš o nezapsané peníze, např. hotovost. Mimo
-   * stránky peněženky zůstatek neznáme a neupozorňujeme.
+   * Vklad vyšší než volné peníze je nejspíš z nezapsaných peněz, např.
+   * hotovosti. Jen upozorníme, uložit jde i tak. Mimo stránky peněženky
+   * zůstatek neznáme.
    */
   const walletBalance = useWalletBalance();
-
   const availableBalance =
     walletBalance === null
       ? null
@@ -189,27 +152,14 @@ function ContributionForm({
             ? contributionToEdit.amount
             : 0,
         );
-
   const showsBalanceWarning =
     type === "deposit" &&
     availableBalance !== null &&
     depositExceedsAvailable(parseAmountInput(amount), availableBalance);
 
-  const [isPending, startTransition] = useTransition();
-
-  const formId = useId();
-
-  // Výběr data a cíle jako dílčí pohledy okna (MOD1g, rozhodnutí 25).
-  const subView = useSubView<"date" | "goal">();
-
-  // Celá podporovaná historie, Spoření nemá výběr měsíce (rozhodnutí 23).
-  const dateBounds = useMemo(() => getContributionDateBounds(), []);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setError(null);
-
     const numericAmount = parseAmountInput(amount);
 
     if (numericAmount === null || numericAmount <= 0) {
@@ -235,12 +185,10 @@ function ContributionForm({
 
       const result = contributionToEdit
         ? await updateSavingsMovement(walletId, contributionToEdit.id, payload)
-        : selectedGoalId
-          ? await createSavingsMovement(walletId, selectedGoalId, {
-              ...payload,
-              type,
-            })
-          : { ok: false as const, error: "Chybí cíl spoření." };
+        : await createSavingsMovement(walletId, selectedGoalId, {
+            ...payload,
+            type,
+          });
 
       if (!result.ok) {
         setError(result.error);
@@ -248,12 +196,11 @@ function ContributionForm({
         return;
       }
 
-      // Splněný cíl oslaví společná gratulace v layoutu (SAV-9).
+      // Gratulaci tu neukazujeme, splněný cíl oslaví společná gratulace v layoutu peněženky.
       onClose();
     });
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({ amount, contributionDate, selectedGoalId });
 
   return (
@@ -282,7 +229,6 @@ function ContributionForm({
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře"
       backButtonRef={subView.backButtonRef}
-      // Datum těsně pod nadpisem místo samostatného pole (MOD1b).
       subtitle={
         subView.isForm && (
           <HeaderDatePicker
@@ -314,6 +260,7 @@ function ContributionForm({
       {subView.isForm ? (
         <form
           id={formId}
+          noValidate
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
@@ -365,13 +312,12 @@ function ContributionForm({
           options={(goals ?? []).map((goal) => ({
             value: goal.id,
             label: goal.name,
-            // Kolik už v cíli je, ať se cíle se stejným jménem rozliší.
+            // Naspořenou částku ukážeme, aby šly rozlišit cíle se stejným jménem.
             hint: formatCurrency(goal.currentAmount),
           }))}
           value={selectedGoalId}
           onChange={(value) => {
             setSelectedGoalId(value);
-
             subView.back();
           }}
         />
@@ -382,7 +328,6 @@ function ContributionForm({
           max={dateBounds.max}
           onSelect={(value) => {
             setContributionDate(value);
-
             subView.back();
           }}
         />

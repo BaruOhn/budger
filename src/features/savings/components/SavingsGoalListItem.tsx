@@ -1,29 +1,22 @@
 import Link from "next/link";
-
 import { Check, Pin, Repeat } from "lucide-react";
 
+import Badge from "@/components/ui/Badge";
+import Card from "@/components/ui/Card";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import ProgressRing from "@/components/ui/ProgressRing";
+import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
-import Card from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 import { recurringDepositLabel } from "../savings-display";
 import type { SavingsGoalListEntry } from "../types";
-import { TEXT } from "@/components/ui/typography";
-
-// Odznak stavu cíle; barvu podkladu a textu doplní konkrétní odznak.
-const BADGE_CLASS = cn(
-  TEXT.caption,
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold transition-colors",
-);
 
 /**
- * Dlaždice cíle na stránce Spoření (rozhodnutí 23). Kruh místo
- * vodorovné lišty odlišuje cíle (plní se) od rozpočtů (čerpají se).
- * Klik otevře detail cíle; připnutí, úprava a smazání jsou v detailu
- * (rozhodnutí 27).
+ * Vykreslí dlaždici cíle na stránce Spoření. Kruh místo vodorovné lišty
+ * odlišuje cíle, které se plní, od rozpočtů, které se čerpají. Klik
+ * kamkoli otevře detail cíle.
  */
 export default function SavingsGoalListItem({
   entry,
@@ -33,11 +26,8 @@ export default function SavingsGoalListItem({
   walletId: string;
 }) {
   const { goal, forecast } = entry;
-
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
-
   const depositLabel = recurringDepositLabel(goal.recurringDeposits);
-
   const hasBadges = goal.pinned || forecast.isReached || depositLabel !== null;
 
   return (
@@ -48,20 +38,15 @@ export default function SavingsGoalListItem({
       className="group relative overflow-hidden"
     >
       <div className="flex h-full flex-col gap-5 p-5 md:p-6">
-        {/*
-         * Nahoře název a částky vlevo, kruh plnění vpravo – dlaždice
-         * využije šířku a text není namačkaný pod kruhem.
-         */}
+        {/* Kruh dáme vpravo vedle názvu, pod ním by byl text namačkaný. */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            {/* Ikona cíle u názvu (S1b). */}
             <h2 className={cn(TEXT.heading, "flex min-w-0 items-center gap-2")}>
               <CategoryIcon icon={goal.icon} color={goal.color} size={24} />
 
-              {/* Odkaz na detail roztažený přes celou dlaždici (rozhodnutí 27). */}
               <Link
                 href={`/${walletId}/sporeni/${goal.id}`}
-                className={cn(ITEM_STRETCHED_CLASS, "break-words")}
+                className={cn(ITEM_STRETCHED_CLASS, "wrap-break-word")}
               >
                 {goal.name}
               </Link>
@@ -76,9 +61,8 @@ export default function SavingsGoalListItem({
             </p>
           </div>
 
-          {/* Kruh v barvě cíle (S1b). */}
+          {/* Kruh čtečkám skryjeme, procenta přečtou z textu pod ním. */}
           <ProgressRing value={progress} size={80} color={goal.color}>
-            {/* Procenta přečte čtečka z textu dlaždice, kruh je skrytý. */}
             {forecast.isReached ? (
               <Check
                 size={28}
@@ -94,52 +78,28 @@ export default function SavingsGoalListItem({
           </ProgressRing>
         </div>
 
-        {/*
-         * Pod částkou žádný popisek (přání uživatelky 9. 12. 2026 – „zbývá
-         * naspořit“ ani odhad splnění na dlaždici nejsou); procento
-         * naspořeného z kruhu slyší čtečka.
-         */}
         <p className="sr-only">Naspořeno {progress} %.</p>
 
-        {/*
-         * Stav cíle jako odznaky v patičce (rozhodnutí 27), dole i u
-         * dlaždic s kratším obsahem. Při najetí karta dostane
-         * `surface-hover`, který má stejnou barvu jako `primary-subtle`;
-         * odznaky proto při najetí přepnou na `badge-hover` a nesplynou.
-         */}
+        {/* Odznaky držíme v patičce, aby byly dole i u dlaždic s kratším obsahem. */}
         {hasBadges && (
           <div className="mt-auto flex flex-wrap gap-1.5">
             {forecast.isReached && (
-              <p className={cn(BADGE_CLASS, "bg-success-subtle text-success")}>
-                <Check size={12} strokeWidth={3} aria-hidden="true" />
+              <Badge tone="success" icon={Check}>
                 Splněno
-              </p>
+              </Badge>
             )}
 
-            {/* Pravidelné vklady (SAV-6); spravují se v záložce Pravidelné vklady. */}
             {depositLabel && (
-              <p
-                className={cn(
-                  BADGE_CLASS,
-                  "bg-surface-subtle text-foreground-muted group-hover:bg-badge-hover",
-                )}
-              >
-                <Repeat size={12} aria-hidden="true" />
+              <Badge icon={Repeat} insideHoverCard>
                 <span className="sr-only">Pravidelný vklad: </span>
                 {depositLabel}
-              </p>
+              </Badge>
             )}
 
             {goal.pinned && (
-              <p
-                className={cn(
-                  BADGE_CLASS,
-                  "bg-primary-subtle text-primary group-hover:bg-badge-hover group-hover:text-badge-hover-primary",
-                )}
-              >
-                <Pin size={12} aria-hidden="true" />
+              <Badge tone="primary" icon={Pin} insideHoverCard>
                 Na Přehledu
-              </p>
+              </Badge>
             )}
           </div>
         )}

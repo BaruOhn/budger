@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-
+import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import Card from "@/components/ui/Card";
+import { TEXT } from "@/components/ui/typography";
 import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
-import { type TrendMonthCount } from "@/features/dashboard/trend";
-import { formatMonthName } from "@/lib/month-format";
+import type { TrendMonthCount } from "@/features/dashboard/trend";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import {
@@ -15,20 +15,19 @@ import {
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
-import Card from "@/components/ui/Card";
+import { formatMonthName } from "@/lib/month-format";
+import { cn } from "@/lib/utils";
 
 import type { GoalHistoryMonth } from "../goal-history";
-import { TEXT } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 
 registerTrendChart();
 
 type HistoryChartType = "bar" | "line";
 
 /**
- * Karta „Vývoj“ v detailu cíle (rozhodnutí 18 a 23, krok S2): sloupce
- * = naspořeno na konci měsíce v barvě cíle, přerušovaná čára = cílová
- * částka. Kruh nahoře říká, kde cíl je; graf, jak rychle se tam dostal.
+ * Vykreslí graf Vývoj v detailu cíle: sloupce v barvě cíle ukazují
+ * naspořeno na konci měsíce, přerušovaná čára cílovou částku. Kruh nad
+ * ním říká, kde cíl je, graf, jak rychle se tam dostal.
  */
 export default function SavingsGoalHistoryCard({
   history,
@@ -50,9 +49,7 @@ export default function SavingsGoalHistoryCard({
   const createConfig = useCallback(
     (
       theme: Parameters<
-        React.ComponentProps<
-          typeof ChartCanvas<HistoryChartType>
-        >["createConfig"]
+        ComponentProps<typeof ChartCanvas<HistoryChartType>>["createConfig"]
       >[0],
     ): ChartConfiguration<HistoryChartType> => ({
       type: "bar",
@@ -79,7 +76,7 @@ export default function SavingsGoalHistoryCard({
             borderDash: [6, 6],
             pointRadius: 0,
             pointHoverRadius: 0,
-            // Nižší `order` se kreslí navrch – čára cíle přes sloupce.
+            // Čáře cíle dáme nižší `order`, aby se kreslila přes sloupce.
             order: 1,
           },
         ],
@@ -93,8 +90,8 @@ export default function SavingsGoalHistoryCard({
           legend: { display: false },
           tooltip: {
             /*
-             * Bublina by řadila podle `order` (čára cíle první);
-             * naspořená částka je hlavní údaj, proto jde nahoru.
+             * Bublina by řadila podle `order` a čáru cíle dala první. Hlavní
+             * údaj je ale naspořená částka, proto ji řadíme nahoru.
              */
             itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
             callbacks: {
@@ -119,14 +116,14 @@ export default function SavingsGoalHistoryCard({
           },
           y: {
             beginAtZero: true,
-            // Trochu místa nad čárou cíle, aby nesplývala s okrajem.
+            // Nad čárou cíle necháme trochu místa, aby nesplývala s okrajem.
             suggestedMax: targetAmount * 1.1,
             grid: { color: theme.border },
             border: { display: false },
             ticks: {
               color: theme.foregroundMuted,
               maxTicksLimit: 5,
-              // Osa bez haléřů – zaokrouhlené značky, ne částky.
+              // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
               callback: (value) => formatAxisCurrency(Number(value)),
             },
           },
@@ -139,7 +136,6 @@ export default function SavingsGoalHistoryCard({
   const last = visible.at(-1);
 
   return (
-    // Sahá k pravému okraji stránky jako ostatní karty a seznamy.
     <Card edge="bleed">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={TEXT.heading}>Vývoj</h2>

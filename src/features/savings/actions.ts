@@ -1,34 +1,25 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 
+import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
-
-import { revalidatePath } from "next/cache";
-
-import { prisma } from "@/lib/prisma";
-
-import { runTransactionWithRetry } from "@/lib/prisma-transaction";
-
 import { requireWalletAccess } from "@/lib/auth-utils";
-
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
-
+import { parsePaletteColor } from "@/lib/default-colors";
 import { requireHistoryPeriod } from "@/lib/month-period";
-
+import { prisma } from "@/lib/prisma";
+import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import {
   isSavingsMovementType,
   type SavingsMovementType,
 } from "@/lib/transaction-type";
 
+import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "./constants";
 import { withdrawAndDeleteSavingsGoal } from "./delete-goal";
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
-
-import { isCategoryIconId } from "@/features/categories/category-icon-preset";
-
-import { parsePaletteColor } from "@/lib/default-colors";
-
 import type {
   CreateSavingsGoalInput,
   CreateSavingsMovementInput,
@@ -48,13 +39,16 @@ function normalizeGoalName(name: string): string {
     throw new ActionError("Název cíle je povinný.");
   }
 
+  if (normalized.length > MAX_SAVINGS_GOAL_NAME_LENGTH) {
+    throw new ActionError(
+      `Název cíle může mít maximálně ${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků.`,
+    );
+  }
+
   return normalized;
 }
 
-/**
- * Ikona a barva cíle (rozhodnutí 23, S1b): ikona ze sady kategorií,
- * barva jen z palety – stejně jako u kategorie.
- */
+// Klient může poslat cokoli, ikonu proto přijmeme jen ze sady a barvu z palety.
 function parseGoalAppearance(data: { icon: string; color: string }): {
   icon: string;
   color: string;
@@ -67,22 +61,14 @@ function parseGoalAppearance(data: { icon: string; color: string }): {
 }
 
 function validatePositiveAmount(amount: number, message: string): void {
-  // Kladné číslo s nejvýše dvěma desetinnými místy.
   if (!isMoneyAmount(amount)) {
     throw new ActionError(message);
   }
 }
 
+// Datum přijmeme jen v podporované historii, od roku 2000 po konec tohoto měsíce.
 function parseContributionDate(value: DateOnlyString): Date {
-  /*
-   * Nejprve ověříme celé kalendářní datum.
-   */
   const date = dateOnlyToUtcDate(value);
-
-  /*
-   * Potom ověříme, že měsíc spadá do podporované historie (od roku
-   * 2000 po aktuální měsíc; starší datum jde od rozhodnutí 33).
-   */
   requireHistoryPeriod(value.slice(0, 7));
 
   return date;
@@ -97,10 +83,10 @@ function validateMovement(
   return { amount: data.amount, date: parseContributionDate(data.date) };
 }
 
-/**
- * Vklad nebo výběr je transakce bez kategorie navázaná na cíl
- * (rozhodnutí 2). Nejde o příjem ani výdaj: vklad peníze odloží
- * stranou, výběr je vrátí mezi volné peníze peněženky.
+/*
+ * Vklad i výběr zapíšeme jako transakci bez kategorie navázanou na cíl.
+ * Nejde o příjem ani výdaj: vklad peníze odloží stranou, výběr je vrátí
+ * mezi volné peníze peněženky.
  */
 function createMovementTransaction(
   tx: Prisma.TransactionClient,
@@ -113,25 +99,20 @@ function createMovementTransaction(
   return tx.transaction.create({
     data: {
       walletId,
-
-      // Autor (NEW-8 S4) – ve sdílené peněžence se ukáže jeho avatar.
       createdById,
-
       savingsGoalId: goalId,
-
       type,
-
       amount: movement.amount,
-
       date: movement.date,
     },
   });
 }
 
 /**
- * Najde vklad nebo výběr peněženky. Příjem ani výdaj tudy upravit
- * nebo smazat nejde, stejně jako pohyby smazaného cíle (SAV-3) –
- * ty zůstávají jen v historii.
+ * Najde vklad nebo výběr peněženky. Pohyby smazaného cíle zůstávají jen
+ * v historii a upravit ani smazat nejdou.
+ *
+ * @throws {ActionError} když pohyb není, nebo patří smazanému cíli.
  */
 async function requireMovement(
   tx: Prisma.TransactionClient,
@@ -140,7 +121,6 @@ async function requireMovement(
 ): Promise<{ id: string; savingsGoalId: string }> {
   const movement = await tx.transaction.findFirst({
     where: { id: movementId, walletId, savingsGoal: { deletedAt: null } },
-
     select: { id: true, savingsGoalId: true },
   });
 
@@ -153,17 +133,16 @@ async function requireMovement(
   return { id: movement.id, savingsGoalId: movement.savingsGoalId };
 }
 
+// Vklad a výběr jsou transakce, obnovíme proto i stránky Transakce a Přehled.
 function revalidateSavingsViews(walletId: string): void {
-  /*
-   * Vklad a výběr jsou transakce: ovlivní stránku spoření,
-   * seznam transakcí i přehled (Odloženo a karta cíle).
-   */
   revalidatePath(`/${walletId}`);
-
-  // „layout“ obnoví i detaily cílů pod /sporeni (rozhodnutí 23).
   revalidatePath(`/${walletId}/sporeni`, "layout");
-
   revalidatePath(`/${walletId}/transakce`);
+}
+
+// Autora při úpravě necháme, kdo upravil naposledy, zapíšeme pro kartu novinek.
+function lastEditedBy(userId: string) {
+  return { lastEditedById: userId, lastEditedAt: new Date() };
 }
 
 export async function createSavingsGoal(
@@ -172,9 +151,7 @@ export async function createSavingsGoal(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-
     const name = normalizeGoalName(data.name);
-
     const appearance = parseGoalAppearance(data);
 
     validatePositiveAmount(
@@ -196,10 +173,8 @@ export async function createSavingsGoal(
           createdById: userId,
           name,
           ...appearance,
-
           targetAmount: data.targetAmount,
         },
-
         select: { id: true },
       });
 
@@ -225,11 +200,8 @@ export async function updateSavingsGoal(
   data: UpdateSavingsGoalInput,
 ) {
   return runAction(async () => {
-    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
     const { userId } = await requireWalletAccess(walletId);
-
     const name = normalizeGoalName(data.name);
-
     const appearance = parseGoalAppearance(data);
 
     validatePositiveAmount(
@@ -237,38 +209,27 @@ export async function updateSavingsGoal(
       "Cílová částka musí být kladné číslo.",
     );
 
-    const existingGoal = await prisma.savingsGoal.findFirst({
+    const { count } = await prisma.savingsGoal.updateMany({
       where: { id: goalId, walletId, deletedAt: null },
-
-      select: { id: true },
-    });
-
-    if (!existingGoal) {
-      throw new ActionError("Cíl spoření nebyl nalezen.");
-    }
-
-    await prisma.savingsGoal.update({
-      where: { id: existingGoal.id },
-
       data: {
-        // Poslední úprava (NEW-8 S5); autor se nemění.
-        lastEditedById: userId,
-        lastEditedAt: new Date(),
-
+        ...lastEditedBy(userId),
         name,
         ...appearance,
-
         targetAmount: data.targetAmount,
       },
     });
+
+    if (count === 0) {
+      throw new ActionError("Cíl spoření nebyl nalezen.");
+    }
 
     revalidateSavingsViews(walletId);
   });
 }
 
 /**
- * Smazání cíle (SAV-3): naspořené peníze se vyberou zpět a cíl se
- * skryje, vklady a výběry zůstanou v historii (viz `delete-goal.ts`).
+ * Smaže cíl: naspořené peníze vybere zpět a cíl skryje, vklady a výběry
+ * zůstanou v historii.
  */
 export async function deleteSavingsGoal(
   walletId: string,
@@ -312,7 +273,6 @@ export async function createSavingsMovement(
     await prisma.$transaction(async (tx) => {
       const goal = await tx.savingsGoal.findFirst({
         where: { id: goalId, walletId, deletedAt: null },
-
         select: { id: true },
       });
 
@@ -320,7 +280,6 @@ export async function createSavingsMovement(
         throw new ActionError("Cíl nebyl nalezen.");
       }
 
-      // Výběr nesmí převýšit naspořenou částku cíle.
       await withSavingsGoalBalanceCheck(tx, walletId, goal.id, () =>
         createMovementTransaction(
           tx,
@@ -343,15 +302,13 @@ export async function updateSavingsMovement(
   data: SaveSavingsContributionInput,
 ) {
   return runAction(async () => {
-    // Kdo záznam upravuje – karta novinek (NEW-8 S5).
     const { userId } = await requireWalletAccess(walletId);
-
     const movement = validateMovement(data, "Částka musí být kladné číslo.");
 
     await prisma.$transaction(async (tx) => {
       const existing = await requireMovement(tx, walletId, movementId);
 
-      // Typ (vklad/výběr) se nemění; poznámka a štítky zůstávají.
+      // Měníme jen částku a datum, typ pohybu po založení zůstává.
       await withSavingsGoalBalanceCheck(
         tx,
         walletId,
@@ -359,14 +316,10 @@ export async function updateSavingsMovement(
         () =>
           tx.transaction.update({
             where: { id: existing.id },
-
             data: {
               amount: movement.amount,
               date: movement.date,
-
-              // Poslední úprava (NEW-8 S5); autor se nemění.
-              lastEditedById: userId,
-              lastEditedAt: new Date(),
+              ...lastEditedBy(userId),
             },
           }),
       );
@@ -386,7 +339,7 @@ export async function deleteSavingsMovement(
     await prisma.$transaction(async (tx) => {
       const existing = await requireMovement(tx, walletId, movementId);
 
-      // Smazání vkladu nesmí nechat výběry vyšší než vklady.
+      // Zůstatek kontrolujeme i při mazání, bez vkladu by pozdější výběry neměly krytí.
       await withSavingsGoalBalanceCheck(
         tx,
         walletId,
@@ -400,9 +353,8 @@ export async function deleteSavingsMovement(
 }
 
 /**
- * Připne cíl spoření na Přehled, nebo ho odepne (rozhodnutí 20).
- * V peněžence smí být připnutý jen jeden cíl: připnutí ostatní
- * cíle odepne.
+ * Připne cíl na Přehled, nebo ho odepne. V peněžence smí být připnutý
+ * jen jeden cíl, připnutí proto ostatní cíle odepne.
  */
 export async function setSavingsGoalPinned(
   walletId: string,
@@ -417,7 +369,7 @@ export async function setSavingsGoalPinned(
     }
 
     await runTransactionWithRetry(async (tx) => {
-      // Zámek všech cílů peněženky: připnutý zůstane jen jeden.
+      // Zamkneme všechny cíle peněženky, aby dvě souběžná připnutí nenechala připnuté dva cíle.
       await tx.$queryRaw`
         SELECT "id" FROM "SavingsGoal"
         WHERE "walletId" = ${walletId}
@@ -425,10 +377,8 @@ export async function setSavingsGoalPinned(
       `;
 
       /*
-       * Přímý SQL příkaz, ne Prisma update: ten by posunul i čas
-       * poslední úpravy (@updatedAt) a odepnutý cíl by se jako
-       * „naposledy upravený“ hned vrátil na Přehled. Připnutí
-       * úprava cíle není. Hodnoty jdou do dotazu jako parametry.
+       * Připnutí měníme přímým SQL příkazem, který neposune `updatedAt`.
+       * Odepnutý cíl by se jinak jako naposledy upravený hned vrátil na Přehled.
        */
       const count = await tx.$executeRaw`
         UPDATE "SavingsGoal" SET "pinned" = ${pinned}
@@ -449,15 +399,13 @@ export async function setSavingsGoalPinned(
     });
 
     revalidateSavingsViews(walletId);
-
     revalidatePath(`/${walletId}/nastaveni`);
   });
 }
 
 /**
- * Označí splněné cíle jako oslavené (SAV-9): uloží jejich současnou
- * cílovou částku, takže gratulace přijde znovu až po zvýšení cíle.
- * Volá se po zavření gratulace.
+ * Označí splněné cíle jako oslavené: uloží jejich současnou cílovou
+ * částku, takže gratulace přijde znovu až po zvýšení cíle.
  */
 export async function markGoalsCelebrated(walletId: string, goalIds: string[]) {
   return runAction(async () => {
@@ -471,11 +419,7 @@ export async function markGoalsCelebrated(walletId: string, goalIds: string[]) {
       throw new ActionError("Neplatný seznam cílů.");
     }
 
-    /*
-     * Přímý SQL příkaz: cílová částka se zkopíruje v databázi a Prisma
-     * update by navíc posunul čas poslední úpravy, podle kterého se
-     * vybírá cíl na Přehled (stejně jako u připnutí).
-     */
+    // Přímý SQL příkaz použijeme ze stejného důvodu jako u připnutí.
     await prisma.$executeRaw`
       UPDATE "SavingsGoal" SET "celebratedTarget" = "targetAmount"
       WHERE "walletId" = ${walletId}

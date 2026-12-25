@@ -1,15 +1,7 @@
+import { shiftMonthKey } from "@/features/dashboard/trend";
 import { roundMoneyAmount } from "@/lib/amount";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { MonthKey } from "@/lib/month-period";
-
-import { shiftMonthKey } from "@/features/dashboard/trend";
-
-/*
- * Odhad splnění cíle spoření (rozhodnutí 23): průměrně odložená částka
- * za poslední až 3 ukončené měsíce a z ní měsíc, kdy by byl cíl splněný.
- * Probíhající měsíc se do průměru nepočítá – na jeho začátku by průměr
- * zbytečně snižoval.
- */
 
 const FORECAST_MONTH_COUNT = 3;
 
@@ -19,16 +11,23 @@ export interface GoalForecast {
 
   isReached: boolean;
 
-  // Průměrně odloženo za měsíc (vklady − výběry); null bez odhadu.
+  // Průměrně odloženo za měsíc (vklady minus výběry), bez odhadu `null`.
   monthlyAverage: number | null;
 
   // Z kolika ukončených měsíců se průměr počítal (0–3).
   monthsUsed: number;
 
-  // Měsíc, kdy by byl cíl splněný; null, když odhad nejde udělat.
+  // Měsíc, kdy by byl cíl splněný, bez odhadu `null`.
   estimatedMonthKey: MonthKey | null;
 }
 
+/**
+ * Odhadne, kdy bude cíl splněný, z průměrně odložené částky za poslední
+ * až 3 ukončené měsíce.
+ *
+ * Probíhající měsíc do průměru nepočítáme, na jeho začátku by průměr
+ * zbytečně snižoval.
+ */
 export function buildGoalForecast({
   targetAmount,
   currentAmount,
@@ -42,9 +41,8 @@ export function buildGoalForecast({
   // Vklady kladně, výběry záporně.
   movements: readonly { date: DateOnlyString; amount: number }[];
 
-  // První měsíc cíle (založení nebo nejstarší pohyb, co je dřív).
+  // První měsíc cíle: založení, nebo starší pohyb.
   firstMonthKey: MonthKey;
-
   currentMonthKey: MonthKey;
 }): GoalForecast {
   const remaining = roundMoneyAmount(targetAmount - currentAmount);
@@ -59,15 +57,10 @@ export function buildGoalForecast({
     };
   }
 
-  /*
-   * Okno = poslední 3 ukončené měsíce, ale ne před vznikem cíle.
-   * Řetězce YYYY-MM se dají porovnávat přímo.
-   */
+  // Bereme poslední 3 ukončené měsíce, ale ne před vznikem cíle (YYYY-MM porovnáme jako text).
   const threeMonthsAgo = shiftMonthKey(currentMonthKey, -FORECAST_MONTH_COUNT);
-
   const windowStart =
     firstMonthKey > threeMonthsAgo ? firstMonthKey : threeMonthsAgo;
-
   const monthsUsed = Array.from({ length: FORECAST_MONTH_COUNT }, (_, index) =>
     shiftMonthKey(currentMonthKey, -(index + 1)),
   ).filter((monthKey) => monthKey >= windowStart).length;
@@ -103,8 +96,8 @@ export function buildGoalForecast({
   }
 
   /*
-   * Odkládá se od příštího měsíce (letošní vklady už jsou v naspořené
-   * částce), proto posun o počet potřebných měsíců.
+   * Odkládat bude uživatel od příštího měsíce, vklady tohoto měsíce už
+   * jsou v naspořené částce.
    */
   return {
     remaining,
@@ -135,7 +128,7 @@ const MONTHS_LOCATIVE = [
 ];
 
 /**
- * Měsíc odhadu do věty, např. „v září 2027“.
+ * Naformátuje měsíc odhadu do věty, např. „v září 2027“.
  */
 export function formatMonthLocative(monthKey: MonthKey): string {
   const [year, month] = monthKey.split("-").map(Number);

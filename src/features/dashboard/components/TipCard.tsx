@@ -11,7 +11,7 @@ import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 
 import ContributionModal from "@/features/savings/components/ContributionModal";
-import CreateSavingsGoalModal from "@/features/savings/components/CreateSavingsGoalModal";
+import SavingsGoalModal from "@/features/savings/components/SavingsGoalModal";
 
 import type { DailyTips } from "@/features/tips/daily-tip";
 
@@ -137,7 +137,7 @@ export function TipCard({
           />
 
           {/* Bez cíle nabídne založit Finanční rezervu s prvním vkladem. */}
-          <CreateSavingsGoalModal
+          <SavingsGoalModal
             isOpen={savingsModal === "goal"}
             onClose={() => setSavingsModal(null)}
             walletId={walletId}

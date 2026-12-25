@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
-
 import test, { describe, it } from "node:test";
 
 import {
+  parseGoalIconId,
   recurringDepositLabel,
   savingsMovementSubtitle,
 } from "./savings-display";
+
+test("neznámá ikona cíle se nahradí ikonou spoření", () => {
+  assert.equal(parseGoalIconId("housing"), "housing");
+  assert.equal(parseGoalIconId("odebraná-ikona"), "savings");
+});
 
 test("s poznámkou je v podnadpisu cíl vkladu i výběru", () => {
   assert.equal(

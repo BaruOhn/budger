@@ -9,6 +9,7 @@ import { formatCurrency } from "@/lib/formatters";
 import type { RecordAuthor } from "@/lib/record-author";
 import { cn } from "@/lib/utils";
 
+import { RECURRENCE_FREQUENCY_ADVERBS } from "../constants";
 import type { RecurrenceFrequency, RecurringTransactionStatus } from "../types";
 
 /*
@@ -27,13 +28,6 @@ interface RecurringRowItem {
   color: string;
   author: RecordAuthor | null;
 }
-
-const FREQUENCY_LABELS: Record<RecurrenceFrequency, string> = {
-  daily: "denně",
-  weekly: "týdně",
-  monthly: "měsíčně",
-  yearly: "ročně",
-};
 
 /**
  * Vykreslí řádek pravidelné platby nebo vkladu. Klik kamkoli otevře okno
@@ -101,7 +95,7 @@ export default function RecurringRow({
           >
             {[
               scheduleLabel,
-              FREQUENCY_LABELS[item.frequency],
+              RECURRENCE_FREQUENCY_ADVERBS[item.frequency],
               item.endsAt && `do ${formatDateOnlyShort(item.endsAt)}`,
             ]
               .filter(Boolean)
