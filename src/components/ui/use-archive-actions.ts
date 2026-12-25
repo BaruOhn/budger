@@ -54,7 +54,6 @@ export function useArchiveActions<T extends ArchivableItem>({
     }
 
     setPendingId(item.id);
-
     let result: ActionResult<unknown>;
 
     try {

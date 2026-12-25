@@ -84,9 +84,8 @@ export default function CategoryTrendChart({
   const [result, setResult] = useState<LoadResult | null>(null);
 
   useEffect(() => {
-    // Odpověď na starší výběr (uživatel mezitím kliknul jinam) se zahodí.
+    // Odpověď na starší výběr (uživatel mezitím kliknul jinam) zahodíme.
     let isCurrent = true;
-
     const input = JSON.parse(requestKey) as CategoryTrendInput;
 
     loadCategoryTrend(walletId, input)
@@ -116,7 +115,6 @@ export default function CategoryTrendChart({
 
   // Během načítání zůstane vidět předchozí graf, jen ztlumený.
   const isLoading = result?.key !== requestKey;
-
   const trend = result?.trend ?? null;
 
   /*
@@ -165,7 +163,6 @@ export default function CategoryTrendChart({
       >[0],
     ): ChartConfiguration<"bar"> => {
       const months = visible?.months ?? [];
-
       const isDimmed = (index: number) => months[index] !== selectedMonth;
 
       return {

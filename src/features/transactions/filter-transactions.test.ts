@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import {
@@ -13,7 +12,6 @@ import {
   totalsByGoal,
   type ChartType,
 } from "./filter-transactions";
-
 import type {
   CategorizedTransactionItem,
   TransactionGroup,

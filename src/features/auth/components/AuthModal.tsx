@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
@@ -35,7 +35,6 @@ export default function AuthModal({
   onModeChange: () => void;
 }) {
   const isLogin = mode === "login";
-
   const formId = useId();
 
   return (

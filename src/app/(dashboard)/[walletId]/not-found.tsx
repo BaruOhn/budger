@@ -7,11 +7,11 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { buttonClasses } from "@/components/ui/Button";
 
 /**
- * Zobrazí se uvnitř peněženky (se sidebarem), když záznam
- * neexistuje – např. smazaný rozpočet nebo import.
+ * Vykreslí stránku nenalezeného záznamu uvnitř peněženky (se sidebarem),
+ * např. smazaného rozpočtu nebo importu.
  *
- * Komponenta not-found nedostává params, proto je klientská
- * a walletId čte z adresy.
+ * `not-found` nedostává `params`, proto je klientská a `walletId` čte
+ * z adresy.
  */
 export default function WalletNotFound() {
   const { walletId } = useParams<{ walletId: string }>();

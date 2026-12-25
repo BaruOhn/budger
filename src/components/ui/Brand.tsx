@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Jezevec na skvrně `brand-backdrop`; bez ní logo na světlém podkladu
- * splývá.
+ * Vykreslí jezevce na skvrně `brand-backdrop`; bez ní by logo na světlém
+ * podkladu splývalo.
  */
 export function BrandMark({
   className,
@@ -42,7 +42,7 @@ export function BrandMark({
 }
 
 /**
- * Logo s názvem „Budger.“.
+ * Vykreslí logo s názvem „Budger.“.
  *
  * @param compact Jen logo bez názvu.
  * @param nameClassName Např. `sidebar-compact:hidden`, když o sbalení

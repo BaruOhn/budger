@@ -7,7 +7,7 @@ import { signOut } from "next-auth/react";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -40,17 +40,14 @@ export default function ProfileClientPage({
   standalone?: boolean;
 }) {
   const cardEdge = standalone ? "full" : "bleed";
-
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
 
   // Barvy drží stránka, aby se po uložení v okně hned změnil i avatar v kartě.
   const [avatarColors, setAvatarColors] = useState(initialData.avatarColors);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
-
   const avatarName = formatUserName(initialData);
   const sharedWalletNames = initialData.sharedOwnedWalletNames;
-
   const memberSince = formatMemberSince(new Date(initialData.memberSince));
 
   const handleDeleteAccount = async () => {
@@ -214,7 +211,7 @@ export default function ProfileClientPage({
   );
 }
 
-/*
+/**
  * Vrátí např. „prosince 2026“. Samotný měsíc a rok vrací `Intl` v prvním pádě
  * („od prosinec 2026“), druhý pád použije jen v celém datu.
  */

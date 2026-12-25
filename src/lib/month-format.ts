@@ -20,7 +20,7 @@ export function formatMonthName(
 /**
  * Vrátí měsíc pro nadpis stránky („Přehled za prosinec“).
  *
- * Rok se přidá jen u jiného než aktuálního roku.
+ * Rok přidáme jen u jiného než aktuálního roku.
  */
 export function formatMonthTitle(value: MonthKey, current: MonthKey): string {
   const name = formatMonthName(value, { month: "long" });

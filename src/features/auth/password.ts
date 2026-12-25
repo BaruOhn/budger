@@ -9,9 +9,8 @@ import {
 } from "@/lib/rate-limit";
 
 /*
- * Serverové funkce pro práci s heslem. Jsou oddělené od validation.ts,
- * protože ten importují i komponenty v prohlížeči a bcrypt ani Prisma
- * do prohlížeče nepatří.
+ * Funkce s heslem držíme odděleně od `validation.ts`, protože ten importují
+ * i komponenty v prohlížeči a bcrypt ani Prisma do prohlížeče nepatří.
  */
 
 // Cena bcryptu: 2^10 opakování, při každém zvýšení o 1 se doba zdvojnásobí.

@@ -10,7 +10,7 @@ import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import Calendar from "@/components/ui/Calendar";
 import PickerTile from "@/components/ui/form/PickerTile";
 import TextInput from "@/components/ui/form/TextInput";

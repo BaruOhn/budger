@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/display-color";
 
 /**
- * Kruhový ukazatel plnění cíle spoření (rozpočty mají vodorovnou lištu).
+ * Vykreslí kruhový ukazatel plnění cíle spoření (rozpočty mají vodorovnou
+ * lištu).
  *
  * Kreslíme ho v SVG jako přerušovanou čáru, jejíž první úsek má délku
  * podle hodnoty – Chart.js by tu byl zbytečně těžký.
@@ -29,9 +30,7 @@ export default function ProgressRing({
   children?: ReactNode;
 }) {
   const normalizedValue = Math.max(0, Math.min(value, 100));
-
   const radius = (size - strokeWidth) / 2;
-
   const circumference = 2 * Math.PI * radius;
 
   return (

@@ -25,7 +25,7 @@ interface MonthDropdownProps {
 }
 
 /**
- * Nadpis stránky jako výběr měsíce („Přehled za prosinec ⌄“).
+ * Vykreslí nadpis stránky jako výběr měsíce („Přehled za prosinec ⌄“).
  *
  * Vykreslujeme ho uvnitř `<h1>`, aby čtečka slyšela celý nadpis
  * i tlačítko.
@@ -43,7 +43,6 @@ export default function MonthDropdown({
 
   // Nabídka začíná aktuálním měsícem.
   const currentMonth = options[0]?.value ?? month;
-
   const title = formatMonthTitle(month, currentMonth);
 
   return (

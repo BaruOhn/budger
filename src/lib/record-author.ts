@@ -37,7 +37,7 @@ type AuthorRow = {
 /**
  * Převede uživatele z dotazu na autora pro zobrazení.
  *
- * V peněžence jen pro jednoho člověka se autor neposílá.
+ * V peněžence jen pro jednoho člověka autora neposíláme.
  *
  * @returns `null` v nesdílené peněžence a u záznamu, jehož autor smazal účet.
  */

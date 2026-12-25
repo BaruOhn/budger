@@ -39,7 +39,7 @@ interface TransactionsClientPageProps {
   groups: TransactionGroup[];
   formOptions: AddTransactionFormOptions;
   walletId: string;
-  // Kategorie z adresy (proklik z Přehledu), podle které se má filtrovat.
+  // Kategorie z adresy (proklik z Přehledu), podle které filtrujeme.
   initialCategoryId?: string | null;
   // Graf po měsících potřebuje zobrazený měsíc a měsíce, na které jde přepnout.
   selectedMonth: MonthKey;
@@ -170,7 +170,7 @@ export default function TransactionsClientPage({
     [knownAuthors, monthAuthors, filters.authorIds],
   );
 
-  // Pole Hledat je v hlavičce stránky, hledání se kombinuje s filtrem grafu.
+  // Pole Hledat je v hlavičce stránky, hledání kombinujeme s filtrem grafu.
   const { query } = useTransactionSearch();
 
   const filteredGroups = useMemo(

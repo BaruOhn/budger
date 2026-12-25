@@ -21,7 +21,7 @@ import TransactionList from "./TransactionList";
 /**
  * Vykreslí seznam transakcí, ve kterém klik na řádek otevře úpravu.
  *
- * Příjem a výdaj se upravují v okně transakce, vklad a výběr v okně
+ * Příjem a výdaj upravujeme v okně transakce, vklad a výběr v okně
  * pohybu spoření, protože mění zůstatek cíle.
  */
 export default function EditableTransactionList({

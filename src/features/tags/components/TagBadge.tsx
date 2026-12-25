@@ -16,9 +16,8 @@ interface TagBadgeProps {
 }
 
 /*
- * Rozměry visačky v pixelech: výška a poloměr dírky. Ostatní (šířka
- * špičky, zaoblení rohů) se odvozuje z výšky, takže tvar je ve všech
- * velikostech stejný.
+ * V pixelech zadáváme jen výšku a poloměr dírky. Šířku špičky a zaoblení
+ * rohů odvozujeme z výšky, takže tvar je ve všech velikostech stejný.
  */
 const SIZES: Record<
   TagBadgeSize,
@@ -30,14 +29,8 @@ const SIZES: Record<
 };
 
 /*
- * Tvar visačky (v jednotkách, výška štítku = 20): obdélník, jehož levý
- * konec tvoří dvě zkosení pod 45°, která se sbíhají do hrotu s pravým
- * úhlem – jako cenovka na oblečení. Dírka je ve svislém středu špičky.
- *
- * Všechny rohy působí stejně oble: zaoblení každého rohu začíná
- * CORNER jednotek od jeho vrcholu. U pravých rohů a hrotu (90°) to
- * znamená poloměr CORNER; u tupých přechodů do obdélníku (135°) by
- * stejný poloměr vypadal skoro ostře, proto mají poloměr větší.
+ * Tvar počítáme v jednotkách, výška štítku je 20. Levý konec tvoří dvě
+ * zkosení pod 45°, která se sbíhají do hrotu jako u cenovky na oblečení.
  */
 const UNITS = 20;
 const CORNER = 3;
@@ -48,9 +41,10 @@ const CHAMFER = UNITS / 2;
 const HOLE_X = 7.5;
 
 /*
- * Zaoblení začíná u každého rohu CORNER jednotek od vrcholu. Poloměr
- * oblouku je tečná vzdálenost / tan(polovina vnějšího úhlu): u 90°
- * rohu CORNER, u 135° rohu CORNER / tan(22,5°) ≈ 2,4 · CORNER.
+ * Aby všechny rohy působily stejně oble, začíná zaoblení u každého rohu
+ * `CORNER` jednotek od vrcholu. Poloměr je pak tečná vzdálenost děleno
+ * tangentou poloviny vnějšího úhlu: u pravého rohu `CORNER`, u tupého
+ * přechodu (135°) asi 2,4 · `CORNER`, jinak by vypadal skoro ostře.
  */
 const SHOULDER_TANGENT = CORNER;
 const SHOULDER_RADIUS = CORNER / Math.tan(Math.PI / 8);
@@ -92,9 +86,8 @@ function buildTipPath(): string {
 }
 
 /*
- * Zvýraznění fokusu klávesnicí pro tlačítko se štítkem. Běžný rámeček
- * (ring) by byl obdélník; stín přes `drop-shadow` kopíruje tvar
- * visačky včetně špičky i dírky.
+ * Fokus zvýrazníme stínem přes `drop-shadow`, který kopíruje tvar visačky
+ * včetně špičky i dírky; běžný `ring` by byl obdélník.
  */
 export const TAG_FOCUS_CLASS =
   "focus-visible:outline-none focus-visible:[filter:drop-shadow(0_0_1px_var(--focus-ring))_drop-shadow(0_0_1px_var(--focus-ring))_drop-shadow(0_0_1px_var(--focus-ring))]";

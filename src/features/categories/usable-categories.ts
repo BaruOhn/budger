@@ -24,7 +24,7 @@ export interface CategoryRecord {
 }
 
 /**
- * Ověří už načtené kategorie. Je oddělená od databáze, aby šla testovat.
+ * Ověří už načtené kategorie. Od databáze ji oddělujeme, aby šla otestovat.
  *
  * @throws {ActionError} když kategorie neexistuje, nesedí typem, nebo je
  *   nově přiřazená archivovaná.
@@ -59,7 +59,7 @@ export function assertCategoriesUsable(
 
 /**
  * Ověří, že kategorie lze použít, a do konce databázové transakce
- * je zamkne sdíleným zámkem (SELECT … FOR SHARE).
+ * je zamkne sdíleným zámkem (`SELECT … FOR SHARE`).
  *
  * Sdílený zámek si může vzít víc zápisů současně, ale archivace,
  * změna typu i smazání kategorie počkají, až zápis skončí, a pak ho
@@ -81,7 +81,7 @@ export async function requireUsableCategories(
   // Souběžné zápisy zamykají řádky ve stejném pořadí, jinak hrozí uváznutí.
   const categoryIds = [...new Set(uses.map((use) => use.categoryId))].sort();
 
-  // Prisma zámek FOR SHARE nepodporuje, proto SQL; hodnoty jdou jako parametry.
+  // Prisma zámek `FOR SHARE` nepodporuje, proto SQL; hodnoty jdou jako parametry.
   const categories = await tx.$queryRaw<CategoryRecord[]>`
     SELECT "id", "type", "archivedAt" FROM "Category"
     WHERE "walletId" = ${walletId} AND "id" = ANY(${categoryIds})

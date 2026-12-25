@@ -12,6 +12,8 @@ import { getWalletsWithBalances } from "@/features/wallets/queries";
 import { requireUserId } from "@/lib/auth-utils";
 
 /**
+ * Vykreslí rozvržení Profilu.
+ *
  * Profil nepatří k peněžence (adresa `/profil`), ale vypadá jako
  * ostatní stránky, proto má postranní panel naposledy otevřené
  * peněženky. Uživatel bez peněženky má jen horní lištu jako úvod.

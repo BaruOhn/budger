@@ -20,7 +20,6 @@ import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-// Vrátí cílové datum pro klávesnicové ovládání.
 function getKeyTarget(event: KeyboardEvent, focused: string): string | null {
   switch (event.key) {
     case "ArrowLeft":
@@ -53,7 +52,7 @@ const NAV_BUTTON_CLASS_NAME = cn(
 );
 
 /**
- * Kalendář pro výběr data (YYYY-MM-DD) místo nativního výběru, který nejde
+ * Vykreslí kalendář pro výběr data místo nativního výběru, který nejde
  * nastylovat a v každém prohlížeči vypadá jinak.
  *
  * Do mřížky vede jediná zastávka tabulátoru (zaměřený den), šipky
@@ -80,7 +79,6 @@ export default function Calendar({
   clearLabel?: string;
 }) {
   const headingId = useId();
-
   const gridRef = useRef<HTMLTableElement>(null);
 
   // Fokus přesouváme jen po ovládání klávesnicí, ne po kliknutí na šipku.
@@ -91,11 +89,8 @@ export default function Calendar({
   );
 
   const month = startOfMonth(focused);
-
   const weeks = getCalendarWeeks(month);
-
   const canGoBack = !min || addDays(month, -1) >= min;
-
   const canGoForward = !max || addMonths(month, 1) <= max;
 
   useEffect(() => {
@@ -122,9 +117,7 @@ export default function Calendar({
     }
 
     event.preventDefault();
-
     moveFocusRef.current = true;
-
     setFocused(clampDate(target, min, max));
   };
 
@@ -192,11 +185,8 @@ export default function Calendar({
             <tr key={week[0]}>
               {week.map((day) => {
                 const isSelected = day === value;
-
                 const isToday = day === today;
-
                 const isOutsideMonth = !day.startsWith(month.slice(0, 7));
-
                 const isDisabled = !isWithinRange(day, min, max);
 
                 return (
@@ -210,8 +200,10 @@ export default function Calendar({
                       data-date={day}
                       tabIndex={day === focused ? 0 : -1}
                       data-autofocus={day === focused || undefined}
-                      // Den mimo rozsah necháváme zaměřitelný šipkami,
-                      // jen nejde vybrat.
+                      /*
+                       * Den mimo rozsah necháváme zaměřitelný šipkami,
+                       * jen nejde vybrat.
+                       */
                       aria-disabled={isDisabled || undefined}
                       aria-current={isToday ? "date" : undefined}
                       aria-label={formatCalendarDay(day)}

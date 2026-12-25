@@ -91,7 +91,6 @@ export default function WalletMembersSettings({
     }
 
     setPending(true);
-
     let result: Awaited<ReturnType<typeof action>>;
 
     try {
@@ -236,8 +235,8 @@ export default function WalletMembersSettings({
                     </p>
 
                     {/*
-                     * Na mobilu je odznak u jména, protože vpravo bral
-                     * místo e-mailu a ten se lámal.
+                     * Na mobilu je odznak u jména, protože vpravo by bral
+                     * místo e-mailu a ten by se lámal.
                      */}
                     {member.role === "OWNER" && (
                       <RoleBadge role={member.role} className="md:hidden" />

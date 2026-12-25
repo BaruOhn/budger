@@ -13,7 +13,7 @@ import {
 } from "./field-control";
 
 /**
- * Výběr se vzhledem pole – náhrada nativního `<select>`, jehož systémový
+ * Vykreslí výběr se vzhledem pole místo nativního `<select>`, jehož systémový
  * seznam nejde nastylovat.
  */
 export default function SelectField<T extends string>({
@@ -35,7 +35,6 @@ export default function SelectField<T extends string>({
   const fieldProps = useFieldControlProps({});
 
   const labelId = useFieldLabelId();
-
   const selected = options.find((option) => option.value === value);
 
   return (

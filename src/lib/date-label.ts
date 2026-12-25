@@ -1,7 +1,9 @@
 import { dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
 
-// Data formátujeme v UTC, aby se den neposunul podle časového pásma
-// prohlížeče.
+/*
+ * Data formátujeme v UTC, aby se den neposunul podle časového pásma
+ * prohlížeče.
+ */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

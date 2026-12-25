@@ -14,8 +14,10 @@ interface PageActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> 
 
   variant?: "primary" | "secondary";
 
-  // Akce, kterou plovoucí „+“ nenabízí (Upravit); na mobilu zůstane
-  // jako kulatá ikona.
+  /*
+   * Akce, kterou plovoucí „+“ nenabízí (Upravit); na mobilu zůstane
+   * jako kulatá ikona.
+   */
   iconOnlyOnMobile?: boolean;
 }
 

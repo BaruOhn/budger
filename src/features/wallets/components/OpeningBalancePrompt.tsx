@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
@@ -40,7 +40,6 @@ export default function OpeningBalancePrompt({
   // Parametr z adresy odstraníme, aby se okno po obnovení neukázalo znovu.
   const close = () => {
     setIsOpen(false);
-
     const params = new URLSearchParams(searchParams.toString());
     params.delete(IMPORT_CONFIRMED_QUERY_PARAM);
     const query = params.toString();
@@ -53,7 +52,6 @@ export default function OpeningBalancePrompt({
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-
     const parsed = parseSignedAmountInput(bankBalance);
 
     if (parsed === null) {

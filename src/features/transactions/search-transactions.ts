@@ -10,7 +10,6 @@ import type { TransactionGroup, TransactionItem } from "./types";
 // Částka tak, jak ji uživatel nejspíš napíše: „1250“, „1250,5“, „1250,50“.
 function amountVariants(amount: number): string[] {
   const absolute = Math.abs(amount);
-
   const fixed = absolute.toFixed(2).replace(".", ",");
 
   return [String(absolute).replace(".", ","), fixed];

@@ -1,14 +1,9 @@
 import { prisma } from "@/lib/prisma";
 
-/*
- * Prisma používá Node.js runtime.
- */
+// Prisma potřebuje Node.js runtime.
 export const runtime = "nodejs";
 
-/*
- * Health endpoint se musí vyhodnotit
- * při každém požadavku.
- */
+// Stav ověřujeme při každém požadavku, odpověď z mezipaměti by nic neřekla.
 export const dynamic = "force-dynamic";
 
 interface HealthResponse {
@@ -30,11 +25,8 @@ function createHealthResponse(body: HealthResponse, status: number): Response {
 export async function GET(): Promise<Response> {
   try {
     /*
-     * Lehký dotaz ověří skutečné spojení
-     * aplikace s PostgreSQL.
-     *
-     * Nemění žádná data a nezávisí
-     * na existenci konkrétní tabulky.
+     * Lehký dotaz ověří skutečné spojení aplikace s PostgreSQL.
+     * Nemění žádná data a nezávisí na existenci konkrétní tabulky.
      */
     await prisma.$queryRaw`
       SELECT 1
@@ -51,10 +43,8 @@ export async function GET(): Promise<Response> {
       200,
     );
   } catch (error) {
-    /*
-     * Detail chyby zůstane pouze
-     * v serverových logách.
-     */
+    
+    // Detail chyby zůstane pouze v serverových logách.
     console.error("[HEALTH_CHECK_DATABASE]", error);
 
     return createHealthResponse(

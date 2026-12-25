@@ -34,7 +34,7 @@ function parseDateOnly(value: string): DateOnlyParts | null {
   const day = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
 
-  // Neexistující den (31. 2.) by Date tiše posunul do dalšího měsíce.
+  // Neexistující den (31. 2.) by `Date` tiše posunul do dalšího měsíce.
   const isValid =
     date.getUTCFullYear() === year &&
     date.getUTCMonth() === month - 1 &&

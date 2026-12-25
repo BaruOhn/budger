@@ -5,7 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
@@ -46,7 +46,6 @@ export default function ProfileForm({
    */
   const [savedEmail, setSavedEmail] = useState(initialData.email);
   const isEmailChanged = normalizeEmail(form.email) !== savedEmail;
-
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<Feedback>(null);
 
@@ -60,7 +59,6 @@ export default function ProfileForm({
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     const firstName = form.firstName.trim();
     const lastName = form.lastName.trim();
     const email = normalizeEmail(form.email);

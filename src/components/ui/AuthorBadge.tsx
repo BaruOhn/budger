@@ -4,7 +4,7 @@ import UserAvatar from "@/components/ui/UserAvatar";
 import type { RecordAuthor } from "@/lib/record-author";
 
 /**
- * Ikona záznamu s mini avatarem autora v pravém dolním rohu. Bez autora
+ * Vykreslí ikonu záznamu s mini avatarem autora v pravém dolním rohu. Bez autora
  * (nesdílená peněženka, smazaný účet) vrátí jen ikonu.
  */
 export default function AuthorBadge({
@@ -29,7 +29,7 @@ export default function AuthorBadge({
       {children}
 
       {/* Obrys v barvě řádku oddělí avatar od ikony. */}
-      <span className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-surface transition-[box-shadow] group-hover:ring-surface-hover">
+      <span className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-surface transition-shadow group-hover:ring-surface-hover">
         <UserAvatar
           size="xs"
           decorative

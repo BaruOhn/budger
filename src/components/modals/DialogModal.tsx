@@ -9,7 +9,7 @@ import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 /**
- * Malé okno s nadpisem, sdělením a tlačítky – základ upozornění
+ * Vykreslí malé okno s nadpisem, sdělením a tlačítky – základ upozornění
  * a potvrzení (`SystemDialog`, `ConfirmationModal`).
  */
 export default function DialogModal({

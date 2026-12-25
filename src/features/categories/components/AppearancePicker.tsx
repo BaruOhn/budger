@@ -1,7 +1,7 @@
 "use client";
 
 import ColorPicker from "@/components/ui/ColorPicker";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import PickerTile from "@/components/ui/form/PickerTile";
 import { getColorName } from "@/lib/color-names";
 import { displayColor } from "@/lib/display-color";

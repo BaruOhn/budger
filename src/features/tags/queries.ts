@@ -28,7 +28,7 @@ export async function getTagsPageData(walletId: string): Promise<TagsPageData> {
       name: record.name,
       color: record.color,
       archived: record.archivedAt !== null,
-      // Rozpracované importy nepočítáme, při smazání se štítek z nich odebere.
+      // Rozpracované importy nepočítáme, při smazání štítek z nich odebereme.
       usage: {
         transactions: record._count.transactions,
         total: record._count.transactions,

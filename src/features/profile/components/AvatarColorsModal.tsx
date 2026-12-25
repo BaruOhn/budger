@@ -24,7 +24,7 @@ const sameColors = (first: AvatarColors | null, second: AvatarColors | null) =>
  * Vykreslí okno pro výběr barev avatara z hotových kombinací pozadí
  * a písma. Nabízíme jen kombinace, které jsou čitelné.
  *
- * Okno se vykresluje jen otevřené, výběr tak začíná uloženými barvami.
+ * Okno vykreslujeme jen otevřené, výběr tak začíná uloženými barvami.
  * Náhled se mění hned, uložíme až tlačítkem.
  */
 export default function AvatarColorsModal({
@@ -42,9 +42,7 @@ export default function AvatarColorsModal({
 }) {
   const [draft, setDraft] = useState(savedColors);
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
-
   const isDirty = !sameColors(draft, savedColors);
 
   const change = (colors: AvatarColors | null) => {

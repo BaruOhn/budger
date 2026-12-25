@@ -7,7 +7,7 @@ import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
@@ -63,7 +63,6 @@ export default function CategoryModal({
   const formId = useId();
   const subView = useSubView<AppearanceView>();
   const isEditing = category !== null && category !== undefined;
-
   const typeIsLocked = isEditing && category.usage.total > 0;
 
   const [type, setType] = useState<TransactionType>(

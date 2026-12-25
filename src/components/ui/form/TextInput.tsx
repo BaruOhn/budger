@@ -10,7 +10,7 @@ import {
 } from "./field-control";
 
 /**
- * Jednořádkové pole. Prvek je sám celou šedou plochou, aby kliknutí
+ * Vykreslí jednořádkové pole. Prvek je sám celou šedou plochou, aby kliknutí
  * kamkoli do ní fungovalo bez JavaScriptu.
  */
 export default function TextInput({

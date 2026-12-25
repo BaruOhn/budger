@@ -7,12 +7,9 @@ import type {
 } from "./types";
 
 /*
- * Filtrování transakcí na stránce Transakce.
- *
- * Pravidla kombinace:
- * - uvnitř jedné skupiny platí „nebo“ (Jídlo nebo Doprava),
- * - mezi skupinami platí „a zároveň“ (kategorie a zároveň štítek),
- * - prázdná skupina nefiltruje nic.
+ * Výběry uvnitř jedné skupiny spojujeme přes „nebo“ (Jídlo nebo Doprava),
+ * mezi skupinami přes „a zároveň“ (kategorie a zároveň štítek). Prázdná
+ * skupina nefiltruje nic.
  */
 
 /*
@@ -23,7 +20,7 @@ export type ChartType = TransactionType | "savings";
 
 export interface TransactionFilters {
   categoryIds: string[];
-  // Vklady a výběry kategorii nemají, v grafu Spoření se vybírají cíle.
+  // Vklady a výběry kategorii nemají, v grafu Spoření vybíráme cíle.
   goalIds: string[];
   tagIds: string[];
   // Podle toho, kdo transakci přidal; pozdější úpravy na tom nic nemění.
@@ -56,7 +53,7 @@ export function matchesFilters(
 ): boolean {
   /*
    * Kategorie a cíle jsou jedna skupina („Jídlo nebo Doprava“, „Auto
-   * nebo Dovolená“); vybírají se vždy jen v grafu jednoho typu.
+   * nebo Dovolená“); uživatel je vybírá vždy jen v grafu jednoho typu.
    */
   const hasSelection =
     filters.categoryIds.length > 0 || filters.goalIds.length > 0;
@@ -107,7 +104,7 @@ export interface CategoryTotal {
 }
 
 /**
- * Součty podle kategorií pro jeden typ transakcí, od největšího.
+ * Sečte transakce jednoho typu podle kategorií, od největší částky.
  */
 export function totalsByCategory(
   items: TransactionItem[],
@@ -121,7 +118,6 @@ export function totalsByCategory(
     }
 
     const amount = Math.abs(item.rawAmount);
-
     const existing = totals.get(item.categoryId);
 
     if (existing) {
@@ -145,13 +141,13 @@ export interface GoalTotal {
   goalName: string;
   goalColor: string;
 
-  // Vloženo minus vybráno (záporné, když se víc vybralo).
+  // Vloženo minus vybráno (záporné, když uživatel víc vybral).
   net: number;
 }
 
 /**
- * Čistý pohyb podle cílů spoření (vklady minus výběry), od největšího
- * v absolutní hodnotě – graf typu Spoření.
+ * Sečte čistý pohyb podle cílů spoření (vklady minus výběry) pro graf
+ * Spoření, od největšího v absolutní hodnotě.
  */
 export function totalsByGoal(items: TransactionItem[]): GoalTotal[] {
   const totals = new Map<string, GoalTotal>();

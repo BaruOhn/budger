@@ -33,14 +33,14 @@ export function TransactionSearchProvider({
   );
 }
 
-/** Text hledání; mimo poskytovatele prázdný (nic se nefiltruje). */
+/** Vrátí text hledání; mimo poskytovatele prázdný, takže nic nefiltruje. */
 export function useTransactionSearch(): TransactionSearchContextValue {
   return (
     useContext(TransactionSearchContext) ?? { query: "", setQuery: () => {} }
   );
 }
 
-/** Pole Hledat vedle záložek; křížek hledání smaže. */
+/** Vykreslí pole Hledat vedle záložek stránky Transakce. */
 export function TransactionSearchField({ className }: { className?: string }) {
   const { query, setQuery } = useTransactionSearch();
 

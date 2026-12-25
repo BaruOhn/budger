@@ -38,7 +38,6 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
   }
 
   const canvas = document.createElement("canvas");
-
   canvas.setAttribute("aria-hidden", "true");
 
   Object.assign(canvas.style, {
@@ -60,11 +59,9 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
   const scale = window.devicePixelRatio || 1;
   const width = window.innerWidth;
   const height = window.innerHeight;
-
   canvas.width = width * scale;
   canvas.height = height * scale;
   context.scale(scale, scale);
-
   document.body.appendChild(canvas);
 
   const particles: Particle[] = Array.from(
@@ -89,9 +86,7 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
 
   const frame = (now: number) => {
     const elapsed = now - start;
-
     context.clearRect(0, 0, width, height);
-
     context.globalAlpha = Math.min(1, (DURATION_MS - elapsed) / FADE_MS);
 
     for (const particle of particles) {
@@ -100,7 +95,6 @@ export function launchConfetti(colors: readonly string[] = DEFAULT_COLORS) {
       particle.x += particle.vx;
       particle.y += particle.vy;
       particle.rotation += particle.spin;
-
       context.save();
       context.translate(particle.x, particle.y);
       context.rotate(particle.rotation);

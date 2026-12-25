@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
@@ -30,15 +30,12 @@ export default function ResetPasswordForm({
 }) {
   const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
   const router = useRouter();
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setIsLoading(true);
     setMessage(null);
-
     const formData = new FormData(event.currentTarget);
 
     try {

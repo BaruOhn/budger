@@ -29,7 +29,7 @@ function revalidateTransactionViews(
   revalidatePath(`/${walletId}/transakce`);
   revalidatePath(`/${walletId}/rozpocty`);
 
-  // Transakce mohla být vkladem nebo výběrem; „layout“ obnoví i detaily cílů.
+  // Transakce mohla být vkladem nebo výběrem; `layout` obnoví i detaily cílů.
   revalidatePath(`/${walletId}/sporeni`, "layout");
 
   for (const budgetId of budgetIds) {
@@ -235,7 +235,7 @@ export async function loadAddTransactionFormOptions(walletId: string) {
  * Načte součty vybraných kategorií po měsících pro graf na stránce
  * Transakce.
  *
- * Načítají se až po výběru, protože závisí na vybraných kategoriích
+ * Načítáme je až po výběru, protože závisí na vybraných kategoriích
  * a štítcích.
  *
  * @throws {ActionError} když výběr není platný.

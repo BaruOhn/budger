@@ -4,7 +4,7 @@
  * Kódy: https://www.prisma.io/docs/orm/reference/error-reference
  */
 
-/** Zjistí, zda má chyba Prismy daný kód */
+/** Zjistí, zda má chyba Prismy daný kód. */
 export function hasPrismaErrorCode(error: unknown, code: string): boolean {
   return (
     typeof error === "object" &&

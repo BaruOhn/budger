@@ -8,7 +8,7 @@ import type {
   TransactionType,
 } from "@/lib/transaction-type";
 
-// Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
+// Typ je společný pro celou aplikaci, modul ho jen znovu exportuje.
 export type { TransactionType };
 
 export interface SaveTransactionInput {
@@ -54,7 +54,7 @@ export interface CategorizedTransactionItem extends TransactionItemBase {
   savingsGoalName: null;
 }
 
-// Vklad do cíle spoření nebo výběr z něj – bez kategorie, upravuje se v okně pohybu spoření (i z Transakcí).
+// Vklad nebo výběr nemá kategorii, upravujeme ho v okně pohybu spoření (i z Transakcí).
 export interface SavingsMovementItem extends TransactionItemBase {
   type: SavingsMovementType;
   categoryId: null;

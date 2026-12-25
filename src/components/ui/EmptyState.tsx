@@ -24,7 +24,7 @@ interface EmptyStateProps {
 }
 
 /**
- * Prázdný stav na místě seznamu nebo v kartě. Celostránkový s jezevcem
+ * Vykreslí prázdný stav na místě seznamu nebo v kartě. Celostránkový s jezevcem
  * je `BudgerEmptyState`.
  */
 export default function EmptyState({

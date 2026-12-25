@@ -51,7 +51,7 @@ export function parseEmail(value: FormDataEntryValue | null): string {
 /**
  * Ověří nové heslo při registraci, obnově a změně hesla.
  *
- * Při přihlášení se nepoužívá, aby se mohli přihlásit i uživatelé se
+ * Při přihlášení ho nepoužíváme, aby se mohli přihlásit i uživatelé se
  * starším, kratším heslem.
  *
  * @throws {ActionError} Když je heslo krátké nebo delší než 72 bajtů.

@@ -43,9 +43,9 @@ const ICON_MAP: Record<FloatingActionItem["icon"], LucideIcon> = {
 };
 
 /**
- * Plovoucí tlačítko pro mobilní zobrazení, které se zobrazuje nad spodní lištou.
- * Na klik se rozbalí nabídka akcí, pokud jich je více. Pokud je jen jedna,
- * tlačítko ji rovnou spustí.
+ * Vykreslí plovoucí tlačítko nad spodní lištou na mobilu.
+ *
+ * Víc akcí rozbalí do nabídky, jedinou spustí rovnou.
  */
 export default function FloatingActionButton({
   actions = [],
@@ -53,10 +53,8 @@ export default function FloatingActionButton({
   className,
 }: FloatingActionButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
-
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-
   const mobileMenu = useMobileMenu();
 
   useEffect(() => {

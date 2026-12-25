@@ -54,7 +54,7 @@ function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
   return url.toString();
 }
 
-// HTML e-mail pro obnovu hesla. Vzhled je jednoduchý, aby se zobrazil i v poštovních klientech, které neumí CSS.
+// Vzhled e-mailu je jednoduchý, aby se zobrazil i v poštovních klientech bez CSS.
 function buildPasswordResetHtml(resetLink: string): string {
   const colors = THEME_COLORS.light;
 

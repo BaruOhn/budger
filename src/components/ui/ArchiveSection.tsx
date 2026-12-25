@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Sbalitelná sekce archivovaných položek pod seznamem (kategorie, štítky).
+ * Vykreslí sbalitelnou sekci archivovaných položek pod seznamem (kategorie,
+ * štítky).
  *
  */
 export default function ArchiveSection({

@@ -40,8 +40,10 @@ export const RATE_LIMITS = {
   // Současné heslo ověřuje profil; bez limitu by šlo heslo hádat zevnitř účtu.
   passwordCheckPerUser: { limit: 10, windowSeconds: 15 * 60 },
 
-  // Vytváření pozvánek plní databázi. U přijímání je limit pojistkou proti
-  // zkoušení klíčů, i když je klíč náhodný.
+  /*
+   * Vytváření pozvánek plní databázi. U přijímání je limit pojistkou proti
+   * zkoušení klíčů, i když je klíč náhodný.
+   */
   walletInvitePerUser: { limit: 20, windowSeconds: 60 * 60 },
   walletInviteAcceptPerUser: { limit: 20, windowSeconds: 15 * 60 },
 
@@ -65,14 +67,13 @@ const MAX_COUNTERS = 50_000;
 const CLEANUP_INTERVAL_MS = 60_000;
 
 /**
- * Počítadlo s pevným oknem: první pokus okno otevře, další se v něm
- * sčítají a po jeho vypršení se začíná od nuly.
+ * Počítadlo s pevným oknem: první pokus okno otevře, další v něm sčítáme
+ * a po jeho vypršení začínáme od nuly.
  *
  * Čas předáváme zvenku, aby testy nemusely čekat.
  */
 export class RateLimiter {
   private readonly counters = new Map<string, Counter>();
-
   private lastCleanupAt = 0;
 
   constructor(private readonly now: () => number = Date.now) {}
@@ -85,13 +86,11 @@ export class RateLimiter {
    */
   consume(key: string, rule: RateLimitRule): RateLimitResult {
     const now = this.now();
-
     this.cleanup(now);
-
     const counter = this.counters.get(key);
 
     if (!counter || counter.resetAt <= now) {
-      // Map drží pořadí vložení; nové vložení posune klíč mezi nejnovější.
+      // `Map` drží pořadí vložení; nové vložení posune klíč mezi nejnovější.
       this.counters.delete(key);
 
       this.counters.set(key, {
@@ -145,8 +144,10 @@ export class RateLimiter {
   }
 }
 
-// Vývojový server modul po každé změně načte znovu; bez uložení do
-// globalThis by se počítadla pokaždé vynulovala.
+/*
+ * Vývojový server modul po každé změně načte znovu; bez uložení do
+ * `globalThis` by se počítadla pokaždé vynulovala.
+ */
 const globalForRateLimiter = globalThis as unknown as {
   rateLimiter?: RateLimiter;
 };
@@ -195,7 +196,7 @@ function formatWait(seconds: number): string {
 }
 
 /**
- * Vrátí IP adresu klienta z hlavičky X-Forwarded-For.
+ * Vrátí IP adresu klienta z hlavičky `X-Forwarded-For`.
  *
  * Bereme poslední položku, protože reverzní proxy připisuje adresu klienta
  * na konec a jen tu klient nemůže podvrhnout. Bez proxy může klient poslat

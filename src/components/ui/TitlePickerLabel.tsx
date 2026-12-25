@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 /**
- * Obsah tlačítka, kterým je celý nadpis stránky („Rozpočty na
+ * Vykreslí obsah tlačítka, kterým je celý nadpis stránky („Rozpočty na
  * prosinec 2025“).
  *
  */

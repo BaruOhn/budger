@@ -7,8 +7,6 @@ import { useDialog } from "@/components/modals/DialogProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import TipSourcesAttribution from "@/features/tips/components/TipSourcesAttribution";
 
-// Akce účtu sdílené uživatelským menu v sidebaru a menu na mobilu.
-
 // Jedna položka menu přepíná dokola Systém → Světlý → Tmavý.
 const THEME_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "system", label: "Systém", icon: Monitor },

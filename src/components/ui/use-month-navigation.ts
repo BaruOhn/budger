@@ -36,7 +36,7 @@ function createUrlSearchParams(
  * Přepíná zobrazený měsíc přes `?month=` a ostatní parametry stránky
  * zachová.
  *
- * `month` je měsíc, na který se právě přechází (`useOptimistic`), aby
+ * `month` je měsíc, na který právě přecházíme (`useOptimistic`), aby
  * se ukázal hned a dvě rychlá kliknutí posunula o dva měsíce.
  */
 export function useMonthNavigation(
@@ -45,9 +45,7 @@ export function useMonthNavigation(
 ) {
   const router = useRouter();
   const pathname = usePathname();
-
   const [isPending, startTransition] = useTransition();
-
   const [month, setOptimisticMonth] = useOptimistic(value);
 
   const navigateToMonth = (target: MonthKey) => {
@@ -56,9 +54,7 @@ export function useMonthNavigation(
     }
 
     const params = createUrlSearchParams(searchParams);
-
     params.set(HISTORY_MONTH_QUERY_PARAM, target);
-
     const queryString = params.toString();
 
     const href = queryString ? `${pathname}?${queryString}` : pathname;

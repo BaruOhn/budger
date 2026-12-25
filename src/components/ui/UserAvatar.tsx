@@ -23,7 +23,7 @@ function getInitials(name: string | null, email: string | null): string {
   return initials.toLocaleUpperCase("cs-CZ");
 }
 
-/** Avatar uživatele s iniciálami. */
+/** Vykreslí avatar uživatele s iniciálami. */
 export default function UserAvatar({
   name,
   email,

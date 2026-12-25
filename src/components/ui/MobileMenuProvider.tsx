@@ -34,7 +34,6 @@ export function MobileMenuProvider({ children }: { children: ReactNode }) {
    * stránku (i po přepnutí peněženky) se tak menu zavře samo, bez efektu.
    */
   const [openedOn, setOpenedOn] = useState<string | null>(null);
-
   const open = useCallback(() => setOpenedOn(pathname), [pathname]);
 
   // Stabilní funkce, aby se efekty v menu (Escape) nespouštěly znovu.

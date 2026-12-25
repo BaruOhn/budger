@@ -6,7 +6,7 @@ import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 /**
- * Celostránkový prázdný stav s jezevcem (prázdná stránka, chyby). Menší
+ * Vykreslí celostránkový prázdný stav s jezevcem (prázdná stránka, chyby). Menší
  * na místě seznamu je `EmptyState`.
  */
 export default function BudgerEmptyState({
@@ -32,16 +32,20 @@ export default function BudgerEmptyState({
         "flex flex-col items-center justify-center text-center",
         // Na střed vůči nadpisu stránky, který má odsazení vpravo.
         withPageGutter && PAGE_GUTTER_RIGHT,
-        // Stránku bez záložek odsadíme o jejich výšku, aby byl jezevec
-        // na všech stránkách ve stejné výšce.
+        /*
+         * Stránku bez záložek odsadíme o jejich výšku, aby byl jezevec
+         * na všech stránkách ve stejné výšce.
+         */
         "[[data-app-main]:not(:has([data-page-tabs]))_&]:mt-16",
       )}
     >
       <div
         className={cn(
           "relative mb-6 flex items-center justify-center",
-          // Velikost podle výšky okna, aby se prázdný stav vešel bez
-          // posouvání i v Safari s lištou.
+          /*
+           * Velikost podle výšky okna, aby se prázdný stav vešel bez
+           * posouvání i v Safari s lištou.
+           */
           "size-[max(8rem,min(20rem,calc(100dvh-30rem)))]",
           "sm:size-[max(8rem,min(24rem,calc(100dvh-27rem)))]",
           "md:size-[max(8rem,min(28rem,calc(100dvh-27rem)))]",

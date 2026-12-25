@@ -36,7 +36,7 @@ export default function TagRow({
           className={cn(
             ITEM_STRETCHED_CLASS,
             TEXT.item,
-            "block max-w-full break-words text-left",
+            "block max-w-full wrap-break-word text-left",
             tag.archived ? "text-foreground-muted" : "text-foreground",
           )}
         >
@@ -44,7 +44,10 @@ export default function TagRow({
         </button>
 
         <p
-          className={cn(TEXT.text, "mt-0.5 break-words text-foreground-muted")}
+          className={cn(
+            TEXT.text,
+            "mt-0.5 wrap-break-word text-foreground-muted",
+          )}
         >
           {describeTagUsage(tag.usage)}
         </p>

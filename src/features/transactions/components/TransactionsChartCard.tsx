@@ -108,17 +108,11 @@ const EMPTY_DESCRIPTION: Record<ChartType, string> = {
 };
 
 /**
- * Vykreslí graf, který zároveň slouží jako filtr seznamu transakcí.
+ * Vykreslí graf, který zároveň filtruje seznam transakcí: výseč, položka
+ * legendy, štítek nebo člen zúží seznam (pravidla v `filter-transactions.ts`).
  *
- * - Přepínač Výdaje / Příjmy / Spoření mění jen graf: u výdajů
- *   a příjmů je podle kategorií, u spoření podle cílů. Seznam ukazuje
- *   celý měsíc, dokud uživatel nevybere kategorii, cíl nebo štítek.
- * - Kliknutí na výseč nebo položku legendy zobrazí jen transakce
- *   dané kategorie či cíle (další kliknutí přidá/odebere další).
- * - Štítky pod legendou (s kategoriemi souvisí) zúží graf i seznam.
- *   Kategorie a štítky se kombinují přes „a zároveň“.
- * - Při výběru kategorie se pod grafem ukáže její útrata po měsících.
- * - Členové sdílené peněženky jsou samostatný filtr pod čarou.
+ * Přepínač Výdaje / Příjmy / Spoření mění jen graf, aby seznam ukazoval
+ * celý měsíc, dokud uživatel nic nevybere.
  */
 export default function TransactionsChartCard({
   walletId,

@@ -6,7 +6,7 @@ import { Link2, QrCode } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
@@ -29,7 +29,6 @@ export default function JoinSharedWalletModal({
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     const path = parseInviteLink(link);
 
     if (!path) {

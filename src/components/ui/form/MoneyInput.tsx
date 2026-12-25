@@ -13,7 +13,7 @@ import {
 } from "./field-control";
 
 /**
- * Velké pole částky v korunách.
+ * Vykreslí velké pole částky v korunách.
  *
  * Plocha je `<label>`, takže kliknutí kamkoli, i na „Kč“, zaměří pole.
  * Pole je jen tak široké jako jeho obsah, aby se „−“ u výdaje drželo
@@ -33,7 +33,6 @@ export default function MoneyInput({
   negative?: boolean;
 }) {
   const fieldProps = useFieldControlProps(props);
-
   const labelId = useFieldLabelId();
 
   const characters = Math.max(

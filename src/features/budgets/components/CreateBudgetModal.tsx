@@ -26,7 +26,7 @@ import type { MonthKey } from "@/lib/month-period";
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";

@@ -16,7 +16,7 @@ export interface TagRecord {
 }
 
 /**
- * Ověří už načtené štítky. Je oddělená od databáze, aby šla testovat.
+ * Ověří už načtené štítky. Od databáze ji oddělujeme, aby šla otestovat.
  *
  * @throws {ActionError} když štítek neexistuje nebo je nově přiřazený
  *   archivovaný.
@@ -65,7 +65,7 @@ export async function requireUsableTags(
   // Souběžné zápisy zamykají řádky ve stejném pořadí, jinak hrozí uváznutí.
   const uniqueTagIds = [...new Set(tagIds)].sort();
 
-  // Prisma zámek FOR SHARE nepodporuje, proto SQL; hodnoty jdou jako parametry.
+  // Prisma zámek `FOR SHARE` nepodporuje, proto SQL; hodnoty jdou jako parametry.
   const tags = await tx.$queryRaw<TagRecord[]>`
     SELECT "id", "archivedAt" FROM "Tag"
     WHERE "walletId" = ${walletId} AND "id" = ANY(${uniqueTagIds})

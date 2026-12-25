@@ -48,9 +48,7 @@ const GAP_BELOW = "mb-6 [.gap-6>&]:mb-0";
 
 const NO_GAP = "mb-0 [.gap-6>&]:-mb-6";
 
-/*
- * Na mobilu se přesunou dlouhé nadpisy na vlastní řádek pod tlačítka, aby se vešly.
- */
+// Delší nadpis na mobilu přesuneme na vlastní řádek pod tlačítka, aby se vešel.
 const LONG_TITLE_LENGTH = 24;
 
 /*
@@ -111,7 +109,6 @@ export default function PageHeader({
 
   return (
     <>
-      {/* Rám */}
       <header
         className={cn(
           "sticky -top-5 bg-surface md:-top-8",
@@ -124,15 +121,16 @@ export default function PageHeader({
           "-ml-4 -mt-5 w-[calc(100%+1rem)]",
           "md:-ml-6 md:-mt-8 md:w-[calc(100cqw+1.5rem)]",
           "lg:-ml-8 lg:w-[calc(100cqw+2rem)]",
-          // Pravý roh jen na mobilu; od tabletu je rám „L“ a plátno vpravo
-          // navazuje na kraj okna.
+          /*
+           * Pravý roh jen na mobilu; od tabletu je rám „L“ a plátno vpravo
+           * navazuje na kraj okna.
+           */
           coverOnScroll
             ? NO_GAP
             : [CORNER_LEFT, CORNER_RIGHT, "md:before:hidden", GAP_BELOW],
           className,
         )}
       >
-        {/* Řádek hlavičky */}
         <div
           className={cn(
             isLongTitle && "max-md:flex-wrap",
@@ -147,7 +145,6 @@ export default function PageHeader({
         >
           {back && <BackLink {...back} />}
 
-          {/* Nadpis */}
           <div
             className={cn(
               "flex min-h-10 min-w-0 flex-1 items-center gap-3 md:min-h-12",
@@ -169,7 +166,6 @@ export default function PageHeader({
             {titleAddon}
           </div>
 
-          {/* Akce */}
           {rightContent && (
             <div
               className={cn(

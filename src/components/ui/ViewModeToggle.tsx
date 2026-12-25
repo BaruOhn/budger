@@ -19,7 +19,7 @@ const VIEW_OPTIONS: readonly SegmentedOption<ViewMode>[] = [
   },
 ];
 
-/** Přepínač Seznam / Mřížka u kategorií a štítků. */
+/** Vykreslí přepínač Seznam / Mřížka u kategorií a štítků. */
 export default function ViewModeToggle({
   value,
   onChange,

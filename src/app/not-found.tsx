@@ -5,7 +5,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import FinanceTexture from "@/components/ui/FinanceTexture";
 
 /**
- * Zobrazí se pro adresu, která v aplikaci neexistuje.
+ * Vykreslí stránku pro adresu, která v aplikaci neexistuje.
  */
 export default function NotFound() {
   return (

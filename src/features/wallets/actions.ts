@@ -168,7 +168,6 @@ export async function setOpeningBalanceFromBankBalance(
     }
 
     const id = parseWalletId(walletId);
-
     await requireWalletOwner(id);
 
     const totals = await prisma.transaction.groupBy({
@@ -191,7 +190,7 @@ export async function setOpeningBalanceFromBankBalance(
       transactionsBalance,
     );
 
-    // Výsledek se musí vejít do sloupce Decimal(12,2).
+    // Výsledek se musí vejít do sloupce `Decimal(12,2)`.
     if (!isSignedMoneyAmount(openingBalance)) {
       throw new ActionError(
         "Počáteční zůstatek by vyšel mimo povolený rozsah.",
@@ -217,7 +216,6 @@ export async function deleteWallet(walletId: string) {
   return runAction(async () => {
     const userId = await requireUserId();
     const id = parseWalletId(walletId);
-
     await requireWalletOwner(id);
 
     const wallet = { id, ...ownedBy(userId) };

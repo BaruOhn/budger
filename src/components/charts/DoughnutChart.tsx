@@ -63,7 +63,7 @@ const growNewArcsPlugin: Plugin<"doughnut"> = {
   },
 };
 
-/** Prstencový graf podílů (výdaje podle kategorií, štítků). */
+/** Vykreslí prstencový graf podílů (výdaje podle kategorií, štítků). */
 export default function DoughnutChart({
   ariaLabel,
   segments,

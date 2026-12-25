@@ -1,7 +1,9 @@
 import rawDefaultColors from "@/config/default-colors.json";
 
-// Paleta v JSON má jen technické identifikátory, české názvy proto
-// doplňujeme zde (pro popisky v rozhraní a čtečky obrazovky).
+/*
+ * Paleta v JSON má jen technické identifikátory, české názvy proto
+ * doplňujeme zde (pro popisky v rozhraní a čtečky obrazovky).
+ */
 const COLOR_NAMES_BY_ID: Record<string, string> = {
   violet: "Fialová",
   lavender: "Levandulová",

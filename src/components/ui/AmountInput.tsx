@@ -16,7 +16,7 @@ interface AmountInputProps extends Omit<
 }
 
 /**
- * Textové pole pro částku (přijme desetinnou čárku i tečku). Velikost
+ * Vykreslí textové pole pro částku (přijme desetinnou čárku i tečku). Velikost
  * písma určuje volající přes `className`.
  */
 export default function AmountInput({

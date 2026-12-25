@@ -20,7 +20,7 @@ export interface SegmentedOption<T extends string> {
 }
 
 /**
- * Přepínač mezi několika volbami (Výdaj / Příjem, 6 / 12 měsíců).
+ * Vykreslí přepínač mezi několika volbami (Výdaj / Příjem, 6 / 12 měsíců).
  *
  * @param fullWidth Rozdělí šířku rovným dílem (formuláře v oknech).
  */
@@ -59,7 +59,6 @@ export default function SegmentedControl<T extends string>({
     >
       {options.map((option) => {
         const isActive = option.value === value;
-
         const isDisabled = disabled || option.disabled;
 
         return (

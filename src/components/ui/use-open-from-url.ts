@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { useDialog } from "@/components/modals/DialogProvider";
 import { EDIT_QUERY_PARAM } from "@/lib/edit-link";
 
-/** Otevře okno úpravy záznamu podle `?upravit=<id>` v adrese */
+/** Otevře okno úpravy záznamu podle `?upravit=<id>` v adrese. */
 export function useOpenFromUrl<TItem extends { id: string }>(
   items: readonly TItem[],
   open: (item: TItem) => void,
@@ -28,7 +28,6 @@ export function useOpenFromUrl<TItem extends { id: string }>(
     }
 
     handledRef.current = true;
-
     const url = new URL(window.location.href);
     const id = url.searchParams.get(EDIT_QUERY_PARAM);
 

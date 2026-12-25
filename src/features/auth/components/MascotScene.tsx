@@ -1,16 +1,12 @@
 import Image from "next/image";
 
 /**
- * Vykreslí Budgera vykukujícího zpoza nadpisu úvodní stránky: rovně nad
- * jeho středem, spodní okraj výřezu sedí na horní hraně nadpisu.
+ * Vykreslí Budgera vykukujícího zpoza nadpisu úvodní stránky.
  *
- * Vidět je jen horní část obrázku (hlava a mávající tlapka); výřez
- * (`overflow-hidden`) ořízne tělo a spodní okraj se jemně ztrácí
- * (maska), aby nebyl vidět ostrý řez.
- *
- * Pohyb má tři vrstvy, aby se animace nepřepisovaly: plynulé vysunutí
- * zpoza textu (až po nadpisu, popisu a tlačítkách) → občasné jemné
- * zhoupnutí → malé nadskočení při najetí myší. Při „omezit pohyb“ stojí.
+ * Výřez ukáže jen hlavu a tlapku, maska rozmaže jeho spodní okraj, aby
+ * nebyl vidět ostrý řez. Vysunutí, občasné zhoupnutí a nadskočení po
+ * najetí myší jsou na třech vrstvách, aby se animace nepřepisovaly.
+ * Při omezení pohybu v systému Budger stojí.
  */
 export default function MascotScene() {
   return (

@@ -1,4 +1,5 @@
 import { roundMoneyAmount } from "@/lib/amount";
+import { compareCzech } from "@/lib/czech-sort";
 import type { MonthKey } from "@/lib/month-period";
 import { isTransactionType } from "@/lib/transaction-type";
 
@@ -56,8 +57,10 @@ function parseIdList(value: unknown): string[] | null {
 }
 
 /**
- * Ověří vstup server action – přichází z prohlížeče, takže mu
- * nelze věřit ani typově. Vrací null, když je neplatný.
+ * Ověří vstup server action; přichází z prohlížeče, takže mu nevěříme
+ * ani typově.
+ *
+ * @returns `null`, když vstup není platný.
  */
 export function parseCategoryTrendInput(
   input: unknown,
@@ -93,7 +96,7 @@ export function parseCategoryTrendInput(
 }
 
 /**
- * Z řádků (měsíc, kategorie, součet) sestaví řady pro skládaný
+ * Sestaví z řádků (měsíc, kategorie, součet) řady pro skládaný
  * sloupcový graf. Měsíc bez útraty má nulu, aby v grafu nechyběl.
  * Kategorie s největší útratou je první (dole ve sloupci).
  */
@@ -122,8 +125,7 @@ export function buildCategoryTrend(
     months: [...monthKeys],
     series: series.sort(
       (a, b) =>
-        sumOf(b.amounts) - sumOf(a.amounts) ||
-        a.name.localeCompare(b.name, "cs"),
+        sumOf(b.amounts) - sumOf(a.amounts) || compareCzech(a.name, b.name),
     ),
   };
 }

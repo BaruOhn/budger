@@ -3,7 +3,7 @@ import { addsToWallet, parseTransactionKind } from "@/lib/transaction-type";
 
 export interface WalletTypeTotal {
   walletId: string;
-  // "income", "expense", "deposit" nebo "withdrawal".
+  // `income`, `expense`, `deposit` nebo `withdrawal`.
   type: string;
   amount: number;
 }

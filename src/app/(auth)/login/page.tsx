@@ -26,13 +26,10 @@ export default function LoginPage({
    * zahodíme, aby přihlašovací stránka nepřesměrovala na cizí web.
    */
   const returnPath = parseReturnPath(use(searchParams)[RETURN_PATH_PARAM]);
-
   const [authMode, setAuthMode] = useState<AuthMode>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
   const router = useRouter();
-
   const isLogin = authMode === "login";
 
   const openAuth = (mode: Exclude<AuthMode, null>) => {
@@ -59,7 +56,6 @@ export default function LoginPage({
 
     setIsLoading(true);
     setError(null);
-
     const formData = new FormData(event.currentTarget);
 
     try {

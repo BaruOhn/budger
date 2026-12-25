@@ -16,9 +16,9 @@ import { getDefaultColor } from "@/lib/default-colors";
 import { cn } from "@/lib/utils";
 
 /*
- * Textura z ikonek financí v barvách palety. Ikony tvoří jednu dlaždici
- * SVG `<pattern>`, kterou prohlížeč opakuje, takže v DOM je jen pár
- * desítek prvků bez ohledu na velikost obrazovky. Ikony jsou z Lucide.
+ * Ikony skládáme do jedné dlaždice SVG `<pattern>`, kterou prohlížeč
+ * opakuje, takže v DOM je jen pár desítek prvků bez ohledu na velikost
+ * obrazovky.
  */
 
 const TILE_WIDTH = 264;

@@ -7,8 +7,10 @@ if (!databaseUrl) {
   throw new Error("Chybí proměnná prostředí DATABASE_URL.");
 }
 
-// Vývojový server modul po každé změně načte znovu; bez uložení do
-// globalThis by každé načtení otevřelo nová spojení s databází.
+/*
+ * Vývojový server modul po každé změně načte znovu; bez uložení do
+ * `globalThis` by každé načtení otevřelo nová spojení s databází.
+ */
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };

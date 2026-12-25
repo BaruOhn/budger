@@ -11,8 +11,10 @@ import { formatMonthName } from "@/lib/month-format";
 
 const HISTORY_MONTH_COUNT = 12;
 
-// Spodní mez proti nesmyslným adresám (?month=0001-01); starší osobní
-// data se nepředpokládají.
+/*
+ * Spodní mez proti nesmyslným adresám (?month=0001-01); starší osobní
+ * data nečekáme.
+ */
 const EARLIEST_HISTORY_YEAR = 2000;
 
 export const HISTORY_MONTH_QUERY_PARAM = "month";
@@ -31,7 +33,7 @@ export interface HistoryPeriod {
 
   start: Date;
 
-  // Začátek dalšího měsíce; v dotazech se porovnává s `lt`.
+  // Začátek dalšího měsíce; v dotazech ho porovnáváme přes `lt`.
   endExclusive: Date;
 
   label: string;
@@ -40,7 +42,7 @@ export interface HistoryPeriod {
   // Nový rozpočet jde založit jen v posledních 12 měsících.
   isRecent: boolean;
 
-  // null na hranici povoleného rozsahu.
+  // `null` na hranici povoleného rozsahu.
   olderMonthKey: MonthKey | null;
   newerMonthKey: MonthKey | null;
 
@@ -115,7 +117,7 @@ function parseMonthKey(value: string): Date | null {
   const year = Number(match[1]);
   const date = createUtcMonthStart(year, Number(match[2]));
 
-  // Roky 0–99 Date.UTC posune do 20. století.
+  // Roky 0–99 `Date.UTC` posune do 20. století.
   return date.getUTCFullYear() === year ? date : null;
 }
 
@@ -151,7 +153,6 @@ export function resolveHistoryPeriod(
 ): HistoryPeriod {
   const currentMonthStart = getCurrentMonthStart(now);
   const earliestMonthStart = getEarliestMonthStart();
-
   const monthParam = Array.isArray(rawMonth) ? rawMonth[0] : rawMonth;
   const requestedMonth = monthParam ? parseMonthKey(monthParam) : null;
 
@@ -165,7 +166,6 @@ export function resolveHistoryPeriod(
   const label = formatMonthLabel(selectedMonthStart);
   const recentMonths = getRecentMonthOptions(currentMonthStart);
   const isRecent = recentMonths.some((month) => month.value === key);
-
   const newerMonthStart = addUtcMonths(selectedMonthStart, 1);
   const olderMonthStart = addUtcMonths(selectedMonthStart, -1);
 

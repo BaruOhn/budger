@@ -13,7 +13,11 @@ const SOLAR_ICONS = {
   changes: "Barvy ikon jsou upraveny podle palety aplikace.",
 };
 
-/** @param compact Zkrácený text pro patičku sidebaru. */
+/**
+ * Vykreslí uvedení autora a licence ikon kategorií.
+ *
+ * @param compact Zkrácený text pro patičku sidebaru.
+ */
 export default function SolarIconsAttribution({
   compact = false,
   className,

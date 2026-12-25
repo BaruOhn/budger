@@ -1,5 +1,5 @@
 /*
- * Pole částky necháváme textové, ne <input type="number">: číselné pole se
+ * Pole částky necháváme textové, ne `<input type="number">`: číselné pole se
  * v každém prohlížeči chová jinak (některé nepřijmou desetinnou čárku)
  * a kolečko myši v něm přepisuje hodnotu.
  */
@@ -55,7 +55,7 @@ export function sanitizeAmountInput(value: string): string {
   return value.replace(/[^\d.,\s]/g, "");
 }
 
-// Největší hodnota, která se vejde do sloupce Decimal(12,2).
+// Největší hodnota, která se vejde do sloupce `Decimal(12,2)`.
 export const MAX_MONEY_AMOUNT = 999_999_999.99;
 
 /** Zaokrouhlí částku na haléře. */
@@ -88,8 +88,10 @@ export function isMoneyAmount(
   return value <= MAX_MONEY_AMOUNT && roundMoneyAmount(value) === value;
 }
 
-// Částku se znaménkem používáme jen pro počáteční zůstatek peněženky
-// (účet v mínusu).
+/*
+ * Částku se znaménkem používáme jen pro počáteční zůstatek peněženky
+ * (účet v mínusu).
+ */
 
 /**
  * Odstraní při psaní znaky, které do částky se znaménkem nepatří. Mínus

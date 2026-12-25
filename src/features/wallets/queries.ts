@@ -46,7 +46,7 @@ export async function getWalletsWithBalances(
     ),
   );
 
-  // Počáteční zůstatek je typu Decimal, který do prohlížeče nepošleme; je už v zůstatku.
+  // Počáteční zůstatek je typu `Decimal`, který do prohlížeče nepošleme; je už v zůstatku.
   return wallets.map(({ id, name, color, _count }) => ({
     id,
     name,

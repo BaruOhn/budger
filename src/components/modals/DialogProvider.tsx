@@ -39,7 +39,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
 
   const showNextRequest = useCallback(() => {
     const nextRequest = queueRef.current.shift() ?? null;
-
     activeRequestRef.current = nextRequest;
     setActiveRequest(nextRequest);
   }, []);

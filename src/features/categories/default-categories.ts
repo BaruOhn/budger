@@ -10,7 +10,8 @@ import type { TransactionType } from "./types";
 
 /*
  * Chybu v JSON (neznámá ikona, duplicitní název) chceme poznat hned při
- * spuštění aplikace, ne až u prvního uživatele, proto kontroly při načtení.
+ * spuštění aplikace, ne až u prvního uživatele, proto kontrolujeme už
+ * při načtení modulu.
  */
 
 interface RawDefaultCategory {

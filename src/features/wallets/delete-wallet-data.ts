@@ -7,7 +7,7 @@ import type { Prisma } from "@prisma/client";
  * ale odkazují na kategorii s `onDelete: Restrict` a kaskáda z peněženky
  * by na nich skončila chybou cizího klíče. Proto je mažeme předem.
  *
- * Volá se uvnitř transakce těsně před smazáním peněženky (nebo
+ * Voláme ji uvnitř transakce těsně před smazáním peněženky (nebo
  * uživatele), aby při chybě nezůstala data smazaná jen napůl.
  *
  * @param wallets podmínka vybírající peněženky, např. jednu peněženku

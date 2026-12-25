@@ -6,14 +6,18 @@ import { THEME_COLORS } from "@/styles/theme-colors";
  * proto vykreslujeme tmavší odstíny; uloženou barvu neměníme.
  */
 
-// Kontrast měříme proti kartě, ne proti bílé (karta je tmavší, kontrast
-// na ní nižší).
+/*
+ * Kontrast měříme proti kartě, ne proti bílé (karta je tmavší, kontrast
+ * na ní nižší).
+ */
 const LIGHT_THEME_SURFACE = THEME_COLORS.light.surface;
 
 const MIN_CONTRAST = 3;
 
-// Černou přidáváme po 1 %, abychom našli nejsvětlejší odstín, který
-// kontrast splní.
+/*
+ * Černou přidáváme po 1 %, abychom našli nejsvětlejší odstín, který
+ * kontrast splní.
+ */
 const SHADE_STEP = 0.01;
 
 type Rgb = [number, number, number];
@@ -117,12 +121,10 @@ export function getLightThemeShade(color: string): string {
     blackShare < 1
   ) {
     blackShare = Math.min(1, blackShare + SHADE_STEP);
-
     shade = rgb.map((channel) => channel * (1 - blackShare)) as Rgb;
   }
 
   const result = blackShare === 0 ? color : toHex(shade);
-
   lightShadeCache.set(color, result);
 
   return result;

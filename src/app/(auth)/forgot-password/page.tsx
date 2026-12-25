@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
@@ -22,10 +22,8 @@ export default function ForgotPasswordPage() {
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setIsLoading(true);
     setMessage(null);
-
     const formData = new FormData(event.currentTarget);
 
     try {

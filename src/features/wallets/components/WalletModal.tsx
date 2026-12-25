@@ -9,7 +9,7 @@ import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import TextInput from "@/components/ui/form/TextInput";
@@ -80,7 +80,6 @@ function WalletModalContent({
   const dialog = useDialog();
   const formId = useId();
   const isEditing = wallet !== undefined;
-
   const [name, setName] = useState(wallet?.name ?? "");
   const [color, setColor] = useState(wallet?.color ?? DEFAULT_COLOR);
 
@@ -93,10 +92,9 @@ function WalletModalContent({
 
   /*
    * Sada je jedna volba: výchozí, prázdná, nebo kopie z konkrétní
-   * peněženky („copy:<id>“), takže se zdroj nevybírá zvlášť.
+   * peněženky (`copy:<id>`), takže zdroj nevybíráme zvlášť.
    */
   const [setupValue, setSetupValue] = useState<SetupValue>("defaults");
-
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const subView = useSubView<AppearanceView | "setup">();
@@ -110,7 +108,6 @@ function WalletModalContent({
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-
     const trimmedName = name.trim();
 
     if (!trimmedName) {

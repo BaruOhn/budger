@@ -15,7 +15,7 @@ const LOCKABLE_TABLES = {
 export type LockableTable = keyof typeof LOCKABLE_TABLES;
 
 /**
- * Zamkne řádek peněženky do konce databázové transakce (SELECT … FOR UPDATE).
+ * Zamkne řádek peněženky do konce databázové transakce (`SELECT … FOR UPDATE`).
  *
  * Používáme ho pro vzor „zkontroluj, pak proveď“: souběžný požadavek, který
  * chce řádek změnit nebo na něj odkázat, počká na konec transakce, takže

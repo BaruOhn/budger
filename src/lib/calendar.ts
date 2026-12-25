@@ -40,7 +40,6 @@ const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
 /** Posune datum o daný počet dnů (i záporný). */
 export function addDays(value: string, days: number): string {
   const date = dateOnlyToUtcDate(value);
-
   date.setUTCDate(date.getUTCDate() + days);
 
   return utcDateToDateOnly(date);
@@ -54,9 +53,7 @@ export function addDays(value: string, days: number): string {
  */
 export function addMonths(value: string, months: number): string {
   const date = dateOnlyToUtcDate(value);
-
   const day = date.getUTCDate();
-
   date.setUTCDate(1);
   date.setUTCMonth(date.getUTCMonth() + months);
 
@@ -85,7 +82,6 @@ export function weekdayIndex(value: string): number {
  */
 export function getCalendarWeeks(month: string): string[][] {
   const first = startOfMonth(month);
-
   const gridStart = addDays(first, -weekdayIndex(first));
 
   return Array.from({ length: WEEKS_IN_GRID }, (_, week) =>

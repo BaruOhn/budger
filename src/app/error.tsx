@@ -9,8 +9,8 @@ import FinanceTexture from "@/components/ui/FinanceTexture";
 /**
  * Zachytí neočekávanou chybu při vykreslení stránky.
  *
- * Text chyby se nezobrazuje – v produkci ho Next.js skrývá
- * a mohl by obsahovat interní detaily.
+ * Text chyby nezobrazujeme: Next.js ho v produkci skrývá a mohl by
+ * obsahovat interní detaily.
  */
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (

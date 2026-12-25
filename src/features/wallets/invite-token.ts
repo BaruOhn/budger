@@ -91,10 +91,8 @@ export function buildInviteUrl(
  */
 export function buildQrPath(text: string): { size: number; d: string } {
   const qr = qrcode(0, "M");
-
   qr.addData(text);
   qr.make();
-
   const size = qr.getModuleCount();
   const squares: string[] = [];
 

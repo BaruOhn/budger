@@ -17,7 +17,7 @@ import type { TransactionTagOption } from "@/features/transactions/types";
 
 import { Button } from "@/components/ui/Button";
 
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import OptionList from "@/components/ui/OptionList";

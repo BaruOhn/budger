@@ -26,7 +26,6 @@ export default async function InvitePage({
   const { k } = await searchParams;
 
   const key = typeof k === "string" ? k : "";
-
   const data = await getInvitePageData(inviteId, key);
 
   return (

@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Vypínač zapnuto / vypnuto. Vlastní text nemá, jméno a popis bere
+ * Vykreslí vypínač zapnuto / vypnuto. Vlastní text nemá, jméno a popis bere
  * z textu vedle (`ariaLabelledBy`, `ariaDescribedBy`), nebo z `ariaLabel`.
  */
 export default function Switch({

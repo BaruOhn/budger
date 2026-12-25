@@ -15,7 +15,6 @@ import type { NavItem } from "./types";
 export function useWalletNav(walletId: string) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
   const selectedMonth = searchParams.get(HISTORY_MONTH_QUERY_PARAM);
 
   const pathFor = (item: NavItem) =>

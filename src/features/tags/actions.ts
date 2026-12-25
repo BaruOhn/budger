@@ -43,7 +43,7 @@ async function getTagUsage(
     throw new ActionError(NOT_FOUND_MESSAGE);
   }
 
-  // Rozpracované importy nepočítáme, při smazání se štítek z nich odebere.
+  // Rozpracované importy nepočítáme, při smazání štítek z nich odebereme.
   const usage: TagUsageSummary = {
     transactions: tag._count.transactions,
     total: tag._count.transactions,
@@ -84,7 +84,6 @@ export async function createTag(walletId: string, input: TagInput) {
     await requireWalletAccess(walletId);
 
     const data = parseTagInput(input);
-
     await assertTagNameFree(walletId, data.name);
 
     try {

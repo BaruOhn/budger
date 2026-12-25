@@ -5,7 +5,7 @@ import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Zaškrtávátko ve stylu aplikace.
+ * Vykreslí zaškrtávátko ve stylu aplikace.
  *
  * @param indeterminate Část položek je vybraná.
  */

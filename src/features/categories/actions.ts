@@ -202,7 +202,7 @@ export async function deleteCategory(
       /*
        * Souběžně vytvářená transakce, rozpočet nebo plán s touto
        * kategorií počká, nebo se dokončí dřív a započítá do použití
-       * (kategorie se pak archivuje, ne smaže).
+       * (kategorii pak archivujeme, ne smažeme).
        */
       await lockWalletRow(tx, "category", walletId, categoryId);
 

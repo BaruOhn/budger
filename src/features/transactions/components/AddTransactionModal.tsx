@@ -7,7 +7,7 @@ import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import {
   FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
@@ -67,7 +67,7 @@ interface AddTransactionModalProps {
 /**
  * Vykreslí okno nové transakce, nebo úpravy příjmu či výdaje.
  *
- * Kategorie, štítky a datum se vybírají v dílčích pohledech okna. Výdaj
+ * Kategorii, štítky a datum vybírá uživatel v dílčích pohledech okna. Výdaj
  * navíc ukáže rozpočty, do kterých se započítá, s vypínačem pro výjimku.
  */
 export default function AddTransactionModal({
@@ -289,7 +289,6 @@ export default function AddTransactionModal({
 
     setErrors({});
     setIsPending(true);
-
     const eligibleIds = new Set(eligibleBudgets.map((budget) => budget.id));
 
     const payload = {

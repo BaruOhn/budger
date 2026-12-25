@@ -7,7 +7,7 @@ import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import {
@@ -54,7 +54,6 @@ export default function TagModal({
 }: TagModalProps) {
   const formId = useId();
   const isEditing = Boolean(tag);
-
   const [name, setName] = useState(() => tag?.name ?? "");
   const [color, setColor] = useState(() => tag?.color || DEFAULT_COLOR);
   const [errors, setErrors] = useState<TagFormErrors>({});

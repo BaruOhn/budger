@@ -37,7 +37,7 @@ export async function runAction<T>(
   try {
     return { ok: true, data: await action() };
   } catch (error) {
-    // redirect() a notFound() vyhazují chybu, kterou musí zpracovat Next.js.
+    // `redirect()` a `notFound()` vyhazují chybu, kterou musí zpracovat Next.js.
     unstable_rethrow(error);
 
     if (error instanceof ActionError) {
@@ -46,8 +46,10 @@ export async function runAction<T>(
 
     console.error("[SERVER_ACTION]", error);
 
-    // Odkazovaný záznam (např. kategorii nové transakce) mezitím smazal
-    // souběžný požadavek.
+    /*
+     * Odkazovaný záznam (např. kategorii nové transakce) mezitím smazal
+     * souběžný požadavek.
+     */
     if (isForeignKeyConstraintError(error)) {
       return { ok: false, error: CONCURRENT_CHANGE_MESSAGE };
     }

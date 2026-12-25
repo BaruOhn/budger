@@ -31,7 +31,7 @@ function applyChartDefaults(canvas: HTMLCanvasElement) {
   defaults.font.size = 12;
   defaults.font.weight = 600;
 
-  /**
+  /*
    * Knihovna by při najetí barvu zesytila na odstín mimo paletu.
    * Najetí proto ukazuje jen bublina s hodnotou.
    */
@@ -114,9 +114,7 @@ export default function ChartCanvas<TType extends ChartType>({
   createConfig,
 }: ChartCanvasProps<TType>) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
   const chartRef = useRef<ChartJS<TType> | null>(null);
-
   const [tooltip, setTooltip] = useState<ChartTooltipData | null>(null);
 
   // Observer motivu potřebuje poslední sestavení konfigurace.
@@ -128,7 +126,6 @@ export default function ChartCanvas<TType extends ChartType>({
    */
   useEffect(() => {
     registerDoughnutChart();
-
     const canvas = canvasRef.current;
 
     if (!canvas) {
@@ -137,16 +134,13 @@ export default function ChartCanvas<TType extends ChartType>({
 
     const buildConfig = () => {
       const theme = readChartThemeColors(canvas);
-
       applyChartDefaults(canvas);
 
       return withHtmlTooltip(createConfig(theme), setTooltip);
     };
 
     buildConfigRef.current = buildConfig;
-
     const nextConfig = buildConfig();
-
     const chart = chartRef.current;
 
     if (chart && (chart.config as { type?: string }).type === nextConfig.type) {
@@ -175,7 +169,6 @@ export default function ChartCanvas<TType extends ChartType>({
     }
 
     chart?.destroy();
-
     chartRef.current = new ChartJS<TType>(canvas, nextConfig);
   }, [createConfig]);
 
@@ -192,9 +185,7 @@ export default function ChartCanvas<TType extends ChartType>({
 
       // Nový graf o otevřené bublině neví a sama by nezmizela.
       setTooltip(null);
-
       chartRef.current?.destroy();
-
       chartRef.current = new ChartJS<TType>(canvas, buildConfig());
     });
 
@@ -203,8 +194,10 @@ export default function ChartCanvas<TType extends ChartType>({
       attributeFilter: ["class", "style"],
     });
 
-    // Graf vykreslený před stažením písma by zůstal se záložním písmem,
-    // proto ho po načtení písem jednou překreslíme.
+    /*
+     * Graf vykreslený před stažením písma by zůstal se záložním písmem,
+     * proto ho po načtení písem jednou překreslíme.
+     */
     let isMounted = true;
 
     void document.fonts?.ready.then(() => {
@@ -215,9 +208,7 @@ export default function ChartCanvas<TType extends ChartType>({
 
     return () => {
       isMounted = false;
-
       themeObserver.disconnect();
-
       chartRef.current?.destroy();
       chartRef.current = null;
     };

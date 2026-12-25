@@ -9,11 +9,11 @@ import { prisma } from "@/lib/prisma";
  * Funkce obalujeme do `cache()`, protože je během jednoho požadavku volá
  * layout, hlavička i dotazy stránky.
  *
- * Varianty require… přesměrují, proto je používáme jen pro stránky
+ * Varianty `require…` přesměrují, proto je používáme jen pro stránky
  * a server actions (API routy mají vlastní v `api-route.ts`).
  */
 
-/** Vrátí ID přihlášeného uživatele, nebo null. */
+/** Vrátí ID přihlášeného uživatele, nebo `null`. */
 export const getCurrentUserId = cache(async (): Promise<string | null> => {
   const session = await auth();
 
@@ -35,8 +35,10 @@ export const findWalletAccess = cache(async (walletId: string) => {
     return null;
   }
 
-  // Členství ověřujeme před doplněním plateb, aby cizí ID peněženky
-  // nespustilo zápis do cizí peněženky.
+  /*
+   * Členství ověřujeme před doplněním plateb, aby cizí ID peněženky
+   * nespustilo zápis do cizí peněženky.
+   */
   const membership = await prisma.walletMember.findUnique({
     where: { walletId_userId: { walletId, userId } },
     include: { wallet: true },

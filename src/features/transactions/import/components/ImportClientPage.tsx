@@ -5,7 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import SelectField from "@/components/ui/form/SelectField";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";

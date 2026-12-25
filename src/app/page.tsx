@@ -4,8 +4,8 @@ import { requireUserId } from "@/lib/auth-utils";
 import { findHomeWalletId } from "@/features/wallets/last-wallet";
 
 /**
- * Vstup do aplikace (i po přihlášení): naposledy otevřená peněženka,
- * bez peněženky úvod s jejím vytvořením.
+ * Přesměruje na naposledy otevřenou peněženku, uživatele bez peněženky
+ * na úvod s jejím vytvořením.
  */
 export default async function RootPage() {
   const userId = await requireUserId();

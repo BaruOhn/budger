@@ -10,8 +10,8 @@ const WALLET_SECTIONS = new Set([
 
 /*
  * Podstránky, které existují v každé peněžence. Detail (konkrétní
- * rozpočet, import nebo cíl) v jiné peněžence není, proto se z něj
- * otevře jen jeho sekce.
+ * rozpočet, import nebo cíl) v jiné peněžence není, proto z něj otevřeme
+ * jen jeho sekci.
  */
 const SECTION_SUBPAGES: Record<string, ReadonlySet<string>> = {
   nastaveni: new Set(["kategorie", "stitky", "clenove"]),
@@ -28,7 +28,7 @@ export function getWalletSwitchHref(
   targetWalletId: string,
   month: string | null,
 ): string {
-  // pathname = /<walletId>/<sekce>/<detail nebo záložka…>
+  // `pathname` má tvar `/<walletId>/<sekce>/<detail nebo záložka…>`.
   const [, , section = "", subpage = ""] = pathname.split("/");
 
   let path = `/${targetWalletId}`;

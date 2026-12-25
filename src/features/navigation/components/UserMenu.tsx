@@ -41,7 +41,6 @@ export function UserMenu({ user, variant }: UserMenuProps) {
   const displayName = getUserDisplayName(user);
   const isSidebar = variant === "sidebar";
   const close = useCallback(() => setIsOpen(false), []);
-
   useDismiss(isOpen, close, containerRef, triggerRef);
 
   const itemClassName = cn(

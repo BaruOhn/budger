@@ -12,7 +12,7 @@ export interface PageTab {
 }
 
 /**
- * Záložky stránky jako odkazy na podstránky. Každá má vlastní adresu,
+ * Vykreslí záložky stránky jako odkazy na podstránky. Každá má vlastní adresu,
  * aby se načetla jen její data a fungovalo tlačítko Zpět.
  */
 export default function PageTabs({

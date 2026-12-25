@@ -10,7 +10,8 @@ import type { ActionResult } from "@/lib/action-result";
 import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 
 /**
- * Potvrzovací okno, které samo spustí server action a ukáže její chybu.
+ * Vykreslí potvrzovací okno, které samo spustí server action a ukáže její
+ * chybu.
  *
  * Během zpracování okno nejde zavřít, aby uživatel neodešel od
  * rozpracované akce.

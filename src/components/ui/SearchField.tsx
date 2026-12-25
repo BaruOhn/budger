@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Pole Hledat s lupou a křížkem, který text smaže (stejně jako Escape).
+ * Vykreslí pole Hledat s lupou a křížkem, který text smaže (stejně jako Escape).
  *
  * Písmo má 16 px, při menším by Safari na iPhonu po klepnutí do pole
  * stránku přiblížilo.

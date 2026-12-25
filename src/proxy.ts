@@ -37,8 +37,10 @@ export default auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Přihlášeného uživatele z veřejné stránky pošleme do aplikace,
-  // a pokud přišel z pozvánky, rovnou na ni.
+  /*
+   * Přihlášeného uživatele z veřejné stránky pošleme do aplikace,
+   * a pokud přišel z pozvánky, rovnou na ni.
+   */
   if (isLoggedIn && isPublicRoute) {
     const returnPath = parseReturnPath(
       nextUrl.searchParams.get(RETURN_PATH_PARAM),
@@ -54,7 +56,6 @@ export default auth((req) => {
    */
   const nonce = createNonce();
   const contentSecurityPolicy = createContentSecurityPolicy(nonce);
-
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
@@ -65,8 +66,10 @@ export default auth((req) => {
   return response;
 });
 
-// Proxy nespouštíme pro API (přihlášení hlídá samo a odpovídá JSON) ani pro
-// soubory, které přihlášení nepotřebují (statické soubory, obrázky, manifest).
+/*
+ * Proxy nespouštíme pro API (přihlášení hlídá samo a odpovídá JSON) ani pro
+ * soubory, které přihlášení nepotřebují (statické soubory, obrázky, manifest).
+ */
 export const config = {
   matcher: ["/((?!api|_next/static|_next/image|.*\\..*).*)"],
 };

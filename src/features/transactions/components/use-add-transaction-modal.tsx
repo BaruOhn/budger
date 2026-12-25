@@ -11,7 +11,7 @@ import AddTransactionModal from "./AddTransactionModal";
 
 /**
  * Vrátí funkci pro otevření okna nové transakce a samotné okno, které
- * je potřeba vykreslit vedle tlačítka.
+ * volající vykreslí vedle tlačítka.
  *
  * Stránka Transakce má možnosti formuláře načtené kvůli úpravám a předá
  * je v `formOptions`, aby okno vždy ukázalo aktuální kategorie. Přehled

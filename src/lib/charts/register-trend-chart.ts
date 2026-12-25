@@ -16,7 +16,7 @@ let isRegistered = false;
 /**
  * Zaregistruje části Chart.js pro sloupcový graf s čárou (vývoj na Přehledu).
  *
- * Registruje se zvlášť od prstencového grafu, aby kód os a sloupců
+ * Registrujeme je zvlášť od prstencového grafu, aby kód os a sloupců
  * dostaly jen stránky s tímto grafem.
  */
 export function registerTrendChart() {

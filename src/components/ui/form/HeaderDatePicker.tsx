@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Datum pod nadpisem okna („Dnes, 5. prosince 2026“), které otevře
+ * Vykreslí datum pod nadpisem okna („Dnes, 5. prosince 2026“), které otevře
  * dílčí pohled s kalendářem.
  */
 export default function HeaderDatePicker({
@@ -29,7 +29,6 @@ export default function HeaderDatePicker({
   error?: string;
 }) {
   const errorId = useId();
-
   const text = formatDateOnlyLabel(value, localDateToDateOnly(new Date()));
 
   return (

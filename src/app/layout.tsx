@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+
 import "@/styles/globals.css";
 import { DialogProvider } from "@/components/modals/DialogProvider";
 
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 /*
  * `viewport-fit=cover`: stránka sahá až pod zaoblené rohy a výřez
  * iPhonu; spodní lišta na mobilu si odsazení dorovná přes
- * `env(safe-area-inset-bottom)` (FE-1).
+ * `env(safe-area-inset-bottom)`.
  */
 export const viewport: Viewport = {
   width: "device-width",
@@ -38,7 +39,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   /*
-   * next-themes vkládá malý skript, který nastaví motiv ještě před
+   * `next-themes` vkládá malý skript, který nastaví motiv ještě před
    * vykreslením stránky. Bez nonce by ho CSP zablokovala.
    */
   const nonce = (await headers()).get("x-nonce") ?? undefined;
@@ -47,10 +48,8 @@ export default async function RootLayout({
     <html lang="cs" className={nunito.variable} suppressHydrationWarning>
       <body>
         {/*
-         * Výchozí motiv podle nastavení systému (FE-13, rozhodnutí 19);
-         * volba Systém / Světlý / Tmavý je v uživatelském menu a ukládá
-         * se v prohlížeči. Přechody barev při přepnutí motivu jsou
-         * záměrné, proto bez `disableTransitionOnChange`.
+         * Přechody barev při přepnutí motivu jsou záměrné, proto
+         * vynecháme `disableTransitionOnChange`.
          */}
         <ThemeProvider
           attribute="class"

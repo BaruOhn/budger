@@ -5,7 +5,7 @@ import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
@@ -23,12 +23,10 @@ export default function ChangePasswordForm({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setError(null);
 
     startTransition(async () => {

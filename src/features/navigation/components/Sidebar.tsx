@@ -31,12 +31,10 @@ type SidebarProps = {
 };
 
 /*
- * Stav dáváme do atributu `data-sidebar`, podle něj CSS varianta sbalí obsah:
- * - „collapsed“ – ručně sbalené (uložené v cookie), na všech šířkách;
- * - „auto“ – rozbalené od 1024 px, na tabletu (768–1023 px) sbalené;
- * - „overlay“ – na tabletu ručně rozbalené přes obsah (neukládá se).
- * Pod 768 px je sidebar schovaný a nahrazuje ho spodní lišta a menu
- * přes celou obrazovku.
+ * Podle atributu `data-sidebar` CSS sbalí obsah. `collapsed` je ručně
+ * sbalené na všech šířkách (uložené v cookie), `auto` rozbalené od 1024 px
+ * a sbalené na tabletu, `overlay` ručně vysunuté přes obsah na tabletu
+ * (neukládáme ho). Pod 768 px sidebar nahrazuje spodní lišta a menu.
  */
 type SidebarMode = "collapsed" | "auto" | "overlay";
 
@@ -55,7 +53,6 @@ export default function Sidebar({
   // Na tabletu menu vysunuté přes obsah.
   const [overlayOpen, setOverlayOpen] = useState(false);
   const mobileMenu = useMobileMenu();
-
   const isDesktop = useIsDesktop();
 
   const mode: SidebarMode = overlayOpen
@@ -65,7 +62,6 @@ export default function Sidebar({
       : "auto";
 
   const isCompact = !overlayOpen && (collapsed || !isDesktop);
-
   const closeOverlay = () => setOverlayOpen(false);
 
   // Klik mimo vysunuté menu zachytí ztmavené pozadí.
@@ -79,7 +75,6 @@ export default function Sidebar({
     }
 
     const next = !isCompact;
-
     setOverlayOpen(false);
     setCollapsed(next);
     saveSidebarCollapsed(next);
@@ -136,7 +131,7 @@ export default function Sidebar({
 
           <footer className="shrink-0 space-y-3 border-t border-border pt-4">
             {/*
-             * Sbalení menu je u uživatele, nahoře u loga ikona visela
+             * Sbalení menu je u uživatele, nahoře u loga by ikona visela
              * uprostřed prázdného místa. Ve sbaleném menu je nad avatarem.
              */}
             <div className="flex items-center gap-1 sidebar-compact:flex-col-reverse sidebar-compact:gap-3">

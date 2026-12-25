@@ -7,7 +7,6 @@ const DESKTOP_QUERY = "(min-width: 64rem)";
 
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(DESKTOP_QUERY);
-
   query.addEventListener("change", onChange);
 
   return () => query.removeEventListener("change", onChange);

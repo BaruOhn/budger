@@ -211,17 +211,11 @@ export default function Modal({
   closeButtonLabel = "Zavřít dialog",
 }: ModalProps) {
   const modalId = useId();
-
   const titleId = useId();
-
   const dialogRef = useRef<HTMLDivElement>(null);
-
   const onCloseRef = useRef(onClose);
-
   const closeOnEscapeRef = useRef(closeOnEscape);
-
   const dialog = useOptionalDialog();
-
   const isDirtyRef = useRef(isDirty ?? false);
 
   // Dotaz je další okno nad tímto, Escape v něm proto zavře jen dotaz.
@@ -265,7 +259,6 @@ export default function Modal({
     }
 
     registerModal(modalId);
-
     const unlockBodyScroll = lockBodyScroll();
 
     const previouslyFocusedElement =
@@ -311,11 +304,8 @@ export default function Modal({
       }
 
       const firstElement = focusableElements[0];
-
       const lastElement = focusableElements[focusableElements.length - 1];
-
       const activeElement = document.activeElement;
-
       const focusIsOutsideDialog = !dialogRef.current?.contains(activeElement);
 
       if (
@@ -367,11 +357,8 @@ export default function Modal({
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
-
       document.removeEventListener("keydown", handleKeyDown);
-
       const wasTopMost = isTopMostModal(modalId);
-
       unregisterModal(modalId);
       unlockBodyScroll();
 
@@ -386,9 +373,7 @@ export default function Modal({
    * proto posunutí formuláře ukládáme a po návratu obnovíme.
    */
   const isSubView = onBack !== undefined;
-
   const contentRef = useRef<HTMLDivElement>(null);
-
   const formScrollTopRef = useRef(0);
 
   useLayoutEffect(() => {
@@ -411,8 +396,10 @@ export default function Modal({
   const canSwipeClose =
     showCloseButton && !closeButtonDisabled && closeOnEscape;
 
-  // Ukazatel sledujeme na celém okně prohlížeče: myš po vyjetí z úchytu
-  // míří na jiné prvky (prst je k prvku přichycený sám).
+  /*
+   * Ukazatel sledujeme na celém okně prohlížeče: myš po vyjetí z úchytu
+   * míří na jiné prvky (prst je k prvku přichycený sám).
+   */
   const handleDragStart = (event: PointerEvent<HTMLElement>) => {
     const sheet = dialogRef.current;
 
@@ -429,7 +416,6 @@ export default function Modal({
     const { pointerId } = event;
     const startY = event.clientY;
     const startTime = event.timeStamp;
-
     let offset = 0;
     let dragging = false;
 

@@ -8,7 +8,6 @@ import { useState } from "react";
  */
 export function useIsDirty(values: unknown): boolean {
   const snapshot = JSON.stringify(values);
-
   const [initialSnapshot] = useState(snapshot);
 
   return snapshot !== initialSnapshot;

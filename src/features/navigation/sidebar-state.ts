@@ -1,5 +1,5 @@
 /*
- * Stav sidebaru ukládáme do cookie, ne do localStorage: cookie dostane
+ * Stav sidebaru ukládáme do cookie, ne do `localStorage`: cookie dostane
  * i server, takže stránku rovnou vykreslí ve správné šířce a sidebar po
  * načtení neposkočí.
  */
@@ -16,7 +16,7 @@ export function isSidebarCollapsed(cookieValue: string | undefined): boolean {
 }
 
 /**
- * Uloží stav sidebaru do cookie. Volá se v prohlížeči.
+ * Uloží stav sidebaru do cookie. Voláme ji jen v prohlížeči.
  */
 export function saveSidebarCollapsed(collapsed: boolean): void {
   const value = collapsed ? SIDEBAR_COLLAPSED_VALUE : "expanded";

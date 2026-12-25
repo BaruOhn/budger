@@ -7,7 +7,7 @@ import type { CategoryUsageSummary } from "./types";
  *
  * Aktivní pravidelné platby jsou podmnožinou všech, proto je do součtu
  * nepřičítáme podruhé. Rozpracované importy nepočítáme: při smazání
- * se kategorie z nich jen odebere.
+ * kategorii z nich jen odebereme.
  */
 export function toCategoryUsage(
   counts: Omit<CategoryUsageSummary, "total">,

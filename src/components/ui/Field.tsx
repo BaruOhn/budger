@@ -26,10 +26,10 @@ interface FieldProps {
 }
 
 /**
- * Popisek, popis a chyba pole. Prvku pole předá přes kontext id a stav
+ * Vykreslí popisek, popis a chybu pole. Prvku pole předá přes kontext `id` a stav
  * chyby, šedou plochu kreslí prvek sám.
  */
-export function Field({
+export default function Field({
   label,
   children,
 
@@ -41,7 +41,6 @@ export function Field({
   className,
 }: FieldProps) {
   const generatedId = useId();
-
   const id = htmlFor ?? generatedId;
 
   const labelId = `${id}-label`;

@@ -19,7 +19,7 @@ import { resolveHistoryPeriod } from "@/lib/month-period";
 
 type TransactionsSearchParams = Record<string, string | string[] | undefined>;
 
-// Parametr adresy může přijít i vícekrát; použije se první hodnota.
+// Parametr adresy může přijít i vícekrát, použijeme první hodnotu.
 function firstParam(value: string | string[] | undefined): string | null {
   return (Array.isArray(value) ? value[0] : value) ?? null;
 }
@@ -44,7 +44,7 @@ export default async function TransactionsPage({
 
   const data = await getTransactionsPageData({ walletId, period });
 
-  // Ověření přístupu je v cache, řádek peněženky se znovu nenačítá.
+  // Ověření přístupu je v cache, takže řádek peněženky znovu nenačítáme.
   const { wallet, role } = await requireWalletAccess(walletId);
 
   /*

@@ -33,7 +33,7 @@ const DARK_SHARE = 0.55;
 const SHADE_STEP = 0.02;
 
 /*
- * Barvu písma zesvětluje nebo ztmavuje jen tolik, aby byla čitelná –
+ * Barvu písma zesvětlíme nebo ztmavíme jen tolik, aby byla čitelná;
  * písmo tak zůstane v barvě avatara, místo aby zešedlo.
  */
 function readableShade(
@@ -102,7 +102,7 @@ function buildCombinations(
 /**
  * Nabídka avatarů: každá barva palety ve světlé, syté a tmavé podobě.
  *
- * Odstíny se počítají z palety, aby se nabídka po její změně nemusela
+ * Odstíny počítáme z palety, aby nabídku po její změně nebylo nutné
  * upravovat ručně.
  */
 export const AVATAR_COMBINATION_GROUPS: readonly {

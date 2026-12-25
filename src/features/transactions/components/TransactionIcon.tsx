@@ -1,5 +1,4 @@
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 
 interface TransactionIconProps {

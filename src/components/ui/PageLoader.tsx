@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-/** Indikátor načítání pro soubory */
+/** Vykreslí indikátor načítání stránky. */
 export default function PageLoader({ className }: { className?: string }) {
   return (
     <div

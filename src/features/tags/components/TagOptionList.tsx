@@ -48,7 +48,6 @@ export default function TagOptionList({
   }
 
   const hasSearch = tags.length >= TAG_SEARCH_MIN_COUNT;
-
   const visibleTags = filterTagOptions(tags, hasSearch ? query : "");
 
   return (

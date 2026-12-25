@@ -108,7 +108,6 @@ export async function changePassword(
     const userId = await requireUserId();
 
     await verifyCurrentPassword(userId, currentPassword);
-
     const password = parseNewPassword(newPassword);
     const hashedPassword = await hashPassword(password);
 
@@ -176,7 +175,7 @@ export async function deleteAccount(currentPassword: string) {
         members: { some: { userId, role: "OWNER" as const } },
       };
 
-      // Řádky, které by kaskádové mazání zablokovaly (onDelete: Restrict).
+      // Řádky, které by kaskádové mazání zablokovaly (`onDelete: Restrict`).
       await deleteWalletBlockingData(tx, ownedWallets);
 
       await tx.wallet.deleteMany({ where: ownedWallets });

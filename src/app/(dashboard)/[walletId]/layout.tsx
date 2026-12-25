@@ -24,7 +24,7 @@ export default async function DashboardLayout({
   const { walletId } = await params;
 
   /*
-   * Přístup ověříme první, protože s ním se generují pravidelné platby
+   * Přístup ověříme první, protože s ním doplníme pravidelné platby
    * a zůstatky v přepínači je pak už zahrnou.
    */
   const { userId } = await requireWalletAccess(walletId);

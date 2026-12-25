@@ -49,7 +49,6 @@ export async function registerUser(formData: FormData) {
     const password = parseNewPassword(formData.get("password"));
     const firstName = parseOptionalName(formData.get("firstName"), "Jméno");
     const lastName = parseOptionalName(formData.get("lastName"), "Příjmení");
-
     await enforceIpRateLimit("registerPerIp");
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -91,7 +90,6 @@ export async function requestPasswordReset(formData: FormData) {
     }
 
     const email = parseEmail(formData.get("email"));
-
     await enforceIpRateLimit("passwordResetPerIp");
 
     const user = await prisma.user.findUnique({

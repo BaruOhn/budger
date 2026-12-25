@@ -12,7 +12,7 @@ import {
 } from "./field-control";
 
 /**
- * Pole se vzhledem ostatních polí, které otevře dílčí pohled okna
+ * Vykreslí pole se vzhledem ostatních polí, které otevře dílčí pohled okna
  * s výběrem (kategorie, štítky, ikona, barva).
  */
 export default function PickerTile({
@@ -32,7 +32,6 @@ export default function PickerTile({
   const fieldProps = useFieldControlProps({});
 
   const labelId = useFieldLabelId();
-
   const valueId = useId();
 
   return (

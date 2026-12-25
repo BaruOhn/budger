@@ -45,7 +45,6 @@ export default function CategoriesClientPage({
 
   // `null` je nová kategorie, `undefined` zavřené okno.
   const [editing, setEditing] = useState<Category | null | undefined>();
-
   const hasActiveCategories = data.expense.length > 0 || data.income.length > 0;
   const archivedCount =
     data.archivedExpense.length + data.archivedIncome.length;

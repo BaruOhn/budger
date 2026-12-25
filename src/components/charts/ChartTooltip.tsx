@@ -19,7 +19,7 @@ export interface ChartTooltipData {
 }
 
 /**
- * Bublina s hodnotou nad grafem.
+ * Vykreslí bublinu s hodnotou nad grafem.
  *
  * Pro čtečky ji skrýváme, protože graf jako celek popisuje `aria-label`
  * a bublina jde ukázat jen myší.
@@ -27,7 +27,7 @@ export interface ChartTooltipData {
 export default function ChartTooltip({ data }: { data: ChartTooltipData }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  /**
+  /*
    * Bublinu dáváme vedle bodu směrem do středu grafu, aby nevyjela
    * z grafu ani z obrazovky.
    */

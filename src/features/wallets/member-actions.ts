@@ -85,7 +85,6 @@ export async function removeWalletMember(walletId: string, memberId: string) {
 export async function leaveWallet(walletId: string) {
   return runAction(async () => {
     const id = parseId(walletId, WALLET_NOT_FOUND_MESSAGE);
-
     const access = await findWalletAccess(id);
 
     if (!access) {

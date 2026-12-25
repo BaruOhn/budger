@@ -9,7 +9,7 @@ import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
-import { Field } from "@/components/ui/Field";
+import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import InlineAlert from "@/components/ui/InlineAlert";

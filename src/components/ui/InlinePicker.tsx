@@ -19,7 +19,7 @@ const PANEL_WIDTH = 272;
 const PANEL_MAX_HEIGHT = 360;
 const GAP = 8;
 
-/**
+/*
  * Méně místa pod tlačítkem nestačí ani na pár řádků s polem Hledat,
  * nabídku pak otevřeme nahoru, je-li tam víc místa.
  */
@@ -35,7 +35,7 @@ interface TriggerProps {
 }
 
 /**
- * Vyskakovací nabídka u tlačítka (výběr měsíce, výběr v poli, kategorie
+ * Vykreslí vyskakovací nabídku u tlačítka (výběr měsíce, výběr v poli, kategorie
  * v řádku importu).
  * Posun stránky ji zavře, protože by se od tlačítka odtrhla.
  */
@@ -59,15 +59,10 @@ export default function InlinePicker({
   children: (close: () => void) => ReactNode;
 }) {
   const panelId = useId();
-
   const generatedTriggerId = useId();
-
   const triggerId = customTriggerId ?? generatedTriggerId;
-
   const triggerRef = useRef<HTMLButtonElement>(null);
-
   const panelRef = useRef<HTMLDivElement>(null);
-
   const [isOpen, setIsOpen] = useState(false);
 
   const [position, setPosition] = useState<{
@@ -87,7 +82,6 @@ export default function InlinePicker({
   }, [triggerId]);
 
   const dismiss = useCallback(() => setIsOpen(false), []);
-
   useDismiss(isOpen, dismiss, panelRef, triggerRef);
 
   useLayoutEffect(() => {
@@ -103,9 +97,7 @@ export default function InlinePicker({
       }
 
       const spaceBelow = window.innerHeight - rect.bottom - GAP * 2;
-
       const spaceAbove = rect.top - GAP * 2;
-
       const openUp = spaceBelow < MIN_SPACE_BELOW && spaceAbove > spaceBelow;
 
       const maxHeight = Math.min(
@@ -137,7 +129,7 @@ export default function InlinePicker({
     place();
 
     const handleScroll = (event: Event) => {
-      /**
+      /*
        * Klávesnice telefonu po klepnutí do pole Hledat posune stránku sama,
        * to nabídku zavřít nesmí.
        */
@@ -157,7 +149,7 @@ export default function InlinePicker({
     window.addEventListener("resize", place);
     window.addEventListener("scroll", handleScroll, true);
 
-    /**
+    /*
      * Fokus dáme na vybranou položku, jinak na první tlačítko. Selektory
      * zkoušíme postupně, jeden seznam by vrátil první shodu v dokumentu.
      */
