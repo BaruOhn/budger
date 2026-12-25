@@ -1,11 +1,11 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import type { DailyTips } from "@/features/tips/daily-tip";
 import type { DateOnlyString } from "@/lib/date-only";
+import type { MonthTotals } from "@/lib/month-totals";
 
 import type { DashboardCardId } from "./dashboard-cards";
 import type { ExpenseCategoryShare } from "./expense-categories";
 import type { FirstStepsState } from "./first-steps";
-import type { TrendMonth } from "./trend";
 import type { UpcomingPayments } from "./upcoming-payments";
 
 // Příjmy a výdaje vybraného měsíce jsou kladné částky.
@@ -68,7 +68,7 @@ export interface DashboardData {
   summary: DashboardSummary | null;
 
   // Posledních 12 měsíců od nejstaršího.
-  trend: TrendMonth[] | null;
+  trend: MonthTotals[] | null;
   expenseCategories: ExpenseCategoryShare[] | null;
   budget: DashboardBudget | null;
   savingsGoal: DashboardSavingsGoal | null;

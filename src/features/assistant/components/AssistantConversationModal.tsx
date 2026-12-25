@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
@@ -9,13 +9,11 @@ import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 
-const MAX_TITLE_LENGTH = 80;
+import { MAX_CONVERSATION_TITLE_LENGTH } from "../constants";
 
 /**
- * Úprava otevřené konverzace (rozhodnutí 27): stejné okno jako úprava
- * ostatních položek – název a v patičce Smazat | Uložit změny. Otevírá
- * ho tlačítko Upravit v hlavičce Asistenta; řádky v historii jen
- * otevírají konverzaci.
+ * Vykreslí okno úpravy otevřené konverzace s názvem a v patičce akcemi
+ * Smazat a Uložit změny, stejně jako úprava ostatních položek.
  */
 export default function AssistantConversationModal({
   title,
@@ -25,19 +23,20 @@ export default function AssistantConversationModal({
 }: {
   title: string;
   onClose: () => void;
-  // Vrací chybu k zobrazení, nebo null při úspěchu.
+
+  // Vrátí chybu k zobrazení, při úspěchu `null`.
   onRename: (title: string) => Promise<string | null>;
   onDelete: () => void;
 }) {
   const formId = useId();
-
   const [value, setValue] = useState(title);
-
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, setIsPending] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  // Rozepsaný název okno bez dotazu nezavře.
+  const isDirty = useIsDirty({ value });
+
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const normalized = value.trim().replace(/\s+/g, " ");
@@ -70,16 +69,10 @@ export default function AssistantConversationModal({
     onClose();
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
-  const isDirty = useIsDirty({ value });
-
   return (
     <Modal
       isDirty={isDirty}
-      headerActions={modalItemActions({
-        onDelete: onDelete,
-        disabled: isPending,
-      })}
+      headerActions={modalItemActions({ onDelete, disabled: isPending })}
       isOpen
       onClose={onClose}
       size="sm"
@@ -100,14 +93,23 @@ export default function AssistantConversationModal({
         </Button>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form
+        id={formId}
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-6"
+      >
         {error && <InlineAlert tone="danger">{error}</InlineAlert>}
 
-        <Field label="Název konverzace" htmlFor="conversation-title">
+        <Field
+          label="Název konverzace"
+          htmlFor="conversation-title"
+          description={`${value.length}/${MAX_CONVERSATION_TITLE_LENGTH} znaků`}
+        >
           <TextInput
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            maxLength={MAX_TITLE_LENGTH}
+            maxLength={MAX_CONVERSATION_TITLE_LENGTH}
             disabled={isPending}
             data-autofocus
             required

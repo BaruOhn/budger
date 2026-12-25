@@ -1,27 +1,15 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import { compareCzech } from "@/lib/czech-sort";
-import type { MonthKey } from "@/lib/month-period";
+import { getTrailingMonthKeys, type MonthKey } from "@/lib/month-period";
+import {
+  buildMonthTotals,
+  type MonthTotalRow,
+  type MonthTotals,
+} from "@/lib/month-totals";
 
 // Parametry adresy stránky Historie, např. `?rok=2025&porovnat=2024`.
 export const HISTORY_YEAR_PARAM = "rok";
 export const HISTORY_COMPARE_PARAM = "porovnat";
-
-// Součet transakcí jednoho typu v měsíci, jak ho vrátí databáze.
-export interface MonthTotalRow {
-  month: MonthKey;
-  type: string;
-  amount: number;
-}
-
-export interface HistoryMonth {
-  month: MonthKey;
-  income: number;
-  expenses: number;
-  balance: number;
-
-  // Čistě odloženo do spoření, vklady minus výběry.
-  saved: number;
-}
 
 export interface YearSummary {
   income: number;
@@ -67,33 +55,12 @@ export interface CategoryComparison extends CategoryInfo {
   change: number | null;
 }
 
-/**
- * Vrátí dvanáct měsíců roku se součty. Měsíc bez transakcí dostane nuly,
- * aby v grafu nechyběl sloupec.
- */
+// Vrátí součty za leden až prosinec roku `year`.
 export function buildYearMonths(
   year: number,
   rows: readonly MonthTotalRow[],
-): HistoryMonth[] {
-  return Array.from({ length: 12 }, (_, index) => {
-    const month = `${year}-${String(index + 1).padStart(2, "0")}`;
-    const sum = (type: string) =>
-      roundMoneyAmount(
-        rows
-          .filter((row) => row.month === month && row.type === type)
-          .reduce((total, row) => total + row.amount, 0),
-      );
-    const income = sum("income");
-    const expenses = sum("expense");
-
-    return {
-      month,
-      income,
-      expenses,
-      balance: roundMoneyAmount(income - expenses),
-      saved: roundMoneyAmount(sum("deposit") - sum("withdrawal")),
-    };
-  });
+): MonthTotals[] {
+  return buildMonthTotals(getTrailingMonthKeys(`${year}-12`, 12), rows);
 }
 
 /**
@@ -101,11 +68,11 @@ export function buildYearMonths(
  * tak srovnáváme jen uplynulé měsíce.
  */
 export function summarizeYear(
-  months: readonly HistoryMonth[],
+  months: readonly MonthTotals[],
   monthCount = months.length,
 ): YearSummary {
   const counted = months.slice(0, monthCount);
-  const total = (pick: (month: HistoryMonth) => number) =>
+  const total = (pick: (month: MonthTotals) => number) =>
     roundMoneyAmount(counted.reduce((sum, month) => sum + pick(month), 0));
   const income = total((month) => month.income);
   const expenses = total((month) => month.expenses);

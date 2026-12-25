@@ -1,26 +1,5 @@
 import type { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/prisma";
-import { roundMoneyAmount } from "@/lib/amount";
-import { toNumber, withNumberAmounts } from "@/lib/decimal";
-/*
- * Tyto dotazy volají jen API routy asistenta, proto používají API
- * varianty kontrol přístupu (při chybě vyhodí ApiError s HTTP stavem).
- */
-import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
-import {
-  APP_TIME_ZONE,
-  dateToDateOnlyInTimeZone,
-  utcDateToDateOnly,
-} from "@/lib/date-only";
-import {
-  getTrailingMonthKeys,
-  monthKeyToUtcStart,
-  resolveHistoryPeriod,
-  shiftMonthKey,
-} from "@/lib/month-period";
-import { hasCategory, type TransactionType } from "@/lib/transaction-type";
-
 import { buildBudgetPace } from "@/features/budgets/budget-pace";
 import {
   calculateBudgetSpentAmount,
@@ -30,8 +9,25 @@ import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recu
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";
 import { sumWalletBalances } from "@/features/wallets/balance";
+import { roundMoneyAmount } from "@/lib/amount";
+import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
+import {
+  APP_TIME_ZONE,
+  dateToDateOnlyInTimeZone,
+  utcDateToDateOnly,
+} from "@/lib/date-only";
+import { toNumber, withNumberAmounts } from "@/lib/decimal";
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  resolveHistoryPeriod,
+  shiftMonthKey,
+} from "@/lib/month-period";
+import { buildMonthTotals } from "@/lib/month-totals";
+import { prisma } from "@/lib/prisma";
+import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
-import { buildMonthlyHistory, monthlyEquivalent } from "./context-helpers";
+import { monthlyEquivalent } from "./context-helpers";
 import type {
   AssistantCategoryBreakdown,
   AssistantCategoryTotal,
@@ -47,10 +43,15 @@ import {
   mapConversationListItem,
 } from "./utils";
 
-// Kolik měsíců vývoje model dostane (jako graf na Přehledu).
+/*
+ * Dotazy volají jen API routy asistenta, proto používají API varianty
+ * kontrol přístupu, které při chybě vyhodí `ApiError` s HTTP stavem.
+ */
+
+// Model dostane vývoj za stejně měsíců jako graf na Přehledu.
 const HISTORY_MONTH_COUNT = 12;
 
-// Kolik skupin výdajů se stejnou poznámkou model dostane.
+// Víc skupin výdajů se stejnou poznámkou by kontext zbytečně prodloužilo.
 const NOTE_GROUP_COUNT = 15;
 
 type DateRange = { gte: Date; lt: Date };
@@ -61,14 +62,14 @@ function sumOfType(rows: TotalRow[], type: TransactionType): number {
   return toNumber(rows.find((row) => row.type === type)?._sum.amount);
 }
 
-// Odloženo za období: vklady minus výběry ze spoření.
+// Vrátí, kolik se za období odložilo, vklady minus výběry.
 function savedOfTotals(rows: TotalRow[]): number {
   return netSavedAmount(
     rows.map((row) => ({ type: row.type, amount: toNumber(row._sum.amount) })),
   );
 }
 
-// Příjmy a výdaje podle kategorií za období (sčítá databáze).
+// Sečte příjmy a výdaje podle kategorií za období přímo v databázi.
 function groupByCategory(walletId: string, date: DateRange) {
   return prisma.transaction.groupBy({
     by: ["categoryId", "type"],
@@ -106,9 +107,9 @@ function toCategoryBreakdown(
 }
 
 /*
- * Příjmy a výdaje podle štítků. Transakce může mít více štítků, proto
- * se součty štítků nesčítají do celku. Vazba štítků a transakcí je
- * tabulka Prismy „_TagToTransaction“ (A = štítek, B = transakce).
+ * Sečte příjmy a výdaje podle štítků. Transakce může mít víc štítků, součty
+ * štítků proto do celku nesčítáme. Vazbu drží tabulka Prismy
+ * `_TagToTransaction`, kde `A` je štítek a `B` transakce.
  */
 async function groupByTag(
   walletId: string,
@@ -145,9 +146,9 @@ async function groupByTag(
 }
 
 /*
- * Výdaje se stejnou poznámkou v jedné kategorii (např. „Netflix – 12×“).
- * Jednotlivé transakce model nedostane, jen tyto součty; poznámky se
- * porovnávají bez ohledu na velikost písmen a mezery.
+ * Sečte výdaje se stejnou poznámkou v jedné kategorii.
+ * Jednotlivé transakce model nedostane, jen tyto součty. Poznámky
+ * porovnáváme bez ohledu na velikost písmen a mezery.
  */
 async function groupExpensesByNote(
   walletId: string,
@@ -192,48 +193,36 @@ async function groupExpensesByNote(
 }
 
 /**
- * Sestaví kontext peněženky pro AI asistenta.
+ * Sestaví kontext peněženky pro asistenta a ověří přístup k ní.
  *
- * Ověří přístup k peněžence (401/404), proto ji API routa volá jako první.
+ * Model dostane jen souhrny, žádné jednotlivé transakce. Měsíc a rok
+ * určujeme v časovém pásmu aplikace a rozpočty, cíle i pravidelné platby
+ * počítáme stejnými funkcemi jako stránky, aby asistent říkal totéž.
  *
- * - Jen agregovaná data (součty, počty, průměry); jednotlivé transakce
- *   model nedostane (rozhodnuto 7. 12. 2026).
- * - Měsíc a rok se určují v časovém pásmu Europe/Prague, stejně jako
- *   na ostatních stránkách aplikace.
- * - Rozpočty, cíle a pravidelné platby se počítají stejnými funkcemi
- *   jako v aplikaci, aby asistent říkal totéž co stránky.
+ * @throws {ApiError} 401 nebo 404 bez přístupu k peněžence.
  */
 export async function getAssistantWalletContext(
   walletId: string,
 ): Promise<AssistantWalletContext> {
   const { wallet } = await requireApiWalletAccess(walletId);
-
   const month = resolveHistoryPeriod(undefined);
-
   const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
-
   const year = month.start.getUTCFullYear();
-
   const monthDate: DateRange = { gte: month.start, lt: month.endExclusive };
-
   const previousMonthDate: DateRange = {
     gte: monthKeyToUtcStart(shiftMonthKey(month.key, -1)),
     lt: month.start,
   };
-
   const yearDate: DateRange = {
     gte: new Date(Date.UTC(year, 0, 1)),
     lt: new Date(Date.UTC(year + 1, 0, 1)),
   };
-
   const historyMonthKeys = getTrailingMonthKeys(month.key, HISTORY_MONTH_COUNT);
-
   const categoryNames = await prisma.category.findMany({
-    // I archivované – starší transakce je můžou mít.
+    // Archivované kategorie necháme, starší transakce je můžou mít.
     where: { walletId },
     select: { id: true, name: true },
   });
-
   const categoryNameById = new Map(
     categoryNames.map((category) => [category.id, category.name]),
   );
@@ -266,14 +255,14 @@ export async function getAssistantWalletContext(
       _sum: { amount: true },
     }),
 
-    // Za celou dobu: volné peníze a peníze ve spoření (SAV-5).
+    // Volné peníze a peníze ve spoření počítáme za celou dobu.
     prisma.transaction.groupBy({
       by: ["type"],
       where: { walletId },
       _sum: { amount: true },
     }),
 
-    // Vývoj po měsících: součty podle měsíce a typu (i vklady a výběry).
+    // Vývoj po měsících načteme i s vklady a výběry.
     prisma.$queryRaw<{ month: string; type: string; amount: Prisma.Decimal }[]>`
       SELECT to_char("date", 'YYYY-MM') AS "month", "type", SUM("amount") AS "amount"
       FROM "Transaction"
@@ -292,7 +281,7 @@ export async function getAssistantWalletContext(
 
     groupExpensesByNote(walletId, yearDate, categoryNameById),
 
-    // Výdaje měsíce pro čerpání rozpočtů (kategorie, výjimky, datum).
+    // Čerpání rozpočtů počítáme jako stránka, ta potřebuje jednotlivé výdaje.
     prisma.transaction.findMany({
       where: { walletId, type: "expense", date: monthDate },
       select: {
@@ -311,11 +300,11 @@ export async function getAssistantWalletContext(
       orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
     }),
 
-    // Stejný výpočet jako stránka Spoření (naspořeno, odhad splnění).
+    // Naspořenou částku a odhad splnění bereme ze stránky Spoření.
     loadSavingsGoals(walletId),
 
     prisma.recurringTransaction.findMany({
-      // Skončené plány se mažou, v databázi jsou jen aktivní a pozastavené.
+      // Skončené plány mažeme, v databázi zbývají jen aktivní a pozastavené.
       where: { walletId },
       select: {
         name: true,
@@ -332,9 +321,7 @@ export async function getAssistantWalletContext(
     }),
   ]);
 
-  // Částky jako čísla, aby se s nimi dalo dál počítat.
   const monthExpenses = withNumberAmounts(monthExpenseRows.filter(hasCategory));
-
   const currentMonthIncome = sumOfType(monthTotals, "income");
   const currentMonthExpenses = sumOfType(monthTotals, "expense");
   const currentYearIncome = sumOfType(yearTotals, "income");
@@ -356,10 +343,7 @@ export async function getAssistantWalletContext(
     };
   });
 
-  /*
-   * Pravidelné vklady do cílů (SAV-6) podle cíle; v kontextu jsou
-   * u cíle. Jeden cíl jich může mít víc.
-   */
+  // Pravidelné vklady dáme do kontextu k jejich cíli, jeden cíl jich může mít víc.
   const recurringDeposits = recurringPlans.flatMap((plan) => {
     if (!plan.savingsGoalId) {
       return [];
@@ -389,7 +373,7 @@ export async function getAssistantWalletContext(
         status,
       }));
 
-  // Měsíční součet aktivních plánů jednoho druhu.
+  // Sečte měsíční částky aktivních plánů.
   const activeMonthlyTotal = (
     items: readonly { monthlyAmount: number; status: string }[],
   ) =>
@@ -408,7 +392,6 @@ export async function getAssistantWalletContext(
       currentMonthLabel: month.label,
       currentYear: year,
 
-      // Kolik měsíců roku už uplynulo (aktuální se počítá) – pro průměr.
       monthsElapsedThisYear: month.start.getUTCMonth() + 1,
     },
 
@@ -432,13 +415,13 @@ export async function getAssistantWalletContext(
             type: row.type,
             amount: toNumber(row._sum.amount),
           })),
-          // Včetně počátečního zůstatku peněženky (WAL-1).
+          // Zůstatek zahrnuje i počáteční zůstatek peněženky.
           new Map([[walletId, toNumber(wallet.openingBalance)]]),
         ).get(walletId) ?? 0,
       savingsTotal: savedOfTotals(allTimeTotals),
     },
 
-    monthlyHistory: buildMonthlyHistory(
+    monthlyHistory: buildMonthTotals(
       historyMonthKeys,
       historyRows.map((row) => ({
         month: row.month,
@@ -464,9 +447,7 @@ export async function getAssistantWalletContext(
 
     budgets: budgets.map((budget) => {
       const totalAmount = toNumber(budget.totalAmount);
-
       const tracked = filterBudgetTransactions(budget, monthExpenses);
-
       const spentByCategory = new Map<string, number>();
 
       for (const expense of tracked) {
@@ -480,7 +461,7 @@ export async function getAssistantWalletContext(
 
       const spentAmount = calculateBudgetSpentAmount(budget, monthExpenses);
 
-      // Stejné tempo jako na stránce Rozpočty (kolik zbývá na den).
+      // Tempo čerpání počítáme stejně jako stránka Rozpočty.
       const pace = buildBudgetPace({
         monthKey: month.key,
         total: totalAmount,
@@ -531,12 +512,13 @@ export async function getAssistantWalletContext(
   };
 }
 
+/** Vrátí konverzace přihlášeného uživatele v peněžence, od naposledy použité. */
 export async function getAssistantConversations(
   walletId: string,
 ): Promise<AssistantConversationListItem[]> {
   const { userId } = await requireApiWalletAccess(walletId);
 
-  // Jen vlastní konverzace – i ve sdílené peněžence jsou soukromé (NEW-8).
+  // Konverzace jsou soukromé i ve sdílené peněžence.
   const conversations = await prisma.assistantConversation.findMany({
     where: { walletId, userId },
     orderBy: { updatedAt: "desc" },
@@ -547,11 +529,10 @@ export async function getAssistantConversations(
 }
 
 /*
- * Konverzace se hledá rovnou podle autora (konverzace jsou soukromé,
- * NEW-8) a jeho členství v peněžence – po odebrání ze sdílené
- * peněženky k ní už přístup nemá. Cizí i neexistující konverzace tak
- * shodně vrátí null (404) a z odpovědi nejde poznat, zda konverzace
- * s daným ID existuje.
+ * Konverzaci hledáme rovnou podle autora a jeho členství v peněžence,
+ * po odebrání ze sdílené peněženky k ní tak přístup ztratí. Cizí
+ * i neexistující konverzace shodně nenajdeme, z odpovědi proto nejde
+ * poznat, jestli konverzace s daným ID existuje.
  */
 async function ownedConversationWhere(conversationId: string) {
   const userId = await requireApiUserId();
@@ -563,6 +544,11 @@ async function ownedConversationWhere(conversationId: string) {
   };
 }
 
+/**
+ * Vrátí konverzaci se všemi zprávami.
+ *
+ * @returns `null` u cizí nebo neexistující konverzace.
+ */
 export async function getAssistantConversationDetail(
   conversationId: string,
 ): Promise<AssistantConversationDetail | null> {
@@ -571,7 +557,9 @@ export async function getAssistantConversationDetail(
     include: { messages: { orderBy: { createdAt: "asc" } } },
   });
 
-  if (!conversation) return null;
+  if (!conversation) {
+    return null;
+  }
 
   return {
     id: conversation.id,
@@ -580,6 +568,11 @@ export async function getAssistantConversationDetail(
   };
 }
 
+/**
+ * Přejmenuje konverzaci a vrátí její položku historie.
+ *
+ * @returns `null` u cizí nebo neexistující konverzace.
+ */
 export async function renameAssistantConversation({
   conversationId,
   title,
@@ -587,22 +580,28 @@ export async function renameAssistantConversation({
   conversationId: string;
   title: string;
 }): Promise<AssistantConversationListItem | null> {
-  const conversation = await prisma.assistantConversation.findFirst({
+  /*
+   * Podmíněný `updateMany` ověří vlastnictví a přejmenuje najednou. Mezi
+   * kontrolou a úpravou by konverzace mohla zmizet a `update` by spadl.
+   */
+  const { count } = await prisma.assistantConversation.updateMany({
     where: await ownedConversationWhere(conversationId),
-    select: { id: true },
+    data: { title },
   });
 
-  if (!conversation) return null;
+  if (count === 0) {
+    return null;
+  }
 
-  const updatedConversation = await prisma.assistantConversation.update({
+  const conversation = await prisma.assistantConversation.findUnique({
     where: { id: conversationId },
-    data: { title },
     include: LAST_MESSAGE_PREVIEW_INCLUDE,
   });
 
-  return mapConversationListItem(updatedConversation);
+  return conversation ? mapConversationListItem(conversation) : null;
 }
 
+/** Smaže konverzaci a vrátí, jestli nějakou našla. */
 export async function deleteAssistantConversation(conversationId: string) {
   const { count } = await prisma.assistantConversation.deleteMany({
     where: await ownedConversationWhere(conversationId),

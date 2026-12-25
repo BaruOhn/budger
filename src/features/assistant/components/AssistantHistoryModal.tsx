@@ -3,18 +3,9 @@
 import Modal from "@/components/modals/Modal";
 
 import type { AssistantConversationListItem } from "../types";
-
 import AssistantConversationList from "./AssistantConversationList";
 
-interface AssistantHistoryModalProps {
-  isOpen: boolean;
-  conversations: AssistantConversationListItem[];
-  activeConversationId: string | null;
-  isLoading: boolean;
-  onClose: () => void;
-  onSelectConversation: (conversationId: string) => void;
-}
-
+/** Vykreslí okno s historií konverzací. */
 export default function AssistantHistoryModal({
   isOpen,
   conversations,
@@ -22,7 +13,14 @@ export default function AssistantHistoryModal({
   isLoading,
   onClose,
   onSelectConversation,
-}: AssistantHistoryModalProps) {
+}: {
+  isOpen: boolean;
+  conversations: AssistantConversationListItem[];
+  activeConversationId: string | null;
+  isLoading: boolean;
+  onClose: () => void;
+  onSelectConversation: (conversationId: string) => void;
+}) {
   return (
     <Modal
       isOpen={isOpen}
@@ -30,7 +28,7 @@ export default function AssistantHistoryModal({
       title="Předchozí konverzace"
       size="lg"
       closeButtonLabel="Zavřít historii"
-      // Dlouhý seznam se posouvá uvnitř okna, které nepřesáhne 44rem.
+      // Okno nepřesáhne 44 rem, dlouhý seznam se posouvá uvnitř.
       className="md:max-h-[min(80dvh,44rem)]"
     >
       <AssistantConversationList

@@ -30,14 +30,11 @@ import {
 } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
+import type { MonthTotals } from "@/lib/month-totals";
 import { cn } from "@/lib/utils";
 
 import type { HistoryPageData } from "../queries";
-import {
-  percentChange,
-  type HistoryMonth,
-  type YearSummary,
-} from "../year-summary";
+import { percentChange, type YearSummary } from "../year-summary";
 import CategoryComparisonCard from "./CategoryComparisonCard";
 import CompareYearPicker from "./CompareYearPicker";
 import YearsTrendCard from "./YearsTrendCard";
@@ -380,7 +377,7 @@ function MonthlyComparisonCard({
       const color = METRICS[metric].color(theme);
 
       // Budoucí měsíc dostane `null`, aby neměl ani nulový sloupec.
-      const values = (list: readonly HistoryMonth[]) =>
+      const values = (list: readonly MonthTotals[]) =>
         list.map((month) =>
           month.month > currentMonth ? null : month[metric],
         );

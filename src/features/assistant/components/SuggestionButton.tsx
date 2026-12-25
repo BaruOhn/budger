@@ -1,7 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
+
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
+/** Vykreslí návrh otázky, klik ho rovnou odešle asistentovi. */
 export default function SuggestionButton({
   label,
   onClick,
@@ -31,6 +33,7 @@ export default function SuggestionButton({
 
         <ArrowUpRight
           size={18}
+          aria-hidden="true"
           className={`
           text-foreground-disabled
           transition-[transform,color]

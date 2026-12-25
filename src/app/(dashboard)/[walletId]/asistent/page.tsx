@@ -2,6 +2,7 @@ import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import AssistantClientPage from "@/features/assistant/components/AssistantClientPage";
 import { CONVERSATION_QUERY_PARAM } from "@/features/assistant/constants";
 
+/** Vykreslí stránku Asistent s konverzací z adresy, pokud nějaká je. */
 export default async function AssistantPage({
   params,
   searchParams,
@@ -14,7 +15,7 @@ export default async function AssistantPage({
     searchParams,
   ]);
 
-  // Otevřená konverzace z adresy (?konverzace=…); ověří ji až načtení.
+  // Konverzaci z adresy ověří až její načtení, cizí neotevřeme.
   const conversationParam = resolvedSearchParams[CONVERSATION_QUERY_PARAM];
 
   return (

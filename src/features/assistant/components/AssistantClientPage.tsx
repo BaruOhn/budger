@@ -1,31 +1,27 @@
 "use client";
 
-import Image from "next/image";
-
 import { useEffect, useMemo, useRef, useState } from "react";
-
+import Image from "next/image";
 import { Edit2, MessageSquare, Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
+import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import { CHAT_SUGGESTIONS, CONVERSATION_QUERY_PARAM } from "../constants";
-
 import type {
   AssistantChatMessage,
   AssistantConversationDetail,
   AssistantConversationListItem,
 } from "../types";
-
 import AssistantConversationModal from "./AssistantConversationModal";
 import AssistantHistoryModal from "./AssistantHistoryModal";
 import AssistantMessageBubble from "./AssistantMessageBubble";
 import AssistantThinkingIndicator from "./AssistantThinkingIndicator";
 import ChatInput from "./ChatInput";
 import SuggestionButton from "./SuggestionButton";
-import { TEXT } from "@/components/ui/typography";
 
 interface AssistantSendResponse {
   conversationId: string;
@@ -46,9 +42,9 @@ function moveConversationToTop(
 }
 
 /*
- * Otevřená konverzace v adrese (?konverzace=…), aby ji obnovení stránky
- * znovu otevřelo (rozhodnuto 4. 12. 2026). replaceState jen přepíše
- * adresu – stránka se znovu nenačítá a tlačítko Zpět vede ze stránky.
+ * Zapíše otevřenou konverzaci do adresy, aby ji obnovení stránky znovu
+ * otevřelo. `replaceState` jen přepíše adresu, stránka se znovu nenačte
+ * a tlačítko Zpět vede ze stránky.
  */
 function syncConversationUrl(conversationId: string | null) {
   const url = new URL(window.location.href);
@@ -83,6 +79,10 @@ async function fetchConversation(
   return data.conversation;
 }
 
+/**
+ * Vykreslí stránku Asistent: konverzaci s Budgerem, pole pro zprávu,
+ * historii konverzací a bez nastaveného AI vysvětlení.
+ */
 export default function AssistantClientPage({
   walletId,
   isAvailable,
@@ -90,63 +90,40 @@ export default function AssistantClientPage({
 }: {
   walletId: string;
 
-  // AI je nastavené v .env (bez něj jen informace a vypnuté pole).
+  // Bez nastaveného AI ukážeme jen vysvětlení a pole vypneme.
   isAvailable: boolean;
-
-  // Konverzace z adresy stránky.
   initialConversationId: string | null;
 }) {
   const dialog = useDialog();
-
   const [conversations, setConversations] = useState<
     AssistantConversationListItem[]
   >([]);
-
   const [activeConversationId, setActiveConversationId] = useState<
     string | null
   >(null);
-
   const [messages, setMessages] = useState<AssistantChatMessage[]>([]);
-
   const [inputValue, setInputValue] = useState("");
 
   /*
-   * Tyto stavy mají odlišný význam:
-   *
-   * isSendingMessage:
-   * čekáme na odpověď Budgera a zobrazujeme
-   * indikátor „Budger přemýšlí…“
-   *
-   * isLoadingConversation:
-   * načítáme již existující konverzaci (i tu z adresy
-   * hned po otevření stránky)
-   *
-   * isConversationsLoading:
-   * načítáme seznam historie
+   * Rozlišujeme tři druhy čekání: odpověď Budgera (ukazuje „Budger
+   * přemýšlí…“), načtení uložené konverzace (i té z adresy) a načtení
+   * seznamu historie.
    */
   const [isSendingMessage, setIsSendingMessage] = useState(false);
-
   const [isLoadingConversation, setIsLoadingConversation] = useState(
     initialConversationId !== null,
   );
-
   const [isConversationsLoading, setIsConversationsLoading] = useState(true);
-
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const messagesViewportRef = useRef<HTMLDivElement | null>(null);
-
   const hasMessages = messages.length > 0;
 
-  // Uložená konverzace nebo už padla první zpráva – pak má hlavička víc akcí.
+  // S uloženou konverzací nebo po první zprávě má hlavička víc akcí.
   const hasOpenConversation = activeConversationId !== null || hasMessages;
-
   const isChatBusy = isSendingMessage || isLoadingConversation;
 
-  // Okno Upravit u otevřené konverzace (přejmenování, smazání).
-  const [isEditOpen, setIsEditOpen] = useState(false);
-
-  // Název otevřené konverzace vedle nadpisu; nová konverzace žádný nemá.
+  // Nová konverzace název vedle nadpisu nemá.
   const activeConversationTitle = useMemo(() => {
     if (!activeConversationId) {
       return null;
@@ -160,10 +137,8 @@ export default function AssistantClientPage({
   }, [activeConversationId, conversations]);
 
   /*
-   * Automaticky posouváme pouze viewport zpráv.
-   *
-   * Nepoužíváme scrollIntoView(), protože ten může
-   * posunout i nadřazený layout nebo celou stránku.
+   * Posouváme jen oblast zpráv. `scrollIntoView()` by mohl posunout
+   * i nadřazený layout nebo celou stránku.
    */
   useEffect(() => {
     const viewport = messagesViewportRef.current;
@@ -187,9 +162,6 @@ export default function AssistantClientPage({
     };
   }, [messages, isSendingMessage]);
 
-  /*
-   * Načtení seznamu předchozích konverzací.
-   */
   useEffect(() => {
     const abortController = new AbortController();
 
@@ -235,9 +207,9 @@ export default function AssistantClientPage({
   }, [walletId]);
 
   /*
-   * Konverzace z adresy se otevře jen jednou při načtení stránky.
-   * Cizí nebo smazaná konverzace (server ji nevrátí) tiše vede na
-   * novou konverzaci a parametr z adresy zmizí.
+   * Konverzaci z adresy otevřeme jen jednou při načtení stránky. Cizí
+   * nebo smazanou server nevrátí, pak tiše začneme novou a parametr
+   * z adresy odstraníme.
    */
   useEffect(() => {
     if (!initialConversationId) {
@@ -282,10 +254,7 @@ export default function AssistantClientPage({
   };
 
   const handleSelectConversation = async (conversationId: string) => {
-    /*
-     * Kliknutí na již aktivní konverzaci
-     * pouze zavře historii.
-     */
+    // Klik na už otevřenou konverzaci jen zavře historii.
     if (conversationId === activeConversationId) {
       setIsHistoryOpen(false);
       return;
@@ -302,9 +271,7 @@ export default function AssistantClientPage({
 
       setActiveConversationId(conversation.id);
       syncConversationUrl(conversation.id);
-
       setMessages(conversation.messages);
-
       setInputValue("");
       setIsHistoryOpen(false);
     } catch (error) {
@@ -319,7 +286,7 @@ export default function AssistantClientPage({
     }
   };
 
-  // Přejmenování z okna Upravit; vrací chybu k zobrazení, nebo null.
+  // Přejmenuje otevřenou konverzaci a vrátí chybu k zobrazení, při úspěchu `null`.
   const renameActiveConversation = async (
     normalizedTitle: string,
   ): Promise<string | null> => {
@@ -346,11 +313,7 @@ export default function AssistantClientPage({
         throw new Error(data.error || "Konverzaci se nepodařilo přejmenovat.");
       }
 
-      /*
-       * Přejmenování nemění pořadí konverzací.
-       * Proto zde nepoužíváme
-       * moveConversationToTop().
-       */
+      // Přejmenování pořadí konverzací nemění, `moveConversationToTop` proto nevoláme.
       setConversations((currentConversations) =>
         currentConversations.map((currentConversation) =>
           currentConversation.id === data.conversation?.id
@@ -367,7 +330,7 @@ export default function AssistantClientPage({
     }
   };
 
-  // Vrací, zda se smazalo – okno úpravy se pak zavře.
+  // Vrátí, jestli se konverzace smazala, okno úpravy se pak zavře.
   const handleDeleteConversation = async (
     conversationId: string,
   ): Promise<boolean> => {
@@ -399,10 +362,7 @@ export default function AssistantClientPage({
         ),
       );
 
-      /*
-       * Mažeme otevřenou konverzaci (okno Upravit) – chat se vrátí
-       * na začátek nové konverzace.
-       */
+      // Po smazání otevřené konverzace začneme novou.
       if (activeConversationId === conversationId) {
         setActiveConversationId(null);
         setMessages([]);
@@ -445,7 +405,7 @@ export default function AssistantClientPage({
     setInputValue("");
     setIsSendingMessage(true);
 
-    // Srozumitelná zpráva ze serveru (např. „AI asistent zatím není nastavený“).
+    // Srozumitelnou zprávu ze serveru ukážeme místo obecné omluvy.
     let serverErrorMessage: string | undefined;
 
     try {
@@ -484,21 +444,14 @@ export default function AssistantClientPage({
         data.assistantMessage,
       ]);
 
-      /*
-       * Po nové zprávě přesuneme konverzaci
-       * na začátek historie.
-       */
+      // Po nové zprávě přesuneme konverzaci na začátek historie.
       setConversations((currentConversations) =>
         moveConversationToTop(currentConversations, data.conversation),
       );
     } catch (error) {
       console.error("[ASSISTANT_CLIENT]", error);
 
-      /*
-       * Uživatelskou zprávu ponecháme viditelnou,
-       * aby bylo zřejmé, na co se odpověď
-       * nepodařila získat.
-       */
+      // Otázku necháme vidět, aby bylo jasné, na co odpověď nepřišla.
       setMessages((currentMessages) => [
         ...currentMessages.filter(
           (message) => message.id !== temporaryUserMessage.id,
@@ -520,32 +473,26 @@ export default function AssistantClientPage({
 
   return (
     <div
-      // Stránka na celou výšku obsahu (layout jí dá `h-full`, FE-1).
+      // Layout dá stránce s `data-full-height` celou výšku obsahu.
       data-full-height
       /*
-       * Bez `overflow-hidden`: hlavička (rám aplikace) sahá zápornými
-       * okraji až ke krajům `main` a oříznutá by byla. Posouvá se jen
-       * oblast zpráv níže (vlastní `overflow-y-auto`).
+       * Bez `overflow-hidden`, hlavička sahá zápornými okraji až ke krajům
+       * `main` a byla by oříznutá. Posouvá se jen oblast zpráv níže.
        */
       className="flex h-full min-h-0 flex-col bg-background"
     >
-      {/*
-       * PageHeader není součástí scrollovací oblasti.
-       * Nadpis je název stránky (rozhodnutí 16), název
-       * otevřené konverzace je vedle něj.
-       */}
+      {/* Nadpis je název stránky, název otevřené konverzace stojí vedle něj. */}
       <div className="shrink-0">
         <PageHeader
           title="Asistent"
-          // Stránka se neposouvá (jen oblast zpráv) – plátno nepřejíždí.
+          // Stránka se neposouvá, posouvá se jen oblast zpráv.
           coverOnScroll={false}
           titleAddon={
             activeConversationTitle && (
               <span
                 className={cn(
                   TEXT.strong,
-                  // Na mobilu a tabletu se vedle akcí nevejde, zbylo by
-                  // z něj pár písmen (název je i v Historii).
+                  // Na užší obrazovce by z názvu zbylo pár písmen, je i v Historii.
                   "min-w-0 truncate rounded-full bg-surface-subtle px-3 py-1 text-foreground-muted max-lg:hidden",
                 )}
               >
@@ -555,9 +502,9 @@ export default function AssistantClientPage({
           }
           rightContent={
             /*
-             * Stránka nemá plovoucí tlačítko, proto jsou akce vidět
-             * i na mobilu: samotná Historie s textem (`inline-flex`
-             * přepíše skrytí), víc akcí jako kulaté ikony.
+             * Stránka nemá plovoucí tlačítko, akce proto necháme i na mobilu:
+             * samotnou Historii s textem (`inline-flex` přepíše skrytí),
+             * víc akcí jako kulaté ikony.
              */
             <PageActions>
               <PageActionButton
@@ -571,7 +518,6 @@ export default function AssistantClientPage({
                 Historie
               </PageActionButton>
 
-              {/* Úprava otevřené konverzace (rozhodnutí 27). */}
               {activeConversationId && activeConversationTitle && (
                 <PageActionButton
                   icon={Edit2}
@@ -584,10 +530,7 @@ export default function AssistantClientPage({
                 </PageActionButton>
               )}
 
-              {/*
-               * Jen když je otevřená uložená konverzace nebo už padla
-               * první zpráva – v prázdné nové konverzaci by nic nedělalo.
-               */}
+              {/* V prázdné nové konverzaci by tlačítko nic neudělalo. */}
               {hasOpenConversation && (
                 <PageActionButton
                   icon={Plus}
@@ -603,12 +546,7 @@ export default function AssistantClientPage({
         />
       </div>
 
-      {/*
-       * Jediná scrollovatelná část celé
-       * komponenty.
-       *
-       * Header ani input se neposouvají.
-       */}
+      {/* Jediná posouvatelná část stránky, hlavička ani pole se neposouvají. */}
       <div
         ref={messagesViewportRef}
         className={cn(
@@ -618,9 +556,8 @@ export default function AssistantClientPage({
           "bg-background",
           "pr-4 pb-10 pt-6",
           /*
-           * Místo pro posuvník je vyhrazené stále – zprávy se při
-           * přibývání neposunou a nejsou nikdy širší než pole pro
-           * zprávu pod nimi (na systémech s překryvným posuvníkem 0).
+           * Místo pro posuvník vyhradíme stále, zprávy se při přibývání
+           * neposunou a nejsou širší než pole pro zprávu pod nimi.
            */
           "[scrollbar-gutter:stable]",
         )}
@@ -629,19 +566,14 @@ export default function AssistantClientPage({
           className={cn(
             "mx-auto max-w-3xl",
             /*
-             * Nová konverzace (15. 12. 2026): úvod a návrhy otázek svisle
-             * na středu mezi hlavičkou a polem pro zprávu – nahoře pod
-             * hlavičkou byly příliš vysoko, přisunuté k poli příliš
-             * nízko. Na nízké obrazovce se obsah posouvá od začátku.
+             * Úvod nové konverzace dáme svisle na střed mezi hlavičku a pole,
+             * nahoře byl příliš vysoko a u pole příliš nízko.
              */
             !hasMessages && "flex min-h-full flex-col justify-center",
           )}
         >
           {!hasMessages && !isLoadingConversation && !isAvailable && (
-            /*
-             * Bez nastaveného AI rovnou vysvětlení místo návrhů
-             * (dřív se to uživatel dozvěděl až po odeslání otázky).
-             */
+            // Bez nastaveného AI vysvětlíme stav hned, ne až po odeslání otázky.
             <div className="mt-8 flex flex-col items-center text-center md:mt-12">
               <Image
                 src="/images/budger_sad.png"
@@ -695,7 +627,6 @@ export default function AssistantClientPage({
                     priority
                     className={cn(
                       "relative z-10",
-                      // Větší logo (15. 12. 2026): 56 px, od tabletu 80 px.
                       "h-auto w-14",
                       "object-contain",
                       "md:w-20",
@@ -713,7 +644,6 @@ export default function AssistantClientPage({
                   />
                 </div>
 
-                {/* Tykání podle rozhodnutí 24. */}
                 <h2 className={cn(TEXT.title, "max-w-xl")}>
                   S čím ti dnes můžu pomoct?
                 </h2>
@@ -756,11 +686,7 @@ export default function AssistantClientPage({
         </div>
       </div>
 
-      {/*
-       * ChatInput je mimo scrollovací část.
-       * Díky shrink-0 zůstává stále u spodního
-       * okraje dostupné výšky komponenty.
-       */}
+      {/* Pole je mimo posouvanou část, `shrink-0` ho drží u spodního okraje. */}
       <div
         className={cn(
           "relative z-20 shrink-0",

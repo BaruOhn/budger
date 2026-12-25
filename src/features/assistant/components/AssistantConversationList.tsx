@@ -3,29 +3,26 @@
 import { MessageSquare } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 import type { AssistantConversationListItem } from "../types";
 
-import { cn } from "@/lib/utils";
-import { TEXT } from "@/components/ui/typography";
-
-interface AssistantConversationListProps {
-  conversations: AssistantConversationListItem[];
-  activeConversationId: string | null;
-  isLoading: boolean;
-  onSelectConversation: (conversationId: string) => void;
-}
-
 /**
- * Historie konverzací (rozhodnutí 27): klik na konverzaci ji otevře;
- * přejmenování a smazání jsou v okně Upravit u otevřené konverzace.
+ * Vykreslí historii konverzací. Klik konverzaci otevře, přejmenování
+ * a smazání jsou v okně Upravit u otevřené konverzace.
  */
 export default function AssistantConversationList({
   conversations,
   activeConversationId,
   isLoading,
   onSelectConversation,
-}: AssistantConversationListProps) {
+}: {
+  conversations: AssistantConversationListItem[];
+  activeConversationId: string | null;
+  isLoading: boolean;
+  onSelectConversation: (conversationId: string) => void;
+}) {
   if (isLoading) {
     return (
       <p
@@ -57,7 +54,7 @@ export default function AssistantConversationList({
             className={cn(
               "group rounded-surface",
               "transition-colors",
-              isActive ? "bg-primary-subtle" : ["hover:bg-surface-hover"],
+              isActive ? "bg-primary-subtle" : "hover:bg-surface-hover",
             )}
           >
             <button
@@ -74,10 +71,10 @@ export default function AssistantConversationList({
                     "rounded-inner",
                     isActive
                       ? "bg-primary text-primary-foreground"
-                      : ["bg-surface-active", "text-foreground-muted"],
+                      : "bg-surface-active text-foreground-muted",
                   )}
                 >
-                  <MessageSquare size={16} />
+                  <MessageSquare size={16} aria-hidden="true" />
                 </span>
 
                 <div className="min-w-0 flex-1">

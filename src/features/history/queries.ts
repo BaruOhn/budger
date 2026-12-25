@@ -7,6 +7,7 @@ import {
   resolveHistoryPeriod,
   type MonthKey,
 } from "@/lib/month-period";
+import type { MonthTotals } from "@/lib/month-totals";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -17,7 +18,6 @@ import {
   resolveYearSelection,
   summarizeYear,
   type CategoryComparison,
-  type HistoryMonth,
   type YearSummary,
   type YearTotals,
 } from "./year-summary";
@@ -33,9 +33,9 @@ export interface HistoryPageData {
 
   // Kolik měsíců od ledna sčítáme, u obou let stejně.
   comparedMonthCount: number;
-  months: HistoryMonth[];
+  months: MonthTotals[];
   summary: YearSummary;
-  compareMonths: HistoryMonth[] | null;
+  compareMonths: MonthTotals[] | null;
   compareSummary: YearSummary | null;
   yearTotals: YearTotals[];
   categories: CategoryComparison[];

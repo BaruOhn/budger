@@ -18,6 +18,7 @@ const ROWS = [
   { month: "2025-01", type: "expense", amount: 15000.5 },
   { month: "2025-01", type: "deposit", amount: 3000 },
   { month: "2025-01", type: "withdrawal", amount: 1000 },
+  { month: "2025-03", type: "expense", amount: 2000 },
   { month: "2024-12", type: "income", amount: 99999 },
 ];
 

@@ -1,30 +1,35 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import type { MonthKey } from "@/lib/month-period";
 
-export interface TrendMonth {
+// Součet transakcí jednoho typu v měsíci, jak ho vrátí databáze.
+export interface MonthTotalRow {
+  month: MonthKey;
+  type: string;
+  amount: number;
+}
+
+export interface MonthTotals {
   month: MonthKey;
   income: number;
   expenses: number;
 
   // Příjmy minus výdaje, vklady do spoření výdaj nejsou.
   balance: number;
-}
 
-export interface TrendTotalRow {
-  month: MonthKey;
-  type: string;
-  amount: number;
+  // Čistě odloženo do spoření, vklady minus výběry.
+  saved: number;
 }
 
 /**
- * Sestaví řadu grafu Příjmy a výdaje z řádků (měsíc, typ, součet).
+ * Sestaví součty po měsících z řádků (měsíc, typ, součet).
  *
- * Měsíc bez transakcí dostane nuly, aby v grafu nechyběl sloupec.
+ * Měsíc bez transakcí dostane nuly, aby v grafu nechyběl sloupec a model
+ * asistenta viděl i měsíce bez pohybu.
  */
-export function buildTrendMonths(
+export function buildMonthTotals(
   monthKeys: readonly MonthKey[],
-  rows: readonly TrendTotalRow[],
-): TrendMonth[] {
+  rows: readonly MonthTotalRow[],
+): MonthTotals[] {
   return monthKeys.map((month) => {
     const sum = (type: string) =>
       roundMoneyAmount(
@@ -40,6 +45,7 @@ export function buildTrendMonths(
       income,
       expenses,
       balance: roundMoneyAmount(income - expenses),
+      saved: roundMoneyAmount(sum("deposit") - sum("withdrawal")),
     };
   });
 }

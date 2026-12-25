@@ -27,9 +27,9 @@ import {
 } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
+import type { MonthTotals } from "@/lib/month-totals";
 import { cn } from "@/lib/utils";
 
-import type { TrendMonth } from "../trend";
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
 registerTrendChart();
@@ -49,7 +49,7 @@ export default function IncomeExpenseTrendCard({
   walletId: string;
 
   // 12 měsíců osy grafu od nejstaršího.
-  months: TrendMonth[];
+  months: MonthTotals[];
   selectedMonth: MonthKey;
   searchParams: SearchParamsSnapshot;
 }) {

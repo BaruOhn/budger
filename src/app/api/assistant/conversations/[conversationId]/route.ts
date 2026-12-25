@@ -1,25 +1,27 @@
 import { NextResponse } from "next/server";
+
+import { MAX_CONVERSATION_TITLE_LENGTH } from "@/features/assistant/constants";
 import {
   deleteAssistantConversation,
   getAssistantConversationDetail,
   renameAssistantConversation,
 } from "@/features/assistant/queries";
-import { apiErrorResponse } from "@/lib/api-route";
+import { ApiError, apiErrorResponse } from "@/lib/api-route";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ conversationId: string }> },
-) {
+const NOT_FOUND_MESSAGE = "Konverzace nebyla nalezena.";
+
+interface RouteContext {
+  params: Promise<{ conversationId: string }>;
+}
+
+/** Vrátí konverzaci se všemi zprávami. */
+export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const { conversationId } = await params;
-
     const conversation = await getAssistantConversationDetail(conversationId);
 
     if (!conversation) {
-      return NextResponse.json(
-        { error: "Konverzace nebyla nalezena." },
-        { status: 404 },
-      );
+      throw new ApiError(404, NOT_FOUND_MESSAGE);
     }
 
     return NextResponse.json({ conversation });
@@ -32,21 +34,26 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ conversationId: string }> },
-) {
+/** Přejmenuje konverzaci. */
+export async function PATCH(request: Request, { params }: RouteContext) {
   try {
     const { conversationId } = await params;
-    const body = await request.json();
 
+    // Neplatné tělo požadavku bereme jako prázdný název, ne jako chybu serveru.
+    const body = await request.json().catch(() => null);
     const title =
-      typeof body.title === "string" ? body.title.trim().slice(0, 80) : "";
+      typeof body?.title === "string"
+        ? body.title.trim().replace(/\s+/g, " ")
+        : "";
 
     if (!title) {
-      return NextResponse.json(
-        { error: "Název konverzace nesmí být prázdný." },
-        { status: 400 },
+      throw new ApiError(400, "Název konverzace nesmí být prázdný.");
+    }
+
+    if (title.length > MAX_CONVERSATION_TITLE_LENGTH) {
+      throw new ApiError(
+        400,
+        `Název konverzace může mít nejvýš ${MAX_CONVERSATION_TITLE_LENGTH} znaků.`,
       );
     }
 
@@ -56,10 +63,7 @@ export async function PATCH(
     });
 
     if (!conversation) {
-      return NextResponse.json(
-        { error: "Konverzace nebyla nalezena." },
-        { status: 404 },
-      );
+      throw new ApiError(404, NOT_FOUND_MESSAGE);
     }
 
     return NextResponse.json({ conversation });
@@ -72,20 +76,13 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ conversationId: string }> },
-) {
+/** Smaže konverzaci i se všemi zprávami. */
+export async function DELETE(_request: Request, { params }: RouteContext) {
   try {
     const { conversationId } = await params;
 
-    const deleted = await deleteAssistantConversation(conversationId);
-
-    if (!deleted) {
-      return NextResponse.json(
-        { error: "Konverzace nebyla nalezena." },
-        { status: 404 },
-      );
+    if (!(await deleteAssistantConversation(conversationId))) {
+      throw new ApiError(404, NOT_FOUND_MESSAGE);
     }
 
     return NextResponse.json({ success: true });

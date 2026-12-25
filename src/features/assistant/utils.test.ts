@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
-import { createMessagePreview, stripMarkdown } from "./utils";
+import {
+  createConversationTitle,
+  createMessagePreview,
+  stripMarkdown,
+} from "./utils";
 
 test("náhled je bez značek Markdownu", () => {
   assert.equal(
     createMessagePreview(
-      "Za **jídlo** jsi utratil _nejvíc_ – zkus `rozpočet`.",
+      "Za **jídlo** máš utraceno _nejvíc_ – zkus `rozpočet`.",
     ),
-    "Za jídlo jsi utratil nejvíc – zkus rozpočet.",
+    "Za jídlo máš utraceno nejvíc – zkus rozpočet.",
   );
 });
 
@@ -30,4 +33,10 @@ test("dlouhý náhled se zkrátí na 80 znaků", () => {
   const preview = createMessagePreview(`**${"a".repeat(100)}**`);
 
   assert.equal(preview, `${"a".repeat(80)}…`);
+});
+
+test("název konverzace z první otázky, dlouhou zkrátí na 48 znaků", () => {
+  assert.equal(createConversationTitle("  Kde   ušetřit? "), "Kde ušetřit?");
+  assert.equal(createConversationTitle("   "), "Nová konverzace");
+  assert.equal(createConversationTitle("x".repeat(60)), `${"x".repeat(48)}…`);
 });

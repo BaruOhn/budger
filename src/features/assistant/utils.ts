@@ -3,45 +3,62 @@ import type {
   AssistantConversationListItem,
 } from "./types";
 
-export function createConversationTitle(message: string) {
-  const trimmed = message.trim().replace(/\s+/g, " ");
+// Název nové konverzace z první otázky, delší otázku zkrátíme.
+const AUTO_TITLE_LENGTH = 48;
 
-  if (!trimmed) return "Nová konverzace";
-  if (trimmed.length <= 48) return trimmed;
+// Délka náhledu poslední zprávy v historii.
+const PREVIEW_LENGTH = 80;
 
-  return `${trimmed.slice(0, 48)}…`;
+// Výběr poslední zprávy konverzace pro náhled v historii.
+export const LAST_MESSAGE_PREVIEW_INCLUDE = {
+  messages: {
+    orderBy: { createdAt: "desc" as const },
+    take: 1,
+    select: { content: true },
+  },
+};
+
+// Zkrátí text na `length` znaků a delší doplní třemi tečkami.
+function truncate(text: string, length: number): string {
+  return text.length <= length ? text : `${text.slice(0, length)}…`;
+}
+
+/** Vrátí název nové konverzace podle první otázky. */
+export function createConversationTitle(message: string): string {
+  const normalized = message.trim().replace(/\s+/g, " ");
+
+  return normalized
+    ? truncate(normalized, AUTO_TITLE_LENGTH)
+    : "Nová konverzace";
 }
 
 /**
- * Text zprávy bez značek Markdownu (**tučně**, odrážky, nadpisy, odkazy)
- * – náhled v historii je obyčejný text, značky by v něm byly vidět.
+ * Odstraní z textu značky Markdownu (tučné písmo, odrážky, nadpisy,
+ * odkazy). Náhled v historii je obyčejný text, značky by v něm byly vidět.
  */
 export function stripMarkdown(content: string): string {
   return (
     content
       // Nadpisy, citace a odrážky na začátku řádku.
       .replace(/^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "")
-      // Odkaz [text](adresa) → text.
+      // Odkaz [text](adresa) nahradíme samotným textem.
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-      // Tučné a kurzíva (** __ * _) a kód (`).
+      // Tučné písmo, kurzíva a kód; hvězdičku uvnitř slova necháme.
       .replace(/(\*\*|__)(.+?)\1/g, "$2")
       .replace(/(^|[^\w*])[*_]([^*_\n]+)[*_](?=[^\w*]|$)/g, "$1$2")
       .replace(/`([^`]+)`/g, "$1")
   );
 }
 
-export function createMessagePreview(content: string) {
-  const trimmed = stripMarkdown(content).trim().replace(/\s+/g, " ");
-
-  if (!trimmed) return "";
-  if (trimmed.length <= 80) return trimmed;
-
-  return `${trimmed.slice(0, 80)}…`;
+/** Vrátí krátký náhled zprávy pro historii jako obyčejný text. */
+export function createMessagePreview(content: string): string {
+  return truncate(
+    stripMarkdown(content).trim().replace(/\s+/g, " "),
+    PREVIEW_LENGTH,
+  );
 }
 
-/**
- * Převede zprávu z databáze na tvar pro klienta.
- */
+/** Převede zprávu z databáze na tvar pro prohlížeč. */
 export function mapAssistantMessage(message: {
   id: string;
   role: string;
@@ -58,7 +75,8 @@ export function mapAssistantMessage(message: {
 
 /**
  * Převede konverzaci z databáze na položku historie.
- * `messages` má obsahovat nejvýše poslední zprávu (náhled).
+ *
+ * @param conversation `messages` obsahuje nejvýš poslední zprávu pro náhled.
  */
 export function mapConversationListItem(conversation: {
   id: string;
@@ -79,14 +97,3 @@ export function mapConversationListItem(conversation: {
       : undefined,
   };
 }
-
-/**
- * Výběr poslední zprávy konverzace pro náhled v historii.
- */
-export const LAST_MESSAGE_PREVIEW_INCLUDE = {
-  messages: {
-    orderBy: { createdAt: "desc" as const },
-    take: 1,
-    select: { content: true },
-  },
-};

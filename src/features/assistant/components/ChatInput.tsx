@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
 import { SendHorizontal } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
+import { MAX_MESSAGE_LENGTH } from "../constants";
+
+/**
+ * Vykreslí pole pro zprávu s odesílacím tlačítkem. Enter zprávu odešle,
+ * Shift+Enter zalomí řádek.
+ */
 export default function ChatInput({
   value,
   onChange,
@@ -19,33 +24,33 @@ export default function ChatInput({
   onSend: () => void;
   isLoading: boolean;
 
-  // Asistent není nastavený – psát nejde (vysvětlení je na stránce).
+  // Bez nastaveného asistenta psát nejde, vysvětlení je na stránce.
   isDisabled?: boolean;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Pole roste s textem, nejvýš do `max-h-60`.
   useEffect(() => {
-    if (!textareaRef.current) {
+    const textarea = textareaRef.current;
+
+    if (!textarea) {
       return;
     }
 
-    textareaRef.current.style.height = "auto";
-
-    textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
   }, [value]);
 
   return (
     /*
-     * Stejný sloupec jako zprávy (odsazení vpravo vně, uvnitř nejvýš
-     * 768 px), aby pole a konverzace byly stejně široké a pod sebou
-     * (15. 12. 2026). Dole jen 12 px – zbytek dává layout stránky.
+     * Pole má stejný sloupec jako zprávy, aby konverzace a pole byly stejně
+     * široké a pod sebou. Spodní odstup dává layout stránky.
      */
     <div className="w-full bg-background pb-3 pr-4 pt-2">
       <div className="mx-auto max-w-3xl">
         {/*
-         * Rámeček je popisek pole: kliknutí kamkoli do něj zaměří
-         * textové pole (MOD1a), odesílací tlačítko funguje samostatně.
-         * Jméno pole dává jeho `aria-label`, ne text rámečku.
+         * Rámeček je popisek pole, klik kamkoli do něj zaměří textové pole.
+         * Jméno pole dává `aria-label`, ne text rámečku.
          */}
         <label
           className={cn(
@@ -62,6 +67,7 @@ export default function ChatInput({
             rows={1}
             value={value}
             onChange={(event) => onChange(event.target.value)}
+            maxLength={MAX_MESSAGE_LENGTH}
             aria-label="Zpráva pro Budgera"
             placeholder={
               isDisabled
@@ -78,11 +84,13 @@ export default function ChatInput({
             )}
             disabled={isLoading || isDisabled}
             onKeyDown={(event) => {
-              if (
-                event.key === "Enter" &&
-                !event.shiftKey &&
-                !event.nativeEvent.isComposing
-              ) {
+              /**
+               * Při skládání znaku (`isComposing`, např. čínština nebo háček 
+               * na macOS) Enter dokončí znak, zprávu neodešle.
+               */
+              if (event.key === "Enter" &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 onSend();
               }
@@ -107,7 +115,7 @@ export default function ChatInput({
               "disabled:active:scale-100",
             )}
           >
-            <SendHorizontal size={20} />
+            <SendHorizontal size={20} aria-hidden="true" />
           </button>
         </label>
 

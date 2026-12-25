@@ -1,14 +1,14 @@
 import { BrandMark } from "@/components/ui/Brand";
-import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 
 const DOT_DELAYS = ["0ms", "180ms", "360ms"];
 
 /**
- * „Budger přemýšlí…“ během čekání na odpověď asistenta. Jezevec na
- * skvrně jako v menu, za textem se postupně rozsvěcují tři drobné tečky
- * („vlna“) – velikost teček se odvíjí od písma, takže k textu sedí.
- * Animace jsou v `globals.css` a při omezení pohybu se vypnou.
+ * Vykreslí „Budger přemýšlí…“ během čekání na odpověď.
+ *
+ * Velikost teček odvozujeme od písma, aby k textu seděly. Animace je
+ * v `globals.css` a při omezení pohybu se vypne.
  */
 export default function AssistantThinkingIndicator() {
   return (
@@ -22,7 +22,6 @@ export default function AssistantThinkingIndicator() {
         "py-3 pl-4 pr-5",
       )}
     >
-      {/* Jezevec na stejné skvrně jako v menu, bez animace. */}
       <BrandMark decorative className="size-10" imageClassName="w-8" />
 
       <span

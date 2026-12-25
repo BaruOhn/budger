@@ -10,7 +10,7 @@ import {
 import type { WalletTipFacts } from "./types";
 
 /*
- * Katalog tipů. Obecná rada (`finance`) má vždy citovatelný zdroj, 
+ * Katalog tipů. Obecná rada (`finance`) má vždy citovatelný zdroj,
  * tip na funkci (`feature`) odkaz na místo v aplikaci.
  * Pořadí seznamu je pořadím střídání po dnech, druhy proto prolínáme.
  */

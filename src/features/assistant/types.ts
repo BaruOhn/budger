@@ -1,4 +1,4 @@
-import type { AssistantMonthSummary } from "./context-helpers";
+import type { MonthTotals } from "@/lib/month-totals";
 
 type AssistantMessageRole = "user" | "assistant";
 
@@ -9,9 +9,7 @@ export interface AssistantChatMessage {
   createdAt?: string;
 }
 
-/**
- * Zpráva ve formátu rozhraní Chat Completions, jak ji dostává model.
- */
+// Zpráva ve formátu rozhraní Chat Completions, jak ji dostává model.
 export interface AssistantModelMessage {
   role: "system" | AssistantMessageRole;
   content: string;
@@ -32,15 +30,11 @@ export interface AssistantConversationDetail {
 }
 
 /*
- * Kontext peněženky, který dostává model. Obsahuje jen údaje potřebné
- * k odpovědi (bez interních ID a barev), protože každý znak stojí tokeny
- * a zbytečná data se nemají posílat mimo aplikaci.
- */
-
-/*
- * Jen agregovaná data: součty, počty a průměry – žádné jednotlivé
- * transakce. Volný text uživatele jde k modelu jen jako popisek skupiny
- * výdajů se stejnou poznámkou (rozhodnuto 7. 12. 2026).
+ * Kontext peněženky pro model obsahuje jen souhrny: součty, počty
+ * a průměry, žádné jednotlivé transakce, interní ID ani barvy. Každý
+ * znak stojí tokeny a zbytečná data nemají opouštět aplikaci. Volný text
+ * uživatele jde k modelu jen jako popisek skupiny výdajů se stejnou
+ * poznámkou.
  */
 
 export interface AssistantCategoryTotal {
@@ -62,7 +56,7 @@ export interface AssistantTagTotal {
   transactionCount: number;
 }
 
-// Výdaje se stejnou poznámkou za rok (např. „Netflix – 12×“).
+// Výdaje se stejnou poznámkou za rok, např. „Netflix – 12×“.
 export interface AssistantNoteGroup {
   note: string;
   categoryName: string;
@@ -76,13 +70,13 @@ export interface AssistantBudgetContext {
   spentAmount: number;
   remainingAmount: number;
 
-  // Kolik zbývá utratit na každý zbývající den měsíce (jen aktuální měsíc).
+  // Kolik zbývá utratit na každý zbývající den aktuálního měsíce.
   perDayRemaining: number | null;
 
-  // Utraceno k dnešku minus plán při rovnoměrném čerpání (kladné = rychleji).
+  // Utraceno k dnešku minus plán při rovnoměrném čerpání, kladné znamená rychleji.
   aheadOfPlan: number | null;
 
-  // Prázdné = rozpočet sleduje všechny kategorie výdajů.
+  // Prázdné, když rozpočet sleduje všechny kategorie výdajů.
   categoryLimits: {
     categoryName: string;
     limitAmount: number;
@@ -97,13 +91,13 @@ export interface AssistantSavingsGoalContext {
   remainingAmount: number;
   isReached: boolean;
 
-  // Průměrně odloženo měsíčně za poslední až 3 měsíce (jako v aplikaci).
+  // Průměrně odloženo měsíčně za poslední až 3 měsíce, stejně jako v aplikaci.
   monthlyAverage: number | null;
 
-  // Odhad měsíce splnění RRRR-MM při dosavadním tempu.
+  // Odhad měsíce splnění ve tvaru RRRR-MM při dosavadním tempu.
   estimatedCompletionMonth: string | null;
 
-  // Pravidelné vklady do cíle (SAV-6), může jich být víc – nejsou to výdaje.
+  // Pravidelné vklady do cíle, výdaje to nejsou.
   recurringDeposits: {
     amount: number;
     frequency: string;
@@ -128,49 +122,48 @@ export interface AssistantRecurringPayment {
 export interface AssistantWalletContext {
   wallet: { name: string };
   period: {
-    // Dnešní datum RRRR-MM-DD (časové pásmo aplikace).
+    // Dnešek ve tvaru RRRR-MM-DD v časovém pásmu aplikace.
     today: string;
     currentMonth: string;
     currentMonthLabel: string;
     currentYear: number;
 
-    // Uplynulé měsíce roku včetně aktuálního (pro měsíční průměr).
+    // Uplynulé měsíce roku včetně aktuálního, pro měsíční průměr.
     monthsElapsedThisYear: number;
   };
   totals: {
     currentMonthIncome: number;
     currentMonthExpenses: number;
     currentMonthBalance: number;
-    // Odloženo do spoření (vklady minus výběry); není to výdaj.
+
+    // Odloženo do spoření, vklady minus výběry. Výdaj to není.
     currentMonthSaved: number;
     currentYearIncome: number;
     currentYearExpenses: number;
     currentYearBalance: number;
     currentYearSaved: number;
-    // Volné peníze peněženky za celou dobu (bez peněz ve spoření, SAV-5).
+
+    // Volné peníze peněženky za celou dobu, bez peněz ve spoření.
     walletBalance: number;
-    // Peníze ve všech cílech spoření dohromady.
     savingsTotal: number;
   };
 
-  // Posledních 12 měsíců (od nejstaršího): příjmy, výdaje, bilance, spoření.
-  monthlyHistory: AssistantMonthSummary[];
-
+  // Posledních 12 měsíců od nejstaršího.
+  monthlyHistory: MonthTotals[];
   categoriesThisMonth: AssistantCategoryBreakdown;
   categoriesPreviousMonth: AssistantCategoryBreakdown;
   categoriesThisYear: AssistantCategoryBreakdown;
-
   tagsThisMonth: AssistantTagTotal[];
   tagsThisYear: AssistantTagTotal[];
 
   // Výdaje roku se stejnou poznámkou, od největšího součtu.
   expenseGroupsByNoteThisYear: AssistantNoteGroup[];
 
-  // Rozpočty aktuálního měsíce, spočítané stejně jako na stránce rozpočtů.
+  // Rozpočty aktuálního měsíce, spočítané stejně jako na stránce Rozpočty.
   budgets: AssistantBudgetContext[];
   savingsGoals: AssistantSavingsGoalContext[];
 
-  // Aktivní a pozastavené pravidelné platby (bez vkladů do spoření).
+  // Aktivní a pozastavené pravidelné platby bez vkladů do spoření.
   recurringPayments: AssistantRecurringPayment[];
 
   // Měsíční součty aktivních pravidelných plateb a vkladů.

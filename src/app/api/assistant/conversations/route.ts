@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
-import { getAssistantConversations } from "@/features/assistant/queries";
-import { apiErrorResponse } from "@/lib/api-route";
 
+import { getAssistantConversations } from "@/features/assistant/queries";
+import { ApiError, apiErrorResponse } from "@/lib/api-route";
+
+/** Vrátí historii konverzací přihlášeného uživatele v peněžence. */
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const walletId = searchParams.get("walletId")?.trim();
+    const walletId = new URL(request.url).searchParams.get("walletId")?.trim();
 
     if (!walletId) {
-      return NextResponse.json(
-        { error: "Chybí identifikátor peněženky." },
-        { status: 400 },
-      );
+      throw new ApiError(400, "Chybí identifikátor peněženky.");
     }
 
     const conversations = await getAssistantConversations(walletId);

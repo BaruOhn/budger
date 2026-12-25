@@ -1,4 +1,4 @@
-// Návrhy otázek na prázdné stránce asistenta (tykání, rozhodnutí 24).
+// Návrhy otázek na prázdné stránce asistenta.
 export const CHAT_SUGGESTIONS = [
   "Kolik peněz utratím tento rok?",
   "Kde můžu ušetřit?",
@@ -8,5 +8,9 @@ export const CHAT_SUGGESTIONS = [
   "Najdi zbytečné útraty",
 ];
 
-// Parametr adresy s otevřenou konverzací (rozhodnuto 4. 12. 2026).
+// Parametr adresy s otevřenou konverzací, aby ji obnovení stránky znovu otevřelo.
 export const CONVERSATION_QUERY_PARAM = "konverzace";
+
+export const MAX_CONVERSATION_TITLE_LENGTH = 80;
+
+export const MAX_MESSAGE_LENGTH = 1500;

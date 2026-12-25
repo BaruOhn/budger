@@ -17,6 +17,7 @@ import {
   utcDateToDateOnly,
 } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
+import { buildMonthTotals, type MonthTotals } from "@/lib/month-totals";
 import {
   getTrailingMonthKeys,
   monthKeyToUtcStart,
@@ -33,7 +34,6 @@ import {
   type ExpenseCategoryShare,
 } from "./expense-categories";
 import { areFirstStepsDone, type FirstStepsState } from "./first-steps";
-import { buildTrendMonths, type TrendMonth } from "./trend";
 import type { DashboardBudget, DashboardData } from "./types";
 import { buildUpcomingPayments, type UpcomingPlan } from "./upcoming-payments";
 
@@ -424,7 +424,7 @@ async function getFirstStepsState(walletId: string): Promise<FirstStepsState> {
 async function getTrendMonths(
   walletId: string,
   endMonth: MonthKey,
-): Promise<TrendMonth[]> {
+): Promise<MonthTotals[]> {
   const monthKeys = getTrailingMonthKeys(endMonth, TREND_MAX_MONTHS);
   const rows = await prisma.$queryRaw<
     { month: string; type: string; amount: Prisma.Decimal }[]
@@ -438,7 +438,7 @@ async function getTrendMonths(
     GROUP BY 1, 2
   `;
 
-  return buildTrendMonths(
+  return buildMonthTotals(
     monthKeys,
     rows.map((row) => ({
       month: row.month,

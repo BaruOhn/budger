@@ -3,22 +3,19 @@ import { ApiError } from "@/lib/api-route";
 import type { AssistantModelMessage } from "./types";
 
 /*
- * Klient jazykového modelu.
- *
- * Používá rozhraní OpenAI Chat Completions (POST {AI_BASE_URL}/chat/completions),
- * které nabízí většina poskytovatelů i lokálních řešení: OpenRouter, OpenAI,
- * Ollama, vLLM, LM Studio, e-INFRA CZ a další. Poskytovatel a model se proto
- * mění jen v .env (AI_BASE_URL, AI_API_KEY, AI_MODEL), bez úprav kódu.
+ * Používáme rozhraní OpenAI Chat Completions, které nabízí většina
+ * poskytovatelů i lokálních řešení (OpenRouter, OpenAI, Ollama, vLLM,
+ * LM Studio, e-INFRA CZ). Poskytovatele a model proto měníme jen v `.env`
+ * (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`), bez úprav kódu.
  */
 
 const DEFAULT_TIMEOUT_SECONDS = 60;
 
 /*
- * Nejvyšší počet tokenů odpovědi. U „přemýšlejících“ modelů (např.
- * DeepSeek) se do limitu počítá i jejich skryté uvažování: s dřívějším
- * limitem 1 600 ho model u delší konverzace vyčerpal na uvažování
- * a vrátil prázdný text (finish_reason „length“). Platí se jen za
- * skutečně vygenerované tokeny, vyšší limit sám nic nestojí.
+ * U „přemýšlejících“ modelů (např. DeepSeek) se do limitu tokenů počítá
+ * i skryté uvažování. S nízkým limitem ho model u delší konverzace
+ * vyčerpal a vrátil prázdný text. Platí se jen za skutečně vygenerované
+ * tokeny, vyšší limit sám nic nestojí.
  */
 const DEFAULT_MAX_TOKENS = 4000;
 
@@ -37,9 +34,9 @@ interface AiConfig {
   maxTokens: number;
 }
 
-/**
- * Načte nastavení z prostředí. Bez adresy nebo modelu je asistent vypnutý.
- * Klíč je volitelný, protože lokální modely (např. Ollama) žádný nepotřebují.
+/*
+ * Načte nastavení z prostředí, bez adresy nebo modelu je asistent vypnutý.
+ * Klíč je volitelný, lokální modely (např. Ollama) žádný nepotřebují.
  */
 function getAiConfig(): AiConfig | null {
   const baseUrl = process.env.AI_BASE_URL?.trim();
@@ -50,11 +47,10 @@ function getAiConfig(): AiConfig | null {
   }
 
   const timeoutSeconds = Number(process.env.AI_TIMEOUT_SECONDS);
-
   const maxTokens = Number(process.env.AI_MAX_TOKENS);
 
   return {
-    // Koncové lomítko by vedlo na adresu „…/v1//chat/completions“.
+    // Koncové lomítko odstraníme, jinak by adresa byla „…/v1//chat/completions“.
     baseUrl: baseUrl.replace(/\/+$/, ""),
     apiKey: process.env.AI_API_KEY?.trim() || undefined,
     model,
@@ -70,9 +66,10 @@ function getAiConfig(): AiConfig | null {
 }
 
 /**
- * Jestli je asistent zapnutý (v .env je adresa i model). Stránka asistenta
- * podle toho rovnou ukáže informaci a vypne pole pro zprávu; do prohlížeče
- * jde jen ano/ne, adresa ani klíč ne.
+ * Zjistí, jestli je asistent zapnutý, tedy jestli má v `.env` adresu
+ * i model.
+ *
+ * Do prohlížeče posíláme jen ano, nebo ne, adresu ani klíč ne.
  */
 export function isAssistantConfigured(): boolean {
   return getAiConfig() !== null;
@@ -81,9 +78,10 @@ export function isAssistantConfigured(): boolean {
 /**
  * Pošle konverzaci modelu a vrátí text odpovědi.
  *
- * Chyby převádí na ApiError se srozumitelnou zprávou pro uživatele.
- * Technické podrobnosti (odpověď poskytovatele) jen loguje na serveru,
+ * Technické podrobnosti od poskytovatele zapíšeme jen do logu serveru,
  * aby se k uživateli nedostaly interní informace.
+ *
+ * @throws {ApiError} se srozumitelnou zprávou pro uživatele.
  */
 export async function askAssistantModel(
   messages: AssistantModelMessage[],
@@ -113,7 +111,7 @@ export async function askAssistantModel(
         max_tokens: config.maxTokens,
       }),
 
-      // Bez limitu by požadavek při výpadku poskytovatele visel donekonečna.
+      // Bez časového limitu by požadavek při výpadku poskytovatele visel donekonečna.
       signal: AbortSignal.timeout(config.timeoutMs),
     });
   } catch (error) {
@@ -147,13 +145,11 @@ export async function askAssistantModel(
   }
 
   const data = (await response.json()) as ChatCompletionResponse;
-
   const choice = data.choices?.[0];
-
   const content = choice?.message?.content?.trim();
 
   if (!content) {
-    // Model narazil na limit tokenů dřív, než začal psát odpověď.
+    // `length` u prázdné odpovědi znamená vyčerpaný limit tokenů.
     const hitTokenLimit = choice?.finish_reason === "length";
 
     console.error(
