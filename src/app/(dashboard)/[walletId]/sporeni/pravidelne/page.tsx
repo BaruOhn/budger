@@ -1,10 +1,6 @@
 import RecurringDepositsClientPage from "@/features/savings/components/RecurringDepositsClientPage";
 import { getRecurringDepositsPageData } from "@/features/recurring-transactions/queries";
 
-/*
- * Záložka Pravidelné vklady stránky Spoření (SAV-6), obdoba záložky
- * Pravidelné platby v Transakcích.
- */
 export default async function RecurringDepositsPage({
   params,
 }: {

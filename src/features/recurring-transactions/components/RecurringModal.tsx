@@ -1,96 +1,77 @@
 "use client";
 
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 
-import { CalendarDays, Pause, Play, Repeat } from "lucide-react";
-
-import Modal, { modalItemActions } from "@/components/modals/Modal";
+import Modal from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import Calendar from "@/components/ui/Calendar";
+import { Button } from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
+import TextInput from "@/components/ui/form/TextInput";
+import InlineAlert from "@/components/ui/InlineAlert";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import type { TransactionTagOption } from "@/features/transactions/types";
-
-import { Button } from "@/components/ui/Button";
-
-import Field from "@/components/ui/Field";
-import TextInput from "@/components/ui/form/TextInput";
-import MoneyInput from "@/components/ui/form/MoneyInput";
-import OptionList from "@/components/ui/OptionList";
-import SegmentedControl from "@/components/ui/SegmentedControl";
-import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
-
 import {
   INVALID_AMOUNT_MESSAGE,
   formatAmountInput,
   parseAmountInput,
 } from "@/lib/amount";
 
-import InlineAlert from "@/components/ui/InlineAlert";
-
-import { formatDateOnlyLabel } from "@/lib/date-label";
-import {
-  APP_TIME_ZONE,
-  dateToDateOnlyInTimeZone,
-  isDateOnlyString,
-} from "@/lib/date-only";
-
 import {
   createRecurringTransaction,
   updateRecurringTransaction,
 } from "../actions";
-
+import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "../constants";
 import {
-  MAX_RECURRING_TRANSACTION_NAME_LENGTH,
-  RECURRENCE_FREQUENCY_OPTIONS,
-} from "../constants";
-
+  clearFormErrors,
+  RECURRING_SCHEDULE_VIEW_TITLES,
+  validateRecurringSchedule,
+  type RecurringScheduleErrors,
+  type RecurringScheduleView,
+} from "../recurring-schedule-form";
 import type {
   CategorySelectOption,
-  RecurrenceFrequency,
   RecurringTransaction,
-  TransactionType,
   SaveRecurringTransactionInput,
+  TransactionType,
 } from "../types";
+import { useRecurringSchedule } from "../use-recurring-schedule";
+import {
+  getRecurringPlanHeaderActions,
+  type RecurringPlanModalProps,
+} from "./recurring-plan-modal";
+import RecurringScheduleFields from "./RecurringScheduleFields";
+import RecurringSchedulePicker from "./RecurringSchedulePicker";
 
-interface RecurringModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-
-  item?: RecurringTransaction | null;
-
-  walletId: string;
-
-  categories: CategorySelectOption[];
-
-  // Štítky peněženky (archivované jen ty, které plán už má).
-  tags: TransactionTagOption[];
-
-  /*
-   * Akce s uloženou platbou v patičce okna úpravy (rozhodnutí 27):
-   * pozastavení nebo obnovení podle stavu a odstranění.
-   */
-  onPause?: () => void;
-  onResume?: () => void;
-  onDelete?: () => void;
-  actionPending?: boolean;
-}
-
-interface RecurringFormErrors {
+interface RecurringFormErrors extends RecurringScheduleErrors {
   name?: string;
   amount?: string;
   category?: string;
-  nextDate?: string;
-  endsAt?: string;
   form?: string;
 }
 
 type RecurringField = Exclude<keyof RecurringFormErrors, "form">;
 
+// Pořadí odpovídá polím ve formuláři, zaměříme první pole s chybou.
+const FIELD_IDS: [RecurringField, string][] = [
+  ["name", "r-label"],
+  ["amount", "r-amount"],
+  ["category", "r-category"],
+  ["nextDate", "r-date"],
+  ["endsAt", "r-ends-at"],
+];
+
+/**
+ * Vykreslí okno nové nebo upravované pravidelné platby. Kategorii,
+ * štítky, opakování a data vybírá uživatel v dílčích pohledech okna.
+ */
 export default function RecurringModal({
   isOpen,
   onClose,
@@ -102,102 +83,63 @@ export default function RecurringModal({
   onResume,
   onDelete,
   actionPending = false,
-}: RecurringModalProps) {
+}: RecurringPlanModalProps<RecurringTransaction> & {
+  categories: CategorySelectOption[];
+
+  // Štítky peněženky, archivované jen ty, které plán už má.
+  tags: TransactionTagOption[];
+}) {
   const formId = useId();
-  // Kategorie ve vlastním dílčím pohledu (rozhodnutí 25).
-  const subView = useSubView<
-    "category" | "tags" | "frequency" | "nextDate" | "endsAt"
-  >();
-
-  const isEditing = item !== null && item !== undefined;
-
-  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
-
-  const defaultExpenseCategory = categories.find(
-    (category) => category.type === "expense",
-  );
-
+  const subView = useSubView<"category" | "tags" | RecurringScheduleView>();
+  const schedule = useRecurringSchedule(item);
   const [label, setLabel] = useState(item?.label ?? "");
-
   const [amount, setAmount] = useState(
-    item ? formatAmountInput(Math.abs(item.amount)) : "",
+    item ? formatAmountInput(item.amount) : "",
   );
-
   const [type, setType] = useState<TransactionType>(item?.type ?? "expense");
-
-  const [frequency, setFrequency] = useState<RecurrenceFrequency>(
-    item?.frequency ?? "monthly",
-  );
-
   const [categoryId, setCategoryId] = useState(
-    item?.categoryId ?? defaultExpenseCategory?.id ?? "",
+    () =>
+      item?.categoryId ??
+      categories.find((category) => category.type === "expense")?.id ??
+      "",
   );
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    item?.tagIds ?? [],
+  );
+  const [isPending, setIsPending] = useState(false);
+  const [errors, setErrors] = useState<RecurringFormErrors>({});
 
-  const [nextDate, setNextDate] = useState(item?.nextDate ?? today);
-
-  const [endsAt, setEndsAt] = useState(item?.endsAt ?? "");
-
-  const [selectedTags, setSelectedTags] = useState<string[]>(() => [
-    ...(item?.tagIds ?? []),
-  ]);
-
-  // Archivovaný štítek jen u plánu, který ho už má (jako u transakce).
+  // Archivovaný štítek ukážeme jen u plánu, který ho už má.
   const visibleTags = tags.filter(
     (tag) => !tag.archived || selectedTags.includes(tag.id),
   );
-
   const selectedTagOptions = visibleTags.filter((tag) =>
     selectedTags.includes(tag.id),
   );
-
-  const toggleTag = (tagId: string) => {
-    setSelectedTags((current) =>
-      current.includes(tagId)
-        ? current.filter((id) => id !== tagId)
-        : [...current, tagId],
-    );
-  };
-
-  const frequencyLabel =
-    RECURRENCE_FREQUENCY_OPTIONS.find((option) => option.value === frequency)
-      ?.label ?? "";
-
-  const [isPending, setIsPending] = useState(false);
-
-  const [errors, setErrors] = useState<RecurringFormErrors>({});
-
-  const scheduleChanged = Boolean(
-    item && (frequency !== item.frequency || nextDate !== item.nextDate),
-  );
-
-  const minimumEndDate = item
-    ? scheduleChanged && isDateOnlyString(nextDate)
-      ? nextDate
-      : item.anchorDate
-    : isDateOnlyString(nextDate)
-      ? nextDate
-      : undefined;
-
-  const availableCategories = useMemo(
-    () => categories.filter((category) => category.type === type),
+  const categoryOptions = useMemo(
+    () =>
+      categories
+        .filter((category) => category.type === type)
+        .map((category) => ({
+          value: category.id,
+          label: category.name,
+          icon: category.icon,
+          color: category.color,
+        })),
     [categories, type],
   );
-
-  const selectedCategory = useMemo(
-    () =>
-      availableCategories.find((category) => category.id === categoryId) ??
-      null,
-    [availableCategories, categoryId],
+  const selectedCategory = categories.find(
+    (category) => category.id === categoryId && category.type === type,
   );
 
-  const clearFieldError = (field: RecurringField) => {
-    setErrors((current) => {
-      if (!current[field] && !current.form) {
-        return current;
-      }
+  const clearErrors = (fields: RecurringField[]) => {
+    setErrors((current) => clearFormErrors(current, fields));
+  };
 
-      return { ...current, [field]: undefined, form: undefined };
-    });
+  const openView = (view: "category" | "tags" | RecurringScheduleView) => {
+    if (!isPending) {
+      subView.open(view);
+    }
   };
 
   const handleClose = () => {
@@ -210,6 +152,7 @@ export default function RecurringModal({
     onClose();
   };
 
+  // Kategorie jednoho typu u druhého neplatí, proto vybereme první platnou.
   const changeType = (nextType: TransactionType) => {
     if (isPending || nextType === type) {
       return;
@@ -217,112 +160,39 @@ export default function RecurringModal({
 
     setErrors({});
     setType(nextType);
-
-    const firstMatchingCategory = categories.find(
-      (category) => category.type === nextType,
+    setCategoryId(
+      categories.find((category) => category.type === nextType)?.id ?? "",
     );
-
-    setCategoryId(firstMatchingCategory?.id ?? "");
   };
 
-  const changeCategory = (nextCategoryId: string) => {
-    clearFieldError("category");
-
-    setCategoryId(nextCategoryId);
+  const toggleTag = (tagId: string) => {
+    setSelectedTags((current) =>
+      current.includes(tagId)
+        ? current.filter((id) => id !== tagId)
+        : [...current, tagId],
+    );
   };
 
-  const openCategoryView = () => {
-    if (!isPending) {
-      subView.open("category");
-    }
-  };
-
-  // Po výběru kategorie se okno samo vrátí do formuláře.
-  const pickCategory = (nextCategoryId: string) => {
-    changeCategory(nextCategoryId);
-
-    subView.back();
-  };
-
-  // Štítky a opakování ve vlastním dílčím pohledu (rozhodnutí 25).
-  const openPickerView = (view: "tags" | "frequency") => {
-    if (!isPending) {
-      subView.open(view);
-    }
-  };
-
-  // Opakování je jedno – po výběru se okno vrátí do formuláře.
-  const pickFrequency = (value: RecurrenceFrequency) => {
-    setFrequency(value);
-
-    setErrors((current) => ({
-      ...current,
-      nextDate: undefined,
-      endsAt: undefined,
-      form: undefined,
-    }));
-
-    subView.back();
-  };
-
-  // Data se vybírají v kalendáři v dílčím pohledu okna (MOD1g).
-  const openDateView = (view: "nextDate" | "endsAt") => {
-    if (!isPending) {
-      subView.open(view);
-    }
-  };
-
-  const pickNextDate = (value: string) => {
-    setNextDate(value);
-
-    clearFieldError("nextDate");
-
-    setErrors((current) => ({
-      ...current,
-      endsAt: undefined,
-      form: undefined,
-    }));
-
-    subView.back();
-  };
-
-  // Prázdný řetězec = bez data ukončení.
-  const pickEndsAt = (value: string) => {
-    setEndsAt(value);
-
-    clearFieldError("endsAt");
-
-    subView.back();
-  };
-
-  // Seznam kategorií ve tvaru společného výběru (CategoryOptionList).
-  const categoryOptions = useMemo(
-    () =>
-      availableCategories.map((category) => ({
-        value: category.id,
-        label: category.name,
-        icon: category.icon,
-        color: category.color,
-      })),
-    [availableCategories],
-  );
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
       return;
     }
 
-    const normalizedName = label.trim();
-
+    const name = label.trim();
     const numericAmount = parseAmountInput(amount);
+    const scheduleResult = validateRecurringSchedule(item, schedule.values, {
+      kind: "payment",
+      today: schedule.today,
+    });
+    const nextErrors: RecurringFormErrors = scheduleResult.ok
+      ? {}
+      : { ...scheduleResult.errors };
 
-    const nextErrors: RecurringFormErrors = {};
-
-    if (!normalizedName) {
+    if (!name) {
       nextErrors.name = "Zadej název pravidelné platby.";
-    } else if (normalizedName.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
+    } else if (name.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
       nextErrors.name = `Název může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`;
     }
 
@@ -336,69 +206,22 @@ export default function RecurringModal({
       nextErrors.category = "Vyber kategorii pravidelné platby.";
     }
 
-    const normalizedNextDate = isDateOnlyString(nextDate) ? nextDate : null;
-
-    if (!normalizedNextDate) {
-      nextErrors.nextDate = isEditing
-        ? "Vyber platné datum další platby."
-        : "Vyber platné datum první platby.";
-    }
-
+    // Neplatný harmonogram i částka mají vždy chybu, podmínka je i pro TypeScript.
     if (
-      (!item || scheduleChanged) &&
-      normalizedNextDate &&
-      normalizedNextDate < today
+      !scheduleResult.ok ||
+      numericAmount === null ||
+      Object.keys(nextErrors).length > 0
     ) {
-      nextErrors.nextDate = item
-        ? "Další platba nemůže být v minulosti."
-        : "První platba nemůže být v minulosti.";
-    }
+      const firstInvalid = FIELD_IDS.find(([field]) => nextErrors[field]);
 
-    const normalizedEndsAt = endsAt && isDateOnlyString(endsAt) ? endsAt : null;
-
-    if (endsAt && !normalizedEndsAt) {
-      nextErrors.endsAt = "Vyber platné datum ukončení.";
-    }
-
-    const minimumEndDateForValidation = item
-      ? scheduleChanged
-        ? normalizedNextDate
-        : item.anchorDate
-      : normalizedNextDate;
-
-    if (
-      normalizedEndsAt &&
-      minimumEndDateForValidation &&
-      normalizedEndsAt < minimumEndDateForValidation
-    ) {
-      nextErrors.endsAt =
-        item && scheduleChanged
-          ? "Datum ukončení nesmí být před další platbou."
-          : "Datum ukončení nesmí být před první platbou.";
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
-
-      const firstInvalidField = nextErrors.name
-        ? "r-label"
-        : nextErrors.amount
-          ? "r-amount"
-          : nextErrors.category
-            ? "r-category"
-            : nextErrors.nextDate
-              ? "r-date"
-              : "r-ends-at";
-
+      // Pole s chybou zaměříme až po vykreslení hlášky.
       window.requestAnimationFrame(() => {
-        document.getElementById(firstInvalidField)?.focus();
+        if (firstInvalid) {
+          document.getElementById(firstInvalid[1])?.focus();
+        }
       });
 
-      return;
-    }
-
-    // Obě hodnoty už prošly kontrolou výše; podmínka je jen pro TypeScript.
-    if (!normalizedNextDate || numericAmount === null) {
       return;
     }
 
@@ -406,16 +229,15 @@ export default function RecurringModal({
     setIsPending(true);
 
     const payload: SaveRecurringTransactionInput = {
-      name: normalizedName,
+      name,
       amount: numericAmount,
       type,
-      frequency,
+      frequency: schedule.values.frequency,
       categoryId,
-      nextDate: normalizedNextDate,
-      endsAt: normalizedEndsAt,
+      nextDate: scheduleResult.nextDate,
+      endsAt: scheduleResult.endsAt,
       tagIds: selectedTags,
     };
-
     const result = item
       ? await updateRecurringTransaction(walletId, item.id, payload)
       : await createRecurringTransaction(walletId, payload);
@@ -431,30 +253,23 @@ export default function RecurringModal({
     onClose();
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
   const isDirty = useIsDirty({
     label,
     amount,
     type,
-    frequency,
     categoryId,
-    nextDate,
-    endsAt,
     selectedTags,
+    ...schedule.values,
   });
 
   return (
     <Modal
       isDirty={isDirty}
-      headerActions={modalItemActions({
-        actions:
-          item?.status === "ACTIVE" && onPause
-            ? [{ label: "Pozastavit", icon: Pause, onClick: onPause }]
-            : item?.status === "PAUSED" && onResume
-              ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
-              : [],
-        onDelete: item ? onDelete : undefined,
-        deleteLabel: "Smazat",
+      headerActions={getRecurringPlanHeaderActions({
+        item,
+        onPause,
+        onResume,
+        onDelete,
         disabled: isPending || actionPending,
       })}
       isOpen={isOpen}
@@ -464,17 +279,15 @@ export default function RecurringModal({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       title={
-        subView.isForm
-          ? isEditing
+        subView.view === "form"
+          ? item
             ? "Upravit platbu"
             : "Nová pravidelná platba"
           : subView.view === "category"
             ? "Vybrat kategorii"
             : subView.view === "tags"
               ? "Vybrat štítky"
-              : subView.view === "frequency"
-                ? "Opakování"
-                : "Vybrat datum"
+              : RECURRING_SCHEDULE_VIEW_TITLES[subView.view]
       }
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře pravidelné platby"
@@ -493,8 +306,8 @@ export default function RecurringModal({
       }
       footer={
         /*
-         * Různé key zajistí, že React tlačítka nezamění. Bez nich by
-         * „Hotovo“ během kliknutí změnil type na submit a odeslal formulář.
+         * Různé `key` zabrání Reactu tlačítka zaměnit, jinak by „Hotovo“
+         * během kliknutí změnilo typ na submit a odeslalo formulář.
          */
         subView.isForm ? (
           <Button
@@ -507,7 +320,7 @@ export default function RecurringModal({
           >
             {isPending
               ? "Ukládám…"
-              : isEditing
+              : item
                 ? "Uložit změny"
                 : "Přidat pravidelnou platbu"}
           </Button>
@@ -524,15 +337,12 @@ export default function RecurringModal({
         ) : undefined
       }
     >
-      {subView.isForm ? (
+      {subView.view === "form" ? (
         <form
           id={formId}
           noValidate
           onSubmit={handleSubmit}
-          className="
-            flex min-w-0 w-full
-            flex-col gap-6
-          "
+          className="flex w-full min-w-0 flex-col gap-6"
         >
           {errors.form && (
             <InlineAlert
@@ -554,8 +364,7 @@ export default function RecurringModal({
               value={label}
               onChange={(event) => {
                 setLabel(event.target.value);
-
-                clearFieldError("name");
+                clearErrors(["name"]);
               }}
               disabled={isPending}
               maxLength={MAX_RECURRING_TRANSACTION_NAME_LENGTH}
@@ -576,18 +385,13 @@ export default function RecurringModal({
               value={amount}
               onValueChange={(value) => {
                 setAmount(value);
-
-                clearFieldError("amount");
+                clearErrors(["amount"]);
               }}
               disabled={isPending}
               required
             />
           </Field>
 
-          {/*
-           * Rozložení (rozhodnutí 25 a 28): Kategorie | Štítky, Opakování
-           * | Další výskyt, Datum ukončení přes celou šířku.
-           */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               label="Kategorie"
@@ -597,7 +401,7 @@ export default function RecurringModal({
             >
               <PickerTile
                 disabled={isPending}
-                onOpen={openCategoryView}
+                onOpen={() => openView("category")}
                 leading={
                   selectedCategory && (
                     <CategoryIcon
@@ -613,10 +417,7 @@ export default function RecurringModal({
             </Field>
 
             <Field label="Štítky (volitelné)" htmlFor="r-tags">
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openPickerView("tags")}
-              >
+              <PickerTile disabled={isPending} onOpen={() => openView("tags")}>
                 {selectedTagOptions.length === 0
                   ? "Bez štítků"
                   : selectedTagOptions.length === 1
@@ -626,83 +427,41 @@ export default function RecurringModal({
             </Field>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Opakování" htmlFor="r-freq">
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openPickerView("frequency")}
-                leading={<Repeat size={22} aria-hidden="true" />}
-              >
-                {frequencyLabel}
-              </PickerTile>
-            </Field>
-
-            <Field
-              label={isEditing ? "Další platba" : "První platba"}
-              htmlFor="r-date"
-              required
-              error={errors.nextDate}
-            >
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openDateView("nextDate")}
-                leading={<CalendarDays size={22} aria-hidden="true" />}
-              >
-                {formatDateOnlyLabel(nextDate, today)}
-              </PickerTile>
-            </Field>
-          </div>
-
-          <Field
-            label="Datum ukončení (volitelné)"
-            htmlFor="r-ends-at"
-            error={errors.endsAt}
-          >
-            <PickerTile
-              disabled={isPending}
-              onOpen={() => openDateView("endsAt")}
-              leading={<CalendarDays size={22} aria-hidden="true" />}
-            >
-              {endsAt ? formatDateOnlyLabel(endsAt, today) : "Bez ukončení"}
-            </PickerTile>
-          </Field>
+          <RecurringScheduleFields
+            schedule={schedule}
+            kind="payment"
+            errors={errors}
+            disabled={isPending}
+            idPrefix="r"
+            onOpenView={openView}
+          />
         </form>
+      ) : subView.view === "category" ? (
+        <CategoryOptionList
+          ariaLabel="Kategorie pravidelné platby"
+          categories={categoryOptions}
+          value={categoryId}
+          onChange={(value) => {
+            setCategoryId(value);
+            clearErrors(["category"]);
+            subView.back();
+          }}
+          emptyDescription={getNoCategoryMessage(type)}
+        />
       ) : subView.view === "tags" ? (
         <TagOptionList
           tags={visibleTags}
           selectedIds={selectedTags}
           onToggle={toggleTag}
         />
-      ) : subView.view === "frequency" ? (
-        <OptionList
-          ariaLabel="Opakování"
-          options={RECURRENCE_FREQUENCY_OPTIONS}
-          value={frequency}
-          onChange={pickFrequency}
-        />
-      ) : subView.view === "nextDate" ? (
-        <Calendar
-          today={today}
-          value={nextDate}
-          min={isEditing ? undefined : today}
-          onSelect={pickNextDate}
-        />
-      ) : subView.view === "endsAt" ? (
-        <Calendar
-          today={today}
-          value={endsAt}
-          min={minimumEndDate}
-          onSelect={pickEndsAt}
-          onClear={() => pickEndsAt("")}
-          clearLabel="Bez ukončení"
-        />
       ) : (
-        <CategoryOptionList
-          ariaLabel="Kategorie pravidelné platby"
-          categories={categoryOptions}
-          value={categoryId}
-          onChange={pickCategory}
-          emptyDescription={getNoCategoryMessage(type)}
+        <RecurringSchedulePicker
+          view={subView.view}
+          schedule={schedule}
+          onPicked={(clearedErrors) => {
+            clearErrors(clearedErrors);
+            subView.back();
+          }}
         />
       )}
     </Modal>

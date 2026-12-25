@@ -3,14 +3,13 @@ import {
   RecurringTransactionStatus,
 } from "@prisma/client";
 
-import { prisma } from "@/lib/prisma";
-import { toNumber } from "@/lib/decimal";
-
 import {
   APP_TIME_ZONE,
   dateOnlyToUtcDate,
   dateToDateOnlyInTimeZone,
 } from "@/lib/date-only";
+import { toNumber } from "@/lib/decimal";
+import { prisma } from "@/lib/prisma";
 
 import {
   getDueOccurrenceSchedule,
@@ -27,27 +26,24 @@ interface DuePlan {
   nextDate: Date;
   endsAt: Date | null;
   walletId: string;
+  // Platba má kategorii, vklad místo ní cíl spoření.
   categoryId: string | null;
-
-  // Cíl pravidelného vkladu (SAV-6); u příjmu a výdaje null.
   savingsGoalId: string | null;
   tagIds: string[];
-
-  // Autor plánu – vytvořené transakce dostanou stejného (NEW-8 S4).
   createdById: string | null;
 }
 
 /**
  * Vytvoří transakce za všechny splatné termíny jednoho plánu.
  *
- * Plán nejprve „zabereme“ posunutím nextDate s podmínkou na
- * původní hodnotu. Souběžný požadavek na stejném řádku počká,
- * podmínka už pro něj neplatí a plán přeskočí – každý termín
- * tak vznikne právě jednou bez zámků a serializovatelné izolace.
+ * Plán nejprve „zabereme“ posunutím `nextDate` s podmínkou na původní
+ * hodnotu. Souběžný požadavek na stejném řádku počká, podmínka už pro
+ * něj neplatí a plán přeskočí. Každý termín tak vznikne právě jednou bez
+ * zámků a serializovatelné izolace.
  *
- * Plán, kterému po posledním termínu nezbývá žádný další, se
- * smaže (rozhodnuto 30. 11. 2026). Vytvořené transakce zůstanou,
- * smažou se jen záznamy termínů, protože vazba vede od nich.
+ * Plán, kterému po posledním termínu nezbývá další, smažeme. Vytvořené
+ * transakce zůstanou, zmizí jen záznamy termínů, protože vazba vede
+ * od nich.
  */
 async function generateDueOccurrences(plan: DuePlan, today: Date) {
   const schedule = getDueOccurrenceSchedule({
@@ -81,11 +77,7 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
           transaction: {
             create: plan.savingsGoalId
               ? {
-                  /*
-                   * Pravidelný vklad (SAV-6): vklad do cíle bez kategorie
-                   * a štítků jako každý jiný. Bez poznámky – v seznamu
-                   * transakcí se pak jmenuje podle cíle.
-                   */
+                  // Bez poznámky se vklad v seznamu transakcí jmenuje podle cíle.
                   walletId: plan.walletId,
                   savingsGoalId: plan.savingsGoalId,
                   createdById: plan.createdById,
@@ -101,7 +93,6 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
                   type: plan.type,
                   date: scheduledDate,
                   note: plan.name,
-                  // Štítky plánu dostane každá vytvořená transakce.
                   tags: { connect: plan.tagIds.map((id) => ({ id })) },
                 },
           },
@@ -117,13 +108,11 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
 
 /**
  * Dogeneruje transakce ze všech aktivních plánů splatných do dneška
- * (v časovém pásmu aplikace) ve všech peněženkách, kterých je uživatel
- * vlastníkem nebo členem (NEW-8). Sdílenou peněženku tak doplní
- * kterýkoli člen, který ji otevře.
+ * ve všech peněženkách, kterých je uživatel členem. Sdílenou peněženku
+ * tak doplní kterýkoli člen, který ji otevře.
  *
- * Volá se při přístupu k datům peněženky – transakce tak
- * vznikají až ve chvíli, kdy je uživatel může vidět,
- * a není potřeba žádný plánovač na pozadí.
+ * Funkci voláme při přístupu k datům peněženky. Transakce tak vznikají,
+ * až když je uživatel může vidět, a nepotřebujeme plánovač na pozadí.
  */
 export async function ensureUserRecurringTransactionsCurrent(
   userId: string,
@@ -133,9 +122,9 @@ export async function ensureUserRecurringTransactionsCurrent(
   );
 
   /*
-   * Pozastavený plán, jehož datum ukončení už uplynulo, nemá žádný
-   * další termín (při obnovení by se všechny přeskočily) – smaže se
-   * stejně jako aktivní plán po posledním termínu.
+   * Pozastavenému plánu s uplynulým datem ukončení nezbývá žádný termín
+   * (při obnovení by se všechny přeskočily), proto ho smažeme stejně jako
+   * aktivní plán po posledním termínu.
    */
   await prisma.recurringTransaction.deleteMany({
     where: {
@@ -163,8 +152,7 @@ export async function ensureUserRecurringTransactionsCurrent(
       walletId: true,
       categoryId: true,
       savingsGoalId: true,
-
-      // Vytvořené transakce mají autora plánu (NEW-8 S4).
+      // Vytvořené transakce mají autora plánu.
       createdById: true,
       tags: { select: { id: true } },
     },
@@ -172,8 +160,8 @@ export async function ensureUserRecurringTransactionsCurrent(
 
   for (const plan of duePlans) {
     /*
-     * Chyba jednoho plánu nesmí zablokovat celou peněženku.
-     * Plán zůstane splatný a zkusí se znovu při dalším požadavku.
+     * Chyba jednoho plánu nesmí zablokovat celou peněženku. Plán zůstane
+     * splatný a zkusíme ho znovu při dalším požadavku.
      */
     try {
       await generateDueOccurrences(

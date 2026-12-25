@@ -1,14 +1,11 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 
-import { CalendarDays, Pause, Play, Repeat } from "lucide-react";
-
-import Modal, { modalItemActions } from "@/components/modals/Modal";
+import Modal from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import Calendar from "@/components/ui/Calendar";
 import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
@@ -19,41 +16,42 @@ import {
   createRecurringDeposit,
   updateRecurringDeposit,
 } from "@/features/recurring-transactions/actions";
-import { RECURRENCE_FREQUENCY_OPTIONS } from "@/features/recurring-transactions/constants";
+import {
+  getRecurringPlanHeaderActions,
+  type RecurringPlanModalProps,
+} from "@/features/recurring-transactions/components/recurring-plan-modal";
+import RecurringScheduleFields from "@/features/recurring-transactions/components/RecurringScheduleFields";
+import RecurringSchedulePicker from "@/features/recurring-transactions/components/RecurringSchedulePicker";
+import {
+  clearFormErrors,
+  RECURRING_SCHEDULE_VIEW_TITLES,
+  validateRecurringSchedule,
+  type RecurringScheduleErrors,
+  type RecurringScheduleView,
+} from "@/features/recurring-transactions/recurring-schedule-form";
 import type {
-  RecurrenceFrequency,
   RecurringDeposit,
   RecurringDepositGoalOption,
   SaveRecurringDepositInput,
 } from "@/features/recurring-transactions/types";
+import { useRecurringSchedule } from "@/features/recurring-transactions/use-recurring-schedule";
 import {
   INVALID_AMOUNT_MESSAGE,
   formatAmountInput,
   parseAmountInput,
 } from "@/lib/amount";
-import { formatDateOnlyLabel } from "@/lib/date-label";
-import {
-  APP_TIME_ZONE,
-  dateToDateOnlyInTimeZone,
-  isDateOnlyString,
-} from "@/lib/date-only";
 
-interface FormErrors {
+interface FormErrors extends RecurringScheduleErrors {
   amount?: string;
   goal?: string;
-  nextDate?: string;
-  endsAt?: string;
   form?: string;
 }
 
 type FormField = Exclude<keyof FormErrors, "form">;
 
 /**
- * Okno pravidelného vkladu do cíle spoření (SAV-6). Stejná struktura
- * a pravidla jako okno pravidelné platby (rozhodnutí 25 a 28): částka,
- * cíl místo kategorie, opakování a první výskyt, datum ukončení;
- * pozastavení, obnovení a odstranění jsou ikony v hlavičce. Vklad
- * nemá název ani štítky – jmenuje se podle cíle.
+ * Vykreslí okno nového nebo upravovaného pravidelného vkladu do cíle
+ * spoření. Vklad nemá název ani štítky, jmenuje se podle cíle.
  */
 export default function RecurringDepositModal({
   isOpen,
@@ -65,71 +63,31 @@ export default function RecurringDepositModal({
   onResume,
   onDelete,
   actionPending = false,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  item: RecurringDeposit | null;
-  walletId: string;
+}: RecurringPlanModalProps<RecurringDeposit> & {
   goals: RecurringDepositGoalOption[];
-  onPause?: () => void;
-  onResume?: () => void;
-  onDelete?: () => void;
-  actionPending?: boolean;
 }) {
   const formId = useId();
-
-  const subView = useSubView<"goal" | "frequency" | "nextDate" | "endsAt">();
-
-  const isEditing = item !== null;
-
-  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
-
-  // Jediný cíl se předvybere; cíl může mít pravidelných vkladů víc.
+  const subView = useSubView<"goal" | RecurringScheduleView>();
+  const schedule = useRecurringSchedule(item);
+  // Jediný cíl předvybereme, víc jich nabídneme ve výběru.
   const [goalId, setGoalId] = useState(
     () => item?.goalId ?? (goals.length === 1 ? goals[0].id : ""),
   );
-
-  const selectedGoal = goals.find((goal) => goal.id === goalId);
-
   const [amount, setAmount] = useState(
     item ? formatAmountInput(item.amount) : "",
   );
-
-  const [frequency, setFrequency] = useState<RecurrenceFrequency>(
-    item?.frequency ?? "monthly",
-  );
-
-  const [nextDate, setNextDate] = useState(item?.nextDate ?? today);
-
-  const [endsAt, setEndsAt] = useState(item?.endsAt ?? "");
-
   const [isPending, setIsPending] = useState(false);
-
   const [errors, setErrors] = useState<FormErrors>({});
+  const selectedGoal = goals.find((goal) => goal.id === goalId);
 
-  const frequencyLabel =
-    RECURRENCE_FREQUENCY_OPTIONS.find((option) => option.value === frequency)
-      ?.label ?? "";
+  const clearErrors = (fields: FormField[]) => {
+    setErrors((current) => clearFormErrors(current, fields));
+  };
 
-  const scheduleChanged = Boolean(
-    item && (frequency !== item.frequency || nextDate !== item.nextDate),
-  );
-
-  // Ukončení nejdřív v den prvního (u úpravy bez změny harmonogramu kotvy) výskytu.
-  const minimumEndDate = item
-    ? scheduleChanged && isDateOnlyString(nextDate)
-      ? nextDate
-      : item.anchorDate
-    : isDateOnlyString(nextDate)
-      ? nextDate
-      : undefined;
-
-  const clearFieldError = (field: FormField) => {
-    setErrors((current) =>
-      current[field] || current.form
-        ? { ...current, [field]: undefined, form: undefined }
-        : current,
-    );
+  const openView = (view: "goal" | RecurringScheduleView) => {
+    if (!isPending) {
+      subView.open(view);
+    }
   };
 
   const handleClose = () => {
@@ -142,13 +100,7 @@ export default function RecurringDepositModal({
     onClose();
   };
 
-  const openView = (view: "goal" | "frequency" | "nextDate" | "endsAt") => {
-    if (!isPending) {
-      subView.open(view);
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -156,8 +108,13 @@ export default function RecurringDepositModal({
     }
 
     const numericAmount = parseAmountInput(amount);
-
-    const nextErrors: FormErrors = {};
+    const scheduleResult = validateRecurringSchedule(item, schedule.values, {
+      kind: "deposit",
+      today: schedule.today,
+    });
+    const nextErrors: FormErrors = scheduleResult.ok
+      ? {}
+      : { ...scheduleResult.errors };
 
     if (numericAmount === null) {
       nextErrors.amount = INVALID_AMOUNT_MESSAGE;
@@ -169,34 +126,14 @@ export default function RecurringDepositModal({
       nextErrors.goal = "Vyber cíl, do kterého se bude vkládat.";
     }
 
-    const normalizedNextDate = isDateOnlyString(nextDate) ? nextDate : null;
-
-    if (!normalizedNextDate) {
-      nextErrors.nextDate = "Vyber platné datum.";
-    } else if ((!item || scheduleChanged) && normalizedNextDate < today) {
-      nextErrors.nextDate = item
-        ? "Další vklad nemůže být v minulosti."
-        : "První vklad nemůže být v minulosti.";
-    }
-
-    const normalizedEndsAt = endsAt && isDateOnlyString(endsAt) ? endsAt : null;
-
+    // Neplatný harmonogram i částka mají vždy chybu, podmínka je i pro TypeScript.
     if (
-      normalizedEndsAt &&
-      minimumEndDate &&
-      normalizedEndsAt < minimumEndDate
+      !scheduleResult.ok ||
+      numericAmount === null ||
+      Object.keys(nextErrors).length > 0
     ) {
-      nextErrors.endsAt = "Datum ukončení nesmí být před prvním vkladem.";
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
 
-      return;
-    }
-
-    // Hodnoty už prošly kontrolou výše; podmínka je jen pro TypeScript.
-    if (!normalizedNextDate || numericAmount === null) {
       return;
     }
 
@@ -206,11 +143,10 @@ export default function RecurringDepositModal({
     const payload: SaveRecurringDepositInput = {
       goalId,
       amount: numericAmount,
-      frequency,
-      nextDate: normalizedNextDate,
-      endsAt: normalizedEndsAt,
+      frequency: schedule.values.frequency,
+      nextDate: scheduleResult.nextDate,
+      endsAt: scheduleResult.endsAt,
     };
-
     const result = item
       ? await updateRecurringDeposit(walletId, item.id, payload)
       : await createRecurringDeposit(walletId, payload);
@@ -226,21 +162,16 @@ export default function RecurringDepositModal({
     onClose();
   };
 
-  // Rozpracované změny – okno se pak bez dotazu nezavře (rozhodnutí 28).
-  const isDirty = useIsDirty({ goalId, amount, frequency, nextDate, endsAt });
+  const isDirty = useIsDirty({ goalId, amount, ...schedule.values });
 
   return (
     <Modal
       isDirty={isDirty}
-      headerActions={modalItemActions({
-        actions:
-          item?.status === "ACTIVE" && onPause
-            ? [{ label: "Pozastavit", icon: Pause, onClick: onPause }]
-            : item?.status === "PAUSED" && onResume
-              ? [{ label: "Obnovit", icon: Play, onClick: onResume }]
-              : [],
-        onDelete: item ? onDelete : undefined,
-        deleteLabel: "Smazat",
+      headerActions={getRecurringPlanHeaderActions({
+        item,
+        onPause,
+        onResume,
+        onDelete,
         disabled: isPending || actionPending,
       })}
       isOpen={isOpen}
@@ -250,15 +181,13 @@ export default function RecurringDepositModal({
       closeOnBackdrop={!isPending}
       closeButtonDisabled={isPending}
       title={
-        subView.isForm
-          ? isEditing
+        subView.view === "form"
+          ? item
             ? "Upravit pravidelný vklad"
             : "Nový pravidelný vklad"
           : subView.view === "goal"
             ? "Vybrat cíl"
-            : subView.view === "frequency"
-              ? "Opakování"
-              : "Vybrat datum"
+            : RECURRING_SCHEDULE_VIEW_TITLES[subView.view]
       }
       onBack={subView.isForm ? undefined : subView.back}
       backLabel="Zpět do formuláře pravidelného vkladu"
@@ -266,7 +195,6 @@ export default function RecurringDepositModal({
       footer={
         subView.isForm && (
           <Button
-            key="submit"
             variant="primary"
             size="xl"
             type="submit"
@@ -275,14 +203,14 @@ export default function RecurringDepositModal({
           >
             {isPending
               ? "Ukládám…"
-              : isEditing
+              : item
                 ? "Uložit změny"
                 : "Přidat pravidelný vklad"}
           </Button>
         )
       }
     >
-      {subView.isForm ? (
+      {subView.view === "form" ? (
         <form
           id={formId}
           noValidate
@@ -308,7 +236,7 @@ export default function RecurringDepositModal({
               value={amount}
               onValueChange={(value) => {
                 setAmount(value);
-                clearFieldError("amount");
+                clearErrors(["amount"]);
               }}
               disabled={isPending}
               data-autofocus
@@ -334,47 +262,14 @@ export default function RecurringDepositModal({
             </PickerTile>
           </Field>
 
-          {/* Rozložení jako u pravidelné platby (rozhodnutí 25 a 28). */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Opakování" htmlFor="rd-freq">
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openView("frequency")}
-                leading={<Repeat size={22} aria-hidden="true" />}
-              >
-                {frequencyLabel}
-              </PickerTile>
-            </Field>
-
-            <Field
-              label={isEditing ? "Další vklad" : "První vklad"}
-              htmlFor="rd-date"
-              required
-              error={errors.nextDate}
-            >
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openView("nextDate")}
-                leading={<CalendarDays size={22} aria-hidden="true" />}
-              >
-                {formatDateOnlyLabel(nextDate, today)}
-              </PickerTile>
-            </Field>
-          </div>
-
-          <Field
-            label="Datum ukončení (volitelné)"
-            htmlFor="rd-ends-at"
-            error={errors.endsAt}
-          >
-            <PickerTile
-              disabled={isPending}
-              onOpen={() => openView("endsAt")}
-              leading={<CalendarDays size={22} aria-hidden="true" />}
-            >
-              {endsAt ? formatDateOnlyLabel(endsAt, today) : "Bez ukončení"}
-            </PickerTile>
-          </Field>
+          <RecurringScheduleFields
+            schedule={schedule}
+            kind="deposit"
+            errors={errors}
+            disabled={isPending}
+            idPrefix="rd"
+            onOpenView={openView}
+          />
         </form>
       ) : subView.view === "goal" ? (
         <OptionList
@@ -383,52 +278,18 @@ export default function RecurringDepositModal({
           value={goalId}
           onChange={(value) => {
             setGoalId(value);
-            clearFieldError("goal");
-            subView.back();
-          }}
-        />
-      ) : subView.view === "frequency" ? (
-        <OptionList
-          ariaLabel="Opakování"
-          options={RECURRENCE_FREQUENCY_OPTIONS}
-          value={frequency}
-          onChange={(value) => {
-            setFrequency(value);
-            setErrors((current) => ({
-              ...current,
-              nextDate: undefined,
-              endsAt: undefined,
-              form: undefined,
-            }));
-            subView.back();
-          }}
-        />
-      ) : subView.view === "nextDate" ? (
-        <Calendar
-          today={today}
-          value={nextDate}
-          min={isEditing ? undefined : today}
-          onSelect={(value) => {
-            setNextDate(value);
-            clearFieldError("nextDate");
+            clearErrors(["goal"]);
             subView.back();
           }}
         />
       ) : (
-        <Calendar
-          today={today}
-          value={endsAt}
-          min={minimumEndDate}
-          onSelect={(value) => {
-            setEndsAt(value);
-            clearFieldError("endsAt");
+        <RecurringSchedulePicker
+          view={subView.view}
+          schedule={schedule}
+          onPicked={(clearedErrors) => {
+            clearErrors(clearedErrors);
             subView.back();
           }}
-          onClear={() => {
-            setEndsAt("");
-            subView.back();
-          }}
-          clearLabel="Bez ukončení"
         />
       )}
     </Modal>

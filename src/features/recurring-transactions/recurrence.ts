@@ -1,73 +1,41 @@
+/*
+ * Termíny počítáme v UTC půlnoci, aby přechod na letní čas neposunul
+ * datum o den.
+ */
 import { ActionError } from "@/lib/action-result";
-
-import {
-  dateOnlyToUtcDate,
-  utcDateToDateOnly,
-  type DateOnlyString,
-} from "@/lib/date-only";
+import { dateOnlyToUtcDate, utcDateToDateOnly } from "@/lib/date-only";
 
 import type { RecurrenceFrequency } from "./types";
 
+// Pojistka proti poškozeným nebo velmi starým plánům.
 const DEFAULT_MAX_OCCURRENCES = 10_000;
-
-interface GetNextOccurrenceDateInput {
-  anchorDate: Date;
-  currentDate: Date;
-  frequency: RecurrenceFrequency;
-}
-
-interface GetNextOccurrenceDateOnlyInput {
-  anchorDate: DateOnlyString;
-  currentDate: DateOnlyString;
-  frequency: RecurrenceFrequency;
-}
 
 interface GetDueOccurrenceScheduleInput {
   anchorDate: Date;
   nextDate: Date;
   frequency: RecurrenceFrequency;
 
-  /**
-   * Poslední den, který se má v tomto
-   * běhu zpracovat. Je zahrnutý.
-   */
+  // Poslední zpracovaný den včetně.
   throughDate: Date;
 
-  /**
-   * Poslední povolený výskyt plánu.
-   * Je rovněž zahrnutý.
-   */
+  // Poslední povolený výskyt plánu včetně.
   endsAt?: Date | null;
-
-  /**
-   * Bezpečnostní ochrana proti poškozeným
-   * nebo extrémně starým plánům.
-   */
   maxOccurrences?: number;
 }
 
 export interface DueOccurrenceSchedule {
-  /**
-   * Všechny dosud nezpracované výskyty,
-   * které jsou splatné do throughDate.
-   */
+  // Nezpracované výskyty splatné do `throughDate`.
   dueDates: Date[];
 
-  /**
-   * První dosud nezpracovaný výskyt
-   * po dokončení tohoto běhu.
-   */
+  // První nezpracovaný výskyt po tomto běhu.
   nextDate: Date;
 
-  /**
-   * Plán již nemá žádný povolený
-   * výskyt vzhledem k endsAt.
-   */
+  // Plánu po `endsAt` nezbývá žádný výskyt.
   hasEnded: boolean;
 }
 
 /*
- * Záznam (ne pole) hlídá úplnost: když do typu RecurrenceFrequency
+ * Záznam místo pole hlídá úplnost: když do typu `RecurrenceFrequency`
  * přibude hodnota, TypeScript ohlásí, že tady chybí.
  */
 const RECURRENCE_FREQUENCIES: Record<RecurrenceFrequency, true> = {
@@ -86,16 +54,16 @@ export function isRecurrenceFrequency(
 }
 
 /**
- * Ověří frekvenci z databáze (ukládá se jako text) nebo z formuláře.
+ * Ověří frekvenci z databáze, kde je uložená jako text, nebo z formuláře.
+ *
+ * @throws {ActionError} u neznámé frekvence.
  */
 export function parseRecurrenceFrequency(value: unknown): RecurrenceFrequency {
   if (isRecurrenceFrequency(value)) {
     return value;
   }
 
-  throw new ActionError(
-    `Neplatná frekvence pravidelné platby: ${String(value)}.`,
-  );
+  throw new ActionError(`Neplatná frekvence opakování: ${String(value)}.`);
 }
 
 function normalizeUtcDateOnly(value: Date): Date {
@@ -117,49 +85,47 @@ function addUtcDays(value: Date, numberOfDays: number): Date {
 }
 
 /**
- * Vytvoří datum v požadovaném měsíci.
- *
- * Pokud požadovaný den v měsíci
- * neexistuje, použije poslední den měsíce.
+ * Vytvoří datum v zadaném měsíci. Den, který v měsíci není, nahradí
+ * posledním dnem měsíce (31. → 30. dubna).
  */
 function createClampedUtcDate(
   year: number,
   monthIndex: number,
   requestedDay: number,
 ): Date {
-  /*
-   * Nejprve normalizujeme rok a měsíc.
-   * monthIndex může být například 12,
-   * což znamená leden následujícího roku.
-   */
+  // Měsíc 12 znamená leden dalšího roku, proto rok a měsíc nejdřív srovnáme.
   const firstDayOfTargetMonth = new Date(Date.UTC(year, monthIndex, 1));
-
   const targetYear = firstDayOfTargetMonth.getUTCFullYear();
-
   const targetMonth = firstDayOfTargetMonth.getUTCMonth();
-
   const lastDayOfTargetMonth = new Date(
     Date.UTC(targetYear, targetMonth + 1, 0),
   ).getUTCDate();
 
-  const day = Math.min(requestedDay, lastDayOfTargetMonth);
-
-  return new Date(Date.UTC(targetYear, targetMonth, day));
+  return new Date(
+    Date.UTC(
+      targetYear,
+      targetMonth,
+      Math.min(requestedDay, lastDayOfTargetMonth),
+    ),
+  );
 }
 
 /**
- * Vypočítá výskyt bezprostředně následující
- * po currentDate.
+ * Vrátí výskyt, který následuje hned po `currentDate`.
  *
- * anchorDate zachovává původní den pravidla.
+ * Den měsíce bereme z kotvy, ne z `currentDate`, takže platba od 31. se
+ * po zkráceném únoru vrátí na 31. března.
  */
 export function getNextOccurrenceDate({
   anchorDate,
   currentDate,
   frequency,
-}: GetNextOccurrenceDateInput): Date {
+}: {
+  anchorDate: Date;
+  currentDate: Date;
+  frequency: RecurrenceFrequency;
+}): Date {
   const normalizedAnchorDate = normalizeUtcDateOnly(anchorDate);
-
   const normalizedCurrentDate = normalizeUtcDateOnly(currentDate);
 
   if (normalizedCurrentDate < normalizedAnchorDate) {
@@ -169,41 +135,29 @@ export function getNextOccurrenceDate({
   let nextDate: Date;
 
   switch (frequency) {
-    case "daily": {
+    case "daily":
       nextDate = addUtcDays(normalizedCurrentDate, 1);
-
       break;
-    }
 
-    case "weekly": {
+    case "weekly":
       nextDate = addUtcDays(normalizedCurrentDate, 7);
-
       break;
-    }
 
-    case "monthly": {
+    case "monthly":
       nextDate = createClampedUtcDate(
         normalizedCurrentDate.getUTCFullYear(),
-
         normalizedCurrentDate.getUTCMonth() + 1,
-
         normalizedAnchorDate.getUTCDate(),
       );
-
       break;
-    }
 
-    case "yearly": {
+    case "yearly":
       nextDate = createClampedUtcDate(
         normalizedCurrentDate.getUTCFullYear() + 1,
-
         normalizedAnchorDate.getUTCMonth(),
-
         normalizedAnchorDate.getUTCDate(),
       );
-
       break;
-    }
 
     default: {
       const unreachable: never = frequency;
@@ -220,11 +174,10 @@ export function getNextOccurrenceDate({
 }
 
 /**
- * Vrátí první výskyt plánu, který následuje po kotvě
- * a zároveň připadá až po afterDate.
+ * Vrátí první výskyt po kotvě, který zároveň připadá až po `afterDate`.
  *
- * Kotva je výskyt, který už existuje (např. importovaná
- * transakce), proto se nikdy nevrátí.
+ * Kotva je výskyt, který už existuje (např. importovaná transakce),
+ * proto ji funkce nikdy nevrátí.
  */
 export function getFirstOccurrenceAfter({
   anchorDate,
@@ -236,17 +189,13 @@ export function getFirstOccurrenceAfter({
   afterDate: Date;
 }): Date {
   const normalizedAnchorDate = normalizeUtcDateOnly(anchorDate);
-
   const normalizedAfterDate = normalizeUtcDateOnly(afterDate);
-
   let cursor = normalizedAnchorDate;
 
   do {
     cursor = getNextOccurrenceDate({
       anchorDate: normalizedAnchorDate,
-
       currentDate: cursor,
-
       frequency,
     });
   } while (cursor <= normalizedAfterDate);
@@ -255,31 +204,11 @@ export function getFirstOccurrenceAfter({
 }
 
 /**
- * Varianta určená pro formuláře a date-only
- * vstupy ve formátu YYYY-MM-DD.
- */
-export function getNextOccurrenceDateOnly({
-  anchorDate,
-  currentDate,
-  frequency,
-}: GetNextOccurrenceDateOnlyInput): DateOnlyString {
-  return utcDateToDateOnly(
-    getNextOccurrenceDate({
-      anchorDate: dateOnlyToUtcDate(anchorDate),
-
-      currentDate: dateOnlyToUtcDate(currentDate),
-
-      frequency,
-    }),
-  );
-}
-
-/**
- * Vrátí všechny splatné výskyty jednoho
- * plánu až do zadaného dne.
+ * Vrátí splatné výskyty jednoho plánu do zadaného dne a termín, kterým
+ * plán pokračuje.
  *
- * Právě tuto funkci později použije cron
- * i login catch-up.
+ * @throws {Error} u poškozeného plánu (termín před kotvou) nebo při
+ *   překročení `maxOccurrences`.
  */
 export function getDueOccurrenceSchedule({
   anchorDate,
@@ -294,12 +223,9 @@ export function getDueOccurrenceSchedule({
   }
 
   const normalizedAnchorDate = normalizeUtcDateOnly(anchorDate);
-
-  let cursor = normalizeUtcDateOnly(nextDate);
-
   const normalizedThroughDate = normalizeUtcDateOnly(throughDate);
-
   const normalizedEndsAt = endsAt ? normalizeUtcDateOnly(endsAt) : null;
+  let cursor = normalizeUtcDateOnly(nextDate);
 
   if (cursor < normalizedAnchorDate) {
     throw new Error("Příští výskyt nemůže být před počátečním datem plánu.");
@@ -313,7 +239,6 @@ export function getDueOccurrenceSchedule({
     normalizedEndsAt && normalizedEndsAt < normalizedThroughDate
       ? normalizedEndsAt
       : normalizedThroughDate;
-
   const dueDates: Date[] = [];
 
   while (cursor <= effectiveEndDate) {
@@ -324,21 +249,16 @@ export function getDueOccurrenceSchedule({
     }
 
     dueDates.push(cursor);
-
     cursor = getNextOccurrenceDate({
       anchorDate: normalizedAnchorDate,
-
       currentDate: cursor,
-
       frequency,
     });
   }
 
   return {
     dueDates,
-
     nextDate: cursor,
-
     hasEnded: normalizedEndsAt !== null && cursor > normalizedEndsAt,
   };
 }

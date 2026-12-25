@@ -1,49 +1,25 @@
 "use client";
 
-import { useState } from "react";
-
-import { useRouter } from "next/navigation";
-
 import { Plus } from "lucide-react";
 
-import { useDialog } from "@/components/modals/DialogProvider";
-import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-import SectionHeading from "@/components/ui/SectionHeading";
-import {
-  deleteRecurringTransaction,
-  pauseRecurringTransaction,
-  resumeRecurringTransaction,
-} from "@/features/recurring-transactions/actions";
-import RecurringRow, {
-  type RecurringRowAction,
-} from "@/features/recurring-transactions/components/RecurringRow";
+import TermHelp from "@/features/glossary/components/TermHelp";
+import RecurringPlanGroups from "@/features/recurring-transactions/components/RecurringPlanGroups";
+import RecurringRow from "@/features/recurring-transactions/components/RecurringRow";
 import type {
   RecurringDeposit,
   RecurringDepositsPageData,
+  RecurringPlanAction,
 } from "@/features/recurring-transactions/types";
+import { useRecurringPlans } from "@/features/recurring-transactions/use-recurring-plans";
 
 import RecurringDepositModal from "./RecurringDepositModal";
 import SavingsPageHeader from "./SavingsPageHeader";
-import TermHelp from "@/features/glossary/components/TermHelp";
 
-const STATUS_GROUPS = [
-  { status: "ACTIVE" as const, title: "Aktivní" },
-  { status: "PAUSED" as const, title: "Pozastavené" },
-];
-
-// Pozastavení, obnovení a odstranění jsou stejné jako u pravidelné platby.
-const recurringActions = {
-  pause: pauseRecurringTransaction,
-  resume: resumeRecurringTransaction,
-  delete: deleteRecurringTransaction,
-} satisfies Record<RecurringRowAction, unknown>;
-
-const actionErrorMessages: Record<RecurringRowAction, string> = {
+const ERROR_TITLES: Record<RecurringPlanAction, string> = {
   pause: "Pravidelný vklad se nepodařilo pozastavit.",
   resume: "Pravidelný vklad se nepodařilo obnovit.",
   delete: "Pravidelný vklad se nepodařilo smazat.",
@@ -51,7 +27,7 @@ const actionErrorMessages: Record<RecurringRowAction, string> = {
 
 function getActionConfirmation(
   item: RecurringDeposit,
-  action: RecurringRowAction,
+  action: RecurringPlanAction,
 ): ConfirmDialogOptions | null {
   switch (action) {
     case "pause":
@@ -82,9 +58,8 @@ function getActionConfirmation(
 }
 
 /**
- * Záložka Pravidelné vklady stránky Spoření (SAV-6): stejné uspořádání
- * jako Pravidelné platby v Transakcích – skupiny Aktivní a Pozastavené,
- * klik na řádek otevře úpravu, nový vklad tlačítkem v hlavičce.
+ * Vykreslí záložku Pravidelné vklady stránky Spoření se stejným
+ * uspořádáním jako Pravidelné platby v Transakcích.
  */
 export default function RecurringDepositsClientPage({
   data,
@@ -93,78 +68,14 @@ export default function RecurringDepositsClientPage({
   data: RecurringDepositsPageData;
   walletId: string;
 }) {
-  const router = useRouter();
-
-  const dialog = useDialog();
-
-  const [modalItem, setModalItem] = useState<RecurringDeposit | null>(null);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [pendingAction, setPendingAction] = useState(false);
-
-  // Nový vklad jde nastavit, jakmile existuje cíl (cíl jich může mít víc).
+  const plans = useRecurringPlans({
+    walletId,
+    items: data.items,
+    getConfirmation: getActionConfirmation,
+    errorTitles: ERROR_TITLES,
+  });
+  // Vklad potřebuje cíl, jeden cíl ale může mít vkladů víc.
   const hasGoals = data.goals.length > 0;
-
-  const openAdd = () => {
-    setModalItem(null);
-    setIsModalOpen(true);
-  };
-
-  const openEdit = (item: RecurringDeposit) => {
-    setModalItem(item);
-    setIsModalOpen(true);
-  };
-
-  // Odkaz z karty novinek (?upravit=…) rovnou otevře úpravu vkladu.
-  useOpenFromUrl(data.items, openEdit);
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setModalItem(null);
-  };
-
-  // Vrací, zda se akce provedla – okno úpravy se pak zavře.
-  const handleAction = async (
-    item: RecurringDeposit,
-    action: RecurringRowAction,
-  ): Promise<boolean> => {
-    if (pendingAction) {
-      return false;
-    }
-
-    const confirmation = getActionConfirmation(item, action);
-
-    if (confirmation && !(await dialog.confirm(confirmation))) {
-      return false;
-    }
-
-    setPendingAction(true);
-
-    const result = await recurringActions[action](walletId, item.id);
-
-    setPendingAction(false);
-
-    if (!result.ok) {
-      await dialog.alert({
-        title: actionErrorMessages[action],
-        description: result.error,
-        confirmLabel: "Zavřít",
-      });
-
-      return false;
-    }
-
-    router.refresh();
-
-    return true;
-  };
-
-  const runModalAction = async (action: RecurringRowAction) => {
-    if (modalItem && (await handleAction(modalItem, action))) {
-      closeModal();
-    }
-  };
 
   return (
     <>
@@ -174,7 +85,7 @@ export default function RecurringDepositsClientPage({
         goalNames={data.goals.map((goal) => goal.name)}
         actions={
           hasGoals && (
-            <PageActionButton icon={Plus} onClick={openAdd}>
+            <PageActionButton icon={Plus} onClick={plans.openAdd}>
               Nový pravidelný vklad
             </PageActionButton>
           )
@@ -183,50 +94,22 @@ export default function RecurringDepositsClientPage({
 
       <div>
         {data.items.length > 0 ? (
-          <div className="space-y-8">
-            {STATUS_GROUPS.map((group) => {
-              const groupItems = data.items.filter(
-                (item) => item.status === group.status,
-              );
-
-              if (groupItems.length === 0) {
-                return null;
-              }
-
-              return (
-                <section key={group.status}>
-                  <SectionHeading
-                    title={group.title}
-                    className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
-                  />
-
-                  <div className="overflow-hidden rounded-bleed bg-surface">
-                    <div className="divide-y divide-border">
-                      {groupItems.map((item) => (
-                        <RecurringRow
-                          key={item.id}
-                          item={{
-                            label: item.goalName,
-                            amount: item.amount,
-                            tone: "deposit",
-                            frequency: item.frequency,
-                            status: item.status,
-                            nextDate: item.nextDate,
-                            endsAt: item.endsAt,
-                            icon: item.goalIcon,
-                            color: item.goalColor,
-                            author: item.author,
-                          }}
-                          editLabel={`Upravit pravidelný vklad do cíle ${item.goalName}`}
-                          onEdit={() => openEdit(item)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+          <RecurringPlanGroups
+            items={data.items}
+            renderRow={(item) => (
+              <RecurringRow
+                item={{
+                  ...item,
+                  label: item.goalName,
+                  tone: "deposit",
+                  icon: item.goalIcon,
+                  color: item.goalColor,
+                }}
+                editLabel={`Upravit pravidelný vklad do cíle ${item.goalName}`}
+                onEdit={() => plans.openEdit(item)}
+              />
+            )}
+          />
         ) : (
           <BudgerEmptyState
             title="Zatím žádné pravidelné vklady"
@@ -247,26 +130,16 @@ export default function RecurringDepositsClientPage({
                 icon: "plus",
               },
             ]}
-            onAction={(id) => {
-              if (id === "add-recurring-deposit") {
-                openAdd();
-              }
-            }}
+            onAction={plans.openAdd}
           />
         )}
 
-        {isModalOpen && (
+        {plans.isModalOpen && (
           <RecurringDepositModal
-            key={modalItem?.id ?? "new"}
-            isOpen
-            onClose={closeModal}
-            item={modalItem}
+            key={plans.modalProps.item?.id ?? "new"}
+            {...plans.modalProps}
             walletId={walletId}
             goals={data.goals}
-            onPause={() => runModalAction("pause")}
-            onResume={() => runModalAction("resume")}
-            onDelete={() => runModalAction("delete")}
-            actionPending={pendingAction}
           />
         )}
       </div>

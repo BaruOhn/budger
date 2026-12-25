@@ -1,32 +1,53 @@
+import type { Prisma } from "@prisma/client";
+
+import {
+  isCategoryIconId,
+  parseCategoryIconId,
+} from "@/features/categories/category-icon-preset";
+import { requireWalletAccess } from "@/lib/auth-utils";
+import { sortByCzechName } from "@/lib/czech-sort";
+import { utcDateToDateOnly } from "@/lib/date-only";
+import { toNumber } from "@/lib/decimal";
+import { prisma } from "@/lib/prisma";
 import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
 } from "@/lib/record-author";
 import { hasCategory, parseTransactionType } from "@/lib/transaction-type";
-import { prisma } from "@/lib/prisma";
-import { toNumber } from "@/lib/decimal";
-
-import { requireWalletAccess } from "@/lib/auth-utils";
-
-import {
-  isCategoryIconId,
-  parseCategoryIconId,
-} from "@/features/categories/category-icon-preset";
-
-import { utcDateToDateOnly } from "@/lib/date-only";
 
 import { parseRecurrenceFrequency } from "./recurrence";
-
 import type {
   CategorySelectOption,
   RecurringDeposit,
   RecurringDepositGoalOption,
   RecurringDepositsPageData,
   RecurringPageData,
+  RecurringPlan,
   RecurringTransaction,
   RecurringTransactionStatus,
 } from "./types";
+
+const PLAN_SELECT = {
+  id: true,
+  amount: true,
+  frequency: true,
+  status: true,
+  anchorDate: true,
+  nextDate: true,
+  endsAt: true,
+  createdBy: RECORD_AUTHOR_SELECT,
+} satisfies Prisma.RecurringTransactionSelect;
+
+/*
+ * Aktivní plány nahoře, v každé skupině podle nejbližšího termínu.
+ * Plány se stejným termínem řadíme podle založení, aby neměnily pořadí.
+ */
+const PLAN_ORDER = [
+  { status: "asc" },
+  { nextDate: "asc" },
+  { createdAt: "asc" },
+] satisfies Prisma.RecurringTransactionOrderByWithRelationInput[];
 
 function parseRecurringTransactionStatus(
   value: string,
@@ -38,6 +59,27 @@ function parseRecurringTransactionStatus(
   throw new Error(`Neplatný stav opakované transakce: ${value}`);
 }
 
+function toRecurringPlan(
+  plan: Prisma.RecurringTransactionGetPayload<{ select: typeof PLAN_SELECT }>,
+  isShared: boolean,
+): RecurringPlan {
+  return {
+    id: plan.id,
+    amount: toNumber(plan.amount),
+    frequency: parseRecurrenceFrequency(plan.frequency),
+    status: parseRecurringTransactionStatus(plan.status),
+    anchorDate: utcDateToDateOnly(plan.anchorDate),
+    nextDate: utcDateToDateOnly(plan.nextDate),
+    endsAt: plan.endsAt ? utcDateToDateOnly(plan.endsAt) : null,
+    author: toRecordAuthor(plan.createdBy, isShared),
+  };
+}
+
+// Neznámou ikonu nahradíme ikonou spoření jako na stránce Spoření.
+function toGoalIcon(icon: string) {
+  return isCategoryIconId(icon) ? icon : "savings";
+}
+
 export async function getRecurringPageData(
   walletId: string,
 ): Promise<RecurringPageData> {
@@ -46,108 +88,64 @@ export async function getRecurringPageData(
   const isShared = await isWalletShared(walletId);
 
   const [itemsDb, categoriesDb, tagsDb] = await Promise.all([
-    // Jen příjmy a výdaje; pravidelné vklady jsou ve Spoření (SAV-6).
+    // Pravidelné vklady patří na stránku Spoření.
     prisma.recurringTransaction.findMany({
       where: { walletId, savingsGoalId: null },
-
-      orderBy: [{ status: "asc" }, { nextDate: "asc" }, { name: "asc" }],
-
+      orderBy: PLAN_ORDER,
       select: {
-        id: true,
+        ...PLAN_SELECT,
         name: true,
-        amount: true,
         type: true,
-        frequency: true,
-        status: true,
-
-        anchorDate: true,
-        nextDate: true,
-        endsAt: true,
-
         categoryId: true,
-
         category: { select: { name: true, icon: true, color: true } },
-
         tags: { select: { id: true } },
-
-        createdBy: RECORD_AUTHOR_SELECT,
       },
     }),
-
     prisma.category.findMany({
       where: { walletId, archivedAt: null },
-
-      orderBy: { name: "asc" },
-
       select: { id: true, name: true, type: true, icon: true, color: true },
     }),
-
-    // Všechny štítky; archivované se ve výběru ukážou jen u plánu, který je má.
+    // Archivovaný štítek ukážeme ve výběru jen u plánu, který ho už má.
     prisma.tag.findMany({
       where: { walletId },
-
-      orderBy: { name: "asc" },
-
       select: { id: true, name: true, color: true, archivedAt: true },
     }),
   ]);
 
-  // Filtr jen potvrdí TypeScriptu kategorii (příjem a výdaj ji mají vždy).
+  // Filtr jen potvrdí TypeScriptu kategorii, příjem a výdaj ji mají vždy.
   const items: RecurringTransaction[] = itemsDb
     .filter(hasCategory)
     .map((item) => {
       const type = parseTransactionType(item.type);
 
       return {
-        id: item.id,
-
+        ...toRecurringPlan(item, isShared),
         label: item.name,
-
-        amount: toNumber(item.amount),
-
         type,
-
-        frequency: parseRecurrenceFrequency(item.frequency),
-
-        status: parseRecurringTransactionStatus(item.status),
-
         categoryId: item.categoryId,
-
         categoryName: item.category.name,
-
         categoryIcon: parseCategoryIconId(item.category.icon, type),
-
         categoryColor: item.category.color,
-
         tagIds: item.tags.map((tag) => tag.id),
-
-        anchorDate: utcDateToDateOnly(item.anchorDate),
-
-        nextDate: utcDateToDateOnly(item.nextDate),
-
-        endsAt: item.endsAt ? utcDateToDateOnly(item.endsAt) : null,
-
-        author: toRecordAuthor(item.createdBy, isShared),
       };
     });
 
-  const categories: CategorySelectOption[] = categoriesDb.map((category) => {
+  const categories: CategorySelectOption[] = sortByCzechName(
+    categoriesDb,
+    (category) => category.name,
+  ).map((category) => {
     const type = parseTransactionType(category.type);
 
     return {
       id: category.id,
-
       name: category.name,
-
       type,
-
       icon: parseCategoryIconId(category.icon, type),
-
       color: category.color,
     };
   });
 
-  const tags = tagsDb.map((tag) => ({
+  const tags = sortByCzechName(tagsDb, (tag) => tag.name).map((tag) => ({
     id: tag.id,
     label: tag.name,
     color: tag.color,
@@ -158,8 +156,8 @@ export async function getRecurringPageData(
 }
 
 /**
- * Pravidelné vklady do cílů spoření (SAV-6) pro záložku Pravidelné
- * vklady ve Spoření, a cíle pro výběr v okně (smazané ne).
+ * Vrátí pravidelné vklady do cílů spoření a cíle pro výběr v okně vkladu.
+ * Vklady smazaných cílů vynecháme.
  */
 export async function getRecurringDepositsPageData(
   walletId: string,
@@ -171,61 +169,35 @@ export async function getRecurringDepositsPageData(
   const [plansDb, goalsDb] = await Promise.all([
     prisma.recurringTransaction.findMany({
       where: { walletId, savingsGoal: { deletedAt: null } },
-
-      orderBy: [{ status: "asc" }, { nextDate: "asc" }],
-
+      orderBy: PLAN_ORDER,
       select: {
-        id: true,
-        amount: true,
-        frequency: true,
-        status: true,
-        anchorDate: true,
-        nextDate: true,
-        endsAt: true,
-
+        ...PLAN_SELECT,
         savingsGoal: {
           select: { id: true, name: true, icon: true, color: true },
         },
-
-        createdBy: RECORD_AUTHOR_SELECT,
       },
     }),
-
+    // Cíle v pořadí, v jakém je ukazuje stránka Spoření.
     prisma.savingsGoal.findMany({
       where: { walletId, deletedAt: null },
-
       orderBy: { createdAt: "asc" },
-
       select: { id: true, name: true, icon: true, color: true },
     }),
   ]);
 
   const items: RecurringDeposit[] = plansDb.flatMap((plan) => {
-    // Dotaz vrací jen plány s cílem; podmínka je pro TypeScript.
+    // Dotaz vrací jen plány s cílem, podmínka je pro TypeScript.
     if (!plan.savingsGoal) {
       return [];
     }
 
     return [
       {
-        id: plan.id,
-        amount: toNumber(plan.amount),
-        frequency: parseRecurrenceFrequency(plan.frequency),
-        status: parseRecurringTransactionStatus(plan.status),
-
+        ...toRecurringPlan(plan, isShared),
         goalId: plan.savingsGoal.id,
         goalName: plan.savingsGoal.name,
-        // Neznámá ikona se nahradí ikonou spoření jako na stránce Spoření.
-        goalIcon: isCategoryIconId(plan.savingsGoal.icon)
-          ? plan.savingsGoal.icon
-          : "savings",
+        goalIcon: toGoalIcon(plan.savingsGoal.icon),
         goalColor: plan.savingsGoal.color,
-
-        anchorDate: utcDateToDateOnly(plan.anchorDate),
-        nextDate: utcDateToDateOnly(plan.nextDate),
-        endsAt: plan.endsAt ? utcDateToDateOnly(plan.endsAt) : null,
-
-        author: toRecordAuthor(plan.createdBy, isShared),
       },
     ];
   });
@@ -233,7 +205,7 @@ export async function getRecurringDepositsPageData(
   const goals: RecurringDepositGoalOption[] = goalsDb.map((goal) => ({
     id: goal.id,
     name: goal.name,
-    icon: isCategoryIconId(goal.icon) ? goal.icon : "savings",
+    icon: toGoalIcon(goal.icon),
     color: goal.color,
   }));
 
