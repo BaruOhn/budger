@@ -1,9 +1,7 @@
-/**
+/*
  * Karty Přehledu, které si uživatel může skrýt v nastavení peněženky.
- *
- * ID se ukládají do databáze (WalletMember.hiddenDashboardCards),
- * proto se po nasazení nesmí měnit. Pořadí v seznamu určuje
- * pořadí v nastavení.
+ * ID ukládáme do `WalletMember.hiddenDashboardCards`, po nasazení je proto
+ * neměníme. Pořadí seznamu je pořadím v nastavení.
  */
 export const DASHBOARD_CARDS = [
   {
@@ -43,10 +41,8 @@ export const DASHBOARD_CARDS = [
     description: "Rada k hospodaření se zdrojem nebo tip na funkci aplikace.",
   },
   /*
-   * Úvodní postup v nové peněžence (UX2-6), v nastavení poslední –
-   * běžně už je hotový. Zmizí sám po splnění všech kroků; skrytý
-   * křížkem se tu dá vrátit. Stávajícím členům peněženek ho migrace
-   * `first_steps_card` uložila jako skrytý.
+   * Kartu První kroky dáváme v nastavení na konec, běžně už je hotová. Po
+   * splnění kroků zmizí sama, kartu skrytou křížkem jde vrátit tady.
    */
   {
     id: "first-steps",
@@ -62,15 +58,16 @@ const DASHBOARD_CARD_IDS: ReadonlySet<string> = new Set(
   DASHBOARD_CARDS.map((card) => card.id),
 );
 
+/** Zjistí, jestli je hodnota ID známé karty Přehledu. */
 export function isDashboardCardId(value: unknown): value is DashboardCardId {
   return typeof value === "string" && DASHBOARD_CARD_IDS.has(value);
 }
 
 /**
- * Ověří seznam skrytých karet poslaný z prohlížeče.
+ * Ověří seznam skrytých karet poslaný z prohlížeče a vrátí ho bez
+ * duplicit v pořadí podle `DASHBOARD_CARDS`.
  *
- * Vrátí seznam bez duplicit v pořadí podle DASHBOARD_CARDS,
- * nebo null, když hodnota není pole známých ID.
+ * @returns `null`, když hodnota není pole známých ID.
  */
 export function parseHiddenDashboardCards(
   value: unknown,
@@ -87,7 +84,7 @@ export function parseHiddenDashboardCards(
 /**
  * Vrátí karty, které se mají na Přehledu zobrazit.
  *
- * Neznámá ID z databáze (např. po odebrání karty) se ignorují.
+ * Neznámá ID z databáze, např. po odebrání karty, přeskočíme.
  */
 export function getVisibleDashboardCards(
   hiddenCardIds: readonly string[],

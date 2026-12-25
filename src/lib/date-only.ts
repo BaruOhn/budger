@@ -14,6 +14,9 @@ export const APP_TIME_ZONE = "Europe/Prague";
 
 export type DateOnlyString = string;
 
+// Délka dne v milisekundách; data bez času jsou v UTC, kde má den vždy 24 hodin.
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 interface DateOnlyParts {

@@ -1,91 +1,99 @@
 import type { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/prisma";
-import { roundMoneyAmount } from "@/lib/amount";
-import { toNumber } from "@/lib/decimal";
-
-import { requireWalletAccess } from "@/lib/auth-utils";
-
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { parseGoalIconId } from "@/features/savings/savings-display";
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { getDailyTips } from "@/features/tips/queries";
+import { sumWalletBalances } from "@/features/wallets/balance";
+import { roundMoneyAmount } from "@/lib/amount";
+import { requireWalletAccess } from "@/lib/auth-utils";
+import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
+import { formatDateOnlyShort } from "@/lib/date-label";
 import {
   APP_TIME_ZONE,
+  DAY_MS,
   dateOnlyToUtcDate,
   dateToDateOnlyInTimeZone,
+  utcDateToDateOnly,
 } from "@/lib/date-only";
+import { toNumber } from "@/lib/decimal";
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  shiftMonthKey,
+  type HistoryPeriod,
+  type MonthKey,
+} from "@/lib/month-period";
+import { prisma } from "@/lib/prisma";
 import { parseTransactionType } from "@/lib/transaction-type";
 
-import { buildUpcomingPayments, type UpcomingPlan } from "./upcoming-payments";
-import { sumWalletBalances } from "@/features/wallets/balance";
-
 import { getVisibleDashboardCards } from "./dashboard-cards";
-import { areFirstStepsDone, type FirstStepsState } from "./first-steps";
-import { getDailyTips } from "@/features/tips/queries";
 import {
   buildExpenseCategoryShares,
   type ExpenseCategoryShare,
 } from "./expense-categories";
-import {
-  buildTrendMonths,
-  getTrailingMonthKeys,
-  getTrendEndMonth,
-  monthKeyToUtcStart,
-  shiftMonthKey,
-  TREND_MAX_MONTHS,
-  type TrendMonth,
-} from "./trend";
+import { areFirstStepsDone, type FirstStepsState } from "./first-steps";
+import { buildTrendMonths, type TrendMonth } from "./trend";
+import type { DashboardBudget, DashboardData } from "./types";
+import { buildUpcomingPayments, type UpcomingPlan } from "./upcoming-payments";
 
-import type { HistoryPeriod, MonthKey } from "@/lib/month-period";
+// Karta rozpočtu ukáže jen kategorie s nejvyšší útratou, celý rozpočet je v detailu.
+const DASHBOARD_BUDGET_CATEGORY_LIMIT = 5;
 
-import type { DashboardData } from "./types";
-
-interface GetDashboardDataInput {
+interface MonthWhere {
   walletId: string;
-
-  period: Pick<
-    HistoryPeriod,
-    | "key"
-    | "start"
-    | "endExclusive"
-    | "label"
-    | "availableMonths"
-    | "isCurrentMonth"
-  >;
+  date: { gte: Date; lt: Date };
 }
 
+type TypeTotalRow = { type: string; _sum: { amount: Prisma.Decimal | null } };
+
+const BUDGET_INCLUDE = {
+  categoryLimits: {
+    include: { category: { select: { name: true, color: true, icon: true } } },
+  },
+} satisfies Prisma.BudgetInclude;
+
+const UPCOMING_PLAN_SELECT = {
+  id: true,
+  name: true,
+  amount: true,
+  type: true,
+  frequency: true,
+  anchorDate: true,
+  nextDate: true,
+  endsAt: true,
+  category: { select: { icon: true, color: true } },
+  savingsGoal: { select: { name: true, icon: true, color: true } },
+} satisfies Prisma.RecurringTransactionSelect;
+
+/**
+ * Vrátí data karet Přehledu pro vybraný měsíc.
+ *
+ * Data skrytých karet vůbec nenačítáme, místo dotazu předáme do
+ * `Promise.all` rovnou prázdnou hodnotu. Součty počítá databáze, do
+ * aplikace jednotlivé transakce nepřenášíme.
+ */
 export async function getDashboardData({
   walletId,
   period,
-}: GetDashboardDataInput): Promise<DashboardData> {
-  // Peněženka i členství (se skrytými kartami) se načítá už při ověření přístupu.
+}: {
+  walletId: string;
+  period: Pick<
+    HistoryPeriod,
+    "key" | "start" | "endExclusive" | "isCurrentMonth"
+  >;
+}): Promise<DashboardData> {
+  // Členství se skrytými kartami načetlo už ověření přístupu.
   const { userId, wallet, member } = await requireWalletAccess(walletId);
-
-  /*
-   * Data skrytých karet se vůbec nenačítají.
-   * Místo dotazu se do Promise.all předá rovnou prázdná hodnota.
-   */
   const visibleCards = getVisibleDashboardCards(member.hiddenDashboardCards);
-
   const showSummary = visibleCards.includes("month-summary");
-  const showBudget = visibleCards.includes("budget");
-  const showSavingsGoal = visibleCards.includes("savings-goal");
-  const showTrend = visibleCards.includes("trend");
-  const showExpenseCategories = visibleCards.includes("expense-categories");
   const showUpcoming = visibleCards.includes("upcoming-payments");
-
   const todayDateOnly = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
-
-  const monthWhere = {
+  const monthWhere: MonthWhere = {
     walletId,
-
     date: { gte: period.start, lt: period.endExclusive },
   };
 
-  /*
-   * Součty počítá databáze (SUM podle typu), do aplikace se nepřenáší
-   * jednotlivé transakce (BE-P5). Data skrytých karet se nenačítají.
-   */
   const [
     monthTotals,
     walletTotals,
@@ -95,7 +103,7 @@ export async function getDashboardData({
     expenseCategories,
     upcomingPlans,
     dailyTips,
-    firstStepsFound,
+    firstStepsState,
   ] = await Promise.all([
     showSummary
       ? prisma.transaction.groupBy({
@@ -106,9 +114,8 @@ export async function getDashboardData({
       : [],
 
     /*
-     * Zůstatek peněženky (volné peníze, bez spoření): u aktuálního
-     * měsíce za celou dobu, u minulého ke konci toho měsíce (H4,
-     * rozhodnutí 33 – měsíc v tehdejším kontextu).
+     * Zůstatek u aktuálního měsíce počítáme za celou dobu. Minulý měsíc
+     * ukazujeme v tehdejším kontextu, tedy ke konci toho měsíce.
      */
     showSummary
       ? prisma.transaction.groupBy({
@@ -120,44 +127,23 @@ export async function getDashboardData({
         })
       : [],
 
-    /*
-     * Rozpočet na Přehledu: připnutý rozpočet měsíce,
-     * jinak první (nejstarší) rozpočet měsíce
-     * (rozhodnutí 9 a 20).
-     */
-    showBudget
+    // Připnutý rozpočet měsíce, jinak ten nejdřív založený.
+    visibleCards.includes("budget")
       ? prisma.budget.findFirst({
           where: {
             walletId,
             startDate: period.start,
             endDate: period.endExclusive,
           },
-
-          include: {
-            categoryLimits: {
-              include: {
-                /*
-                 * Název potřebujeme i pro kategorie,
-                 * které zatím nemají žádnou útratu.
-                 */
-                category: { select: { name: true, color: true, icon: true } },
-              },
-            },
-          },
-
+          include: BUDGET_INCLUDE,
           orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
         })
       : null,
 
-    /*
-     * Spořicí cíl je globální.
-     * Výběr měsíce jeho celkový stav neomezuje.
-     * Připnutý cíl, jinak naposledy upravený (rozhodnutí 20).
-     */
-    showSavingsGoal
+    // Cíl není vázaný na měsíc. Připnutý, jinak naposledy upravený.
+    visibleCards.includes("savings-goal")
       ? prisma.savingsGoal.findFirst({
           where: { walletId, deletedAt: null },
-
           select: {
             id: true,
             name: true,
@@ -165,7 +151,6 @@ export async function getDashboardData({
             color: true,
             targetAmount: true,
           },
-
           orderBy: [
             { pinned: "desc" },
             { updatedAt: "desc" },
@@ -174,131 +159,52 @@ export async function getDashboardData({
         })
       : null,
 
-    // Osa grafu končí aktuálním měsícem (první v nabídce měsíců).
-    showTrend
+    visibleCards.includes("trend")
       ? getTrendMonths(
           walletId,
-          // U staršího měsíce graf končí jím (H4), jinak aktuálním měsícem.
-          getTrendEndMonth(
-            period.key,
-            period.availableMonths[0]?.value ?? period.key,
-          ),
+          getTrendEndMonth(period.key, todayDateOnly.slice(0, 7)),
         )
       : null,
 
-    showExpenseCategories ? getExpenseCategoryShares(monthWhere) : null,
+    visibleCards.includes("expense-categories")
+      ? getExpenseCategoryShares(monthWhere)
+      : null,
 
-    // Aktivní pravidelné platby pro kartu Nadcházející platby.
+    // Smazaný cíl pravidelné vklady nemá, při smazání je ukončíme.
     showUpcoming
       ? prisma.recurringTransaction.findMany({
-          // I pravidelné vklady do spoření (SAV-6), cíl smazaný být nemůže.
           where: { walletId, status: "ACTIVE" },
-
-          select: {
-            id: true,
-            name: true,
-            amount: true,
-            type: true,
-            frequency: true,
-            anchorDate: true,
-            nextDate: true,
-            endsAt: true,
-            category: { select: { icon: true, color: true } },
-            savingsGoal: { select: { name: true, icon: true, color: true } },
-          },
+          select: UPCOMING_PLAN_SELECT,
         })
       : [],
 
-    // Tipy na kartě Tip (NEW-1): podle toho, co peněženka používá.
     visibleCards.includes("tip")
       ? getDailyTips(walletId, todayDateOnly, userId)
       : null,
 
-    /*
-     * První kroky (UX2-6): má peněženka transakci, rozpočet, cíl
-     * spoření a pravidelnou platbu? Stačí najít jeden záznam, nic se
-     * nepočítá ani nepřenáší.
-     */
-    visibleCards.includes("first-steps")
-      ? Promise.all([
-          prisma.transaction.findFirst({
-            where: { walletId },
-            select: { id: true },
-          }),
-          prisma.budget.findFirst({
-            where: { walletId },
-            select: { id: true },
-          }),
-          prisma.savingsGoal.findFirst({
-            where: { walletId, deletedAt: null },
-            select: { id: true },
-          }),
-          prisma.recurringTransaction.findFirst({
-            where: { walletId },
-            select: { id: true },
-          }),
-        ])
-      : null,
+    visibleCards.includes("first-steps") ? getFirstStepsState(walletId) : null,
   ]);
 
-  const firstStepsState: FirstStepsState | null = firstStepsFound
-    ? {
-        hasTransaction: firstStepsFound[0] !== null,
-        hasBudget: firstStepsFound[1] !== null,
-        hasSavingsGoal: firstStepsFound[2] !== null,
-        hasRecurring: firstStepsFound[3] !== null,
-      }
-    : null;
-
-  // Součty z groupBy jako { typ, částka } pro společné výpočty.
-  const toTotals = (
-    rows: { type: string; _sum: { amount: Prisma.Decimal | null } }[],
-  ) =>
+  const toTotals = (rows: TypeTotalRow[]) =>
     rows.map((row) => ({
       walletId,
       type: row.type,
       amount: toNumber(row._sum.amount),
     }));
-
   const monthByType = new Map(
     toTotals(monthTotals).map((total) => [total.type, total.amount]),
   );
-
   const walletByType = new Map(
     toTotals(walletTotals).map((total) => [total.type, total.amount]),
   );
-
   const totalIncome = monthByType.get("income") ?? 0;
   const totalExpenses = monthByType.get("expense") ?? 0;
+  const openingBalance = toNumber(wallet.openingBalance);
 
-  const activeBudgetCategoryIds =
-    activeBudget?.categoryLimits.map((limit) => limit.categoryId) ?? [];
+  const [budget, goalTotals] = await Promise.all([
+    activeBudget ? getDashboardBudget(activeBudget, monthWhere) : null,
 
-  /*
-   * Útrata rozpočtu podle kategorií: výdaje měsíce sledovaných
-   * kategorií (rozpočet bez kategorií sleduje všechny, rozhodnutí 3)
-   * bez transakcí vyřazených z tohoto rozpočtu – vše v databázi.
-   */
-  const [budgetSpentRows, goalTotals] = await Promise.all([
-    activeBudget
-      ? prisma.transaction.groupBy({
-          by: ["categoryId"],
-          where: {
-            ...monthWhere,
-
-            type: "expense",
-
-            ...(activeBudgetCategoryIds.length > 0 && {
-              categoryId: { in: activeBudgetCategoryIds },
-            }),
-
-            budgetExclusions: { none: { budgetId: activeBudget.id } },
-          },
-          _sum: { amount: true },
-        })
-      : [],
-
-    // Naspořeno = vklady − výběry cíle.
+    // Naspořeno jsou vklady minus výběry cíle.
     latestGoal
       ? prisma.transaction.groupBy({
           by: ["type"],
@@ -308,175 +214,60 @@ export async function getDashboardData({
       : [],
   ]);
 
-  const budgetSpentByCategory = new Map<string, number>();
-
-  for (const row of budgetSpentRows) {
-    if (row.categoryId !== null) {
-      budgetSpentByCategory.set(row.categoryId, toNumber(row._sum.amount));
-    }
-  }
-
-  const activeBudgetSpent = [...budgetSpentByCategory.values()].reduce(
-    (sum, amount) => sum + amount,
-    0,
-  );
-
-  /*
-   * Kategorie vycházejí přímo z limitů aktivního rozpočtu.
-   * Zobrazí se i kategorie s nulovým čerpáním a naopak se
-   * nezobrazí kategorie, které do rozpočtu nepatří.
-   */
-  const budget = activeBudget
-    ? {
-        id: activeBudget.id,
-        name: activeBudget.name,
-        color: activeBudget.color,
-        spentAmount: roundMoneyAmount(activeBudgetSpent),
-        totalAmount: toNumber(activeBudget.totalAmount),
-
-        categories: activeBudget.categoryLimits
-          .map((limit) => {
-            const limitAmount = toNumber(limit.amount);
-
-            const spentAmount = roundMoneyAmount(
-              budgetSpentByCategory.get(limit.categoryId) ?? 0,
-            );
-
-            const rawProgress =
-              limitAmount > 0
-                ? (spentAmount / limitAmount) * 100
-                : spentAmount > 0
-                  ? 100
-                  : 0;
-
-            return {
-              id: limit.categoryId,
-              name: limit.category.name,
-              color: limit.category.color,
-              icon: limit.category.icon,
-              spentAmount,
-              limitAmount,
-              progressPercent: Math.min(rawProgress, 100),
-            };
-          })
-          .sort((a, b) => b.spentAmount - a.spentAmount)
-          .slice(0, 5),
-      }
-    : null;
-
-  const savingsGoal = latestGoal
-    ? {
-        id: latestGoal.id,
-        name: latestGoal.name,
-        icon: parseGoalIconId(latestGoal.icon),
-        color: latestGoal.color,
-        savedAmount: netSavedAmount(toTotals(goalTotals)),
-        targetAmount: toNumber(latestGoal.targetAmount),
-      }
-    : null;
-
   return {
-    monthLabel: period.label,
-
     visibleCards,
-
     trend,
-
     expenseCategories,
-
     summary: showSummary
       ? {
-          // Součty v JavaScriptu se zaokrouhlují na haléře (0,1 + 0,2 ≠ 0,3).
+          // Součty z JavaScriptu zaokrouhlíme na haléře (0,1 + 0,2 ≠ 0,3).
           income: roundMoneyAmount(totalIncome),
           expenses: roundMoneyAmount(totalExpenses),
-          // Bilance je příjmy − výdaje; odložené peníze se ukazují zvlášť.
           balance: roundMoneyAmount(totalIncome - totalExpenses),
           walletBalance:
             sumWalletBalances(
               toTotals(walletTotals),
-              new Map([[walletId, toNumber(wallet.openingBalance)]]),
+              new Map([[walletId, openingBalance]]),
             ).get(walletId) ?? 0,
-
           walletTotals: {
-            openingBalance: toNumber(wallet.openingBalance),
+            openingBalance,
             income: walletByType.get("income") ?? 0,
             expenses: walletByType.get("expense") ?? 0,
           },
 
           /*
-           * Ve spoření za celou dobu: ze stejných součtů jako zůstatek.
-           * Smazané cíle se vybírají do nuly, takže nic nepřidají.
+           * Spoření počítáme ze stejných součtů jako zůstatek. Smazané cíle
+           * se při smazání vyberou do nuly, takže nic nepřidají.
            */
           savingsTotal: netSavedAmount(toTotals(walletTotals)),
-
-          // U minulého měsíce „k 31. 5. 2025“, u aktuálního bez data.
           balanceAsOf: period.isCurrentMonth
             ? null
-            : new Intl.DateTimeFormat("cs-CZ", {
-                day: "numeric",
-                month: "numeric",
-                year: "numeric",
-                timeZone: "UTC",
-              }).format(new Date(period.endExclusive.getTime() - 86_400_000)),
+            : formatDateOnlyShort(
+                utcDateToDateOnly(
+                  new Date(period.endExclusive.getTime() - DAY_MS),
+                ),
+              ),
         }
       : null,
-
     budget,
-
-    savingsGoal,
-
+    savingsGoal: latestGoal
+      ? {
+          id: latestGoal.id,
+          name: latestGoal.name,
+          icon: parseGoalIconId(latestGoal.icon),
+          color: latestGoal.color,
+          savedAmount: netSavedAmount(toTotals(goalTotals)),
+          targetAmount: toNumber(latestGoal.targetAmount),
+        }
+      : null,
     upcomingPayments: showUpcoming
       ? buildUpcomingPayments(
-          upcomingPlans.flatMap((plan): UpcomingPlan[] => {
-            // Pravidelný vklad: jméno, ikona a barva cíle (SAV-6).
-            if (plan.savingsGoal) {
-              return [
-                {
-                  id: plan.id,
-                  name: `Vklad do: ${plan.savingsGoal.name}`,
-                  amount: toNumber(plan.amount),
-                  type: "deposit",
-                  frequency: plan.frequency,
-                  anchorDate: plan.anchorDate,
-                  nextDate: plan.nextDate,
-                  endsAt: plan.endsAt,
-                  categoryIcon: parseGoalIconId(plan.savingsGoal.icon),
-                  categoryColor: plan.savingsGoal.color,
-                },
-              ];
-            }
-
-            // Příjem a výdaj mají kategorii vždy (CHECK); podmínka je pro TypeScript.
-            if (!plan.category) {
-              return [];
-            }
-
-            const type = parseTransactionType(plan.type);
-
-            return [
-              {
-                id: plan.id,
-                name: plan.name,
-                amount: toNumber(plan.amount),
-                type,
-                frequency: plan.frequency,
-                anchorDate: plan.anchorDate,
-                nextDate: plan.nextDate,
-                endsAt: plan.endsAt,
-                categoryIcon: parseCategoryIconId(plan.category.icon, type),
-                categoryColor: plan.category.color,
-              },
-            ];
-          }),
+          upcomingPlans.flatMap(toUpcomingPlan),
           dateOnlyToUtcDate(todayDateOnly),
         )
       : null,
-
     today: todayDateOnly,
-
     tips: dailyTips,
-
-    // Po splnění všech kroků karta zmizí sama.
     firstSteps:
       firstStepsState && !areFirstStepsDone(firstStepsState)
         ? firstStepsState
@@ -485,22 +276,156 @@ export async function getDashboardData({
 }
 
 /**
- * Příjmy a výdaje po měsících pro graf vývoje (rozhodnutí 18),
- * 12 měsíců končících aktuálním měsícem bez ohledu na vybraný
- * měsíc (osa se při výběru měsíce nemění, jen zvýraznění).
- * Přepnutí na 6 měsíců už jen vybere část
- * v prohlížeči, takže se nemusí znovu načítat.
+ * Vrátí rozpočet pro kartu s útratou jeho kategorií.
  *
- * Seskupení podle měsíce Prisma v groupBy neumí, proto SQL dotaz.
- * Hodnoty se předávají jako parametry (${…} v $queryRaw), ne
- * vložením do textu dotazu, takže nehrozí SQL injection.
+ * Kategorie bereme z limitů rozpočtu, takže ukážeme i kategorii bez
+ * útraty a vynecháme ty, které do rozpočtu nepatří. Rozpočet bez
+ * kategorií sleduje všechny výdaje, transakce vyřazené z rozpočtu
+ * nepočítáme.
+ */
+async function getDashboardBudget(
+  budget: Prisma.BudgetGetPayload<{ include: typeof BUDGET_INCLUDE }>,
+  monthWhere: MonthWhere,
+): Promise<DashboardBudget> {
+  const categoryIds = budget.categoryLimits.map((limit) => limit.categoryId);
+  const spentRows = await prisma.transaction.groupBy({
+    by: ["categoryId"],
+    where: {
+      ...monthWhere,
+      type: "expense",
+      ...(categoryIds.length > 0 && { categoryId: { in: categoryIds } }),
+      budgetExclusions: { none: { budgetId: budget.id } },
+    },
+    _sum: { amount: true },
+  });
+  const spentByCategory = new Map<string, number>();
+
+  for (const row of spentRows) {
+    if (row.categoryId !== null) {
+      spentByCategory.set(row.categoryId, toNumber(row._sum.amount));
+    }
+  }
+
+  const spentAmount = [...spentByCategory.values()].reduce(
+    (sum, amount) => sum + amount,
+    0,
+  );
+
+  return {
+    id: budget.id,
+    name: budget.name,
+    color: budget.color,
+    spentAmount: roundMoneyAmount(spentAmount),
+    totalAmount: toNumber(budget.totalAmount),
+    categories: budget.categoryLimits
+      .map((limit) => {
+        const limitAmount = toNumber(limit.amount);
+        const spent = roundMoneyAmount(
+          spentByCategory.get(limit.categoryId) ?? 0,
+        );
+
+        // Útrata v kategorii s nulovým limitem znamená plnou lištu.
+        const rawProgress =
+          limitAmount > 0 ? (spent / limitAmount) * 100 : spent > 0 ? 100 : 0;
+
+        return {
+          id: limit.categoryId,
+          name: limit.category.name,
+          color: limit.category.color,
+          icon: limit.category.icon,
+          spentAmount: spent,
+          limitAmount,
+          progressPercent: Math.min(rawProgress, 100),
+        };
+      })
+      .sort((a, b) => b.spentAmount - a.spentAmount)
+      .slice(0, DASHBOARD_BUDGET_CATEGORY_LIMIT),
+  };
+}
+
+/**
+ * Převede pravidelný plán na termíny karty Nadcházející platby. Pravidelný
+ * vklad dostane název, ikonu a barvu cíle.
+ */
+function toUpcomingPlan(
+  plan: Prisma.RecurringTransactionGetPayload<{
+    select: typeof UPCOMING_PLAN_SELECT;
+  }>,
+): UpcomingPlan[] {
+  const schedule = {
+    id: plan.id,
+    amount: toNumber(plan.amount),
+    frequency: plan.frequency,
+    anchorDate: plan.anchorDate,
+    nextDate: plan.nextDate,
+    endsAt: plan.endsAt,
+  };
+
+  if (plan.savingsGoal) {
+    return [
+      {
+        ...schedule,
+        name: `Vklad do: ${plan.savingsGoal.name}`,
+        type: "deposit",
+        categoryIcon: parseGoalIconId(plan.savingsGoal.icon),
+        categoryColor: plan.savingsGoal.color,
+      },
+    ];
+  }
+
+  // Příjem a výdaj mají kategorii vždy (CHECK v databázi), podmínka je pro TypeScript.
+  if (!plan.category) {
+    return [];
+  }
+
+  const type = parseTransactionType(plan.type);
+
+  return [
+    {
+      ...schedule,
+      name: plan.name,
+      type,
+      categoryIcon: parseCategoryIconId(plan.category.icon, type),
+      categoryColor: plan.category.color,
+    },
+  ];
+}
+
+// Zjistí, co už peněženka obsahuje; stačí najít jeden záznam od každého.
+async function getFirstStepsState(walletId: string): Promise<FirstStepsState> {
+  const [transaction, budget, goal, recurring] = await Promise.all([
+    prisma.transaction.findFirst({ where: { walletId }, select: { id: true } }),
+    prisma.budget.findFirst({ where: { walletId }, select: { id: true } }),
+    prisma.savingsGoal.findFirst({
+      where: { walletId, deletedAt: null },
+      select: { id: true },
+    }),
+    prisma.recurringTransaction.findFirst({
+      where: { walletId },
+      select: { id: true },
+    }),
+  ]);
+
+  return {
+    hasTransaction: transaction !== null,
+    hasBudget: budget !== null,
+    hasSavingsGoal: goal !== null,
+    hasRecurring: recurring !== null,
+  };
+}
+
+/**
+ * Vrátí příjmy a výdaje po měsících pro graf Příjmy a výdaje: 12 měsíců
+ * končících měsícem `endMonth`. Kratší období vybere graf v prohlížeči.
+ *
+ * Seskupit podle měsíce Prisma v `groupBy` neumí, proto SQL dotaz. Hodnoty
+ * předáváme jako parametry `$queryRaw`, ne vložením do textu dotazu.
  */
 async function getTrendMonths(
   walletId: string,
   endMonth: MonthKey,
 ): Promise<TrendMonth[]> {
   const monthKeys = getTrailingMonthKeys(endMonth, TREND_MAX_MONTHS);
-
   const rows = await prisma.$queryRaw<
     { month: string; type: string; amount: Prisma.Decimal }[]
   >`
@@ -524,43 +449,31 @@ async function getTrendMonths(
 }
 
 /**
- * Útrata vybraného měsíce podle kategorií pro kartu „Výdaje podle
- * kategorií“. Sčítá databáze; názvy a barvy se načtou jen pro
- * kategorie, které v měsíci mají výdaj.
+ * Vrátí útratu měsíce podle kategorií pro kartu Výdaje podle kategorií.
+ * Sčítá databáze, názvy a barvy načteme jen u kategorií s výdajem.
  */
-async function getExpenseCategoryShares(monthWhere: {
-  walletId: string;
-  date: { gte: Date; lt: Date };
-}): Promise<ExpenseCategoryShare[]> {
+async function getExpenseCategoryShares(
+  monthWhere: MonthWhere,
+): Promise<ExpenseCategoryShare[]> {
   const totals = await prisma.transaction.groupBy({
     by: ["categoryId"],
     where: { ...monthWhere, type: "expense" },
     _sum: { amount: true },
   });
-
-  const categoryIds = totals.flatMap((total) =>
-    total.categoryId ? [total.categoryId] : [],
+  const categoryTotals = totals.flatMap((total) =>
+    total.categoryId
+      ? [{ categoryId: total.categoryId, amount: toNumber(total._sum.amount) }]
+      : [],
   );
-
   const categories =
-    categoryIds.length > 0
+    categoryTotals.length > 0
       ? await prisma.category.findMany({
-          where: { id: { in: categoryIds } },
+          where: {
+            id: { in: categoryTotals.map((total) => total.categoryId) },
+          },
           select: { id: true, name: true, color: true, icon: true },
         })
       : [];
 
-  return buildExpenseCategoryShares(
-    totals.flatMap((total) =>
-      total.categoryId
-        ? [
-            {
-              categoryId: total.categoryId,
-              amount: toNumber(total._sum.amount),
-            },
-          ]
-        : [],
-    ),
-    categories,
-  );
+  return buildExpenseCategoryShares(categoryTotals, categories);
 }

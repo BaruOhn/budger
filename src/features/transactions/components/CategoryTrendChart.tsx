@@ -4,29 +4,32 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
-import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
+import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import EmptyState from "@/components/ui/EmptyState";
 import InlineAlert from "@/components/ui/InlineAlert";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
 } from "@/components/ui/use-month-navigation";
-import {
-  TREND_MAX_MONTHS,
-  getEffectiveTrendMonthCount,
-  getTrailingMonthKeys,
-  getTrendEndMonth,
-  type TrendMonthCount,
-} from "@/features/dashboard/trend";
 import { dimChartColor } from "@/lib/charts/chart-colors";
 import { formatMonthName } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
+import {
+  getEffectiveTrendMonthCount,
+  getTrendEndMonth,
+  TREND_MAX_MONTHS,
+  type TrendMonthCount,
+} from "@/lib/charts/trend-period";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
-import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
+import {
+  EARLIEST_HISTORY_MONTH,
+  getTrailingMonthKeys,
+  type MonthKey,
+} from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import { TEXT } from "@/components/ui/typography";

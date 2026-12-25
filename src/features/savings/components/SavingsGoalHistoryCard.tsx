@@ -4,11 +4,11 @@ import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
-import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
-import type { TrendMonthCount } from "@/features/dashboard/trend";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
+import type { TrendMonthCount } from "@/lib/charts/trend-period";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import {
   capitalizeFirstLetter,

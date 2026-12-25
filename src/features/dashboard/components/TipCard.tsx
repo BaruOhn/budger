@@ -1,34 +1,28 @@
 "use client";
 
 import { useState } from "react";
-
 import Link from "next/link";
-
 import { ArrowRight, ChevronRight, Lightbulb, PiggyBank } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
-
 import ContributionModal from "@/features/savings/components/ContributionModal";
 import SavingsGoalModal from "@/features/savings/components/SavingsGoalModal";
-
 import type { DailyTips } from "@/features/tips/daily-tip";
-
 import { cn } from "@/lib/utils";
 
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
 /**
- * Tip k hospodaření jako samostatná karta Přehledu (NEW-1,
- * rozhodnutí 29): tip dne a tlačítko „Další tip“, které projde
- * seznam dokola. Tip na funkci má odkaz na místo v aplikaci; zdroje
- * obecných tipů jsou souhrnně v okně „O aplikaci“.
+ * Vykreslí kartu Tip: tip dne a tlačítko „Další tip“, které projde seznam
+ * dokola. Tip na funkci má odkaz na místo v aplikaci, u gratulace
+ * k rozpočtu nabídne odložit zbylé peníze do spoření.
  *
- * Nadpis má stejný styl jako ostatní karty (Bilance měsíce,
- * Rozpočet), ikona žárovky je v informační barvě.
+ * Zdroje obecných tipů u tipu neopakujeme, jsou souhrnně v okně
+ * „O aplikaci“.
  */
-export function TipCard({
+export default function TipCard({
   tips,
   walletId,
 }: {
@@ -36,33 +30,27 @@ export function TipCard({
   walletId: string;
 }) {
   const [index, setIndex] = useState(0);
-
-  // Okno „Odložit do spoření“: vklad do cíle, nebo nový cíl (T3).
   const [savingsModal, setSavingsModal] = useState<"deposit" | "goal" | null>(
     null,
   );
 
-  /*
-   * Po vkladu se seznam obnoví (gratulace zmizí) a může být kratší –
-   * index se proto bere dokola.
-   */
+  // Po vkladu se seznam obnoví a gratulace z něj zmizí, index proto bereme dokola.
   const tip = tips.items[index % Math.max(1, tips.items.length)];
 
   if (!tip) {
     return null;
   }
 
+  const saveAction = tip.action?.kind === "save" ? tip.action : null;
   const showNext = () => setIndex((index + 1) % tips.items.length);
 
-  const saveAction = tip.action?.kind === "save" ? tip.action : null;
-
+  // Bez cíle místo vkladu nabídneme rovnou založit Finanční rezervu.
   const openSavings = () =>
     setSavingsModal(tips.savings?.goals.length ? "deposit" : "goal");
 
   return (
     <Card tone="attention">
       <div className="flex items-start gap-4">
-        {/* Tip je žlutý (rada) – jediná barevná karta na Přehledu. */}
         <span
           aria-hidden="true"
           className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-attention-strong/15 text-attention-strong"
@@ -71,10 +59,7 @@ export function TipCard({
         </span>
 
         <div className="min-w-0 flex-1">
-          {/*
-           * „Další tip“ v řádku nadpisu, ne v patičce – karta tak není
-           * vyšší kvůli samotnému tlačítku.
-           */}
+          {/* „Další tip“ dáme do řádku nadpisu, aby kvůli němu karta nebyla vyšší. */}
           <div className="flex items-center justify-between gap-4">
             <h2 className={TEXT.label}>Tip</h2>
 
@@ -94,10 +79,6 @@ export function TipCard({
           <div aria-live="polite">
             <p className={cn(TEXT.text, "mt-2 leading-relaxed")}>{tip.text}</p>
 
-            {/*
-             * Odkaz do aplikace. Zdroje tipů (ČNB) se u tipu neopakují –
-             * jsou souhrnně v okně „O aplikaci“.
-             */}
             {tip.link && (
               <Link
                 href={tip.link.href}
@@ -109,7 +90,6 @@ export function TipCard({
             )}
           </div>
 
-          {/* Gratulace za rozpočet: zbylé peníze rovnou do spoření (T3). */}
           {saveAction && tips.savings && (
             <Button
               variant="secondary"
@@ -136,7 +116,6 @@ export function TipCard({
             initialAmount={saveAction.amount}
           />
 
-          {/* Bez cíle nabídne založit Finanční rezervu s prvním vkladem. */}
           <SavingsGoalModal
             isOpen={savingsModal === "goal"}
             onClose={() => setSavingsModal(null)}

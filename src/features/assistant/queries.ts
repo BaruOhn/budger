@@ -13,7 +13,12 @@ import {
   dateToDateOnlyInTimeZone,
   utcDateToDateOnly,
 } from "@/lib/date-only";
-import { resolveHistoryPeriod } from "@/lib/month-period";
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  resolveHistoryPeriod,
+  shiftMonthKey,
+} from "@/lib/month-period";
 import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
 import { buildBudgetPace } from "@/features/budgets/budget-pace";
@@ -21,11 +26,6 @@ import {
   calculateBudgetSpentAmount,
   filterBudgetTransactions,
 } from "@/features/budgets/budget-spending";
-import {
-  getTrailingMonthKeys,
-  monthKeyToUtcStart,
-  shiftMonthKey,
-} from "@/features/dashboard/trend";
 import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";

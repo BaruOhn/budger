@@ -1,9 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-
 import Link from "next/link";
-
 import {
   CheckCircle2,
   ChevronDown,
@@ -17,11 +15,12 @@ import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { TEXT } from "@/components/ui/typography";
 import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
 import type { ActionResult } from "@/lib/action-result";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
-import { TEXT } from "@/components/ui/typography";
 
 interface PinOption {
   id: string;
@@ -29,13 +28,13 @@ interface PinOption {
   pinned: boolean;
 }
 
-// Hodnota „bez připnutí“ v rozbalovacím seznamu.
+// Volba „Automaticky“ znamená, že nic připnuté není.
 const AUTOMATIC = "";
 
 /**
- * Výběr rozpočtu a cíle spoření zobrazených na Přehledu (rozhodnutí 20).
- * Dělá totéž co připínáček na stránkách Rozpočty a Spoření; změna se
- * uloží hned po výběru.
+ * Vykreslí výběr rozpočtu a cíle spoření zobrazených na Přehledu. Dělá
+ * totéž co připínáček na stránkách Rozpočty a Spoření, změnu uložíme
+ * hned po výběru.
  */
 export default function DashboardPinSettings({
   walletId,
@@ -45,24 +44,22 @@ export default function DashboardPinSettings({
 }: {
   walletId: string;
 
-  // Rozpočty jsou měsíční; tady se vybírá pro aktuální měsíc.
+  // Rozpočty jsou měsíční, tady vybíráme pro aktuální měsíc.
   monthLabel: string;
   budgets: PinOption[];
   goals: PinOption[];
 }) {
   const [isPending, startTransition] = useTransition();
-
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
-
   const pinnedBudgetId = budgets.find((budget) => budget.pinned)?.id;
   const pinnedGoalId = goals.find((goal) => goal.pinned)?.id;
 
   /*
-   * Výběr položky ji připne (jiná se odepne na serveru), volba
-   * „Automaticky“ odepne dosud připnutou položku.
+   * Vybranou položku připneme a server odepne tu předchozí. Volba
+   * „Automaticky“ jen odepne dosud připnutou položku.
    */
   const changePin = (
     selectedId: string,
@@ -72,33 +69,32 @@ export default function DashboardPinSettings({
     setFeedback(null);
 
     startTransition(async () => {
-      const result =
-        selectedId === AUTOMATIC
-          ? currentId
-            ? await setPinned(currentId, false)
-            : ({ ok: true, data: undefined } as const)
-          : await setPinned(selectedId, true);
+      try {
+        const result =
+          selectedId === AUTOMATIC
+            ? currentId
+              ? await setPinned(currentId, false)
+              : ({ ok: true, data: undefined } as const)
+            : await setPinned(selectedId, true);
 
-      setFeedback(
-        result.ok
-          ? { type: "success", message: "Výběr pro Přehled je uložený." }
-          : { type: "error", message: result.error },
-      );
+        setFeedback(
+          result.ok
+            ? { type: "success", message: "Výběr pro Přehled je uložený." }
+            : { type: "error", message: result.error },
+        );
+      } catch {
+        setFeedback({ type: "error", message: CONNECTION_ERROR_MESSAGE });
+      }
     });
   };
 
   return (
     <section>
-      {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
       <SectionHeading
         title="Připnuto na Přehled"
         className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
       />
 
-      {/*
-       * Řádky jako na záložkách Kategorie a Štítky; vpravo aktuální
-       * volba, klik otevře nabídku (stejná jako výběry v importu).
-       */}
       <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         <PinRow
           icon={Target}
@@ -158,7 +154,7 @@ export default function DashboardPinSettings({
         />
       </ul>
 
-      {/* Hláška zabírá místo, jen když nějaká je. */}
+      {/* Odstup má jen viditelná hláška, prázdná nenechá mezeru. */}
       <p
         aria-live="polite"
         className={cn(
@@ -168,7 +164,9 @@ export default function DashboardPinSettings({
           feedback?.type === "error" && "text-danger",
         )}
       >
-        {feedback?.type === "success" && <CheckCircle2 size={17} aria-hidden />}
+        {feedback?.type === "success" && (
+          <CheckCircle2 size={17} aria-hidden="true" />
+        )}
 
         {feedback?.message}
       </p>
@@ -176,25 +174,24 @@ export default function DashboardPinSettings({
   );
 }
 
-// Odkaz místo výběru, když není co připnout (žádný rozpočet či cíl).
+// Když není co připnout, nabídne řádek místo výběru odkaz na vytvoření.
 interface PinEmptyLink {
   href: string;
   label: string;
   description: string;
 }
 
-// Řádek jako na záložkách Kategorie a Štítky (tlačítko i odkaz).
+// Řádek vypadá jako na záložkách Kategorie a Štítky, ať je tlačítkem, nebo odkazem.
 const ROW_CLASS = cn(
   "group flex w-full items-center gap-4 px-4 py-4 text-left md:px-6",
   "transition-colors hover:bg-surface-hover",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
 );
 
-/**
- * Řádek připnutí: ikona, název a vysvětlení vlevo, aktuální volba
- * vpravo. Celý řádek je tlačítko, které otevře nabídku. Když není co
- * vybrat (`emptyLink`), je řádek odkazem na stránku, kde se rozpočet
- * nebo cíl vytvoří – místo vypnutého tlačítka.
+/*
+ * Celý řádek je tlačítko, které otevře nabídku. Když není co vybrat,
+ * je místo vypnutého tlačítka odkazem na stránku, kde rozpočet nebo cíl
+ * vznikne.
  */
 function PinRow({
   icon: Icon,
@@ -218,9 +215,7 @@ function PinRow({
   onChange: (value: string) => void;
 }) {
   const selected = options.find((option) => option.value === value);
-
   const titleId = useId();
-
   const rowText = (rowDescription: string, rowValue?: string) => (
     <>
       <span
@@ -233,7 +228,7 @@ function PinRow({
       <span className="min-w-0 flex-1">
         <span
           id={titleId}
-          className={cn(TEXT.item, "block break-words text-foreground")}
+          className={cn(TEXT.item, "block wrap-break-word text-foreground")}
         >
           {title}
         </span>
@@ -243,14 +238,14 @@ function PinRow({
         </span>
 
         {/*
-         * Na úzké obrazovce je vybraná hodnota pod popisem – vpravo by
-         * zúžila název a popis na sloupec po jednom slově (FE-1).
+         * Na úzké obrazovce dáme vybranou hodnotu pod popis, vpravo by
+         * zúžila název a popis na sloupec po jednom slově.
          */}
         {rowValue && (
           <span
             className={cn(
               TEXT.strong,
-              "mt-1.5 block break-words text-foreground sm:hidden",
+              "mt-1.5 block wrap-break-word text-foreground sm:hidden",
             )}
           >
             {rowValue}
@@ -298,12 +293,12 @@ function PinRow({
           >
             {rowText(description, selected?.label)}
 
-            {/* Od `sm` vpravo; popis pro čtečku platí i skrytý. */}
+            {/* Hodnota vpravo od `sm`; čtečce ji předáme i skrytou přes `aria-describedby`. */}
             <span
               id={`${titleId}-value`}
               className={cn(
                 TEXT.strong,
-                "hidden max-w-[45%] shrink-0 break-words text-right text-foreground sm:block",
+                "hidden max-w-[45%] shrink-0 wrap-break-word text-right text-foreground sm:block",
               )}
             >
               {selected?.label}

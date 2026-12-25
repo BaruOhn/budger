@@ -6,13 +6,17 @@ import {
   requireUsableCategories,
   type CategoryUse,
 } from "@/features/categories/usable-categories";
-import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
 import { parsePaletteColor } from "@/lib/default-colors";
-import { requireHistoryPeriod, type MonthKey } from "@/lib/month-period";
+import {
+  monthKeyToUtcStart,
+  requireHistoryPeriod,
+  shiftMonthKey,
+  type MonthKey,
+} from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lockWalletRow } from "@/lib/row-lock";

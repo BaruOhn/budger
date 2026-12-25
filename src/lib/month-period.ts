@@ -62,6 +62,32 @@ export function utcDateToMonthKey(value: Date): MonthKey {
   return formatMonthKey(value);
 }
 
+/** Vrátí první den měsíce jako půlnoc UTC, stejně jako ukládáme data transakcí. */
+export function monthKeyToUtcStart(key: MonthKey): Date {
+  const [year, month] = key.split("-").map(Number);
+  const date = createUtcMonthStart(2000, month);
+
+  // Roky 0–99 by `Date.UTC` posunul do 20. století, rok proto nastavíme zvlášť.
+  date.setUTCFullYear(year);
+
+  return date;
+}
+
+/** Vrátí měsíc posunutý o `offset` měsíců, záporný posun vede do minulosti. */
+export function shiftMonthKey(key: MonthKey, offset: number): MonthKey {
+  return formatMonthKey(addUtcMonths(monthKeyToUtcStart(key), offset));
+}
+
+/** Vrátí posledních `count` měsíců končících měsícem `endKey`, od nejstaršího. */
+export function getTrailingMonthKeys(
+  endKey: MonthKey,
+  count: number,
+): MonthKey[] {
+  return Array.from({ length: count }, (_, index) =>
+    shiftMonthKey(endKey, index - (count - 1)),
+  );
+}
+
 function createUtcMonthStart(year: number, month: number): Date {
   return new Date(Date.UTC(year, month - 1, 1));
 }

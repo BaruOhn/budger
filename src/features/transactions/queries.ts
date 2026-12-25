@@ -2,23 +2,23 @@ import { Prisma } from "@prisma/client";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import {
-  getTrailingMonthKeys,
-  getTrendEndMonth,
-  monthKeyToUtcStart,
-  shiftMonthKey,
-  TREND_MAX_MONTHS,
-} from "@/features/dashboard/trend";
-import {
   SAVINGS_MOVEMENT_COLOR,
   SAVINGS_MOVEMENT_ICON,
   savingsMovementSubtitle,
 } from "@/features/savings/savings-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
+import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { capitalizeFirstLetter } from "@/lib/formatters";
-import { resolveHistoryPeriod, type HistoryPeriod } from "@/lib/month-period";
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  resolveHistoryPeriod,
+  shiftMonthKey,
+  type HistoryPeriod,
+} from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import {
   isWalletShared,

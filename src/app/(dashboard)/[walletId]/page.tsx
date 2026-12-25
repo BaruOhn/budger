@@ -1,101 +1,71 @@
 import type { ReactNode } from "react";
-
 import Link from "next/link";
-
 import { ChevronRight, LayoutGrid } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-
-import { ExpenseCategoriesCard } from "@/features/dashboard/components/ExpenseCategoriesCard";
-import { FirstSteps } from "@/features/dashboard/components/FirstSteps";
-import { IncomeExpenseTrendCard } from "@/features/dashboard/components/IncomeExpenseTrendCard";
-import { MonthSummary } from "@/features/dashboard/components/MonthSummary";
-
-import { BudgetOverview } from "@/features/dashboard/components/BudgetOverview";
-
-import { SavingsGoalCard } from "@/features/dashboard/components/SavingsGoalCard";
-
-import { TipCard } from "@/features/dashboard/components/TipCard";
-import { UpcomingPaymentsCard } from "@/features/dashboard/components/UpcomingPaymentsCard";
-import { WalletNewsCard } from "@/features/dashboard/components/WalletNewsCard";
-
-import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
-
-import { getDashboardData } from "@/features/dashboard/queries";
-import { getWalletNews } from "@/features/dashboard/wallet-news-queries";
-
-import type { DashboardCardId } from "@/features/dashboard/dashboard-cards";
-import { CARD_HEIGHT } from "@/features/dashboard/dashboard-layout";
-import {
-  DashboardMasonry,
+import { TEXT } from "@/components/ui/typography";
+import BudgetOverview from "@/features/dashboard/components/BudgetOverview";
+import DashboardMasonry, {
   type DashboardMasonryItem,
 } from "@/features/dashboard/components/DashboardMasonry";
-
+import ExpenseCategoriesCard from "@/features/dashboard/components/ExpenseCategoriesCard";
+import FirstSteps from "@/features/dashboard/components/FirstSteps";
+import IncomeExpenseTrendCard from "@/features/dashboard/components/IncomeExpenseTrendCard";
+import MonthSummary from "@/features/dashboard/components/MonthSummary";
+import SavingsGoalCard from "@/features/dashboard/components/SavingsGoalCard";
+import TipCard from "@/features/dashboard/components/TipCard";
+import UpcomingPaymentsCard from "@/features/dashboard/components/UpcomingPaymentsCard";
+import WalletNewsCard from "@/features/dashboard/components/WalletNewsCard";
+import type { DashboardCardId } from "@/features/dashboard/dashboard-cards";
+import { CARD_HEIGHT } from "@/features/dashboard/dashboard-layout";
+import { getDashboardData } from "@/features/dashboard/queries";
+import { getWalletNews } from "@/features/dashboard/wallet-news-queries";
+import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
-import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-type DashboardSearchParams = Record<string, string | string[] | undefined>;
-
-interface HomePageProps {
-  params: Promise<{ walletId: string }>;
-
-  searchParams: Promise<DashboardSearchParams>;
-}
-
-export default async function HomePage({
+/** Vykreslí Přehled peněženky: karty vybraného měsíce v mozaice. */
+export default async function DashboardPage({
   params,
   searchParams,
-}: HomePageProps) {
-  const [routeParams, resolvedSearchParams] = await Promise.all([
+}: {
+  params: Promise<{ walletId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ walletId }, resolvedSearchParams] = await Promise.all([
     params,
     searchParams,
   ]);
-
-  const { walletId } = routeParams;
-
-  /*
-   * Bez parametru ?month= se zobrazí aktuální měsíc,
-   * starší měsíc se vybírá v seznamu vedle nadpisu.
-   */
   const period = resolveHistoryPeriod(
     resolvedSearchParams[HISTORY_MONTH_QUERY_PARAM],
   );
-
-  // Novinky od ostatních členů jen ve sdílené peněžence (NEW-8 S5).
   const [data, news] = await Promise.all([
     getDashboardData({ walletId, period }),
     getWalletNews(walletId),
   ]);
-
   const isVisible = (id: DashboardCardId) => data.visibleCards.includes(id);
 
   /*
-   * První kroky (UX2-6): dokud jsou vidět, prázdné karty (bilance 0 Kč,
-   * prázdný graf, žádný rozpočet…) se nezobrazují – Přehled nové
-   * peněženky nebyl plný „zatím nic“. Karty se objeví, jak peněženka
-   * dostane data. Tip se ukáže až potom – jeho rady (např. „vytvoř
-   * rozpočet“) by kroky jen opakovaly.
+   * Dokud jsou vidět První kroky, prázdné karty (bilance 0 Kč, prázdný
+   * graf…) skryjeme, aby Přehled nové peněženky nebyl plný „zatím nic“.
+   * Tip ukážeme až potom, jeho rady by kroky jen opakovaly.
    */
   const hideEmpty = data.firstSteps !== null;
-
   const isEmptySummary =
     data.summary !== null &&
     data.summary.income === 0 &&
     data.summary.expenses === 0 &&
     data.summary.walletBalance === 0 &&
     data.summary.savingsTotal === 0;
-
   const isEmptyTrend =
     data.trend !== null &&
     data.trend.every((month) => month.income === 0 && month.expenses === 0);
-
   const summaryCard = data.summary && !(hideEmpty && isEmptySummary) && (
     <MonthSummary
       data={data.summary}
@@ -103,7 +73,6 @@ export default async function HomePage({
       monthKey={period.key}
     />
   );
-
   const trendCard = data.trend && !(hideEmpty && isEmptyTrend) && (
     <IncomeExpenseTrendCard
       walletId={walletId}
@@ -113,13 +82,8 @@ export default async function HomePage({
     />
   );
 
-  /*
-   * Karty v pořadí důležitosti s odhadnutou výškou. Do sloupců je podle
-   * šířky obsahu rozloží mozaika (viz `DashboardMasonry`); odhad platí
-   * jen do prvního změření v prohlížeči.
-   */
+  // Karty řadíme podle důležitosti, do sloupců je rozloží `DashboardMasonry`.
   const cards: DashboardMasonryItem[] = [];
-
   const addCard = (
     card: ReactNode,
     key: string,
@@ -132,23 +96,16 @@ export default async function HomePage({
   };
 
   /*
-   * Bilance a graf jsou první, takže stojí nahoře vedle sebe. Když jsou
-   * vidět obě, tip leží hned pod nimi přes dva sloupce; jinak by vedle
-   * jediné z nich zůstala díra, proto se řadí za výdaje jako běžná karta.
+   * Bilance a graf stojí nahoře vedle sebe a tip pod nimi přes dva sloupce.
+   * Když je vidět jen jedna z nich, zůstala by vedle ní díra, tip proto
+   * zařadíme za výdaje jako běžnou kartu.
    */
   const hasTopRow = Boolean(summaryCard && trendCard);
-
-  // Tip dne (další tipy z karty nejsou pro odhad výšky důležité).
   const dailyTip = hideEmpty ? undefined : data.tips?.items[0];
-
-  const tipCard = data.tips && dailyTip && (
-    <TipCard tips={data.tips} walletId={walletId} />
-  );
-
   const addTip = (wide: boolean) => {
-    if (dailyTip) {
+    if (data.tips && dailyTip) {
       addCard(
-        tipCard,
+        <TipCard tips={data.tips} walletId={walletId} />,
         "tip",
         CARD_HEIGHT.tip(dailyTip.text.length, dailyTip.action !== null),
         wide,
@@ -200,12 +157,9 @@ export default async function HomePage({
     );
   }
 
-  if (
-    data.upcomingPayments &&
-    !(hideEmpty && data.upcomingPayments.totalCount === 0)
-  ) {
-    const upcoming = data.upcomingPayments;
+  const upcoming = data.upcomingPayments;
 
+  if (upcoming && !(hideEmpty && upcoming.totalCount === 0)) {
     addCard(
       <UpcomingPaymentsCard
         upcoming={upcoming}
@@ -241,26 +195,20 @@ export default async function HomePage({
       />
 
       {/*
-       * Dlaždice Přehledu mají okraj i vpravo (rozhodnuto 30. 11. 2026),
-       * na ostatních stránkách sahají seznamy až k pravému okraji.
-       *
-       * Obal je kontejner `dashboard` (FE-1): počet sloupců karet se
-       * řídí šířkou obsahu, ne okna (sidebar ji mění). Kontejnerem není
-       * celá stránka: uvnitř kontejneru by plovoucí „+“ (`fixed`) nebyl
-       * připnutý k obrazovce.
-       *
-       * `data-wide-content`: na velkém monitoru smí být Přehled širší než
-       * ostatní stránky (viz `AppShell`), aby tři sloupce karet nebyly úzké.
+       * Karty Přehledu mají okraj i vpravo. Počet sloupců řídí šířka obsahu, kterou mění
+       * i postranní panel, proto kontejner. Kontejnerem není celá stránka,
+       * uvnitř by plovoucí „+“ (`fixed`) nebyl připnutý k obrazovce.
+       * `data-wide-content` dovolí Přehledu být na velkém monitoru širší,
+       * aby tři sloupce karet nebyly úzké.
        */}
       <div
         data-wide-content
-        className={`@container/dashboard ${PAGE_GUTTER_RIGHT}`}
+        className={cn("@container/dashboard", PAGE_GUTTER_RIGHT)}
       >
         {/*
-         * Novinky ve sdílené peněžence nad ostatními kartami – po návratu
-         * jsou to první informace. Nejsou mezi kartami, které jde skrýt:
-         * ukážou se jen, když ostatní něco změnili. Klíč: nové novinky
-         * kartu znovu zobrazí.
+         * Novinky jsou po návratu první informace, proto stojí nad kartami.
+         * Skrýt je nejde, ukážou se jen, když ostatní něco změnili. Nové
+         * novinky kartu díky klíči znovu zobrazí.
          */}
         {news && (
           <div className="mb-6">
@@ -272,7 +220,6 @@ export default async function HomePage({
           </div>
         )}
 
-        {/* První kroky nové peněženky nahoře přes celou šířku (UX2-6). */}
         {data.firstSteps && (
           <div className="mb-6">
             <FirstSteps walletId={walletId} state={data.firstSteps} />

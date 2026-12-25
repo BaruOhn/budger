@@ -1,8 +1,10 @@
 "use client";
 
 import SegmentedControl from "@/components/ui/SegmentedControl";
-
-import { TREND_MONTH_OPTIONS, type TrendMonthCount } from "../trend";
+import {
+  TREND_MONTH_OPTIONS,
+  type TrendMonthCount,
+} from "@/lib/charts/trend-period";
 
 const OPTIONS = TREND_MONTH_OPTIONS.map((count) => ({
   value: String(count),
@@ -10,9 +12,8 @@ const OPTIONS = TREND_MONTH_OPTIONS.map((count) => ({
 }));
 
 /**
- * Období grafu vývoje – 6 / 12 měsíců (MOD1e). Sdílí ho graf příjmů
- * a výdajů na Přehledu, vývoj kategorií v Transakcích i vývoj cíle
- * spoření; dřív měl každý graf vlastní kopii přepínače.
+ * Vykreslí přepínač období grafu po měsících. Sdílejí ho všechny grafy
+ * vývoje, aby vypadal a choval se všude stejně.
  */
 export default function TrendPeriodControl({
   value,
@@ -30,7 +31,7 @@ export default function TrendPeriodControl({
       ariaLabel={ariaLabel}
       options={OPTIONS}
       value={String(value)}
-      // Hodnoty voleb jsou řetězce, zpět na číslo ze seznamu možností.
+      // `SegmentedControl` pracuje s řetězci, hodnotu proto převedeme zpět na číslo.
       onChange={(next) => onChange(Number(next) as TrendMonthCount)}
       className={className}
     />

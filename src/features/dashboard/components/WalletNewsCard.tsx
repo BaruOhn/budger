@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-
 import Link from "next/link";
-
 import { ChevronDown, X } from "lucide-react";
 
 import Card from "@/components/ui/Card";
@@ -11,7 +9,11 @@ import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { getDefaultColor } from "@/lib/default-colors";
-import { formatCurrency, pluralize } from "@/lib/formatters";
+import {
+  formatCurrency,
+  formatSignedCurrency,
+  pluralize,
+} from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { markWalletNewsSeen } from "../actions";
@@ -22,29 +24,29 @@ import type {
 } from "../wallet-news-queries";
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
-// Barva ikony rozpočtu – primární fialová z palety.
 const BUDGET_COLOR = getDefaultColor("violet");
 
-// Podnadpisy skupin změn v rozbaleném seznamu člena.
 const ACTION_GROUPS = [
   { action: "added", label: "Přidáno" },
   { action: "edited", label: "Upraveno" },
 ] as const;
 
+const AMOUNT_TONE_CLASSES = {
+  income: "text-success",
+  expense: "text-foreground",
+  savings: "text-info",
+  neutral: "text-foreground",
+} as const;
+
 /**
- * Karta novinek ve sdílené peněžence (NEW-8 S5, rozhodnutí 31): co
- * ostatní členové přidali a upravili od tvé poslední návštěvy. Každý
- * člen je rozbalovací řádek (avatar, jméno, souhrn); rozbalený ukáže
- * konkrétní změny s odkazy do aplikace – transakce a pravidelné plány
- * rovnou s oknem úpravy (`?upravit=`), rozpočty a cíle jejich detail.
- * „Zavřít“ novinky označí jako přečtené; karta se ukáže zase, až
- * ostatní něco změní.
+ * Vykreslí kartu novinek ve sdílené peněžence: co ostatní členové přidali
+ * a upravili od tvé poslední návštěvy.
  *
- * Vzhled jako karta Nadcházející platby: štítek karty malými
- * verzálkami, ploché řádky (ikona 32 px, název, popis, částka vpravo),
- * žádné vnořené podklady ani barevné štítky.
+ * Řádek člena rozbalí jeho změny s odkazy, transakce a pravidelné plány
+ * vedou rovnou do okna úpravy. „Zavřít“ novinky označí jako přečtené,
+ * karta se vrátí, až ostatní zase něco změní.
  */
-export function WalletNewsCard({
+export default function WalletNewsCard({
   walletId,
   news,
 }: {
@@ -52,22 +54,24 @@ export function WalletNewsCard({
   news: WalletNews;
 }) {
   const [isHidden, setIsHidden] = useState(false);
-
   const [isPending, startTransition] = useTransition();
 
   if (isHidden) {
     return null;
   }
 
+  // Kartu skryjeme hned a uložíme na pozadí. Když uložení selže, vrátí se.
   const close = () => {
-    // Karta zmizí hned; uložení proběhne na pozadí.
     setIsHidden(true);
 
     startTransition(async () => {
-      const result = await markWalletNewsSeen(walletId, news.loadedAt);
+      try {
+        const result = await markWalletNewsSeen(walletId, news.loadedAt);
 
-      // Když se uložení nepovede, karta se vrátí a nic se neztratí.
-      if (!result.ok) {
+        if (!result.ok) {
+          setIsHidden(false);
+        }
+      } catch {
         setIsHidden(false);
       }
     });
@@ -89,7 +93,6 @@ export function WalletNewsCard({
         </button>
       </div>
 
-      {/* Členové pod sebou, oddělení čarou jako součty v kartě plateb. */}
       <ul className="mt-3 flex flex-col divide-y divide-border">
         {news.members.map((member) => (
           <MemberNewsItem key={member.userId} member={member} />
@@ -101,14 +104,11 @@ export function WalletNewsCard({
 
 function MemberNewsItem({ member }: { member: WalletNewsMember }) {
   const [isOpen, setIsOpen] = useState(false);
-
   const { author } = member;
-
   const listId = `news-${member.userId}`;
 
   return (
     <li className="py-2 first:pt-0 last:pb-0">
-      {/* Celý řádek člena rozbalí a sbalí seznam jeho změn. */}
       <button
         type="button"
         onClick={() => setIsOpen((current) => !current)}
@@ -127,7 +127,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
         />
 
         <span className="min-w-0 flex-1">
-          <span className={cn(TEXT.strong, "block break-words")}>
+          <span className={cn(TEXT.strong, "block wrap-break-word")}>
             {author.name ?? author.email}
           </span>
 
@@ -182,12 +182,9 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
   );
 }
 
-/**
- * Jedna změna – stejný řádek jako v kartě Nadcházející platby: ikona
- * (kategorie / cíle v jejich barvě, u rozpočtu ikona rozpočtu), název,
- * pod ním popis (kategorie, „Rozpočet“…), vpravo částka ve stejných
- * barvách jako v Transakcích a pod ní den nebo jak často. Celý řádek
- * je odkaz; při najetí myší se jemně podbarví.
+/*
+ * Řádek změny vypadá jako řádek karty Nadcházející platby: ikona, název
+ * a popis, vpravo částka v barvách Transakcí a pod ní den nebo frekvence.
  */
 function NewsChangeRow({ change }: { change: WalletNewsChange }) {
   const { amount } = change;
@@ -201,7 +198,7 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
       )}
     >
-      {/* Rozpočet nemá vlastní ikonu – kalkulačka ze stejné sady. */}
+      {/* Rozpočet nemá vlastní ikonu, použijeme kalkulačku ze stejné sady. */}
       <CategoryIcon
         icon={change.icon.kind === "category" ? change.icon.id : "calculator"}
         color={
@@ -211,11 +208,11 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
       />
 
       <span className="min-w-0 flex-1">
-        <span className={cn(TEXT.strong, "block break-words")}>
+        <span className={cn(TEXT.strong, "block wrap-break-word")}>
           {change.label}
         </span>
 
-        <span className={cn(TEXT.caption, "block break-words")}>
+        <span className={cn(TEXT.caption, "block wrap-break-word")}>
           {change.subtitle}
         </span>
       </span>
@@ -227,17 +224,13 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
               className={cn(
                 TEXT.strong,
                 "block whitespace-nowrap",
-                amount.tone === "savings"
-                  ? "text-info"
-                  : amount.tone === "income"
-                    ? "text-success"
-                    : "text-foreground",
+                AMOUNT_TONE_CLASSES[amount.tone],
               )}
             >
-              {/* Rozpočet a cíl bez znaménka – nejsou pohybem peněz. */}
+              {/* Rozpočet a cíl nejsou pohybem peněz, znaménko proto nemají. */}
               {amount.tone === "neutral"
                 ? formatCurrency(amount.value)
-                : `${amount.value >= 0 ? "+" : "−"} ${formatCurrency(Math.abs(amount.value))}`}
+                : formatSignedCurrency(amount.value)}
             </span>
           )}
 

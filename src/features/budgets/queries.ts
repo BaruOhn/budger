@@ -1,5 +1,4 @@
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
-import { monthKeyToUtcStart, shiftMonthKey } from "@/features/dashboard/trend";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
@@ -10,7 +9,12 @@ import {
 } from "@/lib/date-only";
 import { toNumber, withNumberAmounts } from "@/lib/decimal";
 import { formatMonthName } from "@/lib/month-format";
-import { utcDateToMonthKey, type HistoryPeriod } from "@/lib/month-period";
+import {
+  monthKeyToUtcStart,
+  shiftMonthKey,
+  utcDateToMonthKey,
+  type HistoryPeriod,
+} from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { hasCategory } from "@/lib/transaction-type";
 

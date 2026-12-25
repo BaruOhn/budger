@@ -1,10 +1,7 @@
-import {
-  TREND_MAX_MONTHS,
-  getTrailingMonthKeys,
-} from "@/features/dashboard/trend";
 import { roundMoneyAmount } from "@/lib/amount";
+import { TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
 import type { DateOnlyString } from "@/lib/date-only";
-import type { MonthKey } from "@/lib/month-period";
+import { getTrailingMonthKeys, type MonthKey } from "@/lib/month-period";
 
 export interface GoalHistoryMonth {
   month: MonthKey;

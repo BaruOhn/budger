@@ -1,7 +1,6 @@
-import { shiftMonthKey } from "@/features/dashboard/trend";
 import { roundMoneyAmount } from "@/lib/amount";
 import type { DateOnlyString } from "@/lib/date-only";
-import type { MonthKey } from "@/lib/month-period";
+import { shiftMonthKey, type MonthKey } from "@/lib/month-period";
 
 const FORECAST_MONTH_COUNT = 3;
 

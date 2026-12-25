@@ -7,29 +7,30 @@ import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
 import { displayColor } from "@/lib/display-color";
 import { formatCurrency } from "@/lib/formatters";
+import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
 import type { ExpenseCategoryShare } from "../expense-categories";
 import {
-  DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
+  DashboardCardDetailLink,
 } from "./card-link";
 
 /**
- * Karta „Výdaje podle kategorií“ (rozhodnutí 18): největší kategorie
- * výdajů měsíce jako vodorovné pruhy. Kliknutí na kategorii otevře
- * Transakce stejného měsíce vyfiltrované podle ní.
+ * Vykreslí kartu Výdaje podle kategorií: největší kategorie měsíce jako
+ * vodorovné pruhy. Klik na kategorii otevře Transakce stejného měsíce
+ * vyfiltrované podle ní.
  */
-export function ExpenseCategoriesCard({
+export default function ExpenseCategoriesCard({
   shares,
   walletId,
   monthKey,
 }: {
   shares: ExpenseCategoryShare[];
   walletId: string;
-  monthKey: string;
+  monthKey: MonthKey;
 }) {
-  const transactionsHref = `/${walletId}/transakce?month=${monthKey}`;
+  const transactionsHref = `/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${monthKey}`;
 
   return (
     <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
@@ -43,7 +44,7 @@ export function ExpenseCategoriesCard({
       </div>
 
       {shares.length === 0 ? (
-        <p className={cn(TEXT.text, "text-foreground-muted mt-4")}>
+        <p className={cn(TEXT.text, "mt-4 text-foreground-muted")}>
           V tomto měsíci zatím nejsou žádné výdaje.
         </p>
       ) : (
@@ -58,7 +59,6 @@ export function ExpenseCategoriesCard({
                     size={36}
                   />
                 ) : (
-                  // Souhrn ostatních kategorií nemá vlastní ikonu.
                   <span
                     aria-hidden="true"
                     className="size-9 shrink-0 rounded-inner bg-surface-subtle"
@@ -67,7 +67,9 @@ export function ExpenseCategoriesCard({
 
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className={cn(TEXT.strong, "min-w-0 break-words")}>
+                    <span
+                      className={cn(TEXT.strong, "min-w-0 wrap-break-word")}
+                    >
                       {share.category?.name ?? "Ostatní"}
                     </span>
 
@@ -79,7 +81,7 @@ export function ExpenseCategoriesCard({
                     </span>
                   </span>
 
-                  {/* Pruh ukazuje podíl na výdajích měsíce. */}
+                  {/* Malý podíl dostane aspoň 2 %, aby pruh nezmizel úplně. */}
                   <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-surface-subtle">
                     <span
                       className="block h-full rounded-full"
@@ -98,7 +100,7 @@ export function ExpenseCategoriesCard({
             return (
               <li key={share.category?.id ?? "rest"}>
                 {share.category ? (
-                  // relative z-10: nad vrstvou odkazu celé karty, jde kliknout zvlášť.
+                  // Odkaz kategorie leží nad vrstvou odkazu celé karty (`relative z-10`).
                   <Link
                     href={`${transactionsHref}&${TRANSACTIONS_CATEGORY_QUERY_PARAM}=${share.category.id}`}
                     aria-label={`${share.category.name}: ${formatCurrency(share.amount)}, ${share.percent} % výdajů. Zobrazit transakce kategorie`}

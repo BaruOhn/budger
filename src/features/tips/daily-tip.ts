@@ -1,7 +1,9 @@
+import type { SavingsGoal } from "@/features/savings/types";
+import { DAY_MS } from "@/lib/date-only";
+
 import { TIPS, type Tip } from "./catalog";
 import { buildPersonalTips, type PersonalTip } from "./personal-tips";
 import type { WalletTipFacts } from "./types";
-import type { SavingsGoal } from "@/features/savings/types";
 
 /*
  * Výběr tipu dne pro kartu Tip na Přehledu (NEW-1, rozhodnutí 29).
@@ -38,8 +40,6 @@ export interface TipSavingsContext {
   // Navržená cílová částka nového cíle Finanční rezerva (6 platů).
   suggestedReserveTarget: number | null;
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Jednoduchý hash textu (FNV-1a, 32 bitů). Stačí na to, aby každá

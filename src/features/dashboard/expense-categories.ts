@@ -1,11 +1,6 @@
 import { roundMoneyAmount } from "@/lib/amount";
 
-/*
- * Karta „Výdaje podle kategorií“ na Přehledu (rozhodnutí 18):
- * největší kategorie výdajů měsíce a součet ostatních.
- */
-
-// Kolik největších kategorií má vlastní řádek; zbytek je „Ostatní“.
+// Kolik největších kategorií má vlastní řádek, zbytek sečteme do „Ostatní“.
 export const EXPENSE_CATEGORY_LIMIT = 5;
 
 export interface ExpenseCategoryInfo {
@@ -16,18 +11,19 @@ export interface ExpenseCategoryInfo {
 }
 
 export interface ExpenseCategoryShare {
-  // null = souhrnný řádek „Ostatní“ (nejde na něj prokliknout).
+  // `null` u souhrnného řádku „Ostatní“, na který nejde prokliknout.
   category: ExpenseCategoryInfo | null;
   amount: number;
 
-  // Podíl na výdajích měsíce v procentech (zaokrouhlený).
+  // Zaokrouhlený podíl na výdajích měsíce v procentech.
   percent: number;
 }
 
 /**
- * Z útraty podle kategorií (v libovolném pořadí) sestaví řádky karty:
- * `limit` největších kategorií a součet zbytku jako „Ostatní“.
- * Kategorie bez útraty se vynechají.
+ * Sestaví řádky karty Výdaje podle kategorií: `limit` největších
+ * kategorií a součet zbytku jako „Ostatní“.
+ *
+ * Útrata může přijít v libovolném pořadí, kategorie bez útraty vynecháme.
  */
 export function buildExpenseCategoryShares(
   totals: readonly { categoryId: string; amount: number }[],
@@ -35,13 +31,10 @@ export function buildExpenseCategoryShares(
   limit = EXPENSE_CATEGORY_LIMIT,
 ): ExpenseCategoryShare[] {
   const categoryById = new Map(categories.map((item) => [item.id, item]));
-
   const sorted = totals
     .filter((total) => total.amount > 0 && categoryById.has(total.categoryId))
     .sort((a, b) => b.amount - a.amount);
-
   const total = sorted.reduce((sum, item) => sum + item.amount, 0);
-
   const percentOf = (amount: number) =>
     total > 0 ? Math.round((amount / total) * 100) : 0;
 
@@ -52,7 +45,6 @@ export function buildExpenseCategoryShares(
       amount: roundMoneyAmount(item.amount),
       percent: percentOf(item.amount),
     }));
-
   const rest = roundMoneyAmount(
     sorted.slice(limit).reduce((sum, item) => sum + item.amount, 0),
   );

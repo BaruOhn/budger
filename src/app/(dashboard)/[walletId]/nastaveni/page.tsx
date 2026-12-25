@@ -4,6 +4,7 @@ import { isDashboardCardId } from "@/features/dashboard/dashboard-cards";
 import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 import { requireWalletAccess } from "@/lib/auth-utils";
+import { sortByCzechName } from "@/lib/czech-sort";
 import { toNumber } from "@/lib/decimal";
 import { resolveHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
@@ -37,7 +38,6 @@ export default async function WalletGeneralSettingsPage({
 
     prisma.savingsGoal.findMany({
       where: { walletId, deletedAt: null },
-      orderBy: { name: "asc" },
       select: { id: true, name: true, pinned: true },
     }),
   ]);
@@ -68,7 +68,7 @@ export default async function WalletGeneralSettingsPage({
           walletId={walletId}
           monthLabel={currentMonth.label}
           budgets={budgets}
-          goals={goals}
+          goals={sortByCzechName(goals, (goal) => goal.name)}
         />
 
         <DashboardCardsSettings

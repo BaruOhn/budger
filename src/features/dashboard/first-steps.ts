@@ -1,14 +1,13 @@
 /*
- * První kroky v nové peněžence (UX2-6): místo Přehledu plného prázdných
- * karet krátký postup se čtyřmi kroky. Krok se odškrtne sám, jakmile
- * peněženka obsahuje, co krok žádá – nic se kvůli tomu neukládá.
- * Karta zmizí, když jsou hotové všechny kroky (nebo ji uživatel skryje).
+ * Nová peněženka dostane místo Přehledu plného prázdných karet krátký
+ * postup. Krok odškrtneme, jakmile peněženka obsahuje, co krok žádá,
+ * stav proto nikam neukládáme.
  */
 
 export type FirstStepId =
   "transaction" | "budget" | "savings-goal" | "recurring";
 
-// Co peněženka už obsahuje (zjistí `getDashboardData`).
+// Co peněženka už obsahuje, zjistí to `getDashboardData`.
 export interface FirstStepsState {
   hasTransaction: boolean;
   hasBudget: boolean;
@@ -20,17 +19,16 @@ export interface FirstStep {
   id: FirstStepId;
   title: string;
   hint: string;
-  // Stránka, kam krok vede (u transakce je hlavní akcí okno přidání).
+
+  // Stránka kroku; u transakce otevře dlaždice místo ní okno přidání.
   href: string;
   done: boolean;
 
-  /*
-   * Vedlejší odkaz uvnitř nápovědy: část `text` nápovědy se zobrazí
-   * jako odkaz (u transakce „nahraj výpis z banky“).
-   */
+  // Část nápovědy, kterou ukážeme jako odkaz, např. „nahraj výpis z banky“.
   hintLink?: { text: string; href: string };
 }
 
+/** Vrátí kroky nové peněženky s odkazy a stavem hotovo. */
 export function getFirstSteps(
   walletId: string,
   state: FirstStepsState,
@@ -50,7 +48,6 @@ export function getFirstSteps(
     {
       id: "budget",
       title: "Vytvoř rozpočet",
-      // Zmínka o průvodci (NEW-7) – žárovka v hlavičce stránky.
       hint: "Jak na to, poradí průvodce se žárovkou na stránce Rozpočty.",
       href: `/${walletId}/rozpocty`,
       done: state.hasBudget,
@@ -72,6 +69,7 @@ export function getFirstSteps(
   ];
 }
 
+/** Zjistí, jestli jsou hotové všechny kroky a karta má zmizet. */
 export function areFirstStepsDone(state: FirstStepsState): boolean {
   return (
     state.hasTransaction &&

@@ -1,11 +1,29 @@
-import { prisma } from "@/lib/prisma";
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { RECURRENCE_FREQUENCY_ADVERBS } from "@/features/recurring-transactions/constants";
+import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
+import {
+  parseGoalIconId,
+  SAVINGS_MOVEMENT_COLOR,
+  SAVINGS_MOVEMENT_ICON,
+  savingsMovementSubtitle,
+} from "@/features/savings/savings-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
+import { utcDateToDateOnly } from "@/lib/date-only";
+import { toNumber } from "@/lib/decimal";
+import { editHref } from "@/lib/edit-link";
+import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
+import { prisma } from "@/lib/prisma";
 import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
   type RecordAuthor,
 } from "@/lib/record-author";
+import {
+  addsToWallet,
+  isSavingsMovementType,
+  parseTransactionKind,
+} from "@/lib/transaction-type";
 
 import {
   describeMemberNews,
@@ -14,46 +32,23 @@ import {
   type NewsRecord,
 } from "./wallet-news";
 
-import { toNumber } from "@/lib/decimal";
-import { utcDateToDateOnly } from "@/lib/date-only";
-import { editHref } from "@/lib/edit-link";
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
-import {
-  addsToWallet,
-  isSavingsMovementType,
-  parseTransactionKind,
-} from "@/lib/transaction-type";
-
-import {
-  isCategoryIconId,
-  parseCategoryIconId,
-} from "@/features/categories/category-icon-preset";
-import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
-import { RECURRENCE_FREQUENCY_ADVERBS } from "@/features/recurring-transactions/constants";
-import {
-  SAVINGS_MOVEMENT_COLOR,
-  SAVINGS_MOVEMENT_ICON,
-  savingsMovementSubtitle,
-} from "@/features/savings/savings-display";
-
 export interface WalletNews {
   /*
-   * Čas načtení novinek. „Zavřít“ posune `seenUntil` právě sem, ne na
-   * okamžik kliknutí – co ostatní přidali mezitím, ukáže karta příště.
+   * „Zavřít“ posune `seenUntil` na čas načtení, ne na okamžik kliknutí.
+   * Co ostatní přidali mezitím, tak karta ukáže příště.
    */
   loadedAt: string;
-
   members: WalletNewsMember[];
 }
 
-// Položka rozbaleného seznamu (bez času – do prohlížeče jen text a odkaz).
+// Čas změny do prohlížeče neposíláme, pořadí už je dané.
 export type WalletNewsChange = Omit<NewsChange, "at">;
 
 export interface WalletNewsMember {
   userId: string;
   author: RecordAuthor;
 
-  // Souhrn („Přidáno: 3 transakce. Upraveno: 1 rozpočet.“).
+  // Např. „Přidáno: 3 transakce. Upraveno: 1 rozpočet.“
   text: string;
 
   // Nejnovější změny s odkazy a kolik dalších se nevešlo.
@@ -61,25 +56,13 @@ export interface WalletNewsMember {
   moreCount: number;
 }
 
-// Do prohlížeče bez času změny (pořadí už je dané).
-function toClientChange({ at, ...change }: NewsChange): WalletNewsChange {
-  void at;
-
-  return change;
-}
-
-// Kolik změn jednoho člena karta ukáže – po delší nepřítomnosti by byla obří.
+// Po delší nepřítomnosti by karta bez limitu byla obří.
 const MAX_CHANGES_PER_MEMBER = 10;
 
 const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
   day: "numeric",
   month: "long",
   timeZone: "UTC",
-});
-
-// Změna od poslední návštěvy: nový záznam, nebo úprava od uživatele.
-const changedSince = (since: Date) => ({
-  OR: [{ createdAt: { gt: since } }, { lastEditedAt: { gt: since } }],
 });
 
 const CHANGE_SELECT = {
@@ -89,10 +72,24 @@ const CHANGE_SELECT = {
   lastEditedAt: true,
 } as const;
 
+function toClientChange({ at, ...change }: NewsChange): WalletNewsChange {
+  void at;
+
+  return change;
+}
+
+// Záznam vznikl od poslední návštěvy, nebo ho někdo od té doby upravil.
+function changedSince(since: Date) {
+  return {
+    OR: [{ createdAt: { gt: since } }, { lastEditedAt: { gt: since } }],
+  };
+}
+
 /**
- * Novinky pro kartu na Přehledu (NEW-8 S5): co ostatní členové přidali
- * a upravili od poslední návštěvy (`seenUntil`, jinak od připojení).
- * Null v nesdílené peněžence a když žádné novinky nejsou.
+ * Vrátí, co ostatní členové přidali a upravili od poslední návštěvy
+ * (`seenUntil`, jinak od připojení k peněžence).
+ *
+ * @returns `null` v nesdílené peněžence a když žádné novinky nejsou.
  */
 export async function getWalletNews(
   walletId: string,
@@ -113,8 +110,8 @@ export async function getWalletNews(
         walletId,
         OR: [
           /*
-           * Transakce vytvořené pravidelným plánem nikdo „nepřidal“ –
-           * vznikly samy (autor je autor plánu). Úpravy se počítají.
+           * Transakci z pravidelného plánu nikdo nepřidal, vznikla sama.
+           * Její úpravu ale započítáme.
            */
           { createdAt: { gt: since }, recurringOccurrence: { is: null } },
           { lastEditedAt: { gt: since } },
@@ -128,15 +125,13 @@ export async function getWalletNews(
         date: true,
         note: true,
         category: { select: { name: true, icon: true, color: true } },
-        savingsGoal: { select: { name: true } },
+        savingsGoal: { select: { name: true, deletedAt: true } },
       },
     }),
-
     prisma.budget.findMany({
       where: { walletId, ...changed },
       select: { ...CHANGE_SELECT, id: true, name: true, totalAmount: true },
     }),
-
     prisma.savingsGoal.findMany({
       where: { walletId, deletedAt: null, ...changed },
       select: {
@@ -148,7 +143,6 @@ export async function getWalletNews(
         targetAmount: true,
       },
     }),
-
     prisma.recurringTransaction.findMany({
       where: { walletId, ...changed },
       select: {
@@ -158,7 +152,6 @@ export async function getWalletNews(
         type: true,
         amount: true,
         frequency: true,
-        savingsGoalId: true,
         category: { select: { icon: true, color: true } },
         savingsGoal: { select: { name: true, icon: true, color: true } },
       },
@@ -166,7 +159,6 @@ export async function getWalletNews(
   ]);
 
   const base = `/${walletId}`;
-
   const records: NewsRecord[] = [
     ...transactions.map(
       ({
@@ -189,14 +181,12 @@ export async function getWalletNews(
           link: {
             key: `transaction-${id}`,
             label: note || category?.name || savingsGoal?.name || "Transakce",
-
-            // Podtitulek jako v seznamu transakcí.
             subtitle: isMovement
               ? savingsMovementSubtitle({
                   type: kind,
                   goalName: savingsGoal?.name ?? "",
                   hasNote: Boolean(note),
-                  goalDeleted: false,
+                  goalDeleted: Boolean(savingsGoal?.deletedAt),
                 })
               : (category?.name ?? ""),
             icon: isMovement
@@ -213,8 +203,6 @@ export async function getWalletNews(
                   ),
                   color: category?.color ?? SAVINGS_MOVEMENT_COLOR,
                 },
-
-            // Znaménko z pohledu peněženky jako v seznamu transakcí.
             amount: {
               value: addsToWallet(kind) ? Math.abs(value) : -Math.abs(value),
               tone: isMovement
@@ -225,7 +213,7 @@ export async function getWalletNews(
             },
             note: dayFormatter.format(date),
 
-            // Transakce v jejím měsíci a rovnou okno úpravy.
+            // Odkaz otevře transakci v jejím měsíci rovnou v okně úpravy.
             href: editHref(`${base}/transakce`, id, {
               [HISTORY_MONTH_QUERY_PARAM]: utcDateToDateOnly(date).slice(0, 7),
             }),
@@ -254,11 +242,7 @@ export async function getWalletNews(
           key: `goal-${id}`,
           label: name,
           subtitle: "Cíl spoření",
-          icon: {
-            kind: "category",
-            id: isCategoryIconId(icon) ? icon : SAVINGS_MOVEMENT_ICON,
-            color,
-          },
+          icon: { kind: "category", id: parseGoalIconId(icon), color },
           amount: { value: toNumber(targetAmount), tone: "neutral" },
           note: null,
           href: `${base}/sporeni/${id}`,
@@ -272,47 +256,38 @@ export async function getWalletNews(
         type,
         amount,
         frequency,
-        savingsGoalId,
         category,
         savingsGoal,
         ...change
       }): NewsRecord => {
         const value = toNumber(amount);
-        const isDeposit = Boolean(savingsGoalId);
-        /*
-         * Ikona jako v seznamech: u vkladu ikona cíle (jinak spoření),
-         * u platby ikona kategorie (neznámá → výchozí ikona typu).
-         */
-        const icon: NewsRecord["link"]["icon"] = isDeposit
-          ? {
-              kind: "category",
-              id:
-                savingsGoal && isCategoryIconId(savingsGoal.icon)
-                  ? savingsGoal.icon
-                  : SAVINGS_MOVEMENT_ICON,
-              color: savingsGoal?.color ?? SAVINGS_MOVEMENT_COLOR,
-            }
-          : {
-              kind: "category",
-              id: parseCategoryIconId(
-                category?.icon ?? "",
-                type === "income" ? "income" : "expense",
-              ),
-              color: category?.color ?? SAVINGS_MOVEMENT_COLOR,
-            };
 
         return {
           ...change,
-          kind: isDeposit ? "recurringDeposit" : "recurringPayment",
+          kind: savingsGoal ? "recurringDeposit" : "recurringPayment",
           link: {
             key: `plan-${id}`,
-            // Pravidelný vklad se jmenuje podle (aktuálního) cíle.
+
+            // Pravidelný vklad pojmenujeme podle současného názvu cíle.
             label: savingsGoal?.name ?? name,
-            subtitle: isDeposit ? "Pravidelný vklad" : "Pravidelná platba",
-            icon,
+            subtitle: savingsGoal ? "Pravidelný vklad" : "Pravidelná platba",
+            icon: savingsGoal
+              ? {
+                  kind: "category",
+                  id: parseGoalIconId(savingsGoal.icon),
+                  color: savingsGoal.color,
+                }
+              : {
+                  kind: "category",
+                  id: parseCategoryIconId(
+                    category?.icon ?? "",
+                    type === "income" ? "income" : "expense",
+                  ),
+                  color: category?.color ?? SAVINGS_MOVEMENT_COLOR,
+                },
             amount: {
               value: type === "income" ? value : -value,
-              tone: isDeposit
+              tone: savingsGoal
                 ? "savings"
                 : type === "income"
                   ? "income"
@@ -322,7 +297,7 @@ export async function getWalletNews(
               parseRecurrenceFrequency(frequency)
             ],
             href: editHref(
-              isDeposit
+              savingsGoal
                 ? `${base}/sporeni/pravidelne`
                 : `${base}/transakce/pravidelne`,
               id,
@@ -339,12 +314,11 @@ export async function getWalletNews(
     return null;
   }
 
-  // Avatary členů s novinkami (i bývalých – záznamy po nich zůstávají).
+  // Načteme i bývalé členy, jejich záznamy v peněžence zůstávají.
   const users = await prisma.user.findMany({
     where: { id: { in: news.map((item) => item.userId) } },
     select: RECORD_AUTHOR_SELECT.select,
   });
-
   const usersById = new Map(users.map((user) => [user.id, user]));
 
   return {

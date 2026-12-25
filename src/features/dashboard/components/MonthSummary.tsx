@@ -6,33 +6,34 @@ import {
 } from "lucide-react";
 
 import Card from "@/components/ui/Card";
-import TermHelp from "@/features/glossary/components/TermHelp";
-import { TEXT } from "@/components/ui/typography";
 import ProgressBar from "@/components/ui/ProgressBar";
+import { TEXT } from "@/components/ui/typography";
+import TermHelp from "@/features/glossary/components/TermHelp";
 import {
   calculatePercentage,
   formatCurrency,
   formatSignedCurrency,
 } from "@/lib/formatters";
+import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
 import type { DashboardSummary } from "../types";
 import {
-  DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
+  DashboardCardDetailLink,
 } from "./card-link";
 
+// Záporný stav ukážeme s pravým minus, kladný bez znaménka.
+function formatBalance(value: number): string {
+  return value < 0 ? formatSignedCurrency(value) : formatCurrency(value);
+}
+
 /*
- * Z čeho se skládá zůstatek (nápověda „?“). Počáteční zůstatek a spoření
- * jen když je peněženka má – nulové řádky by výpočet jen prodlužovaly.
+ * Vrátí výpočet zůstatku pro nápovědu „?“. Počáteční zůstatek a spoření
+ * uvedeme, jen když je peněženka má, nulové řádky by výpočet prodlužovaly.
  */
 function walletCalculation(data: DashboardSummary) {
   const { openingBalance, income, expenses } = data.walletTotals;
-
-  // Záporná částka s pravým minus, kladný stav bez znaménka.
-  const formatBalance = (value: number) =>
-    value < 0 ? formatSignedCurrency(value) : formatCurrency(value);
-
   const rows = [
     { label: "Příjmy celkem", value: formatSignedCurrency(income) },
     { label: "Výdaje celkem", value: formatSignedCurrency(-expenses) },
@@ -59,12 +60,12 @@ function walletCalculation(data: DashboardSummary) {
 }
 
 /**
- * Příjmy, výdaje a bilance měsíce v jedné kartě.
+ * Vykreslí kartu Bilance měsíce: bilanci nahoře, příjmy a výdaje pod ní
+ * a dole zůstatek peněženky a peníze ve spoření.
  *
- * Dřív to byly tři samostatné karty se stejnou váhou. Bilance je
- * ale výsledek příjmů a výdajů, proto je nahoře a obě složky pod ní.
+ * Bilance je výsledek příjmů a výdajů, proto má největší váhu.
  */
-export function MonthSummary({
+export default function MonthSummary({
   data,
   walletId,
   monthKey,
@@ -72,16 +73,16 @@ export function MonthSummary({
   data: DashboardSummary;
   walletId: string;
 
-  // Odkaz vede na transakce stejného měsíce.
-  monthKey: string;
+  // Šipka vede na transakce stejného měsíce.
+  monthKey: MonthKey;
 }) {
   const spentShare = calculatePercentage(data.expenses, data.income);
 
   return (
     /*
-     * Karta je v řádku stejně vysoká jako graf vedle ní. Je-li graf
-     * vyšší, poslední oddíl (zůstatek, spoření) se přichytí ke spodnímu
-     * okraji (`mt-auto`) – pod ním nezůstane prázdné místo (FE-1).
+     * Vedle vyššího grafu se karta roztáhne. Poslední oddíl proto
+     * přichytíme ke spodnímu okraji (`mt-auto`), aby pod ním nezůstalo
+     * prázdné místo.
      */
     <Card
       interactive
@@ -102,7 +103,7 @@ export function MonthSummary({
         </div>
 
         <DashboardCardDetailLink
-          href={`/${walletId}/transakce?month=${monthKey}`}
+          href={`/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${monthKey}`}
           label="Zobrazit transakce měsíce"
         />
       </div>
@@ -114,7 +115,6 @@ export function MonthSummary({
           data.balance < 0 ? "text-danger" : "text-foreground",
         )}
       >
-        {/* Znaménko jako v seznamech („+ 1 000 Kč“, „− 550,50 Kč“). */}
         {formatSignedCurrency(data.balance)}
       </p>
 
@@ -142,7 +142,7 @@ export function MonthSummary({
           <dt
             className={cn(
               TEXT.text,
-              "text-foreground-muted flex items-center gap-1.5",
+              "flex items-center gap-1.5 text-foreground-muted",
             )}
           >
             <ArrowUpRight
@@ -162,12 +162,12 @@ export function MonthSummary({
           <dt
             className={cn(
               TEXT.text,
-              "text-foreground-muted flex items-center gap-1.5",
+              "flex items-center gap-1.5 text-foreground-muted",
             )}
           >
             {/*
-             * Šipka červeně jako protějšek zelené u příjmů; částka
-             * zůstává běžnou barvou – výdaj není problém (rozhodnutí 19).
+             * Červená šipka je protějškem zelené u příjmů. Částku necháme
+             * v běžné barvě, výdaj sám o sobě problém není.
              */}
             <ArrowDownRight
               size={16}
@@ -184,20 +184,16 @@ export function MonthSummary({
       </dl>
 
       <div className="mt-auto space-y-2.5 border-t border-border pt-4">
-        {/* Celkový zůstatek peněženky (FE-5): volné peníze bez spoření. */}
         <p
           className={cn(
             TEXT.text,
-            "text-foreground-muted flex items-center justify-between gap-4",
+            "flex items-center justify-between gap-4 text-foreground-muted",
           )}
         >
           <span className="flex items-center gap-1.5">
             <WalletIcon size={16} aria-hidden="true" className="shrink-0" />
 
-            {/*
-             * Poslední slovo (u minulého měsíce datum, H4) a „?“ drží
-             * pohromadě, zalomí se jen před nimi.
-             */}
+            {/* Poslední slovo a „?“ držíme pohromadě, zalomíme jen před nimi. */}
             <span>
               {data.balanceAsOf ? "Zůstatek peněženky" : "Zůstatek"}{" "}
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -216,22 +212,19 @@ export function MonthSummary({
               data.walletBalance < 0 ? "text-danger" : "text-foreground",
             )}
           >
-            {/* Záporný zůstatek s pravým minus jako jinde; červeně je problém. */}
-            {data.walletBalance < 0
-              ? formatSignedCurrency(data.walletBalance)
-              : formatCurrency(data.walletBalance)}
+            {formatBalance(data.walletBalance)}
           </span>
         </p>
 
         {/*
-         * Odložené peníze (SAV-5): nejsou k dispozici, ale uživatel
-         * o ně nepřišel – jako zůstatek spořicího účtu vedle běžného.
+         * Odložené peníze nejsou k dispozici, ale uživatel o ně nepřišel,
+         * podobně jako zůstatek spořicího účtu vedle běžného.
          */}
         {data.savingsTotal > 0 && (
           <p
             className={cn(
               TEXT.text,
-              "text-foreground-muted flex items-center justify-between gap-4",
+              "flex items-center justify-between gap-4 text-foreground-muted",
             )}
           >
             <span className="flex items-center gap-1.5">

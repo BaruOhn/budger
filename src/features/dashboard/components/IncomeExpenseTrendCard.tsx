@@ -1,81 +1,67 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-
+import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import type { ChartConfiguration } from "chart.js";
-
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
-import TrendPeriodControl from "@/features/dashboard/components/TrendPeriodControl";
+import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import Card from "@/components/ui/Card";
-import { TEXT } from "@/components/ui/typography";
 import EmptyState from "@/components/ui/EmptyState";
+import { TEXT } from "@/components/ui/typography";
 import {
   useMonthNavigation,
   type SearchParamsSnapshot,
 } from "@/components/ui/use-month-navigation";
-import { dimChartColor as dim } from "@/lib/charts/chart-colors";
-import { formatMonthName as formatMonth } from "@/lib/month-format";
+import { dimChartColor } from "@/lib/charts/chart-colors";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
+import {
+  getEffectiveTrendMonthCount,
+  type TrendMonthCount,
+} from "@/lib/charts/trend-period";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
   formatCurrency,
 } from "@/lib/formatters";
+import { formatMonthName } from "@/lib/month-format";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
+import type { TrendMonth } from "../trend";
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
-
-import {
-  getEffectiveTrendMonthCount,
-  type TrendMonth,
-  type TrendMonthCount,
-} from "../trend";
 
 registerTrendChart();
 
 type TrendChartType = "bar" | "line";
 
 /**
- * Karta „Příjmy a výdaje“ (rozhodnutí 18): sloupce příjmů a výdajů
- * po měsících, čára bilance a přepínač 6 / 12 měsíců. Osa končí
- * aktuálním měsícem (u měsíce staršího než 12 měsíců vybraným měsícem,
- * H4); kliknutím na sloupec se Přehled přepne na daný měsíc.
+ * Vykreslí kartu Příjmy a výdaje: sloupce po měsících, čáru bilance
+ * a přepínač období. Klik na sloupec přepne Přehled na daný měsíc.
  */
-export function IncomeExpenseTrendCard({
+export default function IncomeExpenseTrendCard({
   walletId,
   months,
   selectedMonth,
   searchParams,
 }: {
-  // Pro odkaz „Celá historie“.
   walletId: string;
 
-  // Posledních 12 měsíců končících aktuálním měsícem.
+  // 12 měsíců osy grafu od nejstaršího.
   months: TrendMonth[];
   selectedMonth: MonthKey;
-
   searchParams: SearchParamsSnapshot;
 }) {
-  /*
-   * Výchozí období je 6 měsíců, kromě případu, kdy vybraný měsíc
-   * (např. otevřený výběrem měsíce) je starší – pak 12, aby bylo
-   * jeho zvýraznění vidět. Dál už platí volba uživatele.
-   */
+  // Volbu uživatele po prvním vykreslení už neměníme.
   const [monthCount, setMonthCount] = useState<TrendMonthCount>(() =>
     getEffectiveTrendMonthCount(months, selectedMonth, 6),
   );
-
   const { navigateToMonth } = useMonthNavigation(selectedMonth, searchParams);
-
   const visibleMonths = useMemo(
     () => months.slice(-monthCount),
     [months, monthCount],
   );
-
   const hasData = visibleMonths.some(
     (month) => month.income > 0 || month.expenses > 0,
   );
@@ -83,25 +69,21 @@ export function IncomeExpenseTrendCard({
   const createConfig = useCallback(
     (
       theme: Parameters<
-        React.ComponentProps<typeof ChartCanvas<TrendChartType>>["createConfig"]
+        ComponentProps<typeof ChartCanvas<TrendChartType>>["createConfig"]
       >[0],
     ): ChartConfiguration<TrendChartType> => {
       const isDimmed = (index: number) =>
         visibleMonths[index].month !== selectedMonth;
 
-      const openMonth = (index: number) => {
-        const month = visibleMonths[index]?.month;
-
-        if (month && month >= EARLIEST_HISTORY_MONTH) {
-          navigateToMonth(month);
-        }
-      };
+      // Měsíc před podporovanou historií by výběr měsíce odmítl.
+      const canOpen = (index: number) =>
+        visibleMonths[index]?.month >= EARLIEST_HISTORY_MONTH;
 
       return {
         type: "bar",
         data: {
           labels: visibleMonths.map((month) =>
-            formatMonth(month.month, { month: "short" }),
+            formatMonthName(month.month, { month: "short" }),
           ),
           datasets: [
             {
@@ -109,7 +91,7 @@ export function IncomeExpenseTrendCard({
               label: "Příjmy",
               data: visibleMonths.map((month) => month.income),
               backgroundColor: visibleMonths.map((_, index) =>
-                dim(theme.success, isDimmed(index)),
+                dimChartColor(theme.success, isDimmed(index)),
               ),
               maxBarThickness: 28,
               order: 2,
@@ -119,7 +101,7 @@ export function IncomeExpenseTrendCard({
               label: "Výdaje",
               data: visibleMonths.map((month) => month.expenses),
               backgroundColor: visibleMonths.map((_, index) =>
-                dim(theme.primary, isDimmed(index)),
+                dimChartColor(theme.primary, isDimmed(index)),
               ),
               maxBarThickness: 28,
               order: 2,
@@ -132,9 +114,11 @@ export function IncomeExpenseTrendCard({
               backgroundColor: theme.foreground,
               borderWidth: 2,
               pointRadius: 3,
-              // Plynulá čára, která mezi body nepřestřelí (např. pod nulu).
+
+              // Plynulá čára, která mezi body nepřestřelí, např. pod nulu.
               cubicInterpolationMode: "monotone",
-              // Čára je nad sloupci.
+
+              // Nižší `order` kreslí čáru nad sloupce.
               order: 1,
             },
           ],
@@ -150,7 +134,7 @@ export function IncomeExpenseTrendCard({
               callbacks: {
                 title: (items) =>
                   capitalizeFirstLetter(
-                    formatMonth(visibleMonths[items[0].dataIndex].month, {
+                    formatMonthName(visibleMonths[items[0].dataIndex].month, {
                       month: "long",
                       year: "numeric",
                     }),
@@ -171,25 +155,26 @@ export function IncomeExpenseTrendCard({
               ticks: {
                 color: theme.foregroundMuted,
                 maxTicksLimit: 5,
-                // Osa bez haléřů – zaokrouhlené značky, ne částky.
+
+                // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
                 callback: (value) => formatAxisCurrency(Number(value)),
               },
             },
           },
           onClick: (_event, elements) => {
-            if (elements.length > 0) {
-              openMonth(elements[0].index);
+            const index = elements[0]?.index;
+
+            if (index !== undefined && canOpen(index)) {
+              navigateToMonth(visibleMonths[index].month);
             }
           },
           onHover: (event, elements) => {
             const target = event.native?.target as HTMLElement | undefined;
+            const index = elements[0]?.index;
 
             if (target) {
               target.style.cursor =
-                elements.length > 0 &&
-                visibleMonths[elements[0].index].month >= EARLIEST_HISTORY_MONTH
-                  ? "pointer"
-                  : "default";
+                index !== undefined && canOpen(index) ? "pointer" : "default";
             }
           },
         },
@@ -199,18 +184,12 @@ export function IncomeExpenseTrendCard({
   );
 
   return (
-    // Karta je stejně vysoká jako Bilance vedle ní, graf vyplní zbytek.
+    // Karta je stejně vysoká jako Bilance měsíce vedle ní, graf vyplní zbytek.
     <Card className="@container flex flex-col">
       {/*
-       * Nadpis nahoře jako v kartě Bilance (items-start); přepínač je
-       * vyšší než řádek nadpisu, proto je posunutý nahoru (-mt-3, stejně
-       * jako šipka v Bilanci), aby byl s nadpisem na jedné ose.
-       *
-       * Nadpis a přepínač potřebují vedle sebe 332 px. Ve dvou sloupcích
-       * Přehledu je karta vždy dost široká (zlom Přehledu je nastavený
-       * tak, aby se karty raději zalomily pod sebe). Užší je jen na
-       * mobilu – tam je přepínač záměrně na vlastním řádku, ne nahodile
-       * zalomený o pár pixelů (FE-1). Řídí se šířkou karty (`@container`).
+       * Přepínač je vyšší než řádek nadpisu, `-mt-3` ho srovná s nadpisem
+       * na jednu osu jako šipku v Bilanci. Vedle sebe potřebují 21 rem,
+       * na užší kartě dáme přepínač záměrně na vlastní řádek.
        */}
       <div className="flex flex-col items-start gap-3 @[21rem]:flex-row @[21rem]:justify-between @[21rem]:gap-4">
         <p className={TEXT.label}>Příjmy a výdaje</p>
@@ -223,11 +202,7 @@ export function IncomeExpenseTrendCard({
         />
       </div>
 
-      {/*
-       * Legenda a vpravo odkaz na stránku Historie (rozhodnutí 33) –
-       * graf ukazuje nejvýš 12 měsíců, starší data a porovnání let jsou
-       * tam.
-       */}
+      {/* Graf ukazuje nejvýš 12 měsíců, starší data a porovnání let jsou v Historii. */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <ul className={cn(TEXT.caption, "flex flex-wrap gap-x-4 gap-y-1")}>
           <li className="flex items-center gap-2">
@@ -260,10 +235,12 @@ export function IncomeExpenseTrendCard({
       </div>
 
       {hasData ? (
-        // Od 21 rem je hlavička na jednom řádku a karta by byla nižší –
-        // vyšší graf ji dorovná na výšku vedlejší Bilance měsíce.
-        // Plátno je mimo tok (`absolute`): jinak by jeho stará výška držela
-        // kartu roztaženou i po zúžení okna.
+        /*
+         * Od 21 rem je hlavička na jednom řádku a karta by byla nižší než
+         * Bilance měsíce, vyšší graf ji dorovná. Plátno vyjmeme z toku
+         * (`absolute`), jinak by jeho stará výška držela kartu roztaženou
+         * i po zúžení okna.
+         */
         <ChartCanvas
           ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
           className="mt-3 min-h-44 flex-1 @[21rem]:min-h-58.5 [&>canvas]:absolute"

@@ -3,6 +3,8 @@ import { ChevronRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
+import { TEXT } from "@/components/ui/typography";
+import { getBudgetRemainingLabel } from "@/features/budgets/budget-remaining-label";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import {
@@ -10,25 +12,20 @@ import {
   capitalizeFirstLetter,
   formatCurrency,
 } from "@/lib/formatters";
-
-import { getBudgetRemainingLabel } from "@/features/budgets/budget-remaining-label";
 import { cn } from "@/lib/utils";
 
 import type { DashboardBudget, DashboardBudgetCategory } from "../types";
 import {
   DASHBOARD_CARD_LINK_CLASS,
-  DashboardCardDetailLink,
   DASHBOARD_LINKED_CARD_CLASS,
+  DashboardCardDetailLink,
 } from "./card-link";
-import { TEXT } from "@/components/ui/typography";
 
 /**
- * Rozpočet měsíce a čerpání jeho kategorií v jedné kartě.
- *
- * Dřív byly ve dvou kartách (rozpočet a boční „Podle kategorií“),
- * přestože obě zobrazovaly tentýž rozpočet.
+ * Vykreslí kartu Rozpočet: utracenou částku, lištu čerpání a pod čarou
+ * kategorie s nejvyšší útratou. Bez rozpočtu nabídne jeho vytvoření.
  */
-export function BudgetOverview({
+export default function BudgetOverview({
   budget,
   walletId,
 }: {
@@ -40,13 +37,13 @@ export function BudgetOverview({
       <Card>
         <h2 className={TEXT.heading}>Rozpočet</h2>
 
-        <p className={cn(TEXT.text, "text-foreground-muted mt-2")}>
+        <p className={cn(TEXT.text, "mt-2 text-foreground-muted")}>
           Pro tento měsíc nemáš nastavený rozpočet.
         </p>
 
         <Link
           href={`/${walletId}/rozpocty`}
-          className={`mt-4 ${DASHBOARD_CARD_LINK_CLASS}`}
+          className={cn("mt-4", DASHBOARD_CARD_LINK_CLASS)}
         >
           Vytvořit rozpočet
           <ChevronRight size={16} aria-hidden="true" />
@@ -59,12 +56,10 @@ export function BudgetOverview({
     budget.spentAmount,
     budget.totalAmount,
   );
-
   const remainingLabel = getBudgetRemainingLabel(
     budget.spentAmount,
     budget.totalAmount,
   );
-
   const isOverspent = remainingLabel.isOver;
 
   return (
@@ -73,7 +68,7 @@ export function BudgetOverview({
         <div className="min-w-0">
           <p className={TEXT.label}>Rozpočet</p>
 
-          <h2 className={cn(TEXT.heading, "mt-1 break-words")}>
+          <h2 className={cn(TEXT.heading, "mt-1 wrap-break-word")}>
             {budget.name}
           </h2>
         </div>
@@ -84,11 +79,8 @@ export function BudgetOverview({
         />
       </div>
 
+      {/* Velké číslo je utracená částka, kolik zbývá, řekne věta pod lištou. */}
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
-        {/*
-         * Velké číslo je vyčerpaná částka (přání uživatelky 9. 12. 2026),
-         * kolik zbývá, je pod lištou.
-         */}
         <p className={TEXT.title}>{formatCurrency(budget.spentAmount)}</p>
 
         <p className={cn(TEXT.text, "text-foreground-muted")}>
@@ -96,7 +88,7 @@ export function BudgetOverview({
         </p>
       </div>
 
-      {/* Lišta v barvě rozpočtu, při překročení červená (rozhodnutí 19). */}
+      {/* Červenou vyhrazujeme pro problém, tedy překročený limit. */}
       <ProgressBar
         value={spentPercent}
         tone={isOverspent ? "danger" : "default"}
@@ -104,10 +96,6 @@ export function BudgetOverview({
         className="mt-4"
       />
 
-      {/*
-       * Kolik zbývá, nebo o kolik je limit překročený (červeně; s haléři,
-       * aby nevzniklo „Překročeno o 0 Kč“).
-       */}
       <p
         className={cn(
           TEXT.caption,
@@ -130,12 +118,11 @@ export function BudgetOverview({
 }
 
 /*
- * Řádek kategorie má barvu a ikonu kategorie jako karta Výdaje podle
- * kategorií. Překročený limit ukazuje červená částka (rozhodnutí 19:
- * červená jen pro problém), pruh zůstává v barvě kategorie.
+ * Překročený limit kategorie ukážeme červenou částkou, lištu necháme
+ * v barvě kategorie jako v kartě Výdaje podle kategorií.
  */
 function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
-  // Přesně vyčerpaný limit není problém, překročený ano.
+  // Přesně vyčerpaný limit problém není, překročený ano.
   const isOver = category.spentAmount > category.limitAmount;
 
   return (
@@ -148,9 +135,9 @@ function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-4">
-          <p className={cn(TEXT.strong, "break-words")}>{category.name}</p>
+          <p className={cn(TEXT.strong, "wrap-break-word")}>{category.name}</p>
 
-          <p className={cn(TEXT.text, "text-foreground-muted shrink-0")}>
+          <p className={cn(TEXT.text, "shrink-0 text-foreground-muted")}>
             <span
               className={cn(
                 TEXT.strong,

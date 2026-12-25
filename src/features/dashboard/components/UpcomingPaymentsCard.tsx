@@ -5,7 +5,8 @@ import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatDateOnlyLabel } from "@/lib/date-label";
-import { formatCurrency } from "@/lib/formatters";
+import type { DateOnlyString } from "@/lib/date-only";
+import { formatCurrency, pluralize } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { UPCOMING_DAYS, type UpcomingPayments } from "../upcoming-payments";
@@ -16,21 +17,21 @@ import {
 } from "./card-link";
 
 /**
- * Nadcházející pravidelné platby (UX2-5): nejbližší termíny v příštích
- * 30 dnech (i pravidelné vklady do spoření) a pod nimi součty výdajů,
- * příjmů a vkladů za celé období. Nezávisí
- * na vybraném měsíci – vždy se dívá od dneška dopředu. Šipka vede na
- * záložku Pravidelné platby.
+ * Vykreslí kartu Nadcházející platby: nejbližší termíny pravidelných
+ * plateb a vkladů a pod nimi součty za celé období.
+ *
+ * Karta nezávisí na vybraném měsíci, vždy se dívá od dneška dopředu.
  */
-export function UpcomingPaymentsCard({
+export default function UpcomingPaymentsCard({
   upcoming,
   walletId,
   today,
 }: {
   upcoming: UpcomingPayments;
   walletId: string;
-  // Dnešní datum (YYYY-MM-DD) pro popisky „Zítra, …“.
-  today: string;
+
+  // Pro popisky jako „Zítra, 6. prosince“.
+  today: DateOnlyString;
 }) {
   const href = `/${walletId}/transakce/pravidelne`;
 
@@ -39,11 +40,11 @@ export function UpcomingPaymentsCard({
       <Card>
         <h2 className={TEXT.heading}>Nadcházející platby</h2>
 
-        <p className={cn(TEXT.text, "text-foreground-muted mt-2")}>
+        <p className={cn(TEXT.text, "mt-2 text-foreground-muted")}>
           V příštích {UPCOMING_DAYS} dnech tě nečeká žádná pravidelná platba.
         </p>
 
-        <Link href={href} className={`mt-4 ${DASHBOARD_CARD_LINK_CLASS}`}>
+        <Link href={href} className={cn("mt-4", DASHBOARD_CARD_LINK_CLASS)}>
           Pravidelné platby
           <ChevronRight size={16} aria-hidden="true" />
         </Link>
@@ -56,10 +57,6 @@ export function UpcomingPaymentsCard({
   return (
     <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
-        {/*
-         * Štítek karty malými verzálkami jako u ostatních karet Přehledu
-         * (rozhodnutí 19), období v něm.
-         */}
         <h2 className={TEXT.label}>
           Nadcházející platby · {UPCOMING_DAYS} dní
         </h2>
@@ -80,7 +77,9 @@ export function UpcomingPaymentsCard({
               />
 
               <div className="min-w-0 flex-1">
-                <p className={cn(TEXT.strong, "break-words")}>{payment.name}</p>
+                <p className={cn(TEXT.strong, "wrap-break-word")}>
+                  {payment.name}
+                </p>
 
                 <p className={TEXT.caption}>
                   {formatDateOnlyLabel(payment.date, today)}
@@ -88,9 +87,8 @@ export function UpcomingPaymentsCard({
               </div>
 
               {/*
-               * Příjem zeleně se „+“, výdaj běžně s „−“ (rozhodnutí 19),
-               * vklad do spoření modře s „−“ jako v Transakcích (SAV-4):
-               * z volných peněz odejde, ale není to výdaj.
+               * Vklad má „−“ jako v Transakcích, protože z volných peněz
+               * odejde. Modrou barvou ho odlišíme od výdaje.
                */}
               <p
                 className={cn(
@@ -114,15 +112,15 @@ export function UpcomingPaymentsCard({
       {hiddenCount > 0 && (
         <p className={cn(TEXT.caption, "mt-3")}>
           a další {hiddenCount}{" "}
-          {hiddenCount === 1 ? "platba" : hiddenCount < 5 ? "platby" : "plateb"}
+          {pluralize(hiddenCount, "platba", "platby", "plateb")}
         </p>
       )}
 
-      {/* Součty za celé období, ne jen za zobrazené řádky. */}
+      {/* Součty jsou za celé období, ne jen za zobrazené řádky. */}
       <div
         className={cn(
           TEXT.text,
-          "text-foreground-muted mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-4",
+          "mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-4 text-foreground-muted",
         )}
       >
         {upcoming.expenseTotal > 0 && (
@@ -143,7 +141,7 @@ export function UpcomingPaymentsCard({
           </span>
         )}
 
-        {/* Vklady zvlášť, nejsou součástí „Odejde“ (rozhodnutí 2, SAV-6). */}
+        {/* Vklady nejsou výdaj, do „Odejde“ je proto nepočítáme. */}
         {upcoming.depositTotal > 0 && (
           <span>
             Do spoření{" "}

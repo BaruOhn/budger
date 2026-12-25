@@ -1,11 +1,9 @@
-import { dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
+import { DAY_MS, dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
 
 /*
  * Data formátujeme v UTC, aby se den neposunul podle časového pásma
  * prohlížeče.
  */
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const RELATIVE_DAYS: Record<number, string> = {
   [-1]: "Včera",

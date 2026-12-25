@@ -1,51 +1,37 @@
 "use client";
 
 import { useState, useTransition } from "react";
-
 import Image from "next/image";
 import Link from "next/link";
-
 import { Check, ChevronRight, X } from "lucide-react";
 
-import { TEXT } from "@/components/ui/typography";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import { TEXT } from "@/components/ui/typography";
 import { useAddTransactionModal } from "@/features/transactions/components/use-add-transaction-modal";
 import { cn } from "@/lib/utils";
 
 import { hideDashboardCard } from "../actions";
-import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 import {
   getFirstSteps,
   type FirstStep,
   type FirstStepsState,
 } from "../first-steps";
+import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
-// Úsek linky průběhu: vyplněný v barvě průběhu, jinak tlumený.
 function lineClass(filled: boolean) {
   return filled ? "bg-primary/45" : "bg-border/70";
 }
 
 /**
- * První kroky nahoře na Přehledu nové peněženky (UX2-6): Budger
- * uživatele přivítá a strom čtyř kroků ho provede. Kroky spojuje jedna
- * svislá linka, která je zároveň ukazatelem průběhu – vyplní se až ke
- * kolečku kroku s pořadím podle počtu hotových kroků. Hotové kroky se
- * odškrtnou samy podle obsahu peněženky. Strom zmizí po splnění všech
- * kroků, nebo ho uživatel skryje (vrátit ho jde v nastavení peněženky).
+ * Vykreslí První kroky nové peněženky: maskot uživatele přivítá a strom
+ * čtyř kroků ho provede. Svislá linka mezi kroky je zároveň ukazatelem
+ * průběhu, vyplní se do počtu hotových kroků.
  *
- * Rozložení podle šířky stromu (container query – sidebar šířku mění):
- * - od 40 rem linka uprostřed a kroky střídavě vlevo a vpravo;
- * - užší (i mobil) linka vlevo a všechny kroky vpravo od ní.
- *
- * Každý řádek kreslí svůj kus linky (nad kolečkem a pod ním), takže
- * linka navazuje na kolečka vždy přesně, ať je dlaždice jakkoli vysoká.
- *
- * Volně na stránce, ne v kartě. Každý krok je dlaždice klikatelná celá
- * (rozhodnutí 27): transakce otevře okno nové transakce, ostatní vedou
- * na svou stránku. U rozpočtu a spoření nápověda připomene průvodce se
- * žárovkou (NEW-7).
+ * Od šířky 40 rem je linka uprostřed a kroky střídavě vlevo a vpravo,
+ * na užší ploše je linka vlevo. Řídíme se šířkou stromu, ne okna,
+ * protože ji mění i postranní panel.
  */
-export function FirstSteps({
+export default function FirstSteps({
   walletId,
   state,
 }: {
@@ -53,9 +39,7 @@ export function FirstSteps({
   state: FirstStepsState;
 }) {
   const [isHidden, setIsHidden] = useState(false);
-
   const [isPending, startTransition] = useTransition();
-
   const addTransaction = useAddTransactionModal(walletId);
 
   if (isHidden) {
@@ -63,18 +47,20 @@ export function FirstSteps({
   }
 
   const steps = getFirstSteps(walletId, state);
-
   const doneCount = steps.filter((step) => step.done).length;
 
+  // Strom skryjeme hned a uložíme na pozadí. Když uložení selže, vrátí se.
   const hide = () => {
-    // Strom zmizí hned; uložení proběhne na pozadí (jako u novinek).
     setIsHidden(true);
 
     startTransition(async () => {
-      const result = await hideDashboardCard(walletId, "first-steps");
+      try {
+        const result = await hideDashboardCard(walletId, "first-steps");
 
-      // Když se uložení nepovede, strom se vrátí.
-      if (!result.ok) {
+        if (!result.ok) {
+          setIsHidden(false);
+        }
+      } catch {
         setIsHidden(false);
       }
     });
@@ -83,7 +69,6 @@ export function FirstSteps({
   return (
     <section aria-labelledby="first-steps-title">
       <div className="flex items-center gap-4">
-        {/* Budger jako průvodce (maskot aplikace). */}
         <Image
           src="/images/budger_welcome.png"
           alt=""
@@ -122,11 +107,9 @@ export function FirstSteps({
           {steps.map((step, index) => {
             const isLast = index === steps.length - 1;
 
-            // Linka je vyplněná až ke kolečku kroku č. `doneCount`.
+            // Linku vyplníme až ke kolečku kroku s pořadím `doneCount`.
             const topFilled = doneCount >= index + 1;
             const bottomFilled = doneCount >= index + 2;
-
-            // Od 40 rem sudé kroky vlevo od linky, liché vpravo.
             const onLeft = index % 2 === 0;
 
             return (
@@ -138,8 +121,8 @@ export function FirstSteps({
                 )}
               >
                 {/*
-                 * Kus linky nad kolečkem a pod ním – uprostřed sloupce
-                 * kolečka (vlevo 1 rem, od 40 rem v polovině řádku).
+                 * Každý řádek kreslí svůj kus linky nad kolečkem a pod ním,
+                 * takže linka na kolečka navazuje, ať je dlaždice jakkoli vysoká.
                  */}
                 <span
                   aria-hidden="true"
@@ -159,15 +142,11 @@ export function FirstSteps({
                   />
                 )}
 
-                {/*
-                 * Kolečko na lince: číslo, nebo fajfka u hotového kroku.
-                 * Plocha bez obrysu jako dlaždice kroku (obrysy aplikace
-                 * nepoužívá); neprůhledná, takže linku pod sebou zakryje.
-                 */}
+                {/* Neprůhledné kolečko linku pod sebou zakryje. */}
                 <span
                   className={cn(
                     TEXT.caption,
-                    "font-bold relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-full",
+                    "relative z-10 font-bold col-start-1 row-start-1 flex size-8 items-center justify-center rounded-full",
                     "@[40rem]/steps:col-start-2",
                     step.done
                       ? "bg-primary-subtle text-primary"
@@ -231,10 +210,7 @@ function FirstStepTile({
       )}
     >
       <div className="min-w-0 flex-1">
-        {/*
-         * Hotový krok je jen text; nehotový je odkaz / tlačítko
-         * roztažené přes celou dlaždici.
-         */}
+        {/* Nehotový krok je odkaz nebo tlačítko roztažené přes celou dlaždici. */}
         {step.done ? (
           <p
             className={cn(
@@ -278,7 +254,7 @@ function FirstStepTile({
   );
 }
 
-// Nápověda kroku; část s vedlejším odkazem leží nad roztaženým odkazem.
+// Vedlejší odkaz v nápovědě leží nad roztaženým odkazem dlaždice (`relative z-10`).
 function StepHint({ step }: { step: FirstStep }) {
   if (!step.hintLink) {
     return step.hint;

@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { ActionError } from "./action-result";
-import { requireHistoryPeriod, resolveHistoryPeriod } from "./month-period";
+import {
+  getTrailingMonthKeys,
+  monthKeyToUtcStart,
+  requireHistoryPeriod,
+  resolveHistoryPeriod,
+  shiftMonthKey,
+} from "./month-period";
 
 // 10. prosince 2026 v poledne (Praha) – aktuální měsíc 2026-12.
 const NOW = new Date("2026-12-10T11:00:00Z");
@@ -66,5 +72,31 @@ describe("requireHistoryPeriod", () => {
     for (const value of ["2027-01", "1999-12", "2026-1"]) {
       assert.throws(() => requireHistoryPeriod(value, {}, NOW), ActionError);
     }
+  });
+});
+
+describe("posun měsíců", () => {
+  it("posun přes přelom roku", () => {
+    assert.equal(shiftMonthKey("2026-12", 1), "2027-01");
+    assert.equal(shiftMonthKey("2026-01", -1), "2025-12");
+  });
+
+  it("posledních 6 měsíců končí zadaným měsícem i přes přelom roku", () => {
+    assert.deepEqual(getTrailingMonthKeys("2026-02", 6), [
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+    ]);
+    assert.equal(getTrailingMonthKeys("2026-11", 12)[0], "2025-12");
+  });
+
+  it("začátek měsíce je půlnoc UTC", () => {
+    assert.equal(
+      monthKeyToUtcStart("2025-12").toISOString(),
+      "2025-12-01T00:00:00.000Z",
+    );
   });
 });

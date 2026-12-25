@@ -13,6 +13,7 @@ import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import {
   APP_TIME_ZONE,
+  DAY_MS,
   dateOnlyToUtcDate,
   dateToDateOnlyInTimeZone,
 } from "@/lib/date-only";
@@ -208,7 +209,7 @@ export async function createTransactionImport(
 
     // Opuštěné importy uklízíme líně, při dalším nahrání.
     const staleBefore = new Date(
-      Date.now() - STALE_PENDING_IMPORT_DAYS * 24 * 60 * 60 * 1000,
+      Date.now() - STALE_PENDING_IMPORT_DAYS * DAY_MS,
     );
 
     await prisma.$transaction((tx) =>

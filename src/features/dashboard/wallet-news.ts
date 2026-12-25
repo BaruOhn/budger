@@ -2,12 +2,8 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import { pluralize } from "@/lib/formatters";
 
 /*
- * Karta novinek ve sdílené peněžence (NEW-8 S5, rozhodnutí 31): co
- * ostatní členové přidali a upravili od poslední návštěvy. Čisté
- * funkce bez databáze, testovatelné.
- *
- * Texty jsou neutrální („Přidáno: 3 transakce“), ne „Marek přidal“ –
- * aplikace nezná rod člena.
+ * Texty novinek píšeme neutrálně („Přidáno: 3 transakce“), ne „Marek
+ * přidal“, protože rod člena neznáme.
  */
 
 export type NewsRecordKind =
@@ -19,35 +15,31 @@ export type NewsRecordKind =
   | "recurringPayment"
   | "recurringDeposit";
 
-/*
- * Ikona řádku změny: ikona kategorie nebo cíle v jejich barvě (jako
- * v seznamu transakcí), u rozpočtu jednotná ikona rozpočtu.
- */
+// Ikona kategorie nebo cíle v jejich barvě, rozpočet má společnou ikonu.
 export type NewsIcon =
   { kind: "category"; id: CategoryIconId; color: string } | { kind: "budget" };
 
 /*
- * Částka řádku a její barva jako v seznamu transakcí: příjem zeleně
- * s „+“, výdaj „−“, pohyb spoření v barvě spoření; částka rozpočtu
- * a cíle bez znaménka.
+ * Částku barvíme jako v seznamu transakcí. Rozpočet a cíl nejsou pohybem
+ * peněz, jejich částka je proto neutrální a bez znaménka.
  */
 export interface NewsAmount {
   value: number;
   tone: "income" | "expense" | "savings" | "neutral";
 }
 
-// Co se o záznamu ukáže v rozbaleném seznamu a kam vede odkaz.
+// Řádek záznamu v rozbaleném seznamu a kam vede jeho odkaz.
 export interface NewsRecordLink {
-  // Klíč položky v seznamu (druh + ID záznamu).
+  // Klíč položky v seznamu, druh a ID záznamu.
   key: string;
   label: string;
 
-  // Kategorie transakce, „Rozpočet“, „Cíl spoření“…
+  // Např. kategorie transakce, „Rozpočet“ nebo „Cíl spoření“.
   subtitle: string;
   icon: NewsIcon;
   amount: NewsAmount | null;
 
-  // Pod částkou: den transakce, u pravidelného plánu jak často.
+  // Pod částkou den transakce, u pravidelného plánu frekvence.
   note: string | null;
   href: string;
 }
@@ -61,7 +53,7 @@ export interface NewsRecord {
   lastEditedAt: Date | null;
 }
 
-// Pořadí druhů ve větě a jejich tvary (1, 2–4, 5+).
+// Pořadí klíčů je pořadím druhů ve větě, tvary jsou pro 1, 2–4 a 5 a víc.
 const KIND_WORDS: Record<NewsRecordKind, [string, string, string]> = {
   transaction: ["transakce", "transakce", "transakcí"],
   deposit: ["vklad do spoření", "vklady do spoření", "vkladů do spoření"],
@@ -84,7 +76,7 @@ const KIND_ORDER = Object.keys(KIND_WORDS) as NewsRecordKind[];
 
 type KindCounts = Partial<Record<NewsRecordKind, number>>;
 
-// Jedna změna v rozbaleném seznamu člena (NEW-8 S5 B2).
+// Jedna změna v rozbaleném seznamu člena.
 export interface NewsChange extends NewsRecordLink {
   action: "added" | "edited";
   at: Date;
@@ -95,7 +87,7 @@ export interface MemberNews {
   added: KindCounts;
   edited: KindCounts;
 
-  // Jednotlivé změny od nejnovější – položky rozbaleného seznamu.
+  // Položky rozbaleného seznamu od nejnovější.
   changes: NewsChange[];
 }
 
@@ -104,11 +96,12 @@ const increment = (counts: KindCounts, kind: NewsRecordKind) => {
 };
 
 /**
- * Novinky podle členů. Přidaný záznam se počítá autorovi, upravený
- * tomu, kdo ho naposledy upravil – ale jen když záznam už existoval
- * (vznikl před `since`), aby se nepočítal dvakrát. Vlastní změny
- * přihlášeného uživatele se nepočítají. Členové v pořadí, jak se
- * v záznamech poprvé objevili.
+ * Seskupí změny od `since` podle členů v pořadí, jak se v záznamech
+ * poprvé objevili.
+ *
+ * Přidaný záznam započítáme autorovi, upravený tomu, kdo ho upravil
+ * naposledy, ale jen když vznikl před `since`, aby se nepočítal dvakrát.
+ * Vlastní změny přihlášeného uživatele vynecháme.
  */
 export function summarizeWalletNews(
   records: readonly NewsRecord[],
@@ -183,12 +176,11 @@ function describeCounts(counts: KindCounts): string {
 }
 
 /**
- * Věta pro kartu, např. „Přidáno: 3 transakce, 1 vklad do spoření.
- * Upraveno: 2 rozpočty.“
+ * Vrátí souhrn změn člena, např. „Přidáno: 3 transakce, 1 vklad do
+ * spoření. Upraveno: 2 rozpočty.“
  */
 export function describeMemberNews(news: MemberNews): string {
   const parts: string[] = [];
-
   const added = describeCounts(news.added);
   const edited = describeCounts(news.edited);
 
