@@ -1,31 +1,33 @@
 "use client";
 
 import { useState, useTransition } from "react";
-
+import { unstable_rethrow } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import SelectField from "@/components/ui/form/SelectField";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 
+import {
+  MAX_IMPORT_FILE_MB,
+  SUPPORTED_IMPORT_BANKS,
+  type ImportBankId,
+} from "../../constants";
+import { createTransactionImport } from "../actions";
 import FileDropzone from "./FileDropzone";
 import UniversalCsvGuide from "./UniversalCsvGuide";
 
-import { ImportBankId, SUPPORTED_IMPORT_BANKS } from "../../constants";
-
-import { createTransactionImport } from "../actions";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-
+/**
+ * Vykreslí stránku nahrání výpisu: výběr banky a souboru.
+ */
 export default function ImportClientPage({ walletId }: { walletId: string }) {
   const [selectedBank, setSelectedBank] = useState<ImportBankId | "">("");
-
   const [file, setFile] = useState<File | null>(null);
-
   const [error, setError] = useState<string | null>(null);
-
   const [isPending, startTransition] = useTransition();
-
   const bankName =
     SUPPORTED_IMPORT_BANKS.find((bank) => bank.id === selectedBank)?.name || "";
 
@@ -53,29 +55,37 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
       return;
     }
 
+    // Větší soubor by server odmítl až po nahrávání, proto rovnou kontrolujeme.
+    if (file.size > MAX_IMPORT_FILE_MB * 1024 * 1024) {
+      setError(
+        `Soubor je větší než ${MAX_IMPORT_FILE_MB} MB. Exportuj z banky kratší období.`,
+      );
+      return;
+    }
+
     const formData = new FormData();
-
     formData.append("bankId", selectedBank);
-
     formData.append("file", file);
 
     startTransition(async () => {
-      const result = await createTransactionImport(walletId, formData);
+      try {
+        const result = await createTransactionImport(walletId, formData);
 
-      /*
-       * Úspěšná akce přesměruje na kontrolu importu,
-       * výsledek se tedy vrátí pouze při chybě.
-       */
-      if (!result.ok) {
-        setError(result.error);
+        // Úspěšná akce přesměruje na kontrolu, výsledek přijde jen s chybou.
+        if (result && !result.ok) {
+          setError(result.error);
+        }
+      } catch (error) {
+        // Přesměrování po úspěchu přichází jako vyhozená chyba.
+        unstable_rethrow(error);
+        setError(CONNECTION_ERROR_MESSAGE);
       }
     });
   };
 
   return (
     <div className="space-y-8">
-      {/* Information */}
-      {/* Hláška nesahá k pravému okraji, stejně jako formulář pod ní. */}
+      {/* Hláška i formulář mají pravý okraj, k okraji stránky sahají jen seznamy. */}
       <div className={PAGE_GUTTER_RIGHT}>
         <InlineAlert
           tone="info"
@@ -87,7 +97,6 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
         </InlineAlert>
       </div>
 
-      {/* Formulář nesahá k pravému okraji jako seznamy. */}
       <div className={`space-y-8 ${PAGE_GUTTER_RIGHT}`}>
         <section className="space-y-6">
           <Field label="Banka nebo formát" htmlFor="bank-select">
@@ -99,10 +108,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
                 value: bank.id,
                 label: bank.name,
               }))}
-              /*
-               * Soubor zůstává – parser podle banky se volí až při
-               * odeslání, takže stačí banku jen opravit.
-               */
+              // Parser volíme až při odeslání, takže soubor po změně banky může zůstat.
               onChange={(bankId: ImportBankId) => changeBank(bankId)}
             />
           </Field>
@@ -111,16 +117,15 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
             bankName={bankName}
             file={file}
             onFileChange={changeFile}
-            // Soubor až po výběru banky – plocha vysvětlí proč.
+            // Soubor jde vybrat až po výběru banky, plocha vysvětlí proč.
             disabled={!selectedBank}
-            // Pokračování přímo pod nahraným souborem.
             fileAction={
               <Button
                 variant="primary"
                 size="lg"
                 disabled={isPending}
                 onClick={handleSubmit}
-                className="h-14 w-auto gap-2 px-8"
+                className="w-auto gap-2 px-8"
               >
                 {isPending ? "Zpracovávám…" : "Pokračovat ke kontrole"}
                 <ArrowRight size={18} aria-hidden="true" />

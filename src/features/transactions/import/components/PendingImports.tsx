@@ -1,5 +1,4 @@
 import Link from "next/link";
-
 import { FileText } from "lucide-react";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
@@ -7,9 +6,9 @@ import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
+import { TEXT } from "@/components/ui/typography";
 
 import type { PendingTransactionImport } from "../types";
-import { TEXT } from "@/components/ui/typography";
 
 const dateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   day: "numeric",
@@ -27,16 +26,12 @@ function getRowCountLabel(count: number): string {
 }
 
 /**
- * Rozpracované (nedokončené) importy, ke kterým se uživatel může vrátit.
- * Seznam má stejný vzhled jako seznamy na stránkách Kategorie a Štítky.
+ * Vykreslí rozpracované importy, ke kterým se uživatel může vrátit.
  *
- * Klik kamkoli na řádek otevře kontrolu importu (rozhodnutí 27) – název
- * souboru je odkaz roztažený přes celý řádek. Řádek nemá vlastní
- * tlačítka akcí: zrušení importu je uvnitř, v panelu kontroly
- * („Zrušit import“). Dřív byla v řádku tlačítka Zrušit a Pokračovat
- * a klikací bylo jen ono – na rozdíl od zbytku aplikace (FE-27).
+ * Klik kamkoli na řádek otevře kontrolu importu, stejně jako u ostatních
+ * seznamů. Zrušení importu je až v kontrole, aby ho uživatel nespustil omylem.
  */
-export function PendingImports({
+export default function PendingImports({
   walletId,
   imports,
 }: {
@@ -49,7 +44,6 @@ export function PendingImports({
 
   return (
     <section>
-      {/* Nadpis sekce jako na ostatních stránkách (rozhodnutí 19). */}
       <SectionHeading
         title="Rozpracované importy"
         className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
@@ -61,7 +55,6 @@ export function PendingImports({
             key={importBatch.id}
             className="group relative flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6"
           >
-            {/* Ve sdílené peněžence mini avatar toho, kdo import nahrál. */}
             <AuthorBadge author={importBatch.author}>
               <span
                 aria-hidden="true"
@@ -78,7 +71,7 @@ export function PendingImports({
                 className={cn(
                   ITEM_STRETCHED_CLASS,
                   TEXT.item,
-                  "block break-words text-foreground",
+                  "block wrap-break-word text-foreground",
                 )}
               >
                 {importBatch.fileName}

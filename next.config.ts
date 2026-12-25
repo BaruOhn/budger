@@ -1,18 +1,17 @@
 import type { NextConfig } from "next";
 
 /*
- * Bezpečnostní hlavičky, které jsou stejné pro všechny odpovědi.
- * Content-Security-Policy se liší pro každý požadavek (obsahuje nonce),
- * proto se nastavuje v src/proxy.ts.
+ * `Content-Security-Policy` tu chybí, protože její nonce se liší pro každý
+ * požadavek; nastavujeme ji v `src/proxy.ts`.
  */
 const securityHeaders = [
-  // Prohlížeč nesmí „hádat“ typ souboru (např. spustit textový soubor jako skript).
+  // Zakážeme prohlížeči hádat typ souboru, aby textový soubor nespustil jako skript.
   { key: "X-Content-Type-Options", value: "nosniff" },
 
-  // Aplikaci nejde vložit do <iframe> na cizím webu (ochrana proti clickjackingu).
+  // Vložení do `<iframe>` na cizím webu zakážeme (ochrana proti clickjackingu).
   { key: "X-Frame-Options", value: "DENY" },
 
-  // Cizím webům se posílá jen doména, ne celá adresa (např. s klíčem pro obnovu hesla).
+  // Cizím webům pošleme jen doménu, celá adresa může nést odkaz pro obnovu hesla.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 
   // Aplikace nepotřebuje kameru, mikrofon ani polohu, takže je zakážeme úplně.
@@ -25,8 +24,18 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
 
-  // Hlavička X-Powered-By by zbytečně prozrazovala použitý framework.
+  // Hlavička `X-Powered-By` by zbytečně prozrazovala použitý framework.
   poweredByHeader: false,
+
+  experimental: {
+    serverActions: {
+      /*
+       * Výchozí 1 MB nestačí na roční výpis z banky. Limit je o něco
+       * vyšší než `MAX_IMPORT_FILE_MB`, protože požadavek nese i hlavičky.
+       */
+      bodySizeLimit: "5mb",
+    },
+  },
 
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

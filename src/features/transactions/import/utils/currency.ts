@@ -3,23 +3,23 @@ import type { ParsedImportTransaction } from "../types";
 // Aplikace eviduje částky jen v korunách.
 const APP_CURRENCY = "CZK";
 
-/*
- * Export bez sloupce s měnou (nebo s prázdnou hodnotou)
- * se bere jako korunový.
+/**
+ * Vrátí kód měny velkými písmeny.
+ *
+ * Export bez sloupce s měnou (nebo s prázdnou hodnotou) bereme jako
+ * korunový.
  */
 export function normalizeCurrency(value: string | undefined): string {
   const code = value?.trim().toUpperCase() ?? "";
-
   return !code || code === "KČ" ? APP_CURRENCY : code;
 }
 
 /**
- * Oddělí řádky v korunách od řádků v cizí měně,
- * které se neimportují (kurz aplikace nepřevádí).
+ * Oddělí řádky v korunách od řádků v cizí měně, které neimportujeme
+ * (kurz aplikace nepřevádí).
  */
 export function splitByCurrency(rows: readonly ParsedImportTransaction[]) {
   const accepted: ParsedImportTransaction[] = [];
-
   const skippedCurrencies = new Set<string>();
 
   for (const row of rows) {

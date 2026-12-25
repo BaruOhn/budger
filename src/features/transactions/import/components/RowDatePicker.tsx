@@ -8,11 +8,10 @@ import { formatDateOnlyShort } from "@/lib/date-label";
 import { cn } from "@/lib/utils";
 
 /**
- * Datum v řádku kontroly importu (MOD1g): celé datum i s ikonou je
- * tlačítko, které otevře nabídku s kalendářem. Dřív šlo otevřít jen
- * přes ikonu nativního pole a výběr vypadal v každém prohlížeči jinak.
+ * Vykreslí datum v řádku kontroly importu jako tlačítko s nabídkou
+ * kalendáře.
  */
-export function RowDatePicker({
+export default function RowDatePicker({
   value,
   disabled,
   onChange,
@@ -33,12 +32,6 @@ export function RowDatePicker({
           disabled={disabled}
           aria-label={`Datum transakce: ${text}. Změnit`}
           className={cn(
-            /*
-             * Vedlejší údaj (FE-27): tlumený text bez podkladu, aby
-             * nepřebíjel kategorii. Že jde o výběr, říká šipka (holý text
-             * bez ní testeři za pole nepovažovali) a podklad při najetí.
-             * Záporný okraj srovná text s názvem nad ním.
-             */
             "-ml-1.5 flex items-center gap-1 rounded-full px-1.5 py-0.5",
             "font-bold tabular-nums text-foreground-muted transition-colors",
             "hover:bg-surface-hover hover:text-foreground",

@@ -1,7 +1,10 @@
 import type { Category } from "@prisma/client";
-import type { ParsedImportTransaction } from "../types";
+
 import type { TransactionType } from "@/lib/transaction-type";
 
+import type { ParsedImportTransaction } from "../types";
+
+// Kategorie v pravidlech určujeme názvem, ID se v každé peněžence liší.
 type CategoryKeywordRule = {
   type: TransactionType;
   categoryNames: string[];
@@ -9,7 +12,7 @@ type CategoryKeywordRule = {
 };
 
 const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
-  // --- VÝDAJE (Expenses) ---
+  // Výdaje
   {
     type: "expense",
     categoryNames: ["Potraviny", "Jídlo", "Nákupy"],
@@ -285,7 +288,7 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
     ],
   },
 
-  // --- PŘÍJMY (Incomes) ---
+  // Příjmy
   {
     type: "income",
     categoryNames: ["Výplata", "Mzda", "Příjem"],
@@ -362,42 +365,23 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
 
 type CategoryOption = Pick<Category, "id" | "name" | "type">;
 
-/*
- * Kam řádek patří: kategorie, nebo cíl spoření (vklad/výběr).
- * Vždy je vyplněné nejvýš jedno z nich.
- */
+// Vyplňujeme nejvýš jedno pole, obě prázdná znamenají, že návrh nemáme.
 export interface ImportTarget {
   categoryId: string | null;
   savingsGoalId: string | null;
 }
 
-/*
- * Zařazení podle dřívějších transakcí (učení z historie): klíč je
- * typ + poznámka bez čísel, hodnota kategorie nebo cíl spoření.
- * Sestaví ho `buildImportTargetHistory` v `category-history.ts`.
- */
+// Obě mapy mají klíč z `historyKey` a sestavuje je `category-history.ts`.
 export type ImportTargetHistory = ReadonlyMap<string, ImportTarget>;
-
-/*
- * Štítky podle dřívějších transakcí: stejný klíč jako u zařazení.
- * Sestaví je `buildImportTagHistory` v `category-history.ts`.
- */
 export type ImportTagHistory = ReadonlyMap<string, readonly string[]>;
 
 const NO_TARGET: ImportTarget = { categoryId: null, savingsGoalId: null };
 
 /**
- * Návrh zařazení řádku importu:
+ * Navrhne řádku importu kategorii, nebo cíl spoření.
  *
- * 1. **Historie** – když už v peněžence je transakce se stejnou
- *    poznámkou (bez čísel), použije se její kategorie, nebo cíl
- *    spoření (např. „Spořicí účet“ → vklad do cíle Rezerva). Aplikace
- *    se tak naučí uživatelovy zvyklosti, které pevná pravidla neznají.
- * 2. **Pravidla** – klíčová slova obchodníků (Lidl → Potraviny).
- *
- * Hledá se jen v poznámce a protistraně, ne v celém řádku CSV: další
- * sloupce (způsob zadání, názvy účtů, IBAN) obsahovaly slova, která
- * pravidla mylně zachytila („Mobilní aplikace“ → „obi“ → Bydlení).
+ * Přednost má historie, která zná zvyklosti uživatele. Klíčová slova
+ * obchodníků použijeme, až když platbu historie nezná.
  */
 export function suggestImportTarget(
   row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
@@ -407,7 +391,7 @@ export function suggestImportTarget(
 ): ImportTarget {
   const fromHistory = history.get(importRowKey(row));
 
-  // Z historie jen kategorie a cíle, které v peněžence pořád jsou.
+  // Kategorii nebo cíl z historie mohl uživatel mezitím smazat či archivovat.
   if (
     fromHistory?.categoryId &&
     categories.some((category) => category.id === fromHistory.categoryId)
@@ -428,10 +412,10 @@ export function suggestImportTarget(
 }
 
 /**
- * Návrh štítků řádku importu (20. 12. 2026): ty, které měla většina
- * dřívějších plateb se stejnou poznámkou. Jen z historie – pevná pravidla
- * jako u kategorií nejdou, štítky si každý pojmenovává po svém.
- * Vklad a výběr spoření štítky nemají.
+ * Navrhne štítky podle starších plateb se stejnou poznámkou.
+ *
+ * Pevná pravidla jako u kategorií tu nemají smysl, štítky si každý
+ * pojmenuje jinak. Pohyby spoření štítky nemají.
  */
 export function suggestImportTags(
   row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
@@ -443,16 +427,20 @@ export function suggestImportTags(
     : [...(history.get(importRowKey(row)) ?? [])];
 }
 
-// Řádek výpisu bez poznámky se pozná podle protistrany.
+// Řádku bez poznámky ukládáme do poznámky protistranu, klíč tedy stavíme z ní.
 function importRowKey(
   row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
 ): string {
   return historyKey(row.type, row.note || row.counterparty || "");
 }
 
-/*
- * Klíč historie: typ a poznámka malými písmeny bez diakritiky a bez
- * slov s číslicemi (datum, číslo karty, VS se mezi platbami mění).
+/**
+ * Vrátí klíč historie z typu a normalizované poznámky.
+ *
+ * Slova s číslicemi vynecháme: datum, číslo karty nebo VS se mění
+ * a stejná platba by jinak měla pokaždé jiný klíč.
+ *
+ * @returns prázdný řetězec, když poznámce nezbude žádné slovo.
  */
 export function historyKey(type: TransactionType, note: string): string {
   const words = normalizeText(note)
@@ -463,14 +451,17 @@ export function historyKey(type: TransactionType, note: string): string {
 }
 
 /*
- * Pravidla podle klíčových slov. Ze všech shod vyhraje nejkonkrétnější
- * – nejdelší klíčové slovo („spotify“ přebije obecné „sport“), při
- * shodě délky dřívější pravidlo. Dřív vyhrálo první pravidlo v pořadí.
+ * Vyhraje nejdelší nalezené klíčové slovo („spotify“ před „sport“),
+ * při stejné délce pravidlo výš v seznamu.
  */
 function categorizeByKeywords(
   row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
   categories: CategoryOption[],
 ): string | null {
+  /*
+   * Ostatní sloupce výpisu vynecháme, slova z IBANu nebo názvu účtu
+   * by pravidla zachytila mylně.
+   */
   const words = normalizeText(
     [row.note, row.counterparty].filter(Boolean).join(" "),
   )
@@ -509,11 +500,12 @@ function categorizeByKeywords(
   return best?.categoryId ?? null;
 }
 
-/*
- * Hledá klíčové slovo jako celá slova, ne kdekoli v textu („obi“ už
- * nenajde „mobilní“, „byt“ ne „zbytek“). Poslední slovo klíče smí být
- * začátkem slova v textu, aby sedělo skloňování („najem“ → „nájemné“)
- * – ale jen u klíčů od 4 znaků, krátké zkratky musí sedět celé.
+/**
+ * Zjistí, zda normalizovaná slova textu obsahují celé klíčové slovo, ne jen
+ * jeho kus uvnitř jiného slova („obi“ nenajde „mobilní“).
+ *
+ * Poslední slovo klíče od 4 znaků stačí jako začátek slova, aby sedělo
+ * skloňování („najem“ najde „nájemné“). Kratší klíče musí sedět celé.
  */
 export function containsKeyword(words: string[], keyword: string): boolean {
   const keywordWords = keywordToWords(keyword);
@@ -542,8 +534,8 @@ export function containsKeyword(words: string[], keyword: string): boolean {
 }
 
 /*
- * Klíčová slova se normalizují jen jednou (výsledek se pamatuje), ne
- * znovu pro každý řádek výpisu – u velkých importů to šetří většinu času.
+ * Normalizace stovek klíčových slov u každého řádku by zabrala většinu
+ * času importu.
  */
 const keywordWordsCache = new Map<string, string[]>();
 
@@ -558,6 +550,10 @@ function keywordToWords(keyword: string): string[] {
   return words;
 }
 
+/*
+ * Více názvů v pravidle pokryje přejmenované výchozí kategorie, použijeme
+ * první nalezenou.
+ */
 function findCategoryByRule(
   rule: CategoryKeywordRule,
   categories: CategoryOption[],
@@ -580,6 +576,10 @@ function findCategoryByRule(
   return null;
 }
 
+/**
+ * Převede text na malá písmena bez diakritiky a interpunkce, aby
+ * nezáleželo na tom, jak ho banka zapsala.
+ */
 export function normalizeText(value: string): string {
   return value
     .toLowerCase()

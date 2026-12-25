@@ -1,35 +1,30 @@
-// Jen typy: funkce zůstane čistá a testovatelná bez Prisma klienta.
 import type { Prisma } from "@prisma/client";
 
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 
 import type { ConfirmTransactionImportRowInput } from "../types";
-
 import { isSavingsImportRow } from "../validation";
-
 import { getImportedRecurringSchedule } from "./recurring-schedule";
 
 export interface ImportConfirmationBatch {
   transactions: Prisma.TransactionCreateManyInput[];
 
-  // ID transakcí podle štítku – štítek se propojí jedním dotazem.
+  // ID transakcí podle štítku, abychom každý štítek propojili jedním dotazem.
   transactionIdsByTagId: Map<string, string[]>;
 
   // Pravidelné platby z opakovaných řádků dostanou stejné štítky.
   recurringIdsByTagId: Map<string, string[]>;
-
   recurringTransactions: Prisma.RecurringTransactionCreateManyInput[];
-
   recurringOccurrences: Prisma.RecurringTransactionOccurrenceCreateManyInput[];
 }
 
 /**
  * Připraví data potvrzovaného importu pro hromadné vložení.
  *
- * `createMany` nevrací ID vložených řádků, proto se ID transakcí
- * a plánů generují předem (`createId`). Díky tomu lze transakce
- * propojit se štítky a s výskyty plánů bez dalších dotazů
- * a počet dotazů nezávisí na počtu řádků.
+ * `createMany` nevrací ID vložených řádků, proto ID transakcí a plánů
+ * generujeme předem (`createId`). Transakce tak propojíme se štítky
+ * a s výskyty plánů bez dalších dotazů a počet dotazů nezávisí na počtu
+ * řádků.
  */
 export function buildImportConfirmationBatch(
   rows: readonly ConfirmTransactionImportRowInput[],
@@ -77,9 +72,7 @@ export function buildImportConfirmationBatch(
 
     for (const tagId of row.tagIds) {
       const transactionIds = batch.transactionIdsByTagId.get(tagId) ?? [];
-
       transactionIds.push(transactionId);
-
       batch.transactionIdsByTagId.set(tagId, transactionIds);
     }
 
@@ -88,7 +81,6 @@ export function buildImportConfirmationBatch(
     }
 
     const schedule = getImportedRecurringSchedule(row.date, row.repeat, today);
-
     const recurringTransactionId = createId();
 
     batch.recurringTransactions.push({
@@ -99,19 +91,13 @@ export function buildImportConfirmationBatch(
       type: row.type,
       frequency: schedule.frequency,
       anchorDate: schedule.anchorDate,
-      /*
-       * První importovaný výskyt je už provedený,
-       * nextDate míří až na termín po dnešku.
-       */
       nextDate: schedule.nextDate,
       categoryId: row.categoryId,
     });
 
     for (const tagId of row.tagIds) {
       const recurringIds = batch.recurringIdsByTagId.get(tagId) ?? [];
-
       recurringIds.push(recurringTransactionId);
-
       batch.recurringIdsByTagId.set(tagId, recurringIds);
     }
 

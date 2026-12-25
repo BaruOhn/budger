@@ -1,13 +1,14 @@
 import { ActionError } from "@/lib/action-result";
+import type { TransactionType } from "@/lib/transaction-type";
+
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
+  getRowValue,
   parseCsvToObjects,
   parseCzechAmount,
   parseCzechDate,
 } from "../utils/csv";
-
-import type { TransactionType } from "@/lib/transaction-type";
 
 export const universalParser: BankParser = {
   bankId: "universal",
@@ -35,9 +36,7 @@ export const universalParser: BankParser = {
       }
 
       const rawAmount = parseCzechAmount(rawAmountValue);
-
       const rawType = getRowValue(row, "type", "typ").toLowerCase();
-
       const type = resolveTransactionType(rawType, rawAmount, index);
 
       const counterparty = getRowValue(
@@ -99,27 +98,4 @@ function resolveTransactionType(
     `Na řádku ${index + 2} má sloupec type neplatnou hodnotu. ` +
       "Použij income nebo expense.",
   );
-}
-
-function getRowValue(row: Record<string, string>, ...keys: string[]): string {
-  const normalizedKeys = new Set(keys.map(normalizeHeaderKey));
-
-  const matchingEntry = Object.entries(row).find(
-    ([key, value]) =>
-      normalizedKeys.has(normalizeHeaderKey(key)) &&
-      value != null &&
-      value.trim() !== "",
-  );
-
-  return matchingEntry?.[1]?.trim() ?? "";
-}
-
-function normalizeHeaderKey(value: string): string {
-  return value
-    .replace(/^\uFEFF/, "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/[\s_-]+/g, "");
 }

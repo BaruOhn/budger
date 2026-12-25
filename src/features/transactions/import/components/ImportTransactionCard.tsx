@@ -1,10 +1,11 @@
 import { Check, Copy, EyeOff } from "lucide-react";
 
 import Checkbox from "@/components/ui/Checkbox";
-import { cn } from "@/lib/utils";
-import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
 import { TEXT } from "@/components/ui/typography";
+import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
+import { cn } from "@/lib/utils";
 
+import { NOTE_MAX_LENGTH } from "../../constants";
 import type {
   EditableImportRow,
   ImportReviewCategoryOption,
@@ -15,9 +16,9 @@ import type {
 } from "../types";
 import { getRowPickerValue } from "../utils/import-review";
 import { AmountField, EDITABLE_TEXT_CLASS, TypeSwitch } from "./AmountEditor";
-import { CategoryPicker } from "./CategoryPicker";
-import { RepeatPicker } from "./RepeatPicker";
-import { RowDatePicker } from "./RowDatePicker";
+import CategoryPicker from "./CategoryPicker";
+import RepeatPicker from "./RepeatPicker";
+import RowDatePicker from "./RowDatePicker";
 
 interface ImportTransactionCardProps {
   row: EditableImportRow;
@@ -35,29 +36,11 @@ interface ImportTransactionCardProps {
 }
 
 /**
- * Řádek kontroly importu (FE-27) ve dvou oddělených částech:
- *
- * 1. Transakce – co přišlo z banky: název, pod ním datum, opakování
- *    a případná duplicita; vpravo částka a pod ní přepínač − / +.
- * 2. Zařazení – kategorie a štítky, nejdůležitější úkol importu, proto
- *    ve vlastní části (na mobilu pod čarou, od 56 rem ve vlastním
- *    sloupci za svislou čarou). Kategorie je pilulka v barvě kategorie.
- *
- * Vlevo výběr a pod ním / vedle něj zařazení do importu (fajfka).
- * Všechny prvky s podkladem mají výšku 32 px. Pole pro psaní (název,
- * částka) jsou podtržený text s podkladem při najetí, výběry mají šipku
- * ▾, přidání „+“, přepínače zvýrazněnou zvolenou volbu.
- *
- * Rozložení podle šířky obsahu (container query – sidebar šířku mění):
- *
- * - užší (i mobil):  ☐  název (delší se zalomí)          −749 Kč
- *                    ✓  datum ▾ · opak. ▾ · dupl.        [− +]
- *                       ────────────────────────────────────
- *                       [kategorie ▾]  štítky  [+ Štítek]
- * - od 56 rem:       ☐ ✓ | název          −749 Kč | [kategorie ▾]
- *                        | datum · opak.    [− +] | štítky [+ Štítek]
+ * Vykreslí řádek kontroly importu ve dvou oddělených částech:
+ *  - transakce (název, datum, částka, typ, opakování a případná duplicita) a
+ *  - zařazení (kategorie a štítky).
  */
-export function ImportTransactionCard({
+export default function ImportTransactionCard({
   row,
   selected,
   categories,
@@ -75,32 +58,23 @@ export function ImportTransactionCard({
   );
 
   const isSavingsRow = Boolean(row.savingsGoalId);
-
   const isMissingCategory = row.included && !row.categoryId && !isSavingsRow;
-
   const isWarm = isMissingCategory && !selected;
-
-  // Vyřazený řádek je potlačený, tlačítko zařazení zůstává výrazné.
   const dimmed = !row.included && "opacity-60";
 
   const handleTypeChange = (type: EditableImportRow["type"]) => {
     updateRow(row.id, "type", type);
 
-    // Kategorie příjmu nemusí být platná pro výdaj
-    // a naopak, proto ji při změně typu zrušíme.
-    // Cíl spoření zůstane: z vkladu se stane výběr a naopak.
+    /*
+     * Kategorie příjmu nemusí být platná pro výdaj a naopak, proto ji
+     * při změně typu zrušíme. Cíl spoření necháme, z vkladu bude výběr.
+     */
     updateRow(row.id, "categoryId", "");
   };
 
   return (
     <article
       className={cn(
-        /*
-         * Užší: ovládání | obsah (linka 1 název + částka, linka 2 údaje
-         * + přepínač, pod čarou zařazení).
-         * Od 56 rem: výběr | zařazení do importu | transakce | částka |
-         * kategorie se štítky (pevná šířka, ve všech řádcích pod sebou).
-         */
         "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1",
         "@4xl/main:grid-cols-[auto_auto_minmax(0,1fr)_auto_16rem] @4xl/main:gap-x-4",
         "@6xl/main:grid-cols-[auto_auto_minmax(0,1fr)_auto_18rem]",
@@ -108,9 +82,8 @@ export function ImportTransactionCard({
         "bg-surface transition-colors",
 
         /*
-         * Pole v běžném řádku: vlastní tón `--row-field` – v tmavém
-         * motivu světlejší než řádek (tmavší působila jako díry).
-         * Teplý a vybraný řádek si proměnné přepínají níže.
+         * Na podkladu řádku by pole splývala, proto jim dáme vlastní odstín.
+         * Teplý a vybraný řádek ho nastaví níže.
          */
         !isWarm &&
           !selected && [
@@ -118,12 +91,7 @@ export function ImportTransactionCard({
             "[--surface-hover:var(--row-field-hover)]",
           ],
 
-        /*
-         * Chybějící kategorie: jemný teplý podklad. Prvky uvnitř řádku
-         * používají barvy aplikace přes CSS proměnné – tady se jim
-         * proměnné lokálně přepnou na teplou paletu, aby fialová
-         * nepůsobila na zlatavém podkladu cize.
-         */
+        // Teplý podklad upozorní na řádek bez kategorie, který brání dokončení importu.
         isWarm && [
           "bg-attention-subtle",
           "[--surface-subtle:var(--attention-field)]",
@@ -132,14 +100,12 @@ export function ImportTransactionCard({
           "[--primary-subtle:var(--attention-field)]",
           "[--primary:var(--attention-strong)]",
           "[--primary-foreground:var(--attention-strong-foreground)]",
-          // Zaměření polí v teplém tónu – fialový ring na žluté nesedí.
           "[--focus-ring:var(--attention-strong)]",
         ],
 
         /*
-         * Vybraný řádek je fialový a pole v něm o stupeň sytější. Platí
-         * i pro výzvu „Vyber kategorii“: žlutá pilulka na fialové nedávala
-         * smysl, chybějící kategorii tu ukazuje zlatavý text a ikona.
+         * Vybraný řádek má fialový podklad i bez kategorie, chybějící
+         * kategorii pak odlišíme jen barvou textu a ikonou.
          */
         selected && [
           "bg-selection-subtle",
@@ -152,10 +118,6 @@ export function ImportTransactionCard({
         ],
       )}
     >
-      {/*
-       * Ovládání vlevo: výběr pro hromadnou úpravu a pod ním (od 56 rem
-       * vedle něj) zařazení do importu, obojí na středu svého místa.
-       */}
       <Checkbox
         className="col-start-1 row-start-1 justify-self-center @4xl/main:row-span-2"
         checked={selected}
@@ -184,24 +146,8 @@ export function ImportTransactionCard({
         {row.included ? <Check size={16} /> : <EyeOff size={16} />}
       </button>
 
-      {/*
-       * Linka 1: název a částka. Na užší šířce jedna řada (název vlevo,
-       * částka vpravo), od 56 rem se obal „rozpustí“ (`contents`) a obě
-       * části jdou do svých sloupců.
-       */}
+      {/* Od šířky 56 rem rozdělíme název a částku do sloupců mřížky. */}
       <div className="col-start-2 row-start-1 flex min-w-0 items-start justify-between gap-3 @4xl/main:contents">
-        {/*
-         * Název: celý, delší se zalomí na další řádek (zkrácený „…“ byl
-         * na mobilu matoucí). Pole je `textarea`, které roste s textem:
-         * skrytá kopie textu ve stejné buňce mřížky určuje šířku i výšku.
-         * Nový řádek do názvu nepatří – Enter pole opustí a zalomení
-         * z vloženého textu se nahradí mezerou.
-         *
-         * Že jde text přepsat, ukazuje jemné přerušované podtržení (stejné
-         * jako u částky) a podklad při najetí – dvě tužky blízko sebe
-         * působily neklidně. Zaměření jako pole formulářů (vnitřní ring).
-         * Záporný okraj srovná text s údaji pod ním.
-         */}
         <label
           className={cn(
             "-ml-1.5 flex min-w-0 max-w-full rounded-inner px-1.5 py-0.5",
@@ -213,7 +159,6 @@ export function ImportTransactionCard({
             dimmed,
           )}
         >
-          {/* Velikost pole, ne názvu: při 15 px by Safari na iPhonu přiblížil. */}
           <span
             className={cn(
               TEXT.field,
@@ -222,13 +167,14 @@ export function ImportTransactionCard({
           >
             <span
               aria-hidden="true"
-              className="invisible col-start-1 row-start-1 whitespace-pre-wrap break-words"
+              className="invisible col-start-1 row-start-1 whitespace-pre-wrap wrap-break-word"
             >
               {(row.note || "Bez poznámky") + " "}
             </span>
 
             <textarea
               rows={1}
+              maxLength={NOTE_MAX_LENGTH}
               value={row.note}
               disabled={!row.included}
               onChange={(event) =>
@@ -248,7 +194,7 @@ export function ImportTransactionCard({
               aria-label="Název transakce"
               className={cn(
                 "col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden",
-                "break-words bg-transparent text-foreground outline-none",
+                "wrap-break-word bg-transparent text-foreground outline-none",
                 EDITABLE_TEXT_CLASS,
                 "placeholder:text-foreground/30 disabled:cursor-not-allowed",
               )}
@@ -272,13 +218,7 @@ export function ImportTransactionCard({
         </div>
       </div>
 
-      {/*
-       * Linka 2: údaje pod názvem (datum, opakování, možná duplicita)
-       * a přepínač typu pod částkou. Na užší šířce jedna řada – údaje
-       * mají všechno místo vedle přepínače a zalamují se uvnitř něj.
-       * Řada je zarovnaná nahoru (s fajfkou vlevo); jedna linka údajů
-       * je na středu 32 px vysokého přepínače (`min-h-8`).
-       */}
+      {/* Od šířky 56 rem rozdělíme i datum, opakování a duplicitu do sloupců. */}
       <div className="col-start-2 row-start-2 flex min-w-0 items-start justify-between gap-3 self-start @4xl/main:contents">
         <div
           className={cn(
@@ -294,7 +234,7 @@ export function ImportTransactionCard({
             onChange={(value) => updateRow(row.id, "date", value)}
           />
 
-          {/* Vklad ani výběr se jako pravidelná platba opakovat nedá. */}
+          {/* Z řádku do cíle spoření zakládáme jen jednorázový pohyb, pravidelný ne. */}
           {!isSavingsRow && (
             <RepeatPicker
               value={row.repeat}
@@ -333,11 +273,6 @@ export function ImportTransactionCard({
         </div>
       </div>
 
-      {/*
-       * Zařazení – kategorie a štítky, oddělené od údajů transakce:
-       * na užší šířce pod čarou v jedné lince, od 56 rem ve vlastním
-       * sloupci za svislou čarou (kategorie nahoře, štítky pod ní).
-       */}
       <div
         className={cn(
           "col-start-2 row-start-3 mt-1.5 flex min-w-0 flex-wrap items-center gap-2 border-t border-border/40 pt-2.5",

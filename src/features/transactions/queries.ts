@@ -186,7 +186,7 @@ export async function getTransactionsPageData({
  * Období je 12 měsíců končících aktuálním měsícem jako graf vývoje na
  * Přehledu, takže se osa při přepnutí měsíce nemění. U měsíce staršího
  * než 12 měsíců graf končí jím. Vybrané štítky zúží součty stejně jako
- * seznam. 
+ * seznam.
  */
 export async function getCategoryTrend(
   walletId: string,

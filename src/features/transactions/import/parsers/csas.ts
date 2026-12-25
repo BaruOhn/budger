@@ -1,7 +1,9 @@
 import { ActionError } from "@/lib/action-result";
+
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
+  getRowValue,
   parseCsvToObjects,
   parseCzechAmount,
   parseCzechDate,
@@ -68,26 +70,3 @@ export const csasParser: BankParser = {
     });
   },
 };
-
-function getRowValue(row: Record<string, string>, ...keys: string[]): string {
-  const normalizedKeys = new Set(keys.map(normalizeHeaderKey));
-
-  const matchingEntry = Object.entries(row).find(
-    ([key, value]) =>
-      normalizedKeys.has(normalizeHeaderKey(key)) &&
-      value != null &&
-      value.trim() !== "",
-  );
-
-  return matchingEntry?.[1]?.trim() ?? "";
-}
-
-function normalizeHeaderKey(value: string): string {
-  return value
-    .replace(/^\uFEFF/, "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/[\s_-]+/g, "");
-}

@@ -1,6 +1,6 @@
 import PageHeader from "@/components/ui/PageHeader";
 import ImportClientPage from "@/features/transactions/import/components/ImportClientPage";
-import { PendingImports } from "@/features/transactions/import/components/PendingImports";
+import PendingImports from "@/features/transactions/import/components/PendingImports";
 import { getPendingTransactionImports } from "@/features/transactions/import/queries";
 
 export default async function ImportPage({

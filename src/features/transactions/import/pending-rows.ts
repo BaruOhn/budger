@@ -1,13 +1,13 @@
 import type { Prisma } from "@prisma/client";
 
 /*
- * Řádky importu existují jen u rozpracovaných importů (po potvrzení
- * se mažou). Nepočítají se proto jako „použití“ kategorie ani štítku:
- * při jejich smazání, archivaci nebo změně typu se z řádků jen odeberou
+ * Řádky importu existují jen u rozpracovaných importů (po potvrzení je
+ * mažeme). Nepočítáme je proto jako použití kategorie ani štítku: při
+ * jejich smazání, archivaci nebo změně typu je z řádků jen odebereme
  * a uživatel při kontrole importu vybere jiné.
  *
- * `categoryId` a `tagIds` nejsou databázové relace, takže se úklid
- * dělá v kódu. Potvrzení importu kategorie i štítky stejně znovu ověřuje.
+ * `categoryId` a `tagIds` nejsou databázové relace, takže úklid děláme
+ * v kódu. Potvrzení importu kategorie i štítky stejně znovu ověří.
  */
 
 export async function removeCategoryFromImportRows(
@@ -17,7 +17,6 @@ export async function removeCategoryFromImportRows(
 ): Promise<void> {
   await tx.transactionImportRow.updateMany({
     where: { categoryId, import: { walletId } },
-
     data: { categoryId: null },
   });
 }
@@ -29,7 +28,6 @@ export async function removeTagFromImportRows(
 ): Promise<void> {
   const rows = await tx.transactionImportRow.findMany({
     where: { tagIds: { has: tagId }, import: { walletId } },
-
     select: { id: true, tagIds: true },
   });
 
@@ -37,7 +35,6 @@ export async function removeTagFromImportRows(
   for (const { tagIds, rowIds } of groupRowsByTagIdsWithout(rows, tagId)) {
     await tx.transactionImportRow.updateMany({
       where: { id: { in: rowIds } },
-
       data: { tagIds },
     });
   }
@@ -58,13 +55,11 @@ export function groupRowsByTagIdsWithout(
 
   for (const row of rows) {
     const tagIds = row.tagIds.filter((id) => id !== tagId);
-
     const key = JSON.stringify(tagIds);
 
     const group = groups.get(key) ?? { tagIds, rowIds: [] };
 
     group.rowIds.push(row.id);
-
     groups.set(key, group);
   }
 

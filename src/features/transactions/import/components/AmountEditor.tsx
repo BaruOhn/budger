@@ -1,26 +1,12 @@
 import AmountInput from "@/components/ui/AmountInput";
 import { cn } from "@/lib/utils";
-import type { TransactionType } from "../types";
 import { TEXT } from "@/components/ui/typography";
 
-/*
- * Částka a typ v řádku kontroly importu (FE-27):
- *
- * - `AmountField` – částka jako text, který jde přepsat: velké tučné
- *   číslo s „Kč“ a podtržením, při najetí podklad – stejně jako název
- *   transakce (oba jsou pole pro psaní). Bez stálého podkladu, aby se
- *   nebila s tlačítkem kategorie.
- * - `TypeSwitch` – malý přepínač „− / +“ (výdaj / příjem, u spoření
- *   vklad / výběr): obě volby jsou vidět a zvolená je zvýrazněná, takže
- *   je poznat, že jde přepnout (holé znaménko testeři nepoznali).
- */
+import type { TransactionType } from "../types";
 
 type Tone = "expense" | "income" | "savings";
 
-/*
- * Barva jako v seznamu transakcí: výdaj běžnou barvou, příjem zeleně
- * (rozhodnutí 19), vklad a výběr modře (SAV-4).
- */
+// Barva jako v seznamu transakcí: výdaj běžnou barvou, příjem zeleně, spoření modře.
 function getTone(type: TransactionType, savings: boolean): Tone {
   if (savings) {
     return "savings";
@@ -29,7 +15,6 @@ function getTone(type: TransactionType, savings: boolean): Tone {
   return type === "expense" ? "expense" : "income";
 }
 
-// Název typu: u spoření vklad / výběr.
 function typeLabel(type: TransactionType, savings: boolean): string {
   if (savings) {
     return type === "expense" ? "Vklad" : "Výběr";
@@ -38,11 +23,6 @@ function typeLabel(type: TransactionType, savings: boolean): string {
   return type === "expense" ? "Výdaj" : "Příjem";
 }
 
-/*
- * Text v řádku importu, který jde přepsat (název, částka): jemné
- * přerušované podtržení v tlumené barvě – stejné znamení pro obě pole,
- * bez ikon navíc (dvě tužky blízko sebe působily neklidně).
- */
 export const EDITABLE_TEXT_CLASS =
   "underline decoration-dashed decoration-1 decoration-foreground-muted/50 underline-offset-[5px]";
 
@@ -58,7 +38,6 @@ interface AmountFieldProps {
 
   // Řádek je vklad do cíle nebo výběr z něj (má zvolený cíl spoření).
   savings: boolean;
-
   disabled: boolean;
   onAmountChange: (value: string) => void;
 }
@@ -73,12 +52,6 @@ export function AmountField({
   const tone = getTone(type, savings);
 
   return (
-    /*
-     * Celé pole je `label`: klik i na znaménko nebo „Kč“ přesune kurzor
-     * do částky. Že jde přepsat, ukazuje podtržení čísla (jako u názvu)
-     * a podklad při najetí; zaměření jako pole formulářů. Záporný okraj
-     * srovná „Kč“ s pravou hranou přepínače pod částkou.
-     */
     <label
       className={cn(
         "-mr-2 flex items-center gap-1 rounded-inner px-2 py-0.5",
@@ -92,10 +65,6 @@ export function AmountField({
         {type === "expense" ? "−" : "+"}
       </span>
 
-      {/*
-       * Pole je široké jako částka (skrytá kopie textu v mřížce určuje
-       * šířku, jako u názvu).
-       */}
       <span
         className={cn(TEXT.heading, "inline-grid min-w-[2ch] tabular-nums")}
       >
@@ -147,9 +116,8 @@ export function TypeSwitch({
 
   return (
     /*
-     * Vzhled jako `SegmentedControl` (podklad pole, zvolená volba světlá
-     * pilulka se stínem), výška 32 px jako ostatní prvky řádku
-     * s podkladem. Zaměření ukazuje jen klávesnice (`focus-visible`).
+     * Vzhled přebíráme ze `SegmentedControl`, ten ale neumí barvu podle typu
+     * řádku ani výšku 32 px, kterou mají ostatní prvky řádku.
      */
     <div
       role="group"
@@ -161,7 +129,6 @@ export function TypeSwitch({
     >
       {options.map((option) => {
         const isActive = option.value === type;
-
         const label = typeLabel(option.value, savings);
 
         return (

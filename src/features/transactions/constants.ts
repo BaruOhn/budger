@@ -19,12 +19,15 @@ export const SUPPORTED_IMPORT_BANKS = [
 
 export const PAGE_SIZE = 25;
 
+// Roční výpis z banky má obvykle stovky kB, větší soubor odmítneme už v prohlížeči.
+export const MAX_IMPORT_FILE_MB = 4;
+
+// Limit chrání server před obřím požadavkem, roční výpis má obvykle stovky řádků.
+export const MAX_IMPORT_ROWS = 5000;
+
 export type ImportBankId = (typeof SUPPORTED_IMPORT_BANKS)[number]["id"];
 
-/*
- * Parametr adresy s kategorií, podle které se má seznam transakcí
- * po otevření vyfiltrovat (proklik z karty Výdaje podle kategorií).
- */
+// Karta Výdaje podle kategorií přes něj otevře Transakce s jednou kategorií.
 export const TRANSACTIONS_CATEGORY_QUERY_PARAM = "category";
 
 /*

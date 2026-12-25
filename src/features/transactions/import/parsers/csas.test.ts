@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import { csasParser } from "./csas";
 
-// Záhlaví odpovídá skutečnému CSV exportu historie transakcí z George
-// (11/2026), hodnoty jsou smyšlené.
+/*
+ * Záhlaví odpovídá skutečnému CSV exportu historie transakcí z George
+ * (11/2026), hodnoty jsou smyšlené.
+ */
 const GEORGE_HEADER = [
   "Název účtu vlastníka",
   "Číslo účtu vlastníka",
@@ -77,7 +78,7 @@ test("export z George: protistrana a poznámka z názvu protiúčtu", () => {
 
   assert.equal(row.amount, 89.9);
 
-  // Původní řádek se ukládá pro zobrazení podrobností v kontrole importu.
+  // Původní řádek ukládáme pro zobrazení podrobností v kontrole importu.
   assert.equal(row.rawData?.["Měna"], "CZK");
 });
 

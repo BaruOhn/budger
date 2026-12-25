@@ -4,9 +4,9 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 import type {
   EditableImportRow,
   ImportReviewRow,
-  RepeatValue,
   TransactionType,
 } from "../types";
+import { isRepeatValue } from "../validation";
 
 export function createEditableImportRow(
   row: ImportReviewRow,
@@ -17,19 +17,18 @@ export function createEditableImportRow(
     amount: formatAmountInput(Math.abs(row.amount)),
     type: row.type === "income" ? "income" : "expense",
     note: row.note ?? row.counterparty ?? "",
-    // Navržený cíl spoření má přednost: vklad nemá kategorii, štítky
-    // ani opakování (stejně jako při ruční volbě cíle).
+    /*
+     * Navržený cíl spoření má přednost: vklad nemá kategorii, štítky
+     * ani opakování (stejně jako při ruční volbě cíle).
+     */
     categoryId: row.savingsGoalId ? "" : (row.categoryId ?? ""),
     savingsGoalId: row.savingsGoalId ?? "",
     tagIds: row.savingsGoalId ? [] : (row.tagIds ?? []),
     repeat:
       !row.savingsGoalId && isRepeatValue(row.repeat) ? row.repeat : "none",
     /*
-     * Možná duplicita zůstává v importu: je jen označená (štítek
-     * u řádku a filtr „Možné duplicity“), vyřadit ji může uživatel.
-     * Předem vyřazený řádek by navíc nešel vybrat přes „Vybrat vše“.
-     * Vyřazený je jen řádek, který uživatel sám vyřadil a uložil
-     * tlačítkem „Dokončit později“.
+     * Možnou duplicitu jen označíme a vyřazení necháme na uživateli;
+     * předem vyřazený řádek by navíc nešel vybrat přes „Vybrat vše“.
      */
     included: !row.excluded,
     possibleDuplicate: row.possibleDuplicate,
@@ -47,7 +46,9 @@ export function toSavingsGoalPickerValue(goalId: string): string {
   return `${SAVINGS_GOAL_VALUE_PREFIX}${goalId}`;
 }
 
-// Hodnota seznamu pro řádek: zvolený cíl, jinak kategorie.
+/**
+ * Vrátí hodnotu společného seznamu pro řádek: zvolený cíl, jinak kategorii.
+ */
 export function getRowPickerValue(
   row: Pick<EditableImportRow, "categoryId" | "savingsGoalId">,
 ): string {
@@ -56,7 +57,9 @@ export function getRowPickerValue(
     : row.categoryId;
 }
 
-// Rozloží hodnotu seznamu zpět na kategorii, nebo cíl spoření.
+/**
+ * Rozloží hodnotu seznamu zpět na kategorii, nebo cíl spoření.
+ */
 export function parsePickerValue(
   value: string,
 ): Pick<EditableImportRow, "categoryId" | "savingsGoalId"> {
@@ -71,7 +74,8 @@ export function parsePickerValue(
 }
 
 /**
- * Odchozí platba zařazená do cíle je vklad, příchozí výběr.
+ * Vrátí typ pohybu spoření: odchozí platba zařazená do cíle je vklad,
+ * příchozí výběr.
  */
 export function getSavingsMovementType(
   direction: TransactionType,
@@ -80,17 +84,15 @@ export function getSavingsMovementType(
 }
 
 /**
- * Data řádku pro serverovou action. Neplatná částka se převede
- * na 0 a společná validace ji následně odmítne.
+ * Sestaví data řádku pro serverovou action.
+ *
+ * Neplatnou částku převedeme na 0, aby ji odmítla společná validace.
  */
 export function buildConfirmRowPayload(row: EditableImportRow) {
   const base = {
     id: row.id,
-
     amount: parseAmountInput(row.amount) ?? 0,
-
     date: row.date,
-
     note: row.note || undefined,
   };
 
@@ -98,31 +100,16 @@ export function buildConfirmRowPayload(row: EditableImportRow) {
   if (row.savingsGoalId) {
     return {
       ...base,
-
       type: getSavingsMovementType(row.type),
-
       savingsGoalId: row.savingsGoalId,
     };
   }
 
   return {
     ...base,
-
     type: row.type,
-
     categoryId: row.categoryId,
-
     tagIds: row.tagIds,
-
     repeat: row.repeat,
   };
-}
-
-function isRepeatValue(value: string): value is RepeatValue {
-  return (
-    value === "none" ||
-    value === "weekly" ||
-    value === "monthly" ||
-    value === "yearly"
-  );
 }

@@ -1,14 +1,16 @@
 "use client";
 
 import { SearchX } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+
 import type { ImportReviewClientPageProps } from "../types";
 import { useImportReview } from "../hooks/use-import-review";
-import { ImportReviewToolbar } from "./ImportReviewToolbar";
-import { ImportTransactionCard } from "./ImportTransactionCard";
+import ImportReviewToolbar from "./ImportReviewToolbar";
+import ImportTransactionCard from "./ImportTransactionCard";
 import { PAGE_SIZE } from "../../constants";
 
 export default function ImportReviewClientPage({
@@ -18,7 +20,7 @@ export default function ImportReviewClientPage({
   const review = useImportReview({ walletId, data });
 
   return (
-    // Na mobilu místo pod posledním řádkem pro lištu hromadné úpravy (FE-27).
+    // Na mobilu necháme pod posledním řádkem místo pro plovoucí lištu hromadné úpravy.
     <div className="flex flex-col gap-4 max-md:pb-24">
       {data.importBatch.skippedForeignRows > 0 && (
         <div className={PAGE_GUTTER_RIGHT}>

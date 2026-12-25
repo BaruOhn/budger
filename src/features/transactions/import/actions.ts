@@ -1,48 +1,37 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-
-import { ActionError, runAction } from "@/lib/action-result";
-import { roundMoneyAmount } from "@/lib/amount";
-
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 
-import { revalidatePath } from "next/cache";
-
-import { redirect } from "next/navigation";
-
+import { requireUsableCategories } from "@/features/categories/usable-categories";
+import { withSavingsGoalsBalanceCheck } from "@/features/savings/goal-movements";
+import { requireUsableTags } from "@/features/tags/usable-tags";
+import { ActionError, runAction } from "@/lib/action-result";
+import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
-
 import {
   APP_TIME_ZONE,
   dateOnlyToUtcDate,
   dateToDateOnlyInTimeZone,
 } from "@/lib/date-only";
-
 import { prisma } from "@/lib/prisma";
-
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
-
-import { requireUsableCategories } from "@/features/categories/usable-categories";
-
-import { requireUsableTags } from "@/features/tags/usable-tags";
-
-import { getParser } from "./parsers";
 
 import {
   IMPORT_CONFIRMED_QUERY_PARAM,
   IMPORT_CONFIRMED_QUERY_VALUE,
+  MAX_IMPORT_FILE_MB,
+  MAX_IMPORT_ROWS,
+  NOTE_MAX_LENGTH,
 } from "../constants";
-
-import { withSavingsGoalsBalanceCheck } from "@/features/savings/goal-movements";
-
-import {
-  isSavingsImportRow,
-  parseImportBankId,
-  parseImportDraftRows,
-  validateConfirmTransactionImportRows,
-} from "./validation";
-
+import { getParser } from "./parsers";
+import type {
+  ConfirmCategorizedImportRowInput,
+  ConfirmTransactionImportRowInput,
+  ImportDraftRowInput,
+} from "./types";
 import {
   suggestImportTags,
   suggestImportTarget,
@@ -51,32 +40,33 @@ import {
   buildImportTagHistory,
   buildImportTargetHistory,
 } from "./utils/category-history";
-
-import { decodeUploadedFile } from "./utils/decode-file";
-
-import { splitByCurrency } from "./utils/currency";
-
 import { buildImportConfirmationBatch } from "./utils/confirmation-batch";
-
-import type {
-  ConfirmCategorizedImportRowInput,
-  ConfirmTransactionImportRowInput,
-  ImportDraftRowInput,
-} from "./types";
-
-// Kolik posledních transakcí se projde při učení zařazení z historie.
-const IMPORT_HISTORY_LIMIT = 3000;
-
-const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
-
-// Rozpracovaný import starší než tento počet dní se při dalším nahrání zruší.
-const STALE_PENDING_IMPORT_DAYS = 30;
+import { splitByCurrency } from "./utils/currency";
+import { decodeUploadedFile } from "./utils/decode-file";
+import {
+  isSavingsImportRow,
+  parseImportBankId,
+  parseImportDraftRows,
+  validateConfirmTransactionImportRows,
+} from "./validation";
 
 /*
- * Zrušení importu: stav „cancelled“ a smazání jeho řádků.
- * Hlavička zůstává jako záznam, že výpis byl nahrán
- * (stejně jako u potvrzeného importu).
+ * Opakované platby (předplatné, nájem, převod na spořicí účet) jsou mezi
+ * posledními několika tisíci transakcí vždy, starší historie návrhy
+ * nezlepší.
  */
+const IMPORT_HISTORY_LIMIT = 3000;
+
+// Výchozí limit databázové transakce (5 s) velký výpis nestihne.
+const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
+
+// Opuštěný rozpracovaný import starší než tento počet dní při dalším nahrání zrušíme.
+const STALE_PENDING_IMPORT_DAYS = 30;
+
+const NOT_FOUND_MESSAGE = "Import nebyl nalezen.";
+const NOT_PENDING_MESSAGE = "Import už byl potvrzen nebo zrušen.";
+
+// Hlavičku necháme jako záznam, že výpis byl nahrán; řádky už k ničemu nejsou.
 async function cancelPendingImports(
   tx: Prisma.TransactionClient,
   walletId: string,
@@ -84,7 +74,6 @@ async function cancelPendingImports(
 ): Promise<number> {
   const { count } = await tx.transactionImport.updateMany({
     where: { ...where, walletId, status: "pending" },
-
     data: { status: "cancelled" },
   });
 
@@ -97,11 +86,7 @@ async function cancelPendingImports(
   return count;
 }
 
-/*
- * Cíle, do kterých import vkládá nebo ze kterých vybírá,
- * musí patřit do peněženky (cizí klíč by prošel i s cílem
- * jiné peněženky).
- */
+// Cizí klíč by prošel i s cílem jiné peněženky, proto peněženku ověřujeme.
 async function requireWalletSavingsGoals(
   tx: Prisma.TransactionClient,
   walletId: string,
@@ -124,47 +109,50 @@ async function requireWalletSavingsGoals(
 
 function revalidateImportViews(walletId: string): void {
   revalidatePath(`/${walletId}`);
-
   revalidatePath(`/${walletId}/transakce`);
-
-  // „layout“ obnoví i detaily cílů pod /sporeni (rozhodnutí 23).
+  // Obnovíme celý layout, aby se změnily i detaily cílů pod `/sporeni`.
   revalidatePath(`/${walletId}/sporeni`, "layout");
-
   revalidatePath(`/${walletId}/transakce/pravidelne`);
-
   revalidatePath(`/${walletId}/rozpocty`);
 }
 
+/**
+ * Nahraje výpis z banky jako rozpracovaný import a přesměruje na jeho
+ * kontrolu.
+ *
+ * Řádky v cizí měně neukládáme, jen jejich počet, aby je kontrola
+ * oznámila. Řádky s nulovou částkou vynecháme, nic nemění. Ke každému
+ * řádku navrhneme kategorii (nebo cíl spoření) a štítky podle toho, jak
+ * uživatel zařadil starší transakce se stejnou poznámkou.
+ *
+ * @throws {ActionError} když soubor chybí, je moc velký nebo nemá co
+ *   importovat.
+ */
 export async function createTransactionImport(
   walletId: string,
   formData: FormData,
 ) {
   return runAction(async () => {
-    // Autor rozpracovaného importu (NEW-8 S4).
     const { userId } = await requireWalletAccess(walletId);
-
     const bankId = parseImportBankId(formData.get("bankId"));
-
     const file = formData.get("file");
 
     if (!(file instanceof File)) {
       throw new ActionError("Soubor nebyl nahrán.");
     }
 
-    const text = await decodeUploadedFile(file);
+    if (file.size > MAX_IMPORT_FILE_MB * 1024 * 1024) {
+      throw new ActionError(
+        `Soubor je větší než ${MAX_IMPORT_FILE_MB} MB. Exportuj kratší období.`,
+      );
+    }
 
-    const parser = getParser(bankId);
-
-    const parsedRows = parser.parse(text);
+    const parsedRows = getParser(bankId).parse(await decodeUploadedFile(file));
 
     if (parsedRows.length === 0) {
       throw new ActionError("Soubor neobsahuje žádné transakce.");
     }
 
-    /*
-     * Řádky v cizí měně se nenahrávají; jejich počet a měny
-     * se uloží k importu, aby je kontrola importu oznámila.
-     */
     const {
       rows: czkRows,
       skippedCount,
@@ -173,15 +161,25 @@ export async function createTransactionImport(
 
     if (czkRows.length === 0) {
       throw new ActionError(
-        `Soubor obsahuje jen transakce v cizí měně (${skippedCurrencies.join(", ")}). Aplikace eviduje jen koruny, takže není co importovat.`,
+        `Soubor obsahuje transakce jen v cizí měně (${skippedCurrencies.join(", ")}) a ne v CZK. Vyber jiný soubor nebo exportuj z banky jen CZK.`,
       );
     }
 
-    /*
-     * Opuštěné rozpracované importy se uklízejí líně,
-     * při dalším nahrání (stejně jako pravidelné platby
-     * se generují až při otevření peněženky).
-     */
+    const importRows = czkRows.filter(
+      (row) => roundMoneyAmount(row.amount) !== 0,
+    );
+
+    if (importRows.length === 0) {
+      throw new ActionError("Soubor neobsahuje žádné transakce s částkou.");
+    }
+
+    if (importRows.length > MAX_IMPORT_ROWS) {
+      throw new ActionError(
+        `Soubor má víc než ${MAX_IMPORT_ROWS} transakcí. Exportuj kratší období.`,
+      );
+    }
+
+    // Opuštěné importy uklízíme líně, při dalším nahrání.
     const staleBefore = new Date(
       Date.now() - STALE_PENDING_IMPORT_DAYS * 24 * 60 * 60 * 1000,
     );
@@ -190,46 +188,39 @@ export async function createTransactionImport(
       cancelPendingImports(tx, walletId, { createdAt: { lt: staleBefore } }),
     );
 
-    const categories = await prisma.category.findMany({
-      where: { walletId, archivedAt: null },
-
-      select: { id: true, name: true, type: true },
-    });
-
-    const savingsGoals = await prisma.savingsGoal.findMany({
-      where: { walletId, deletedAt: null },
-      select: { id: true },
-    });
+    const [categories, savingsGoals, activeTags, pastTransactions] =
+      await Promise.all([
+        prisma.category.findMany({
+          where: { walletId, archivedAt: null },
+          select: { id: true, name: true, type: true },
+        }),
+        prisma.savingsGoal.findMany({
+          where: { walletId, deletedAt: null },
+          select: { id: true },
+        }),
+        prisma.tag.findMany({
+          where: { walletId, archivedAt: null },
+          select: { id: true },
+        }),
+        prisma.transaction.findMany({
+          where: { walletId, note: { not: null } },
+          orderBy: { date: "desc" },
+          take: IMPORT_HISTORY_LIMIT,
+          select: {
+            type: true,
+            note: true,
+            categoryId: true,
+            savingsGoalId: true,
+            date: true,
+            category: { select: { archivedAt: true } },
+            tags: { select: { id: true } },
+          },
+        }),
+      ]);
 
     const savingsGoalIds = savingsGoals.map((goal) => goal.id);
 
-    const activeTags = await prisma.tag.findMany({
-      where: { walletId, archivedAt: null },
-      select: { id: true },
-    });
-
-    /*
-     * Učení z historie: kategorie, cíle spoření a štítky, které uživatel
-     * dřív dal transakcím se stejnou poznámkou. Stačí posledních několik
-     * tisíc transakcí, opakované platby (předplatné, nájem, převod na
-     * spořicí účet) jsou mezi nimi vždy.
-     */
-    const pastTransactions = await prisma.transaction.findMany({
-      where: { walletId, note: { not: null } },
-      orderBy: { date: "desc" },
-      take: IMPORT_HISTORY_LIMIT,
-      select: {
-        type: true,
-        note: true,
-        categoryId: true,
-        savingsGoalId: true,
-        date: true,
-        category: { select: { archivedAt: true } },
-        tags: { select: { id: true } },
-      },
-    });
-
-    // Archivovaná kategorie se nenavrhuje, štítky platby ale ano.
+    // Archivovanou kategorii nenavrhujeme, štítky té platby ale ano.
     const targetHistory = buildImportTargetHistory(
       pastTransactions.filter(
         (transaction) => !transaction.category?.archivedAt,
@@ -245,7 +236,7 @@ export async function createTransactionImport(
       new Set(activeTags.map((tag) => tag.id)),
     );
 
-    const suggestRowDefaults = (row: (typeof czkRows)[number]) => {
+    const suggestRowDefaults = (row: (typeof importRows)[number]) => {
       const target = suggestImportTarget(
         row,
         categories,
@@ -259,35 +250,22 @@ export async function createTransactionImport(
     const importBatch = await prisma.transactionImport.create({
       data: {
         walletId,
-
         createdById: userId,
-
         bankId,
-
         fileName: file.name,
-
         skippedForeignRows: skippedCount,
-
         skippedCurrencies,
-
         rows: {
-          create: czkRows.map((row) => ({
+          create: importRows.map((row) => ({
             date: dateOnlyToUtcDate(row.date),
-
             // Výpis může obsahovat částku na víc desetinných míst.
             amount: roundMoneyAmount(row.amount),
-
             type: row.type,
-
-            note: row.note,
-
+            // Stejný limit jako u ručně zadané transakce.
+            note: row.note?.trim().slice(0, NOTE_MAX_LENGTH) || null,
             counterparty: row.counterparty,
-
             variableSymbol: row.variableSymbol,
-
             bankRawData: row.rawData ?? {},
-
-            // Návrh kategorie, nebo cíle spoření (vklad/výběr) a štítků.
             ...suggestRowDefaults(row),
           })),
         },
@@ -298,66 +276,48 @@ export async function createTransactionImport(
   });
 }
 
+/**
+ * Uloží zkontrolované řádky importu jako transakce, pravidelné platby
+ * a pohyby spoření a přesměruje na Transakce.
+ *
+ * Vše vkládáme hromadně v jedné databázové transakci, takže počet
+ * dotazů nezávisí na počtu řádků a při chybě neuložíme nic.
+ *
+ * @throws {ActionError} když import už není rozpracovaný nebo řádky
+ *   nejsou platné.
+ */
 export async function confirmTransactionImport(
   walletId: string,
   importId: string,
   rows: ConfirmTransactionImportRowInput[],
 ) {
   return runAction(async () => {
-    // Autor nového záznamu (NEW-8 S4).
     const { userId } = await requireWalletAccess(walletId);
-
-    /*
-     * Server nevěří klientskému payloadu,
-     * i když klient používá správné TS typy.
-     */
     const validatedRows = validateConfirmTransactionImportRows(rows);
-
     const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 
     await runTransactionWithRetry(
       async (tx) => {
         const importBatch = await tx.transactionImport.findFirst({
-          where: {
-            id: importId,
-
-            walletId,
-          },
-
-          select: {
-            id: true,
-
-            status: true,
-
-            rows: { select: { id: true } },
-          },
+          where: { id: importId, walletId },
+          select: { status: true, rows: { select: { id: true } } },
         });
 
         if (!importBatch) {
-          throw new ActionError("Import nebyl nalezen.");
+          throw new ActionError(NOT_FOUND_MESSAGE);
         }
 
         if (importBatch.status !== "pending") {
-          throw new ActionError("Import už byl potvrzen nebo zrušen.");
+          throw new ActionError(NOT_PENDING_MESSAGE);
         }
 
         /*
-         * Import označíme jako potvrzený
-         * ještě před tvorbou transakcí.
-         *
-         * Změna je součástí stejné databázové
-         * transakce. Při jakékoli další chybě
-         * se automaticky vrátí na pending.
+         * Import označíme jako potvrzený hned, aby ho souběžný požadavek
+         * nepotvrdil podruhé. Při jakékoli další chybě databázová transakce
+         * vrátí i tuto změnu.
          */
         const claimResult = await tx.transactionImport.updateMany({
-          where: {
-            id: importId,
-
-            walletId,
-
-            status: "pending",
-          },
-
+          where: { id: importId, walletId, status: "pending" },
           data: { status: "confirmed" },
         });
 
@@ -382,13 +342,13 @@ export async function confirmTransactionImport(
             !isSavingsImportRow(row),
         );
 
-        const savingsGoalIds = Array.from(
-          new Set(
+        const savingsGoalIds = [
+          ...new Set(
             validatedRows
               .filter(isSavingsImportRow)
               .map((row) => row.savingsGoalId),
           ),
-        );
+        ];
 
         await requireUsableCategories(
           tx,
@@ -398,18 +358,12 @@ export async function confirmTransactionImport(
             type: row.type,
           })),
         );
-
         await requireUsableTags(
           tx,
           walletId,
           categorizedRows.flatMap((row) => row.tagIds),
         );
 
-        /*
-         * Vše se vkládá hromadně, takže počet dotazů
-         * nezávisí na počtu řádků výpisu (dříve 2–4
-         * dotazy na řádek a riziko vypršení transakce).
-         */
         const batch = buildImportConfirmationBatch(validatedRows, {
           walletId,
           today,
@@ -417,9 +371,8 @@ export async function confirmTransactionImport(
         });
 
         /*
-         * Cíle spoření se zamknou, ověří (po zamčení je už nikdo
-         * nesmaže) a po vložení se zkontroluje, že výběry z importu
-         * nepřevýšily naspořenou částku žádného cíle.
+         * Cíle spoření zamkneme, aby je mezitím nikdo nesmazal, a po vložení
+         * ověříme, že výběry z importu nepřevýšily naspořenou částku.
          */
         await withSavingsGoalsBalanceCheck(
           tx,
@@ -442,7 +395,6 @@ export async function confirmTransactionImport(
         for (const [tagId, transactionIds] of batch.transactionIdsByTagId) {
           await tx.tag.update({
             where: { id: tagId },
-
             data: {
               transactions: { connect: transactionIds.map((id) => ({ id })) },
             },
@@ -464,7 +416,6 @@ export async function confirmTransactionImport(
           for (const [tagId, recurringIds] of batch.recurringIdsByTagId) {
             await tx.tag.update({
               where: { id: tagId },
-
               data: {
                 recurringTransactions: {
                   connect: recurringIds.map((id) => ({ id })),
@@ -474,21 +425,15 @@ export async function confirmTransactionImport(
           }
         }
 
-        /*
-         * Po potvrzení jsou řádky výpisu duplicitní
-         * s vytvořenými transakcemi. Hlavička importu
-         * zůstává jako záznam, že výpis byl nahrán.
-         * Smazány jsou i řádky vyřazené z importu.
-         */
+        // Řádky (i vyřazené) by teď jen zdvojovaly vytvořené transakce.
         await tx.transactionImportRow.deleteMany({ where: { importId } });
       },
-      // Pojistka pro velké výpisy (výchozí limit je 5 s).
       { timeout: IMPORT_CONFIRM_TIMEOUT_MS },
     );
 
     revalidateImportViews(walletId);
 
-    // Transakce podle parametru nabídnou počáteční zůstatek (WAL-1a).
+    // Transakce podle parametru nabídnou nastavení počátečního zůstatku.
     redirect(
       `/${walletId}/transakce?${IMPORT_CONFIRMED_QUERY_PARAM}=${IMPORT_CONFIRMED_QUERY_VALUE}`,
     );
@@ -496,14 +441,12 @@ export async function confirmTransactionImport(
 }
 
 /**
- * Uloží rozpracovanou kontrolu importu („Dokončit později“): úpravy
- * řádků (datum, částka, poznámka, kategorie, cíl, štítky, opakování)
- * a vyřazené řádky. Import zůstává rozpracovaný v seznamu na stránce
- * Import a po návratu se otevře s uloženými úpravami.
+ * Uloží rozpracovanou kontrolu importu (Dokončit později): úpravy řádků
+ * a vyřazené řádky. Po návratu se kontrola otevře s uloženými úpravami.
  *
- * Kategorie, štítky a cíle se uloží jen ty, které patří peněžence
- * (ostatní se zahodí). Úplnost a archivované kategorie se kontrolují
- * až při potvrzení importu.
+ * Kategorie, štítky a cíle uložíme jen ty, které patří peněžence,
+ * ostatní zahodíme. Úplnost a archivované kategorie kontrolujeme až
+ * při potvrzení importu.
  */
 export async function saveTransactionImportDraft(
   walletId: string,
@@ -513,7 +456,6 @@ export async function saveTransactionImportDraft(
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    // Klientská data se ověří znovu, TS typy na serveru nic nezaručí.
     const draftRows = parseImportDraftRows(rows);
 
     const [importBatch, categories, tags, goals] = await Promise.all([
@@ -530,11 +472,11 @@ export async function saveTransactionImportDraft(
     ]);
 
     if (!importBatch) {
-      throw new ActionError("Import nebyl nalezen.");
+      throw new ActionError(NOT_FOUND_MESSAGE);
     }
 
     if (importBatch.status !== "pending") {
-      throw new ActionError("Import už byl potvrzen nebo zrušen.");
+      throw new ActionError(NOT_PENDING_MESSAGE);
     }
 
     const rowIds = new Set(importBatch.rows.map((row) => row.id));
@@ -551,9 +493,8 @@ export async function saveTransactionImportDraft(
             : null;
 
         /*
-         * updateMany s podmínkou na stav importu: když ho mezitím
-         * potvrdí nebo zruší jiné okno, řádky se tiše nezmění
-         * (update by spadl na smazaném řádku).
+         * Když import mezitím potvrdí nebo zruší jiné okno, podmínka na stav
+         * řádky tiše nezmění (`update` by na smazaném řádku spadl).
          */
         return prisma.transactionImportRow.updateMany({
           where: { id: row.id, importId, import: { status: "pending" } },
@@ -579,16 +520,13 @@ export async function saveTransactionImportDraft(
         });
       });
 
-    // Všechny úpravy najednou: buď se uloží celé, nebo vůbec.
+    // Uložíme buď všechny úpravy, nebo žádnou.
     await prisma.$transaction(updates);
 
     revalidatePath(`/${walletId}/transakce/import`, "layout");
   });
 }
 
-/**
- * Zruší rozpracovaný import (uživatel ho nechce dokončit).
- */
 export async function cancelTransactionImport(
   walletId: string,
   importId: string,
@@ -601,7 +539,7 @@ export async function cancelTransactionImport(
     );
 
     if (cancelled === 0) {
-      throw new ActionError("Import už byl potvrzen nebo zrušen.");
+      throw new ActionError(NOT_PENDING_MESSAGE);
     }
 
     revalidatePath(`/${walletId}/transakce/import`);

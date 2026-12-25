@@ -19,7 +19,6 @@ import { toSavingsGoalPickerValue } from "../utils/import-review";
 interface CategoryPickerProps {
   value: string;
   categories: ImportReviewCategoryOption[];
-  // Cíle spoření nabízené pod kategoriemi (vklad / výběr podle směru).
   savingsGoals: ImportReviewSavingsGoalOption[];
   direction: TransactionType;
   missing: boolean;
@@ -30,18 +29,17 @@ interface CategoryPickerProps {
   placeholder?: string;
 
   /*
-   * Hlavní prvek řádku importu (FE-27): větší písmo a ikona, výška 32 px jako ostatní prvky řádku s podkladem.
+   * Kategorie je hlavní prvek řádku importu, proto větší písmo a ikona.
    * Lišta hromadné úpravy používá menší výchozí velikost.
    */
   prominent?: boolean;
 }
 
 /**
- * Kategorie nebo cíl spoření v řádku kontroly importu (MOD1c2): kompaktní
- * tlačítko v řádku, po kliknutí nabídka se stejným seznamem kategorií
- * jako v oknech a pod ním skupina „Spoření“ (vklad do / výběr z cíle).
+ * Vykreslí výběr kategorie nebo cíle spoření v řádku kontroly importu:
+ * kompaktní tlačítko s nabídkou kategorií a pod nimi cílů spoření.
  */
-export function CategoryPicker({
+export default function CategoryPicker({
   value,
   categories,
   savingsGoals,
@@ -76,7 +74,6 @@ export function CategoryPicker({
     <InlinePicker
       label="Kategorie nebo cíl spoření"
       renderTrigger={(triggerProps) => (
-        // Tlačítko v řádku – vzhled zůstává kompaktní jako dřív.
         <button
           {...triggerProps}
           type="button"
@@ -95,11 +92,6 @@ export function CategoryPicker({
             "transition-[background-color,border-color]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
-            /*
-             * Chybějící kategorie: pole o stupeň sytější než teplý podklad
-             * řádku, aby s ním nesplývalo. Jinak stejný šedý podklad jako
-             * tlačítko Štítek vedle (19. 12. 2026); barvu nese ikona.
-             */
             missing
               ? "bg-attention-field text-attention-strong hover:bg-attention-field-hover"
               : "bg-surface-subtle text-foreground hover:bg-surface-hover",
@@ -173,7 +165,7 @@ export function CategoryPicker({
               </section>
             )}
 
-            {/* Dřív volba „Bez kategorie“ v seznamu. */}
+            {/* Zrušení výběru je akce, ne volba, proto stojí pod seznamem. */}
             {value && (
               <button
                 type="button"

@@ -18,8 +18,8 @@ import type {
   ReviewTypeFilter,
   TransactionType,
 } from "../types";
-import { CategoryPicker } from "./CategoryPicker";
-import { SelectAllRows } from "./SelectAllRows";
+import CategoryPicker from "./CategoryPicker";
+import SelectAllRows from "./SelectAllRows";
 
 interface ImportReviewToolbarProps {
   fileName: string;
@@ -78,33 +78,18 @@ function SelectAll({
 }
 
 /**
- * Panel kontroly importu (FE-27).
- *
- * Rozložení řídí šířka samotného panelu (container query `toolbar`),
- * ne okna – sidebar i plovoucí lišta mají jinou šířku. Pro každou šířku
- * je pevně dané, kde co je (oblasti mřížky), takže se prvky nezalamují
- * nahodile a nezůstávají osamocené.
- *
- * 1. řádek – celý import: soubor se souhrnem, Zrušit import a dokončení.
- *    Pod 42 rem jsou dokončovací tlačítka na vlastním řádku napůl.
- * 2. řádek – seznam: „Vybrat vše“ | typ a stav ... hledání.
- *    Při výběru řádků ho nahradí hromadné úpravy (také s „Vybrat vše“).
+ * Vykreslí panel kontroly importu: souhrn, filtry, hromadné úpravy
+ * a tlačítka pro dokončení.
  *
  * Od `md` panel zůstává nahoře při posouvání; na mobilu se posouvá
  * s obsahem a hromadné úpravy jsou v plovoucí liště nad navigací.
  */
-export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
+export default function ImportReviewToolbar(props: ImportReviewToolbarProps) {
   const { fileName, summary, isPending, selectedCount, onCancel } = props;
 
   return (
     <>
       <section
-        /*
-         * Vedlejší tlačítka v panelu mají podklad panelu, ne stránky.
-         * Připnutí počítá prohlížeč od obsahu `main` (bez jeho horního
-         * odsazení 32 px, jako u `PageHeader`) – `-top-6` přilepí panel
-         * 8 px od horního okraje obrazovky (s `top-2` to bylo 40 px).
-         */
         className="
           @container/toolbar
           [--button-secondary-bg:var(--surface)]
@@ -116,10 +101,6 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
           md:sticky md:-top-6 md:shadow-floating
         "
       >
-        {/*
-         * Úzký panel: soubor | Zrušit import, pod tím obě tlačítka
-         * dokončení napůl. Od 42 rem vše v jednom řádku.
-         */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 @2xl/toolbar:grid-cols-[minmax(0,1fr)_auto_auto]">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary">
@@ -127,7 +108,7 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
             </div>
 
             <div className="min-w-0">
-              {/* Název souboru není nadpis – h1 je nadpis stránky (PageHeader). */}
+              {/* Název souboru není nadpis, `h1` je v `PageHeader`. */}
               <p
                 className={cn(
                   TEXT.strong,
@@ -203,11 +184,6 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
         )}
       </section>
 
-      {/*
-       * Hromadná úprava na mobilu: plovoucí lišta nad spodní navigací
-       * (stejná výška jako plovoucí „+“ na ostatních stránkách), jen
-       * když jsou vybrané řádky.
-       */}
       {selectedCount > 0 && (
         <div
           className="
@@ -225,7 +201,6 @@ export function ImportReviewToolbar(props: ImportReviewToolbarProps) {
   );
 }
 
-// Dokončit později a Dokončit import. Na úzkém panelu rovným dílem.
 function ImportActions({
   isPending,
   disableConfirm,
@@ -234,10 +209,6 @@ function ImportActions({
 }: ImportReviewToolbarProps) {
   return (
     <>
-      {/*
-       * Kontrolu jde přerušit: úpravy se uloží a import čeká
-       * v Rozpracovaných importech na stránce Nahrát soubor transakcí.
-       */}
       <Button
         variant="secondary"
         onClick={onSaveForLater}
@@ -281,12 +252,6 @@ function FiltersBar(props: ImportReviewToolbarProps) {
       : []),
   ];
 
-  /*
-   * Šířka, od které se vše vejde do jednoho řádku: výběr 120 px, typ
-   * 240, stav 200 (s „Možnými duplicitami“ 330), hledání nejméně 144
-   * a mezery. Bez duplicit stačí 48 rem, s nimi 56 rem. Třídy musí být
-   * v kódu celé (Tailwind je hledá v textu), proto dvě sady.
-   */
   const wide =
     summary.possibleDuplicates > 0
       ? {
@@ -309,27 +274,13 @@ function FiltersBar(props: ImportReviewToolbarProps) {
         };
 
   return (
-    /*
-     * Dvě rozložení podle šířky panelu, nic se nezalamuje nahodile:
-     *
-     * - vše se vejde:  ☐ Vybrat vše | typ  stav ............ hledání
-     *   (řádek se nezalamuje, při nedostatku místa se zúží hledání)
-     * - jinak:         typ  stav           ← filtry (na mobilu typ
-     *                  ☐ Vybrat vše [hledání]   a stav pod sebou)
-     *
-     * Hledání je vždy ve dvojici s „Vybrat vše“ (obal `pair`), takže
-     * nikdy nezůstane samo na řádku. Svislé mezery jsou všude 8 px,
-     * všechny prvky mají výšku 36 px.
-     */
     <div className={cn("flex flex-col gap-2", wide.bar)}>
-      {/* Filtry: typ a stav. */}
       <div
         className={cn(
           "flex min-w-0 flex-wrap items-center gap-2",
           wide.filters,
         )}
       >
-        {/* Typ řádku – vždy jedna volba, jen tak široký jako jeho volby. */}
         <SegmentedControl
           size="sm"
           ariaLabel="Typ transakcí"
@@ -339,7 +290,6 @@ function FiltersBar(props: ImportReviewToolbarProps) {
           className="max-w-full shrink-0 overflow-x-auto"
         />
 
-        {/* Stav – zapíná se k libovolnému typu. */}
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <FilterChip
             label="Bez kategorie"
@@ -349,7 +299,6 @@ function FiltersBar(props: ImportReviewToolbarProps) {
             tone={summary.missingCategories > 0 ? "warning" : "default"}
           />
 
-          {/* Jen když výpis nějaké možné duplicity má. */}
           {summary.possibleDuplicates > 0 && (
             <FilterChip
               label="Možné duplicity"
@@ -369,26 +318,9 @@ function FiltersBar(props: ImportReviewToolbarProps) {
         </div>
       </div>
 
-      {/*
-       * Samostatné „Zrušit filtry“ tu není: objevovalo se uprostřed
-       * panelu a posouvalo ostatní prvky. Každý filtr jde vypnout sám –
-       * typ volbou „Vše“, stav dalším klepnutím na čip, hledání křížkem
-       * v poli. Při prázdném výsledku nabízí reset prázdný stav seznamu.
-       */}
-
-      {/*
-       * Dvojice „Vybrat vše“ a hledání – v úzkém panelu společný řádek
-       * pod filtry (zarovnaný vlevo jako filtry), v širokém se obal
-       * „rozpustí“ (`contents`): výběr jde na začátek, hledání na konec.
-       */}
       <div className={cn("flex min-w-0 items-center gap-3", wide.pair)}>
         <SelectAll {...props} className={wide.select} />
 
-        {/*
-         * Hledání nejvýš 16 rem (roztažené bylo zbytečně velké).
-         * Prohledává název, kategorii nebo cíl spoření a částku –
-         * samostatný filtr kategorie proto není potřeba.
-         */}
         <SearchField
           value={search}
           onChange={onSearchChange}
@@ -422,28 +354,17 @@ function SelectionBar(props: ImportReviewToolbarProps) {
         : pluralize(selectedCount, "transakce", "transakce", "transakcí");
 
   return (
-    /*
-     * Úzká lišta (mobil): počet s „Vybrat vše“ ... Zrušit výběr, pod tím
-     * kategorie a vyřazení přes celou šířku. Od 36 rem v jednom řádku:
-     * výběr | kategorie, vyřazení ... Zrušit výběr.
-     */
     <div
       role="region"
       aria-label="Hromadná úprava vybraných transakcí"
       className="flex flex-wrap items-center gap-2"
     >
-      {/*
-       * Počet vybraných je zároveň „Vybrat vše“ – zaškrtávátko je na
-       * stejném místě jako v řádku filtrů, takže výběr jde rozšířit
-       * i při posouvání (na mobilu je lišta plovoucí).
-       */}
       <SelectAll
         {...props}
         label={`Vybráno ${selectedCount} ${selectedLabel}`}
         className="text-primary hover:text-primary @xl/toolbar:border-r @xl/toolbar:border-border/40 @xl/toolbar:pr-3"
       />
 
-      {/* Zrušení výběru vpravo – na mobilu v řádku s počtem. */}
       <button
         type="button"
         onClick={onClearSelection}
@@ -457,7 +378,6 @@ function SelectionBar(props: ImportReviewToolbarProps) {
       </button>
 
       {selectedType ? (
-        // Stejná nabídka jako u řádku (kategorie a cíle spoření).
         <div className="w-full @xl/toolbar:w-64">
           <CategoryPicker
             value=""
@@ -476,7 +396,7 @@ function SelectionBar(props: ImportReviewToolbarProps) {
         </div>
       ) : (
         /*
-         * Kategorie patří buď výdajům, nebo příjmům. Místo pouhého
+         * Kategorie patří buď výdajům, nebo příjmům. Místo
          * varování nabídne zúžit výběr na jeden typ jedním klikem.
          */
         <span

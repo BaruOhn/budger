@@ -8,8 +8,10 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 /**
- * Plocha pro nahrání CSV výpisu. Dokud není vybraná banka, je vypnutá
- * a vysvětlí proč – podle banky se pozná, jak soubor přečíst.
+ * Vykreslí plochu pro nahrání CSV výpisu.
+ *
+ * Dokud není vybraná banka, je vypnutá a vysvětlí proč: podle banky
+ * poznáme, jak soubor přečíst.
  */
 export default function FileDropzone({
   bankName,
@@ -128,7 +130,6 @@ export default function FileDropzone({
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
-
                   onFileChange(null);
                 }}
                 className={cn(

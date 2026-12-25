@@ -51,7 +51,10 @@ export default function CategoryRow({
         </button>
 
         <p
-          className={cn(TEXT.text, "mt-0.5 wrap-break-word text-foreground-muted")}
+          className={cn(
+            TEXT.text,
+            "mt-0.5 wrap-break-word text-foreground-muted",
+          )}
         >
           {describeCategoryUsage(category.usage)}
         </p>

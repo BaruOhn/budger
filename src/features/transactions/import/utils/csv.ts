@@ -1,6 +1,17 @@
-import { ActionError } from "@/lib/action-result";
 import Papa from "papaparse";
 
+import { ActionError } from "@/lib/action-result";
+import { normalizeSearchText } from "@/lib/search-text";
+
+import type { DateOnlyString } from "../types";
+
+/**
+ * Rozdělí CSV na řádky s hodnotami podle záhlaví.
+ *
+ * Oddělovač hádáme, protože banky používají středník, čárku i tabulátor.
+ *
+ * @throws {ActionError} když soubor nejde zpracovat jako CSV.
+ */
 export function parseCsvToObjects(input: string): Record<string, string>[] {
   const normalizedInput = input
     .replace(/^\uFEFF/, "")
@@ -25,8 +36,7 @@ export function parseCsvToObjects(input: string): Record<string, string>[] {
 
   /*
    * Některé banky (např. George od České spořitelny) ukončují řádky
-   * s daty čárkou navíc, záhlaví ale ne. Papa Parse pak hlásí „Too
-   * many fields“, i když je navíc jen prázdný sloupec – ten se ignoruje.
+   * s daty čárkou navíc, záhlaví ale ne.
    */
   const blockingError = result.errors.find(
     (error) =>
@@ -40,11 +50,10 @@ export function parseCsvToObjects(input: string): Record<string, string>[] {
 
   return result.data
     .map((row) => {
-      // Prázdné sloupce navíc se neukládají ani do původních dat řádku.
+      // Prázdné sloupce navíc neukládáme ani do původních dat řádku.
       const cleanRow = { ...row };
 
       delete cleanRow[PARSED_EXTRA_KEY];
-
       return cleanRow;
     })
     .filter((row) => Object.values(row).some((value) => value.trim() !== ""));
@@ -64,7 +73,7 @@ function hasOnlyEmptyExtraFields(
 }
 
 function describeCsvError(error: Papa.ParseError): string {
-  // error.row je pořadí řádku s daty od nuly; v souboru je před ním záhlaví.
+  // `error.row` je pořadí řádku s daty od nuly, v souboru je před ním záhlaví.
   const line = error.row === undefined ? "" : `Řádek ${error.row + 2} `;
 
   switch (error.code) {
@@ -83,6 +92,45 @@ function describeCsvError(error: Papa.ParseError): string {
   }
 }
 
+// Záhlaví porovnáváme bez diakritiky, mezer, podtržítek a velikosti písmen.
+function normalizeHeaderKey(value: string): string {
+  return normalizeSearchText(value.replace(/^\uFEFF/, "").trim()).replace(
+    /[\s_-]+/g,
+    "",
+  );
+}
+
+/**
+ * Vrátí první neprázdnou hodnotu ze sloupců v pořadí `keys`.
+ *
+ * Rozhoduje pořadí v `keys`, ne pořadí sloupců v souboru, aby šlo určit,
+ * který sloupec má přednost (např. datum provedení před zaúčtováním).
+ */
+export function getRowValue(
+  row: Record<string, string>,
+  ...keys: string[]
+): string {
+  const valuesByKey = new Map<string, string>();
+
+  for (const [header, value] of Object.entries(row)) {
+    const key = normalizeHeaderKey(header);
+
+    if (!valuesByKey.has(key) && value != null && value.trim() !== "") {
+      valuesByKey.set(key, value.trim());
+    }
+  }
+
+  for (const key of keys) {
+    const value = valuesByKey.get(normalizeHeaderKey(key));
+
+    if (value) {
+      return value;
+    }
+  }
+
+  return "";
+}
+
 export function firstNonEmpty(
   ...values: Array<string | undefined | null>
 ): string {
@@ -91,22 +139,37 @@ export function firstNonEmpty(
   );
 }
 
+/**
+ * Převede částku z výpisu na číslo se znaménkem.
+ *
+ * Banky zapisují částky různě. Desetinná je ta z čárky a tečky,
+ * která je poslední; víc teček bez čárky jsou oddělovače tisíců.
+ *
+ * @throws {ActionError} když hodnota není částka.
+ */
 export function parseCzechAmount(value: string): number {
-  const normalized = value
-    .replace(/\s/g, "")
-    .replace("Kč", "")
-    .replace(",", ".");
+  let normalized = value
+    .replace(/[\s']/g, "")
+    .replace(/[\u2212\u2013]/g, "-")
+    .replace(/^(Kč|CZK)|(Kč|CZK)$/gi, "");
 
-  const amount = Number(normalized);
+  const lastComma = normalized.lastIndexOf(",");
+  const lastDot = normalized.lastIndexOf(".");
 
-  if (Number.isNaN(amount)) {
+  if (lastComma > lastDot) {
+    normalized = normalized.replace(/\./g, "").replace(",", ".");
+  } else if (lastComma !== -1) {
+    normalized = normalized.replace(/,/g, "");
+  } else if (normalized.indexOf(".") !== lastDot) {
+    normalized = normalized.replace(/\./g, "");
+  }
+
+  if (!/^[+-]?\d+(\.\d+)?$/.test(normalized)) {
     throw new ActionError(`Neplatná částka: ${value}`);
   }
 
-  return amount;
+  return Number(normalized);
 }
-
-import type { DateOnlyString } from "../types";
 
 export function parseCzechDate(rawValue: string): DateOnlyString {
   const value = rawValue.trim();

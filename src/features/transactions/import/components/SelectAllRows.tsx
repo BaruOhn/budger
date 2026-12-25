@@ -14,12 +14,10 @@ interface SelectAllRowsProps {
 }
 
 /**
- * „Vybrat vše“ v panelu kontroly importu – v řádku filtrů i v liště
- * hromadné úpravy (ta je na mobilu plovoucí), takže je po ruce i při
- * posouvání seznamu. Při částečném výběru je zaškrtávátko „napůl“
- * a klik vybere všechny zobrazené řádky (FE-27).
+ * Vykreslí zaškrtávátko „Vybrat vše“ pro panel kontroly importu: v řádku
+ * filtrů i v liště hromadné úpravy (na mobilu plovoucí).
  */
-export function SelectAllRows({
+export default function SelectAllRows({
   selectableCount,
   allSelected,
   someSelected,

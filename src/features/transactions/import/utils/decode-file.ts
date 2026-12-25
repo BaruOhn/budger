@@ -2,8 +2,8 @@ import { ActionError } from "@/lib/action-result";
 
 /*
  * Import podporuje jen CSV (všechny podporované banky ho umí exportovat).
- * Binární formáty se rozpoznají podle prvních bajtů souboru
- * a uživatel dostane srozumitelnou chybu místo nesmyslných řádků.
+ * Binární formáty rozpoznáme podle prvních bajtů souboru, aby uživatel
+ * dostal srozumitelnou chybu místo nesmyslných řádků.
  */
 const UNSUPPORTED_FILE_SIGNATURES = [
   // XLSX (a jiné soubory MS Office) jsou ZIP archivy, začínají na „PK“.
@@ -14,7 +14,6 @@ const UNSUPPORTED_FILE_SIGNATURES = [
 
 export async function decodeUploadedFile(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
-
   const unsupportedFormat = detectUnsupportedFormat(new Uint8Array(buffer));
 
   if (unsupportedFormat) {
@@ -23,15 +22,11 @@ export async function decodeUploadedFile(file: File): Promise<string> {
     );
   }
 
-  /*
-   * George (Česká spořitelna) exportuje CSV v UTF-16 – každý znak
-   * má dva bajty. Přečtený jako UTF-8 by měl mezi znaky nulové
-   * bajty a parser by nesouhlasil s počtem sloupců.
-   */
+  // George (Česká spořitelna) exportuje CSV v UTF-16.
   const utf16Encoding = detectUtf16Encoding(new Uint8Array(buffer));
 
   if (utf16Encoding) {
-    // TextDecoder značku pořadí bajtů (BOM) sám odstraní.
+    // `TextDecoder` značku pořadí bajtů sám odstraní, ručně ji neřešíme.
     return new TextDecoder(utf16Encoding).decode(buffer);
   }
 
@@ -48,34 +43,27 @@ export async function decodeUploadedFile(file: File): Promise<string> {
 function detectUtf16Encoding(
   bytes: Uint8Array,
 ): "utf-16le" | "utf-16be" | null {
-  // Značka pořadí bajtů (BOM) na začátku souboru.
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
-
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be";
 
   /*
-   * Bez BOM: znaky ASCII (uvozovky, čárky, číslice) mají v UTF-16
-   * jeden z dvojice bajtů nulový – v LE druhý, v BE první.
-   * V textovém CSV v UTF-8 nebo Windows-1250 nulové bajty nejsou.
+   * Bez BOM poznáme UTF-16 podle nulových bajtů: znaky ASCII (uvozovky,
+   * čárky, číslice) mají jeden z dvojice bajtů nulový, v UTF-8 ani
+   * ve Windows-1250 nulové bajty nejsou.
    */
   const sample = bytes.subarray(0, 512);
-
   let zerosAtEven = 0;
   let zerosAtOdd = 0;
 
   sample.forEach((byte, index) => {
     if (byte !== 0) return;
-
     if (index % 2 === 0) zerosAtEven += 1;
     else zerosAtOdd += 1;
   });
 
   const pairs = sample.length / 2;
-
   if (pairs > 0 && zerosAtOdd / pairs > 0.3) return "utf-16le";
-
   if (pairs > 0 && zerosAtEven / pairs > 0.3) return "utf-16be";
-
   return null;
 }
 

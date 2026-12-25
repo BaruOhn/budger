@@ -16,10 +16,9 @@ interface RepeatPickerProps {
 }
 
 /**
- * Opakování v řádku kontroly importu: tlačítko s nabídkou voleb ve stylu
- * aplikace (`OptionList`) místo nativního `<select>`.
+ * Vykreslí výběr opakování v řádku kontroly importu.
  */
-export function RepeatPicker({
+export default function RepeatPicker({
   value,
   repeats,
   disabled,
@@ -46,8 +45,8 @@ export function RepeatPicker({
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-60",
             /*
-             * Vedlejší údaj bez podkladu (FE-27). Výchozí stav je
-             * tlumený, barvu má jen nastavené opakování.
+             * Vedlejší údaj je bez podkladu, aby nepřebíjel kategorii.
+             * Barvu má jen nastavené opakování.
              */
             "hover:bg-surface-hover",
             isWithoutRepeat
@@ -57,9 +56,8 @@ export function RepeatPicker({
         >
           <Repeat size={12} aria-hidden="true" />
           {/*
-           * „Neopakovat“ je výchozí stav – na úzkém řádku stačí ikona se
-           * šipkou (popis je v `title`), aby se datum a opakování vešly
-           * vedle sebe. Nastavené opakování je vidět vždy.
+           * „Neopakovat“ je výchozí stav, na úzkém řádku jen ikona se
+           * šipkou. Nastavené opakování zobrazíme vždy.
            */}
           <span className={cn(isWithoutRepeat && "hidden @lg/main:inline")}>
             {selectedLabel}

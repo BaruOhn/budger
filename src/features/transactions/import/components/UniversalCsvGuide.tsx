@@ -28,12 +28,11 @@ export default function UniversalCsvGuide() {
         </p>
       </div>
 
-      {/* Column documentation */}
       <div className="mt-5 overflow-x-auto rounded-t-surface">
         <table className={cn(TEXT.text, "min-w-180 w-full text-left")}>
           {/*
-           * Záhlaví na šedém podkladu jako ostatní plochy v kartách – tlumený
-           * text na fialové byl nečitelný (hlavně ve světlém motivu).
+           * Záhlaví má šedý podklad jako ostatní plochy v kartách, tlumený
+           * text na fialové by byl nečitelný (hlavně ve světlém motivu).
            */}
           <thead className="bg-surface-subtle text-foreground">
             <tr>
@@ -80,7 +79,6 @@ export default function UniversalCsvGuide() {
         </table>
       </div>
 
-      {/* Example */}
       <div className="mt-5 space-y-2">
         <p className={cn(TEXT.strong, "text-foreground")}>Příklad souboru</p>
 

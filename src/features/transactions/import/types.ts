@@ -1,20 +1,17 @@
-import type { RecordAuthor } from "@/lib/record-author";
 import type { Prisma } from "@prisma/client";
 
-import type { DateOnlyString } from "@/lib/date-only";
-
-import type { ImportBankId } from "../constants";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-
-export type { DateOnlyString } from "@/lib/date-only";
-
+import type { DateOnlyString } from "@/lib/date-only";
+import type { RecordAuthor } from "@/lib/record-author";
 import type {
   SavingsMovementType,
   TransactionType,
 } from "@/lib/transaction-type";
 
-// Typ je společný pro celou aplikaci, tady se jen znovu exportuje.
-export type { TransactionType };
+import type { ImportBankId } from "../constants";
+
+// Typy jsou společné pro celou aplikaci, modul je jen znovu exportuje.
+export type { DateOnlyString, TransactionType };
 
 export type TransactionImportStatus = "pending" | "confirmed" | "cancelled";
 
@@ -27,27 +24,22 @@ export interface ParsedImportTransaction {
   note?: string;
   counterparty?: string;
   variableSymbol?: string;
-  // Měna účtu podle výpisu; bez sloupce s měnou chybí (bere se CZK).
+  // Měna účtu podle výpisu; bez sloupce s měnou chybí a počítáme s CZK.
   currency?: string;
   rawData?: Prisma.InputJsonObject;
 }
 
 export interface BankParser {
   bankId: ImportBankId;
-
   parse: (input: string) => ParsedImportTransaction[];
 }
 
 /*
- * Filtry kontroly importu jdou kombinovat: typ řádku a stav jsou dva
- * nezávislé výběry (např. výdaje + bez kategorie).
+ * Typ řádku a stav jsou dva nezávislé filtry, které jdou kombinovat
+ * (výdaje bez kategorie). Stavy se navzájem vylučují.
  */
 export type ReviewTypeFilter = "all" | "expense" | "income" | "savings";
 
-/*
- * Stav: jen řádky bez kategorie, jen možné duplicity, nebo jen
- * vyřazené (navzájem se vylučují).
- */
 export type ReviewStatusFilter =
   "all" | "missing-category" | "possible-duplicate" | "excluded";
 
@@ -55,12 +47,11 @@ export interface ImportReviewCategoryOption {
   value: string;
   label: string;
   type: TransactionType;
-  // Vzhled pro seznam stejný jako v oknech (MOD1c2).
+  // Seznam v nabídce importu vypadá stejně jako v oknech.
   icon: CategoryIconId;
   color: string;
 }
 
-// Cíl spoření, do kterého jde řádek zařadit jako vklad nebo výběr.
 export interface ImportReviewSavingsGoalOption {
   value: string;
   label: string;
@@ -107,7 +98,7 @@ export interface PendingTransactionImport {
   createdAt: string;
   rowCount: number;
 
-  // Kdo import nahrál – jen ve sdílené peněžence (NEW-8 S4).
+  // Kdo import nahrál, jen ve sdílené peněžence.
   author: RecordAuthor | null;
 }
 
@@ -126,11 +117,8 @@ export interface ImportReviewData {
 
   options: {
     categories: ImportReviewCategoryOption[];
-
     savingsGoals: ImportReviewSavingsGoalOption[];
-
     tags: ImportReviewTagOption[];
-
     repeats: ImportReviewRepeatOption[];
   };
 }
@@ -158,7 +146,6 @@ interface ConfirmImportRowBase {
   note?: string;
 }
 
-// Příjem nebo výdaj s kategorií (případně se štítky a opakováním).
 export interface ConfirmCategorizedImportRowInput extends ConfirmImportRowBase {
   type: TransactionType;
   categoryId: string;
@@ -175,16 +162,10 @@ export interface ConfirmSavingsImportRowInput extends ConfirmImportRowBase {
   savingsGoalId: string;
 }
 
-/**
- * Payload odeslaný z kontrolní stránky
- * do serverové action.
- *
- * Server musí všechny hodnoty znovu ověřit.
- */
 /*
  * Rozpracovaný stav řádku při „Dokončit později“. Na rozdíl od
  * potvrzení nemusí být úplný (chybějící kategorie, prázdná částka),
- * nevyplněné nebo neplatné hodnoty se jen neuloží.
+ * nevyplněné nebo neplatné hodnoty jen neuložíme.
  */
 export interface ImportDraftRowInput {
   id: string;
@@ -199,6 +180,7 @@ export interface ImportDraftRowInput {
   excluded: boolean;
 }
 
+// Řádek odeslaný z kontroly importu; server ho přesto znovu ověří.
 export type ConfirmTransactionImportRowInput =
   ConfirmCategorizedImportRowInput | ConfirmSavingsImportRowInput;
 

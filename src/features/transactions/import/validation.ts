@@ -1,13 +1,21 @@
+/*
+ * Soubor neimportuje nic serverového: stejná pravidla ověří kontrola
+ * importu v prohlížeči před odesláním i server po něm.
+ */
+import { ActionError } from "@/lib/action-result";
+import { isMoneyAmount } from "@/lib/amount";
+import { isDateOnlyString } from "@/lib/date-only";
 import {
   isSavingsMovementType,
   parseTransactionKind,
 } from "@/lib/transaction-type";
-import { ActionError } from "@/lib/action-result";
-import { isMoneyAmount } from "@/lib/amount";
-import { isDateOnlyString } from "@/lib/date-only";
 
-import type { ImportBankId } from "../constants";
-
+import {
+  MAX_IMPORT_ROWS,
+  NOTE_MAX_LENGTH,
+  SUPPORTED_IMPORT_BANKS,
+  type ImportBankId,
+} from "../constants";
 import type {
   ConfirmSavingsImportRowInput,
   ConfirmTransactionImportRowInput,
@@ -15,6 +23,18 @@ import type {
   RepeatValue,
   TransactionImportStatus,
 } from "./types";
+
+export const REPEAT_OPTIONS: readonly { value: RepeatValue; label: string }[] =
+  [
+    { value: "none", label: "Neopakovat" },
+    { value: "weekly", label: "Každý týden" },
+    { value: "monthly", label: "Každý měsíc" },
+    { value: "yearly", label: "Každý rok" },
+  ];
+
+export function isRepeatValue(value: unknown): value is RepeatValue {
+  return REPEAT_OPTIONS.some((option) => option.value === value);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -35,25 +55,17 @@ function parseRequiredString(
 }
 
 export function parseImportBankId(value: unknown): ImportBankId {
-  if (
-    value === "airbank" ||
-    value === "csas" ||
-    value === "csob" ||
-    value === "universal"
-  ) {
-    return value;
+  const bank = SUPPORTED_IMPORT_BANKS.find((item) => item.id === value);
+
+  if (bank) {
+    return bank.id;
   }
 
   throw new ActionError(`Neplatný identifikátor banky: ${String(value)}.`);
 }
 
 export function parseRepeatValue(value: unknown): RepeatValue {
-  if (
-    value === "none" ||
-    value === "weekly" ||
-    value === "monthly" ||
-    value === "yearly"
-  ) {
+  if (isRepeatValue(value)) {
     return value;
   }
 
@@ -72,18 +84,29 @@ export function parseTransactionImportStatus(
   throw new ActionError(`Neplatný stav importu: ${String(value)}.`);
 }
 
-// Řádek importu, který se uloží jako vklad do cíle nebo výběr z cíle.
 export function isSavingsImportRow(
   row: ConfirmTransactionImportRowInput,
 ): row is ConfirmSavingsImportRowInput {
   return isSavingsMovementType(row.type);
 }
 
+/**
+ * Ověří řádky potvrzovaného importu. Na rozdíl od rozpracovaného importu
+ * musí být každý řádek úplný.
+ *
+ * @throws {ActionError} s číslem řádku, když některá hodnota není platná.
+ */
 export function validateConfirmTransactionImportRows(
   value: unknown,
 ): ConfirmTransactionImportRowInput[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new ActionError("Import musí obsahovat alespoň jednu transakci.");
+  }
+
+  if (value.length > MAX_IMPORT_ROWS) {
+    throw new ActionError(
+      `Najednou jde uložit nejvýš ${MAX_IMPORT_ROWS} transakcí.`,
+    );
   }
 
   const seenRowIds = new Set<string>();
@@ -126,22 +149,22 @@ export function validateConfirmTransactionImportRows(
     const normalizedNote =
       typeof rawRow.note === "string" ? rawRow.note.trim() : "";
 
+    if (normalizedNote.length > NOTE_MAX_LENGTH) {
+      throw new ActionError(
+        `Poznámka na řádku ${rowNumber} může mít maximálně ${NOTE_MAX_LENGTH} znaků.`,
+      );
+    }
+
     const base = {
       id,
-
       amount: rawRow.amount,
-
       date: rawRow.date,
-
       note: normalizedNote || undefined,
     };
 
     const type = parseTransactionKind(rawRow.type);
 
-    /*
-     * Vklad a výběr mají cíl spoření a nic z kategorizované
-     * transakce – stejné pravidlo hlídá CHECK v databázi.
-     */
+    // Stejné pravidlo hlídá CHECK v databázi.
     if (isSavingsMovementType(type)) {
       if (
         rawRow.categoryId !== undefined ||
@@ -155,9 +178,7 @@ export function validateConfirmTransactionImportRows(
 
       return {
         ...base,
-
         type,
-
         savingsGoalId: parseRequiredString(
           rawRow.savingsGoalId,
           "cíl spoření",
@@ -174,17 +195,13 @@ export function validateConfirmTransactionImportRows(
 
     return {
       ...base,
-
       type,
-
       categoryId: parseRequiredString(
         rawRow.categoryId,
         "kategorie",
         rowNumber,
       ),
-
       tagIds: parseTagIds(rawRow.tagIds, rowNumber),
-
       repeat: parseRepeatValue(rawRow.repeat),
     };
   });
@@ -202,24 +219,21 @@ function parseTagIds(value: unknown, rowNumber: number): string[] {
   );
 }
 
-// Nejvíc řádků v jednom uložení rozpracovaného importu (ochrana serveru).
-const MAX_DRAFT_ROWS = 5000;
-
-// Delší poznámka se při uložení rozpracovaného importu zkrátí.
-const MAX_DRAFT_NOTE_LENGTH = 1000;
-
 function optionalId(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
 /**
- * Ověří rozpracovaný stav řádků pro „Dokončit později“. Na rozdíl od
- * potvrzení je benevolentní: řádek nemusí být hotový, takže neplatná
- * nebo chybějící hodnota (prázdná částka, neplatné datum) se jen
- * neuloží a zůstane původní. Chybu vyhodí jen nesmyslný formát dat.
+ * Ověří rozpracovaný stav řádků pro Dokončit později.
+ *
+ * Řádek ještě nemusí být hotový, proto je ověření benevolentní: neplatnou
+ * nebo chybějící hodnotu jen neuložíme a zůstane původní. Delší poznámku
+ * zkrátíme.
+ *
+ * @throws {ActionError} jen u nesmyslného formátu dat.
  */
 export function parseImportDraftRows(value: unknown): ImportDraftRowInput[] {
-  if (!Array.isArray(value) || value.length > MAX_DRAFT_ROWS) {
+  if (!Array.isArray(value) || value.length > MAX_IMPORT_ROWS) {
     throw new ActionError("Rozpracovaný import se nepodařilo uložit.");
   }
 
@@ -242,37 +256,23 @@ export function parseImportDraftRows(value: unknown): ImportDraftRowInput[] {
 
     return {
       id: rawRow.id,
-
       date:
         typeof rawRow.date === "string" && isDateOnlyString(rawRow.date)
           ? rawRow.date
           : null,
-
       amount: isMoneyAmount(rawRow.amount) ? rawRow.amount : null,
-
       type:
         rawRow.type === "income" || rawRow.type === "expense"
           ? rawRow.type
           : null,
-
       note:
         typeof rawRow.note === "string"
-          ? rawRow.note.trim().slice(0, MAX_DRAFT_NOTE_LENGTH)
+          ? rawRow.note.trim().slice(0, NOTE_MAX_LENGTH)
           : "",
-
       categoryId: optionalId(rawRow.categoryId),
-
       savingsGoalId: optionalId(rawRow.savingsGoalId),
-
       tagIds,
-
-      repeat:
-        rawRow.repeat === "weekly" ||
-        rawRow.repeat === "monthly" ||
-        rawRow.repeat === "yearly"
-          ? rawRow.repeat
-          : "none",
-
+      repeat: isRepeatValue(rawRow.repeat) ? rawRow.repeat : "none",
       excluded: rawRow.excluded === true,
     };
   });

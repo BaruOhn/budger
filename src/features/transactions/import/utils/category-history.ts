@@ -33,10 +33,12 @@ function statementType(type: string): TransactionType | null {
 }
 
 /**
- * Učení z historie pro automatické zařazení řádků importu: ke každé
- * poznámce (bez čísel, viz `historyKey`) najde kategorii, nebo cíl
- * spoření, kam ji uživatel dával nejčastěji. Při stejném počtu vyhraje
- * ten použitý naposledy – uživatel mohl své zařazení mezitím změnit.
+ * Sestaví z historie zařazení pro návrhy v importu: ke každé poznámce
+ * (bez čísel, viz `historyKey`) najde kategorii, nebo cíl spoření, kam ji
+ * uživatel dával nejčastěji.
+ *
+ * Při stejném počtu vyhraje ten použitý naposledy, protože uživatel mohl
+ * své zařazení mezitím změnit.
  */
 export function buildImportTargetHistory(
   transactions: readonly PastTransaction[],
@@ -61,13 +63,12 @@ export function buildImportTargetHistory(
       continue;
     }
 
-    // Kategorie a cíl se počítají zvlášť, i kdyby měly stejné id.
+    // Kategorie a cíl počítáme zvlášť, i kdyby měly stejné id.
     const targetKey = target.savingsGoalId
       ? `goal:${target.savingsGoalId}`
       : `category:${target.categoryId}`;
 
     const perTarget = stats.get(key) ?? new Map();
-
     const current = perTarget.get(targetKey);
 
     perTarget.set(targetKey, {
@@ -110,10 +111,11 @@ export interface PastTaggedTransaction {
 }
 
 /**
- * Učení štítků z historie: ke každé poznámce (bez čísel) štítky, které
- * měla víc než polovina plateb s touto poznámkou. Počítají se i platby
- * bez štítku, takže jednorázově přidaný štítek se nenavrhuje. Pohyby
- * spoření štítky nemají, proto se vynechávají.
+ * Sestaví z historie štítky pro návrhy v importu: ke každé poznámce
+ * (bez čísel) ty, které měla víc než polovina plateb s touto poznámkou.
+ *
+ * Počítáme i platby bez štítku, takže jednorázově přidaný štítek
+ * nenavrhneme. Pohyby spoření štítky nemají, proto je vynecháme.
  */
 export function buildImportTagHistory(
   transactions: readonly PastTaggedTransaction[],

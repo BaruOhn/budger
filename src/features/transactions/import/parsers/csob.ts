@@ -1,7 +1,9 @@
 import { ActionError } from "@/lib/action-result";
+
 import type { BankParser, ParsedImportTransaction } from "../types";
 import {
   firstNonEmpty,
+  getRowValue,
   parseCsvToObjects,
   parseCzechAmount,
   parseCzechDate,
@@ -53,7 +55,6 @@ export const csobParser: BankParser = {
       }
 
       const rawAmount = parseCzechAmount(rawAmountValue);
-
       const placeFromCardNote = extractCsobPlace(rawNote);
 
       const counterparty = firstNonEmpty(
@@ -114,33 +115,6 @@ function normalizeCsobInput(input: string): string {
   return lines.slice(headerIndex).join("\n");
 }
 
-function getRowValue(row: Record<string, string>, ...keys: string[]): string {
-  const directValue = firstNonEmpty(...keys.map((key) => row[key]));
-
-  if (directValue) {
-    return directValue;
-  }
-
-  const normalizedKeys = new Set(keys.map((key) => normalizeHeaderKey(key)));
-
-  const matchingEntry = Object.entries(row).find(([key, value]) => {
-    return (
-      normalizedKeys.has(normalizeHeaderKey(key)) &&
-      value != null &&
-      value.trim() !== ""
-    );
-  });
-
-  return matchingEntry?.[1]?.trim() ?? "";
-}
-
-function normalizeHeaderKey(value: string): string {
-  return value
-    .replace(/^\uFEFF/, "")
-    .trim()
-    .toLowerCase();
-}
-
 function formatCounterAccount(row: Record<string, string>): string {
   const account = getRowValue(row, "counter account", "Protiúčet");
   const bankCode = getRowValue(
@@ -158,7 +132,6 @@ function formatCounterAccount(row: Record<string, string>): string {
 
 function extractCsobPlace(note: string): string {
   const placeMatch = note.match(/(?:Place|Místo):\s*(.+?)(?:\s+Částka:|$)/i);
-
   return placeMatch?.[1]?.trim() ?? "";
 }
 

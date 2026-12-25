@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import { parseAmountInput } from "@/lib/amount";
+import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { matchesSearchText } from "@/lib/search-text";
 
 import {
@@ -35,11 +36,16 @@ interface UseImportReviewParams {
   data: ImportReviewData;
 }
 
+/**
+ * Vrátí stav a akce kontroly importu: upravované řádky, filtry, výběr pro
+ * hromadnou úpravu a dokončení importu.
+ *
+ * Úpravy držíme jen v prohlížeči, server je dostane až po kliknutí na
+ * Dokončit import, nebo Dokončit později.
+ */
 export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const [isPending, startTransition] = useTransition();
-
   const router = useRouter();
-
   const dialog = useDialog();
 
   const [rows, setRows] = useState<EditableImportRow[]>(() =>
@@ -47,15 +53,15 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   );
 
   const [typeFilter, setTypeFilter] = useState<ReviewTypeFilter>("all");
-
   const [statusFilter, setStatusFilter] = useState<ReviewStatusFilter>("all");
-
   const [search, setSearch] = useState("");
-
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
+  /*
+   * Filtr běží při každém znaku v hledání nad tisíci řádků, proto kategorie
+   * a cíle hledáme v mapě, ne procházením pole.
+   */
   const categoryById = useMemo(
     () =>
       new Map(
@@ -88,7 +94,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       // Vklad ani výběr není příjem ani výdaj a kategorii nepotřebuje.
       if (row.savingsGoalId) {
         savingsRows += 1;
-
         continue;
       }
 
@@ -112,6 +117,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       income,
       expenses,
       missingCategories,
+      // I vyřazené, aby počet seděl s filtrem Možné duplicity, který je ukazuje taky.
       possibleDuplicates: rows.filter((row) => row.possibleDuplicate).length,
       incomeRows,
       expenseRows,
@@ -122,7 +128,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const filteredRows = useMemo(() => {
     return rows.filter((row) => {
       const category = categoryById.get(row.categoryId);
-
       const savingsGoal = savingsGoalById.get(row.savingsGoalId);
 
       // Stejné hledání jako v Transakcích (bez diakritiky, víc slov).
@@ -135,13 +140,14 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
       const isSavingsRow = Boolean(row.savingsGoalId);
 
-      // Typ řádku: vklad/výběr do spoření je samostatný typ.
+      // Vklad a výběr mají ve filtru vlastní typ, i když je výpis vede jako výdaj nebo příjem.
       const rowType: ReviewTypeFilter = isSavingsRow ? "savings" : row.type;
 
       if (typeFilter !== "all" && rowType !== typeFilter) {
         return false;
       }
 
+      // Vyřazený řádek neukládáme, takže mu kategorie nechybí.
       if (
         statusFilter === "missing-category" &&
         (!row.included || row.categoryId || isSavingsRow)
@@ -165,6 +171,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     });
   }, [rows, typeFilter, statusFilter, search, categoryById, savingsGoalById]);
 
+  // Vykreslit tisíce řádků najednou by stránku zpomalilo, ukazujeme je po stránkách.
   const visibleRows = useMemo(
     () => filteredRows.slice(0, visibleCount),
     [filteredRows, visibleCount],
@@ -177,6 +184,10 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     [rows, selectedRowIds],
   );
 
+  /*
+   * Kategorie patří jen výdajům, nebo jen příjmům. U smíšeného výběru typ
+   * chybí a panel místo hromadné kategorie nabídne výběr zúžit podle počtů.
+   */
   const selectedType = useMemo<TransactionType | null>(() => {
     const selectedTypes = Array.from(
       new Set(selectedRows.map((row) => row.type)),
@@ -189,7 +200,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     return selectedTypes[0] ?? null;
   }, [selectedRows]);
 
-  // Kolik vybraných je výdajů a kolik příjmů (u smíšeného výběru).
   const selectedTypeCounts = useMemo(
     () => ({
       expense: selectedRows.filter((row) => row.type === "expense").length,
@@ -216,11 +226,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     );
   };
 
-  /*
-   * Výběr kategorie nebo cíle spoření (hodnota ze společného
-   * seznamu). Vklad a výběr nemají štítky ani opakování, proto
-   * se při volbě cíle zruší.
-   */
+  // Vklad a výběr nemají štítky ani opakování, proto je při volbě cíle zrušíme.
   const withPickerValue = (
     row: EditableImportRow,
     value: string,
@@ -276,7 +282,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     setSelectedRowIds([]);
   };
 
-  // Zobrazené řádky, které jde vybrat (vyřazené ne).
+  // Vyřazené řádky neukládáme, takže je hromadná úprava vynechá.
   const selectableVisibleIds = useMemo(
     () => visibleRows.filter((row) => row.included).map((row) => row.id),
     [visibleRows],
@@ -290,12 +296,10 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     !allVisibleSelected &&
     selectableVisibleIds.some((id) => selectedRowIds.includes(id));
 
-  // Zaškrtávátko „Vybrat vše zobrazené“: vybere je, nebo výběr zruší.
   const toggleSelectVisibleRows = () => {
     setSelectedRowIds(allVisibleSelected ? [] : selectableVisibleIds);
   };
 
-  // U smíšeného výběru ponechá jen výdaje, nebo jen příjmy.
   const keepSelectedType = (type: TransactionType) => {
     setSelectedRowIds((currentIds) =>
       currentIds.filter(
@@ -304,7 +308,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     );
   };
 
-  // Hromadné vyřazení vybraných řádků z importu.
   const excludeSelectedRows = () => {
     setRows((currentRows) =>
       currentRows.map((row) =>
@@ -322,12 +325,12 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       ),
     );
 
+    // Počet vybraných má odpovídat řádkům, které hromadná úprava opravdu změní.
     setSelectedRowIds((currentIds) =>
       currentIds.filter((currentId) => currentId !== rowId),
     );
   };
 
-  // Hodnota je kategorie, nebo cíl spoření (stejný seznam jako na řádku).
   const applyCategoryToSelectedRows = (value: string) => {
     if (!value || !selectedType) {
       return;
@@ -335,6 +338,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
 
     const { categoryId, savingsGoalId } = parsePickerValue(value);
 
+    // Kategorie jiného typu by řádky zařadila špatně, proto ji znovu ověříme.
     const isValidTarget = savingsGoalId
       ? savingsGoalById.has(savingsGoalId)
       : categoryById.get(categoryId)?.type === selectedType;
@@ -354,9 +358,11 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       }),
     );
 
+    // Výběr zrušíme, aby další hromadná akce omylem nezměnila tytéž řádky.
     clearSelection();
   };
 
+  // Po změně filtru nebo hledání začneme zase první stránkou výsledků.
   const resetVisibleRows = () => {
     setVisibleCount(PAGE_SIZE);
   };
@@ -366,7 +372,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     resetVisibleRows();
   };
 
-  // Přepínač stavu: další klik na zapnutý stav ho vypne.
+  // Stavy nemají volbu Vše, zapnutý stav proto vypne další klik.
   const toggleStatusFilter = (filter: Exclude<ReviewStatusFilter, "all">) => {
     setStatusFilter((current) => (current === filter ? "all" : filter));
     resetVisibleRows();
@@ -391,14 +397,12 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     setVisibleCount((currentCount) => currentCount + PAGE_SIZE);
   };
 
-  // Proč import zatím nejde dokončit (nebo proč ho server odmítl).
   const showImportError = (description: string) =>
     dialog.alert({ title: "Import nejde dokončit", description });
 
   const confirmImport = () => {
     if (includedRows.length === 0) {
       void showImportError("Vyber alespoň jednu transakci k uložení.");
-
       return;
     }
 
@@ -406,20 +410,15 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       void showImportError(
         "Všechny ukládané transakce musí mít vybranou kategorii nebo cíl spoření.",
       );
-
       return;
     }
 
-    // Nejprve sestavíme hodnoty z editovatelného formuláře.
+    // Stejnou validaci jako server spustíme už tady, abychom chybu ukázali bez odeslání.
     const rawPayload = includedRows.map(buildConfirmRowPayload);
 
     let payload: ReturnType<typeof validateConfirmTransactionImportRows>;
 
     try {
-      /*
-       * Klient i server používají stejná pravidla.
-       * Server validaci přesto vždy provede znovu.
-       */
       payload = validateConfirmTransactionImportRows(rawPayload);
     } catch (error) {
       void showImportError(
@@ -427,32 +426,36 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
           ? error.message
           : "Některá importovaná transakce obsahuje neplatné údaje.",
       );
-
       return;
     }
 
     startTransition(async () => {
-      const result = await confirmTransactionImport(
-        walletId,
-        data.importBatch.id,
-        payload,
-      );
+      try {
+        const result = await confirmTransactionImport(
+          walletId,
+          data.importBatch.id,
+          payload,
+        );
 
-      /*
-       * Úspěšná akce přesměruje na transakce,
-       * výsledek se tedy vrátí pouze při chybě.
-       */
-      if (!result.ok) {
-        await showImportError(result.error);
+        // Úspěšná akce přesměruje na Transakce, výsledek přijde jen s chybou.
+        if (result && !result.ok) {
+          await showImportError(result.error);
+        }
+      } catch (error) {
+        // Přesměrování po úspěchu přichází jako vyhozená chyba.
+        unstable_rethrow(error);
+
+        // Úpravy v kontrole zůstanou, uživatel může uložení zopakovat.
+        await showImportError(CONNECTION_ERROR_MESSAGE);
       }
     });
   };
 
-  /*
-   * „Dokončit později“: uloží úpravy i vyřazené řádky k importu
-   * a vrátí na stránku Import, kde je v Rozpracovaných importech.
-   */
   const saveForLater = () => {
+    /*
+     * Posíláme i vyřazené a nedokončené řádky, aby se kontrola otevřela
+     * ve stejném stavu; neplatné hodnoty server jen neuloží.
+     */
     const payload = rows.map((row) => ({
       id: row.id,
       date: row.date,
@@ -467,22 +470,29 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     }));
 
     startTransition(async () => {
-      const result = await saveTransactionImportDraft(
-        walletId,
-        data.importBatch.id,
-        payload,
-      );
+      let error: string;
 
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Import se nepodařilo uložit",
-          description: result.error,
-        });
+      try {
+        const result = await saveTransactionImportDraft(
+          walletId,
+          data.importBatch.id,
+          payload,
+        );
 
-        return;
+        if (result.ok) {
+          router.push(`/${walletId}/transakce/import`);
+          return;
+        }
+
+        error = result.error;
+      } catch {
+        error = CONNECTION_ERROR_MESSAGE;
       }
 
-      router.push(`/${walletId}/transakce/import`);
+      await dialog.alert({
+        title: "Import se nepodařilo uložit",
+        description: error,
+      });
     });
   };
 
@@ -501,21 +511,28 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     }
 
     startTransition(async () => {
-      const result = await cancelTransactionImport(
-        walletId,
-        data.importBatch.id,
-      );
+      let error: string;
 
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Import se nepodařilo zrušit",
-          description: result.error,
-        });
+      try {
+        const result = await cancelTransactionImport(
+          walletId,
+          data.importBatch.id,
+        );
 
-        return;
+        if (result.ok) {
+          router.push(`/${walletId}/transakce/import`);
+          return;
+        }
+
+        error = result.error;
+      } catch {
+        error = CONNECTION_ERROR_MESSAGE;
       }
 
-      router.push(`/${walletId}/transakce/import`);
+      await dialog.alert({
+        title: "Import se nepodařilo zrušit",
+        description: error,
+      });
     });
   };
 
@@ -524,13 +541,11 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     includedRows,
     filteredRows,
     visibleRows,
-
     summary,
     typeFilter,
     statusFilter,
     search,
     hasActiveFilters,
-
     selectedRowIds,
     selectedRows,
     selectedType,
@@ -538,7 +553,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     bulkCategories,
     allVisibleSelected,
     someVisibleSelected,
-
     isPending,
     hasMoreRows,
 
@@ -550,7 +564,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     toggleTag,
     toggleIncluded,
     toggleRowSelection,
-
     clearSelection,
     toggleSelectVisibleRows,
     keepSelectedType,
@@ -558,12 +571,10 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     applyCategoryToSelectedRows,
     cancelImport,
     saveForLater,
-
     changeTypeFilter,
     toggleStatusFilter,
     changeSearch,
     resetFilters,
-
     loadMoreRows,
     confirmImport,
   };

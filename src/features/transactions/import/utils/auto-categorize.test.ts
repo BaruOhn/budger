@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import {
@@ -47,7 +46,7 @@ const expense = (note: string, counterparty?: string) => ({
   counterparty,
 });
 
-test("Spotify je Předplatné, ne Bydlení (dřív „obi“ z „Mobilní aplikace“)", () => {
+test("Spotify je Předplatné, ne Bydlení podle „obi“ z „Mobilní aplikace“", () => {
   assert.equal(
     autoCategorizeImportRow(expense("Spotify P2A1B3"), CATEGORIES),
     "subscriptions",
@@ -295,7 +294,7 @@ test("řádek navržený jako vklad do spoření štítky nedostane", () => {
   const history = buildImportTagHistory(
     [
       pastPayment("Převod", ["card"]),
-      // Pohyb spoření se do většiny nepočítá.
+      // Pohyb spoření do většiny nepočítáme.
       pastPayment("Převod", [], "deposit"),
     ],
     ACTIVE_TAGS,

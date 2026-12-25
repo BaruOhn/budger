@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import { airbankParser } from "../parsers/airbank";
 import { csasParser } from "../parsers/csas";
 import { csobParser } from "../parsers/csob";
 import { universalParser } from "../parsers/universal";
-
 import { normalizeCurrency, splitByCurrency } from "./currency";
 
 test("chybějící nebo prázdná měna se bere jako koruny", () => {
