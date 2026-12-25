@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  canRepeatImportRow,
   parseImportDraftRows,
   validateConfirmTransactionImportRows,
 } from "./validation";
@@ -108,19 +109,15 @@ test("stejný řádek importu nelze odeslat dvakrát", () => {
 
 const depositRow = {
   id: "row-2",
-
   amount: 2000,
-
   type: "deposit",
-
   date: "2026-07-21",
-
   note: " Spořicí účet ",
-
   savingsGoalId: "goal-1",
+  repeat: "monthly",
 };
 
-test("vklad do cíle projde bez kategorie, štítků a opakování", () => {
+test("vklad do cíle projde bez kategorie a štítků, s opakováním", () => {
   assert.deepEqual(validateConfirmTransactionImportRows([depositRow]), [
     { ...depositRow, note: "Spořicí účet" },
   ]);
@@ -137,18 +134,51 @@ test("vklad nebo výběr bez cíle je odmítnut", () => {
   );
 });
 
-test("vklad nesmí mít kategorii, štítky ani opakování", () => {
-  for (const extra of [
-    { categoryId: "category-1" },
-    { tagIds: [] },
-    { repeat: "none" },
-  ]) {
+test("vklad nesmí mít kategorii ani štítky", () => {
+  for (const extra of [{ categoryId: "category-1" }, { tagIds: [] }]) {
     assert.throws(
       () => validateConfirmTransactionImportRows([{ ...depositRow, ...extra }]),
 
-      /nemůže mít kategorii, štítky ani opakování/,
+      /nemůže mít kategorii ani štítky/,
     );
   }
+});
+
+test("výběr z cíle nesmí mít opakování", () => {
+  const withdrawalRow = { ...depositRow, type: "withdrawal" };
+
+  assert.throws(
+    () => validateConfirmTransactionImportRows([withdrawalRow]),
+
+    /Výběr na řádku 1 nemůže mít opakování/,
+  );
+
+  assert.equal(
+    validateConfirmTransactionImportRows([
+      { ...withdrawalRow, repeat: "none" },
+    ])[0]?.repeat,
+    "none",
+  );
+});
+
+test("opakovat jde příjem, výdaj a vklad, ne výběr", () => {
+  assert.equal(canRepeatImportRow({ savingsGoalId: "", type: "income" }), true);
+  assert.equal(
+    canRepeatImportRow({ savingsGoalId: null, type: "expense" }),
+    true,
+  );
+  assert.equal(
+    canRepeatImportRow({ savingsGoalId: "goal-1", type: "expense" }),
+    true,
+  );
+  assert.equal(
+    canRepeatImportRow({ savingsGoalId: "goal-1", type: "income" }),
+    false,
+  );
+  assert.equal(
+    canRepeatImportRow({ savingsGoalId: "goal-1", type: null }),
+    false,
+  );
 });
 
 test("výdaj nesmí mít cíl spoření", () => {

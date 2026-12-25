@@ -15,6 +15,7 @@ import type {
   UpdateEditableImportRow,
 } from "../types";
 import { getRowPickerValue } from "../utils/import-review";
+import { canRepeatImportRow } from "../validation";
 import { AmountField, EDITABLE_TEXT_CLASS, TypeSwitch } from "./AmountEditor";
 import CategoryPicker from "./CategoryPicker";
 import RepeatPicker from "./RepeatPicker";
@@ -70,6 +71,11 @@ export default function ImportTransactionCard({
      * při změně typu zrušíme. Cíl spoření necháme, z vkladu bude výběr.
      */
     updateRow(row.id, "categoryId", "");
+
+    // Z vkladu se změnou směru stane výběr, který opakování mít nemůže.
+    if (!canRepeatImportRow({ ...row, type })) {
+      updateRow(row.id, "repeat", "none");
+    }
   };
 
   return (
@@ -234,8 +240,7 @@ export default function ImportTransactionCard({
             onChange={(value) => updateRow(row.id, "date", value)}
           />
 
-          {/* Z řádku do cíle spoření zakládáme jen jednorázový pohyb, pravidelný ne. */}
-          {!isSavingsRow && (
+          {canRepeatImportRow(row) && (
             <RepeatPicker
               value={row.repeat}
               repeats={repeats}

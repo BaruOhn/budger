@@ -6,7 +6,7 @@ import type {
   ImportReviewRow,
   TransactionType,
 } from "../types";
-import { isRepeatValue } from "../validation";
+import { canRepeatImportRow, isRepeatValue } from "../validation";
 
 export function createEditableImportRow(
   row: ImportReviewRow,
@@ -18,14 +18,16 @@ export function createEditableImportRow(
     type: row.type === "income" ? "income" : "expense",
     note: row.note ?? row.counterparty ?? "",
     /*
-     * Navržený cíl spoření má přednost: vklad nemá kategorii, štítky
-     * ani opakování (stejně jako při ruční volbě cíle).
+     * Navržený cíl spoření má přednost: vklad ani výběr nemá kategorii
+     * a štítky (stejně jako při ruční volbě cíle).
      */
     categoryId: row.savingsGoalId ? "" : (row.categoryId ?? ""),
     savingsGoalId: row.savingsGoalId ?? "",
     tagIds: row.savingsGoalId ? [] : (row.tagIds ?? []),
     repeat:
-      !row.savingsGoalId && isRepeatValue(row.repeat) ? row.repeat : "none",
+      canRepeatImportRow(row) && isRepeatValue(row.repeat)
+        ? row.repeat
+        : "none",
     /*
      * Možnou duplicitu jen označíme a vyřazení necháme na uživateli;
      * předem vyřazený řádek by navíc nešel vybrat přes „Vybrat vše“.
@@ -96,12 +98,13 @@ export function buildConfirmRowPayload(row: EditableImportRow) {
     note: row.note || undefined,
   };
 
-  // Vklad nebo výběr: bez kategorie, štítků i opakování.
+  // Vklad nebo výběr: bez kategorie a štítků, opakovat jde jen vklad.
   if (row.savingsGoalId) {
     return {
       ...base,
       type: getSavingsMovementType(row.type),
       savingsGoalId: row.savingsGoalId,
+      repeat: canRepeatImportRow(row) ? row.repeat : "none",
     };
   }
 

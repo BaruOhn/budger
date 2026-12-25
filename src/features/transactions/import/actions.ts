@@ -44,6 +44,7 @@ import { buildImportConfirmationBatch } from "./utils/confirmation-batch";
 import { splitByCurrency } from "./utils/currency";
 import { decodeUploadedFile } from "./utils/decode-file";
 import {
+  canRepeatImportRow,
   isSavingsImportRow,
   parseImportBankId,
   parseImportDraftRows,
@@ -105,6 +106,32 @@ async function requireWalletSavingsGoals(
       "Některý cíl spoření už neexistuje. Načti kontrolu importu znovu.",
     );
   }
+}
+
+/**
+ * Vrátí názvy cílů, do kterých import zakládá pravidelný vklad. Plán
+ * nese název cíle, ostatní cíle proto nenačítáme.
+ */
+async function findRepeatedDepositGoalNames(
+  tx: Prisma.TransactionClient,
+  walletId: string,
+  rows: readonly ConfirmTransactionImportRowInput[],
+): Promise<Map<string, string>> {
+  const goalIds = rows
+    .filter(isSavingsImportRow)
+    .filter((row) => row.repeat !== "none")
+    .map((row) => row.savingsGoalId);
+
+  if (goalIds.length === 0) {
+    return new Map();
+  }
+
+  const goals = await tx.savingsGoal.findMany({
+    where: { id: { in: goalIds }, walletId },
+    select: { id: true, name: true },
+  });
+
+  return new Map(goals.map((goal) => [goal.id, goal.name]));
 }
 
 function revalidateImportViews(walletId: string): void {
@@ -277,8 +304,8 @@ export async function createTransactionImport(
 }
 
 /**
- * Uloží zkontrolované řádky importu jako transakce, pravidelné platby
- * a pohyby spoření a přesměruje na Transakce.
+ * Uloží zkontrolované řádky importu jako transakce, pohyby spoření,
+ * pravidelné platby a vklady a přesměruje na Transakce.
  *
  * Vše vkládáme hromadně v jedné databázové transakci, takže počet
  * dotazů nezávisí na počtu řádků a při chybě neuložíme nic.
@@ -368,6 +395,11 @@ export async function confirmTransactionImport(
           walletId,
           today,
           createId: randomUUID,
+          savingsGoalNames: await findRepeatedDepositGoalNames(
+            tx,
+            walletId,
+            validatedRows,
+          ),
         });
 
         /*
@@ -503,7 +535,7 @@ export async function saveTransactionImportDraft(
             ...(row.amount !== null && { amount: row.amount }),
             ...(row.type && { type: row.type }),
             note: row.note || null,
-            // Řádek do cíle spoření nemá kategorii, štítky ani opakování.
+            // Řádek do cíle spoření nemá kategorii ani štítky.
             savingsGoalId,
             categoryId:
               !savingsGoalId &&
@@ -514,7 +546,9 @@ export async function saveTransactionImportDraft(
             tagIds: savingsGoalId
               ? []
               : row.tagIds.filter((tagId) => tagIds.has(tagId)),
-            repeat: savingsGoalId ? "none" : row.repeat,
+            repeat: canRepeatImportRow({ savingsGoalId, type: row.type })
+              ? row.repeat
+              : "none",
             excluded: row.excluded,
           },
         });

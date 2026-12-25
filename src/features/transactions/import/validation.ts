@@ -22,6 +22,7 @@ import type {
   ImportDraftRowInput,
   RepeatValue,
   TransactionImportStatus,
+  TransactionType,
 } from "./types";
 
 export const REPEAT_OPTIONS: readonly { value: RepeatValue; label: string }[] =
@@ -88,6 +89,18 @@ export function isSavingsImportRow(
   row: ConfirmTransactionImportRowInput,
 ): row is ConfirmSavingsImportRowInput {
   return isSavingsMovementType(row.type);
+}
+
+/**
+ * Zjistí, jestli řádek kontroly importu smí mít opakování. Řádek s cílem
+ * spoření je vklad (odchozí platba), nebo výběr, a pravidelný výběr
+ * aplikace nezná.
+ */
+export function canRepeatImportRow(row: {
+  savingsGoalId: string | null;
+  type: TransactionType | null;
+}): boolean {
+  return !row.savingsGoalId || row.type === "expense";
 }
 
 /**
@@ -166,25 +179,27 @@ export function validateConfirmTransactionImportRows(
 
     // Stejné pravidlo hlídá CHECK v databázi.
     if (isSavingsMovementType(type)) {
-      if (
-        rawRow.categoryId !== undefined ||
-        rawRow.tagIds !== undefined ||
-        rawRow.repeat !== undefined
-      ) {
+      if (rawRow.categoryId !== undefined || rawRow.tagIds !== undefined) {
         throw new ActionError(
-          `Vklad nebo výběr na řádku ${rowNumber} nemůže mít kategorii, štítky ani opakování.`,
+          `Vklad nebo výběr na řádku ${rowNumber} nemůže mít kategorii ani štítky.`,
         );
       }
 
-      return {
-        ...base,
-        type,
-        savingsGoalId: parseRequiredString(
-          rawRow.savingsGoalId,
-          "cíl spoření",
-          rowNumber,
-        ),
-      };
+      const savingsGoalId = parseRequiredString(
+        rawRow.savingsGoalId,
+        "cíl spoření",
+        rowNumber,
+      );
+      const repeat = parseRepeatValue(rawRow.repeat);
+
+      // Pravidelný plán s cílem spoření databáze povolí jen pro vklad.
+      if (type === "withdrawal" && repeat !== "none") {
+        throw new ActionError(
+          `Výběr na řádku ${rowNumber} nemůže mít opakování.`,
+        );
+      }
+
+      return { ...base, type, savingsGoalId, repeat };
     }
 
     if (rawRow.savingsGoalId !== undefined) {

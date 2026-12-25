@@ -18,6 +18,18 @@ export interface ImportConfirmationBatch {
   recurringOccurrences: Prisma.RecurringTransactionOccurrenceCreateManyInput[];
 }
 
+function addToTagGroups(
+  groups: Map<string, string[]>,
+  tagIds: readonly string[],
+  id: string,
+): void {
+  for (const tagId of tagIds) {
+    const ids = groups.get(tagId) ?? [];
+    ids.push(id);
+    groups.set(tagId, ids);
+  }
+}
+
 /**
  * Připraví data potvrzovaného importu pro hromadné vložení.
  *
@@ -32,7 +44,13 @@ export function buildImportConfirmationBatch(
     walletId,
     today,
     createId,
-  }: { walletId: string; today: DateOnlyString; createId: () => string },
+    savingsGoalNames,
+  }: {
+    walletId: string;
+    today: DateOnlyString;
+    createId: () => string;
+    savingsGoalNames: ReadonlyMap<string, string>;
+  },
 ): ImportConfirmationBatch {
   const batch: ImportConfirmationBatch = {
     transactions: [],
@@ -44,21 +62,13 @@ export function buildImportConfirmationBatch(
 
   for (const row of rows) {
     const transactionId = createId();
+    const isSavingsRow = isSavingsImportRow(row);
 
-    // Vklad nebo výběr: patří k cíli spoření, kategorii ani štítky nemá.
-    if (isSavingsImportRow(row)) {
-      batch.transactions.push({
-        id: transactionId,
-        walletId,
-        amount: row.amount,
-        type: row.type,
-        date: dateOnlyToUtcDate(row.date),
-        note: row.note,
-        savingsGoalId: row.savingsGoalId,
-      });
-
-      continue;
-    }
+    // Vklad nebo výběr patří k cíli spoření, kategorii ani štítky nemá.
+    const target = isSavingsRow
+      ? { savingsGoalId: row.savingsGoalId }
+      : { categoryId: row.categoryId };
+    const tagIds = isSavingsRow ? [] : row.tagIds;
 
     batch.transactions.push({
       id: transactionId,
@@ -67,14 +77,10 @@ export function buildImportConfirmationBatch(
       type: row.type,
       date: dateOnlyToUtcDate(row.date),
       note: row.note,
-      categoryId: row.categoryId,
+      ...target,
     });
 
-    for (const tagId of row.tagIds) {
-      const transactionIds = batch.transactionIdsByTagId.get(tagId) ?? [];
-      transactionIds.push(transactionId);
-      batch.transactionIdsByTagId.set(tagId, transactionIds);
-    }
+    addToTagGroups(batch.transactionIdsByTagId, tagIds, transactionId);
 
     if (row.repeat === "none") {
       continue;
@@ -83,23 +89,24 @@ export function buildImportConfirmationBatch(
     const schedule = getImportedRecurringSchedule(row.date, row.repeat, today);
     const recurringTransactionId = createId();
 
+    // Pravidelný vklad se jmenuje podle cíle jako vklad založený na Spoření.
+    const name = isSavingsRow
+      ? (savingsGoalNames.get(row.savingsGoalId) ?? "Pravidelný vklad")
+      : (row.note ?? "Opakovaná transakce");
+
     batch.recurringTransactions.push({
       id: recurringTransactionId,
       walletId,
-      name: row.note ?? "Opakovaná transakce",
+      name,
       amount: row.amount,
       type: row.type,
       frequency: schedule.frequency,
       anchorDate: schedule.anchorDate,
       nextDate: schedule.nextDate,
-      categoryId: row.categoryId,
+      ...target,
     });
 
-    for (const tagId of row.tagIds) {
-      const recurringIds = batch.recurringIdsByTagId.get(tagId) ?? [];
-      recurringIds.push(recurringTransactionId);
-      batch.recurringIdsByTagId.set(tagId, recurringIds);
-    }
+    addToTagGroups(batch.recurringIdsByTagId, tagIds, recurringTransactionId);
 
     // Importovaná transakce je již vytvořený výskyt plánu.
     batch.recurringOccurrences.push({

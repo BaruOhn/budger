@@ -27,7 +27,11 @@ function sequentialIds() {
   return () => `id-${++counter}`;
 }
 
-const OPTIONS = { walletId: "wallet-1", today: "2026-11-20" };
+const OPTIONS = {
+  walletId: "wallet-1",
+  today: "2026-11-20",
+  savingsGoalNames: new Map([["goal-1", "Dovolená"]]),
+};
 
 test("každý řádek je jedna transakce s předem přiděleným ID", () => {
   const batch = buildImportConfirmationBatch(
@@ -151,7 +155,7 @@ test("opakovaný řádek bez poznámky dostane výchozí název plánu", () => {
   assert.equal(batch.recurringTransactions[0]?.name, "Opakovaná transakce");
 });
 
-test("vklad a výběr patří k cíli a nemají kategorii, štítky ani plán", () => {
+test("vklad a výběr patří k cíli a nemají kategorii ani štítky", () => {
   const batch = buildImportConfirmationBatch(
     [
       row({ id: "row-1", tagIds: ["tag-a"] }),
@@ -162,6 +166,7 @@ test("vklad a výběr patří k cíli a nemají kategorii, štítky ani plán", 
         date: "2026-11-05",
         note: "Převod na spořicí účet",
         savingsGoalId: "goal-1",
+        repeat: "none",
       },
       {
         id: "row-3",
@@ -169,6 +174,7 @@ test("vklad a výběr patří k cíli a nemají kategorii, štítky ani plán", 
         type: "withdrawal",
         date: "2026-11-12",
         savingsGoalId: "goal-1",
+        repeat: "none",
       },
     ],
     { ...OPTIONS, createId: sequentialIds() },
@@ -211,6 +217,52 @@ test("vklad a výběr patří k cíli a nemají kategorii, štítky ani plán", 
   });
 
   assert.equal(batch.recurringTransactions.length, 0);
+});
+
+test("opakovaný vklad vytvoří plán k cíli pojmenovaný podle cíle", () => {
+  const batch = buildImportConfirmationBatch(
+    [
+      {
+        id: "row-1",
+        amount: 2000,
+        type: "deposit",
+        date: "2026-10-05",
+        note: "Převod na spořicí účet",
+        savingsGoalId: "goal-1",
+        repeat: "monthly",
+      },
+    ],
+    { ...OPTIONS, createId: sequentialIds() },
+  );
+
+  const [plan] = batch.recurringTransactions;
+
+  assert.deepEqual(
+    {
+      id: plan?.id,
+      name: plan?.name,
+      type: plan?.type,
+      amount: plan?.amount,
+      frequency: plan?.frequency,
+      categoryId: plan?.categoryId,
+      savingsGoalId: plan?.savingsGoalId,
+      nextDate: utcDateToDateOnly(plan?.nextDate as Date),
+    },
+    {
+      id: "id-2",
+      name: "Dovolená",
+      type: "deposit",
+      amount: 2000,
+      frequency: "monthly",
+      categoryId: undefined,
+      savingsGoalId: "goal-1",
+      nextDate: "2026-12-05",
+    },
+  );
+
+  // Importovaný vklad je první výskyt plánu, štítky plán nedostane.
+  assert.equal(batch.recurringOccurrences[0]?.transactionId, "id-1");
+  assert.equal(batch.recurringIdsByTagId.size, 0);
 });
 
 test("pravidelná platba z opakovaného řádku dostane jeho štítky", () => {

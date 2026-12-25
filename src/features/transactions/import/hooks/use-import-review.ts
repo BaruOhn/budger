@@ -29,7 +29,10 @@ import {
   parsePickerValue,
 } from "../utils/import-review";
 import { PAGE_SIZE } from "../../constants";
-import { validateConfirmTransactionImportRows } from "../validation";
+import {
+  canRepeatImportRow,
+  validateConfirmTransactionImportRows,
+} from "../validation";
 
 interface UseImportReviewParams {
   walletId: string;
@@ -226,7 +229,10 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     );
   };
 
-  // Vklad a výběr nemají štítky ani opakování, proto je při volbě cíle zrušíme.
+  /*
+   * Vklad a výběr nemají štítky, proto je při volbě cíle zrušíme.
+   * Opakování zůstane jen vkladu.
+   */
   const withPickerValue = (
     row: EditableImportRow,
     value: string,
@@ -234,7 +240,12 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     const target = parsePickerValue(value);
 
     if (target.savingsGoalId) {
-      return { ...row, ...target, tagIds: [], repeat: "none" };
+      return {
+        ...row,
+        ...target,
+        tagIds: [],
+        repeat: canRepeatImportRow({ ...row, ...target }) ? row.repeat : "none",
+      };
     }
 
     return { ...row, ...target };

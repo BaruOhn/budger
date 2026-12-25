@@ -154,12 +154,13 @@ export interface ConfirmCategorizedImportRowInput extends ConfirmImportRowBase {
 }
 
 /*
- * Vklad do cíle nebo výběr z cíle: bez kategorie, štítků
- * i opakování – stejně jako pohyb zadaný na stránce Spoření.
+ * Vklad do cíle nebo výběr z cíle: bez kategorie a štítků, stejně jako
+ * pohyb zadaný na stránce Spoření. Opakovat jde jen vklad.
  */
 export interface ConfirmSavingsImportRowInput extends ConfirmImportRowBase {
   type: SavingsMovementType;
   savingsGoalId: string;
+  repeat: RepeatValue;
 }
 
 /*

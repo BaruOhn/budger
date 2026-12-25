@@ -43,7 +43,6 @@ export async function GET(): Promise<Response> {
       200,
     );
   } catch (error) {
-    
     // Detail chyby zůstane pouze v serverových logách.
     console.error("[HEALTH_CHECK_DATABASE]", error);
 

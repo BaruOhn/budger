@@ -66,12 +66,18 @@ test("odchozí platba do cíle je vklad, příchozí výběr", () => {
     note: "Převod",
     type: "deposit",
     savingsGoalId: "goal-1",
+    repeat: "monthly",
   });
 
-  assert.equal(
-    buildConfirmRowPayload({ ...savingsRow, type: "income" }).type,
-    "withdrawal",
-  );
+  assert.deepEqual(buildConfirmRowPayload({ ...savingsRow, type: "income" }), {
+    id: "row-1",
+    amount: 2000.5,
+    date: "2026-11-05",
+    note: "Převod",
+    type: "withdrawal",
+    savingsGoalId: "goal-1",
+    repeat: "none",
+  });
 });
 
 test("částka se v kontrole importu ukazuje s desetinnou čárkou", () => {
@@ -94,7 +100,7 @@ test("částka se v kontrole importu ukazuje s desetinnou čárkou", () => {
   assert.equal(row.amount, "250,50");
 });
 
-test("navržený cíl spoření předvyplní řádek jako vklad bez kategorie a štítků", () => {
+test("navržený cíl spoření předvyplní řádek jako vklad bez kategorie a štítků, opakování zůstane", () => {
   const row = createEditableImportRow({
     id: "row-2",
     date: "2026-11-05",
@@ -114,8 +120,29 @@ test("navržený cíl spoření předvyplní řádek jako vklad bez kategorie a 
   assert.equal(row.savingsGoalId, "goal-1");
   assert.equal(row.categoryId, "");
   assert.deepEqual(row.tagIds, []);
-  assert.equal(row.repeat, "none");
+  assert.equal(row.repeat, "monthly");
   assert.equal(buildConfirmRowPayload(row).type, "deposit");
+});
+
+test("navržený výběr z cíle opakování ztratí", () => {
+  const row = createEditableImportRow({
+    id: "row-3",
+    date: "2026-11-05",
+    amount: 500,
+    type: "income",
+    note: "Spořicí účet 1",
+    counterparty: null,
+    variableSymbol: null,
+    categoryId: null,
+    savingsGoalId: "goal-1",
+    tagIds: [],
+    repeat: "monthly",
+    excluded: false,
+    possibleDuplicate: false,
+  });
+
+  assert.equal(row.repeat, "none");
+  assert.equal(buildConfirmRowPayload(row).type, "withdrawal");
 });
 
 test("neplatná částka se odešle jako 0, aby ji validace odmítla", () => {
