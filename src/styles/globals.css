@@ -2,7 +2,7 @@
 
 /*
  * Varianta `sidebar-compact:` platí pro ručně sbalené menu a tablet
- * (768–1023 px), kde se menu sbalí samo. 
+ * (768–1023 px), kde se menu sbalí samo.
  */
 @custom-variant sidebar-compact {
   &:where([data-sidebar="collapsed"], [data-sidebar="collapsed"] *) {
@@ -54,7 +54,7 @@
   /* Okna a nabídky – nad celou stránkou. */
   --shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 
-  /* Spodní lišta na mobilu: stejný smysl jako 2, ale stín míří nahoru. */
+  /* Spodní lišta na mobilu: jako `floating`, ale stín míří nahoru. */
   --shadow-bar: 0 -4px 24px rgb(0 0 0 / 0.08);
 }
 
@@ -143,8 +143,6 @@
   --color-attention-strong: var(--attention-strong);
 
   --color-selection-subtle: var(--selection-subtle);
-  --color-selection-field: var(--selection-field);
-  --color-selection-field-hover: var(--selection-field-hover);
 
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
@@ -188,7 +186,7 @@
    * o stupeň ztmavne (1,14 : 1) a jeho text také (4,8 : 1).
    */
   --badge-hover: #dddbf7;
-  --badge-hover-primary: #5b5798;
+  --badge-hover-primary: var(--primary-hover);
   --overlay: rgb(31 31 37 / 0.36);
 
   /* Text */
@@ -206,7 +204,6 @@
   --primary-text-hover: var(--primary-hover);
 
   /* Doplňková fialová */
-  --secondary: #8d88c9;
   --secondary-subtle: #f1f0ff;
 
   /* Skvrna za logem; se `secondary-subtle` */
@@ -225,7 +222,7 @@
   /* Okraje a zaměření */
   --border: #d9d9e2;
   --border-strong: #adafbd;
-  --focus-ring: #6965a8;
+  --focus-ring: var(--primary);
 
   /* Stavy: informace, úspěch, varování, chyba */
   --info: #2f639d;
@@ -243,16 +240,21 @@
    * navzájem odlišily.
    */
   --attention-subtle: #fff6e6;
-  --attention-hover: #ffefd6;
   --attention-field: #fde3bd;
   --attention-field-hover: #fcdcae;
 
   /* Akcent v teplém řádku místo fialové (text 5 : 1 na bílé). */
-  --attention-strong: #9a5b00;
+  --attention-strong: var(--warning);
   --attention-strong-foreground: #ffffff;
 
+  /*
+   * Vybraný řádek importu má podklad hlavní fialové. Vlastní token
+   * potřebujeme, protože řádek `--primary-subtle` pro svá pole přepisuje.
+   * Odkaz platí pro oba motivy, spočítá se ještě před přepsáním.
+   */
+  --selection-subtle: var(--primary-subtle);
+
   /* Pole ve vybraném řádku importu jsou sytější, na fialové by splynula. */
-  --selection-subtle: #ebeaff;
   --selection-field: #dcd9fb;
   --selection-field-hover: #d0ccf8;
 
@@ -260,7 +262,7 @@
    * Pole v řádku importu: v tmavém motivu světlejší než řádek, tmavší
    * pole tam působila jako propadlé díry.
    */
-  --row-field: #ececf4;
+  --row-field: var(--surface-subtle);
   --row-field-hover: #e2e1f3;
 
   /* Zvolená volba (− / +) uvnitř pole je světlejší, jako u `SegmentedControl`. */
@@ -297,7 +299,7 @@
     var(--info-subtle),
     var(--foreground) 6%
   );
-  --card-attention-hover: var(--attention-hover);
+  --card-attention-hover: #ffefd6;
 }
 
 /* Tmavý motiv */
@@ -336,7 +338,6 @@
   --primary-text-hover: #c5c1f5;
 
   /* Doplňková fialová */
-  --secondary: #b5b1e3;
   --secondary-subtle: #37354f;
   --brand-backdrop: #37354f;
 
@@ -345,7 +346,7 @@
 
   /* Světlejší než skvrna jezevce, ta by splývala se zvýrazněním. Text 4,3 : 1. */
   --avatar: #4a4768;
-  --avatar-foreground: var(--secondary);
+  --avatar-foreground: #b5b1e3;
 
   /* Akcent */
   --accent: #84dcc6;
@@ -367,7 +368,6 @@
 
   /* Oranžovohnědá `warning-subtle` byla pro řádek čekající na doplnění moc výrazná. */
   --attention-subtle: #3a3529;
-  --attention-hover: #433d2f;
   /* Tmavé pole se sytou žlutou na sebe stahovalo moc pozornosti. */
   --attention-field: #4d4637;
   --attention-field-hover: #575040;
@@ -375,7 +375,6 @@
   --attention-strong: #d9bb85;
   --attention-strong-foreground: #1f1f25;
 
-  --selection-subtle: #34324b;
   --selection-field: #423f5e;
   --selection-field-hover: #4c4869;
 
