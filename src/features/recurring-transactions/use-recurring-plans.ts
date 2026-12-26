@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
@@ -45,7 +44,6 @@ export function useRecurringPlans<TItem extends { id: string }>({
   getConfirmation,
   errorTitles,
 }: UseRecurringPlansOptions<TItem>) {
-  const router = useRouter();
   const dialog = useDialog();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalItem, setModalItem] = useState<TItem | null>(null);
@@ -83,10 +81,7 @@ export function useRecurringPlans<TItem extends { id: string }>({
 
     await planAction.run(() => PLAN_ACTIONS[action](walletId, modalItem.id), {
       errorTitle: errorTitles[action],
-      onSuccess: () => {
-        closeModal();
-        router.refresh();
-      },
+      onSuccess: closeModal,
     });
   };
 

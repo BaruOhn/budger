@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 
 import { isCategoryIconId } from "@/features/categories/category-icon-preset";
@@ -12,6 +11,7 @@ import { parsePaletteColor } from "@/lib/default-colors";
 import { requireHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { revalidateWallet } from "@/lib/revalidate";
 import {
   isSavingsMovementType,
   type SavingsMovementType,
@@ -133,13 +133,6 @@ async function requireMovement(
   return { id: movement.id, savingsGoalId: movement.savingsGoalId };
 }
 
-// Vklad a výběr jsou transakce, obnovíme proto i stránky Transakce a Přehled.
-function revalidateSavingsViews(walletId: string): void {
-  revalidatePath(`/${walletId}`);
-  revalidatePath(`/${walletId}/sporeni`, "layout");
-  revalidatePath(`/${walletId}/transakce`);
-}
-
 // Autora při úpravě necháme, kdo upravil naposledy, zapíšeme pro kartu novinek.
 function lastEditedBy(userId: string) {
   return { lastEditedById: userId, lastEditedAt: new Date() };
@@ -190,7 +183,7 @@ export async function createSavingsGoal(
       }
     });
 
-    revalidateSavingsViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -223,7 +216,7 @@ export async function updateSavingsGoal(
       throw new ActionError("Cíl spoření nebyl nalezen.");
     }
 
-    revalidateSavingsViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -247,7 +240,7 @@ export async function deleteSavingsGoal(
       withdrawAndDeleteSavingsGoal(tx, walletId, goalId, withdrawSaved, userId),
     );
 
-    revalidateSavingsViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -292,7 +285,7 @@ export async function createSavingsMovement(
       );
     });
 
-    revalidateSavingsViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -325,7 +318,7 @@ export async function updateSavingsMovement(
       );
     });
 
-    revalidateSavingsViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -348,7 +341,7 @@ export async function deleteSavingsMovement(
       );
     });
 
-    revalidateSavingsViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -398,8 +391,7 @@ export async function setSavingsGoalPinned(
       }
     });
 
-    revalidateSavingsViews(walletId);
-    revalidatePath(`/${walletId}/nastaveni`);
+    revalidateWallet(walletId);
   });
 }
 

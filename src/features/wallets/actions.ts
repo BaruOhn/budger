@@ -1,12 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { ActionError, runAction } from "@/lib/action-result";
 import { isSignedMoneyAmount } from "@/lib/amount";
 import { requireUserId } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
+import { revalidateApp } from "@/lib/revalidate";
 
 import { DEFAULT_CATEGORIES } from "../categories/default-categories";
 import { DEFAULT_TAGS } from "../tags/default-tags";
@@ -114,7 +113,7 @@ export async function createWallet(data: CreateWalletInput) {
     });
 
     // Názvy a zůstatky peněženek jsou v menu všech stránek.
-    revalidatePath("/", "layout");
+    revalidateApp();
 
     return { id: wallet.id };
   });
@@ -144,7 +143,7 @@ export async function updateWallet(walletId: string, data: UpdateWalletInput) {
       throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
     }
 
-    revalidatePath("/", "layout");
+    revalidateApp();
   });
 }
 
@@ -206,7 +205,7 @@ export async function setOpeningBalanceFromBankBalance(
       throw new ActionError(WALLET_NOT_FOUND_MESSAGE);
     }
 
-    revalidatePath("/", "layout");
+    revalidateApp();
 
     return { openingBalance };
   });
@@ -231,6 +230,6 @@ export async function deleteWallet(walletId: string) {
       }
     });
 
-    revalidatePath("/", "layout");
+    revalidateApp();
   });
 }

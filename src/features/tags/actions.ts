@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 
 import { removeTagFromImportRows } from "@/features/transactions/import/pending-rows";
@@ -9,6 +8,7 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 
 import type { DeleteTagResult, TagInput, TagUsageSummary } from "./types";
@@ -16,14 +16,6 @@ import { parseTagInput } from "./validation";
 
 const NOT_FOUND_MESSAGE = "Štítek nebyl nalezen.";
 const DUPLICATE_MESSAGE = "Štítek s tímto názvem už existuje.";
-
-// Štítky se ukazují ve výběrech a filtrech na všech těchto stránkách.
-function revalidateTagViews(walletId: string): void {
-  revalidatePath(`/${walletId}`);
-  revalidatePath(`/${walletId}/nastaveni/stitky`);
-  revalidatePath(`/${walletId}/transakce`);
-  revalidatePath(`/${walletId}/transakce/import`);
-}
 
 async function getTagUsage(
   tx: Prisma.TransactionClient,
@@ -89,7 +81,7 @@ export async function createTag(walletId: string, input: TagInput) {
     try {
       const tag = await prisma.tag.create({ data: { ...data, walletId } });
 
-      revalidateTagViews(walletId);
+      revalidateWallet(walletId);
 
       return tag;
     } catch (error) {
@@ -131,7 +123,7 @@ export async function updateTag(
     try {
       const tag = await prisma.tag.update({ where: { id: existing.id }, data });
 
-      revalidateTagViews(walletId);
+      revalidateWallet(walletId);
 
       return tag;
     } catch (error) {
@@ -189,7 +181,7 @@ export async function deleteTag(
       return { mode: "archived" as const, usage };
     });
 
-    revalidateTagViews(walletId);
+    revalidateWallet(walletId);
 
     return result;
   });
@@ -219,7 +211,7 @@ export async function restoreTag(walletId: string, tagId: string) {
       });
     });
 
-    revalidateTagViews(walletId);
+    revalidateWallet(walletId);
 
     return tag;
   });

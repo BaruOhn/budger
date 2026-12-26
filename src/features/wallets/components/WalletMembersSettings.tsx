@@ -87,10 +87,7 @@ export default function WalletMembersSettings({
       return;
     }
 
-    await memberAction.run(action, {
-      errorTitle,
-      onSuccess: afterSuccess ?? (() => router.refresh()),
-    });
+    await memberAction.run(action, { errorTitle, onSuccess: afterSuccess });
   };
 
   const transfer = (member: WalletMemberView) =>

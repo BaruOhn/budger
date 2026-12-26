@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import {
   requireUsableCategories,
   type CategoryUse,
@@ -19,6 +17,7 @@ import {
 } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 
 import { buildBudgetCarryOver, canCarryOverBudget } from "./budget-carry-over";
@@ -114,15 +113,6 @@ function toExpenseCategoryUses(
   }));
 }
 
-function revalidateBudgetViews(walletId: string, budgetId?: string): void {
-  revalidatePath(`/${walletId}`);
-  revalidatePath(`/${walletId}/rozpocty`);
-
-  if (budgetId) {
-    revalidatePath(`/${walletId}/rozpocty/${budgetId}`);
-  }
-}
-
 export async function createBudget(walletId: string, data: CreateBudgetInput) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
@@ -138,7 +128,7 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
       data.categoryLimits,
     );
 
-    const budget = await runTransactionWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       await requireUsableCategories(
         tx,
         walletId,
@@ -159,7 +149,7 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
       });
     });
 
-    revalidateBudgetViews(walletId, budget.id);
+    revalidateWallet(walletId);
   });
 }
 
@@ -180,7 +170,7 @@ export async function updateBudget(
       data.categoryLimits,
     );
 
-    const budget = await runTransactionWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       // Bez zámku by se limity dvou souběžných uložení smíchaly.
       await lockWalletRow(tx, "budget", walletId, budgetId);
 
@@ -221,7 +211,7 @@ export async function updateBudget(
       });
     });
 
-    revalidateBudgetViews(walletId, budget.id);
+    revalidateWallet(walletId);
   });
 }
 
@@ -301,7 +291,7 @@ export async function setBudgetTransactionIncluded(
       });
     });
 
-    revalidateBudgetViews(walletId, budgetId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -317,7 +307,7 @@ export async function deleteBudget(walletId: string, budgetId: string) {
       throw new ActionError("Rozpočet nebyl nalezen.");
     }
 
-    revalidateBudgetViews(walletId, budgetId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -372,8 +362,7 @@ export async function setBudgetPinned(
       `;
     });
 
-    revalidateBudgetViews(walletId);
-    revalidatePath(`/${walletId}/nastaveni`);
+    revalidateWallet(walletId);
   });
 }
 
@@ -494,12 +483,7 @@ export async function carryOverBudget(
       return { budget, skippedCategoryNames: item.skippedCategoryNames };
     });
 
-    revalidateBudgetViews(walletId, result.budget.id);
-
-    // Připnutý rozpočet ukazuje i Nastavení peněženky.
-    if (result.budget.pinned) {
-      revalidatePath(`/${walletId}/nastaveni`);
-    }
+    revalidateWallet(walletId);
 
     return { skippedCategoryNames: result.skippedCategoryNames };
   });

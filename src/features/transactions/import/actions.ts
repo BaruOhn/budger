@@ -1,7 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 
@@ -19,6 +18,7 @@ import {
 } from "@/lib/date-only";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { revalidateWallet } from "@/lib/revalidate";
 
 import {
   IMPORT_CONFIRMED_QUERY_PARAM,
@@ -133,15 +133,6 @@ async function findRepeatedDepositGoalNames(
   });
 
   return new Map(goals.map((goal) => [goal.id, goal.name]));
-}
-
-function revalidateImportViews(walletId: string): void {
-  revalidatePath(`/${walletId}`);
-  revalidatePath(`/${walletId}/transakce`);
-  // Obnovíme celý layout, aby se změnily i detaily cílů pod `/sporeni`.
-  revalidatePath(`/${walletId}/sporeni`, "layout");
-  revalidatePath(`/${walletId}/transakce/pravidelne`);
-  revalidatePath(`/${walletId}/rozpocty`);
 }
 
 /**
@@ -464,7 +455,7 @@ export async function confirmTransactionImport(
       { timeout: IMPORT_CONFIRM_TIMEOUT_MS },
     );
 
-    revalidateImportViews(walletId);
+    revalidateWallet(walletId);
 
     // Transakce podle parametru nabídnou nastavení počátečního zůstatku.
     redirect(
@@ -558,7 +549,7 @@ export async function saveTransactionImportDraft(
     // Uložíme buď všechny úpravy, nebo žádnou.
     await prisma.$transaction(updates);
 
-    revalidatePath(`/${walletId}/transakce/import`, "layout");
+    revalidateWallet(walletId);
   });
 }
 
@@ -577,6 +568,6 @@ export async function cancelTransactionImport(
       throw new ActionError(NOT_PENDING_MESSAGE);
     }
 
-    revalidatePath(`/${walletId}/transakce/import`);
+    revalidateWallet(walletId);
   });
 }

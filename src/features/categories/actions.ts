@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { RecurringTransactionStatus, type Prisma } from "@prisma/client";
 
 import { removeCategoryFromImportRows } from "@/features/transactions/import/pending-rows";
@@ -9,6 +8,7 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 
 import { toCategoryUsage } from "./category-usage";
@@ -57,16 +57,6 @@ async function getCategoryUsage(
   });
 }
 
-// Kategorie se ukazují ve výběrech na všech těchto stránkách.
-function revalidateCategoryViews(walletId: string): void {
-  revalidatePath(`/${walletId}`);
-  revalidatePath(`/${walletId}/nastaveni/kategorie`);
-  revalidatePath(`/${walletId}/transakce`);
-  revalidatePath(`/${walletId}/transakce/pravidelne`);
-  revalidatePath(`/${walletId}/rozpocty`);
-  revalidatePath(`/${walletId}/transakce/import`);
-}
-
 export async function createCategory(walletId: string, input: CategoryInput) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
@@ -97,7 +87,7 @@ export async function createCategory(walletId: string, input: CategoryInput) {
       throw error;
     }
 
-    revalidateCategoryViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -178,7 +168,7 @@ export async function updateCategory(
       throw error;
     }
 
-    revalidateCategoryViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -257,7 +247,7 @@ export async function deleteCategory(
       return { mode: "archived" as const, usage };
     });
 
-    revalidateCategoryViews(walletId);
+    revalidateWallet(walletId);
 
     return result;
   });
@@ -292,6 +282,6 @@ export async function restoreCategory(walletId: string, categoryId: string) {
       }
     });
 
-    revalidateCategoryViews(walletId);
+    revalidateWallet(walletId);
   });
 }

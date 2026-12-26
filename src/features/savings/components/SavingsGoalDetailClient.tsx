@@ -113,8 +113,6 @@ export default function SavingsGoalDetailClient({
             : "Pravidelné vklady se nepodařilo pozastavit",
       },
     );
-
-    router.refresh();
   };
 
   const openNewMovement = (type: SavingsMovementType, amount?: number) => {

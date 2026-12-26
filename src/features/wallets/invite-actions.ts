@@ -1,11 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireUserId } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import { revalidateApp } from "@/lib/revalidate";
 
 import {
   buildInviteUrl,
@@ -157,7 +156,7 @@ export async function acceptWalletInvite(inviteId: string, key: string) {
     });
 
     // Nová peněženka se musí objevit v přepínači na všech stránkách.
-    revalidatePath("/", "layout");
+    revalidateApp();
 
     return { walletId };
   });

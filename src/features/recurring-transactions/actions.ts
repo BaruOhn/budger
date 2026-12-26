@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import {
   RecurringOccurrenceStatus,
   RecurringTransactionStatus,
@@ -19,6 +18,7 @@ import {
 } from "@/lib/date-only";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 import { parseTransactionType } from "@/lib/transaction-type";
 
@@ -152,13 +152,6 @@ function getToday(): Date {
 // Autora úprava nemění, karta novinek ale ukazuje poslední úpravu.
 function lastEditedBy(userId: string) {
   return { lastEditedById: userId, lastEditedAt: new Date() };
-}
-
-// Platby ukazuje Transakce, vklady Spoření a obojí Nadcházející platby na Přehledu.
-function revalidateRecurringViews(walletId: string): void {
-  revalidatePath(`/${walletId}/transakce/pravidelne`);
-  revalidatePath(`/${walletId}/sporeni`, "layout");
-  revalidatePath(`/${walletId}`);
 }
 
 /**
@@ -359,7 +352,7 @@ export async function createRecurringTransaction(
       });
     });
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -391,7 +384,7 @@ export async function updateRecurringTransaction(
       });
     });
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -448,7 +441,7 @@ export async function createRecurringDeposit(
       });
     });
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -471,7 +464,7 @@ export async function updateRecurringDeposit(
       });
     });
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -498,7 +491,7 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
       }
     }
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -605,7 +598,7 @@ export async function resumeRecurringTransaction(walletId: string, id: string) {
       }
     });
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }
 
@@ -625,6 +618,6 @@ export async function deleteRecurringTransaction(walletId: string, id: string) {
       throw new ActionError(PLAN_NOT_FOUND_MESSAGE);
     }
 
-    revalidateRecurringViews(walletId);
+    revalidateWallet(walletId);
   });
 }

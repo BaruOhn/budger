@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
@@ -39,7 +38,6 @@ export function useArchiveActions<T extends ArchivableItem>({
   restoreErrorTitle,
   canRemove,
 }: ArchiveActionsOptions<T>) {
-  const router = useRouter();
   const dialog = useDialog();
   const { run: runAction, isPending } = useServerAction();
   const [itemId, setItemId] = useState<string | null>(null);
@@ -56,10 +54,7 @@ export function useArchiveActions<T extends ArchivableItem>({
 
     setItemId(item.id);
 
-    return runAction(() => action(item), {
-      errorTitle,
-      onSuccess: () => router.refresh(),
-    });
+    return runAction(() => action(item), { errorTitle });
   };
 
   return {

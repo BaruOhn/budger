@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
@@ -39,7 +38,6 @@ export default function CategoriesClientPage({
   // Naposledy zvolené zobrazení z cookie.
   initialViewMode: ViewMode;
 }) {
-  const router = useRouter();
   const dialog = useDialog();
   const [viewMode, setViewMode] = useViewMode("categories", initialViewMode);
 
@@ -212,10 +210,7 @@ export default function CategoriesClientPage({
             isOpen
             category={editing}
             onClose={closeModal}
-            onSaved={() => {
-              closeModal();
-              router.refresh();
-            }}
+            onSaved={closeModal}
             walletId={walletId}
             // Používanou kategorii jde jen archivovat, nepoužitou smazat.
             onArchive={

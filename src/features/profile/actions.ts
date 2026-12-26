@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { hashPassword, verifyCurrentPassword } from "@/features/auth/password";
 import {
   parseEmail,
@@ -14,15 +12,9 @@ import { requireUserId } from "@/lib/auth-utils";
 import { parseAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
+import { revalidateApp } from "@/lib/revalidate";
 
 import type { UpdateProfileInput } from "./types";
-
-function revalidateProfile() {
-  revalidatePath("/profil");
-
-  // Jméno a avatar ukazuje i uživatelské menu ve společném layoutu.
-  revalidatePath("/", "layout");
-}
 
 export async function updateProfile(input: UpdateProfileInput) {
   return runAction(async () => {
@@ -71,7 +63,7 @@ export async function updateProfile(input: UpdateProfileInput) {
       throw error;
     }
 
-    revalidateProfile();
+    revalidateApp();
   });
 }
 
@@ -92,7 +84,7 @@ export async function updateAvatarColors(colors: AvatarColors | null) {
       },
     });
 
-    revalidateProfile();
+    revalidateApp();
   });
 }
 

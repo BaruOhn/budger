@@ -1,7 +1,6 @@
 "use client";
 
 import { useOptimistic } from "react";
-import { useRouter } from "next/navigation";
 import { Receipt } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
@@ -52,7 +51,6 @@ export default function BudgetTransactionList({
   transactions,
   excludedTransactions,
 }: BudgetTransactionListProps) {
-  const router = useRouter();
   const { run } = useServerAction();
 
   /*
@@ -85,11 +83,8 @@ export default function BudgetTransactionList({
           included,
         );
       },
-      {
-        errorTitle: "Rozpočet se nepodařilo upravit",
-        // Nové čerpání a součty načte server (akce revaliduje cestu).
-        onSuccess: () => router.refresh(),
-      },
+      // Nové čerpání a součty přijdou s odpovědí akce, která obnoví stránky peněženky.
+      { errorTitle: "Rozpočet se nepodařilo upravit" },
     );
   };
 

@@ -1,10 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
+import { revalidateWallet } from "@/lib/revalidate";
 
 import {
   isDashboardCardId,
@@ -38,7 +37,7 @@ export async function markWalletNewsSeen(walletId: string, loadedAt: string) {
       data: { seenUntil: seenUntil > now ? now : seenUntil },
     });
 
-    revalidatePath(`/${wallet.id}`);
+    revalidateWallet(wallet.id);
   });
 }
 
@@ -65,8 +64,7 @@ export async function updateHiddenDashboardCards(
       data: { hiddenDashboardCards },
     });
 
-    revalidatePath(`/${wallet.id}`);
-    revalidatePath(`/${wallet.id}/nastaveni`);
+    revalidateWallet(wallet.id);
   });
 }
 
@@ -93,7 +91,6 @@ export async function hideDashboardCard(walletId: string, cardId: unknown) {
       });
     }
 
-    revalidatePath(`/${wallet.id}`);
-    revalidatePath(`/${wallet.id}/nastaveni`);
+    revalidateWallet(wallet.id);
   });
 }

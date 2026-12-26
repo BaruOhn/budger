@@ -1,17 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
-import {
-  getEligibleBudgetIds,
-  syncTransactionBudgetExclusions,
-} from "@/features/budgets/sync-transaction-budget-exclusions";
+import { syncTransactionBudgetExclusions } from "@/features/budgets/sync-transaction-budget-exclusions";
 import { requireUsableCategories } from "@/features/categories/usable-categories";
 import { withSavingsGoalBalanceCheck } from "@/features/savings/goal-movements";
 import { requireUsableTags } from "@/features/tags/usable-tags";
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
+import { revalidateWallet } from "@/lib/revalidate";
 
 import { parseCategoryTrendInput } from "./category-trend";
 import { getAddTransactionFormOptions } from "./get-add-transaction-form-options";
@@ -21,22 +17,6 @@ import { parseTransactionInput } from "./validation";
 
 const NOT_FOUND_MESSAGE = "Transakce nebyla nalezena.";
 
-function revalidateTransactionViews(
-  walletId: string,
-  budgetIds: string[] = [],
-): void {
-  revalidatePath(`/${walletId}`);
-  revalidatePath(`/${walletId}/transakce`);
-  revalidatePath(`/${walletId}/rozpocty`);
-
-  // Transakce mohla být vkladem nebo výběrem; `layout` obnoví i detaily cílů.
-  revalidatePath(`/${walletId}/sporeni`, "layout");
-
-  for (const budgetId of budgetIds) {
-    revalidatePath(`/${walletId}/rozpocty/${budgetId}`);
-  }
-}
-
 export async function createTransaction(
   walletId: string,
   input: SaveTransactionInput,
@@ -45,7 +25,7 @@ export async function createTransaction(
     const { userId } = await requireWalletAccess(walletId);
     const data = parseTransactionInput(input);
 
-    const affectedBudgetIds = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       await requireUsableCategories(tx, walletId, [
         { categoryId: data.categoryId, type: data.type },
       ]);
@@ -67,16 +47,14 @@ export async function createTransaction(
         },
       });
 
-      const { eligibleBudgetIds } = await syncTransactionBudgetExclusions(tx, {
+      await syncTransactionBudgetExclusions(tx, {
         walletId,
         transaction,
         excludedBudgetIds: data.excludedBudgetIds,
       });
-
-      return eligibleBudgetIds;
     });
 
-    revalidateTransactionViews(walletId, affectedBudgetIds);
+    revalidateWallet(walletId);
   });
 }
 
@@ -89,14 +67,10 @@ export async function updateTransaction(
     const { userId } = await requireWalletAccess(walletId);
     const data = parseTransactionInput(input);
 
-    const affectedBudgetIds = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const existing = await tx.transaction.findFirst({
         where: { id: transactionId, walletId },
         select: {
-          id: true,
-          walletId: true,
-          type: true,
-          date: true,
           categoryId: true,
           savingsGoalId: true,
           tags: { select: { id: true } },
@@ -125,12 +99,6 @@ export async function updateTransaction(
         allowArchived: new Set(existing.tags.map((tag) => tag.id)),
       });
 
-      // Změna data nebo kategorie může transakci přesunout do jiných rozpočtů.
-      const oldEligibleBudgetIds = await getEligibleBudgetIds(tx, {
-        walletId,
-        transaction: existing,
-      });
-
       const transaction = await tx.transaction.update({
         where: { id: transactionId },
         data: {
@@ -146,16 +114,14 @@ export async function updateTransaction(
         },
       });
 
-      const { eligibleBudgetIds } = await syncTransactionBudgetExclusions(tx, {
+      await syncTransactionBudgetExclusions(tx, {
         walletId,
         transaction,
         excludedBudgetIds: data.excludedBudgetIds,
       });
-
-      return [...new Set([...oldEligibleBudgetIds, ...eligibleBudgetIds])];
     });
 
-    revalidateTransactionViews(walletId, affectedBudgetIds);
+    revalidateWallet(walletId);
   });
 }
 
@@ -166,15 +132,11 @@ export async function deleteTransaction(
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const affectedBudgetIds = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const transaction = await tx.transaction.findFirst({
         where: { id: transactionId, walletId },
         select: {
           id: true,
-          walletId: true,
-          type: true,
-          date: true,
-          categoryId: true,
           savingsGoalId: true,
           savingsGoal: { select: { deletedAt: true } },
         },
@@ -200,20 +162,13 @@ export async function deleteTransaction(
           () => tx.transaction.delete({ where: { id: transaction.id } }),
         );
 
-        return [];
+        return;
       }
 
-      const budgetIds = await getEligibleBudgetIds(tx, {
-        walletId,
-        transaction,
-      });
-
       await tx.transaction.delete({ where: { id: transaction.id } });
-
-      return budgetIds;
     });
 
-    revalidateTransactionViews(walletId, affectedBudgetIds);
+    revalidateWallet(walletId);
   });
 }
 

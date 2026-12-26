@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import ArchiveSection from "@/components/ui/ArchiveSection";
@@ -42,7 +41,6 @@ export default function TagsClientPage({
   // Naposledy zvolené zobrazení z cookie.
   initialViewMode: ViewMode;
 }) {
-  const router = useRouter();
   const [viewMode, setViewMode] = useViewMode("tags", initialViewMode);
 
   // `null` je nový štítek, `undefined` zavřené okno.
@@ -164,10 +162,7 @@ export default function TagsClientPage({
             isOpen
             tag={editing}
             onClose={closeModal}
-            onSaved={() => {
-              closeModal();
-              router.refresh();
-            }}
+            onSaved={closeModal}
             walletId={walletId}
             // Používaný štítek jde jen archivovat, nepoužitý smazat.
             onArchive={

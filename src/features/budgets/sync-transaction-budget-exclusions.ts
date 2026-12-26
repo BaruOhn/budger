@@ -30,7 +30,7 @@ function normalizeIds(ids: string[] | undefined): string[] {
  * Podmínka odpovídá `budgetTracksCategory` v `budget-spending.ts`, jen je
  * zapsaná jako dotaz do databáze.
  */
-export async function getEligibleBudgetIds(
+async function getEligibleBudgetIds(
   tx: Prisma.TransactionClient,
   { walletId, transaction }: Omit<SyncInput, "excludedBudgetIds">,
 ): Promise<string[]> {
@@ -60,8 +60,7 @@ export async function getEligibleBudgetIds(
 }
 
 /**
- * Uloží, ze kterých rozpočtů je transakce vyřazená, a vrátí rozpočty,
- * do kterých podle pravidel patří.
+ * Uloží, ze kterých rozpočtů je transakce vyřazená.
  *
  * Transakce bez záznamu výjimky se do rozpočtu počítá, záznam ji vyřadí.
  *
@@ -71,7 +70,7 @@ export async function getEligibleBudgetIds(
 export async function syncTransactionBudgetExclusions(
   tx: Prisma.TransactionClient,
   { walletId, transaction, excludedBudgetIds }: SyncInput,
-): Promise<{ eligibleBudgetIds: string[] }> {
+): Promise<void> {
   const requestedExcludedIds = normalizeIds(excludedBudgetIds);
   const eligibleBudgetIds = await getEligibleBudgetIds(tx, {
     walletId,
@@ -130,6 +129,4 @@ export async function syncTransactionBudgetExclusions(
       data: { lastActivityAt: new Date() },
     });
   }
-
-  return { eligibleBudgetIds };
 }

@@ -1,11 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 
 import { ActionError, runAction } from "@/lib/action-result";
 import { findWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
+import { revalidateApp, revalidateWallet } from "@/lib/revalidate";
 
 import {
   OWNER_ONLY_MESSAGE,
@@ -74,7 +74,7 @@ export async function removeWalletMember(walletId: string, memberId: string) {
       await removeMembership(tx, id, targetId);
     });
 
-    revalidatePath(`/${id}/nastaveni/clenove`);
+    revalidateWallet(id);
   });
 }
 
@@ -100,7 +100,7 @@ export async function leaveWallet(walletId: string) {
     await prisma.$transaction((tx) => removeMembership(tx, id, access.userId));
 
     // Peněženka zmizí z přepínače na všech stránkách.
-    revalidatePath("/", "layout");
+    revalidateApp();
   });
 }
 
@@ -144,6 +144,6 @@ export async function transferWalletOwnership(
       }
     });
 
-    revalidatePath("/", "layout");
+    revalidateApp();
   });
 }
