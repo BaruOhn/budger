@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 import Calendar from "@/components/ui/Calendar";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { formatDateOnlyShort } from "@/lib/date-label";
+import { getTransactionDateBounds } from "@/lib/transaction-date";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,6 +50,7 @@ export default function RowDatePicker({
         <Calendar
           compact
           value={value}
+          {...getTransactionDateBounds()}
           onSelect={(next) => {
             onChange(next);
             close();

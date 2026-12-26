@@ -6,13 +6,12 @@ import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 import { ActionError, runAction } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 import { parsePaletteColor } from "@/lib/default-colors";
-import { requireHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
+import { parseTransactionDate } from "@/lib/transaction-date";
 import {
   isSavingsMovementType,
   type SavingsMovementType,
@@ -67,21 +66,16 @@ function validatePositiveAmount(amount: number, message: string): void {
   }
 }
 
-// Datum přijmeme jen v podporované historii, od roku 2000 po konec tohoto měsíce.
-function parseContributionDate(value: DateOnlyString): Date {
-  const date = dateOnlyToUtcDate(value);
-  requireHistoryPeriod(value.slice(0, 7));
-
-  return date;
-}
-
 function validateMovement(
   data: SaveSavingsContributionInput,
   amountMessage: string,
 ): MovementData {
   validatePositiveAmount(data.amount, amountMessage);
 
-  return { amount: data.amount, date: parseContributionDate(data.date) };
+  return {
+    amount: data.amount,
+    date: parseTransactionDate(data.date, "Vyber platné datum."),
+  };
 }
 
 /*

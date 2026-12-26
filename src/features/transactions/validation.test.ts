@@ -52,6 +52,8 @@ test("neplatné hodnoty se odmítnou srozumitelnou chybou", () => {
     { categoryId: 5 },
     { date: "2026-02-30" },
     { date: "5. 12. 2026" },
+    { date: "1999-12-31" },
+    { date: "2099-01-01" },
     { note: 42 },
     { tagIds: "t1" },
     { tagIds: [1] },

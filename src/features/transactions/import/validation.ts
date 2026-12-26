@@ -6,6 +6,10 @@ import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 import { isDateOnlyString } from "@/lib/date-only";
 import {
+  isTransactionDateInRange,
+  TRANSACTION_DATE_RANGE_MESSAGE,
+} from "@/lib/transaction-date";
+import {
   isSavingsMovementType,
   parseTransactionKind,
 } from "@/lib/transaction-type";
@@ -150,6 +154,12 @@ export function validateConfirmTransactionImportRows(
     if (typeof rawRow.date !== "string" || !isDateOnlyString(rawRow.date)) {
       throw new ActionError(
         `Datum na řádku ${rowNumber} není platné kalendářní datum.`,
+      );
+    }
+
+    if (!isTransactionDateInRange(rawRow.date)) {
+      throw new ActionError(
+        `Řádek ${rowNumber}: ${TRANSACTION_DATE_RANGE_MESSAGE}`,
       );
     }
 

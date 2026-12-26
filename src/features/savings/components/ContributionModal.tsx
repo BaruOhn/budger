@@ -20,13 +20,11 @@ import { useWalletBalance } from "@/features/wallets/components/WalletBalancePro
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 import { isDateOnlyString } from "@/lib/date-only";
 import { formatCurrency } from "@/lib/formatters";
+import { getTransactionDateBounds } from "@/lib/transaction-date";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import { createSavingsMovement, updateSavingsMovement } from "../actions";
-import {
-  getContributionDateBounds,
-  getDefaultContributionDate,
-} from "../contribution-date";
+import { getDefaultContributionDate } from "../contribution-date";
 import {
   availableForDeposit,
   depositExceedsAvailable,
@@ -130,7 +128,7 @@ function ContributionForm({
   );
   const { run, isPending, error, setError } = useServerAction();
   const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
-  const dateBounds = useMemo(() => getContributionDateBounds(), []);
+  const dateBounds = useMemo(() => getTransactionDateBounds(), []);
 
   /*
    * Vklad vyšší než volné peníze je nejspíš z nezapsaných peněz, např.

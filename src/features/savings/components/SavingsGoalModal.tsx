@@ -26,13 +26,11 @@ import { formatAmountInput, parseAmountInput } from "@/lib/amount";
 import { formatDateOnlyLabel } from "@/lib/date-label";
 import { isDateOnlyString } from "@/lib/date-only";
 import { getDefaultColor } from "@/lib/default-colors";
+import { getTransactionDateBounds } from "@/lib/transaction-date";
 
 import { createSavingsGoal, updateSavingsGoal } from "../actions";
 import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "../constants";
-import {
-  getContributionDateBounds,
-  getDefaultContributionDate,
-} from "../contribution-date";
+import { getDefaultContributionDate } from "../contribution-date";
 import type { SavingsGoal } from "../types";
 
 interface SavingsGoalModalProps {
@@ -102,7 +100,7 @@ function SavingsGoalForm({
     getDefaultContributionDate(),
   );
   const { run, isPending, error, setError } = useServerAction();
-  const dateBounds = useMemo(() => getContributionDateBounds(), []);
+  const dateBounds = useMemo(() => getTransactionDateBounds(), []);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

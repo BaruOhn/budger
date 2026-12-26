@@ -1,6 +1,6 @@
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
-import { dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
+import { parseTransactionDate } from "@/lib/transaction-date";
 import {
   isTransactionType,
   type TransactionType,
@@ -60,9 +60,7 @@ export function parseTransactionInput(input: unknown): ParsedTransactionInput {
     throw new ActionError("Vyber kategorii transakce.");
   }
 
-  if (typeof data.date !== "string" || !isDateOnlyString(data.date)) {
-    throw new ActionError("Vyber platné datum transakce.");
-  }
+  const date = parseTransactionDate(data.date, "Vyber platné datum transakce.");
 
   if (
     data.note !== undefined &&
@@ -84,7 +82,7 @@ export function parseTransactionInput(input: unknown): ParsedTransactionInput {
     amount: data.amount,
     type: data.type,
     categoryId: data.categoryId,
-    date: dateOnlyToUtcDate(data.date),
+    date,
     note,
     tagIds: parseIdList(data.tagIds, "Neplatný výběr štítků."),
     excludedBudgetIds: parseIdList(

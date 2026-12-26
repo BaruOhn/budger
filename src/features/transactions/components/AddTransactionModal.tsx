@@ -34,6 +34,11 @@ import {
   positiveAmountError,
 } from "@/lib/amount";
 import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
+import {
+  getTransactionDateBounds,
+  isTransactionDateInRange,
+  TRANSACTION_DATE_RANGE_MESSAGE,
+} from "@/lib/transaction-date";
 import { cn } from "@/lib/utils";
 
 import { createTransaction, updateTransaction } from "../actions";
@@ -94,6 +99,7 @@ export default function AddTransactionModal({
   const [transactionDate, setTransactionDate] = useState<string>(
     () => transactionToEdit?.date ?? localDateToDateOnly(new Date()),
   );
+  const dateBounds = useMemo(() => getTransactionDateBounds(), []);
   const [selectedTags, setSelectedTags] = useState<string[]>(() => [
     ...(transactionToEdit?.tagIds ?? []),
   ]);
@@ -267,6 +273,8 @@ export default function AddTransactionModal({
 
     if (!isDateOnlyString(transactionDate)) {
       nextErrors.date = "Vyber platné datum.";
+    } else if (!isTransactionDateInRange(transactionDate)) {
+      nextErrors.date = TRANSACTION_DATE_RANGE_MESSAGE;
     }
 
     if (numericAmount === null || Object.keys(nextErrors).length > 0) {
@@ -528,7 +536,12 @@ export default function AddTransactionModal({
           </Field>
         </form>
       ) : subView.view === "date" ? (
-        <Calendar value={transactionDate} onSelect={pickDate} />
+        <Calendar
+          value={transactionDate}
+          min={dateBounds.min}
+          max={dateBounds.max}
+          onSelect={pickDate}
+        />
       ) : subView.view === "category" ? (
         <CategoryOptionList
           ariaLabel="Kategorie transakce"
