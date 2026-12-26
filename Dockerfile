@@ -21,19 +21,40 @@ COPY package.json package-lock.json* ./
 
 RUN npm ci
 
-FROM deps AS migrator
+# Migrace a seed potřebují jen Prismu, ovladač databáze, bcryptjs a dotenv.
+# Ostatní balíčky vyřadíme, verze zbylých zůstanou podle package-lock.json.
+FROM deps AS prisma-deps
 
+RUN node -e ' \
+  const fs = require("fs"); \
+  const pkg = require("./package.json"); \
+  const all = { ...pkg.dependencies, ...pkg.devDependencies }; \
+  const keep = ["prisma", "@prisma/client", "@prisma/adapter-pg", "pg", "bcryptjs", "dotenv"]; \
+  pkg.dependencies = Object.fromEntries(keep.map((name) => [name, all[name]])); \
+  pkg.devDependencies = {}; \
+  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2)); \
+  ' \
+  && npm prune --omit=dev --no-audit --no-fund
+
+# Do čisté fáze zkopírujeme jen výsledek, smazání ve stejné fázi by image nezmenšilo.
+FROM base AS prisma-tools
+
+# Upozornění na nové verze Prismy a npm by jen zaplnila výpis při spuštění.
+ENV PRISMA_HIDE_UPDATE_MESSAGE=1
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+
+COPY --from=prisma-deps /app/node_modules ./node_modules
+COPY --from=prisma-deps /app/package.json ./package.json
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
+
+FROM prisma-tools AS migrator
 
 CMD ["npx", "prisma", "migrate", "deploy"]
 
-FROM deps AS seed
+FROM prisma-tools AS seed
 
-COPY prisma ./prisma
 COPY src/config ./src/config
-COPY prisma.config.ts ./prisma.config.ts
-COPY package.json ./package.json
 
 # Klienta vygenerujeme při sestavení, start pak nečeká a nepotřebuje síť.
 # Adresu databáze vyžaduje jen konfigurace, generování se nepřipojuje.
