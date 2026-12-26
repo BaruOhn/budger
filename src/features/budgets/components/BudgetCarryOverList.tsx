@@ -47,15 +47,11 @@ export default function BudgetCarryOverList({
   return (
     // Větší odstup odděluje nabídku od vlastních rozpočtů měsíce.
     <section className="mt-4">
-      <div className={PAGE_GUTTER_RIGHT}>
-        <SectionHeading title="Převést z minulého měsíce" className="mb-1" />
-
-        <p className={cn(TEXT.text, "mb-4 text-foreground-muted")}>
-          Rozpočty za {monthLabel}, které v tomto měsíci ještě nemáš. Převedou
-          se s původním nastavením a čerpáním od nuly, upravit je pak můžeš jako
-          ostatní rozpočty.
-        </p>
-      </div>
+      <SectionHeading
+        title="Převést z minulého měsíce"
+        description={`Rozpočty za ${monthLabel}, které v tomto měsíci ještě nemáš. Převedou se s původním nastavením a čerpáním od nuly, upravit je pak můžeš jako ostatní rozpočty.`}
+        className={PAGE_GUTTER_RIGHT}
+      />
 
       <ul className="flex flex-col gap-3">
         {items.map((item) => (

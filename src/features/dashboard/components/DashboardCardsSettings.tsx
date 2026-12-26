@@ -99,10 +99,7 @@ export default function DashboardCardsSettings({
 
   return (
     <section>
-      <SectionHeading
-        title="Karty na Přehledu"
-        className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
-      />
+      <SectionHeading title="Karty na Přehledu" className={PAGE_GUTTER_RIGHT} />
 
       <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         {DASHBOARD_CARDS.map((card) => {

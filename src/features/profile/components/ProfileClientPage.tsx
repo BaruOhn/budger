@@ -139,7 +139,7 @@ export default function ProfileClientPage({
       <ChangePasswordForm cardEdge={cardEdge} />
 
       <section>
-        <SectionHeading title="Smazání účtu" className="mb-0 min-h-15 py-4" />
+        <SectionHeading title="Smazání účtu" />
 
         <Card
           edge={cardEdge}

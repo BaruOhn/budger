@@ -12,7 +12,7 @@ export default function BudgetCategoryList({
   categories: BudgetCategoryDetail[];
 }) {
   return (
-    <section className="space-y-4">
+    <section>
       <SectionHeading title="Podle kategorií" />
 
       <div className="flex flex-col divide-y divide-border rounded-bleed bg-surface px-4 md:px-6">

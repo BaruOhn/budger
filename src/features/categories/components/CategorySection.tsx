@@ -34,7 +34,7 @@ export default function CategorySection({
       <SectionHeading
         title={label}
         action={headerAction}
-        className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+        className={PAGE_GUTTER_RIGHT}
       />
 
       {categories.length === 0 ? (

@@ -46,7 +46,7 @@ export default function PendingImports({
     <section>
       <SectionHeading
         title="Rozpracované importy"
-        className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
+        className={PAGE_GUTTER_RIGHT}
       />
 
       <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">

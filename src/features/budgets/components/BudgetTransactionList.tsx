@@ -89,15 +89,11 @@ export default function BudgetTransactionList({
   };
 
   return (
-    <section className="space-y-4">
-      <div>
-        <SectionHeading title="Transakce" className="mb-1" />
-
-        <p className={cn(TEXT.text, "text-foreground-muted")}>
-          Vypínačem určíš, jestli se transakce počítá do čerpání tohoto
-          rozpočtu. Samotnou transakci ani ostatní rozpočty to nezmění.
-        </p>
-      </div>
+    <section>
+      <SectionHeading
+        title="Transakce"
+        description="Vypínačem určíš, jestli se transakce počítá do čerpání tohoto rozpočtu. Samotnou transakci ani ostatní rozpočty to nezmění."
+      />
 
       {allTransactions.length === 0 ? (
         <EmptyState

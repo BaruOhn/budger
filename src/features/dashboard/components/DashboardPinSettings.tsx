@@ -83,7 +83,7 @@ export default function DashboardPinSettings({
     <section>
       <SectionHeading
         title="Připnuto na Přehled"
-        className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+        className={PAGE_GUTTER_RIGHT}
       />
 
       <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">

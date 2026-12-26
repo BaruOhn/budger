@@ -34,10 +34,7 @@ export default function RecurringPlanGroups<
 
         return (
           <section key={group.status}>
-            <SectionHeading
-              title={group.title}
-              className={`mb-0 min-h-15 py-4 ${PAGE_GUTTER_RIGHT}`}
-            />
+            <SectionHeading title={group.title} className={PAGE_GUTTER_RIGHT} />
 
             <div className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
               {groupItems.map((item) => (

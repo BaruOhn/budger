@@ -127,7 +127,7 @@ export default function TagsClientPage({
               action={
                 <ViewModeToggle value={viewMode} onChange={setViewMode} />
               }
-              className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
+              className={PAGE_GUTTER_RIGHT}
             />
 
             <TagCollection

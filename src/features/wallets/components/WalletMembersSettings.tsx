@@ -177,10 +177,7 @@ export default function WalletMembersSettings({
 
       <div className="flex flex-col gap-8">
         <section>
-          <SectionHeading
-            title="Členové"
-            className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
-          />
+          <SectionHeading title="Členové" className={PAGE_GUTTER_RIGHT} />
 
           <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
             {data.members.map((member) => (
@@ -295,10 +292,7 @@ export default function WalletMembersSettings({
         {/* Odchod nabízíme jen členovi, vlastník musí nejdřív předat vlastnictví. */}
         {!isOwner && (
           <section>
-            <SectionHeading
-              title="Opustit peněženku"
-              className="mb-0 min-h-15 py-4"
-            />
+            <SectionHeading title="Opustit peněženku" />
 
             <Card
               edge="bleed"

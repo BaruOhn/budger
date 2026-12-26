@@ -38,7 +38,7 @@ export default function ChangePasswordForm({
 
   return (
     <section>
-      <SectionHeading title="Změna hesla" className="mb-0 min-h-15 py-4" />
+      <SectionHeading title="Změna hesla" />
 
       <Card
         as="form"

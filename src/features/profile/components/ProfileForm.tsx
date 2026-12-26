@@ -79,7 +79,7 @@ export default function ProfileForm({
 
   return (
     <section>
-      <SectionHeading title="Osobní údaje" className="mb-0 min-h-15 py-4" />
+      <SectionHeading title="Osobní údaje" />
 
       <Card
         as="form"

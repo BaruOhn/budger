@@ -45,10 +45,7 @@ export default function WalletGeneralSettings({
   return (
     <div className="flex flex-col gap-8">
       <section>
-        <SectionHeading
-          title="Peněženka"
-          className={cn("mb-0 min-h-15 py-4", PAGE_GUTTER_RIGHT)}
-        />
+        <SectionHeading title="Peněženka" className={PAGE_GUTTER_RIGHT} />
 
         <div className="overflow-hidden rounded-bleed bg-surface">
           <div
