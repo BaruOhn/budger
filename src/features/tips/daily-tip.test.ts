@@ -65,6 +65,7 @@ const ALL_USED: WalletTipFacts = {
   hasTaggedTransaction: true,
   hasSavingsGoal: true,
   hasRecurringDeposit: true,
+  hasOtherMember: true,
   hasBudgetThisMonth: true,
   hasBudgetPreviousMonth: true,
   averageMonthlyIncome: null,
@@ -106,6 +107,22 @@ describe("buildDailyTips", () => {
     assert.ok(
       ids({ ...ALL_USED, hasTaggedTransaction: false }).includes(
         "feature-tags",
+      ),
+    );
+
+    assert.ok(!ids(ALL_USED).includes("feature-shared-wallet"));
+    assert.ok(
+      ids({ ...ALL_USED, hasOtherMember: false }).includes(
+        "feature-shared-wallet",
+      ),
+    );
+  });
+
+  it("vyřazení z rozpočtu nabídne jen s rozpočtem v tomto měsíci", () => {
+    assert.ok(ids(ALL_USED).includes("feature-budget-exclusion"));
+    assert.ok(
+      !ids({ ...ALL_USED, hasBudgetThisMonth: false }).includes(
+        "feature-budget-exclusion",
       ),
     );
   });

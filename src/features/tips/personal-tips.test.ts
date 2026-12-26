@@ -18,6 +18,7 @@ const FACTS: WalletTipFacts = {
   hasTaggedTransaction: true,
   hasSavingsGoal: true,
   hasRecurringDeposit: true,
+  hasOtherMember: true,
   hasBudgetThisMonth: true,
   hasBudgetPreviousMonth: true,
   averageMonthlyIncome: null,

@@ -36,6 +36,7 @@ async function getWalletTipFacts(
     taggedTransaction,
     savingsGoal,
     recurringDeposit,
+    otherMember,
     budgetThisMonth,
     budgetPreviousMonth,
     incomeInWindow,
@@ -65,6 +66,12 @@ async function getWalletTipFacts(
     prisma.recurringTransaction.findFirst({
       where: { walletId, savingsGoalId: { not: null } },
       ...exists,
+    }),
+
+    // Členství nemá vlastní ID, stačí jiný uživatel peněženky.
+    prisma.walletMember.findFirst({
+      where: { walletId, userId: { not: userId } },
+      select: { userId: true },
     }),
 
     // Rozpočet měsíce začíná na hranici měsíce v UTC, stačí porovnat začátek.
@@ -138,6 +145,7 @@ async function getWalletTipFacts(
     hasTaggedTransaction: taggedTransaction !== null,
     hasSavingsGoal: savingsGoal !== null,
     hasRecurringDeposit: recurringDeposit !== null,
+    hasOtherMember: otherMember !== null,
     hasBudgetThisMonth: budgetThisMonth !== null,
     hasBudgetPreviousMonth: budgetPreviousMonth !== null,
 

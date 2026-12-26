@@ -14,6 +14,9 @@ export interface WalletTipFacts {
   hasSavingsGoal: boolean;
   hasRecurringDeposit: boolean;
 
+  // Peněženku sdílí i někdo další; bez něj je uživatel jejím vlastníkem.
+  hasOtherMember: boolean;
+
   // Rozpočet v aktuálním kalendářním měsíci, ne ve vybraném na Přehledu.
   hasBudgetThisMonth: boolean;
   hasBudgetPreviousMonth: boolean;

@@ -171,10 +171,24 @@ export const TIPS: readonly Tip[] = [
     source: CNB_DEBTS,
   },
   {
+    id: "feature-budget-exclusion",
+    kind: "feature",
+    text: "Jednorázový výdaj, který do rozpočtu nepatří, třeba dovolenou, z něj můžeš vyřadit. V detailu rozpočtu vypni přepínač u transakce, zapsaná zůstane.",
+    link: { label: "Rozpočty", path: "rozpocty" },
+    isRelevant: (facts) => facts.hasBudgetThisMonth,
+  },
+  {
     id: "read-contracts",
     kind: "finance",
     text: "Před podpisem smlouvy si přečti všechno, i podmínky drobným písmem. Nabídkám „zadarmo“ nevěř bez prověření.",
     source: CNB_TEN_RULES,
+  },
+  {
+    id: "feature-shared-wallet",
+    kind: "feature",
+    text: "Peněženku můžeš sdílet s partnerem nebo spolubydlícím. Pozvánku pošleš odkazem nebo QR kódem – uvidíte stejné transakce i rozpočty a Přehled ukáže, co druhý změnil.",
+    link: { label: "Členové", path: "nastaveni/clenove" },
+    isRelevant: (facts) => !facts.hasOtherMember,
   },
   {
     id: "protect-data",
