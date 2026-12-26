@@ -13,6 +13,7 @@ import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
+import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
@@ -54,10 +55,9 @@ interface RecurringFormErrors extends RecurringScheduleErrors {
   name?: string;
   amount?: string;
   category?: string;
-  form?: string;
 }
 
-type RecurringField = Exclude<keyof RecurringFormErrors, "form">;
+type RecurringField = keyof RecurringFormErrors;
 
 // Pořadí odpovídá polím ve formuláři, zaměříme první pole s chybou.
 const FIELD_IDS: [RecurringField, string][] = [
@@ -106,7 +106,7 @@ export default function RecurringModal({
   const [selectedTags, setSelectedTags] = useState<string[]>(
     item?.tagIds ?? [],
   );
-  const [isPending, setIsPending] = useState(false);
+  const { run, isPending, error, setError } = useServerAction();
   const [errors, setErrors] = useState<RecurringFormErrors>({});
 
   // Archivovaný štítek ukážeme jen u plánu, který ho už má.
@@ -134,6 +134,7 @@ export default function RecurringModal({
 
   const clearErrors = (fields: RecurringField[]) => {
     setErrors((current) => clearFormErrors(current, fields));
+    setError(null);
   };
 
   const openView = (view: "category" | "tags" | RecurringScheduleView) => {
@@ -148,6 +149,7 @@ export default function RecurringModal({
     }
 
     setErrors({});
+    setError(null);
     subView.reset();
     onClose();
   };
@@ -159,6 +161,7 @@ export default function RecurringModal({
     }
 
     setErrors({});
+    setError(null);
     setType(nextType);
     setCategoryId(
       categories.find((category) => category.type === nextType)?.id ?? "",
@@ -173,7 +176,7 @@ export default function RecurringModal({
     );
   };
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -226,7 +229,6 @@ export default function RecurringModal({
     }
 
     setErrors({});
-    setIsPending(true);
 
     const payload: SaveRecurringTransactionInput = {
       name,
@@ -238,19 +240,13 @@ export default function RecurringModal({
       endsAt: scheduleResult.endsAt,
       tagIds: selectedTags,
     };
-    const result = item
-      ? await updateRecurringTransaction(walletId, item.id, payload)
-      : await createRecurringTransaction(walletId, payload);
-
-    setIsPending(false);
-
-    if (!result.ok) {
-      setErrors({ form: result.error });
-
-      return;
-    }
-
-    onClose();
+    void run(
+      () =>
+        item
+          ? updateRecurringTransaction(walletId, item.id, payload)
+          : createRecurringTransaction(walletId, payload),
+      { onSuccess: onClose },
+    );
   };
 
   const isDirty = useIsDirty({
@@ -344,12 +340,12 @@ export default function RecurringModal({
           onSubmit={handleSubmit}
           className="flex w-full min-w-0 flex-col gap-6"
         >
-          {errors.form && (
+          {error && (
             <InlineAlert
               tone="danger"
               title="Pravidelnou platbu se nepodařilo uložit"
             >
-              {errors.form}
+              {error}
             </InlineAlert>
           )}
 

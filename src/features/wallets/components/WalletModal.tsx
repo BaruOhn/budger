@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, PackageOpen, Sparkles, type LucideIcon } from "lucide-react";
 
@@ -15,6 +15,7 @@ import PickerTile from "@/components/ui/form/PickerTile";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
+import { useServerAction } from "@/components/ui/use-server-action";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
@@ -22,7 +23,6 @@ import {
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
 import { formatAmountInput, parseSignedAmountInput } from "@/lib/amount";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
 
 import { createWallet, deleteWallet, updateWallet } from "../actions";
@@ -95,8 +95,7 @@ function WalletModalContent({
    * peněženky (`copy:<id>`), takže zdroj nevybíráme zvlášť.
    */
   const [setupValue, setSetupValue] = useState<SetupValue>("defaults");
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
   const subView = useSubView<AppearanceView | "setup">();
   const isDirty = useIsDirty({ name, color, openingBalance, setupValue });
 
@@ -130,36 +129,21 @@ function WalletModalContent({
       openingBalance: parsedOpeningBalance,
     };
 
-    startTransition(async () => {
-      try {
-        if (isEditing) {
-          const result = await updateWallet(wallet.id, input);
+    if (isEditing) {
+      void run(() => updateWallet(wallet.id, input), { onSuccess: onClose });
+      return;
+    }
 
-          if (!result.ok) {
-            setError(result.error);
-            return;
-          }
-
+    void run(
+      () =>
+        createWallet({ ...input, setup: toWalletSetup(selectedSetup.value) }),
+      {
+        onSuccess: ({ id }) => {
           onClose();
-          return;
-        }
-
-        const result = await createWallet({
-          ...input,
-          setup: toWalletSetup(selectedSetup.value),
-        });
-
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-
-        onClose();
-        onCreated?.(result.data.id);
-      } catch {
-        setError(CONNECTION_ERROR_MESSAGE);
-      }
-    });
+          onCreated?.(id);
+        },
+      },
+    );
   };
 
   const handleDelete = async () => {
@@ -189,27 +173,10 @@ function WalletModalContent({
       return;
     }
 
-    startTransition(async () => {
-      let message: string;
-
-      try {
-        const result = await deleteWallet(wallet.id);
-
-        if (result.ok) {
-          // Úvodní adresa otevře jinou peněženku, nebo úvod bez peněženky.
-          router.push("/");
-          return;
-        }
-
-        message = result.error;
-      } catch {
-        message = CONNECTION_ERROR_MESSAGE;
-      }
-
-      await dialog.alert({
-        title: "Peněženku se nepodařilo smazat",
-        description: message,
-      });
+    await run(() => deleteWallet(wallet.id), {
+      errorTitle: "Peněženku se nepodařilo smazat",
+      // Úvodní adresa otevře jinou peněženku, nebo úvod bez peněženky.
+      onSuccess: () => router.push("/"),
     });
   };
 

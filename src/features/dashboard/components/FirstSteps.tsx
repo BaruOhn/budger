@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, ChevronRight, X } from "lucide-react";
 
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { useAddTransactionModal } from "@/features/transactions/components/use-add-transaction-modal";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +40,7 @@ export default function FirstSteps({
   state: FirstStepsState;
 }) {
   const [isHidden, setIsHidden] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending } = useServerAction();
   const addTransaction = useAddTransactionModal(walletId);
 
   if (isHidden) {
@@ -50,20 +51,12 @@ export default function FirstSteps({
   const doneCount = steps.filter((step) => step.done).length;
 
   // Strom skryjeme hned a uložíme na pozadí. Když uložení selže, vrátí se.
-  const hide = () => {
+  const hide = async () => {
     setIsHidden(true);
 
-    startTransition(async () => {
-      try {
-        const result = await hideDashboardCard(walletId, "first-steps");
-
-        if (!result.ok) {
-          setIsHidden(false);
-        }
-      } catch {
-        setIsHidden(false);
-      }
-    });
+    if (!(await run(() => hideDashboardCard(walletId, "first-steps")))) {
+      setIsHidden(false);
+    }
   };
 
   return (

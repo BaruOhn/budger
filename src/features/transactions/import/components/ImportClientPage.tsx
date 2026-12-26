@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -9,7 +8,7 @@ import Field from "@/components/ui/Field";
 import SelectField from "@/components/ui/form/SelectField";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { useServerAction } from "@/components/ui/use-server-action";
 
 import {
   MAX_IMPORT_FILE_MB,
@@ -26,8 +25,7 @@ import UniversalCsvGuide from "./UniversalCsvGuide";
 export default function ImportClientPage({ walletId }: { walletId: string }) {
   const [selectedBank, setSelectedBank] = useState<ImportBankId | "">("");
   const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
   const bankName =
     SUPPORTED_IMPORT_BANKS.find((bank) => bank.id === selectedBank)?.name || "";
 
@@ -67,20 +65,8 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
     formData.append("bankId", selectedBank);
     formData.append("file", file);
 
-    startTransition(async () => {
-      try {
-        const result = await createTransactionImport(walletId, formData);
-
-        // Úspěšná akce přesměruje na kontrolu, výsledek přijde jen s chybou.
-        if (result && !result.ok) {
-          setError(result.error);
-        }
-      } catch (error) {
-        // Přesměrování po úspěchu přichází jako vyhozená chyba.
-        unstable_rethrow(error);
-        setError(CONNECTION_ERROR_MESSAGE);
-      }
-    });
+    // Úspěšná akce přesměruje na kontrolu importu.
+    void run(() => createTransactionImport(walletId, formData));
   };
 
   return (

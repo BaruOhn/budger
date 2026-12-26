@@ -11,12 +11,10 @@ import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { resetPassword } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
-
-type FeedbackMessage = { type: "error" | "success"; text: string };
 
 // Po úspěchu necháme hlášku chvíli přečíst, než přejdeme na přihlášení.
 const REDIRECT_DELAY_MS = 3000;
@@ -28,32 +26,20 @@ export default function ResetPasswordForm({
   id: string;
   linkKey: string;
 }) {
-  const [message, setMessage] = useState<FeedbackMessage | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { run, isPending, error } = useServerAction();
+  const [success, setSuccess] = useState<string | null>(null);
   const router = useRouter();
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsLoading(true);
-    setMessage(null);
     const formData = new FormData(event.currentTarget);
 
-    try {
-      const result = await resetPassword(formData);
-
-      if (!result.ok) {
-        setMessage({ type: "error", text: result.error });
-        return;
-      }
-
-      setMessage({ type: "success", text: result.data });
-
-      setTimeout(() => router.push("/login"), REDIRECT_DELAY_MS);
-    } catch {
-      setMessage({ type: "error", text: CONNECTION_ERROR_MESSAGE });
-    } finally {
-      setIsLoading(false);
-    }
+    void run(() => resetPassword(formData), {
+      onSuccess: (message) => {
+        setSuccess(message);
+        setTimeout(() => router.push("/login"), REDIRECT_DELAY_MS);
+      },
+    });
   };
 
   return (
@@ -71,11 +57,8 @@ export default function ResetPasswordForm({
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="key" value={linkKey} />
 
-          {message && (
-            <InlineAlert tone={message.type === "error" ? "danger" : "success"}>
-              {message.text}
-            </InlineAlert>
-          )}
+          {error && <InlineAlert tone="danger">{error}</InlineAlert>}
+          {success && <InlineAlert tone="success">{success}</InlineAlert>}
 
           <Field label="Nové heslo" htmlFor="password">
             <TextInput
@@ -91,11 +74,11 @@ export default function ResetPasswordForm({
             variant="primary"
             size="xl"
             type="submit"
-            disabled={isLoading || message?.type === "success"}
+            disabled={isPending || success !== null}
           >
-            {isLoading
+            {isPending
               ? "Ukládám…"
-              : message?.type === "success"
+              : success !== null
                 ? "Heslo změněno"
                 : "Změnit heslo"}
           </Button>

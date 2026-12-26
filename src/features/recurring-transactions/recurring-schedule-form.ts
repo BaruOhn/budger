@@ -59,21 +59,19 @@ export type RecurringScheduleValidation =
   | { ok: false; errors: RecurringScheduleErrors };
 
 /**
- * Vrátí chyby formuláře bez chyb vyjmenovaných polí a bez chyby celého
- * formuláře. Když není co mazat, vrátí stejný objekt, aby React okno
- * zbytečně nevykresloval.
+ * Vrátí chyby formuláře bez chyb vyjmenovaných polí. Když není co mazat,
+ * vrátí stejný objekt, aby React okno zbytečně nevykresloval.
  */
-export function clearFormErrors<TErrors extends { form?: string }>(
+export function clearFormErrors<TErrors extends object>(
   errors: TErrors,
   fields: readonly (keyof TErrors)[],
 ): TErrors {
-  if (!errors.form && fields.every((field) => !errors[field])) {
+  if (fields.every((field) => !errors[field])) {
     return errors;
   }
 
   return {
     ...errors,
-    form: undefined,
     ...Object.fromEntries(fields.map((field) => [field, undefined])),
   } as TErrors;
 }

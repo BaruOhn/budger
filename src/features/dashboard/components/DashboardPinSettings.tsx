@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -16,10 +16,10 @@ import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { setBudgetPinned } from "@/features/budgets/actions";
 import { setSavingsGoalPinned } from "@/features/savings/actions";
 import type { ActionResult } from "@/lib/action-result";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 interface PinOption {
@@ -49,11 +49,8 @@ export default function DashboardPinSettings({
   budgets: PinOption[];
   goals: PinOption[];
 }) {
-  const [isPending, startTransition] = useTransition();
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
+  const { run, isPending, error } = useServerAction();
+  const [isSaved, setIsSaved] = useState(false);
   const pinnedBudgetId = budgets.find((budget) => budget.pinned)?.id;
   const pinnedGoalId = goals.find((goal) => goal.pinned)?.id;
 
@@ -66,26 +63,20 @@ export default function DashboardPinSettings({
     currentId: string | undefined,
     setPinned: (id: string, pinned: boolean) => Promise<ActionResult>,
   ) => {
-    setFeedback(null);
+    setIsSaved(false);
 
-    startTransition(async () => {
-      try {
-        const result =
-          selectedId === AUTOMATIC
-            ? currentId
-              ? await setPinned(currentId, false)
-              : ({ ok: true, data: undefined } as const)
-            : await setPinned(selectedId, true);
+    if (selectedId === AUTOMATIC && !currentId) {
+      setIsSaved(true);
+      return;
+    }
 
-        setFeedback(
-          result.ok
-            ? { type: "success", message: "Výběr pro Přehled je uložený." }
-            : { type: "error", message: result.error },
-        );
-      } catch {
-        setFeedback({ type: "error", message: CONNECTION_ERROR_MESSAGE });
-      }
-    });
+    void run(
+      () =>
+        selectedId === AUTOMATIC && currentId
+          ? setPinned(currentId, false)
+          : setPinned(selectedId, true),
+      { onSuccess: () => setIsSaved(true) },
+    );
   };
 
   return (
@@ -159,16 +150,18 @@ export default function DashboardPinSettings({
         aria-live="polite"
         className={cn(
           TEXT.strong,
-          feedback && "mt-3 flex items-center gap-2 px-4 md:px-6",
-          feedback?.type === "success" && "text-success",
-          feedback?.type === "error" && "text-danger",
+          (error || isSaved) && "mt-3 flex items-center gap-2 px-4 md:px-6",
+          isSaved && "text-success",
+          error && "text-danger",
         )}
       >
-        {feedback?.type === "success" && (
-          <CheckCircle2 size={17} aria-hidden="true" />
-        )}
-
-        {feedback?.message}
+        {error ??
+          (isSaved && (
+            <>
+              <CheckCircle2 size={17} aria-hidden="true" />
+              Výběr pro Přehled je uložený.
+            </>
+          ))}
       </p>
     </section>
   );

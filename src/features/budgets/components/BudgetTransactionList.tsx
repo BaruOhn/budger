@@ -1,14 +1,14 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic } from "react";
 import { useRouter } from "next/navigation";
 import { Receipt } from "lucide-react";
 
-import { useDialog } from "@/components/modals/DialogProvider";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 import { formatCurrency } from "@/lib/formatters";
@@ -53,8 +53,7 @@ export default function BudgetTransactionList({
   excludedTransactions,
 }: BudgetTransactionListProps) {
   const router = useRouter();
-  const dialog = useDialog();
-  const [, startTransition] = useTransition();
+  const { run } = useServerAction();
 
   /*
    * Vypínač přepneme hned. Po uložení a obnovení dat platí hodnota ze
@@ -75,28 +74,23 @@ export default function BudgetTransactionList({
   );
 
   const setIncluded = (transactionId: string, included: boolean) => {
-    startTransition(async () => {
-      setIncludedOverride({ id: transactionId, included });
+    void run(
+      () => {
+        setIncludedOverride({ id: transactionId, included });
 
-      const result = await setBudgetTransactionIncluded(
-        walletId,
-        budgetId,
-        transactionId,
-        included,
-      );
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Rozpočet se nepodařilo upravit",
-          description: result.error,
-        });
-
-        return;
-      }
-
-      // Nové čerpání a součty načte server (akce revaliduje cestu).
-      router.refresh();
-    });
+        return setBudgetTransactionIncluded(
+          walletId,
+          budgetId,
+          transactionId,
+          included,
+        );
+      },
+      {
+        errorTitle: "Rozpočet se nepodařilo upravit",
+        // Nové čerpání a součty načte server (akce revaliduje cestu).
+        onSuccess: () => router.refresh(),
+      },
+    );
   };
 
   return (

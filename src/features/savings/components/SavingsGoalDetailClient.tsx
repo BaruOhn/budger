@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Edit2, Minus, PiggyBank, Plus } from "lucide-react";
 
@@ -10,7 +10,9 @@ import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { pauseRecurringTransaction } from "@/features/recurring-transactions/actions";
+import type { ActionResult } from "@/lib/action-result";
 import { formatCurrency } from "@/lib/formatters";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
@@ -52,8 +54,8 @@ export default function SavingsGoalDetailClient({
   const [newMovementAmount, setNewMovementAmount] = useState<
     number | undefined
   >(undefined);
-  const [isPinPending, startPinTransition] = useTransition();
-  const [, startDeleteTransition] = useTransition();
+  const pin = useServerAction();
+  const action = useServerAction();
   // Aktivní pravidelné vklady nabídneme u splněného cíle pozastavit.
   const activeDeposits = goal.recurringDeposits.filter(
     (deposit) => deposit.status === "ACTIVE",
@@ -81,40 +83,36 @@ export default function SavingsGoalDetailClient({
       return;
     }
 
-    startDeleteTransition(async () => {
-      const result = await deleteSavingsGoal(walletId, goal.id, hasSavings);
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Cíl se nepodařilo smazat",
-          description: result.error,
-        });
-
-        return;
-      }
-
-      setIsGoalModalOpen(false);
-      router.replace(`/${walletId}/sporeni`);
+    await action.run(() => deleteSavingsGoal(walletId, goal.id, hasSavings), {
+      errorTitle: "Cíl se nepodařilo smazat",
+      onSuccess: () => {
+        setIsGoalModalOpen(false);
+        router.replace(`/${walletId}/sporeni`);
+      },
     });
   };
 
   const pauseRecurringDeposits = async () => {
-    for (const deposit of activeDeposits) {
-      const result = await pauseRecurringTransaction(walletId, deposit.id);
+    await action.run(
+      async (): Promise<ActionResult> => {
+        for (const deposit of activeDeposits) {
+          const result = await pauseRecurringTransaction(walletId, deposit.id);
 
-      if (!result.ok) {
-        await dialog.alert({
-          title:
-            activeDeposits.length === 1
-              ? "Pravidelný vklad se nepodařilo pozastavit"
-              : "Pravidelné vklady se nepodařilo pozastavit",
-          description: result.error,
-        });
+          // Další vklady už nepozastavujeme, ty pozastavené před chybou ukáže obnovení stránky.
+          if (!result.ok) {
+            return result;
+          }
+        }
 
-        // Další vklady už nepozastavujeme, ty pozastavené před chybou ukáže obnovení stránky.
-        break;
-      }
-    }
+        return { ok: true, data: undefined };
+      },
+      {
+        errorTitle:
+          activeDeposits.length === 1
+            ? "Pravidelný vklad se nepodařilo pozastavit"
+            : "Pravidelné vklady se nepodařilo pozastavit",
+      },
+    );
 
     router.refresh();
   };
@@ -133,19 +131,8 @@ export default function SavingsGoalDetailClient({
 
   // Připnutý může být jen jeden cíl, ostatní odepne server.
   const togglePin = () => {
-    startPinTransition(async () => {
-      const result = await setSavingsGoalPinned(
-        walletId,
-        goal.id,
-        !goal.pinned,
-      );
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Připnutí se nepodařilo změnit",
-          description: result.error,
-        });
-      }
+    void pin.run(() => setSavingsGoalPinned(walletId, goal.id, !goal.pinned), {
+      errorTitle: "Připnutí se nepodařilo změnit",
     });
   };
 
@@ -163,18 +150,9 @@ export default function SavingsGoalDetailClient({
       return false;
     }
 
-    const result = await deleteSavingsMovement(walletId, movementId);
-
-    if (!result.ok) {
-      await dialog.alert({
-        title: "Záznam se nepodařilo smazat",
-        description: result.error,
-      });
-
-      return false;
-    }
-
-    return true;
+    return action.run(() => deleteSavingsMovement(walletId, movementId), {
+      errorTitle: "Záznam se nepodařilo smazat",
+    });
   };
 
   return (
@@ -187,7 +165,7 @@ export default function SavingsGoalDetailClient({
             <PinButton
               pinned={goal.pinned}
               itemName={`cíl ${goal.name}`}
-              disabled={isPinPending}
+              disabled={pin.isPending}
               onToggle={togglePin}
             />
 

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useId,
-  useMemo,
-  useState,
-  useTransition,
-  type SubmitEvent,
-} from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 import { CalendarDays } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
@@ -19,6 +13,7 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { useServerAction } from "@/components/ui/use-server-action";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import {
   APPEARANCE_VIEW_TITLES,
@@ -105,8 +100,7 @@ function SavingsGoalForm({
   const [initialDepositDate, setInitialDepositDate] = useState(() =>
     getDefaultContributionDate(),
   );
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -152,25 +146,19 @@ function SavingsGoalForm({
       color,
     };
 
-    startTransition(async () => {
-      const result = goalToEdit
-        ? await updateSavingsGoal(walletId, goalToEdit.id, goalData)
-        : await createSavingsGoal(walletId, {
-            ...goalData,
-            initialContribution:
-              numericInitialDeposit > 0
-                ? { amount: numericInitialDeposit, date: initialDepositDate }
-                : undefined,
-          });
-
-      if (!result.ok) {
-        setError(result.error);
-
-        return;
-      }
-
-      onClose();
-    });
+    void run(
+      () =>
+        goalToEdit
+          ? updateSavingsGoal(walletId, goalToEdit.id, goalData)
+          : createSavingsGoal(walletId, {
+              ...goalData,
+              initialContribution:
+                numericInitialDeposit > 0
+                  ? { amount: numericInitialDeposit, date: initialDepositDate }
+                  : undefined,
+            }),
+      { onSuccess: onClose },
+    );
   };
 
   const isDirty = useIsDirty({

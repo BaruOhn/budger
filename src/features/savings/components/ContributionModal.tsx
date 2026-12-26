@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useId,
-  useMemo,
-  useState,
-  useTransition,
-  type SubmitEvent,
-} from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
@@ -19,6 +13,7 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
+import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { useWalletBalance } from "@/features/wallets/components/WalletBalanceProvider";
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
@@ -132,8 +127,7 @@ function ContributionForm({
   const [selectedGoalId, setSelectedGoalId] = useState(
     () => goalId ?? (goals?.length === 1 ? goals[0].id : ""),
   );
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
   const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
   const dateBounds = useMemo(() => getContributionDateBounds(), []);
 
@@ -180,25 +174,19 @@ function ContributionForm({
       return;
     }
 
-    startTransition(async () => {
-      const payload = { amount: numericAmount, date: contributionDate };
+    const payload = { amount: numericAmount, date: contributionDate };
 
-      const result = contributionToEdit
-        ? await updateSavingsMovement(walletId, contributionToEdit.id, payload)
-        : await createSavingsMovement(walletId, selectedGoalId, {
-            ...payload,
-            type,
-          });
-
-      if (!result.ok) {
-        setError(result.error);
-
-        return;
-      }
-
-      // Gratulaci tu neukazujeme, splněný cíl oslaví společná gratulace v layoutu peněženky.
-      onClose();
-    });
+    // Gratulaci tu neukazujeme, splněný cíl oslaví společná gratulace v layoutu peněženky.
+    void run(
+      () =>
+        contributionToEdit
+          ? updateSavingsMovement(walletId, contributionToEdit.id, payload)
+          : createSavingsMovement(walletId, selectedGoalId, {
+              ...payload,
+              type,
+            }),
+      { onSuccess: onClose },
+    );
   };
 
   const isDirty = useIsDirty({ amount, contributionDate, selectedGoalId });

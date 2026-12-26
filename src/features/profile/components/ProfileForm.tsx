@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -9,21 +9,16 @@ import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import {
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
   normalizeEmail,
 } from "@/features/auth/validation";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 import { updateProfile } from "../actions";
 import type { UpdateProfileInput, UserProfileData } from "../types";
-
-type Feedback =
-  | { type: "success"; message: string }
-  | { type: "error"; message: string }
-  | null;
 
 export default function ProfileForm({
   initialData,
@@ -46,15 +41,16 @@ export default function ProfileForm({
    */
   const [savedEmail, setSavedEmail] = useState(initialData.email);
   const isEmailChanged = normalizeEmail(form.email) !== savedEmail;
-  const [isPending, startTransition] = useTransition();
-  const [feedback, setFeedback] = useState<Feedback>(null);
+  const { run, isPending, error, setError } = useServerAction();
+  const [isSaved, setIsSaved] = useState(false);
 
   const updateField = <TKey extends keyof UpdateProfileInput>(
     key: TKey,
     value: UpdateProfileInput[TKey],
   ) => {
     setForm((current) => ({ ...current, [key]: value }));
-    setFeedback(null);
+    setIsSaved(false);
+    setError(null);
   };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -64,32 +60,23 @@ export default function ProfileForm({
     const email = normalizeEmail(form.email);
     const currentPassword = isEmailChanged ? form.currentPassword : undefined;
 
+    setIsSaved(false);
+
     if (!email) {
-      setFeedback({ type: "error", message: "Vyplň e-mailovou adresu." });
+      setError("Vyplň e-mailovou adresu.");
       return;
     }
 
-    startTransition(async () => {
-      try {
-        const result = await updateProfile({
-          firstName,
-          lastName,
-          email,
-          currentPassword,
-        });
-
-        if (!result.ok) {
-          setFeedback({ type: "error", message: result.error });
-          return;
-        }
-
-        setForm({ firstName, lastName, email, currentPassword: "" });
-        setSavedEmail(email);
-        setFeedback({ type: "success", message: "Profil je uložený." });
-      } catch {
-        setFeedback({ type: "error", message: CONNECTION_ERROR_MESSAGE });
-      }
-    });
+    void run(
+      () => updateProfile({ firstName, lastName, email, currentPassword }),
+      {
+        onSuccess: () => {
+          setForm({ firstName, lastName, email, currentPassword: "" });
+          setSavedEmail(email);
+          setIsSaved(true);
+        },
+      },
+    );
   };
 
   return (
@@ -163,15 +150,17 @@ export default function ProfileForm({
             className={cn(
               "flex min-h-6 items-center gap-2",
               TEXT.strong,
-              feedback?.type === "success" && "text-success",
-              feedback?.type === "error" && "text-danger",
+              isSaved && "text-success",
+              error && "text-danger",
             )}
           >
-            {feedback?.type === "success" && (
-              <CheckCircle2 size={17} aria-hidden />
-            )}
-
-            {feedback?.message}
+            {error ??
+              (isSaved && (
+                <>
+                  <CheckCircle2 size={17} aria-hidden />
+                  Profil je uložený.
+                </>
+              ))}
           </div>
 
           <Button

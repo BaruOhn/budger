@@ -10,35 +10,20 @@ import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { requestPasswordReset } from "@/features/auth/actions";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
-type FeedbackMessage = { type: "error" | "success"; text: string };
-
 export default function ForgotPasswordPage() {
-  const [message, setMessage] = useState<FeedbackMessage | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { run, isPending, error } = useServerAction();
+  const [success, setSuccess] = useState<string | null>(null);
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsLoading(true);
-    setMessage(null);
+    setSuccess(null);
     const formData = new FormData(event.currentTarget);
 
-    try {
-      const result = await requestPasswordReset(formData);
-
-      setMessage(
-        result.ok
-          ? { type: "success", text: result.data }
-          : { type: "error", text: result.error },
-      );
-    } catch {
-      setMessage({ type: "error", text: CONNECTION_ERROR_MESSAGE });
-    } finally {
-      setIsLoading(false);
-    }
+    void run(() => requestPasswordReset(formData), { onSuccess: setSuccess });
   };
 
   return (
@@ -60,11 +45,8 @@ export default function ForgotPasswordPage() {
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {message && (
-            <InlineAlert tone={message.type === "error" ? "danger" : "success"}>
-              {message.text}
-            </InlineAlert>
-          )}
+          {error && <InlineAlert tone="danger">{error}</InlineAlert>}
+          {success && <InlineAlert tone="success">{success}</InlineAlert>}
 
           <Field label="E-mailová adresa" htmlFor="email">
             <TextInput
@@ -79,9 +61,9 @@ export default function ForgotPasswordPage() {
             variant="primary"
             size="xl"
             type="submit"
-            disabled={isLoading}
+            disabled={isPending}
           >
-            {isLoading ? "Odesílám…" : "Odeslat odkaz"}
+            {isPending ? "Odesílám…" : "Odeslat odkaz"}
           </Button>
         </form>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import Modal from "@/components/modals/Modal";
@@ -9,9 +9,9 @@ import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { IMPORT_CONFIRMED_QUERY_PARAM } from "@/features/transactions/constants";
 import { parseSignedAmountInput } from "@/lib/amount";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 import { setOpeningBalanceFromBankBalance } from "../actions";
@@ -33,8 +33,7 @@ export default function OpeningBalancePrompt({
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(true);
   const [bankBalance, setBankBalance] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
   const formId = useId();
 
   // Parametr z adresy odstraníme, aby se okno po obnovení neukázalo znovu.
@@ -59,19 +58,8 @@ export default function OpeningBalancePrompt({
       return;
     }
 
-    startTransition(async () => {
-      try {
-        const result = await setOpeningBalanceFromBankBalance(walletId, parsed);
-
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-
-        close();
-      } catch {
-        setError(CONNECTION_ERROR_MESSAGE);
-      }
+    void run(() => setOpeningBalanceFromBankBalance(walletId, parsed), {
+      onSuccess: close,
     });
   };
 

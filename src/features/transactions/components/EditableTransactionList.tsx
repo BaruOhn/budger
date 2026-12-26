@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
+import { useServerAction } from "@/components/ui/use-server-action";
 import ContributionModal from "@/features/savings/components/ContributionModal";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 
 import { deleteTransaction } from "../actions";
 import type {
@@ -37,6 +37,7 @@ export default function EditableTransactionList({
   emptyState?: ReactNode;
 }) {
   const dialog = useDialog();
+  const remove = useServerAction();
   const [transactionToEdit, setTransactionToEdit] =
     useState<CategorizedTransactionItem | null>(null);
   const [movementToEdit, setMovementToEdit] =
@@ -84,27 +85,9 @@ export default function EditableTransactionList({
       return false;
     }
 
-    let error: string;
-
-    try {
-      const result = await deleteTransaction(walletId, transactionId);
-
-      if (result.ok) {
-        return true;
-      }
-
-      error = result.error;
-    } catch {
-      error = CONNECTION_ERROR_MESSAGE;
-    }
-
-    await dialog.alert({
-      title: "Transakci se nepodařilo smazat",
-      description: error,
-      confirmLabel: "Zavřít",
+    return remove.run(() => deleteTransaction(walletId, transactionId), {
+      errorTitle: "Transakci se nepodařilo smazat",
     });
-
-    return false;
   };
 
   return (

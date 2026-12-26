@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { Archive } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
@@ -13,7 +13,7 @@ import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { TEXT } from "@/components/ui/typography";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
 import { cn } from "@/lib/utils";
 
@@ -43,11 +43,6 @@ interface CategoryModalProps {
   onDelete?: () => void;
 }
 
-interface CategoryFormErrors {
-  name?: string;
-  form?: string;
-}
-
 /**
  * Vykreslí okno nové kategorie, nebo úpravy existující.
  */
@@ -73,43 +68,28 @@ export default function CategoryModal({
     category?.icon ?? getDefaultCategoryIconId("expense"),
   );
   const [color, setColor] = useState(category?.color || DEFAULT_COLOR);
-  const [errors, setErrors] = useState<CategoryFormErrors>({});
-  const [isPending, startTransition] = useTransition();
+  const [nameError, setNameError] = useState<string | null>(null);
+  const { run, isPending, error, setError } = useServerAction();
 
   const handleClose = () => {
     if (isPending) {
       return;
     }
 
-    setErrors({});
+    setNameError(null);
+    setError(null);
     subView.reset();
     onClose();
   };
 
-  const clearFormError = () => {
-    setErrors((current) => {
-      if (!current.form) {
-        return current;
-      }
-
-      return { ...current, form: undefined };
-    });
-  };
-
   const handleNameChange = (value: string) => {
     setName(value);
-
-    setErrors((current) => {
-      if (!current.name && !current.form) {
-        return current;
-      }
-
-      return { ...current, name: undefined, form: undefined };
-    });
+    setNameError(null);
+    setError(null);
   };
 
   const handleColorChange = (nextColor: string) => {
-    clearFormError();
+    setError(null);
     setColor(nextColor);
     subView.back();
   };
@@ -122,10 +102,15 @@ export default function CategoryModal({
     }
 
     const trimmedName = name.trim();
+    const nextNameError = !trimmedName
+      ? "Zadej název kategorie."
+      : trimmedName.length > MAX_CATEGORY_NAME_LENGTH
+        ? `Název může mít maximálně ${MAX_CATEGORY_NAME_LENGTH} znaků.`
+        : null;
 
-    if (!trimmedName) {
-      setErrors({ name: "Zadej název kategorie." });
+    setNameError(nextNameError);
 
+    if (nextNameError) {
       window.requestAnimationFrame(() => {
         document.getElementById("cat-name")?.focus();
       });
@@ -133,38 +118,15 @@ export default function CategoryModal({
       return;
     }
 
-    if (trimmedName.length > MAX_CATEGORY_NAME_LENGTH) {
-      setErrors({
-        name: `Název může mít maximálně ${MAX_CATEGORY_NAME_LENGTH} znaků.`,
-      });
+    const payload = { name: trimmedName, type, icon, color };
 
-      window.requestAnimationFrame(() => {
-        document.getElementById("cat-name")?.focus();
-      });
-
-      return;
-    }
-
-    setErrors({});
-
-    startTransition(async () => {
-      const payload = { name: trimmedName, type, icon, color };
-
-      try {
-        const result = category
-          ? await updateCategory(walletId, category.id, payload)
-          : await createCategory(walletId, payload);
-
-        if (!result.ok) {
-          setErrors({ form: result.error });
-          return;
-        }
-
-        onSaved();
-      } catch {
-        setErrors({ form: CONNECTION_ERROR_MESSAGE });
-      }
-    });
+    void run(
+      () =>
+        category
+          ? updateCategory(walletId, category.id, payload)
+          : createCategory(walletId, payload),
+      { onSuccess: onSaved },
+    );
   };
 
   const handleTypeChange = (nextType: TransactionType) => {
@@ -172,7 +134,7 @@ export default function CategoryModal({
       return;
     }
 
-    clearFormError();
+    setError(null);
     setType(nextType);
 
     // Výchozí ikona „Ostatní“ se mění s typem, vybraná ikona zůstává.
@@ -182,7 +144,7 @@ export default function CategoryModal({
   };
 
   const handleIconChange = (nextIcon: CategoryIconId) => {
-    clearFormError();
+    setError(null);
     setIcon(nextIcon);
     subView.back();
   };
@@ -241,9 +203,9 @@ export default function CategoryModal({
           onSubmit={handleSubmit}
           className="flex w-full min-w-0 flex-col gap-6"
         >
-          {errors.form && (
+          {error && (
             <InlineAlert tone="danger" title="Kategorii se nepodařilo uložit">
-              {errors.form}
+              {error}
             </InlineAlert>
           )}
 
@@ -274,7 +236,7 @@ export default function CategoryModal({
             label="Název kategorie"
             htmlFor="cat-name"
             required
-            error={errors.name}
+            error={nameError}
             description={`${name.length}/${MAX_CATEGORY_NAME_LENGTH} znaků`}
           >
             <TextInput

@@ -8,6 +8,7 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
+import { useServerAction } from "@/components/ui/use-server-action";
 import GuideButton from "@/features/tips/components/GuideButton";
 import { BUDGET_GUIDE } from "@/features/tips/guides";
 import type { MonthKey } from "@/lib/month-period";
@@ -47,34 +48,25 @@ export default function BudgetsClientPage({
 }) {
   const dialog = useDialog();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [carryOverPendingId, setCarryOverPendingId] = useState<string | null>(
-    null,
-  );
+  const carryOver = useServerAction();
+  const [carryOverItemId, setCarryOverItemId] = useState<string | null>(null);
 
   const openCreate = () => setIsModalOpen(true);
 
   const handleCarryOver = async (item: BudgetCarryOverItem) => {
-    setCarryOverPendingId(item.id);
+    setCarryOverItemId(item.id);
 
-    const result = await carryOverBudget(walletId, item.id, monthKey);
-
-    setCarryOverPendingId(null);
-
-    if (!result.ok) {
-      await dialog.alert({
-        title: "Rozpočet se nepodařilo převést",
-        description: result.error,
-      });
-
-      return;
-    }
-
-    if (result.data.skippedCategoryNames.length > 0) {
-      await dialog.alert({
-        title: "Rozpočet je převedený",
-        description: `Rozpočet „${item.name}“ je převedený, archivované kategorie se ale nepřevedly: ${result.data.skippedCategoryNames.join(", ")}.`,
-      });
-    }
+    await carryOver.run(() => carryOverBudget(walletId, item.id, monthKey), {
+      errorTitle: "Rozpočet se nepodařilo převést",
+      onSuccess: async ({ skippedCategoryNames }) => {
+        if (skippedCategoryNames.length > 0) {
+          await dialog.alert({
+            title: "Rozpočet je převedený",
+            description: `Rozpočet „${item.name}“ je převedený, archivované kategorie se ale nepřevedly: ${skippedCategoryNames.join(", ")}.`,
+          });
+        }
+      },
+    });
   };
 
   return (
@@ -129,7 +121,7 @@ export default function BudgetsClientPage({
             monthLabel={data.carryOver.monthLabel}
             items={data.carryOver.items}
             onCarryOver={handleCarryOver}
-            pendingId={carryOverPendingId}
+            pendingId={carryOver.isPending ? carryOverItemId : null}
           />
 
           <FloatingActionButton

@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { parseAmountInput } from "@/lib/amount";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { matchesSearchText } from "@/lib/search-text";
 
 import {
@@ -47,7 +47,7 @@ interface UseImportReviewParams {
  * Dokončit import, nebo Dokončit později.
  */
 export function useImportReview({ walletId, data }: UseImportReviewParams) {
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending } = useServerAction();
   const router = useRouter();
   const dialog = useDialog();
 
@@ -440,26 +440,14 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       return;
     }
 
-    startTransition(async () => {
-      try {
-        const result = await confirmTransactionImport(
-          walletId,
-          data.importBatch.id,
-          payload,
-        );
-
-        // Úspěšná akce přesměruje na Transakce, výsledek přijde jen s chybou.
-        if (result && !result.ok) {
-          await showImportError(result.error);
-        }
-      } catch (error) {
-        // Přesměrování po úspěchu přichází jako vyhozená chyba.
-        unstable_rethrow(error);
-
-        // Úpravy v kontrole zůstanou, uživatel může uložení zopakovat.
-        await showImportError(CONNECTION_ERROR_MESSAGE);
-      }
-    });
+    /*
+     * Úspěšná akce přesměruje na Transakce. Při chybě úpravy v kontrole
+     * zůstanou a uživatel může uložení zopakovat.
+     */
+    void run(
+      () => confirmTransactionImport(walletId, data.importBatch.id, payload),
+      { errorTitle: "Import nejde dokončit" },
+    );
   };
 
   const saveForLater = () => {
@@ -480,31 +468,13 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       excluded: !row.included,
     }));
 
-    startTransition(async () => {
-      let error: string;
-
-      try {
-        const result = await saveTransactionImportDraft(
-          walletId,
-          data.importBatch.id,
-          payload,
-        );
-
-        if (result.ok) {
-          router.push(`/${walletId}/transakce/import`);
-          return;
-        }
-
-        error = result.error;
-      } catch {
-        error = CONNECTION_ERROR_MESSAGE;
-      }
-
-      await dialog.alert({
-        title: "Import se nepodařilo uložit",
-        description: error,
-      });
-    });
+    void run(
+      () => saveTransactionImportDraft(walletId, data.importBatch.id, payload),
+      {
+        errorTitle: "Import se nepodařilo uložit",
+        onSuccess: () => router.push(`/${walletId}/transakce/import`),
+      },
+    );
   };
 
   const cancelImport = async () => {
@@ -521,29 +491,9 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       return;
     }
 
-    startTransition(async () => {
-      let error: string;
-
-      try {
-        const result = await cancelTransactionImport(
-          walletId,
-          data.importBatch.id,
-        );
-
-        if (result.ok) {
-          router.push(`/${walletId}/transakce/import`);
-          return;
-        }
-
-        error = result.error;
-      } catch {
-        error = CONNECTION_ERROR_MESSAGE;
-      }
-
-      await dialog.alert({
-        title: "Import se nepodařilo zrušit",
-        description: error,
-      });
+    await run(() => cancelTransactionImport(walletId, data.importBatch.id), {
+      errorTitle: "Import se nepodařilo zrušit",
+      onSuccess: () => router.push(`/${walletId}/transakce/import`),
     });
   };
 

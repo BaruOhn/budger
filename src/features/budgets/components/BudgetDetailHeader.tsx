@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Edit2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { useDialog } from "@/components/modals/DialogProvider";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { APP_TIME_ZONE, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthTitle } from "@/lib/month-format";
@@ -40,8 +41,8 @@ export default function BudgetDetailHeader({
   const dialog = useDialog();
   const router = useRouter();
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isPinPending, startPinTransition] = useTransition();
-  const [, startDeleteTransition] = useTransition();
+  const pin = useServerAction();
+  const remove = useServerAction();
   const monthLabel = capitalizeFirstLetter(data.monthLabel);
 
   /*
@@ -61,34 +62,19 @@ export default function BudgetDetailHeader({
       return;
     }
 
-    startDeleteTransition(async () => {
-      const result = await deleteBudget(walletId, data.id);
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Rozpočet se nepodařilo smazat",
-          description: result.error,
-        });
-
-        return;
-      }
-
-      setIsEditOpen(false);
-      router.replace(`/${walletId}/rozpocty?month=${data.monthKey}`);
+    await remove.run(() => deleteBudget(walletId, data.id), {
+      errorTitle: "Rozpočet se nepodařilo smazat",
+      onSuccess: () => {
+        setIsEditOpen(false);
+        router.replace(`/${walletId}/rozpocty?month=${data.monthKey}`);
+      },
     });
   };
 
   // Připnutím se jiný rozpočet měsíce odepne.
   const togglePin = () => {
-    startPinTransition(async () => {
-      const result = await setBudgetPinned(walletId, data.id, !data.pinned);
-
-      if (!result.ok) {
-        await dialog.alert({
-          title: "Připnutí se nepodařilo změnit",
-          description: result.error,
-        });
-      }
+    void pin.run(() => setBudgetPinned(walletId, data.id, !data.pinned), {
+      errorTitle: "Připnutí se nepodařilo změnit",
     });
   };
 
@@ -109,7 +95,7 @@ export default function BudgetDetailHeader({
             <PinButton
               pinned={data.pinned}
               itemName={`rozpočet ${data.name}`}
-              disabled={isPinPending}
+              disabled={pin.isPending}
               onToggle={togglePin}
             />
 

@@ -19,7 +19,7 @@ import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
 import { TEXT } from "@/components/ui/typography";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { callServerAction } from "@/lib/call-server-action";
 import { cn } from "@/lib/utils";
 
 import { updateHiddenDashboardCards } from "../actions";
@@ -66,7 +66,9 @@ export default function DashboardCardsSettings({
   const queueRef = useRef<Promise<void>>(Promise.resolve());
 
   const save = async (next: DashboardCardId[]) => {
-    const result = await updateHiddenDashboardCards(walletId, next);
+    const result = await callServerAction(() =>
+      updateHiddenDashboardCards(walletId, next),
+    );
 
     if (!result.ok) {
       // Uložený stav vrátíme, jen když mezitím nepřišlo další kliknutí.
@@ -96,12 +98,8 @@ export default function DashboardCardsSettings({
     latestRef.current = next;
     setHiddenCards(next);
 
-    // Výpadek spojení nesmí frontu zastavit, další kliknutí se uloží.
-    queueRef.current = queueRef.current
-      .then(() => save(next))
-      .catch(() =>
-        setFeedback({ type: "error", message: CONNECTION_ERROR_MESSAGE }),
-      );
+    // Kliknutí ukládáme postupně, aby starší výběr nepřepsal novější.
+    queueRef.current = queueRef.current.then(() => save(next));
   };
 
   return (

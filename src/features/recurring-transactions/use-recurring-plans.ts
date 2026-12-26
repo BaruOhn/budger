@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
 import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
+import { useServerAction } from "@/components/ui/use-server-action";
 
 import {
   deleteRecurringTransaction,
@@ -48,7 +49,7 @@ export function useRecurringPlans<TItem extends { id: string }>({
   const dialog = useDialog();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalItem, setModalItem] = useState<TItem | null>(null);
-  const [isActionPending, setIsActionPending] = useState(false);
+  const planAction = useServerAction();
 
   const openAdd = () => {
     setModalItem(null);
@@ -70,7 +71,7 @@ export function useRecurringPlans<TItem extends { id: string }>({
   // Akce z hlavičky okna úpravy, po provedení okno zavřeme.
   const runAction = async (action: RecurringPlanAction) => {
     // Opakované kliknutí by spustilo několik souběžných změn.
-    if (!modalItem || isActionPending) {
+    if (!modalItem || planAction.isPending) {
       return;
     }
 
@@ -80,24 +81,13 @@ export function useRecurringPlans<TItem extends { id: string }>({
       return;
     }
 
-    setIsActionPending(true);
-
-    const result = await PLAN_ACTIONS[action](walletId, modalItem.id);
-
-    setIsActionPending(false);
-
-    if (!result.ok) {
-      await dialog.alert({
-        title: errorTitles[action],
-        description: result.error,
-        confirmLabel: "Zavřít",
-      });
-
-      return;
-    }
-
-    closeModal();
-    router.refresh();
+    await planAction.run(() => PLAN_ACTIONS[action](walletId, modalItem.id), {
+      errorTitle: errorTitles[action],
+      onSuccess: () => {
+        closeModal();
+        router.refresh();
+      },
+    });
   };
 
   return {
@@ -111,7 +101,7 @@ export function useRecurringPlans<TItem extends { id: string }>({
       onPause: () => runAction("pause"),
       onResume: () => runAction("resume"),
       onDelete: () => runAction("delete"),
-      actionPending: isActionPending,
+      actionPending: planAction.isPending,
     },
   };
 }

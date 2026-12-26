@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { getDefaultColor } from "@/lib/default-colors";
 import {
@@ -54,27 +55,19 @@ export default function WalletNewsCard({
   news: WalletNews;
 }) {
   const [isHidden, setIsHidden] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending } = useServerAction();
 
   if (isHidden) {
     return null;
   }
 
   // Kartu skryjeme hned a uložíme na pozadí. Když uložení selže, vrátí se.
-  const close = () => {
+  const close = async () => {
     setIsHidden(true);
 
-    startTransition(async () => {
-      try {
-        const result = await markWalletNewsSeen(walletId, news.loadedAt);
-
-        if (!result.ok) {
-          setIsHidden(false);
-        }
-      } catch {
-        setIsHidden(false);
-      }
-    });
+    if (!(await run(() => markWalletNewsSeen(walletId, news.loadedAt)))) {
+      setIsHidden(false);
+    }
   };
 
   return (

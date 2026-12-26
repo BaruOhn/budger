@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { Archive } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { useServerAction } from "@/components/ui/use-server-action";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
   AppearanceTiles,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
 
 import { createTag, updateTag } from "../actions";
@@ -35,11 +35,6 @@ interface TagModalProps {
   onDelete?: () => void;
 }
 
-interface TagFormErrors {
-  name?: string;
-  form?: string;
-}
-
 /**
  * Vykreslí okno nového štítku, nebo úpravy existujícího.
  */
@@ -56,8 +51,8 @@ export default function TagModal({
   const isEditing = Boolean(tag);
   const [name, setName] = useState(() => tag?.name ?? "");
   const [color, setColor] = useState(() => tag?.color || DEFAULT_COLOR);
-  const [errors, setErrors] = useState<TagFormErrors>({});
-  const [isPending, startTransition] = useTransition();
+  const [nameError, setNameError] = useState<string | null>(null);
+  const { run, isPending, error, setError } = useServerAction();
   const subView = useSubView<AppearanceView>();
 
   const handleClose = () => {
@@ -65,34 +60,22 @@ export default function TagModal({
       return;
     }
 
-    setErrors({});
+    setNameError(null);
+    setError(null);
     subView.reset();
     onClose();
   };
 
   const handleNameChange = (value: string) => {
     setName(value);
-
-    setErrors((current) => {
-      if (!current.name && !current.form) {
-        return current;
-      }
-
-      return { ...current, name: undefined, form: undefined };
-    });
+    setNameError(null);
+    setError(null);
   };
 
   const handleColorChange = (nextColor: string) => {
     setColor(nextColor);
     subView.back();
-
-    setErrors((current) => {
-      if (!current.form) {
-        return current;
-      }
-
-      return { ...current, form: undefined };
-    });
+    setError(null);
   };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -103,10 +86,15 @@ export default function TagModal({
     }
 
     const trimmedName = name.trim();
+    const nextNameError = !trimmedName
+      ? "Zadej název štítku."
+      : trimmedName.length > MAX_TAG_NAME_LENGTH
+        ? `Název může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`
+        : null;
 
-    if (!trimmedName) {
-      setErrors({ name: "Zadej název štítku." });
+    setNameError(nextNameError);
 
+    if (nextNameError) {
       window.requestAnimationFrame(() => {
         document.getElementById("tag-name")?.focus();
       });
@@ -114,38 +102,15 @@ export default function TagModal({
       return;
     }
 
-    if (trimmedName.length > MAX_TAG_NAME_LENGTH) {
-      setErrors({
-        name: `Název může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`,
-      });
+    const payload = { name: trimmedName, color };
 
-      window.requestAnimationFrame(() => {
-        document.getElementById("tag-name")?.focus();
-      });
-
-      return;
-    }
-
-    setErrors({});
-
-    startTransition(async () => {
-      const payload = { name: trimmedName, color };
-
-      try {
-        const result = tag
-          ? await updateTag(walletId, tag.id, payload)
-          : await createTag(walletId, payload);
-
-        if (!result.ok) {
-          setErrors({ form: result.error });
-          return;
-        }
-
-        onSaved();
-      } catch {
-        setErrors({ form: CONNECTION_ERROR_MESSAGE });
-      }
-    });
+    void run(
+      () =>
+        tag
+          ? updateTag(walletId, tag.id, payload)
+          : createTag(walletId, payload),
+      { onSuccess: onSaved },
+    );
   };
 
   const isDirty = useIsDirty({ name, color });
@@ -202,9 +167,9 @@ export default function TagModal({
           onSubmit={handleSubmit}
           className="flex w-full min-w-0 flex-col gap-6"
         >
-          {errors.form && (
+          {error && (
             <InlineAlert tone="danger" title="Štítek se nepodařilo uložit">
-              {errors.form}
+              {error}
             </InlineAlert>
           )}
 
@@ -212,7 +177,7 @@ export default function TagModal({
             label="Název štítku"
             htmlFor="tag-name"
             required
-            error={errors.name}
+            error={nameError}
             description={`${name.length}/${MAX_TAG_NAME_LENGTH} znaků`}
           >
             <TextInput

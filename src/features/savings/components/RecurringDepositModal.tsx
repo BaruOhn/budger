@@ -11,6 +11,7 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
+import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import {
   createRecurringDeposit,
@@ -44,10 +45,9 @@ import {
 interface FormErrors extends RecurringScheduleErrors {
   amount?: string;
   goal?: string;
-  form?: string;
 }
 
-type FormField = Exclude<keyof FormErrors, "form">;
+type FormField = keyof FormErrors;
 
 /**
  * Vykreslí okno nového nebo upravovaného pravidelného vkladu do cíle
@@ -76,12 +76,13 @@ export default function RecurringDepositModal({
   const [amount, setAmount] = useState(
     item ? formatAmountInput(item.amount) : "",
   );
-  const [isPending, setIsPending] = useState(false);
+  const { run, isPending, error, setError } = useServerAction();
   const [errors, setErrors] = useState<FormErrors>({});
   const selectedGoal = goals.find((goal) => goal.id === goalId);
 
   const clearErrors = (fields: FormField[]) => {
     setErrors((current) => clearFormErrors(current, fields));
+    setError(null);
   };
 
   const openView = (view: "goal" | RecurringScheduleView) => {
@@ -96,11 +97,12 @@ export default function RecurringDepositModal({
     }
 
     setErrors({});
+    setError(null);
     subView.reset();
     onClose();
   };
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -138,7 +140,6 @@ export default function RecurringDepositModal({
     }
 
     setErrors({});
-    setIsPending(true);
 
     const payload: SaveRecurringDepositInput = {
       goalId,
@@ -147,19 +148,13 @@ export default function RecurringDepositModal({
       nextDate: scheduleResult.nextDate,
       endsAt: scheduleResult.endsAt,
     };
-    const result = item
-      ? await updateRecurringDeposit(walletId, item.id, payload)
-      : await createRecurringDeposit(walletId, payload);
-
-    setIsPending(false);
-
-    if (!result.ok) {
-      setErrors({ form: result.error });
-
-      return;
-    }
-
-    onClose();
+    void run(
+      () =>
+        item
+          ? updateRecurringDeposit(walletId, item.id, payload)
+          : createRecurringDeposit(walletId, payload),
+      { onSuccess: onClose },
+    );
   };
 
   const isDirty = useIsDirty({ goalId, amount, ...schedule.values });
@@ -217,12 +212,12 @@ export default function RecurringDepositModal({
           onSubmit={handleSubmit}
           className="flex w-full min-w-0 flex-col gap-6"
         >
-          {errors.form && (
+          {error && (
             <InlineAlert
               tone="danger"
               title="Pravidelný vklad se nepodařilo uložit"
             >
-              {errors.form}
+              {error}
             </InlineAlert>
           )}
 

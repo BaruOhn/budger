@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import type { ConfirmDialogOptions } from "@/components/modals/dialog.types";
+import { useServerAction } from "@/components/ui/use-server-action";
 import type { ActionResult } from "@/lib/action-result";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 
 interface ArchivableItem {
   id: string;
@@ -41,7 +41,8 @@ export function useArchiveActions<T extends ArchivableItem>({
 }: ArchiveActionsOptions<T>) {
   const router = useRouter();
   const dialog = useDialog();
-  const [pendingId, setPendingId] = useState<string | null>(null);
+  const { run: runAction, isPending } = useServerAction();
+  const [itemId, setItemId] = useState<string | null>(null);
 
   const run = async (
     item: T,
@@ -49,40 +50,24 @@ export function useArchiveActions<T extends ArchivableItem>({
     action: (item: T) => Promise<ActionResult<unknown>>,
     errorTitle: string,
   ): Promise<boolean> => {
-    if (pendingId || !(await dialog.confirm(confirm))) {
+    if (isPending || !(await dialog.confirm(confirm))) {
       return false;
     }
 
-    setPendingId(item.id);
-    let result: ActionResult<unknown>;
+    setItemId(item.id);
 
-    try {
-      result = await action(item);
-    } catch {
-      result = { ok: false, error: CONNECTION_ERROR_MESSAGE };
-    } finally {
-      setPendingId(null);
-    }
-
-    if (!result.ok) {
-      await dialog.alert({
-        title: errorTitle,
-        description: result.error,
-        confirmLabel: "Zavřít",
-      });
-      return false;
-    }
-
-    router.refresh();
-    return true;
+    return runAction(() => action(item), {
+      errorTitle,
+      onSuccess: () => router.refresh(),
+    });
   };
 
   return {
-    pendingId,
+    pendingId: isPending ? itemId : null,
 
     // Vrátí, zda se položka smazala nebo archivovala; okno úpravy se pak zavře.
     remove: async (item: T): Promise<boolean> => {
-      if (pendingId || (canRemove && !(await canRemove(item)))) {
+      if (isPending || (canRemove && !(await canRemove(item)))) {
         return false;
       }
 

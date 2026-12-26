@@ -1,13 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 
 import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
+import { useServerAction } from "@/components/ui/use-server-action";
 import type { ActionResult } from "@/lib/action-result";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 
 /**
  * Vykreslí potvrzovací okno, které samo spustí server action a ukáže její
@@ -40,8 +39,7 @@ export default function ConfirmationModal({
   pendingLabel?: string;
   cancelLabel?: string;
 }) {
-  const [isPending, setIsPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { run, isPending, error, setError } = useServerAction();
 
   const handleClose = () => {
     if (isPending) {
@@ -52,25 +50,9 @@ export default function ConfirmationModal({
     onClose();
   };
 
-  const handleConfirm = async () => {
-    if (isPending) {
-      return;
-    }
-
-    setIsPending(true);
-    setError(null);
-
-    try {
-      const result = await onConfirm();
-
-      if (!result.ok) {
-        setError(result.error);
-      }
-    } catch {
-      // Server action vyhodí jen při výpadku spojení.
-      setError(CONNECTION_ERROR_MESSAGE);
-    } finally {
-      setIsPending(false);
+  const handleConfirm = () => {
+    if (!isPending) {
+      void run(onConfirm);
     }
   };
 

@@ -22,6 +22,7 @@ import SegmentedControl from "@/components/ui/SegmentedControl";
 import Switch from "@/components/ui/Switch";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
@@ -31,7 +32,6 @@ import {
   INVALID_AMOUNT_MESSAGE,
   parseAmountInput,
 } from "@/lib/amount";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 
@@ -49,10 +49,9 @@ interface TransactionFormErrors {
   amount?: string;
   category?: string;
   date?: string;
-  form?: string;
 }
 
-type TransactionField = Exclude<keyof TransactionFormErrors, "form">;
+type TransactionField = keyof TransactionFormErrors;
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -100,17 +99,14 @@ export default function AddTransactionModal({
   const [excludedBudgetIds, setExcludedBudgetIds] = useState<string[]>(() => [
     ...(transactionToEdit?.excludedBudgetIds ?? []),
   ]);
-  const [isPending, setIsPending] = useState(false);
+  const { run, isPending, error, setError } = useServerAction();
   const [errors, setErrors] = useState<TransactionFormErrors>({});
 
   const clearFieldError = (field: TransactionField) => {
-    setErrors((current) => {
-      if (!current[field] && !current.form) {
-        return current;
-      }
-
-      return { ...current, [field]: undefined, form: undefined };
-    });
+    setErrors((current) =>
+      current[field] ? { ...current, [field]: undefined } : current,
+    );
+    setError(null);
   };
 
   // Archivovanou kategorii ukážeme, jen když ji upravovaná transakce má.
@@ -205,6 +201,7 @@ export default function AddTransactionModal({
     }
 
     setErrors({});
+    setError(null);
     setTransactionType(type);
     // Kategorie a výjimky z rozpočtů patří k předchozímu typu.
     setCategoryId("");
@@ -247,7 +244,7 @@ export default function AddTransactionModal({
     }
   };
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPending) {
@@ -288,7 +285,6 @@ export default function AddTransactionModal({
     }
 
     setErrors({});
-    setIsPending(true);
     const eligibleIds = new Set(eligibleBudgets.map((budget) => budget.id));
 
     const payload = {
@@ -301,22 +297,13 @@ export default function AddTransactionModal({
       excludedBudgetIds: excludedBudgetIds.filter((id) => eligibleIds.has(id)),
     };
 
-    try {
-      const result = transactionToEdit
-        ? await updateTransaction(walletId, transactionToEdit.id, payload)
-        : await createTransaction(walletId, payload);
-
-      if (!result.ok) {
-        setErrors({ form: result.error });
-        return;
-      }
-
-      onClose();
-    } catch {
-      setErrors({ form: CONNECTION_ERROR_MESSAGE });
-    } finally {
-      setIsPending(false);
-    }
+    void run(
+      () =>
+        transactionToEdit
+          ? updateTransaction(walletId, transactionToEdit.id, payload)
+          : createTransaction(walletId, payload),
+      { onSuccess: onClose },
+    );
   };
 
   const handleClose = () => {
@@ -425,9 +412,9 @@ export default function AddTransactionModal({
           onSubmit={handleSubmit}
           className="flex w-full min-w-0 flex-col gap-6"
         >
-          {errors.form && (
+          {error && (
             <InlineAlert tone="danger" title="Transakci se nepodařilo uložit">
-              {errors.form}
+              {error}
             </InlineAlert>
           )}
 

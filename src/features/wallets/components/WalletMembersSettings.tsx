@@ -17,7 +17,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { cn } from "@/lib/utils";
 
 import {
@@ -64,7 +64,8 @@ export default function WalletMembersSettings({
 }) {
   const router = useRouter();
   const dialog = useDialog();
-  const [pending, setPending] = useState(false);
+  const memberAction = useServerAction();
+  const pending = memberAction.isPending;
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const isOwner = data.currentRole === "OWNER";
   const otherMembers = data.members.filter((member) => !member.isCurrentUser);
@@ -86,27 +87,10 @@ export default function WalletMembersSettings({
       return;
     }
 
-    setPending(true);
-    let result: Awaited<ReturnType<typeof action>>;
-
-    try {
-      result = await action();
-    } catch {
-      result = { ok: false, error: CONNECTION_ERROR_MESSAGE };
-    } finally {
-      setPending(false);
-    }
-
-    if (!result.ok) {
-      await dialog.alert({ title: errorTitle, description: result.error });
-      return;
-    }
-
-    if (afterSuccess) {
-      afterSuccess();
-    } else {
-      router.refresh();
-    }
+    await memberAction.run(action, {
+      errorTitle,
+      onSuccess: afterSuccess ?? (() => router.refresh()),
+    });
   };
 
   const transfer = (member: WalletMemberView) =>

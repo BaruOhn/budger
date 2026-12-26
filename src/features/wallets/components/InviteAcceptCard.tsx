@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -9,8 +8,8 @@ import Card from "@/components/ui/Card";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import UserAvatar from "@/components/ui/UserAvatar";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 import { acceptWalletInvite } from "../invite-actions";
@@ -38,25 +37,11 @@ export default function InviteAcceptCard({
   invalidMessage: string | null;
 }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error } = useServerAction();
 
   const accept = () => {
-    setError(null);
-
-    startTransition(async () => {
-      try {
-        const result = await acceptWalletInvite(inviteId, inviteKey);
-
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-
-        router.replace(`/${result.data.walletId}`);
-      } catch {
-        setError(CONNECTION_ERROR_MESSAGE);
-      }
+    void run(() => acceptWalletInvite(inviteId, inviteKey), {
+      onSuccess: ({ walletId }) => router.replace(`/${walletId}`),
     });
   };
 

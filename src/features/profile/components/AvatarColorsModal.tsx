@@ -1,18 +1,18 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import UserAvatar from "@/components/ui/UserAvatar";
 import {
   AVATAR_COMBINATION_GROUPS,
   type AvatarColors,
 } from "@/lib/avatar-colors";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 import { updateAvatarColors } from "../actions";
@@ -41,8 +41,7 @@ export default function AvatarColorsModal({
   onSaved: (colors: AvatarColors | null) => void;
 }) {
   const [draft, setDraft] = useState(savedColors);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
   const isDirty = !sameColors(draft, savedColors);
 
   const change = (colors: AvatarColors | null) => {
@@ -51,20 +50,11 @@ export default function AvatarColorsModal({
   };
 
   const save = () => {
-    startTransition(async () => {
-      try {
-        const result = await updateAvatarColors(draft);
-
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-
+    void run(() => updateAvatarColors(draft), {
+      onSuccess: () => {
         onSaved(draft);
         onClose();
-      } catch {
-        setError(CONNECTION_ERROR_MESSAGE);
-      }
+      },
     });
   };
 

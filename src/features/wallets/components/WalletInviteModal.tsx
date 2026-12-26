@@ -7,7 +7,7 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { callServerAction } from "@/lib/call-server-action";
 import { APP_TIME_ZONE } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 
@@ -50,22 +50,15 @@ export default function WalletInviteModal({
   useEffect(() => {
     let cancelled = false;
 
-    createWalletInvite(walletId).then(
-      (result) => {
-        if (!cancelled) {
-          setState(
-            result.ok
-              ? { kind: "ready", invite: result.data }
-              : { kind: "error", message: result.error },
-          );
-        }
-      },
-      () => {
-        if (!cancelled) {
-          setState({ kind: "error", message: CONNECTION_ERROR_MESSAGE });
-        }
-      },
-    );
+    void callServerAction(() => createWalletInvite(walletId)).then((result) => {
+      if (!cancelled) {
+        setState(
+          result.ok
+            ? { kind: "ready", invite: result.data }
+            : { kind: "error", message: result.error },
+        );
+      }
+    });
 
     // Po rychlém zavření okna už výsledek nezapisujeme.
     return () => {

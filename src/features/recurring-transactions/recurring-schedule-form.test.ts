@@ -121,22 +121,17 @@ test("ukončení před prvním nebo dalším výskytem je chyba", () => {
   );
 });
 
-test("vybraná pole přijdou o chybu i s chybou formuláře", () => {
-  const errors = {
-    amount: "Chyba částky",
-    endsAt: "Chyba data",
-    form: "Chyba",
-  };
+test("vybraná pole přijdou o chybu, ostatní ji ponechají", () => {
+  const errors = { amount: "Chyba částky", endsAt: "Chyba data" };
 
   assert.deepEqual(clearFormErrors(errors, ["endsAt"]), {
     amount: "Chyba částky",
     endsAt: undefined,
-    form: undefined,
   });
 });
 
 test("bez chyb k smazání zůstane stejný objekt", () => {
-  const errors: { amount?: string; endsAt?: string; form?: string } = {
+  const errors: { amount?: string; endsAt?: string } = {
     amount: "Chyba částky",
   };
 

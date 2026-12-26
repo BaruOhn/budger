@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useId,
-  useMemo,
-  useState,
-  useTransition,
-  type SubmitEvent,
-} from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 import { Grid2x2 } from "lucide-react";
 
 import Modal, { modalItemActions } from "@/components/modals/Modal";
@@ -23,6 +17,7 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Switch from "@/components/ui/Switch";
+import { useServerAction } from "@/components/ui/use-server-action";
 import {
   APPEARANCE_VIEW_TITLES,
   AppearanceSubView,
@@ -92,8 +87,7 @@ export default function BudgetModal({
       ),
     ),
   );
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error, setError } = useServerAction();
 
   // Archivovanou kategorii ukážeme jen u rozpočtu, který ji už má.
   const visibleCategories = useMemo(() => {
@@ -187,19 +181,13 @@ export default function BudgetModal({
       color,
     };
 
-    startTransition(async () => {
-      const result = budgetToEdit
-        ? await updateBudget(walletId, budgetToEdit.id, payload)
-        : await createBudget(walletId, { ...payload, month: monthKey });
-
-      if (!result.ok) {
-        setError(result.error);
-
-        return;
-      }
-
-      onClose();
-    });
+    void run(
+      () =>
+        budgetToEdit
+          ? updateBudget(walletId, budgetToEdit.id, payload)
+          : createBudget(walletId, { ...payload, month: monthKey }),
+      { onSuccess: onClose },
+    );
   };
 
   const isDirty = useIsDirty({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { signOut } from "next-auth/react";
 
 import { Button } from "@/components/ui/Button";
@@ -9,8 +9,8 @@ import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
 import { cn } from "@/lib/utils";
 
 import { changePassword } from "../actions";
@@ -22,30 +22,17 @@ export default function ChangePasswordForm({
 }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending, error } = useServerAction();
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError(null);
 
-    startTransition(async () => {
-      try {
-        const result = await changePassword(currentPassword, newPassword);
-
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-
-        /*
-         * Změna hesla zneplatnila všechna přihlášení včetně tohoto.
-         * Odhlášením smažeme cookie a pošleme uživatele na přihlášení.
-         */
-        await signOut({ redirectTo: "/login" });
-      } catch {
-        setError(CONNECTION_ERROR_MESSAGE);
-      }
+    void run(() => changePassword(currentPassword, newPassword), {
+      /*
+       * Změna hesla zneplatnila všechna přihlášení včetně tohoto.
+       * Odhlášením smažeme cookie a pošleme uživatele na přihlášení.
+       */
+      onSuccess: () => signOut({ redirectTo: "/login" }),
     });
   };
 

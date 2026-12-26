@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
-import { useDialog } from "@/components/modals/DialogProvider";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import { useServerAction } from "@/components/ui/use-server-action";
 
 import { loadAddTransactionFormOptions } from "../actions";
 import type { AddTransactionFormOptions } from "../types";
@@ -21,11 +20,10 @@ export function useAddTransactionModal(
   walletId: string,
   formOptions?: AddTransactionFormOptions,
 ) {
-  const dialog = useDialog();
   const [loadedOptions, setLoadedOptions] =
     useState<AddTransactionFormOptions | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoading, startTransition] = useTransition();
+  const { run, isPending: isLoading } = useServerAction();
   const options = formOptions ?? loadedOptions;
 
   const open = () => {
@@ -34,27 +32,12 @@ export function useAddTransactionModal(
       return;
     }
 
-    startTransition(async () => {
-      let error: string;
-
-      try {
-        const result = await loadAddTransactionFormOptions(walletId);
-
-        if (result.ok) {
-          setLoadedOptions(result.data);
-          setIsModalOpen(true);
-          return;
-        }
-
-        error = result.error;
-      } catch {
-        error = CONNECTION_ERROR_MESSAGE;
-      }
-
-      await dialog.alert({
-        title: "Formulář se nepodařilo otevřít",
-        description: error,
-      });
+    void run(() => loadAddTransactionFormOptions(walletId), {
+      errorTitle: "Formulář se nepodařilo otevřít",
+      onSuccess: (loaded) => {
+        setLoadedOptions(loaded);
+        setIsModalOpen(true);
+      },
     });
   };
 

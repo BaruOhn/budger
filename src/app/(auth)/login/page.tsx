@@ -7,10 +7,11 @@ import { signIn } from "next-auth/react";
 import Brand from "@/components/ui/Brand";
 import FinanceTexture from "@/components/ui/FinanceTexture";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { registerUser } from "@/features/auth/actions";
 import AuthModal from "@/features/auth/components/AuthModal";
 import HeroCopy from "@/features/auth/components/HeroCopy";
-import { CONNECTION_ERROR_MESSAGE } from "@/lib/connection-error";
+import type { ActionResult } from "@/lib/action-result";
 import { parseReturnPath, RETURN_PATH_PARAM } from "@/lib/return-path";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +28,7 @@ export default function LoginPage({
    */
   const returnPath = parseReturnPath(use(searchParams)[RETURN_PATH_PARAM]);
   const [authMode, setAuthMode] = useState<AuthMode>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { run, isPending: isLoading, error, setError } = useServerAction();
   const router = useRouter();
   const isLogin = authMode === "login";
 
@@ -51,60 +51,67 @@ export default function LoginPage({
     setError(null);
   };
 
-  const handleAuth = async (event: SubmitEvent<HTMLFormElement>) => {
+  // Přihlášení přes Auth.js převedeme na stejný výsledek jako server action.
+  const signInWithForm = async (formData: FormData): Promise<ActionResult> => {
+    const result = await signIn("credentials", {
+      email: formData.get("email"),
+      password: formData.get("password"),
+      redirect: false,
+    });
+
+    if (!result?.error) {
+      return { ok: true, data: undefined };
+    }
+
+    if (!isLogin) {
+      setAuthMode("login");
+
+      return {
+        ok: false,
+        error:
+          "Účet je vytvořený, ale přihlášení se nepovedlo. Zkus se přihlásit.",
+      };
+    }
+
+    return {
+      ok: false,
+      error:
+        result.code === "rate_limited"
+          ? "Příliš mnoho pokusů o přihlášení. Zkus to znovu za chvíli."
+          : "E-mail nebo heslo nesedí. Zkus to ještě jednou.",
+    };
+  };
+
+  const handleAuth = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!authMode || isLoading) {
       return;
     }
 
-    setIsLoading(true);
-    setError(null);
     const formData = new FormData(event.currentTarget);
 
-    try {
-      if (!isLogin) {
-        const result = await registerUser(formData);
+    void run(
+      async () => {
+        if (!isLogin) {
+          const registered = await registerUser(formData);
 
-        if (!result.ok) {
-          setError(result.error);
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      // Nový účet rovnou přihlásíme, aby uživatel nemusel nic vyplňovat znovu.
-      const signInResult = await signIn("credentials", {
-        email: formData.get("email"),
-        password: formData.get("password"),
-        redirect: false,
-      });
-
-      if (signInResult?.error) {
-        if (isLogin) {
-          setError(
-            signInResult.code === "rate_limited"
-              ? "Příliš mnoho pokusů o přihlášení. Zkus to znovu za chvíli."
-              : "E-mail nebo heslo nesedí. Zkus to ještě jednou.",
-          );
-        } else {
-          setError(
-            "Účet je vytvořený, ale přihlášení se nepovedlo. Zkus se přihlásit.",
-          );
-          setAuthMode("login");
+          if (!registered.ok) {
+            return registered;
+          }
         }
 
-        setIsLoading(false);
-        return;
-      }
-
-      // Načítání necháme běžet, dokud se neotevře aplikace.
-      router.push(returnPath ?? "/");
-      router.refresh();
-    } catch {
-      setError(CONNECTION_ERROR_MESSAGE);
-      setIsLoading(false);
-    }
+        // Nový účet rovnou přihlásíme, aby uživatel nemusel nic vyplňovat znovu.
+        return signInWithForm(formData);
+      },
+      {
+        // Načítání necháme běžet, dokud se neotevře aplikace.
+        onSuccess: () => {
+          router.push(returnPath ?? "/");
+          router.refresh();
+        },
+      },
+    );
   };
 
   return (
