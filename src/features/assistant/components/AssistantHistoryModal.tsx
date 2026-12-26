@@ -10,14 +10,12 @@ export default function AssistantHistoryModal({
   isOpen,
   conversations,
   activeConversationId,
-  isLoading,
   onClose,
   onSelectConversation,
 }: {
   isOpen: boolean;
   conversations: AssistantConversationListItem[];
   activeConversationId: string | null;
-  isLoading: boolean;
   onClose: () => void;
   onSelectConversation: (conversationId: string) => void;
 }) {
@@ -34,7 +32,6 @@ export default function AssistantHistoryModal({
       <AssistantConversationList
         conversations={conversations}
         activeConversationId={activeConversationId}
-        isLoading={isLoading}
         onSelectConversation={onSelectConversation}
       />
     </Modal>

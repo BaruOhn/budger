@@ -15,24 +15,12 @@ import type { AssistantConversationListItem } from "../types";
 export default function AssistantConversationList({
   conversations,
   activeConversationId,
-  isLoading,
   onSelectConversation,
 }: {
   conversations: AssistantConversationListItem[];
   activeConversationId: string | null;
-  isLoading: boolean;
   onSelectConversation: (conversationId: string) => void;
 }) {
-  if (isLoading) {
-    return (
-      <p
-        className={cn(TEXT.text, "px-3 py-8 text-center text-foreground-muted")}
-      >
-        Načítám historii…
-      </p>
-    );
-  }
-
   if (conversations.length === 0) {
     return (
       <EmptyState

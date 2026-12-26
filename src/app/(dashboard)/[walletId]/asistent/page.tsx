@@ -1,8 +1,14 @@
+import { redirect } from "next/navigation";
+
 import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import AssistantClientPage from "@/features/assistant/components/AssistantClientPage";
 import { CONVERSATION_QUERY_PARAM } from "@/features/assistant/constants";
+import {
+  getAssistantConversationDetail,
+  getAssistantConversations,
+} from "@/features/assistant/queries";
 
-/** Vykreslí stránku Asistent s konverzací z adresy, pokud nějaká je. */
+/** Vykreslí stránku Asistent s historií a konverzací z adresy, pokud nějaká je. */
 export default async function AssistantPage({
   params,
   searchParams,
@@ -14,19 +20,29 @@ export default async function AssistantPage({
     params,
     searchParams,
   ]);
-
-  // Konverzaci z adresy ověří až její načtení, cizí neotevřeme.
   const conversationParam = resolvedSearchParams[CONVERSATION_QUERY_PARAM];
+  const conversationId =
+    typeof conversationParam === "string" && conversationParam
+      ? conversationParam
+      : null;
+  const [conversations, initialConversation] = await Promise.all([
+    getAssistantConversations(walletId),
+    conversationId
+      ? getAssistantConversationDetail(walletId, conversationId)
+      : null,
+  ]);
+
+  // Cizí nebo smazanou konverzaci z adresy neotevřeme, začneme novou.
+  if (conversationId && !initialConversation) {
+    redirect(`/${walletId}/asistent`);
+  }
 
   return (
     <AssistantClientPage
       walletId={walletId}
       isAvailable={isAssistantConfigured()}
-      initialConversationId={
-        typeof conversationParam === "string" && conversationParam
-          ? conversationParam
-          : null
-      }
+      initialConversations={conversations}
+      initialConversation={initialConversation}
     />
   );
 }

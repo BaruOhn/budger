@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api-route";
+import { ActionError } from "@/lib/action-result";
 
 import type { AssistantModelMessage } from "./types";
 
@@ -81,7 +81,7 @@ export function isAssistantConfigured(): boolean {
  * Technické podrobnosti od poskytovatele zapíšeme jen do logu serveru,
  * aby se k uživateli nedostaly interní informace.
  *
- * @throws {ApiError} se srozumitelnou zprávou pro uživatele.
+ * @throws {ActionError} se srozumitelnou zprávou pro uživatele.
  */
 export async function askAssistantModel(
   messages: AssistantModelMessage[],
@@ -89,8 +89,7 @@ export async function askAssistantModel(
   const config = getAiConfig();
 
   if (!config) {
-    throw new ApiError(
-      503,
+    throw new ActionError(
       "AI asistent zatím není nastavený. Správce aplikace ho zapne v konfiguraci.",
     );
   }
@@ -116,16 +115,12 @@ export async function askAssistantModel(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new ApiError(
-        504,
-        "Asistent neodpověděl včas. Zkus to prosím znovu.",
-      );
+      throw new ActionError("Asistent neodpověděl včas. Zkus to prosím znovu.");
     }
 
     console.error("[AI_CLIENT] Request failed", error);
 
-    throw new ApiError(
-      502,
+    throw new ActionError(
       "Nepodařilo se spojit s AI asistentem. Zkus to prosím později.",
     );
   }
@@ -138,8 +133,7 @@ export async function askAssistantModel(
       errorText.slice(0, 500),
     );
 
-    throw new ApiError(
-      502,
+    throw new ActionError(
       "Budger momentálně nemůže odpovědět. Zkus to prosím znovu později.",
     );
   }
@@ -159,8 +153,7 @@ export async function askAssistantModel(
       JSON.stringify(data).slice(0, 500),
     );
 
-    throw new ApiError(
-      502,
+    throw new ActionError(
       hitTokenLimit
         ? "Asistent nestihl odpověď dopsat. Zkus otázku zkrátit nebo začít novou konverzaci."
         : "Asistent vrátil prázdnou odpověď. Zkus to prosím znovu.",

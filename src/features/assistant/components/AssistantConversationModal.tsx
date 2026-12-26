@@ -9,35 +9,39 @@ import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
+import { useServerAction } from "@/components/ui/use-server-action";
 
+import { renameAssistantConversation } from "../actions";
 import { MAX_CONVERSATION_TITLE_LENGTH } from "../constants";
+import type { AssistantConversationListItem } from "../types";
 
 /**
  * Vykreslí okno úpravy otevřené konverzace s názvem a v patičce akcemi
  * Smazat a Uložit změny, stejně jako úprava ostatních položek.
  */
 export default function AssistantConversationModal({
+  walletId,
+  conversationId,
   title,
   onClose,
-  onRename,
+  onRenamed,
   onDelete,
 }: {
+  walletId: string;
+  conversationId: string;
   title: string;
   onClose: () => void;
-
-  // Vrátí chybu k zobrazení, při úspěchu `null`.
-  onRename: (title: string) => Promise<string | null>;
+  onRenamed: (conversation: AssistantConversationListItem) => void;
   onDelete: () => void;
 }) {
   const formId = useId();
   const [value, setValue] = useState(title);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, setIsPending] = useState(false);
+  const { run, isPending, error, setError } = useServerAction();
 
   // Rozepsaný název okno bez dotazu nezavře.
   const isDirty = useIsDirty({ value });
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const normalized = value.trim().replace(/\s+/g, " ");
@@ -54,20 +58,15 @@ export default function AssistantConversationModal({
       return;
     }
 
-    setIsPending(true);
-    setError(null);
-
-    const renameError = await onRename(normalized);
-
-    setIsPending(false);
-
-    if (renameError) {
-      setError(renameError);
-
-      return;
-    }
-
-    onClose();
+    void run(
+      () => renameAssistantConversation(walletId, conversationId, normalized),
+      {
+        onSuccess: (conversation) => {
+          onRenamed(conversation);
+          onClose();
+        },
+      },
+    );
   };
 
   return (

@@ -10,7 +10,7 @@ import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";
 import { sumWalletBalances } from "@/features/wallets/balance";
 import { roundMoneyAmount } from "@/lib/amount";
-import { requireApiUserId, requireApiWalletAccess } from "@/lib/api-route";
+import { requireWalletAccess } from "@/lib/auth-utils";
 import {
   APP_TIME_ZONE,
   dateToDateOnlyInTimeZone,
@@ -42,11 +42,6 @@ import {
   mapAssistantMessage,
   mapConversationListItem,
 } from "./utils";
-
-/*
- * Dotazy volají jen API routy asistenta, proto používají API varianty
- * kontrol přístupu, které při chybě vyhodí `ApiError` s HTTP stavem.
- */
 
 // Model dostane vývoj za stejně měsíců jako graf na Přehledu.
 const HISTORY_MONTH_COUNT = 12;
@@ -198,13 +193,11 @@ async function groupExpensesByNote(
  * Model dostane jen souhrny, žádné jednotlivé transakce. Měsíc a rok
  * určujeme v časovém pásmu aplikace a rozpočty, cíle i pravidelné platby
  * počítáme stejnými funkcemi jako stránky, aby asistent říkal totéž.
- *
- * @throws {ApiError} 401 nebo 404 bez přístupu k peněžence.
  */
 export async function getAssistantWalletContext(
   walletId: string,
 ): Promise<AssistantWalletContext> {
-  const { wallet } = await requireApiWalletAccess(walletId);
+  const { wallet } = await requireWalletAccess(walletId);
   const month = resolveHistoryPeriod(undefined);
   const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
   const year = month.start.getUTCFullYear();
@@ -515,7 +508,7 @@ export async function getAssistantWalletContext(
 export async function getAssistantConversations(
   walletId: string,
 ): Promise<AssistantConversationListItem[]> {
-  const { userId } = await requireApiWalletAccess(walletId);
+  const { userId } = await requireWalletAccess(walletId);
 
   // Konverzace jsou soukromé i ve sdílené peněžence.
   const conversations = await prisma.assistantConversation.findMany({
@@ -527,20 +520,19 @@ export async function getAssistantConversations(
   return conversations.map(mapConversationListItem);
 }
 
-/*
- * Konverzaci hledáme rovnou podle autora a jeho členství v peněžence,
- * po odebrání ze sdílené peněženky k ní tak přístup ztratí. Cizí
- * i neexistující konverzace shodně nenajdeme, z odpovědi proto nejde
- * poznat, jestli konverzace s daným ID existuje.
+/**
+ * Vrátí podmínku pro konverzaci přihlášeného uživatele v peněžence.
+ *
+ * Konverzace jsou soukromé i ve sdílené peněžence, hledáme je proto podle
+ * autora i peněženky. Cizí i neexistující konverzaci shodně nenajdeme,
+ * z odpovědi proto nejde poznat, jestli konverzace s daným ID existuje.
  */
-async function ownedConversationWhere(conversationId: string) {
-  const userId = await requireApiUserId();
-
-  return {
-    id: conversationId,
-    userId,
-    wallet: { members: { some: { userId } } },
-  };
+export function ownConversationWhere(
+  walletId: string,
+  userId: string,
+  conversationId: string,
+) {
+  return { id: conversationId, walletId, userId };
 }
 
 /**
@@ -549,10 +541,12 @@ async function ownedConversationWhere(conversationId: string) {
  * @returns `null` u cizí nebo neexistující konverzace.
  */
 export async function getAssistantConversationDetail(
+  walletId: string,
   conversationId: string,
 ): Promise<AssistantConversationDetail | null> {
+  const { userId } = await requireWalletAccess(walletId);
   const conversation = await prisma.assistantConversation.findFirst({
-    where: await ownedConversationWhere(conversationId),
+    where: ownConversationWhere(walletId, userId, conversationId),
     include: { messages: { orderBy: { createdAt: "asc" } } },
   });
 
@@ -565,46 +559,4 @@ export async function getAssistantConversationDetail(
     title: conversation.title,
     messages: conversation.messages.map(mapAssistantMessage),
   };
-}
-
-/**
- * Přejmenuje konverzaci a vrátí její položku historie.
- *
- * @returns `null` u cizí nebo neexistující konverzace.
- */
-export async function renameAssistantConversation({
-  conversationId,
-  title,
-}: {
-  conversationId: string;
-  title: string;
-}): Promise<AssistantConversationListItem | null> {
-  /*
-   * Podmíněný `updateMany` ověří vlastnictví a přejmenuje najednou. Mezi
-   * kontrolou a úpravou by konverzace mohla zmizet a `update` by spadl.
-   */
-  const { count } = await prisma.assistantConversation.updateMany({
-    where: await ownedConversationWhere(conversationId),
-    data: { title },
-  });
-
-  if (count === 0) {
-    return null;
-  }
-
-  const conversation = await prisma.assistantConversation.findUnique({
-    where: { id: conversationId },
-    include: LAST_MESSAGE_PREVIEW_INCLUDE,
-  });
-
-  return conversation ? mapConversationListItem(conversation) : null;
-}
-
-/** Smaže konverzaci a vrátí, jestli nějakou našla. */
-export async function deleteAssistantConversation(conversationId: string) {
-  const { count } = await prisma.assistantConversation.deleteMany({
-    where: await ownedConversationWhere(conversationId),
-  });
-
-  return count > 0;
 }

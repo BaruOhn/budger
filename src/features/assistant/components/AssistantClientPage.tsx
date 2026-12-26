@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Edit2, MessageSquare, Plus } from "lucide-react";
 
@@ -8,8 +8,14 @@ import { useDialog } from "@/components/modals/DialogProvider";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import { TEXT } from "@/components/ui/typography";
+import { useServerAction } from "@/components/ui/use-server-action";
 import { cn } from "@/lib/utils";
 
+import {
+  deleteAssistantConversation,
+  loadAssistantConversation,
+  sendAssistantMessage,
+} from "../actions";
 import { CHAT_SUGGESTIONS, CONVERSATION_QUERY_PARAM } from "../constants";
 import type {
   AssistantChatMessage,
@@ -22,24 +28,6 @@ import AssistantMessageBubble from "./AssistantMessageBubble";
 import AssistantThinkingIndicator from "./AssistantThinkingIndicator";
 import ChatInput from "./ChatInput";
 import SuggestionButton from "./SuggestionButton";
-
-interface AssistantSendResponse {
-  conversationId: string;
-  conversation: AssistantConversationListItem;
-  userMessage: AssistantChatMessage;
-  assistantMessage: AssistantChatMessage;
-  error?: string;
-}
-
-function moveConversationToTop(
-  conversations: AssistantConversationListItem[],
-  conversation: AssistantConversationListItem,
-) {
-  return [
-    conversation,
-    ...conversations.filter((item) => item.id !== conversation.id),
-  ];
-}
 
 /*
  * Zapíše otevřenou konverzaci do adresy, aby ji obnovení stránky znovu
@@ -58,27 +46,6 @@ function syncConversationUrl(conversationId: string | null) {
   window.history.replaceState(window.history.state, "", url);
 }
 
-async function fetchConversation(
-  conversationId: string,
-  signal?: AbortSignal,
-): Promise<AssistantConversationDetail> {
-  const response = await fetch(
-    `/api/assistant/conversations/${encodeURIComponent(conversationId)}`,
-    { signal },
-  );
-
-  const data = (await response.json()) as {
-    conversation?: AssistantConversationDetail;
-    error?: string;
-  };
-
-  if (!response.ok || !data.conversation) {
-    throw new Error(data.error || "Nepodařilo se načíst konverzaci.");
-  }
-
-  return data.conversation;
-}
-
 /**
  * Vykreslí stránku Asistent: konverzaci s Budgerem, pole pro zprávu,
  * historii konverzací a bez nastaveného AI vysvětlení.
@@ -86,55 +53,43 @@ async function fetchConversation(
 export default function AssistantClientPage({
   walletId,
   isAvailable,
-  initialConversationId,
+  initialConversations,
+  initialConversation,
 }: {
   walletId: string;
-
   // Bez nastaveného AI ukážeme jen vysvětlení a pole vypneme.
   isAvailable: boolean;
-  initialConversationId: string | null;
+  initialConversations: AssistantConversationListItem[];
+  initialConversation: AssistantConversationDetail | null;
 }) {
   const dialog = useDialog();
-  const [conversations, setConversations] = useState<
-    AssistantConversationListItem[]
-  >([]);
-  const [activeConversationId, setActiveConversationId] = useState<
-    string | null
-  >(null);
-  const [messages, setMessages] = useState<AssistantChatMessage[]>([]);
-  const [inputValue, setInputValue] = useState("");
-
-  /*
-   * Rozlišujeme tři druhy čekání: odpověď Budgera (ukazuje „Budger
-   * přemýšlí…“), načtení uložené konverzace (i té z adresy) a načtení
-   * seznamu historie.
-   */
-  const [isSendingMessage, setIsSendingMessage] = useState(false);
-  const [isLoadingConversation, setIsLoadingConversation] = useState(
-    initialConversationId !== null,
+  const [conversations, setConversations] = useState(initialConversations);
+  const [activeConversationId, setActiveConversationId] = useState(
+    initialConversation?.id ?? null,
   );
-  const [isConversationsLoading, setIsConversationsLoading] = useState(true);
+  const [messages, setMessages] = useState<AssistantChatMessage[]>(
+    initialConversation?.messages ?? [],
+  );
+  const [inputValue, setInputValue] = useState("");
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const messagesViewportRef = useRef<HTMLDivElement | null>(null);
+
+  // Odpověď Budgera ukazuje „Budger přemýšlí…“, načtení konverzace z historie jen vypne ovládání.
+  const send = useServerAction();
+  const load = useServerAction();
+  const remove = useServerAction();
+  const isChatBusy = send.isPending || load.isPending;
   const hasMessages = messages.length > 0;
 
   // S uloženou konverzací nebo po první zprávě má hlavička víc akcí.
   const hasOpenConversation = activeConversationId !== null || hasMessages;
-  const isChatBusy = isSendingMessage || isLoadingConversation;
 
   // Nová konverzace název vedle nadpisu nemá.
-  const activeConversationTitle = useMemo(() => {
-    if (!activeConversationId) {
-      return null;
-    }
-
-    return (
-      conversations.find(
-        (conversation) => conversation.id === activeConversationId,
-      )?.title ?? null
-    );
-  }, [activeConversationId, conversations]);
+  const activeConversationTitle =
+    conversations.find(
+      (conversation) => conversation.id === activeConversationId,
+    )?.title ?? null;
 
   /*
    * Posouváme jen oblast zpráv. `scrollIntoView()` by mohl posunout
@@ -160,180 +115,54 @@ export default function AssistantClientPage({
     return () => {
       window.cancelAnimationFrame(animationFrameId);
     };
-  }, [messages, isSendingMessage]);
+  }, [messages, send.isPending]);
 
-  useEffect(() => {
-    const abortController = new AbortController();
-
-    const loadConversations = async () => {
-      setIsConversationsLoading(true);
-
-      try {
-        const response = await fetch(
-          `/api/assistant/conversations?walletId=${encodeURIComponent(
-            walletId,
-          )}`,
-          { signal: abortController.signal },
-        );
-
-        const data = (await response.json()) as {
-          conversations?: AssistantConversationListItem[];
-          error?: string;
-        };
-
-        if (!response.ok || !data.conversations) {
-          throw new Error(data.error || "Nepodařilo se načíst konverzace.");
-        }
-
-        setConversations(data.conversations);
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-
-        console.error("[ASSISTANT_CONVERSATIONS_CLIENT]", error);
-      } finally {
-        if (!abortController.signal.aborted) {
-          setIsConversationsLoading(false);
-        }
-      }
-    };
-
-    void loadConversations();
-
-    return () => {
-      abortController.abort();
-    };
-  }, [walletId]);
-
-  /*
-   * Konverzaci z adresy otevřeme jen jednou při načtení stránky. Cizí
-   * nebo smazanou server nevrátí, pak tiše začneme novou a parametr
-   * z adresy odstraníme.
-   */
-  useEffect(() => {
-    if (!initialConversationId) {
-      return;
-    }
-
-    const abortController = new AbortController();
-
-    fetchConversation(initialConversationId, abortController.signal)
-      .then((conversation) => {
-        setActiveConversationId(conversation.id);
-        setMessages(conversation.messages);
-      })
-      .catch((error) => {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-
-        syncConversationUrl(null);
-      })
-      .finally(() => {
-        if (!abortController.signal.aborted) {
-          setIsLoadingConversation(false);
-        }
-      });
-
-    return () => {
-      abortController.abort();
-    };
-  }, [initialConversationId]);
-
-  const handleNewConversation = () => {
-    if (isChatBusy) {
-      return;
-    }
-
-    setActiveConversationId(null);
-    setMessages([]);
+  const openConversation = (
+    conversation: AssistantConversationDetail | null,
+  ) => {
+    setActiveConversationId(conversation?.id ?? null);
+    setMessages(conversation?.messages ?? []);
     setInputValue("");
-    setIsHistoryOpen(false);
-    syncConversationUrl(null);
+    syncConversationUrl(conversation?.id ?? null);
   };
 
-  const handleSelectConversation = async (conversationId: string) => {
+  const handleNewConversation = () => {
+    if (!isChatBusy) {
+      openConversation(null);
+      setIsHistoryOpen(false);
+    }
+  };
+
+  const handleSelectConversation = (conversationId: string) => {
     // Klik na už otevřenou konverzaci jen zavře historii.
     if (conversationId === activeConversationId) {
       setIsHistoryOpen(false);
       return;
     }
 
-    if (isSendingMessage) {
+    if (isChatBusy) {
       return;
     }
 
-    setIsLoadingConversation(true);
-
-    try {
-      const conversation = await fetchConversation(conversationId);
-
-      setActiveConversationId(conversation.id);
-      syncConversationUrl(conversation.id);
-      setMessages(conversation.messages);
-      setInputValue("");
-      setIsHistoryOpen(false);
-    } catch (error) {
-      console.error("[ASSISTANT_CONVERSATION_DETAIL_CLIENT]", error);
-
-      await dialog.alert({
-        title: "Konverzaci se nepodařilo načíst",
-        description: "Zkus to prosím znovu.",
-      });
-    } finally {
-      setIsLoadingConversation(false);
-    }
+    void load.run(() => loadAssistantConversation(walletId, conversationId), {
+      errorTitle: "Konverzaci se nepodařilo načíst",
+      onSuccess: (conversation) => {
+        openConversation(conversation);
+        setIsHistoryOpen(false);
+      },
+    });
   };
 
-  // Přejmenuje otevřenou konverzaci a vrátí chybu k zobrazení, při úspěchu `null`.
-  const renameActiveConversation = async (
-    normalizedTitle: string,
-  ): Promise<string | null> => {
-    if (!activeConversationId) {
-      return "Není otevřená žádná konverzace.";
-    }
-
-    try {
-      const response = await fetch(
-        `/api/assistant/conversations/${encodeURIComponent(activeConversationId)}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: normalizedTitle }),
-        },
-      );
-
-      const data = (await response.json()) as {
-        conversation?: AssistantConversationListItem;
-        error?: string;
-      };
-
-      if (!response.ok || !data.conversation) {
-        throw new Error(data.error || "Konverzaci se nepodařilo přejmenovat.");
-      }
-
-      // Přejmenování pořadí konverzací nemění, `moveConversationToTop` proto nevoláme.
-      setConversations((currentConversations) =>
-        currentConversations.map((currentConversation) =>
-          currentConversation.id === data.conversation?.id
-            ? data.conversation
-            : currentConversation,
-        ),
-      );
-
-      return null;
-    } catch (error) {
-      console.error("[ASSISTANT_RENAME_CLIENT]", error);
-
-      return "Konverzaci se nepodařilo přejmenovat. Zkus to prosím znovu.";
-    }
+  // Přejmenování pořadí konverzací nemění, konverzaci proto nahradíme na místě.
+  const handleRenamed = (renamed: AssistantConversationListItem) => {
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === renamed.id ? renamed : conversation,
+      ),
+    );
   };
 
-  // Vrátí, jestli se konverzace smazala, okno úpravy se pak zavře.
-  const handleDeleteConversation = async (
-    conversationId: string,
-  ): Promise<boolean> => {
+  const handleDeleteConversation = async (conversationId: string) => {
     const shouldDelete = await dialog.confirm({
       title: "Smazat konverzaci?",
       description: "Smaže se i se všemi zprávami a už ji nepůjde obnovit.",
@@ -343,132 +172,81 @@ export default function AssistantClientPage({
     });
 
     if (!shouldDelete) {
-      return false;
+      return;
     }
 
-    try {
-      const response = await fetch(
-        `/api/assistant/conversations/${encodeURIComponent(conversationId)}`,
-        { method: "DELETE" },
-      );
+    await remove.run(
+      () => deleteAssistantConversation(walletId, conversationId),
+      {
+        errorTitle: "Konverzaci se nepodařilo smazat",
+        onSuccess: () => {
+          setConversations((current) =>
+            current.filter(
+              (conversation) => conversation.id !== conversationId,
+            ),
+          );
+          setIsEditOpen(false);
 
-      if (!response.ok) {
-        throw new Error("Konverzaci se nepodařilo smazat.");
-      }
-
-      setConversations((currentConversations) =>
-        currentConversations.filter(
-          (conversation) => conversation.id !== conversationId,
-        ),
-      );
-
-      // Po smazání otevřené konverzace začneme novou.
-      if (activeConversationId === conversationId) {
-        setActiveConversationId(null);
-        setMessages([]);
-        setInputValue("");
-        syncConversationUrl(null);
-      }
-
-      return true;
-    } catch (error) {
-      console.error("[ASSISTANT_DELETE_CLIENT]", error);
-
-      await dialog.alert({
-        title: "Konverzaci se nepodařilo smazat",
-        description: "Zkus to prosím znovu.",
-      });
-
-      return false;
-    }
+          // Po smazání otevřené konverzace začneme novou.
+          if (activeConversationId === conversationId) {
+            openConversation(null);
+          }
+        },
+      },
+    );
   };
 
-  const sendMessage = async (content: string) => {
+  const sendMessage = (content: string) => {
     const trimmedContent = content.trim();
 
     if (!trimmedContent || isChatBusy || !isAvailable) {
       return;
     }
 
-    const temporaryUserMessage: AssistantChatMessage = {
+    const question: AssistantChatMessage = {
       id: `temporary-${Date.now()}`,
       role: "user",
       content: trimmedContent,
       createdAt: new Date().toISOString(),
     };
 
-    setMessages((currentMessages) => [
-      ...currentMessages,
-      temporaryUserMessage,
-    ]);
-
+    setMessages((current) => [...current, question]);
     setInputValue("");
-    setIsSendingMessage(true);
 
-    // Srozumitelnou zprávu ze serveru ukážeme místo obecné omluvy.
-    let serverErrorMessage: string | undefined;
+    void send.run(
+      () =>
+        sendAssistantMessage(walletId, activeConversationId, trimmedContent),
+      {
+        onSuccess: ({ conversation, userMessage, assistantMessage }) => {
+          setActiveConversationId(conversation.id);
+          syncConversationUrl(conversation.id);
+          setMessages((current) => [
+            ...current.filter((message) => message.id !== question.id),
+            userMessage,
+            assistantMessage,
+          ]);
 
-    try {
-      const response = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          walletId,
-          conversationId: activeConversationId,
-          message: trimmedContent,
-        }),
-      });
-
-      const data = (await response.json()) as AssistantSendResponse;
-
-      if (
-        !response.ok ||
-        !data.conversationId ||
-        !data.conversation ||
-        !data.userMessage ||
-        !data.assistantMessage
-      ) {
-        serverErrorMessage = data.error;
-
-        throw new Error(data.error || "Asistent nevrátil odpověď.");
-      }
-
-      setActiveConversationId(data.conversationId);
-      syncConversationUrl(data.conversationId);
-
-      setMessages((currentMessages) => [
-        ...currentMessages.filter(
-          (message) => message.id !== temporaryUserMessage.id,
-        ),
-        data.userMessage,
-        data.assistantMessage,
-      ]);
-
-      // Po nové zprávě přesuneme konverzaci na začátek historie.
-      setConversations((currentConversations) =>
-        moveConversationToTop(currentConversations, data.conversation),
-      );
-    } catch (error) {
-      console.error("[ASSISTANT_CLIENT]", error);
-
-      // Otázku necháme vidět, aby bylo jasné, na co odpověď nepřišla.
-      setMessages((currentMessages) => [
-        ...currentMessages.filter(
-          (message) => message.id !== temporaryUserMessage.id,
-        ),
-        temporaryUserMessage,
-        {
-          id: `error-${Date.now()}`,
-          role: "assistant",
-          content:
-            serverErrorMessage ??
-            "Omlouvám se, teď se mi nepodařilo odpovědět. Zkus to prosím znovu.",
-          createdAt: new Date().toISOString(),
+          // Po nové zprávě přesuneme konverzaci na začátek historie.
+          setConversations((current) => [
+            conversation,
+            ...current.filter((item) => item.id !== conversation.id),
+          ]);
         },
-      ]);
-    } finally {
-      setIsSendingMessage(false);
-    }
+
+        // Otázku necháme vidět a chybu ukážeme jako odpověď Budgera.
+        onError: (message) => {
+          setMessages((current) => [
+            ...current,
+            {
+              id: `error-${Date.now()}`,
+              role: "assistant",
+              content: message,
+              createdAt: new Date().toISOString(),
+            },
+          ]);
+        },
+      },
+    );
   };
 
   return (
@@ -572,7 +350,7 @@ export default function AssistantClientPage({
             !hasMessages && "flex min-h-full flex-col justify-center",
           )}
         >
-          {!hasMessages && !isLoadingConversation && !isAvailable && (
+          {!hasMessages && !load.isPending && !isAvailable && (
             // Bez nastaveného AI vysvětlíme stav hned, ne až po odeslání otázky.
             <div className="mt-8 flex flex-col items-center text-center md:mt-12">
               <Image
@@ -601,7 +379,7 @@ export default function AssistantClientPage({
             </div>
           )}
 
-          {!hasMessages && !isLoadingConversation && isAvailable && (
+          {!hasMessages && !load.isPending && isAvailable && (
             <>
               <div className="mb-12 mt-8 flex flex-col items-center text-center md:mt-12">
                 <div className="relative mb-6">
@@ -680,7 +458,7 @@ export default function AssistantClientPage({
                 />
               ))}
 
-              {isSendingMessage && <AssistantThinkingIndicator />}
+              {send.isPending && <AssistantThinkingIndicator />}
             </div>
           )}
         </div>
@@ -709,7 +487,7 @@ export default function AssistantClientPage({
         <ChatInput
           value={inputValue}
           onChange={setInputValue}
-          onSend={() => void sendMessage(inputValue)}
+          onSend={() => sendMessage(inputValue)}
           isLoading={isChatBusy}
           isDisabled={!isAvailable}
         />
@@ -719,21 +497,18 @@ export default function AssistantClientPage({
         isOpen={isHistoryOpen}
         conversations={conversations}
         activeConversationId={activeConversationId}
-        isLoading={isConversationsLoading}
         onClose={() => setIsHistoryOpen(false)}
         onSelectConversation={handleSelectConversation}
       />
 
       {isEditOpen && activeConversationId && activeConversationTitle && (
         <AssistantConversationModal
+          walletId={walletId}
+          conversationId={activeConversationId}
           title={activeConversationTitle}
           onClose={() => setIsEditOpen(false)}
-          onRename={renameActiveConversation}
-          onDelete={async () => {
-            if (await handleDeleteConversation(activeConversationId)) {
-              setIsEditOpen(false);
-            }
-          }}
+          onRenamed={handleRenamed}
+          onDelete={() => handleDeleteConversation(activeConversationId)}
         />
       )}
     </div>

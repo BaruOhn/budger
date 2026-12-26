@@ -9,8 +9,7 @@ import { prisma } from "@/lib/prisma";
  * Funkce obalujeme do `cache()`, protože je během jednoho požadavku volá
  * layout, hlavička i dotazy stránky.
  *
- * Varianty `require…` přesměrují, proto je používáme jen pro stránky
- * a server actions (API routy mají vlastní v `api-route.ts`).
+ * Varianty `require…` přesměrují; používají je stránky i server actions.
  */
 
 /** Vrátí ID přihlášeného uživatele, nebo `null`. */
