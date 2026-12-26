@@ -44,9 +44,7 @@ export default function AuthModal({
       size="md"
       fitContent
       title={isLogin ? "Přihlásit se" : "Vytvořit účet"}
-      closeOnEscape={!isLoading}
-      closeOnBackdrop={!isLoading}
-      closeButtonDisabled={isLoading}
+      busy={isLoading}
       closeButtonLabel="Zavřít"
       footer={
         <div className="space-y-4">

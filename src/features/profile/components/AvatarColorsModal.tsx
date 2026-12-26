@@ -65,7 +65,7 @@ export default function AvatarColorsModal({
       title="Barvy avatara"
       size="md"
       isDirty={isDirty}
-      closeOnEscape={!isPending}
+      busy={isPending}
       headerActions={
         draft
           ? [

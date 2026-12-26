@@ -172,9 +172,7 @@ export default function RecurringDepositModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       title={
         subView.view === "form"
           ? item

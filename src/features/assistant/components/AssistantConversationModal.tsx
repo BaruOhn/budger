@@ -2,7 +2,8 @@
 
 import { useId, useState, type SubmitEvent } from "react";
 
-import Modal, { modalItemActions } from "@/components/modals/Modal";
+import Modal from "@/components/modals/Modal";
+import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
@@ -77,9 +78,7 @@ export default function AssistantConversationModal({
       onClose={onClose}
       size="sm"
       fitContent
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       title="Upravit konverzaci"
       footer={
         <Button

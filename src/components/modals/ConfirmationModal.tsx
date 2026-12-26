@@ -64,9 +64,7 @@ export default function ConfirmationModal({
       title={title}
       description={description}
       error={error}
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       footer={
         <>
           <Button

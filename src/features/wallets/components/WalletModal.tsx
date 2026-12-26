@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Copy, PackageOpen, Sparkles, type LucideIcon } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-import Modal, { modalItemActions } from "@/components/modals/Modal";
+import Modal from "@/components/modals/Modal";
+import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
@@ -190,9 +191,7 @@ function WalletModalContent({
           ? modalItemActions({ onDelete: handleDelete, disabled: isPending })
           : undefined
       }
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       title={
         subView.isForm
           ? isEditing

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Info, LogOut, Pencil, X, type LucideIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 
-import { FOCUSABLE_SELECTOR } from "@/components/modals/Modal";
+import { trapTabKey } from "@/components/modals/focus-trap";
 import { Button } from "@/components/ui/Button";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { TEXT } from "@/components/ui/typography";
@@ -64,27 +64,9 @@ export default function MobileMenuPanel({
 
       if (event.key === "Escape") {
         onClose();
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      // Tab nesmí odejít na stránku zakrytou menu.
-      const focusable = Array.from(
-        panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((element) => element.offsetParent !== null);
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const outside = !panel.contains(active);
-
-      if (event.shiftKey && (active === first || outside)) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && (active === last || outside)) {
-        event.preventDefault();
-        first?.focus();
+      } else if (event.key === "Tab") {
+        // Tab nesmí odejít na stránku zakrytou menu.
+        trapTabKey(event, panel);
       }
     };
 

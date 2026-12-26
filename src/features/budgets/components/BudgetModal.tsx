@@ -3,7 +3,8 @@
 import { useId, useMemo, useState, type SubmitEvent } from "react";
 import { Grid2x2 } from "lucide-react";
 
-import Modal, { modalItemActions } from "@/components/modals/Modal";
+import Modal from "@/components/modals/Modal";
+import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import Badge from "@/components/ui/Badge";
@@ -208,9 +209,7 @@ export default function BudgetModal({
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       title={
         subView.isForm
           ? budgetToEdit

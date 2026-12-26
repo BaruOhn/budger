@@ -68,9 +68,7 @@ export default function OpeningBalancePrompt({
       isOpen={isOpen}
       onClose={close}
       title="Sedí zůstatek s bankou?"
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       footer={
         <div className="flex w-full flex-col gap-3">
           <Button

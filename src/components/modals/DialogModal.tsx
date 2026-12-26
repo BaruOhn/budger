@@ -21,9 +21,7 @@ export default function DialogModal({
   footer,
   error,
   role = "dialog",
-  closeOnEscape = true,
-  closeOnBackdrop = true,
-  closeButtonDisabled = false,
+  busy = false,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -33,9 +31,7 @@ export default function DialogModal({
   footer: ReactNode;
   error?: ReactNode;
   role?: "dialog" | "alertdialog";
-  closeOnEscape?: boolean;
-  closeOnBackdrop?: boolean;
-  closeButtonDisabled?: boolean;
+  busy?: boolean;
 }) {
   const descriptionId = useId();
   const errorId = useId();
@@ -53,9 +49,7 @@ export default function DialogModal({
       size="sm"
       role={role}
       ariaDescribedBy={describedBy}
-      closeOnEscape={closeOnEscape}
-      closeOnBackdrop={closeOnBackdrop}
-      closeButtonDisabled={closeButtonDisabled}
+      busy={busy}
       fitContent
       title={title}
       footer={<div className="flex flex-col gap-3">{footer}</div>}

@@ -3,7 +3,8 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { Archive } from "lucide-react";
 
-import Modal, { modalItemActions } from "@/components/modals/Modal";
+import Modal from "@/components/modals/Modal";
+import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
@@ -165,9 +166,7 @@ export default function CategoryModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="md"
-      closeOnEscape={!isPending}
-      closeOnBackdrop={!isPending}
-      closeButtonDisabled={isPending}
+      busy={isPending}
       title={
         subView.isForm
           ? isEditing

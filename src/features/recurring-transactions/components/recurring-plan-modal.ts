@@ -1,6 +1,6 @@
 import { Pause, Play } from "lucide-react";
 
-import { modalItemActions } from "@/components/modals/Modal";
+import { modalItemActions } from "@/components/modals/modal-actions";
 
 import type { RecurringPlan } from "../types";
 
