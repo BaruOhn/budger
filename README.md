@@ -81,6 +81,49 @@ Na Linuxu musí Ollama naslouchat i mimo `localhost` (proměnná `OLLAMA_HOST=0.
 
 Modelu se s otázkou posílá souhrn peněženky: součty, rozpočty, cíle, pravidelné platby a opakované poznámky výdajů. U externího poskytovatele tato data opouštějí tvůj počítač.
 
+## Lokální vývoj
+
+Pro úpravy kódu se aplikace spouští mimo Docker a v Dockeru běží jen databáze a testovací schránka. Potřebuješ [Node.js](https://nodejs.org/) 26 (verze je v `.nvmrc`) a Docker.
+
+1. Nainstaluj závislosti a vytvoř si `.env` ze vzoru:
+
+   ```bash
+   npm ci
+   cp .env.example .env
+   ```
+
+2. V `.env` doplň `AUTH_SECRET`, mimo Docker se sám nevygeneruje. Hodnotu vytvoří příkaz `openssl rand -base64 32`. Aby e-maily z obnovy hesla zachytil Mailpit, nastav `SMTP_HOST=localhost` a `SMTP_PORT=1025`.
+
+3. Spusť databázi a testovací schránku:
+
+   ```bash
+   docker compose up -d database mailpit
+   ```
+
+4. Vygeneruj klienta Prismy (verze 7 ho při instalaci sama nevytvoří), nahraj do databáze schéma a demo data:
+
+   ```bash
+   npx prisma generate
+   npx prisma migrate deploy
+   npx prisma db seed
+   ```
+
+5. Spusť vývojový server:
+
+   ```bash
+   npm run dev
+   ```
+
+Aplikace běží na <http://localhost:3000>. Kontejner `app` z rychlého spuštění používá stejný port, případně ho zastav příkazem `docker compose stop app`. Asistent s Ollamou se mimo Docker připojuje na `AI_BASE_URL=http://localhost:11434/v1`.
+
+| Příkaz                                      | K čemu je                                    |
+| ------------------------------------------- | -------------------------------------------- |
+| `npm test`                                  | testy logiky                                 |
+| `npm run lint`                              | kontrola kódu (ESLint)                       |
+| `npm run format:check`                      | kontrola formátování (Prettier)              |
+| `npx tsc --noEmit`                          | kontrola typů                                |
+| `npx prisma migrate dev --name popis-zmeny` | nová migrace po změně `prisma/schema.prisma` |
+
 ## Použité zdroje a licence
 
 - **Ikony kategorií** – [Solar Icons](https://solar-icons.vercel.app/) od 480 Design, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), barvy upraveny podle palety aplikace.
