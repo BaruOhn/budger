@@ -37,7 +37,7 @@ export function getFirstSteps(
     {
       id: "transaction",
       title: "Přidej první transakci",
-      hint: "Nebo nahraj výpis z banky – kategorie se doplní samy.",
+      hint: "Nebo nahraj výpis z banky. Kategorie Budger navrhne podle obchodníka a tvých dřívějších plateb, zbytek doplníš při kontrole.",
       href: `/${walletId}/transakce`,
       done: state.hasTransaction,
       hintLink: {
@@ -55,7 +55,7 @@ export function getFirstSteps(
     {
       id: "savings-goal",
       title: "Založ cíl spoření",
-      hint: "Začni finanční rezervou – průvodce najdeš na stránce Spoření.",
+      hint: "Začni finanční rezervou. Průvodce najdeš na stránce Spoření.",
       href: `/${walletId}/sporeni`,
       done: state.hasSavingsGoal,
     },

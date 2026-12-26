@@ -73,7 +73,7 @@ export const TIPS: readonly Tip[] = [
   {
     id: "feature-import",
     kind: "feature",
-    text: "Transakce nemusíš přepisovat ručně. Nahraj výpis z banky a aplikace pohyby sama rozřadí do kategorií.",
+    text: "Transakce nemusíš přepisovat ručně. Nahraj výpis z banky a Budger ke známým platbám kategorii navrhne sám.",
     link: { label: "Import výpisu", path: "transakce/import" },
     isRelevant: (facts) => !facts.hasImport,
   },
