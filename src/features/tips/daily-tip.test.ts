@@ -12,7 +12,7 @@ describe("TIPS", () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
-  it("každý obecný tip má zdroj s odkazem https (rozhodnutí 8)", () => {
+  it("každý obecný tip má zdroj s odkazem https", () => {
     for (const tip of TIPS) {
       if (tip.kind === "finance") {
         assert.ok(tip.source.page.trim(), tip.id);

@@ -391,7 +391,6 @@ export async function getAssistantWalletContext(
       currentMonth: month.key,
       currentMonthLabel: month.label,
       currentYear: year,
-
       monthsElapsedThisYear: month.start.getUTCMonth() + 1,
     },
 

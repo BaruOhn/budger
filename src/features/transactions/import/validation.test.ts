@@ -9,19 +9,12 @@ import {
 
 const validRow = {
   id: "row-1",
-
   amount: 299.9,
-
   type: "expense",
-
   date: "2026-07-20",
-
   note: " Spotify ",
-
   categoryId: "category-1",
-
   tagIds: ["tag-1", "tag-1", "tag-2"],
-
   repeat: "monthly",
 };
 
@@ -29,13 +22,7 @@ test("platný potvrzovací řádek je normalizován", () => {
   const result = validateConfirmTransactionImportRows([validRow]);
 
   assert.deepEqual(result, [
-    {
-      ...validRow,
-
-      note: "Spotify",
-
-      tagIds: ["tag-1", "tag-2"],
-    },
+    { ...validRow, note: "Spotify", tagIds: ["tag-1", "tag-2"] },
   ]);
 });
 
@@ -43,11 +30,7 @@ test("neplatné kalendářní datum je odmítnuto", () => {
   assert.throws(
     () =>
       validateConfirmTransactionImportRows([
-        {
-          ...validRow,
-
-          date: "2026-02-30",
-        },
+        { ...validRow, date: "2026-02-30" },
       ]),
 
     /Datum/,
@@ -56,14 +39,7 @@ test("neplatné kalendářní datum je odmítnuto", () => {
 
 test("nulová částka je odmítnuta", () => {
   assert.throws(
-    () =>
-      validateConfirmTransactionImportRows([
-        {
-          ...validRow,
-
-          amount: 0,
-        },
-      ]),
+    () => validateConfirmTransactionImportRows([{ ...validRow, amount: 0 }]),
 
     /Částka/,
   );
@@ -72,13 +48,7 @@ test("nulová částka je odmítnuta", () => {
 test("neplatný typ transakce je odmítnut", () => {
   assert.throws(
     () =>
-      validateConfirmTransactionImportRows([
-        {
-          ...validRow,
-
-          type: "transfer",
-        },
-      ]),
+      validateConfirmTransactionImportRows([{ ...validRow, type: "transfer" }]),
 
     /Neplatný typ transakce/,
   );
@@ -87,13 +57,7 @@ test("neplatný typ transakce je odmítnut", () => {
 test("neplatná frekvence je odmítnuta", () => {
   assert.throws(
     () =>
-      validateConfirmTransactionImportRows([
-        {
-          ...validRow,
-
-          repeat: "daily",
-        },
-      ]),
+      validateConfirmTransactionImportRows([{ ...validRow, repeat: "daily" }]),
 
     /frekvence importované transakce/i,
   );
@@ -102,7 +66,6 @@ test("neplatná frekvence je odmítnuta", () => {
 test("stejný řádek importu nelze odeslat dvakrát", () => {
   assert.throws(
     () => validateConfirmTransactionImportRows([validRow, { ...validRow }]),
-
     /odeslán vícekrát/,
   );
 });
@@ -138,7 +101,6 @@ test("vklad nesmí mít kategorii ani štítky", () => {
   for (const extra of [{ categoryId: "category-1" }, { tagIds: [] }]) {
     assert.throws(
       () => validateConfirmTransactionImportRows([{ ...depositRow, ...extra }]),
-
       /nemůže mít kategorii ani štítky/,
     );
   }
@@ -149,7 +111,6 @@ test("výběr z cíle nesmí mít opakování", () => {
 
   assert.throws(
     () => validateConfirmTransactionImportRows([withdrawalRow]),
-
     /Výběr na řádku 1 nemůže mít opakování/,
   );
 

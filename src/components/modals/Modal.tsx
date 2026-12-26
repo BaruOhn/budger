@@ -175,7 +175,6 @@ interface ModalProps {
 export default function Modal({
   isOpen,
   onClose,
-
   children,
 
   title,
@@ -188,17 +187,13 @@ export default function Modal({
 
   header,
   footer,
-
   fitContent = false,
-
   size = "md",
-
   className,
   containerClassName,
   contentClassName,
 
   role = "dialog",
-
   ariaLabel = "Dialogové okno",
   ariaLabelledBy,
   ariaDescribedBy,
