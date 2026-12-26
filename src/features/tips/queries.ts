@@ -1,4 +1,5 @@
 import { isAssistantConfigured } from "@/features/assistant/ai-client";
+import { budgetCountedExpensesWhere } from "@/features/budgets/budget-spending";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";
 import { roundMoneyAmount } from "@/lib/amount";
@@ -12,7 +13,6 @@ import {
   isOlderThanYear,
   RESERVE_SALARIES,
   tipMonthRanges,
-  type TipMonthRanges,
 } from "./personal-tips";
 import type { WalletTipFacts } from "./types";
 
@@ -79,8 +79,11 @@ async function getWalletTipFacts(
       orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
       select: {
         id: true,
+        walletId: true,
         name: true,
         totalAmount: true,
+        startDate: true,
+        endDate: true,
         categoryLimits: { select: { categoryId: true } },
       },
     }),
@@ -124,9 +127,7 @@ async function getWalletTipFacts(
   ]);
 
   const previousBudgetSpent = await getPreviousBudgetSpent(
-    walletId,
     budgetPreviousMonth,
-    ranges,
     today,
   );
 
@@ -205,30 +206,19 @@ export async function getDailyTips(
 }
 
 /*
- * Spočítá čerpání rozpočtu minulého měsíce pro gratulaci podle stejného
- * pravidla jako `budget-spending.ts`. Mimo období gratulace vrátí `null`
- * a dotaz vůbec nespustí.
+ * Spočítá čerpání rozpočtu minulého měsíce pro gratulaci. Mimo období
+ * gratulace vrátí `null` a dotaz vůbec nespustí.
  */
 async function getPreviousBudgetSpent(
-  walletId: string,
-  budget: { id: string; categoryLimits: { categoryId: string }[] } | null,
-  ranges: TipMonthRanges,
+  budget: Parameters<typeof budgetCountedExpensesWhere>[0] | null,
   today: string,
 ): Promise<number | null> {
   if (!budget || Number(today.slice(8, 10)) > BUDGET_CONGRATS_LAST_DAY) {
     return null;
   }
 
-  const categoryIds = budget.categoryLimits.map((limit) => limit.categoryId);
-
   const spent = await prisma.transaction.aggregate({
-    where: {
-      walletId,
-      type: "expense",
-      date: { gte: ranges.previousStart, lt: ranges.currentStart },
-      ...(categoryIds.length > 0 && { categoryId: { in: categoryIds } }),
-      budgetExclusions: { none: { budgetId: budget.id } },
-    },
+    where: budgetCountedExpensesWhere(budget),
     _sum: { amount: true },
   });
 

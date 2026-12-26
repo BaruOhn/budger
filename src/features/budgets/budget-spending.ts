@@ -1,9 +1,13 @@
+import type { Prisma } from "@prisma/client";
+
 import { roundMoneyAmount } from "@/lib/amount";
 
 /*
  * Pravidla rozpočtu na jednom místě, aby stránka rozpočtů, Přehled,
- * okno transakce i asistent počítaly stejně. Soubor neimportuje nic
- * serverového, takže ho může použít i komponenta v prohlížeči.
+ * tipy, okno transakce i asistent počítaly stejně. Pravidlo je tu dvakrát:
+ * jako filtr načtených transakcí a jako podmínka dotazu do databáze.
+ * Soubor neimportuje nic serverového (z Prismy jen typy), takže ho může
+ * použít i komponenta v prohlížeči.
  */
 
 /**
@@ -71,4 +75,44 @@ export function calculateBudgetSpentAmount(
 
   // Součet desetinných čísel může vyjít o zlomek haléře vedle (0,1 + 0,2).
   return roundMoneyAmount(spent);
+}
+
+interface BudgetScope {
+  id: string;
+  walletId: string;
+  startDate: Date;
+  endDate: Date;
+  categoryLimits: readonly { categoryId: string }[];
+}
+
+/**
+ * Vrátí podmínku dotazu na výdaje, které rozpočet sleduje: z jeho období
+ * a kategorií (celkový rozpočet všechny). Vyřazené transakce zahrnuje,
+ * detail rozpočtu je ukazuje s vypnutým přepínačem.
+ */
+export function budgetTrackedExpensesWhere(
+  budget: BudgetScope,
+): Prisma.TransactionWhereInput {
+  const categoryIds = budget.categoryLimits.map((limit) => limit.categoryId);
+
+  return {
+    walletId: budget.walletId,
+    type: "expense",
+    date: { gte: budget.startDate, lt: budget.endDate },
+    ...(categoryIds.length > 0 && { categoryId: { in: categoryIds } }),
+  };
+}
+
+/**
+ * Vrátí podmínku dotazu na výdaje, které se do rozpočtu započítávají:
+ * sledované (`budgetTrackedExpensesWhere`) a bez výjimky pro tento rozpočet.
+ * Odpovídá `filterBudgetTransactions`.
+ */
+export function budgetCountedExpensesWhere(
+  budget: BudgetScope,
+): Prisma.TransactionWhereInput {
+  return {
+    ...budgetTrackedExpensesWhere(budget),
+    budgetExclusions: { none: { budgetId: budget.id } },
+  };
 }

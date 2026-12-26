@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-
 import test from "node:test";
 
 import {
+  budgetCountedExpensesWhere,
+  budgetTrackedExpensesWhere,
   budgetTracksCategory,
   calculateBudgetSpentAmount,
 } from "./budget-spending";
@@ -72,4 +73,34 @@ test("součet čerpání je přesný na haléře", () => {
   ]);
 
   assert.equal(spent, 0.3);
+});
+
+const scope = {
+  id: "budget-1",
+  walletId: "wallet-1",
+  startDate: new Date("2026-12-01T00:00:00Z"),
+  endDate: new Date("2027-01-01T00:00:00Z"),
+  categoryLimits: [{ categoryId: "food" }],
+};
+
+test("podmínka dotazu sleduje období a kategorie rozpočtu", () => {
+  assert.deepEqual(budgetTrackedExpensesWhere(scope), {
+    walletId: "wallet-1",
+    type: "expense",
+    date: { gte: scope.startDate, lt: scope.endDate },
+    categoryId: { in: ["food"] },
+  });
+
+  // Celkový rozpočet bez kategorií kategorii neomezuje.
+  assert.equal(
+    "categoryId" in
+      budgetTrackedExpensesWhere({ ...scope, categoryLimits: [] }),
+    false,
+  );
+});
+
+test("započítané výdaje navíc vynechají vyřazené z rozpočtu", () => {
+  assert.deepEqual(budgetCountedExpensesWhere(scope).budgetExclusions, {
+    none: { budgetId: "budget-1" },
+  });
 });

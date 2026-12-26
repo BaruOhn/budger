@@ -21,6 +21,7 @@ import { hasCategory } from "@/lib/transaction-type";
 import { buildBudgetCarryOver } from "./budget-carry-over";
 import { buildBudgetPace } from "./budget-pace";
 import {
+  budgetTrackedExpensesWhere,
   calculateBudgetSpentAmount,
   filterBudgetTransactions,
 } from "./budget-spending";
@@ -206,15 +207,8 @@ export async function getBudgetDetailData(
     return null;
   }
 
-  const categoryIds = budgetDb.categoryLimits.map((limit) => limit.categoryId);
   const trackedRowsDb = await prisma.transaction.findMany({
-    where: {
-      walletId,
-      type: "expense",
-      // Celkový rozpočet bez kategorií sleduje všechny výdaje měsíce.
-      ...(categoryIds.length > 0 && { categoryId: { in: categoryIds } }),
-      date: { gte: budgetDb.startDate, lt: budgetDb.endDate },
-    },
+    where: budgetTrackedExpensesWhere(budgetDb),
     select: {
       id: true,
       amount: true,

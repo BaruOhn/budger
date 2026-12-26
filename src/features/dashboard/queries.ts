@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
+import { budgetCountedExpensesWhere } from "@/features/budgets/budget-spending";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { parseGoalIconId } from "@/features/savings/savings-display";
@@ -199,7 +200,7 @@ export async function getDashboardData({
   const openingBalance = toNumber(wallet.openingBalance);
 
   const [budget, goalTotals] = await Promise.all([
-    activeBudget ? getDashboardBudget(activeBudget, monthWhere) : null,
+    activeBudget ? getDashboardBudget(activeBudget) : null,
 
     // Naspořeno jsou vklady minus výběry cíle.
     latestGoal
@@ -282,17 +283,10 @@ export async function getDashboardData({
  */
 async function getDashboardBudget(
   budget: Prisma.BudgetGetPayload<{ include: typeof BUDGET_INCLUDE }>,
-  monthWhere: MonthWhere,
 ): Promise<DashboardBudget> {
-  const categoryIds = budget.categoryLimits.map((limit) => limit.categoryId);
   const spentRows = await prisma.transaction.groupBy({
     by: ["categoryId"],
-    where: {
-      ...monthWhere,
-      type: "expense",
-      ...(categoryIds.length > 0 && { categoryId: { in: categoryIds } }),
-      budgetExclusions: { none: { budgetId: budget.id } },
-    },
+    where: budgetCountedExpensesWhere(budget),
     _sum: { amount: true },
   });
   const spentByCategory = new Map<string, number>();
