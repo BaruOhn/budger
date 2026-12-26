@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { buildMonthTotals } from "@/lib/month-totals";
+
 import {
   buildHistoryHref,
-  buildYearMonths,
   buildYearTotals,
   compareCategoryExpenses,
   comparableMonthCount,
@@ -11,6 +12,7 @@ import {
   percentChange,
   resolveYearSelection,
   summarizeYear,
+  yearMonthKeys,
 } from "./year-summary";
 
 const ROWS = [
@@ -22,9 +24,20 @@ const ROWS = [
   { month: "2024-12", type: "income", amount: 99999 },
 ];
 
-describe("buildYearMonths", () => {
-  it("12 měsíců s nulami tam, kde nic není", () => {
-    const months = buildYearMonths(2025, ROWS);
+const yearMonths = (year: number) =>
+  buildMonthTotals(yearMonthKeys(year), ROWS);
+
+describe("yearMonthKeys", () => {
+  it("leden až prosinec roku", () => {
+    const keys = yearMonthKeys(2025);
+
+    assert.equal(keys.length, 12);
+    assert.equal(keys[0], "2025-01");
+    assert.equal(keys[11], "2025-12");
+  });
+
+  it("s buildMonthTotals dá 12 měsíců s nulami tam, kde nic není", () => {
+    const months = yearMonths(2025);
 
     assert.equal(months.length, 12);
     assert.deepEqual(months[0], {
@@ -47,7 +60,7 @@ describe("buildYearMonths", () => {
 
 describe("summarizeYear", () => {
   it("součty roku a podíl odloženého z příjmů", () => {
-    const summary = summarizeYear(buildYearMonths(2025, ROWS));
+    const summary = summarizeYear(yearMonths(2025));
 
     assert.equal(summary.income, 20000);
     assert.equal(summary.expenses, 17000.5);
@@ -57,10 +70,10 @@ describe("summarizeYear", () => {
   });
 
   it("jen prvních N měsíců; bez příjmů podíl chybí", () => {
-    const summary = summarizeYear(buildYearMonths(2025, ROWS), 2);
+    const summary = summarizeYear(yearMonths(2025), 2);
 
     assert.equal(summary.expenses, 15000.5);
-    assert.equal(summarizeYear(buildYearMonths(2023, ROWS)).savedShare, null);
+    assert.equal(summarizeYear(yearMonths(2023)).savedShare, null);
   });
 });
 

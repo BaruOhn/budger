@@ -17,14 +17,8 @@ import {
   utcDateToDateOnly,
 } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
-import { buildMonthTotals, type MonthTotals } from "@/lib/month-totals";
-import {
-  getTrailingMonthKeys,
-  monthKeyToUtcStart,
-  shiftMonthKey,
-  type HistoryPeriod,
-  type MonthKey,
-} from "@/lib/month-period";
+import { getTrailingMonthKeys, type HistoryPeriod } from "@/lib/month-period";
+import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
 import { parseTransactionType } from "@/lib/transaction-type";
 
@@ -160,9 +154,12 @@ export async function getDashboardData({
       : null,
 
     visibleCards.includes("trend")
-      ? getTrendMonths(
+      ? getMonthTotals(
           walletId,
-          getTrendEndMonth(period.key, todayDateOnly.slice(0, 7)),
+          getTrailingMonthKeys(
+            getTrendEndMonth(period.key, todayDateOnly.slice(0, 7)),
+            TREND_MAX_MONTHS,
+          ),
         )
       : null,
 
@@ -412,40 +409,6 @@ async function getFirstStepsState(walletId: string): Promise<FirstStepsState> {
     hasSavingsGoal: goal !== null,
     hasRecurring: recurring !== null,
   };
-}
-
-/**
- * Vrátí příjmy a výdaje po měsících pro graf Příjmy a výdaje: 12 měsíců
- * končících měsícem `endMonth`. Kratší období vybere graf v prohlížeči.
- *
- * Seskupit podle měsíce Prisma v `groupBy` neumí, proto SQL dotaz. Hodnoty
- * předáváme jako parametry `$queryRaw`, ne vložením do textu dotazu.
- */
-async function getTrendMonths(
-  walletId: string,
-  endMonth: MonthKey,
-): Promise<MonthTotals[]> {
-  const monthKeys = getTrailingMonthKeys(endMonth, TREND_MAX_MONTHS);
-  const rows = await prisma.$queryRaw<
-    { month: string; type: string; amount: Prisma.Decimal }[]
-  >`
-    SELECT to_char("date", 'YYYY-MM') AS "month", "type", SUM("amount") AS "amount"
-    FROM "Transaction"
-    WHERE "walletId" = ${walletId}
-      AND "date" >= ${monthKeyToUtcStart(monthKeys[0])}
-      AND "date" < ${monthKeyToUtcStart(shiftMonthKey(endMonth, 1))}
-      AND "type" IN ('income', 'expense')
-    GROUP BY 1, 2
-  `;
-
-  return buildMonthTotals(
-    monthKeys,
-    rows.map((row) => ({
-      month: row.month,
-      type: row.type,
-      amount: toNumber(row.amount),
-    })),
-  );
 }
 
 /**

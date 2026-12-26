@@ -23,7 +23,7 @@ import {
   resolveHistoryPeriod,
   shiftMonthKey,
 } from "@/lib/month-period";
-import { buildMonthTotals } from "@/lib/month-totals";
+import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
 import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
@@ -224,7 +224,7 @@ export async function getAssistantWalletContext(
     monthTotals,
     yearTotals,
     allTimeTotals,
-    historyRows,
+    monthlyHistory,
     monthCategoryRows,
     previousMonthCategoryRows,
     yearCategoryRows,
@@ -255,15 +255,7 @@ export async function getAssistantWalletContext(
       _sum: { amount: true },
     }),
 
-    // Vývoj po měsících načteme i s vklady a výběry.
-    prisma.$queryRaw<{ month: string; type: string; amount: Prisma.Decimal }[]>`
-      SELECT to_char("date", 'YYYY-MM') AS "month", "type", SUM("amount") AS "amount"
-      FROM "Transaction"
-      WHERE "walletId" = ${walletId}
-        AND "date" >= ${monthKeyToUtcStart(historyMonthKeys[0])}
-        AND "date" < ${month.endExclusive}
-      GROUP BY 1, 2
-    `,
+    getMonthTotals(walletId, historyMonthKeys),
 
     groupByCategory(walletId, monthDate),
     groupByCategory(walletId, previousMonthDate),
@@ -413,14 +405,7 @@ export async function getAssistantWalletContext(
       savingsTotal: savedOfTotals(allTimeTotals),
     },
 
-    monthlyHistory: buildMonthTotals(
-      historyMonthKeys,
-      historyRows.map((row) => ({
-        month: row.month,
-        type: row.type,
-        amount: toNumber(row.amount),
-      })),
-    ),
+    monthlyHistory,
 
     categoriesThisMonth: toCategoryBreakdown(
       monthCategoryRows,

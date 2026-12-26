@@ -8,10 +8,11 @@ import {
   type MonthKey,
 } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
+import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
 
 import {
-  buildYearMonths,
+  yearMonthKeys,
   buildYearTotals,
   comparableMonthCount,
   compareCategoryExpenses,
@@ -83,37 +84,16 @@ export async function getHistoryPageData(
     });
   }
 
-  const fromYear = Math.min(year, compareYear ?? year);
-  const toYear = Math.max(year, compareYear ?? year);
-
-  /*
-   * Seskupit podle měsíce Prisma v `groupBy` neumí, proto SQL dotaz.
-   * Načteme i roky mezi porovnávanými, řádků je málo.
-   */
-  const rows = await prisma.$queryRaw<
-    { month: string; type: string; amount: Prisma.Decimal }[]
-  >`
-    SELECT to_char("date", 'YYYY-MM') AS "month", "type", SUM("amount") AS "amount"
-    FROM "Transaction"
-    WHERE "walletId" = ${walletId}
-      AND "date" >= ${new Date(Date.UTC(fromYear, 0, 1))}
-      AND "date" < ${new Date(Date.UTC(toYear + 1, 0, 1))}
-    GROUP BY 1, 2
-  `;
-  const totals = rows.map((row) => ({
-    month: row.month,
-    type: row.type,
-    amount: toNumber(row.amount),
-  }));
   const comparedMonthCount = comparableMonthCount(
     year,
     compareYear,
     currentMonth,
   );
-  const months = buildYearMonths(year, totals);
-  const compareMonths =
-    compareYear === null ? null : buildYearMonths(compareYear, totals);
-  const [yearTotals, categories] = await Promise.all([
+  const [months, compareMonths, yearTotals, categories] = await Promise.all([
+    getMonthTotals(walletId, yearMonthKeys(year)),
+    compareYear === null
+      ? null
+      : getMonthTotals(walletId, yearMonthKeys(compareYear)),
     getYearTotals(walletId),
     getCategoryComparison(walletId, year, compareYear, comparedMonthCount),
   ]);

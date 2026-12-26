@@ -1,11 +1,7 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import { compareCzech } from "@/lib/czech-sort";
 import { getTrailingMonthKeys, type MonthKey } from "@/lib/month-period";
-import {
-  buildMonthTotals,
-  type MonthTotalRow,
-  type MonthTotals,
-} from "@/lib/month-totals";
+import type { MonthTotals } from "@/lib/month-totals";
 
 // Parametry adresy stránky Historie, např. `?rok=2025&porovnat=2024`.
 export const HISTORY_YEAR_PARAM = "rok";
@@ -55,12 +51,9 @@ export interface CategoryComparison extends CategoryInfo {
   change: number | null;
 }
 
-// Vrátí součty za leden až prosinec roku `year`.
-export function buildYearMonths(
-  year: number,
-  rows: readonly MonthTotalRow[],
-): MonthTotals[] {
-  return buildMonthTotals(getTrailingMonthKeys(`${year}-12`, 12), rows);
+// Vrátí měsíce leden až prosinec roku `year`.
+export function yearMonthKeys(year: number): MonthKey[] {
+  return getTrailingMonthKeys(`${year}-12`, 12);
 }
 
 /**
