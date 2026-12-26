@@ -20,11 +20,11 @@ import SegmentedControl, {
 } from "@/components/ui/SegmentedControl";
 import { TEXT } from "@/components/ui/typography";
 import TermHelp from "@/features/glossary/components/TermHelp";
+import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { dimChartColor } from "@/lib/charts/chart-colors";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   capitalizeFirstLetter,
-  formatAxisCurrency,
   formatCurrency,
   formatSignedCurrency,
 } from "@/lib/formatters";
@@ -410,64 +410,19 @@ function MonthlyComparisonCard({
           ),
           datasets,
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                title: (items) =>
-                  capitalizeFirstLetter(
-                    formatMonthName(months[items[0].dataIndex].month, {
-                      month: "long",
-                    }),
-                  ),
-                label: (item) =>
-                  `${item.dataset.label}: ${formatCurrency(Number(item.raw))}`,
-              },
-            },
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: theme.foregroundMuted },
-            },
-            y: {
-              grid: { color: theme.border },
-              border: { display: false },
-              ticks: {
-                color: theme.foregroundMuted,
-                maxTicksLimit: 5,
-
-                // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
-                callback: (value) => formatAxisCurrency(Number(value)),
-              },
-            },
-          },
-          onClick: (_event, elements) => {
-            const element = elements[0];
-
-            if (!element) {
-              return;
-            }
-
-            const monthNumber = String(element.index + 1).padStart(2, "0");
+        options: moneyChartOptions<"bar">(theme, {
+          tooltipTitle: (index) =>
+            capitalizeFirstLetter(
+              formatMonthName(months[index].month, { month: "long" }),
+            ),
+          onSelect: ({ index, datasetIndex }) => {
+            const monthNumber = String(index + 1).padStart(2, "0");
 
             router.push(
-              `/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${datasetYears[element.datasetIndex]}-${monthNumber}`,
+              `/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${datasetYears[datasetIndex]}-${monthNumber}`,
             );
           },
-          onHover: (event, elements) => {
-            const target = event.native?.target as HTMLElement | undefined;
-
-            if (target) {
-              target.style.cursor = elements.length > 0 ? "pointer" : "default";
-            }
-          },
-        },
+        }),
       };
     },
     [

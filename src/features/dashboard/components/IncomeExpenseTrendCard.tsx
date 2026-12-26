@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ComponentProps } from "react";
-import type { ChartConfiguration } from "chart.js";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import ChartCanvas from "@/components/charts/ChartCanvas";
+import IncomeExpenseChart, {
+  type IncomeExpensePoint,
+} from "@/components/charts/IncomeExpenseChart";
 import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -14,27 +15,16 @@ import {
   useMonthNavigation,
   type SearchParamsSnapshot,
 } from "@/components/ui/use-month-navigation";
-import { dimChartColor } from "@/lib/charts/chart-colors";
-import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   getEffectiveTrendMonthCount,
   type TrendMonthCount,
 } from "@/lib/charts/trend-period";
-import {
-  capitalizeFirstLetter,
-  formatAxisCurrency,
-  formatCurrency,
-} from "@/lib/formatters";
+import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
-import { cn } from "@/lib/utils";
 
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
-
-registerTrendChart();
-
-type TrendChartType = "bar" | "line";
 
 /**
  * Vykreslí kartu Příjmy a výdaje: sloupce po měsících, čáru bilance
@@ -65,122 +55,28 @@ export default function IncomeExpenseTrendCard({
   const hasData = visibleMonths.some(
     (month) => month.income > 0 || month.expenses > 0,
   );
+  const points = useMemo(
+    (): IncomeExpensePoint[] =>
+      visibleMonths.map((month) => ({
+        label: formatMonthName(month.month, { month: "short" }),
+        tooltipTitle: capitalizeFirstLetter(
+          formatMonthName(month.month, { month: "long", year: "numeric" }),
+        ),
+        income: month.income,
+        expenses: month.expenses,
+        balance: month.balance,
+      })),
+    [visibleMonths],
+  );
 
-  const createConfig = useCallback(
-    (
-      theme: Parameters<
-        ComponentProps<typeof ChartCanvas<TrendChartType>>["createConfig"]
-      >[0],
-    ): ChartConfiguration<TrendChartType> => {
-      const isDimmed = (index: number) =>
-        visibleMonths[index].month !== selectedMonth;
-
-      // Měsíc před podporovanou historií by výběr měsíce odmítl.
-      const canOpen = (index: number) =>
-        visibleMonths[index]?.month >= EARLIEST_HISTORY_MONTH;
-
-      return {
-        type: "bar",
-        data: {
-          labels: visibleMonths.map((month) =>
-            formatMonthName(month.month, { month: "short" }),
-          ),
-          datasets: [
-            {
-              type: "bar",
-              label: "Příjmy",
-              data: visibleMonths.map((month) => month.income),
-              backgroundColor: visibleMonths.map((_, index) =>
-                dimChartColor(theme.success, isDimmed(index)),
-              ),
-              maxBarThickness: 28,
-              order: 2,
-            },
-            {
-              type: "bar",
-              label: "Výdaje",
-              data: visibleMonths.map((month) => month.expenses),
-              backgroundColor: visibleMonths.map((_, index) =>
-                dimChartColor(theme.primary, isDimmed(index)),
-              ),
-              maxBarThickness: 28,
-              order: 2,
-            },
-            {
-              type: "line",
-              label: "Bilance",
-              data: visibleMonths.map((month) => month.balance),
-              borderColor: theme.foreground,
-              backgroundColor: theme.foreground,
-              borderWidth: 2,
-              pointRadius: 3,
-
-              // Plynulá čára, která mezi body nepřestřelí, např. pod nulu.
-              cubicInterpolationMode: "monotone",
-
-              // Nižší `order` kreslí čáru nad sloupce.
-              order: 1,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                title: (items) =>
-                  capitalizeFirstLetter(
-                    formatMonthName(visibleMonths[items[0].dataIndex].month, {
-                      month: "long",
-                      year: "numeric",
-                    }),
-                  ),
-                label: (item) =>
-                  `${item.dataset.label}: ${formatCurrency(Number(item.raw))}`,
-              },
-            },
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: theme.foregroundMuted },
-            },
-            y: {
-              grid: { color: theme.border },
-              border: { display: false },
-              ticks: {
-                color: theme.foregroundMuted,
-                maxTicksLimit: 5,
-
-                // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
-                callback: (value) => formatAxisCurrency(Number(value)),
-              },
-            },
-          },
-          onClick: (_event, elements) => {
-            const index = elements[0]?.index;
-
-            if (index !== undefined && canOpen(index)) {
-              navigateToMonth(visibleMonths[index].month);
-            }
-          },
-          onHover: (event, elements) => {
-            const target = event.native?.target as HTMLElement | undefined;
-            const index = elements[0]?.index;
-
-            if (target) {
-              target.style.cursor =
-                index !== undefined && canOpen(index) ? "pointer" : "default";
-            }
-          },
-        },
-      };
-    },
-    [visibleMonths, selectedMonth, navigateToMonth],
+  // Měsíc před podporovanou historií by výběr měsíce odmítl.
+  const canOpenMonth = useCallback(
+    (index: number) => visibleMonths[index]?.month >= EARLIEST_HISTORY_MONTH,
+    [visibleMonths],
+  );
+  const openMonth = useCallback(
+    (index: number) => navigateToMonth(visibleMonths[index].month),
+    [visibleMonths, navigateToMonth],
   );
 
   return (
@@ -202,56 +98,41 @@ export default function IncomeExpenseTrendCard({
         />
       </div>
 
-      {/* Graf ukazuje nejvýš 12 měsíců, starší data a porovnání let jsou v Historii. */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <ul className={cn(TEXT.caption, "flex flex-wrap gap-x-4 gap-y-1")}>
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 rounded-full bg-success"
-            />
-            Příjmy
-          </li>
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 rounded-full bg-primary"
-            />
-            Výdaje
-          </li>
-          <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-0.5 w-4 bg-foreground" />
-            Bilance
-          </li>
-        </ul>
-
-        <Link
-          href={`/${walletId}/historie`}
-          className={DASHBOARD_SMALL_LINK_CLASS}
-        >
-          Celá historie
-          <ChevronRight size={14} aria-hidden="true" />
-        </Link>
-      </div>
-
-      {hasData ? (
+      <IncomeExpenseChart
+        points={points}
+        selectedIndex={visibleMonths.findIndex(
+          (month) => month.month === selectedMonth,
+        )}
+        onSelect={openMonth}
+        canSelect={canOpenMonth}
+        ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
+        maxBarThickness={28}
         /*
          * Od 21 rem je hlavička na jednom řádku a karta by byla nižší než
          * Bilance měsíce, vyšší graf ji dorovná. Plátno vyjmeme z toku
          * (`absolute`), jinak by jeho stará výška držela kartu roztaženou
          * i po zúžení okna.
          */
-        <ChartCanvas
-          ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
-          className="mt-3 min-h-44 flex-1 @[21rem]:min-h-58.5 [&>canvas]:absolute"
-          createConfig={createConfig}
-        />
-      ) : (
-        <EmptyState
-          className="mt-3 flex-1"
-          description="Za zvolené období zatím nejsou žádné příjmy ani výdaje."
-        />
-      )}
+        canvasClassName="min-h-44 @[21rem]:min-h-58.5 [&>canvas]:absolute"
+        // Graf ukazuje nejvýš 12 měsíců, starší data a porovnání let jsou v Historii.
+        legendAddon={
+          <Link
+            href={`/${walletId}/historie`}
+            className={DASHBOARD_SMALL_LINK_CLASS}
+          >
+            Celá historie
+            <ChevronRight size={14} aria-hidden="true" />
+          </Link>
+        }
+        emptyState={
+          hasData ? undefined : (
+            <EmptyState
+              className="mt-3 flex-1"
+              description="Za zvolené období zatím nejsou žádné příjmy ani výdaje."
+            />
+          )
+        }
+      />
     </Card>
   );
 }

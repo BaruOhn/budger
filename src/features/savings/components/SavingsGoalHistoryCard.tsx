@@ -7,14 +7,11 @@ import ChartCanvas from "@/components/charts/ChartCanvas";
 import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
+import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import type { TrendMonthCount } from "@/lib/charts/trend-period";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
-import {
-  capitalizeFirstLetter,
-  formatAxisCurrency,
-  formatCurrency,
-} from "@/lib/formatters";
+import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
 import { cn } from "@/lib/utils";
 
@@ -81,54 +78,33 @@ export default function SavingsGoalHistoryCard({
           },
         ],
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        interaction: { mode: "index", intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            /*
-             * Bublina by řadila podle `order` a čáru cíle dala první. Hlavní
-             * údaj je ale naspořená částka, proto ji řadíme nahoru.
-             */
-            itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
-            callbacks: {
-              title: (items) =>
-                capitalizeFirstLetter(
-                  formatMonthName(visible[items[0].dataIndex].month, {
-                    month: "long",
-                    year: "numeric",
-                  }),
-                ),
-              label: (item) =>
-                item.dataset.label === "Cíl"
-                  ? `Cíl: ${formatCurrency(targetAmount)}`
-                  : `Naspořeno na konci měsíce: ${formatCurrency(Number(item.raw))}`,
-            },
+      options: moneyChartOptions<"bar" | "line">(theme, {
+        tooltipTitle: (index) =>
+          capitalizeFirstLetter(
+            formatMonthName(visible[index].month, {
+              month: "long",
+              year: "numeric",
+            }),
+          ),
+        tooltip: {
+          /*
+           * Bublina by řadila podle `order` a čáru cíle dala první. Hlavní
+           * údaj je ale naspořená částka, proto ji řadíme nahoru.
+           */
+          itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
+          callbacks: {
+            label: (item) =>
+              item.dataset.label === "Cíl"
+                ? `Cíl: ${formatCurrency(targetAmount)}`
+                : `Naspořeno na konci měsíce: ${formatCurrency(Number(item.raw))}`,
           },
         },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: theme.foregroundMuted },
-          },
-          y: {
-            beginAtZero: true,
-            // Nad čárou cíle necháme trochu místa, aby nesplývala s okrajem.
-            suggestedMax: targetAmount * 1.1,
-            grid: { color: theme.border },
-            border: { display: false },
-            ticks: {
-              color: theme.foregroundMuted,
-              maxTicksLimit: 5,
-              // Haléře na ose neukazujeme, značky jsou zaokrouhlené.
-              callback: (value) => formatAxisCurrency(Number(value)),
-            },
-          },
+        yAxis: {
+          beginAtZero: true,
+          // Nad čárou cíle necháme trochu místa, aby nesplývala s okrajem.
+          suggestedMax: targetAmount * 1.1,
         },
-      },
+      }),
     }),
     [visible, targetAmount, color],
   );

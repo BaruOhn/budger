@@ -11,6 +11,7 @@ import {
   useMonthNavigation,
   type SearchParamsSnapshot,
 } from "@/components/ui/use-month-navigation";
+import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { dimChartColor } from "@/lib/charts/chart-colors";
 import { formatMonthName } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
@@ -20,11 +21,7 @@ import {
   TREND_MAX_MONTHS,
   type TrendMonthCount,
 } from "@/lib/charts/trend-period";
-import {
-  capitalizeFirstLetter,
-  formatAxisCurrency,
-  formatCurrency,
-} from "@/lib/formatters";
+import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
 import {
   EARLIEST_HISTORY_MONTH,
   getTrailingMonthKeys,
@@ -186,72 +183,31 @@ export default function CategoryTrendChart({
             maxBarThickness: 28,
           })),
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              // U více kategorií jen ty, které v měsíci něco mají.
-              filter: (item) => !isStacked || Number(item.raw) > 0,
-              callbacks: {
-                title: (items) =>
-                  capitalizeFirstLetter(
-                    formatMonthName(months[items[0].dataIndex], {
-                      month: "long",
-                      year: "numeric",
-                    }),
-                  ),
-                label: (item) =>
-                  `${item.dataset.label}: ${formatCurrency(Number(item.raw))}`,
-                footer: (items) =>
-                  isStacked
-                    ? `Celkem: ${formatCurrency(
-                        items.reduce((sum, item) => sum + Number(item.raw), 0),
-                      )}`
-                    : "",
-              },
+        options: moneyChartOptions<"bar">(theme, {
+          stacked: true,
+          tooltipTitle: (index) =>
+            capitalizeFirstLetter(
+              formatMonthName(months[index], {
+                month: "long",
+                year: "numeric",
+              }),
+            ),
+          tooltip: {
+            // U více kategorií jen ty, které v měsíci něco mají.
+            filter: (item) => !isStacked || Number(item.raw) > 0,
+            callbacks: {
+              footer: (items) =>
+                isStacked
+                  ? `Celkem: ${formatCurrency(
+                      items.reduce((sum, item) => sum + Number(item.raw), 0),
+                    )}`
+                  : "",
             },
           },
-          scales: {
-            x: {
-              stacked: true,
-              grid: { display: false },
-              ticks: { color: theme.foregroundMuted },
-            },
-            y: {
-              stacked: true,
-              grid: { color: theme.border },
-              border: { display: false },
-              ticks: {
-                color: theme.foregroundMuted,
-                maxTicksLimit: 5,
-                // Osa bez haléřů – zaokrouhlené značky, ne částky.
-                callback: (value) => formatAxisCurrency(Number(value)),
-              },
-            },
-          },
-          onClick: (_event, elements) => {
-            const month = months[elements[0]?.index ?? -1];
-
-            if (month && month >= EARLIEST_HISTORY_MONTH) {
-              navigateToMonth(month);
-            }
-          },
-          onHover: (event, elements) => {
-            const target = event.native?.target as HTMLElement | undefined;
-            const month = months[elements[0]?.index ?? -1];
-
-            if (target) {
-              target.style.cursor =
-                month && month >= EARLIEST_HISTORY_MONTH
-                  ? "pointer"
-                  : "default";
-            }
-          },
-        },
+          onSelect: ({ index }) => navigateToMonth(months[index]),
+          // Měsíc před podporovanou historií by výběr měsíce odmítl.
+          canSelect: (index) => months[index] >= EARLIEST_HISTORY_MONTH,
+        }),
       };
     },
     [visible, isStacked, selectedMonth, navigateToMonth],
