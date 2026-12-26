@@ -8,14 +8,15 @@ import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import Field from "@/components/ui/Field";
-import TextInput from "@/components/ui/form/TextInput";
+import { focusFieldAfterRender } from "@/components/ui/form/field-control";
+import NameField from "@/components/ui/form/NameField";
 import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
+import { recordNameError } from "@/lib/record-name";
 import { cn } from "@/lib/utils";
 
 import { createCategory, updateCategory } from "../actions";
@@ -23,7 +24,6 @@ import {
   getDefaultCategoryIconId,
   type CategoryIconId,
 } from "../category-icon-preset";
-import { MAX_CATEGORY_NAME_LENGTH } from "../constants";
 import type { Category, TransactionType } from "../types";
 import {
   APPEARANCE_VIEW_TITLES,
@@ -102,24 +102,17 @@ export default function CategoryModal({
       return;
     }
 
-    const trimmedName = name.trim();
-    const nextNameError = !trimmedName
-      ? "Zadej název kategorie."
-      : trimmedName.length > MAX_CATEGORY_NAME_LENGTH
-        ? `Název může mít maximálně ${MAX_CATEGORY_NAME_LENGTH} znaků.`
-        : null;
+    const nextNameError = recordNameError(name, "kategorie");
 
     setNameError(nextNameError);
 
     if (nextNameError) {
-      window.requestAnimationFrame(() => {
-        document.getElementById("cat-name")?.focus();
-      });
+      focusFieldAfterRender("cat-name");
 
       return;
     }
 
-    const payload = { name: trimmedName, type, icon, color };
+    const payload = { name: name.trim(), type, icon, color };
 
     void run(
       () =>
@@ -231,23 +224,16 @@ export default function CategoryModal({
             </p>
           )}
 
-          <Field
+          <NameField
+            id="cat-name"
             label="Název kategorie"
-            htmlFor="cat-name"
-            required
+            value={name}
+            onChange={handleNameChange}
             error={nameError}
-            description={`${name.length}/${MAX_CATEGORY_NAME_LENGTH} znaků`}
-          >
-            <TextInput
-              value={name}
-              onChange={(event) => handleNameChange(event.target.value)}
-              disabled={isPending}
-              maxLength={MAX_CATEGORY_NAME_LENGTH}
-              data-autofocus
-              required
-              placeholder="Např. Fitness, Mazlíčci…"
-            />
-          </Field>
+            disabled={isPending}
+            placeholder="Např. Fitness, Mazlíčci…"
+            autoFocus
+          />
 
           <AppearanceTiles
             idPrefix="category"

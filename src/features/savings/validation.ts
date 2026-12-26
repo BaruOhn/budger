@@ -2,13 +2,12 @@ import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 import { parsePaletteColor } from "@/lib/default-colors";
+import { parseRecordName } from "@/lib/record-name";
 import { parseTransactionDate } from "@/lib/transaction-date";
 import {
   isSavingsMovementType,
   type SavingsMovementType,
 } from "@/lib/transaction-type";
-
-import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "./constants";
 
 export interface ParsedSavingsGoalInput {
   name: string;
@@ -32,17 +31,7 @@ export interface ParsedSavingsMovement {
  */
 export function parseSavingsGoalInput(input: unknown): ParsedSavingsGoalInput {
   const data = (input ?? {}) as Record<string, unknown>;
-  const name = typeof data.name === "string" ? data.name.trim() : "";
-
-  if (!name) {
-    throw new ActionError("Název cíle je povinný.");
-  }
-
-  if (name.length > MAX_SAVINGS_GOAL_NAME_LENGTH) {
-    throw new ActionError(
-      `Název cíle může mít maximálně ${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků.`,
-    );
-  }
+  const name = parseRecordName(data.name, "cíle");
 
   if (!isMoneyAmount(data.targetAmount)) {
     throw new ActionError("Cílová částka musí být kladné číslo.");

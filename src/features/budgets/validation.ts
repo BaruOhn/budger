@@ -1,8 +1,7 @@
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
 import { parsePaletteColor } from "@/lib/default-colors";
-
-import { MAX_BUDGET_NAME_LENGTH } from "./constants";
+import { parseRecordName } from "@/lib/record-name";
 
 export interface BudgetCategoryLimit {
   categoryId: string;
@@ -16,22 +15,6 @@ export interface ParsedBudgetInput {
 
   // Bez barvy použije nový rozpočet výchozí a úprava barvu nezmění.
   color: string | undefined;
-}
-
-function parseBudgetName(value: unknown): string {
-  const name = typeof value === "string" ? value.trim() : "";
-
-  if (!name) {
-    throw new ActionError("Název rozpočtu je povinný.");
-  }
-
-  if (name.length > MAX_BUDGET_NAME_LENGTH) {
-    throw new ActionError(
-      `Název rozpočtu může mít maximálně ${MAX_BUDGET_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  return name;
 }
 
 /**
@@ -94,7 +77,7 @@ export function parseBudgetCategoryLimits(
  */
 export function parseBudgetInput(input: unknown): ParsedBudgetInput {
   const data = (input ?? {}) as Record<string, unknown>;
-  const name = parseBudgetName(data.name);
+  const name = parseRecordName(data.name, "rozpočtu");
 
   if (!isMoneyAmount(data.totalAmount)) {
     throw new ActionError(

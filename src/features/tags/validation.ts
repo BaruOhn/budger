@@ -1,7 +1,6 @@
-import { ActionError } from "@/lib/action-result";
 import { parsePaletteColor } from "@/lib/default-colors";
+import { parseRecordName } from "@/lib/record-name";
 
-import { MAX_TAG_NAME_LENGTH } from "./constants";
 import type { TagInput } from "./types";
 
 /**
@@ -15,17 +14,8 @@ import type { TagInput } from "./types";
  */
 export function parseTagInput(input: unknown): TagInput {
   const data = (input ?? {}) as Record<string, unknown>;
-  const name = typeof data.name === "string" ? data.name.trim() : "";
-
-  if (!name) {
-    throw new ActionError("Název štítku je povinný.");
-  }
-
-  if (name.length > MAX_TAG_NAME_LENGTH) {
-    throw new ActionError(
-      `Název štítku může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  return { name, color: parsePaletteColor(data.color) };
+  return {
+    name: parseRecordName(data.name, "štítku"),
+    color: parsePaletteColor(data.color),
+  };
 }

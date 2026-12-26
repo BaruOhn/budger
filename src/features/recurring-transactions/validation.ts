@@ -1,10 +1,10 @@
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
 import { dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
-import { parseIdList } from "@/lib/id-list";
+import { parseIdList, parseRequiredId } from "@/lib/id-input";
+import { parseRecordName } from "@/lib/record-name";
 import { parseTransactionType } from "@/lib/transaction-type";
 
-import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "./constants";
 import { parseRecurrenceFrequency } from "./recurrence";
 import type { RecurrenceFrequency, TransactionType } from "./types";
 
@@ -72,27 +72,14 @@ export function parseRecurringTransactionInput(
   input: unknown,
 ): ParsedRecurringTransactionInput {
   const data = (input ?? {}) as Record<string, unknown>;
-  const name = typeof data.name === "string" ? data.name.trim() : "";
-
-  if (!name) {
-    throw new ActionError("Název pravidelné platby je povinný.");
-  }
-
-  if (name.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
-    throw new ActionError(
-      `Název pravidelné platby může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  if (typeof data.categoryId !== "string" || !data.categoryId) {
-    throw new ActionError("Vyber kategorii pravidelné platby.");
-  }
-
   return {
     ...parseSchedule(data),
-    name,
+    name: parseRecordName(data.name, "pravidelné platby"),
     type: parseTransactionType(data.type),
-    categoryId: data.categoryId,
+    categoryId: parseRequiredId(
+      data.categoryId,
+      "Vyber kategorii pravidelné platby.",
+    ),
     tagIds: parseIdList(data.tagIds, "Neplatný výběr štítků."),
   };
 }
@@ -108,9 +95,8 @@ export function parseRecurringDepositInput(
 ): ParsedRecurringDepositInput {
   const data = (input ?? {}) as Record<string, unknown>;
 
-  if (typeof data.goalId !== "string" || !data.goalId) {
-    throw new ActionError("Vyber cíl spoření.");
-  }
-
-  return { ...parseSchedule(data), goalId: data.goalId };
+  return {
+    ...parseSchedule(data),
+    goalId: parseRequiredId(data.goalId, "Vyber cíl spoření."),
+  };
 }

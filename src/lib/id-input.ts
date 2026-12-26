@@ -23,3 +23,18 @@ export function parseIdList(value: unknown, message: string): string[] {
 
   return [...new Set(value as string[])];
 }
+
+/**
+ * Ověří povinné ID z formuláře (kategorie, cíl spoření). Zda záznam
+ * v peněžence je, ověří až akce v databázové transakci.
+ *
+ * @throws {ActionError} s předanou hláškou, když hodnota není neprázdný
+ *   text.
+ */
+export function parseRequiredId(value: unknown, message: string): string {
+  if (typeof value !== "string" || !value) {
+    throw new ActionError(message);
+  }
+
+  return value;
+}

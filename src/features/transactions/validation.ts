@@ -1,6 +1,6 @@
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
-import { parseIdList } from "@/lib/id-list";
+import { parseIdList, parseRequiredId } from "@/lib/id-input";
 import { parseTransactionDate } from "@/lib/transaction-date";
 import {
   isTransactionType,
@@ -41,10 +41,6 @@ export function parseTransactionInput(input: unknown): ParsedTransactionInput {
     throw new ActionError("Transakce musí být příjem, nebo výdaj.");
   }
 
-  if (typeof data.categoryId !== "string" || !data.categoryId) {
-    throw new ActionError("Vyber kategorii transakce.");
-  }
-
   const date = parseTransactionDate(data.date, "Vyber platné datum transakce.");
 
   if (
@@ -66,7 +62,7 @@ export function parseTransactionInput(input: unknown): ParsedTransactionInput {
   return {
     amount: data.amount,
     type: data.type,
-    categoryId: data.categoryId,
+    categoryId: parseRequiredId(data.categoryId, "Vyber kategorii transakce."),
     date,
     note,
     tagIds: parseIdList(data.tagIds, "Neplatný výběr štítků."),

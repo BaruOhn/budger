@@ -8,8 +8,8 @@ import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
-import Field from "@/components/ui/Field";
-import TextInput from "@/components/ui/form/TextInput";
+import { focusFieldAfterRender } from "@/components/ui/form/field-control";
+import NameField from "@/components/ui/form/NameField";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
@@ -19,9 +19,9 @@ import {
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
+import { recordNameError } from "@/lib/record-name";
 
 import { createTag, updateTag } from "../actions";
-import { MAX_TAG_NAME_LENGTH } from "../constants";
 import type { Tag } from "../types";
 
 interface TagModalProps {
@@ -86,24 +86,17 @@ export default function TagModal({
       return;
     }
 
-    const trimmedName = name.trim();
-    const nextNameError = !trimmedName
-      ? "Zadej název štítku."
-      : trimmedName.length > MAX_TAG_NAME_LENGTH
-        ? `Název může mít maximálně ${MAX_TAG_NAME_LENGTH} znaků.`
-        : null;
+    const nextNameError = recordNameError(name, "štítku");
 
     setNameError(nextNameError);
 
     if (nextNameError) {
-      window.requestAnimationFrame(() => {
-        document.getElementById("tag-name")?.focus();
-      });
+      focusFieldAfterRender("tag-name");
 
       return;
     }
 
-    const payload = { name: trimmedName, color };
+    const payload = { name: name.trim(), color };
 
     void run(
       () =>
@@ -172,23 +165,16 @@ export default function TagModal({
             </InlineAlert>
           )}
 
-          <Field
+          <NameField
+            id="tag-name"
             label="Název štítku"
-            htmlFor="tag-name"
-            required
+            value={name}
+            onChange={handleNameChange}
             error={nameError}
-            description={`${name.length}/${MAX_TAG_NAME_LENGTH} znaků`}
-          >
-            <TextInput
-              value={name}
-              onChange={(event) => handleNameChange(event.target.value)}
-              disabled={isPending}
-              maxLength={MAX_TAG_NAME_LENGTH}
-              data-autofocus
-              required
-              placeholder="Např. Dovolená, Vedlejšák…"
-            />
-          </Field>
+            disabled={isPending}
+            placeholder="Např. Dovolená, Vedlejšák…"
+            autoFocus
+          />
 
           <AppearanceTiles
             idPrefix="tag"

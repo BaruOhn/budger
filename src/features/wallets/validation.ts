@@ -1,10 +1,9 @@
 import { ActionError } from "@/lib/action-result";
 import { isSignedMoneyAmount } from "@/lib/amount";
 import { parsePaletteColor } from "@/lib/default-colors";
+import { parseRecordName } from "@/lib/record-name";
 
 import type { WalletSetup } from "./types";
-
-export const MAX_WALLET_NAME_LENGTH = 50;
 
 export const OPENING_BALANCE_DESCRIPTION =
   "Kolik peněz máš teď na účtu nebo v hotovosti. Účet v mínusu zapiš s mínusem, např. -2500.";
@@ -24,19 +23,10 @@ export function parseWalletInput(input: { name: unknown; color: unknown }): {
   name: string;
   color: string;
 } {
-  const name = typeof input.name === "string" ? input.name.trim() : "";
-
-  if (!name) {
-    throw new ActionError("Zadej název peněženky.");
-  }
-
-  if (name.length > MAX_WALLET_NAME_LENGTH) {
-    throw new ActionError(
-      `Název peněženky může mít maximálně ${MAX_WALLET_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  return { name, color: parsePaletteColor(input.color) };
+  return {
+    name: parseRecordName(input.name, "peněženky"),
+    color: parsePaletteColor(input.color),
+  };
 }
 
 /**

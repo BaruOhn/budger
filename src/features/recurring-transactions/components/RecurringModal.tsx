@@ -7,9 +7,10 @@ import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
+import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
+import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
-import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
@@ -24,12 +25,12 @@ import {
   parseAmountInput,
   positiveAmountError,
 } from "@/lib/amount";
+import { recordNameError } from "@/lib/record-name";
 
 import {
   createRecurringTransaction,
   updateRecurringTransaction,
 } from "../actions";
-import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "../constants";
 import {
   clearFormErrors,
   RECURRING_SCHEDULE_VIEW_TITLES,
@@ -183,7 +184,6 @@ export default function RecurringModal({
       return;
     }
 
-    const name = label.trim();
     const numericAmount = parseAmountInput(amount);
     const scheduleResult = validateRecurringSchedule(item, schedule.values, {
       kind: "payment",
@@ -193,10 +193,10 @@ export default function RecurringModal({
       ? {}
       : { ...scheduleResult.errors };
 
-    if (!name) {
-      nextErrors.name = "Zadej název pravidelné platby.";
-    } else if (name.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
-      nextErrors.name = `Název může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`;
+    const nameError = recordNameError(label, "pravidelné platby");
+
+    if (nameError) {
+      nextErrors.name = nameError;
     }
 
     const amountError = positiveAmountError(numericAmount);
@@ -218,12 +218,10 @@ export default function RecurringModal({
       const firstInvalid = FIELD_IDS.find(([field]) => nextErrors[field]);
 
       setErrors(nextErrors);
-      // Pole s chybou zaměříme až po vykreslení hlášky.
-      window.requestAnimationFrame(() => {
-        if (firstInvalid) {
-          document.getElementById(firstInvalid[1])?.focus();
-        }
-      });
+
+      if (firstInvalid) {
+        focusFieldAfterRender(firstInvalid[1]);
+      }
 
       return;
     }
@@ -231,7 +229,7 @@ export default function RecurringModal({
     setErrors({});
 
     const payload: SaveRecurringTransactionInput = {
-      name,
+      name: label.trim(),
       amount: numericAmount,
       type,
       frequency: schedule.values.frequency,
@@ -347,26 +345,19 @@ export default function RecurringModal({
             </InlineAlert>
           )}
 
-          <Field
+          <NameField
+            id="r-label"
             label="Název"
-            htmlFor="r-label"
-            required
+            value={label}
+            onChange={(value) => {
+              setLabel(value);
+              clearErrors(["name"]);
+            }}
             error={errors.name}
-            description={`${label.length}/${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků`}
-          >
-            <TextInput
-              value={label}
-              onChange={(event) => {
-                setLabel(event.target.value);
-                clearErrors(["name"]);
-              }}
-              disabled={isPending}
-              maxLength={MAX_RECURRING_TRANSACTION_NAME_LENGTH}
-              data-autofocus
-              required
-              placeholder="Např. Nájem, Spotify…"
-            />
-          </Field>
+            disabled={isPending}
+            placeholder="Např. Nájem, Spotify…"
+            autoFocus
+          />
 
           <Field
             label="Částka"

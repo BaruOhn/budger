@@ -13,6 +13,7 @@ import {
   FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
   FIELD_VALUE_CLASS,
+  focusFieldAfterRender,
 } from "@/components/ui/form/field-control";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import MoneyInput from "@/components/ui/form/MoneyInput";
@@ -286,9 +287,7 @@ export default function AddTransactionModal({
           ? "transaction-date"
           : "transaction-category";
 
-      window.requestAnimationFrame(() => {
-        document.getElementById(firstInvalidField)?.focus();
-      });
+      focusFieldAfterRender(firstInvalidField);
 
       return;
     }

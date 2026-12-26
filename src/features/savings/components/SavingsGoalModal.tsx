@@ -10,9 +10,10 @@ import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
 import Field from "@/components/ui/Field";
+import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
+import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
-import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { useServerAction } from "@/components/ui/use-server-action";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
@@ -22,14 +23,18 @@ import {
   AppearanceTiles,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
-import { formatAmountInput, parseAmountInput } from "@/lib/amount";
+import {
+  formatAmountInput,
+  parseAmountInput,
+  positiveAmountError,
+} from "@/lib/amount";
 import { formatDateOnlyLabel } from "@/lib/date-label";
 import { isDateOnlyString } from "@/lib/date-only";
 import { getDefaultColor } from "@/lib/default-colors";
+import { recordNameError } from "@/lib/record-name";
 import { getTransactionDateBounds } from "@/lib/transaction-date";
 
 import { createSavingsGoal, updateSavingsGoal } from "../actions";
-import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "../constants";
 import { getDefaultContributionDate } from "../contribution-date";
 import type { SavingsGoal } from "../types";
 
@@ -80,6 +85,7 @@ function SavingsGoalForm({
   const [name, setName] = useState(
     () => goalToEdit?.name ?? initialValues?.name ?? "",
   );
+  const [nameError, setNameError] = useState<string | null>(null);
   const [icon, setIcon] = useState<CategoryIconId>(
     () => goalToEdit?.icon ?? "savings",
   );
@@ -105,23 +111,24 @@ function SavingsGoalForm({
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-    const normalizedName = name.trim();
+    const nextNameError = recordNameError(name, "cíle");
     const numericTarget = parseAmountInput(targetAmount);
+    const targetError = positiveAmountError(numericTarget);
     // Prázdné pole znamená cíl bez počátečního vkladu.
     const numericInitialDeposit = initialDeposit.trim()
       ? parseAmountInput(initialDeposit)
       : 0;
 
-    if (!normalizedName || numericTarget === null || numericTarget <= 0) {
-      setError("Zadej platný název a cílovou částku.");
+    setNameError(nextNameError);
+
+    if (nextNameError) {
+      focusFieldAfterRender("goal-name");
 
       return;
     }
 
-    if (normalizedName.length > MAX_SAVINGS_GOAL_NAME_LENGTH) {
-      setError(
-        `Název cíle může mít maximálně ${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků.`,
-      );
+    if (targetError || numericTarget === null) {
+      setError(targetError);
 
       return;
     }
@@ -139,7 +146,7 @@ function SavingsGoalForm({
     }
 
     const goalData = {
-      name: normalizedName,
+      name: name.trim(),
       targetAmount: numericTarget,
       icon,
       color,
@@ -240,19 +247,17 @@ function SavingsGoalForm({
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
-          <Field
+          <NameField
+            id="goal-name"
             label="Název cíle"
-            htmlFor="goal-name"
-            description={`${name.length}/${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků`}
-          >
-            <TextInput
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={MAX_SAVINGS_GOAL_NAME_LENGTH}
-              required
-              placeholder="Např. Dovolená, auto…"
-            />
-          </Field>
+            value={name}
+            onChange={(value) => {
+              setName(value);
+              setNameError(null);
+            }}
+            error={nameError}
+            placeholder="Např. Dovolená, auto…"
+          />
 
           <Field label="Cílová částka" htmlFor="target-amount">
             <MoneyInput

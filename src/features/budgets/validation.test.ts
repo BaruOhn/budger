@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
+import { MAX_NAME_LENGTH } from "@/lib/record-name";
 
-import { MAX_BUDGET_NAME_LENGTH } from "./constants";
 import { parseBudgetInput } from "./validation";
 
 const VALID = {
@@ -47,7 +47,7 @@ test("neplatné hodnoty se odmítnou srozumitelnou chybou", () => {
     { name: "" },
     { name: "   " },
     { name: 42 },
-    { name: "a".repeat(MAX_BUDGET_NAME_LENGTH + 1) },
+    { name: "a".repeat(MAX_NAME_LENGTH + 1) },
     { totalAmount: 0 },
     { totalAmount: "10000" },
     { categoryLimits: "food" },

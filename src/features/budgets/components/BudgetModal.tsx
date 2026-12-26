@@ -13,9 +13,10 @@ import Field from "@/components/ui/Field";
 import {
   FIELD_HINT_CLASS,
   FIELD_VALUE_CLASS,
+  focusFieldAfterRender,
 } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
-import TextInput from "@/components/ui/form/TextInput";
+import NameField from "@/components/ui/form/NameField";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Switch from "@/components/ui/Switch";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -35,10 +36,10 @@ import {
 import { DEFAULT_COLOR } from "@/lib/default-colors";
 import { formatCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
+import { recordNameError } from "@/lib/record-name";
 import { cn } from "@/lib/utils";
 
 import { createBudget, updateBudget } from "../actions";
-import { MAX_BUDGET_NAME_LENGTH } from "../constants";
 import type { BudgetCategoryOption, BudgetEditData } from "../types";
 
 /**
@@ -70,6 +71,7 @@ export default function BudgetModal({
   const formId = useId();
   const subView = useSubView<AppearanceView>();
   const [name, setName] = useState(() => budgetToEdit?.name ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
   const [color, setColor] = useState(
     () => budgetToEdit?.color ?? DEFAULT_COLOR,
   );
@@ -124,18 +126,12 @@ export default function BudgetModal({
     event.preventDefault();
     setError(null);
 
-    const normalizedName = name.trim();
+    const nextNameError = recordNameError(name, "rozpočtu");
 
-    if (!normalizedName) {
-      setError("Zadej název rozpočtu.");
+    setNameError(nextNameError);
 
-      return;
-    }
-
-    if (normalizedName.length > MAX_BUDGET_NAME_LENGTH) {
-      setError(
-        `Název rozpočtu může mít maximálně ${MAX_BUDGET_NAME_LENGTH} znaků.`,
-      );
+    if (nextNameError) {
+      focusFieldAfterRender("budget-name");
 
       return;
     }
@@ -176,7 +172,7 @@ export default function BudgetModal({
     }
 
     const payload = {
-      name: normalizedName,
+      name: name.trim(),
       totalAmount: stats.total,
       categoryLimits: finalCategoryLimits,
       color,
@@ -285,19 +281,17 @@ export default function BudgetModal({
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
-          <Field
+          <NameField
+            id="budget-name"
             label="Název rozpočtu"
-            htmlFor="budget-name"
-            description={`${name.length}/${MAX_BUDGET_NAME_LENGTH} znaků`}
-          >
-            <TextInput
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={MAX_BUDGET_NAME_LENGTH}
-              placeholder="Např. Rodinný rozpočet"
-              required
-            />
-          </Field>
+            value={name}
+            onChange={(value) => {
+              setName(value);
+              setNameError(null);
+            }}
+            error={nameError}
+            placeholder="Např. Rodinný rozpočet"
+          />
 
           <AppearanceTiles
             idPrefix="budget"

@@ -1,9 +1,9 @@
 import { ActionError } from "@/lib/action-result";
 import { parsePaletteColor } from "@/lib/default-colors";
+import { parseRecordName } from "@/lib/record-name";
 import { parseTransactionType } from "@/lib/transaction-type";
 
 import { isCategoryIconId } from "./category-icon-preset";
-import { MAX_CATEGORY_NAME_LENGTH } from "./constants";
 import type { CategoryInput } from "./types";
 
 /**
@@ -17,17 +17,7 @@ import type { CategoryInput } from "./types";
  */
 export function parseCategoryInput(input: unknown): CategoryInput {
   const data = (input ?? {}) as Record<string, unknown>;
-  const name = typeof data.name === "string" ? data.name.trim() : "";
-
-  if (!name) {
-    throw new ActionError("Název kategorie je povinný.");
-  }
-
-  if (name.length > MAX_CATEGORY_NAME_LENGTH) {
-    throw new ActionError(
-      `Název kategorie může mít maximálně ${MAX_CATEGORY_NAME_LENGTH} znaků.`,
-    );
-  }
+  const name = parseRecordName(data.name, "kategorie");
 
   if (typeof data.icon !== "string" || !isCategoryIconId(data.icon)) {
     throw new ActionError("Neplatná ikona kategorie.");

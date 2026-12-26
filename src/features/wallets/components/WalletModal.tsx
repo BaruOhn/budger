@@ -11,9 +11,10 @@ import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
+import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
+import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
-import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -25,12 +26,12 @@ import {
 } from "@/features/categories/components/AppearancePicker";
 import { formatAmountInput, parseSignedAmountInput } from "@/lib/amount";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
+import { recordNameError } from "@/lib/record-name";
 
 import { createWallet, deleteWallet, updateWallet } from "../actions";
 import type { WalletCopySource, WalletEditData, WalletSetup } from "../types";
 import {
   INVALID_OPENING_BALANCE_MESSAGE,
-  MAX_WALLET_NAME_LENGTH,
   OPENING_BALANCE_DESCRIPTION,
 } from "../validation";
 
@@ -82,6 +83,7 @@ function WalletModalContent({
   const formId = useId();
   const isEditing = wallet !== undefined;
   const [name, setName] = useState(wallet?.name ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
   const [color, setColor] = useState(wallet?.color ?? DEFAULT_COLOR);
 
   // Nulu ukážeme jako prázdné pole se zástupným „0“.
@@ -108,10 +110,13 @@ function WalletModalContent({
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-    const trimmedName = name.trim();
+    const nextNameError = recordNameError(name, "peněženky");
 
-    if (!trimmedName) {
-      setError("Zadej název peněženky.");
+    setNameError(nextNameError);
+
+    if (nextNameError) {
+      focusFieldAfterRender("wallet-name");
+
       return;
     }
 
@@ -125,7 +130,7 @@ function WalletModalContent({
     }
 
     const input = {
-      name: trimmedName,
+      name: name.trim(),
       color,
       openingBalance: parsedOpeningBalance,
     };
@@ -211,7 +216,7 @@ function WalletModalContent({
             size="xl"
             type="submit"
             form={formId}
-            disabled={isPending || !name.trim()}
+            disabled={isPending}
           >
             {isPending
               ? "Ukládám…"
@@ -225,22 +230,22 @@ function WalletModalContent({
       {subView.isForm ? (
         <form
           id={formId}
+          noValidate
           onSubmit={handleSubmit}
           className="flex flex-col gap-6"
         >
-          <Field label="Název">
-            <TextInput
-              type="text"
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setError(null);
-              }}
-              placeholder="Např. Osobní finance"
-              required
-              maxLength={MAX_WALLET_NAME_LENGTH}
-            />
-          </Field>
+          <NameField
+            id="wallet-name"
+            label="Název"
+            value={name}
+            onChange={(value) => {
+              setName(value);
+              setNameError(null);
+              setError(null);
+            }}
+            error={nameError}
+            placeholder="Např. Osobní finance"
+          />
 
           <AppearanceTiles
             idPrefix="wallet"

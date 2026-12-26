@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
+import { MAX_NAME_LENGTH } from "@/lib/record-name";
 
-import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "./constants";
 import {
   parseRecurringDepositInput,
   parseRecurringTransactionInput,
@@ -51,7 +51,7 @@ test("platba: neplatné hodnoty se odmítnou srozumitelnou chybou", () => {
   for (const override of [
     { name: "" },
     { name: 42 },
-    { name: "a".repeat(MAX_RECURRING_TRANSACTION_NAME_LENGTH + 1) },
+    { name: "a".repeat(MAX_NAME_LENGTH + 1) },
     { type: "deposit" },
     { categoryId: "" },
     { categoryId: 5 },

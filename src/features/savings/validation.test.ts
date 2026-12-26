@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
+import { MAX_NAME_LENGTH } from "@/lib/record-name";
 import { TRANSACTION_DATE_RANGE_MESSAGE } from "@/lib/transaction-date";
 
-import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "./constants";
 import {
   parseNewSavingsMovementInput,
   parseSavingsGoalInput,
@@ -31,7 +31,7 @@ test("cíl: neplatné hodnoty se odmítnou srozumitelnou chybou", () => {
   for (const override of [
     { name: "" },
     { name: 42 },
-    { name: "a".repeat(MAX_SAVINGS_GOAL_NAME_LENGTH + 1) },
+    { name: "a".repeat(MAX_NAME_LENGTH + 1) },
     { targetAmount: 0 },
     { targetAmount: "50000" },
     { icon: "neexistuje" },

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { ActionError } from "@/lib/action-result";
+import { MAX_NAME_LENGTH } from "@/lib/record-name";
 
 import {
-  MAX_WALLET_NAME_LENGTH,
   parseOpeningBalance,
   parseWalletInput,
   parseWalletSetup,
@@ -26,7 +26,7 @@ test("prázdný nebo chybějící název se odmítne", () => {
 });
 
 test("název smí mít nejvýše povolenou délku", () => {
-  const longest = "a".repeat(MAX_WALLET_NAME_LENGTH);
+  const longest = "a".repeat(MAX_NAME_LENGTH);
 
   assert.equal(parseWalletInput({ name: longest, color: COLOR }).name, longest);
 
