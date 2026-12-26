@@ -2,14 +2,12 @@
  * Počítadla pokusů držíme jen v paměti procesu, bez databáze a další
  * závislosti. Aplikace běží jako jeden kontejner, takže to stačí (ve více
  * instancích by každá počítala zvlášť a bylo by potřeba sdílené úložiště).
- *
  */
 
 import { pluralize } from "@/lib/formatters";
 
 export interface RateLimitRule {
   limit: number;
-
   windowSeconds: number;
 }
 

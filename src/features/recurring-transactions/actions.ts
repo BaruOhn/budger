@@ -18,6 +18,7 @@ import {
 } from "@/lib/date-only";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 import { parseTransactionType } from "@/lib/transaction-type";
@@ -147,11 +148,6 @@ function assertEndDateNotBefore(endsAt: Date | null, minimumDate: Date): void {
 
 function getToday(): Date {
   return dateOnlyToUtcDate(dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE));
-}
-
-// Autora úprava nemění, karta novinek ale ukazuje poslední úpravu.
-function lastEditedBy(userId: string) {
-  return { lastEditedById: userId, lastEditedAt: new Date() };
 }
 
 /**

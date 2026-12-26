@@ -17,6 +17,7 @@ import {
 } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 
@@ -199,9 +200,7 @@ export async function updateBudget(
       return tx.budget.update({
         where: { id: existingBudget.id },
         data: {
-          // Autora úprava nemění, karta novinek ale ukazuje poslední úpravu.
-          lastEditedById: userId,
-          lastEditedAt: new Date(),
+          ...lastEditedBy(userId),
           lastActivityAt: new Date(),
           name,
           totalAmount: data.totalAmount,

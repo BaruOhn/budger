@@ -4,6 +4,14 @@ import { toAvatarColors, type AvatarColors } from "@/lib/avatar-colors";
 import { prisma } from "@/lib/prisma";
 import { formatUserName } from "@/lib/user-name";
 
+/**
+ * Vrátí sloupce poslední úpravy záznamu. Autora úprava nemění, karta
+ * novinek ale ukazuje, kdo záznam naposledy upravil.
+ */
+export function lastEditedBy(userId: string) {
+  return { lastEditedById: userId, lastEditedAt: new Date() };
+}
+
 /** Autor transakce, vkladu nebo pravidelné platby ve sdílené peněžence. */
 export interface RecordAuthor {
   // Potřebné pro filtr transakcí podle člena.

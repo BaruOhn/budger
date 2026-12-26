@@ -11,6 +11,7 @@ import { parsePaletteColor } from "@/lib/default-colors";
 import { requireHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
+import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
 import {
   isSavingsMovementType,
@@ -131,11 +132,6 @@ async function requireMovement(
   }
 
   return { id: movement.id, savingsGoalId: movement.savingsGoalId };
-}
-
-// Autora při úpravě necháme, kdo upravil naposledy, zapíšeme pro kartu novinek.
-function lastEditedBy(userId: string) {
-  return { lastEditedById: userId, lastEditedAt: new Date() };
 }
 
 export async function createSavingsGoal(

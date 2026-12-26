@@ -7,6 +7,7 @@ import { requireUsableTags } from "@/features/tags/usable-tags";
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
+import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
 
 import { parseCategoryTrendInput } from "./category-trend";
@@ -102,9 +103,7 @@ export async function updateTransaction(
       const transaction = await tx.transaction.update({
         where: { id: transactionId },
         data: {
-          // Autora necháváme, karta novinek ukazuje i poslední úpravu.
-          lastEditedById: userId,
-          lastEditedAt: new Date(),
+          ...lastEditedBy(userId),
           amount: data.amount,
           type: data.type,
           categoryId: data.categoryId,
