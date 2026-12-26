@@ -1,3 +1,4 @@
+import type { YearTotals } from "@/features/history/year-summary";
 import type { MonthTotals } from "@/lib/month-totals";
 
 type AssistantMessageRole = "user" | "assistant";
@@ -143,16 +144,26 @@ export interface AssistantWalletContext {
     currentYearBalance: number;
     currentYearSaved: number;
 
+    // Loni za stejné měsíce jako letos (leden až aktuální měsíc).
+    previousYearSamePeriodIncome: number;
+    previousYearSamePeriodExpenses: number;
+
     // Volné peníze peněženky za celou dobu, bez peněz ve spoření.
     walletBalance: number;
     savingsTotal: number;
   };
+
+  // Celé roky od nejstaršího, aktuální rok jen do dneška.
+  yearlyTotals: YearTotals[];
 
   // Posledních 12 měsíců od nejstaršího.
   monthlyHistory: MonthTotals[];
   categoriesThisMonth: AssistantCategoryBreakdown;
   categoriesPreviousMonth: AssistantCategoryBreakdown;
   categoriesThisYear: AssistantCategoryBreakdown;
+
+  // Loni za stejné měsíce jako letos, pro srovnání s `categoriesThisYear`.
+  categoriesPreviousYearSamePeriod: AssistantCategoryBreakdown;
   tagsThisMonth: AssistantTagTotal[];
   tagsThisYear: AssistantTagTotal[];
 

@@ -1,5 +1,10 @@
 import type { RecurrenceFrequency } from "@/features/recurring-transactions/types";
 import { roundMoneyAmount } from "@/lib/amount";
+import {
+  monthKeyToUtcStart,
+  shiftMonthKey,
+  type MonthKey,
+} from "@/lib/month-period";
 
 // Kolikrát za měsíc průměrně nastane platba dané frekvence.
 const OCCURRENCES_PER_MONTH: Record<RecurrenceFrequency, number> = {
@@ -19,4 +24,20 @@ export function monthlyEquivalent(
   frequency: RecurrenceFrequency,
 ): number {
   return roundMoneyAmount(amount * OCCURRENCES_PER_MONTH[frequency]);
+}
+
+/**
+ * Vrátí rozsah loňského ledna až stejného měsíce jako `monthKey`, aby šel
+ * rozběhnutý letošní rok porovnat s loňskem za stejné měsíce.
+ */
+export function previousYearSamePeriod(monthKey: MonthKey): {
+  gte: Date;
+  lt: Date;
+} {
+  const year = Number(monthKey.slice(0, 4));
+
+  return {
+    gte: new Date(Date.UTC(year - 1, 0, 1)),
+    lt: monthKeyToUtcStart(shiftMonthKey(monthKey, -11)),
+  };
 }

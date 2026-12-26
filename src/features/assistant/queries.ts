@@ -5,6 +5,7 @@ import {
   calculateBudgetSpentAmount,
   filterBudgetTransactions,
 } from "@/features/budgets/budget-spending";
+import { getYearTotals } from "@/features/history/queries";
 import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";
@@ -27,7 +28,7 @@ import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
 import { hasCategory, type TransactionType } from "@/lib/transaction-type";
 
-import { monthlyEquivalent } from "./context-helpers";
+import { monthlyEquivalent, previousYearSamePeriod } from "./context-helpers";
 import type {
   AssistantCategoryBreakdown,
   AssistantCategoryTotal,
@@ -210,6 +211,7 @@ export async function getAssistantWalletContext(
     gte: new Date(Date.UTC(year, 0, 1)),
     lt: new Date(Date.UTC(year + 1, 0, 1)),
   };
+  const previousYearSamePeriodDate = previousYearSamePeriod(month.key);
   const historyMonthKeys = getTrailingMonthKeys(month.key, HISTORY_MONTH_COUNT);
   const categoryNames = await prisma.category.findMany({
     // Archivované kategorie necháme, starší transakce je můžou mít.
@@ -223,11 +225,14 @@ export async function getAssistantWalletContext(
   const [
     monthTotals,
     yearTotals,
+    previousYearSamePeriodTotals,
     allTimeTotals,
+    yearlyTotals,
     monthlyHistory,
     monthCategoryRows,
     previousMonthCategoryRows,
     yearCategoryRows,
+    previousYearSamePeriodCategoryRows,
     tagsThisMonth,
     tagsThisYear,
     expenseGroupsByNoteThisYear,
@@ -248,6 +253,12 @@ export async function getAssistantWalletContext(
       _sum: { amount: true },
     }),
 
+    prisma.transaction.groupBy({
+      by: ["type"],
+      where: { walletId, date: previousYearSamePeriodDate },
+      _sum: { amount: true },
+    }),
+
     // Volné peníze a peníze ve spoření počítáme za celou dobu.
     prisma.transaction.groupBy({
       by: ["type"],
@@ -255,11 +266,15 @@ export async function getAssistantWalletContext(
       _sum: { amount: true },
     }),
 
+    // Součty po letech jako graf Napříč lety v Historii.
+    getYearTotals(walletId),
+
     getMonthTotals(walletId, historyMonthKeys),
 
     groupByCategory(walletId, monthDate),
     groupByCategory(walletId, previousMonthDate),
     groupByCategory(walletId, yearDate),
+    groupByCategory(walletId, previousYearSamePeriodDate),
 
     groupByTag(walletId, monthDate),
     groupByTag(walletId, yearDate),
@@ -392,6 +407,14 @@ export async function getAssistantWalletContext(
         currentYearIncome - currentYearExpenses,
       ),
       currentYearSaved: savedOfTotals(yearTotals),
+      previousYearSamePeriodIncome: sumOfType(
+        previousYearSamePeriodTotals,
+        "income",
+      ),
+      previousYearSamePeriodExpenses: sumOfType(
+        previousYearSamePeriodTotals,
+        "expense",
+      ),
       walletBalance:
         sumWalletBalances(
           allTimeTotals.map((row) => ({
@@ -405,6 +428,7 @@ export async function getAssistantWalletContext(
       savingsTotal: savedOfTotals(allTimeTotals),
     },
 
+    yearlyTotals,
     monthlyHistory,
 
     categoriesThisMonth: toCategoryBreakdown(
@@ -416,6 +440,10 @@ export async function getAssistantWalletContext(
       categoryNameById,
     ),
     categoriesThisYear: toCategoryBreakdown(yearCategoryRows, categoryNameById),
+    categoriesPreviousYearSamePeriod: toCategoryBreakdown(
+      previousYearSamePeriodCategoryRows,
+      categoryNameById,
+    ),
 
     tagsThisMonth,
     tagsThisYear,

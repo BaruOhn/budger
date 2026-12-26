@@ -115,8 +115,11 @@ export async function getHistoryPageData(
   };
 }
 
-// Vrátí příjmy a výdaje po letech za celou dobu peněženky.
-async function getYearTotals(walletId: string): Promise<YearTotals[]> {
+/**
+ * Vrátí příjmy a výdaje po letech za celou dobu peněženky. Přístup
+ * k peněžence ověří volající (stránka Historie, kontext asistenta).
+ */
+export async function getYearTotals(walletId: string): Promise<YearTotals[]> {
   const rows = await prisma.$queryRaw<
     { year: number; type: string; amount: Prisma.Decimal }[]
   >`
