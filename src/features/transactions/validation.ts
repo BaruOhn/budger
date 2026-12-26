@@ -1,5 +1,6 @@
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
+import { parseIdList } from "@/lib/id-list";
 import { parseTransactionDate } from "@/lib/transaction-date";
 import {
   isTransactionType,
@@ -16,22 +17,6 @@ export interface ParsedTransactionInput {
   note: string | null;
   tagIds: string[];
   excludedBudgetIds: string[];
-}
-
-// Chybějící seznam je prázdný; duplicity do databáze neposíláme.
-function parseIdList(value: unknown, message: string): string[] {
-  if (value === undefined || value === null) {
-    return [];
-  }
-
-  if (
-    !Array.isArray(value) ||
-    !value.every((id) => typeof id === "string" && id)
-  ) {
-    throw new ActionError(message);
-  }
-
-  return [...new Set(value as string[])];
 }
 
 /**

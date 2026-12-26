@@ -2,22 +2,14 @@
 
 import { Prisma } from "@prisma/client";
 
-import { isCategoryIconId } from "@/features/categories/category-icon-preset";
 import { ActionError, runAction } from "@/lib/action-result";
-import { isMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { parsePaletteColor } from "@/lib/default-colors";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
-import { parseTransactionDate } from "@/lib/transaction-date";
-import {
-  isSavingsMovementType,
-  type SavingsMovementType,
-} from "@/lib/transaction-type";
+import type { SavingsMovementType } from "@/lib/transaction-type";
 
-import { MAX_SAVINGS_GOAL_NAME_LENGTH } from "./constants";
 import { withdrawAndDeleteSavingsGoal } from "./delete-goal";
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
 import type {
@@ -26,57 +18,12 @@ import type {
   SaveSavingsContributionInput,
   UpdateSavingsGoalInput,
 } from "./types";
-
-interface MovementData {
-  amount: number;
-  date: Date;
-}
-
-function normalizeGoalName(name: string): string {
-  const normalized = name.trim();
-
-  if (!normalized) {
-    throw new ActionError("Název cíle je povinný.");
-  }
-
-  if (normalized.length > MAX_SAVINGS_GOAL_NAME_LENGTH) {
-    throw new ActionError(
-      `Název cíle může mít maximálně ${MAX_SAVINGS_GOAL_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  return normalized;
-}
-
-// Klient může poslat cokoli, ikonu proto přijmeme jen ze sady a barvu z palety.
-function parseGoalAppearance(data: { icon: string; color: string }): {
-  icon: string;
-  color: string;
-} {
-  if (!isCategoryIconId(data.icon)) {
-    throw new ActionError("Neplatná ikona cíle.");
-  }
-
-  return { icon: data.icon, color: parsePaletteColor(data.color) };
-}
-
-function validatePositiveAmount(amount: number, message: string): void {
-  if (!isMoneyAmount(amount)) {
-    throw new ActionError(message);
-  }
-}
-
-function validateMovement(
-  data: SaveSavingsContributionInput,
-  amountMessage: string,
-): MovementData {
-  validatePositiveAmount(data.amount, amountMessage);
-
-  return {
-    amount: data.amount,
-    date: parseTransactionDate(data.date, "Vyber platné datum."),
-  };
-}
+import {
+  parseNewSavingsMovementInput,
+  parseSavingsGoalInput,
+  parseSavingsMovementInput,
+  type ParsedSavingsMovement,
+} from "./validation";
 
 /*
  * Vklad i výběr zapíšeme jako transakci bez kategorie navázanou na cíl.
@@ -88,7 +35,7 @@ function createMovementTransaction(
   walletId: string,
   goalId: string,
   type: SavingsMovementType,
-  movement: MovementData,
+  movement: ParsedSavingsMovement,
   createdById: string,
 ) {
   return tx.transaction.create({
@@ -134,16 +81,9 @@ export async function createSavingsGoal(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const name = normalizeGoalName(data.name);
-    const appearance = parseGoalAppearance(data);
-
-    validatePositiveAmount(
-      data.targetAmount,
-      "Cílová částka musí být kladné číslo.",
-    );
-
+    const goalData = parseSavingsGoalInput(data);
     const initialDeposit = data.initialContribution
-      ? validateMovement(
+      ? parseSavingsMovementInput(
           data.initialContribution,
           "Počáteční vklad musí být kladné číslo.",
         )
@@ -151,13 +91,7 @@ export async function createSavingsGoal(
 
     await prisma.$transaction(async (tx) => {
       const goal = await tx.savingsGoal.create({
-        data: {
-          walletId,
-          createdById: userId,
-          name,
-          ...appearance,
-          targetAmount: data.targetAmount,
-        },
+        data: { walletId, createdById: userId, ...goalData },
         select: { id: true },
       });
 
@@ -184,22 +118,10 @@ export async function updateSavingsGoal(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const name = normalizeGoalName(data.name);
-    const appearance = parseGoalAppearance(data);
-
-    validatePositiveAmount(
-      data.targetAmount,
-      "Cílová částka musí být kladné číslo.",
-    );
-
+    const goalData = parseSavingsGoalInput(data);
     const { count } = await prisma.savingsGoal.updateMany({
       where: { id: goalId, walletId, deletedAt: null },
-      data: {
-        ...lastEditedBy(userId),
-        name,
-        ...appearance,
-        targetAmount: data.targetAmount,
-      },
+      data: { ...lastEditedBy(userId), ...goalData },
     });
 
     if (count === 0) {
@@ -242,16 +164,7 @@ export async function createSavingsMovement(
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
 
-    if (!isSavingsMovementType(data.type)) {
-      throw new ActionError("Neplatný typ pohybu spoření.");
-    }
-
-    const movement = validateMovement(
-      data,
-      data.type === "deposit"
-        ? "Částka vkladu musí být kladné číslo."
-        : "Částka výběru musí být kladné číslo.",
-    );
+    const movement = parseNewSavingsMovementInput(data);
 
     await prisma.$transaction(async (tx) => {
       const goal = await tx.savingsGoal.findFirst({
@@ -268,7 +181,7 @@ export async function createSavingsMovement(
           tx,
           walletId,
           goal.id,
-          data.type,
+          movement.type,
           movement,
           userId,
         ),
@@ -286,7 +199,10 @@ export async function updateSavingsMovement(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const movement = validateMovement(data, "Částka musí být kladné číslo.");
+    const movement = parseSavingsMovementInput(
+      data,
+      "Částka musí být kladné číslo.",
+    );
 
     await prisma.$transaction(async (tx) => {
       const existing = await requireMovement(tx, walletId, movementId);

@@ -9,7 +9,6 @@ import {
 import { requireUsableCategories } from "@/features/categories/usable-categories";
 import { requireUsableTags } from "@/features/tags/usable-tags";
 import { ActionError, runAction } from "@/lib/action-result";
-import { isMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import {
   APP_TIME_ZONE,
@@ -21,21 +20,21 @@ import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
-import { parseTransactionType } from "@/lib/transaction-type";
 
-import { MAX_RECURRING_TRANSACTION_NAME_LENGTH } from "./constants";
 import {
   getDueOccurrenceSchedule,
   parseRecurrenceFrequency,
 } from "./recurrence";
 import type {
-  RecurrenceFrequency,
   RecurringPlanKind,
   SaveRecurringDepositInput,
-  SaveRecurringPlanInput,
   SaveRecurringTransactionInput,
-  TransactionType,
 } from "./types";
+import {
+  parseRecurringDepositInput,
+  parseRecurringTransactionInput,
+  type ParsedRecurringSchedule,
+} from "./validation";
 
 // U nenalezeného plánu nevíme, jestli šlo o platbu, nebo vklad.
 const PLAN_NOT_FOUND_MESSAGE = "Pravidelný záznam nebyl nalezen.";
@@ -61,85 +60,6 @@ function getPlanKind(plan: {
   return plan.savingsGoalId ? "deposit" : "payment";
 }
 
-interface ValidatedSchedule {
-  amount: number;
-  frequency: RecurrenceFrequency;
-  nextDate: Date;
-  endsAt: Date | null | undefined;
-}
-
-interface ValidatedTransactionInput extends ValidatedSchedule {
-  name: string;
-  type: TransactionType;
-  categoryId: string;
-  tagIds: string[];
-}
-
-interface ValidatedDepositInput extends ValidatedSchedule {
-  goalId: string;
-}
-
-function parseOptionalEndDate(
-  value: SaveRecurringPlanInput["endsAt"],
-): Date | null | undefined {
-  if (value === undefined || value === null) {
-    return value;
-  }
-
-  return dateOnlyToUtcDate(value);
-}
-
-function validateScheduleInput(
-  data: SaveRecurringPlanInput,
-): ValidatedSchedule {
-  if (!isMoneyAmount(data.amount)) {
-    throw new ActionError(
-      "Částka musí být kladné číslo s nejvýše dvěma desetinnými místy.",
-    );
-  }
-
-  return {
-    amount: data.amount,
-    frequency: parseRecurrenceFrequency(data.frequency),
-    nextDate: dateOnlyToUtcDate(data.nextDate),
-    endsAt: parseOptionalEndDate(data.endsAt),
-  };
-}
-
-function validateTransactionInput(
-  data: SaveRecurringTransactionInput,
-): ValidatedTransactionInput {
-  const name = data.name.trim();
-
-  if (!name) {
-    throw new ActionError("Název pravidelné platby je povinný.");
-  }
-
-  if (name.length > MAX_RECURRING_TRANSACTION_NAME_LENGTH) {
-    throw new ActionError(
-      `Název pravidelné platby může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  return {
-    ...validateScheduleInput(data),
-    name,
-    type: parseTransactionType(data.type),
-    categoryId: data.categoryId,
-    tagIds: Array.from(new Set(data.tagIds ?? [])),
-  };
-}
-
-function validateDepositInput(
-  data: SaveRecurringDepositInput,
-): ValidatedDepositInput {
-  if (typeof data.goalId !== "string" || !data.goalId) {
-    throw new ActionError("Vyber cíl spoření.");
-  }
-
-  return { ...validateScheduleInput(data), goalId: data.goalId };
-}
-
 function assertEndDateNotBefore(endsAt: Date | null, minimumDate: Date): void {
   if (endsAt && endsAt.getTime() < minimumDate.getTime()) {
     throw new ActionError("Datum ukončení nesmí být před datem začátku.");
@@ -161,7 +81,7 @@ function getToday(): Date {
  *   před ním.
  */
 function resolveNewSchedule(
-  validated: ValidatedSchedule,
+  validated: ParsedRecurringSchedule,
   kind: RecurringPlanKind,
 ) {
   if (validated.nextDate.getTime() < getToday().getTime()) {
@@ -237,7 +157,7 @@ async function resolveScheduleUpdate(
     nextDate: Date;
     endsAt: Date | null;
   },
-  validated: ValidatedSchedule,
+  validated: ParsedRecurringSchedule,
 ) {
   const scheduleChanged =
     existing.frequency !== validated.frequency ||
@@ -302,7 +222,7 @@ async function resolveScheduleUpdate(
 async function updatePlan(
   tx: Prisma.TransactionClient,
   plan: Awaited<ReturnType<typeof lockPlanForUpdate>>,
-  validated: ValidatedSchedule,
+  validated: ParsedRecurringSchedule,
   userId: string,
   data: Prisma.RecurringTransactionUncheckedUpdateInput,
 ) {
@@ -325,7 +245,7 @@ export async function createRecurringTransaction(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const validated = validateTransactionInput(data);
+    const validated = parseRecurringTransactionInput(data);
     const schedule = resolveNewSchedule(validated, "payment");
 
     await runTransactionWithRetry(async (tx) => {
@@ -359,7 +279,7 @@ export async function updateRecurringTransaction(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const validated = validateTransactionInput(data);
+    const validated = parseRecurringTransactionInput(data);
 
     await runTransactionWithRetry(async (tx) => {
       const plan = await lockPlanForUpdate(tx, walletId, id, "payment");
@@ -418,7 +338,7 @@ export async function createRecurringDeposit(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const validated = validateDepositInput(data);
+    const validated = parseRecurringDepositInput(data);
     const schedule = resolveNewSchedule(validated, "deposit");
 
     await runTransactionWithRetry(async (tx) => {
@@ -448,7 +368,7 @@ export async function updateRecurringDeposit(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const validated = validateDepositInput(data);
+    const validated = parseRecurringDepositInput(data);
 
     await runTransactionWithRetry(async (tx) => {
       const plan = await lockPlanForUpdate(tx, walletId, id, "deposit");

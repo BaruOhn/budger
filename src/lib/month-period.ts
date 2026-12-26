@@ -227,16 +227,15 @@ export function resolveHistoryPeriod(
 /**
  * Ověří měsíc pro zápis a vrátí jeho období.
  *
- *
  * @param recentOnly Povolí jen posledních 12 měsíců (nový rozpočet).
  * @throws {ActionError} Neplatný měsíc nebo měsíc mimo rozsah.
  */
 export function requireHistoryPeriod(
-  rawMonth: string,
+  rawMonth: unknown,
   { recentOnly = false }: { recentOnly?: boolean } = {},
   now = new Date(),
 ): HistoryPeriod {
-  const normalizedMonth = rawMonth.trim();
+  const normalizedMonth = typeof rawMonth === "string" ? rawMonth.trim() : "";
   const parsedMonth = parseMonthKey(normalizedMonth);
 
   if (!parsedMonth) {

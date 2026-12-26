@@ -70,7 +70,7 @@ describe("requireHistoryPeriod", () => {
   });
 
   it("budoucí nebo neplatný měsíc je chyba", () => {
-    for (const value of ["2027-01", "1999-12", "2026-1"]) {
+    for (const value of ["2027-01", "1999-12", "2026-1", 202601, null]) {
       assert.throws(() => requireHistoryPeriod(value, {}, NOW), ActionError);
     }
   });

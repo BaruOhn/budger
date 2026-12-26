@@ -5,10 +5,8 @@ import {
   type CategoryUse,
 } from "@/features/categories/usable-categories";
 import { ActionError, runAction } from "@/lib/action-result";
-import { isMoneyAmount, roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
-import { parsePaletteColor } from "@/lib/default-colors";
 import {
   monthKeyToUtcStart,
   requireHistoryPeriod,
@@ -23,7 +21,11 @@ import { lockWalletRow } from "@/lib/row-lock";
 
 import { buildBudgetCarryOver, canCarryOverBudget } from "./budget-carry-over";
 import { budgetTracksCategory } from "./budget-spending";
-import { MAX_BUDGET_NAME_LENGTH } from "./constants";
+import {
+  parseBudgetCategoryLimits,
+  parseBudgetInput,
+  type BudgetCategoryLimit,
+} from "./validation";
 
 interface BudgetInput {
   name: string;
@@ -38,76 +40,8 @@ interface CreateBudgetInput extends BudgetInput {
   month: MonthKey;
 }
 
-interface NormalizedCategoryLimit {
-  categoryId: string;
-  amount: number;
-}
-
-function parseBudgetColor(color: unknown): string | undefined {
-  return color === undefined ? undefined : parsePaletteColor(color);
-}
-
-function normalizeBudgetName(name: string): string {
-  const normalized = name.trim();
-
-  if (!normalized) {
-    throw new ActionError("Název rozpočtu je povinný.");
-  }
-
-  if (normalized.length > MAX_BUDGET_NAME_LENGTH) {
-    throw new ActionError(
-      `Název rozpočtu může mít maximálně ${MAX_BUDGET_NAME_LENGTH} znaků.`,
-    );
-  }
-
-  return normalized;
-}
-
-function validateTotalAmount(amount: number): void {
-  if (!isMoneyAmount(amount)) {
-    throw new ActionError(
-      "Celková částka rozpočtu musí být kladné číslo s nejvýše dvěma desetinnými místy.",
-    );
-  }
-}
-
-// Nulový limit znamená kategorii bez limitu, proto ji vynecháme.
-function normalizeCategoryLimits(
-  totalAmount: number,
-  limits: Record<string, number> | undefined,
-): NormalizedCategoryLimit[] {
-  const normalized: NormalizedCategoryLimit[] = [];
-  let allocatedAmount = 0;
-
-  for (const [categoryId, amount] of Object.entries(limits ?? {})) {
-    if (!isMoneyAmount(amount, { allowZero: true })) {
-      throw new ActionError(
-        "Limit kategorie musí být nezáporné číslo s nejvýše dvěma desetinnými místy.",
-      );
-    }
-
-    if (amount === 0) {
-      continue;
-    }
-
-    normalized.push({ categoryId, amount });
-    // Bez zaokrouhlení by součet 0,1 + 0,2 překročil rozpočet 0,3.
-    allocatedAmount = roundMoneyAmount(allocatedAmount + amount);
-  }
-
-  if (allocatedAmount > totalAmount) {
-    throw new ActionError(
-      "Součet limitů kategorií nesmí překročit celkový rozpočet.",
-    );
-  }
-
-  return normalized;
-}
-
 // Limity rozpočtu nastavujeme jen výdajovým kategoriím.
-function toExpenseCategoryUses(
-  limits: NormalizedCategoryLimit[],
-): CategoryUse[] {
+function toExpenseCategoryUses(limits: BudgetCategoryLimit[]): CategoryUse[] {
   return limits.map((limit) => ({
     categoryId: limit.categoryId,
     type: "expense",
@@ -117,17 +51,10 @@ function toExpenseCategoryUses(
 export async function createBudget(walletId: string, data: CreateBudgetInput) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const name = normalizeBudgetName(data.name);
-    const color = parseBudgetColor(data.color);
-
-    validateTotalAmount(data.totalAmount);
+    const { name, totalAmount, categoryLimits, color } = parseBudgetInput(data);
 
     // Starší měsíce rozpočty jen ukazují, nový jde založit v posledních 12.
     const period = requireHistoryPeriod(data.month, { recentOnly: true });
-    const categoryLimits = normalizeCategoryLimits(
-      data.totalAmount,
-      data.categoryLimits,
-    );
 
     await runTransactionWithRetry(async (tx) => {
       await requireUsableCategories(
@@ -141,7 +68,7 @@ export async function createBudget(walletId: string, data: CreateBudgetInput) {
           walletId,
           createdById: userId,
           name,
-          totalAmount: data.totalAmount,
+          totalAmount,
           color,
           startDate: period.start,
           endDate: period.endExclusive,
@@ -161,15 +88,7 @@ export async function updateBudget(
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const name = normalizeBudgetName(data.name);
-    const color = parseBudgetColor(data.color);
-
-    validateTotalAmount(data.totalAmount);
-
-    const categoryLimits = normalizeCategoryLimits(
-      data.totalAmount,
-      data.categoryLimits,
-    );
+    const { name, totalAmount, categoryLimits, color } = parseBudgetInput(data);
 
     await runTransactionWithRetry(async (tx) => {
       // Bez zámku by se limity dvou souběžných uložení smíchaly.
@@ -203,7 +122,7 @@ export async function updateBudget(
           ...lastEditedBy(userId),
           lastActivityAt: new Date(),
           name,
-          totalAmount: data.totalAmount,
+          totalAmount,
           color,
           categoryLimits: { create: categoryLimits },
         },
@@ -229,6 +148,10 @@ export async function setBudgetTransactionIncluded(
 ) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
+
+    if (typeof included !== "boolean") {
+      throw new ActionError("Neplatná hodnota zahrnutí.");
+    }
 
     await prisma.$transaction(async (tx) => {
       const [budget, transaction] = await Promise.all([
@@ -383,7 +306,9 @@ export async function carryOverBudget(
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
     const period = requireHistoryPeriod(month, { recentOnly: true });
-    const previousMonthStart = monthKeyToUtcStart(shiftMonthKey(month, -1));
+    const previousMonthStart = monthKeyToUtcStart(
+      shiftMonthKey(period.key, -1),
+    );
 
     const result = await runTransactionWithRetry(async (tx) => {
       /*
@@ -453,9 +378,9 @@ export async function carryOverBudget(
         );
       }
 
-      const categoryLimits = normalizeCategoryLimits(
-        item.totalAmount,
+      const categoryLimits = parseBudgetCategoryLimits(
         item.categoryLimits,
+        item.totalAmount,
       );
 
       await requireUsableCategories(
