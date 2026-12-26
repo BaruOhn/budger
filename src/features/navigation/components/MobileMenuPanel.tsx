@@ -91,15 +91,15 @@ export default function MobileMenuPanel({
           </h2>
 
           {/* Stejné zavírací tlačítko jako v hlavičce oken. */}
-          <button
+          <Button
             ref={closeButtonRef}
             type="button"
+            variant="iconSubtle"
             onClick={onClose}
             aria-label="Zavřít menu"
-            className="flex size-10 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <X size={20} aria-hidden="true" />
-          </button>
+            <X size={20} strokeWidth={2.5} aria-hidden="true" />
+          </Button>
         </header>
 
         <Link

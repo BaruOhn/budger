@@ -11,6 +11,7 @@ import {
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 /*
@@ -78,21 +79,20 @@ export function MobileMenuButton() {
     pathname.split("/").includes("nastaveni") || pathname === "/profil";
 
   return (
-    <button
+    <Button
       type="button"
+      variant="iconSubtle"
       onClick={menu.open}
       aria-label="Menu"
       aria-expanded={menu.isOpen}
       aria-haspopup="dialog"
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-full transition-colors md:hidden",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-        isMenuPageActive
-          ? "bg-primary-subtle text-primary"
-          : "bg-surface-subtle text-foreground-muted hover:bg-primary-subtle hover:text-primary",
+        "md:hidden",
+        // Na stránkách z menu (nastavení, profil) zůstane tlačítko zvýrazněné.
+        isMenuPageActive && "bg-primary-subtle text-primary",
       )}
     >
       <Menu size={20} aria-hidden="true" />
-    </button>
+    </Button>
   );
 }

@@ -3,20 +3,11 @@
 import type { ReactNode, Ref } from "react";
 import { ArrowLeft, X } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import type { ModalHeaderAction } from "./modal-actions";
-
-const ICON_BUTTON_CLASS_NAME = cn(
-  "flex size-10 items-center justify-center",
-  "rounded-full bg-surface-subtle text-foreground-muted",
-  "transition-[background-color,color,opacity,transform]",
-  "hover:bg-surface-hover hover:text-foreground",
-  "active:scale-95",
-  "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus-ring/20",
-  "disabled:cursor-not-allowed disabled:opacity-40",
-);
 
 /**
  * Vykreslí řádek s nadpisem okna: vlevo akce s položkou, nebo tlačítko
@@ -68,37 +59,38 @@ export default function ModalTitleBar({
               const Icon = action.icon;
 
               return (
-                <button
+                <Button
                   key={action.label}
                   type="button"
+                  variant="iconSubtle"
                   data-modal-header-action
                   onClick={action.onClick}
                   disabled={action.disabled}
                   aria-label={action.label}
                   title={action.label}
                   className={cn(
-                    ICON_BUTTON_CLASS_NAME,
                     action.tone === "danger" &&
                       "hover:bg-danger-subtle hover:text-danger",
                   )}
                 >
                   <Icon size={18} strokeWidth={2.25} aria-hidden="true" />
-                </button>
+                </Button>
               );
             })}
           </div>
         )}
 
         {onBack && (
-          <button
+          <Button
             ref={backButtonRef}
             type="button"
+            variant="iconSubtle"
             onClick={onBack}
             aria-label={backLabel}
-            className={cn(ICON_BUTTON_CLASS_NAME, "absolute left-0 top-0")}
+            className="absolute left-0 top-0"
           >
             <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
-          </button>
+          </Button>
         )}
 
         <h2 id={titleId} className={cn(TEXT.title, "text-center")}>
@@ -116,16 +108,16 @@ export default function ModalTitleBar({
           )}
         >
           <div className="absolute right-0 top-0">
-            <button
+            <Button
               type="button"
+              variant="iconSubtle"
               data-modal-close
               aria-label={closeLabel}
               disabled={closeDisabled}
               onClick={onClose}
-              className={ICON_BUTTON_CLASS_NAME}
             >
               <X size={20} strokeWidth={2.5} aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>

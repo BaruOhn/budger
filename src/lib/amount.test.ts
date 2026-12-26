@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  INVALID_AMOUNT_MESSAGE,
   MAX_MONEY_AMOUNT,
   formatAmountInput,
   isMoneyAmount,
   isSignedMoneyAmount,
   parseAmountInput,
   parseSignedAmountInput,
+  positiveAmountError,
   roundMoneyAmount,
   sanitizeAmountInput,
   sanitizeSignedAmountInput,
@@ -115,4 +117,10 @@ test("serverová kontrola částky se znaménkem", () => {
   assert.equal(isSignedMoneyAmount(-12.345), false);
   assert.equal(isSignedMoneyAmount(Number.NaN), false);
   assert.equal(isSignedMoneyAmount("-5"), false);
+});
+
+test("chyba kladné částky: neplatná, nulová a platná", () => {
+  assert.equal(positiveAmountError(null), INVALID_AMOUNT_MESSAGE);
+  assert.equal(positiveAmountError(0), "Zadej částku vyšší než nula.");
+  assert.equal(positiveAmountError(parseAmountInput("1 250,50")), null);
 });

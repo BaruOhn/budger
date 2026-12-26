@@ -6,6 +6,20 @@
 
 export const INVALID_AMOUNT_MESSAGE = "Zadej platnou částku, např. 1250,50.";
 
+const NON_POSITIVE_AMOUNT_MESSAGE = "Zadej částku vyšší než nula.";
+
+/**
+ * Vrátí chybu pole s kladnou částkou (výdaj, příjem, vklad), nebo `null`,
+ * když je částka platná. Čeká výsledek `parseAmountInput`.
+ */
+export function positiveAmountError(amount: number | null): string | null {
+  if (amount === null) {
+    return INVALID_AMOUNT_MESSAGE;
+  }
+
+  return amount > 0 ? null : NON_POSITIVE_AMOUNT_MESSAGE;
+}
+
 const AMOUNT_PATTERN = /^\d+(?:[.,]\d{1,2})?$/;
 
 /**

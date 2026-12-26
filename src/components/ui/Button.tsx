@@ -5,7 +5,13 @@ import { cn } from "@/lib/utils";
 import { TEXT } from "./typography";
 
 type ButtonVariant =
-  "primary" | "secondary" | "ghost" | "danger" | "dangerSolid" | "icon";
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "dangerSolid"
+  | "icon"
+  | "iconSubtle";
 
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -40,11 +46,14 @@ const variants: Record<ButtonVariant, string> = {
     "hover:bg-primary-hover",
   ),
 
-  // Podklad se v okně mění na barvu pole (`--button-secondary-bg`).
+  /*
+   * Vedlejší tlačítko a Smazat jsou průhledné s rámečkem, aby ladily
+   * s podkladem, na kterém leží: hlavičkou, kartou i oknem.
+   */
   secondary: cn(
     "w-full rounded-surface",
     "border border-border",
-    "bg-(--button-secondary-bg) text-primary",
+    "bg-transparent text-primary",
     "hover:bg-surface-hover",
   ),
 
@@ -57,7 +66,7 @@ const variants: Record<ButtonVariant, string> = {
   danger: cn(
     "w-full rounded-surface",
     "border border-border",
-    "bg-surface-subtle text-danger",
+    "bg-transparent text-danger",
     "hover:bg-danger-subtle",
   ),
 
@@ -76,6 +85,13 @@ const variants: Record<ButtonVariant, string> = {
     "shrink-0 rounded-full",
     "bg-transparent text-foreground-muted",
     "hover:bg-surface-hover hover:text-primary",
+  ),
+
+  // Kulaté tlačítko se šedým podkladem: Zpět, Menu, křížek a akce v hlavičce okna.
+  iconSubtle: cn(
+    "shrink-0 rounded-full",
+    "bg-surface-subtle text-foreground-muted",
+    "hover:bg-primary-subtle hover:text-primary",
   ),
 };
 
@@ -110,7 +126,9 @@ export function buttonClasses({
   return cn(
     baseStyles,
     // Velikost před variantou, aby barvu textu určila varianta.
-    variant === "icon" ? iconSizes[size] : regularSizes[size],
+    variant === "icon" || variant === "iconSubtle"
+      ? iconSizes[size]
+      : regularSizes[size],
     variants[variant],
     className,
   );

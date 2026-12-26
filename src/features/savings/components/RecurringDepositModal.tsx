@@ -37,9 +37,9 @@ import type {
 } from "@/features/recurring-transactions/types";
 import { useRecurringSchedule } from "@/features/recurring-transactions/use-recurring-schedule";
 import {
-  INVALID_AMOUNT_MESSAGE,
   formatAmountInput,
   parseAmountInput,
+  positiveAmountError,
 } from "@/lib/amount";
 
 interface FormErrors extends RecurringScheduleErrors {
@@ -118,10 +118,10 @@ export default function RecurringDepositModal({
       ? {}
       : { ...scheduleResult.errors };
 
-    if (numericAmount === null) {
-      nextErrors.amount = INVALID_AMOUNT_MESSAGE;
-    } else if (numericAmount <= 0) {
-      nextErrors.amount = "Zadej částku vyšší než nula.";
+    const amountError = positiveAmountError(numericAmount);
+
+    if (amountError) {
+      nextErrors.amount = amountError;
     }
 
     if (!goalId) {

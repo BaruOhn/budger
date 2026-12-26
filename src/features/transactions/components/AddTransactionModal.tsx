@@ -30,8 +30,8 @@ import { getNoCategoryMessage } from "@/features/categories/no-category-message"
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import {
   formatAmountInput,
-  INVALID_AMOUNT_MESSAGE,
   parseAmountInput,
+  positiveAmountError,
 } from "@/lib/amount";
 import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
@@ -255,10 +255,10 @@ export default function AddTransactionModal({
     const numericAmount = parseAmountInput(amount);
     const nextErrors: TransactionFormErrors = {};
 
-    if (numericAmount === null) {
-      nextErrors.amount = INVALID_AMOUNT_MESSAGE;
-    } else if (numericAmount <= 0) {
-      nextErrors.amount = "Zadej částku vyšší než nula.";
+    const amountError = positiveAmountError(numericAmount);
+
+    if (amountError) {
+      nextErrors.amount = amountError;
     }
 
     if (!categoryId) {

@@ -3,7 +3,6 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   PiggyBank,
@@ -14,6 +13,7 @@ import {
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SaveStatus from "@/components/ui/SaveStatus";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -145,24 +145,11 @@ export default function DashboardPinSettings({
         />
       </ul>
 
-      {/* Odstup má jen viditelná hláška, prázdná nenechá mezeru. */}
-      <p
-        aria-live="polite"
-        className={cn(
-          TEXT.strong,
-          (error || isSaved) && "mt-3 flex items-center gap-2 px-4 md:px-6",
-          isSaved && "text-success",
-          error && "text-danger",
-        )}
-      >
-        {error ??
-          (isSaved && (
-            <>
-              <CheckCircle2 size={17} aria-hidden="true" />
-              Výběr pro Přehled je uložený.
-            </>
-          ))}
-      </p>
+      <SaveStatus
+        error={error}
+        savedMessage={isSaved ? "Výběr pro Přehled je uložený." : null}
+        className="mt-3 px-4 md:px-6"
+      />
     </section>
   );
 }

@@ -7,7 +7,7 @@ const PIN_BUTTON_CLASS = cn(
   "flex shrink-0 items-center justify-center rounded-full",
   "transition-colors active:scale-[0.98]",
   "size-10 bg-surface-subtle hover:bg-primary-subtle hover:text-primary",
-  "md:size-12 md:border md:border-border md:bg-(--button-secondary-bg) md:hover:bg-surface-hover",
+  "md:size-12 md:border md:border-border md:bg-transparent md:hover:bg-surface-hover",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
   "disabled:cursor-wait disabled:opacity-60",
 );

@@ -6,7 +6,6 @@ import {
   CalendarClock,
   ChartBarBig,
   ChartColumn,
-  CheckCircle2,
   Lightbulb,
   ListChecks,
   PiggyBank,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import SaveStatus from "@/components/ui/SaveStatus";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
 import { TEXT } from "@/components/ui/typography";
@@ -37,11 +37,6 @@ const CARD_ICONS: Record<DashboardCardId, LucideIcon> = {
   tip: Lightbulb,
 };
 
-interface Feedback {
-  type: "success" | "error";
-  message: string;
-}
-
 /**
  * Vykreslí výběr karet zobrazených na Přehledu. Přepnutí vypínače
  * uložíme hned, stejně jako připnutí nad ním.
@@ -58,7 +53,8 @@ export default function DashboardCardsSettings({
   initialHiddenCards: DashboardCardId[];
 }) {
   const [hiddenCards, setHiddenCards] = useState(initialHiddenCards);
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
 
   // Poslední výběr, i ještě neuložený, a poslední uložený výběr.
   const latestRef = useRef(initialHiddenCards);
@@ -77,16 +73,15 @@ export default function DashboardCardsSettings({
         setHiddenCards(savedRef.current);
       }
 
-      setFeedback({ type: "error", message: result.error });
+      setIsSaved(false);
+      setError(result.error);
 
       return;
     }
 
     savedRef.current = next;
-    setFeedback({
-      type: "success",
-      message: "Karty na Přehledu jsou uložené.",
-    });
+    setError(null);
+    setIsSaved(true);
   };
 
   const toggleCard = (id: DashboardCardId) => {
@@ -175,22 +170,11 @@ export default function DashboardCardsSettings({
         })}
       </ul>
 
-      {/* Odstup má jen viditelná hláška, prázdná nenechá mezeru. */}
-      <p
-        aria-live="polite"
-        className={cn(
-          TEXT.strong,
-          feedback && "mt-3 flex items-center gap-2 px-4 md:px-6",
-          feedback?.type === "success" && "text-success",
-          feedback?.type === "error" && "text-danger",
-        )}
-      >
-        {feedback?.type === "success" && (
-          <CheckCircle2 size={17} aria-hidden="true" />
-        )}
-
-        {feedback?.message}
-      </p>
+      <SaveStatus
+        error={error}
+        savedMessage={isSaved ? "Karty na Přehledu jsou uložené." : null}
+        className="mt-3 px-4 md:px-6"
+      />
     </section>
   );
 }

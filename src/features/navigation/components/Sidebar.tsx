@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import Brand from "@/components/ui/Brand";
+import { buttonClasses } from "@/components/ui/Button";
 import { useMobileMenu } from "@/components/ui/MobileMenuProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { TEXT } from "@/components/ui/typography";
@@ -145,7 +146,10 @@ export default function Sidebar({
                 aria-label={toggleLabel}
                 aria-expanded={!isCompact}
                 title={toggleLabel}
-                className={ICON_BUTTON_CLASS_NAME}
+                className={buttonClasses({
+                  variant: "icon",
+                  className: "size-9",
+                })}
               >
                 <PanelLeftClose
                   size={19}
@@ -184,9 +188,6 @@ export default function Sidebar({
     </>
   );
 }
-
-const ICON_BUTTON_CLASS_NAME =
-  "flex size-9 shrink-0 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
 
 function BrandLink({
   walletId,

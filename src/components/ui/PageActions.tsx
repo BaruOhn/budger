@@ -42,21 +42,17 @@ export function PageActionButton({
       </Button>
 
       {iconOnlyOnMobile && typeof children === "string" && (
-        <button
+        <Button
           type="button"
+          variant="iconSubtle"
           aria-label={children}
           title={children}
           onClick={props.onClick}
           disabled={props.disabled}
-          className={cn(
-            "flex size-10 items-center justify-center rounded-full md:hidden",
-            "bg-surface-subtle text-foreground-muted transition-colors",
-            "hover:bg-primary-subtle hover:text-primary",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-          )}
+          className="md:hidden"
         >
           <Icon size={16} aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </>
   );

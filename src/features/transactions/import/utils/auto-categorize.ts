@@ -1,5 +1,6 @@
 import type { Category } from "@prisma/client";
 
+import { normalizeSearchText } from "@/lib/search-text";
 import type { TransactionType } from "@/lib/transaction-type";
 
 import type { ParsedImportTransaction } from "../types";
@@ -578,13 +579,10 @@ function findCategoryByRule(
 
 /**
  * Převede text na malá písmena bez diakritiky a interpunkce, aby
- * nezáleželo na tom, jak ho banka zapsala.
+ * nezáleželo na tom, jak ho banka zapsala. Slova oddělí jednou mezerou.
  */
 export function normalizeText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
+  return normalizeSearchText(value)
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();

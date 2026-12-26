@@ -1,21 +1,19 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
+import SaveStatus from "@/components/ui/SaveStatus";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
   normalizeEmail,
 } from "@/features/auth/validation";
-import { cn } from "@/lib/utils";
 
 import { updateProfile } from "../actions";
 import type { UpdateProfileInput, UserProfileData } from "../types";
@@ -145,23 +143,10 @@ export default function ProfileForm({
         </div>
 
         <div className="mt-6 flex min-h-12 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            aria-live="polite"
-            className={cn(
-              "flex min-h-6 items-center gap-2",
-              TEXT.strong,
-              isSaved && "text-success",
-              error && "text-danger",
-            )}
-          >
-            {error ??
-              (isSaved && (
-                <>
-                  <CheckCircle2 size={17} aria-hidden />
-                  Profil je uložený.
-                </>
-              ))}
-          </div>
+          <SaveStatus
+            error={error}
+            savedMessage={isSaved ? "Profil je uložený." : null}
+          />
 
           <Button
             variant="primary"

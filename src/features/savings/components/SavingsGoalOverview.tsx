@@ -89,6 +89,7 @@ export default function SavingsGoalOverview({
 }) {
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
   const status = describeStatus(goal, forecast);
+  const hasNextSteps = forecast.isReached && nextSteps !== undefined;
 
   return (
     <section aria-label="Stav cíle" className="flex flex-col gap-8">
@@ -131,7 +132,16 @@ export default function SavingsGoalOverview({
         {amountAddon && <div className="mt-4">{amountAddon}</div>}
       </div>
 
-      <Card as="div" edge="bleed" className="flex items-start gap-4">
+      <Card
+        as="div"
+        edge="bleed"
+        className={cn(
+          "flex items-start gap-4",
+          // Na mobilu by se tlačítka vedle ikony zalamovala, kartu proto vycentrujeme.
+          hasNextSteps &&
+            "max-sm:flex-col max-sm:items-center max-sm:gap-3 max-sm:text-center",
+        )}
+      >
         {forecast.isReached ? (
           <div className="flex size-12 shrink-0 items-center justify-center rounded-inner bg-success-subtle text-success">
             <PartyPopper size={22} aria-hidden="true" />
@@ -151,8 +161,8 @@ export default function SavingsGoalOverview({
             </p>
           )}
 
-          {forecast.isReached && nextSteps && (
-            <div className="mt-4 flex flex-wrap gap-2">
+          {hasNextSteps && (
+            <div className="mt-4 flex flex-wrap gap-2 max-sm:justify-center">
               <Button
                 size="sm"
                 className="w-auto px-4"

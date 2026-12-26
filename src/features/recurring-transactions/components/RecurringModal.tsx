@@ -20,9 +20,9 @@ import { getNoCategoryMessage } from "@/features/categories/no-category-message"
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import type { TransactionTagOption } from "@/features/transactions/types";
 import {
-  INVALID_AMOUNT_MESSAGE,
   formatAmountInput,
   parseAmountInput,
+  positiveAmountError,
 } from "@/lib/amount";
 
 import {
@@ -199,10 +199,10 @@ export default function RecurringModal({
       nextErrors.name = `Název může mít maximálně ${MAX_RECURRING_TRANSACTION_NAME_LENGTH} znaků.`;
     }
 
-    if (numericAmount === null) {
-      nextErrors.amount = INVALID_AMOUNT_MESSAGE;
-    } else if (numericAmount <= 0) {
-      nextErrors.amount = "Zadej částku vyšší než nula.";
+    const amountError = positiveAmountError(numericAmount);
+
+    if (amountError) {
+      nextErrors.amount = amountError;
     }
 
     if (!categoryId) {

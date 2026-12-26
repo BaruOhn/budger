@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
+import { buttonClasses } from "@/components/ui/Button";
 import { MobileMenuButton } from "@/components/ui/MobileMenuProvider";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
@@ -215,7 +216,7 @@ function BackLink({ href, label }: { href: string; label: string }) {
       href={href}
       aria-label={label}
       title={label}
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-foreground-muted transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className={buttonClasses({ variant: "iconSubtle" })}
     >
       <ChevronLeft size={22} aria-hidden="true" />
     </Link>

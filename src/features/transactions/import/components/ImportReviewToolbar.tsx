@@ -92,7 +92,6 @@ export default function ImportReviewToolbar(props: ImportReviewToolbarProps) {
       <section
         className="
           @container/toolbar
-          [--button-secondary-bg:var(--surface)]
           z-30
           flex flex-col gap-3
           rounded-bleed
@@ -188,7 +187,6 @@ export default function ImportReviewToolbar(props: ImportReviewToolbarProps) {
         <div
           className="
             @container/toolbar
-            [--button-secondary-bg:var(--surface)]
             fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40
             rounded-surface bg-surface px-4 py-3 shadow-floating
             md:hidden
