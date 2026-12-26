@@ -10,8 +10,13 @@ const theme = {
   border: "#333333",
 } as ChartThemeColors;
 
-// Chart.js volá obsluhu s událostí a zasaženými sloupci; stačí nám jejich index.
-type Handler = (event: unknown, elements: unknown[]) => void;
+// Chart.js volá obsluhu s událostí, sloupci pod kurzorem a samotným grafem.
+type Handler = (event: unknown, elements: unknown[], chart?: unknown) => void;
+
+// Graf, ve kterém kurzor zasáhl zadané sloupce (nebo žádný).
+const chartHitting = (hits: unknown[]) => ({
+  getElementsAtEventForMode: () => hits,
+});
 
 test("osa částek a skládané sloupce podle nastavení", () => {
   const options = moneyChartOptions<"bar">(theme, {
@@ -34,11 +39,32 @@ test("klik vybere jen sloupec, který jde otevřít", () => {
   });
   const onClick = options.onClick as unknown as Handler;
 
-  onClick({}, [{ index: 0, datasetIndex: 0 }]);
-  onClick({}, [{ index: 2, datasetIndex: 1 }]);
-  onClick({}, []);
+  onClick({}, [{ index: 0, datasetIndex: 0 }], chartHitting([]));
+  onClick({}, [{ index: 2, datasetIndex: 1 }], chartHitting([]));
+  onClick({}, [], chartHitting([]));
 
   assert.deepEqual(selected, [2]);
+});
+
+test("klik vybere zasažený sloupec, mimo sloupec poslední sérii", () => {
+  const selected: { index: number; datasetIndex: number }[] = [];
+  const onClick = moneyChartOptions<"bar">(theme, {
+    onSelect: (element) => selected.push(element),
+  }).onClick as unknown as Handler;
+  const column = [
+    { index: 10, datasetIndex: 0 },
+    { index: 10, datasetIndex: 1 },
+  ];
+  const event = { native: {} };
+
+  onClick(event, column, chartHitting([{ index: 10, datasetIndex: 1 }]));
+  onClick(event, column, chartHitting([{ index: 10, datasetIndex: 0 }]));
+  onClick(event, column, chartHitting([]));
+
+  assert.deepEqual(
+    selected.map(({ datasetIndex }) => datasetIndex),
+    [1, 0, 1],
+  );
 });
 
 test("kurzor ruky jen nad sloupcem, který jde otevřít", () => {

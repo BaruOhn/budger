@@ -91,8 +91,21 @@ export function moneyChartOptions<TType extends ChartType>(
         },
       },
     },
-    onClick: (_event, elements) => {
-      const element = elements[0];
+    onClick: (event, elements, chart) => {
+      /*
+       * Bublina patří celému sloupci (`mode: "index"`), Chart.js proto
+       * vrátí sloupce všech sérií. Vybereme ten, na který uživatel opravdu
+       * klikl; mimo sloupec poslední sérii (v Historii vybraný rok).
+       */
+      const [hit] = event.native
+        ? chart.getElementsAtEventForMode(
+            event.native,
+            "nearest",
+            { intersect: true },
+            false,
+          )
+        : [];
+      const element = hit ?? elements.at(-1);
 
       if (element && selectable(element.index)) {
         onSelect?.({
