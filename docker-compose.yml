@@ -2,6 +2,10 @@
 # Všechny hodnoty mají výchozí podobu; změnit je jde v souboru .env
 # (vzor je v .env.example), který je nepovinný.
 
+# Jméno projektu nezávisí na názvu složky: kontejnery, svazky s daty i síť
+# se jmenují budger_…, ať se složka po stažení jmenuje jakkoli.
+name: budger
+
 # Uvnitř Docker sítě je databáze dostupná jako "database:5432".
 # Přepisuje DATABASE_URL z .env, která míří na localhost pro lokální vývoj.
 x-database-url: &database-url

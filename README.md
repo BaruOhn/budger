@@ -18,8 +18,8 @@ Budger eviduje příjmy a výdaje, hlídá rozpočty, sleduje spoření a s pomo
 Potřebuješ [Docker](https://docs.docker.com/get-started/get-docker/) s Docker Compose 2.24 nebo novějším a připojení k internetu pro první sestavení. Nic dalšího se neinstaluje ani nenastavuje.
 
 ```bash
-git clone https://github.com/BaruOhn/badger.git
-cd badger
+git clone https://github.com/BaruOhn/budger.git
+cd budger
 docker compose up --build
 ```
 
