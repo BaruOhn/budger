@@ -3,7 +3,7 @@
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
-import { consumeRateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 import { askAssistantModel } from "./ai-client";
 import { MAX_CONVERSATION_TITLE_LENGTH, MAX_MESSAGE_LENGTH } from "./constants";
@@ -56,11 +56,7 @@ export async function sendAssistantMessage(
      * na který model neodpoví, i ten ho zatížil.
      */
     for (const name of ["assistantPerUser", "assistantPerUserDaily"] as const) {
-      const rateLimit = consumeRateLimit(name, userId);
-
-      if (!rateLimit.allowed) {
-        throw new ActionError(rateLimitMessage(rateLimit.retryAfterSeconds));
-      }
+      enforceRateLimit(name, userId);
     }
 
     const questionAskedAt = new Date();

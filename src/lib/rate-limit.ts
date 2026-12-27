@@ -4,6 +4,7 @@
  * instancích by každá počítala zvlášť a bylo by potřeba sdílené úložiště).
  */
 
+import { ActionError } from "@/lib/action-result";
 import { pluralize } from "@/lib/formatters";
 
 export interface RateLimitRule {
@@ -166,6 +167,20 @@ export function consumeRateLimit(
   subject: string,
 ): RateLimitResult {
   return rateLimiter.consume(counterKey(name, subject), RATE_LIMITS[name]);
+}
+
+/**
+ * Započítá pokus do limitu a překročený limit ohlásí uživateli.
+ *
+ * @param subject jako u `consumeRateLimit`.
+ * @throws {ActionError} s dobou čekání, když je limit vyčerpaný.
+ */
+export function enforceRateLimit(name: RateLimitName, subject: string): void {
+  const { allowed, retryAfterSeconds } = consumeRateLimit(name, subject);
+
+  if (!allowed) {
+    throw new ActionError(rateLimitMessage(retryAfterSeconds));
+  }
 }
 
 export function resetRateLimit(name: RateLimitName, subject: string): void {

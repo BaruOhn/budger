@@ -2,11 +2,7 @@ import bcrypt from "bcryptjs";
 
 import { ActionError } from "@/lib/action-result";
 import { prisma } from "@/lib/prisma";
-import {
-  consumeRateLimit,
-  rateLimitMessage,
-  resetRateLimit,
-} from "@/lib/rate-limit";
+import { enforceRateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 /*
  * Funkce s heslem držíme odděleně od `validation.ts`, protože ten importují
@@ -32,11 +28,7 @@ export async function verifyCurrentPassword(
   userId: string,
   value: unknown,
 ): Promise<void> {
-  const rateLimit = consumeRateLimit("passwordCheckPerUser", userId);
-
-  if (!rateLimit.allowed) {
-    throw new ActionError(rateLimitMessage(rateLimit.retryAfterSeconds));
-  }
+  enforceRateLimit("passwordCheckPerUser", userId);
 
   const user = await prisma.user.findUnique({
     where: { id: userId },

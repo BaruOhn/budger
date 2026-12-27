@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { RateLimiter, getClientIp, rateLimitMessage } from "./rate-limit";
+import { ActionError } from "./action-result";
+import {
+  RATE_LIMITS,
+  RateLimiter,
+  enforceRateLimit,
+  getClientIp,
+  rateLimitMessage,
+} from "./rate-limit";
 
 const RULE = { limit: 3, windowSeconds: 60 };
 
@@ -83,6 +90,22 @@ test("reset počítadlo vynuluje", () => {
   limiter.reset("a");
 
   assert.equal(limiter.consume("a", RULE).allowed, true);
+});
+
+test("překročený limit skončí chybou s dobou čekání", () => {
+  for (let i = 0; i < RATE_LIMITS.registerPerIp.limit; i++) {
+    enforceRateLimit("registerPerIp", "203.0.113.1");
+  }
+
+  assert.throws(
+    () => enforceRateLimit("registerPerIp", "203.0.113.1"),
+    (error) =>
+      error instanceof ActionError &&
+      error.message === "Příliš mnoho pokusů. Zkus to znovu za 1 hodinu.",
+  );
+
+  // Jiná adresa má vlastní počítadlo.
+  enforceRateLimit("registerPerIp", "203.0.113.2");
 });
 
 test("hláška uvádí dobu čekání česky", () => {

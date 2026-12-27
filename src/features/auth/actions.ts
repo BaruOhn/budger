@@ -7,9 +7,8 @@ import { ActionError, runAction } from "@/lib/action-result";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
 import {
-  consumeRateLimit,
+  enforceRateLimit,
   getClientIp,
-  rateLimitMessage,
   type RateLimitName,
 } from "@/lib/rate-limit";
 
@@ -36,11 +35,7 @@ const INVALID_RESET_LINK_MESSAGE =
  * formuláři do limitu nepočítal.
  */
 async function enforceIpRateLimit(name: RateLimitName): Promise<void> {
-  const result = consumeRateLimit(name, getClientIp(await headers()));
-
-  if (!result.allowed) {
-    throw new ActionError(rateLimitMessage(result.retryAfterSeconds));
-  }
+  enforceRateLimit(name, getClientIp(await headers()));
 }
 
 export async function registerUser(formData: FormData) {
