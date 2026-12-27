@@ -5,8 +5,7 @@ import type { ReactNode } from "react";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
-import { formatCurrency } from "@/lib/formatters";
-import { addsToWallet } from "@/lib/transaction-type";
+import { formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import type { TransactionGroup, TransactionItem } from "../types";
@@ -15,12 +14,7 @@ import TransactionListItem from "./TransactionListItem";
 function getGroupTotal(transactions: TransactionItem[]): number {
   // Součet zaokrouhlíme na haléře kvůli chybě desetinných čísel.
   return roundMoneyAmount(
-    transactions.reduce((total, transaction) => {
-      const amount = Math.abs(transaction.amount);
-
-      // Vklad do spoření ubírá volné peníze stejně jako výdaj, výběr je vrací.
-      return total + (addsToWallet(transaction.type) ? amount : -amount);
-    }, 0),
+    transactions.reduce((total, transaction) => total + transaction.amount, 0),
   );
 }
 
@@ -72,9 +66,7 @@ export default function TransactionList({
                         : "text-foreground-muted",
                   )}
                 >
-                  {/* Znaménko jako u transakcí: „+ 1 000 Kč“, „− 500 Kč“. */}
-                  {total > 0 ? "+ " : total < 0 ? "− " : ""}
-                  {formatCurrency(Math.abs(total))}
+                  {formatSignedCurrency(total)}
                 </span>
               )}
             </div>

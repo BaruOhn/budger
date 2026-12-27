@@ -1,4 +1,4 @@
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 
 import type { CategoryUsageSummary } from "./types";
 
@@ -26,11 +26,16 @@ export function toCategoryUsage(
 export function describeCategoryUsage(usage: CategoryUsageSummary): string {
   const parts = [
     usage.transactions > 0 &&
-      `${usage.transactions} ${pluralize(usage.transactions, "transakce", "transakce", "transakcí")}`,
+      formatCount(usage.transactions, "transakce", "transakce", "transakcí"),
     usage.recurringTransactions > 0 &&
-      `${usage.recurringTransactions} ${pluralize(usage.recurringTransactions, "pravidelná platba", "pravidelné platby", "pravidelných plateb")}`,
+      formatCount(
+        usage.recurringTransactions,
+        "pravidelná platba",
+        "pravidelné platby",
+        "pravidelných plateb",
+      ),
     usage.budgetLimits > 0 &&
-      `${usage.budgetLimits} ${pluralize(usage.budgetLimits, "rozpočet", "rozpočty", "rozpočtů")}`,
+      formatCount(usage.budgetLimits, "rozpočet", "rozpočty", "rozpočtů"),
   ].filter(Boolean);
 
   return parts.length > 0 ? parts.join(" · ") : "Zatím nepoužitá";

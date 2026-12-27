@@ -10,7 +10,7 @@ import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
-import { formatCurrency } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { setBudgetTransactionIncluded } from "../actions";
@@ -157,7 +157,7 @@ export default function BudgetTransactionList({
                     fadeClass,
                   )}
                 >
-                  − {formatCurrency(transaction.amount)}
+                  {formatSignedCurrency(-transaction.amount)}
                 </p>
 
                 <p

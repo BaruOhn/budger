@@ -1,6 +1,6 @@
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
-import { formatCurrency } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -49,8 +49,7 @@ export default function SavingsContributionGroup({
                   : "text-foreground-muted",
             )}
           >
-            {total > 0 ? "+ " : total < 0 ? "− " : ""}
-            {formatCurrency(Math.abs(total))}
+            {formatSignedCurrency(total)}
           </span>
         )}
       </div>

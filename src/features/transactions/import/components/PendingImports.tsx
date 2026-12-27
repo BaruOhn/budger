@@ -5,6 +5,7 @@ import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { formatCount } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -16,14 +17,6 @@ const dateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   year: "numeric",
   timeZone: "Europe/Prague",
 });
-
-function getRowCountLabel(count: number): string {
-  if (count === 1) return "1 transakce";
-
-  if (count >= 2 && count <= 4) return `${count} transakce`;
-
-  return `${count} transakcí`;
-}
 
 /**
  * Vykreslí rozpracované importy, ke kterým se uživatel může vrátit.
@@ -79,7 +72,13 @@ export default function PendingImports({
 
               <p className={cn(TEXT.text, "mt-0.5 text-foreground-muted")}>
                 Nahráno {dateFormatter.format(new Date(importBatch.createdAt))}{" "}
-                · {getRowCountLabel(importBatch.rowCount)}
+                ·{" "}
+                {formatCount(
+                  importBatch.rowCount,
+                  "transakce",
+                  "transakce",
+                  "transakcí",
+                )}
               </p>
             </div>
           </li>

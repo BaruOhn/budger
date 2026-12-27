@@ -1,5 +1,5 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 
 /*
  * Texty novinek píšeme neutrálně („Přidáno: 3 transakce“), ne „Marek
@@ -169,7 +169,7 @@ function describeCounts(counts: KindCounts): string {
       const count = counts[kind] ?? 0;
       const [one, few, many] = KIND_WORDS[kind];
 
-      return `${count} ${pluralize(count, one, few, many)}`;
+      return formatCount(count, one, few, many);
     })
     .join(", ");
 }

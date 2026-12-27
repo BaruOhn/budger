@@ -5,7 +5,7 @@
  */
 
 import { ActionError } from "@/lib/action-result";
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 
 export interface RateLimitRule {
   limit: number;
@@ -200,12 +200,12 @@ function formatWait(seconds: number): string {
   const minutes = Math.ceil(seconds / 60);
 
   if (minutes < 60) {
-    return `${minutes} ${pluralize(minutes, "minutu", "minuty", "minut")}`;
+    return formatCount(minutes, "minutu", "minuty", "minut");
   }
 
   const hours = Math.ceil(minutes / 60);
 
-  return `${hours} ${pluralize(hours, "hodinu", "hodiny", "hodin")}`;
+  return formatCount(hours, "hodinu", "hodiny", "hodin");
 }
 
 /**

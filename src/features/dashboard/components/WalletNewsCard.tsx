@@ -11,9 +11,9 @@ import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { getDefaultColor } from "@/lib/default-colors";
 import {
+  formatCount,
   formatCurrency,
   formatSignedCurrency,
-  pluralize,
 } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -165,8 +165,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
 
           {member.moreCount > 0 && (
             <p className={TEXT.caption}>
-              a další {member.moreCount}{" "}
-              {pluralize(member.moreCount, "změna", "změny", "změn")}
+              a další {formatCount(member.moreCount, "změna", "změny", "změn")}
             </p>
           )}
         </div>

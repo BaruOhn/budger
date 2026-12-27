@@ -5,7 +5,7 @@ import {
 import { RECURRENCE_FREQUENCY_ADVERBS } from "@/features/recurring-transactions/constants";
 import { roundMoneyAmount } from "@/lib/amount";
 import { getDefaultColor } from "@/lib/default-colors";
-import { formatCurrency, pluralize } from "@/lib/formatters";
+import { formatCount, formatCurrency } from "@/lib/formatters";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import type { GoalRecurringDeposit } from "./types";
@@ -87,12 +87,12 @@ export function recurringDepositLabel(
   const frequency = active[0].frequency;
 
   if (active.some((deposit) => deposit.frequency !== frequency)) {
-    return `${active.length} ${pluralize(
+    return formatCount(
       active.length,
       "pravidelný vklad",
       "pravidelné vklady",
       "pravidelných vkladů",
-    )}`;
+    );
   }
 
   const total = roundMoneyAmount(

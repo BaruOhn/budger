@@ -4,9 +4,9 @@ import test from "node:test";
 import {
   capitalizeFirstLetter,
   formatAxisCurrency,
+  formatCount,
   formatCurrency,
   formatSignedCurrency,
-  pluralize,
 } from "./formatters";
 
 test("první písmeno je velké i u českých znaků", () => {
@@ -24,15 +24,16 @@ test("prázdný text zůstane prázdný", () => {
   assert.equal(capitalizeFirstLetter(""), "");
 });
 
-test("tvar slova podle počtu", () => {
-  const word = (count: number) =>
-    pluralize(count, "transakce", "transakce", "transakcí");
+test("počet se slovem ve správném tvaru", () => {
+  const budgets = (count: number) =>
+    formatCount(count, "rozpočet", "rozpočty", "rozpočtů");
 
-  assert.equal(word(1), "transakce");
-  assert.equal(word(3), "transakce");
-  assert.equal(word(0), "transakcí");
-  assert.equal(word(5), "transakcí");
-  assert.equal(pluralize(4, "rozpočet", "rozpočty", "rozpočtů"), "rozpočty");
+  assert.equal(budgets(0), "0 rozpočtů");
+  assert.equal(budgets(1), "1 rozpočet");
+  assert.equal(budgets(2), "2 rozpočty");
+  assert.equal(budgets(4), "4 rozpočty");
+  assert.equal(budgets(5), "5 rozpočtů");
+  assert.equal(budgets(22), "22 rozpočtů");
 });
 
 // Intl odděluje tisíce i měnu nedělitelnou mezerou; v testu obyčejná.

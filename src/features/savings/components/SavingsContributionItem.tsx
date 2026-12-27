@@ -2,7 +2,7 @@ import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import { formatCurrency } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import {
@@ -70,8 +70,7 @@ export default function SavingsContributionItem({
             isDeposit ? "text-success" : "text-foreground",
           )}
         >
-          {isDeposit ? "+ " : "− "}
-          {formatCurrency(item.amount)}
+          {formatSignedCurrency(isDeposit ? item.amount : -item.amount)}
         </p>
       </div>
     </li>

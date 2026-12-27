@@ -5,7 +5,7 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatDateOnlyShort } from "@/lib/date-label";
 import type { DateOnlyString } from "@/lib/date-only";
-import { formatCurrency } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 import type { RecordAuthor } from "@/lib/record-author";
 import { cn } from "@/lib/utils";
 
@@ -83,8 +83,9 @@ export default function RecurringRow({
               item.tone === "expense" ? "text-foreground" : "text-success",
             )}
           >
-            {item.tone === "expense" ? "− " : "+ "}
-            {formatCurrency(item.amount)}
+            {formatSignedCurrency(
+              item.tone === "expense" ? -item.amount : item.amount,
+            )}
           </p>
 
           <p

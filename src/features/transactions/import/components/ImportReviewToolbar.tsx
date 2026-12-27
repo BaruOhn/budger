@@ -5,7 +5,7 @@ import SearchField from "@/components/ui/SearchField";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import FilterChip from "@/components/ui/FilterChip";
 import { TEXT } from "@/components/ui/typography";
@@ -124,8 +124,7 @@ export default function ImportReviewToolbar(props: ImportReviewToolbarProps) {
                 )}
               >
                 <span>
-                  {summary.includedRows}{" "}
-                  {pluralize(
+                  {formatCount(
                     summary.includedRows,
                     "transakce",
                     "transakce",
@@ -346,10 +345,10 @@ function SelectionBar(props: ImportReviewToolbarProps) {
 
   const selectedLabel =
     selectedType === "expense"
-      ? pluralize(selectedCount, "výdaj", "výdaje", "výdajů")
+      ? formatCount(selectedCount, "výdaj", "výdaje", "výdajů")
       : selectedType === "income"
-        ? pluralize(selectedCount, "příjem", "příjmy", "příjmů")
-        : pluralize(selectedCount, "transakce", "transakce", "transakcí");
+        ? formatCount(selectedCount, "příjem", "příjmy", "příjmů")
+        : formatCount(selectedCount, "transakce", "transakce", "transakcí");
 
   return (
     <div
@@ -359,7 +358,7 @@ function SelectionBar(props: ImportReviewToolbarProps) {
     >
       <SelectAll
         {...props}
-        label={`Vybráno ${selectedCount} ${selectedLabel}`}
+        label={`Vybráno ${selectedLabel}`}
         className="text-primary hover:text-primary @xl/toolbar:border-r @xl/toolbar:border-border/40 @xl/toolbar:pr-3"
       />
 

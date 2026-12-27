@@ -13,7 +13,7 @@ import { useArchiveActions } from "@/components/ui/use-archive-actions";
 import { useViewMode } from "@/components/ui/use-view-mode";
 import ViewModeToggle from "@/components/ui/ViewModeToggle";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { ViewMode } from "@/lib/view-mode";
 
@@ -141,7 +141,12 @@ export default function TagsClientPage({
         {data.archivedTags.length > 0 && (
           <ArchiveSection
             title="Archivované štítky"
-            countLabel={`${data.archivedTags.length} ${pluralize(data.archivedTags.length, "štítek", "štítky", "štítků")}`}
+            countLabel={formatCount(
+              data.archivedTags.length,
+              "štítek",
+              "štítky",
+              "štítků",
+            )}
           >
             <TagCollection
               tags={data.archivedTags}

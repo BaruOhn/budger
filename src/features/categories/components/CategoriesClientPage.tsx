@@ -12,7 +12,7 @@ import { useArchiveActions } from "@/components/ui/use-archive-actions";
 import { useViewMode } from "@/components/ui/use-view-mode";
 import ViewModeToggle from "@/components/ui/ViewModeToggle";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 import type { ViewMode } from "@/lib/view-mode";
 
 import { deleteCategory, restoreCategory } from "../actions";
@@ -173,7 +173,12 @@ export default function CategoriesClientPage({
         {archivedCount > 0 && (
           <ArchiveSection
             title="Archivované kategorie"
-            countLabel={`${archivedCount} ${pluralize(archivedCount, "kategorie", "kategorie", "kategorií")}`}
+            countLabel={formatCount(
+              archivedCount,
+              "kategorie",
+              "kategorie",
+              "kategorií",
+            )}
           >
             <div className="space-y-8">
               {data.archivedExpense.length > 0 && (

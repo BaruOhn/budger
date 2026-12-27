@@ -72,18 +72,16 @@ export function capitalizeFirstLetter(value: string): string {
 }
 
 /**
- * Vybere tvar slova podle počtu: 1 transakce, 2–4 transakce, jinak
- * transakcí. Počítá jen s celými čísly.
+ * Připojí k počtu slovo ve správném tvaru („1 vklad“, „3 vklady“,
+ * „5 vkladů“). Počítá jen s celými čísly.
  */
-export function pluralize(
+export function formatCount(
   count: number,
   one: string,
   few: string,
   many: string,
 ): string {
-  if (count === 1) {
-    return one;
-  }
+  const word = count === 1 ? one : count >= 2 && count <= 4 ? few : many;
 
-  return count >= 2 && count <= 4 ? few : many;
+  return `${count} ${word}`;
 }

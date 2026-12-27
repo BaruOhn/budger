@@ -4,7 +4,7 @@ import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
 import TagBadge from "@/features/tags/components/TagBadge";
-import { formatCurrency } from "@/lib/formatters";
+import { formatSignedCurrency } from "@/lib/formatters";
 import { addsToWallet, isSavingsMovementType } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
@@ -91,9 +91,7 @@ export default function TransactionListItem({
           )}
         >
           {/* Výdaj má běžnou barvu, od příjmu ho odliší znaménko. */}
-          {isIncome ? "+ " : "− "}
-
-          {formatCurrency(Math.abs(transaction.amount))}
+          {formatSignedCurrency(transaction.amount)}
         </p>
       </div>
     </li>

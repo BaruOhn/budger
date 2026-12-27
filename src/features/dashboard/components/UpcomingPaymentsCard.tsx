@@ -6,7 +6,11 @@ import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatDateOnlyLabel } from "@/lib/date-label";
 import type { DateOnlyString } from "@/lib/date-only";
-import { formatCurrency, pluralize } from "@/lib/formatters";
+import {
+  formatCount,
+  formatCurrency,
+  formatSignedCurrency,
+} from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import { UPCOMING_DAYS, type UpcomingPayments } from "../upcoming-payments";
@@ -101,8 +105,9 @@ export default function UpcomingPaymentsCard({
                       : "text-foreground",
                 )}
               >
-                {isIncome ? "+ " : "− "}
-                {formatCurrency(payment.amount)}
+                {formatSignedCurrency(
+                  isIncome ? payment.amount : -payment.amount,
+                )}
               </p>
             </li>
           );
@@ -111,8 +116,7 @@ export default function UpcomingPaymentsCard({
 
       {hiddenCount > 0 && (
         <p className={cn(TEXT.caption, "mt-3")}>
-          a další {hiddenCount}{" "}
-          {pluralize(hiddenCount, "platba", "platby", "plateb")}
+          a další {formatCount(hiddenCount, "platba", "platby", "plateb")}
         </p>
       )}
 
@@ -127,7 +131,7 @@ export default function UpcomingPaymentsCard({
           <span>
             Odejde{" "}
             <span className={cn(TEXT.strong, "text-foreground")}>
-              − {formatCurrency(upcoming.expenseTotal)}
+              {formatSignedCurrency(-upcoming.expenseTotal)}
             </span>
           </span>
         )}
@@ -136,7 +140,7 @@ export default function UpcomingPaymentsCard({
           <span>
             Přijde{" "}
             <span className={cn(TEXT.strong, "text-success")}>
-              + {formatCurrency(upcoming.incomeTotal)}
+              {formatSignedCurrency(upcoming.incomeTotal)}
             </span>
           </span>
         )}

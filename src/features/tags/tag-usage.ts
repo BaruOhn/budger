@@ -1,4 +1,4 @@
-import { pluralize } from "@/lib/formatters";
+import { formatCount } from "@/lib/formatters";
 
 import type { TagUsageSummary } from "./types";
 
@@ -7,6 +7,6 @@ import type { TagUsageSummary } from "./types";
  */
 export function describeTagUsage(usage: TagUsageSummary): string {
   return usage.transactions > 0
-    ? `${usage.transactions} ${pluralize(usage.transactions, "transakce", "transakce", "transakcí")}`
+    ? formatCount(usage.transactions, "transakce", "transakce", "transakcí")
     : "Zatím nepoužitý";
 }

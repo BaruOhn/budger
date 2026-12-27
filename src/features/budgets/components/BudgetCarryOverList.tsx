@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { TEXT } from "@/components/ui/typography";
-import { formatCurrency, pluralize } from "@/lib/formatters";
+import { formatCount, formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import {
@@ -19,7 +19,7 @@ function describeCategories(item: BudgetCarryOverItem): string {
     return item.hadCategories ? "kategorie archivované" : "bez kategorií";
   }
 
-  return `${count} ${pluralize(count, "kategorie", "kategorie", "kategorií")}`;
+  return formatCount(count, "kategorie", "kategorie", "kategorií");
 }
 
 /**
