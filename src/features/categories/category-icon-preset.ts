@@ -341,6 +341,50 @@ export const CATEGORY_ICON_PRESET = [
     group: "transport",
     keywords: ["mapa", "navigace", "trasa", "cesta", "lokace"],
   },
+  {
+    id: "car",
+    label: "Auto a servis",
+    group: "transport",
+    keywords: [
+      "auto",
+      "servis",
+      "pneumatiky",
+      "stk",
+      "dálniční známka",
+      "parkování",
+      "volant",
+    ],
+  },
+  {
+    id: "travel-documents",
+    label: "Cestovní doklady",
+    group: "transport",
+    keywords: ["pas", "cestovní pas", "doklady", "vízum", "cestování"],
+  },
+  {
+    id: "tickets",
+    label: "Jízdenky a vstupenky",
+    group: "transport",
+    keywords: ["jízdenka", "lístek", "vstupenka", "letenka", "jízdné"],
+  },
+  {
+    id: "accommodation",
+    label: "Ubytování",
+    group: "transport",
+    keywords: ["ubytování", "hotel", "penzion", "airbnb", "noclehy"],
+  },
+  {
+    id: "trips",
+    label: "Výlety",
+    group: "transport",
+    keywords: ["výlet", "zábavní park", "atrakce", "pouť", "zoo"],
+  },
+  {
+    id: "vacation",
+    label: "Dovolená",
+    group: "transport",
+    keywords: ["dovolená", "prázdniny", "léto", "deštník", "slunečník"],
+  },
 
   // Další zdraví
   {
@@ -465,6 +509,12 @@ export const CATEGORY_ICON_PRESET = [
       "gaming",
     ],
   },
+  {
+    id: "ball-sports",
+    label: "Míčové sporty",
+    group: "leisure",
+    keywords: ["fotbal", "míč", "basketbal", "volejbal", "tenis", "florbal"],
+  },
 
   // Rodina a osobní
   {
@@ -477,7 +527,7 @@ export const CATEGORY_ICON_PRESET = [
     id: "children",
     label: "Děti",
     group: "family",
-    keywords: ["děti", "dítě", "školka", "péče", "rodina"],
+    keywords: ["děti", "dítě", "školka", "péče", "rodina", "balónek"],
   },
   {
     id: "pets",
@@ -512,6 +562,36 @@ export const CATEGORY_ICON_PRESET = [
       "mazlíček",
       "veterina",
     ],
+  },
+  {
+    id: "toys",
+    label: "Hračky",
+    group: "family",
+    keywords: ["hračky", "hračka", "hra", "děti", "míčky"],
+  },
+  {
+    id: "school-supplies",
+    label: "Škola a školní potřeby",
+    group: "family",
+    keywords: ["škola", "školka", "batoh", "aktovka", "pomůcky", "děti"],
+  },
+  {
+    id: "celebrations",
+    label: "Oslavy",
+    group: "family",
+    keywords: ["oslava", "narozeniny", "večírek", "party", "svatba"],
+  },
+  {
+    id: "hairdresser",
+    label: "Kadeřnictví",
+    group: "family",
+    keywords: ["kadeřník", "kadeřnictví", "holič", "střih", "účes"],
+  },
+  {
+    id: "optician",
+    label: "Optika",
+    group: "family",
+    keywords: ["optika", "brýle", "čočky", "oční"],
   },
 
   // Vzdělání
@@ -564,6 +644,48 @@ export const CATEGORY_ICON_PRESET = [
     label: "Software a vývoj",
     group: "technology",
     keywords: ["software", "program", "aplikace", "vývoj", "kód"],
+  },
+  {
+    id: "phone",
+    label: "Telefon a tarif",
+    group: "technology",
+    keywords: ["telefon", "mobil", "tarif", "smartphone", "data", "operátor"],
+  },
+  {
+    id: "computer",
+    label: "Počítač",
+    group: "technology",
+    keywords: ["počítač", "notebook", "laptop", "pc"],
+  },
+  {
+    id: "tv",
+    label: "Televize",
+    group: "technology",
+    keywords: ["televize", "tv", "poplatky", "satelit"],
+  },
+  {
+    id: "smartwatch",
+    label: "Chytré hodinky",
+    group: "technology",
+    keywords: ["hodinky", "chytré hodinky", "náramek", "smartwatch"],
+  },
+  {
+    id: "printing",
+    label: "Tisk a kancelář",
+    group: "technology",
+    keywords: ["tisk", "tiskárna", "kancelář", "papír", "toner"],
+  },
+  {
+    id: "cloud",
+    label: "Cloud a úložiště",
+    group: "technology",
+    keywords: ["cloud", "úložiště", "záloha", "hosting", "server"],
+  },
+  {
+    id: "smart-home",
+    label: "Chytrá domácnost",
+    group: "technology",
+    keywords: ["chytrá domácnost", "smart home", "senzor", "automatizace"],
   },
 
   // Příroda
