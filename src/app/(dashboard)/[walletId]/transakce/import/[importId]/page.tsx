@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import PageHeader from "@/components/ui/PageHeader";
 import ImportReviewClientPage from "@/features/transactions/import/components/ImportReviewClientPage";
 import { getTransactionImportReviewData } from "@/features/transactions/import/queries";
+
+export const metadata: Metadata = { title: "Kontrola nahraných transakcí" };
 
 export default async function ImportReviewPage({
   params,

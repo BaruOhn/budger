@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+
 import RecurringClientPage from "@/features/recurring-transactions/components/RecurringClientPage";
 import { getRecurringPageData } from "@/features/recurring-transactions/queries";
+
+export const metadata: Metadata = { title: "Pravidelné platby" };
 
 export default async function RecurringPage({
   params,

@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+
 import SavingsClientPage from "@/features/savings/components/SavingsClientPage";
 import { getSavingsGoals } from "@/features/savings/queries";
+
+export const metadata: Metadata = { title: "Spoření" };
 
 interface SavingsPageProps {
   params: Promise<{ walletId: string }>;

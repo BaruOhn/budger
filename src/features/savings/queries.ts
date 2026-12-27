@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import type { Prisma } from "@prisma/client";
 
 import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
@@ -185,98 +187,102 @@ export async function loadSavingsGoals(
  * Vrátí detail cíle: vklady a výběry po měsících od nejnovějšího, odhad
  * splnění a stav na konci měsíců pro graf.
  *
+ * Volá ji stránka i její titulek, `cache()` proto dotaz provede jednou.
+ *
  * @returns `null` u cizího nebo smazaného cíle.
  */
-export async function getSavingsGoalDetail(
-  walletId: string,
-  goalId: string,
-): Promise<SavingsGoalDetailData | null> {
-  await requireWalletAccess(walletId);
+export const getSavingsGoalDetail = cache(
+  async (
+    walletId: string,
+    goalId: string,
+  ): Promise<SavingsGoalDetailData | null> => {
+    await requireWalletAccess(walletId);
 
-  const goalDb = await prisma.savingsGoal.findFirst({
-    where: { id: goalId, walletId, deletedAt: null },
-    select: GOAL_SELECT,
-  });
-
-  if (!goalDb) {
-    return null;
-  }
-
-  const movementsDb = await prisma.transaction.findMany({
-    where: { walletId, savingsGoalId: goalDb.id },
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-    select: {
-      id: true,
-      type: true,
-      amount: true,
-      date: true,
-      createdBy: RECORD_AUTHOR_SELECT,
-    },
-  });
-
-  const isShared = await isWalletShared(walletId);
-  const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
-
-  const groups: SavingsContributionGroup[] = [];
-  const signedMovements: SignedMovement[] = [];
-
-  for (const movement of movementsDb) {
-    const type = parseTransactionKind(movement.type);
-
-    // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
-    if (!isSavingsMovementType(type)) {
-      continue;
-    }
-
-    const amount = toNumber(movement.amount);
-    const rawDate = utcDateToDateOnly(movement.date);
-    const monthKey: MonthKey = rawDate.slice(0, 7);
-
-    signedMovements.push({
-      date: rawDate,
-      amount: type === "deposit" ? amount : -amount,
+    const goalDb = await prisma.savingsGoal.findFirst({
+      where: { id: goalId, walletId, deletedAt: null },
+      select: GOAL_SELECT,
     });
 
-    // Pohyby jdou od nejnovějšího, skupinu jejich měsíce proto stačí hledat na konci.
-    let group = groups.at(-1);
-
-    if (group?.id !== monthKey) {
-      group = {
-        id: monthKey,
-        monthLabel: capitalizeFirstLetter(
-          formatMonthName(monthKey, { month: "long", year: "numeric" }),
-        ),
-        items: [],
-      };
-
-      groups.push(group);
+    if (!goalDb) {
+      return null;
     }
 
-    group.items.push({
-      id: movement.id,
-      type,
-      dateLabel: dayFormatter.format(movement.date),
-      amount,
-      rawDate,
-      author: toRecordAuthor(movement.createdBy, isShared),
+    const movementsDb = await prisma.transaction.findMany({
+      where: { walletId, savingsGoalId: goalDb.id },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      select: {
+        id: true,
+        type: true,
+        amount: true,
+        date: true,
+        createdBy: RECORD_AUTHOR_SELECT,
+      },
     });
-  }
 
-  const nowMonthKey = getCurrentMonthKey();
+    const isShared = await isWalletShared(walletId);
+    const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
 
-  return {
-    ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
-    groups,
-    history: buildGoalHistory({
-      movements: signedMovements,
-      currentMonthKey: nowMonthKey,
-    }),
-  };
-}
+    const groups: SavingsContributionGroup[] = [];
+    const signedMovements: SignedMovement[] = [];
+
+    for (const movement of movementsDb) {
+      const type = parseTransactionKind(movement.type);
+
+      // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
+      if (!isSavingsMovementType(type)) {
+        continue;
+      }
+
+      const amount = toNumber(movement.amount);
+      const rawDate = utcDateToDateOnly(movement.date);
+      const monthKey: MonthKey = rawDate.slice(0, 7);
+
+      signedMovements.push({
+        date: rawDate,
+        amount: type === "deposit" ? amount : -amount,
+      });
+
+      // Pohyby jdou od nejnovějšího, skupinu jejich měsíce proto stačí hledat na konci.
+      let group = groups.at(-1);
+
+      if (group?.id !== monthKey) {
+        group = {
+          id: monthKey,
+          monthLabel: capitalizeFirstLetter(
+            formatMonthName(monthKey, { month: "long", year: "numeric" }),
+          ),
+          items: [],
+        };
+
+        groups.push(group);
+      }
+
+      group.items.push({
+        id: movement.id,
+        type,
+        dateLabel: dayFormatter.format(movement.date),
+        amount,
+        rawDate,
+        author: toRecordAuthor(movement.createdBy, isShared),
+      });
+    }
+
+    const nowMonthKey = getCurrentMonthKey();
+
+    return {
+      ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
+      groups,
+      history: buildGoalHistory({
+        movements: signedMovements,
+        currentMonthKey: nowMonthKey,
+      }),
+    };
+  },
+);
 
 /**
  * Vrátí splněné cíle peněženky, které čekají na gratulaci.

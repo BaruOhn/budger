@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, LayoutGrid } from "lucide-react";
 
@@ -29,6 +30,8 @@ import {
   resolveHistoryPeriod,
 } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Přehled" };
 
 /** Vykreslí Přehled peněženky: karty vybraného měsíce v mozaice. */
 export default async function DashboardPage({

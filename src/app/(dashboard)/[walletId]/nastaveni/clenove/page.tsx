@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
+
 import WalletMembersSettings from "@/features/wallets/components/WalletMembersSettings";
 import { getWalletMembers } from "@/features/wallets/members";
 import { requireWalletAccess } from "@/lib/auth-utils";
+
+export const metadata: Metadata = { title: "Členové" };
 
 /**
  * Vykreslí záložku Nastavení › Členové.

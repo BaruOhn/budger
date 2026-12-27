@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import DashboardCardsSettings from "@/features/dashboard/components/DashboardCardsSettings";
 import DashboardPinSettings from "@/features/dashboard/components/DashboardPinSettings";
 import { isDashboardCardId } from "@/features/dashboard/dashboard-cards";
@@ -8,6 +10,8 @@ import { sortByCzechName } from "@/lib/czech-sort";
 import { toNumber } from "@/lib/decimal";
 import { resolveHistoryPeriod } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
+
+export const metadata: Metadata = { title: "Nastavení peněženky" };
 
 /**
  * Vykreslí záložku Obecné: peněženku a nastavení Přehledu (připnutý

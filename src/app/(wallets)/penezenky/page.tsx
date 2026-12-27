@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import WalletsClientPage from "@/features/wallets/components/WalletsClientPage";
 import { findHomeWalletId } from "@/features/wallets/last-wallet";
 import { requireUserId } from "@/lib/auth-utils";
+
+export const metadata: Metadata = { title: "Peněženky" };
 
 /**
  * Vykreslí úvod pro uživatele bez peněženky. Kdo peněženku má, přejde

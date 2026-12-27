@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+
 import RecurringDepositsClientPage from "@/features/savings/components/RecurringDepositsClientPage";
 import { getRecurringDepositsPageData } from "@/features/recurring-transactions/queries";
+
+export const metadata: Metadata = { title: "Pravidelné vklady" };
 
 export default async function RecurringDepositsPage({
   params,

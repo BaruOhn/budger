@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
 import TagsClientPage from "@/features/tags/components/TagsClientPage";
 import { getTagsPageData } from "@/features/tags/queries";
 import { getViewModeCookieName, parseViewMode } from "@/lib/view-mode";
+
+export const metadata: Metadata = { title: "Štítky" };
 
 export default async function TagsPage({
   params,

@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -179,121 +181,125 @@ export async function getBudgetsPageData({
  * Vrátí detail rozpočtu: čerpání celkem i po kategoriích, zahrnuté
  * transakce a zvlášť vyřazené, aby je uživatel mohl do rozpočtu vrátit.
  *
+ * Volá ji stránka i její titulek, `cache()` proto dotaz provede jednou.
+ *
  * @returns `null`, když rozpočet v peněžence není.
  */
-export async function getBudgetDetailData(
-  walletId: string,
-  budgetId: string,
-): Promise<BudgetDetailData | null> {
-  await requireWalletAccess(walletId);
+export const getBudgetDetailData = cache(
+  async (
+    walletId: string,
+    budgetId: string,
+  ): Promise<BudgetDetailData | null> => {
+    await requireWalletAccess(walletId);
 
-  const [budgetDb, categoryOptions] = await Promise.all([
-    prisma.budget.findFirst({
-      where: { id: budgetId, walletId },
-      include: { categoryLimits: { include: { category: true } } },
-    }),
-    getBudgetCategoryOptions(walletId),
-  ]);
+    const [budgetDb, categoryOptions] = await Promise.all([
+      prisma.budget.findFirst({
+        where: { id: budgetId, walletId },
+        include: { categoryLimits: { include: { category: true } } },
+      }),
+      getBudgetCategoryOptions(walletId),
+    ]);
 
-  if (!budgetDb) {
-    return null;
-  }
+    if (!budgetDb) {
+      return null;
+    }
 
-  const trackedRowsDb = await prisma.transaction.findMany({
-    where: budgetTrackedExpensesWhere(budgetDb),
-    select: {
-      id: true,
-      amount: true,
-      date: true,
-      note: true,
-      categoryId: true,
-      category: { select: { name: true, icon: true, color: true } },
-      budgetExclusions: {
-        where: { budgetId: budgetDb.id },
-        select: { budgetId: true },
+    const trackedRowsDb = await prisma.transaction.findMany({
+      where: budgetTrackedExpensesWhere(budgetDb),
+      select: {
+        id: true,
+        amount: true,
+        date: true,
+        note: true,
+        categoryId: true,
+        category: { select: { name: true, icon: true, color: true } },
+        budgetExclusions: {
+          where: { budgetId: budgetDb.id },
+          select: { budgetId: true },
+        },
       },
-    },
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-  });
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    });
 
-  // Výdaje mají vždy kategorii, filtr to jen potvrdí TypeScriptu.
-  const trackedTransactions = withNumberAmounts(
-    trackedRowsDb.filter(hasCategory),
-  );
-  const includedTransactions = filterBudgetTransactions(
-    budgetDb,
-    trackedTransactions,
-  );
-  const includedIds = new Set(includedTransactions.map(({ id }) => id));
-  const spentByCategory = new Map<string, number>();
-
-  for (const transaction of includedTransactions) {
-    spentByCategory.set(
-      transaction.categoryId,
-      (spentByCategory.get(transaction.categoryId) ?? 0) +
-        Math.abs(transaction.amount),
+    // Výdaje mají vždy kategorii, filtr to jen potvrdí TypeScriptu.
+    const trackedTransactions = withNumberAmounts(
+      trackedRowsDb.filter(hasCategory),
     );
-  }
+    const includedTransactions = filterBudgetTransactions(
+      budgetDb,
+      trackedTransactions,
+    );
+    const includedIds = new Set(includedTransactions.map(({ id }) => id));
+    const spentByCategory = new Map<string, number>();
 
-  const categories: BudgetCategoryDetail[] = sortByCzechName(
-    budgetDb.categoryLimits,
-    (limit) => limit.category.name,
-  ).map((limit) => ({
-    id: limit.id,
-    name: limit.category.name,
-    spent: roundMoneyAmount(spentByCategory.get(limit.categoryId) ?? 0),
-    total: toNumber(limit.amount),
-    icon: parseCategoryIconId(limit.category.icon, "expense"),
-    color: limit.category.color,
-  }));
+    for (const transaction of includedTransactions) {
+      spentByCategory.set(
+        transaction.categoryId,
+        (spentByCategory.get(transaction.categoryId) ?? 0) +
+          Math.abs(transaction.amount),
+      );
+    }
 
-  const toTransactionDetail = (
-    transaction: (typeof trackedTransactions)[number],
-  ): BudgetTransactionDetail => ({
-    id: transaction.id,
-    title: transaction.note?.trim() || transaction.category.name,
-    amount: Math.abs(transaction.amount),
-    date: utcDateToDateOnly(transaction.date),
-    categoryName: transaction.category.name,
-    categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
-    categoryColor: transaction.category.color,
-  });
+    const categories: BudgetCategoryDetail[] = sortByCzechName(
+      budgetDb.categoryLimits,
+      (limit) => limit.category.name,
+    ).map((limit) => ({
+      id: limit.id,
+      name: limit.category.name,
+      spent: roundMoneyAmount(spentByCategory.get(limit.categoryId) ?? 0),
+      total: toNumber(limit.amount),
+      icon: parseCategoryIconId(limit.category.icon, "expense"),
+      color: limit.category.color,
+    }));
 
-  const monthKey = utcDateToMonthKey(budgetDb.startDate);
-  const total = toNumber(budgetDb.totalAmount);
-  const transactions = includedTransactions.map(toTransactionDetail);
+    const toTransactionDetail = (
+      transaction: (typeof trackedTransactions)[number],
+    ): BudgetTransactionDetail => ({
+      id: transaction.id,
+      title: transaction.note?.trim() || transaction.category.name,
+      amount: Math.abs(transaction.amount),
+      date: utcDateToDateOnly(transaction.date),
+      categoryName: transaction.category.name,
+      categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
+      categoryColor: transaction.category.color,
+    });
 
-  return {
-    id: budgetDb.id,
-    name: budgetDb.name,
-    pinned: budgetDb.pinned,
-    monthKey,
-    monthLabel: formatMonthName(monthKey, { month: "long", year: "numeric" }),
-    total,
-    spent: calculateBudgetSpentAmount(budgetDb, trackedTransactions),
-    categories,
-    transactions,
-    excludedTransactions: trackedTransactions
-      .filter((transaction) => !includedIds.has(transaction.id))
-      .map(toTransactionDetail),
-    pace: buildBudgetPace({
-      monthKey,
-      total,
-      transactions,
-      today: todayDateOnly(),
-    }),
-    editData: {
+    const monthKey = utcDateToMonthKey(budgetDb.startDate);
+    const total = toNumber(budgetDb.totalAmount);
+    const transactions = includedTransactions.map(toTransactionDetail);
+
+    return {
       id: budgetDb.id,
       name: budgetDb.name,
-      color: budgetDb.color,
-      totalAmount: total,
-      categoryLimits: Object.fromEntries(
-        budgetDb.categoryLimits.map((limit) => [
-          limit.categoryId,
-          toNumber(limit.amount),
-        ]),
-      ),
-    },
-    categoryOptions,
-  };
-}
+      pinned: budgetDb.pinned,
+      monthKey,
+      monthLabel: formatMonthName(monthKey, { month: "long", year: "numeric" }),
+      total,
+      spent: calculateBudgetSpentAmount(budgetDb, trackedTransactions),
+      categories,
+      transactions,
+      excludedTransactions: trackedTransactions
+        .filter((transaction) => !includedIds.has(transaction.id))
+        .map(toTransactionDetail),
+      pace: buildBudgetPace({
+        monthKey,
+        total,
+        transactions,
+        today: todayDateOnly(),
+      }),
+      editData: {
+        id: budgetDb.id,
+        name: budgetDb.name,
+        color: budgetDb.color,
+        totalAmount: total,
+        categoryLimits: Object.fromEntries(
+          budgetDb.categoryLimits.map((limit) => [
+            limit.categoryId,
+            toNumber(limit.amount),
+          ]),
+        ),
+      },
+      categoryOptions,
+    };
+  },
+);

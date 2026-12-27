@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { isAssistantConfigured } from "@/features/assistant/ai-client";
@@ -7,6 +8,8 @@ import {
   getAssistantConversationDetail,
   getAssistantConversations,
 } from "@/features/assistant/queries";
+
+export const metadata: Metadata = { title: "Asistent" };
 
 /** Vykreslí stránku Asistent s historií a konverzací z adresy, pokud nějaká je. */
 export default async function AssistantPage({

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
 import TransactionsClientPage from "@/features/transactions/components/TransactionsClientPage";
@@ -19,6 +21,8 @@ import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
+
+export const metadata: Metadata = { title: "Transakce" };
 
 type TransactionsSearchParams = Record<string, string | string[] | undefined>;
 

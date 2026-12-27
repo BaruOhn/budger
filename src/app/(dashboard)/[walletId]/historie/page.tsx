@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
+
 import HistoryClientPage from "@/features/history/components/HistoryClientPage";
 import { getHistoryPageData } from "@/features/history/queries";
 import {
   HISTORY_COMPARE_PARAM,
   HISTORY_YEAR_PARAM,
 } from "@/features/history/year-summary";
+
+export const metadata: Metadata = { title: "Historie" };
 
 /** Vykreslí stránku Historie s analýzou po letech a porovnáním dvou let. */
 export default async function HistoryPage({

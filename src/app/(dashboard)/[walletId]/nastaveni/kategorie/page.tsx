@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
 import CategoriesClientPage from "@/features/categories/components/CategoriesClientPage";
 import { getCategoriesPageData } from "@/features/categories/queries";
 import { getViewModeCookieName, parseViewMode } from "@/lib/view-mode";
+
+export const metadata: Metadata = { title: "Kategorie" };
 
 export default async function CategoriesPage({
   params,

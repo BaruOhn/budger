@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import BudgetsClientPage from "@/features/budgets/components/BudgetsClientPage";
 import { getBudgetsPageData } from "@/features/budgets/queries";
@@ -7,6 +9,8 @@ import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
+
+export const metadata: Metadata = { title: "Rozpočty" };
 
 type BudgetSearchParams = Record<string, string | string[] | undefined>;
 
