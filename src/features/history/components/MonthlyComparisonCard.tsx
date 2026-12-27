@@ -146,7 +146,7 @@ export default function MonthlyComparisonCard({
   return (
     <Card className="flex flex-col">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className={TEXT.label}>Po měsících</p>
+        <h2 className={TEXT.label}>Po měsících</h2>
 
         <SegmentedControl
           ariaLabel="Co graf ukazuje"

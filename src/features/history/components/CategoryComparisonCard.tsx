@@ -37,7 +37,7 @@ export default function CategoryComparisonCard({
 
   return (
     <Card>
-      <p className={TEXT.label}>Výdaje podle kategorií</p>
+      <h2 className={TEXT.label}>Výdaje podle kategorií</h2>
 
       {categories.length === 0 ? (
         <EmptyState

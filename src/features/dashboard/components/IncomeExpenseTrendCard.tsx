@@ -88,7 +88,7 @@ export default function IncomeExpenseTrendCard({
        * na užší kartě dáme přepínač záměrně na vlastní řádek.
        */}
       <div className="flex flex-col items-start gap-3 @[21rem]:flex-row @[21rem]:justify-between @[21rem]:gap-4">
-        <p className={TEXT.label}>Příjmy a výdaje</p>
+        <h2 className={TEXT.label}>Příjmy a výdaje</h2>
 
         <TrendPeriodControl
           ariaLabel="Období grafu"

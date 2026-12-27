@@ -35,7 +35,7 @@ export default function ExpenseCategoriesCard({
   return (
     <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
       <div className="flex items-start justify-between gap-4">
-        <p className={TEXT.label}>Výdaje podle kategorií</p>
+        <h2 className={TEXT.label}>Výdaje podle kategorií</h2>
 
         <DashboardCardDetailLink
           href={transactionsHref}

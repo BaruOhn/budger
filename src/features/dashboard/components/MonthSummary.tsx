@@ -90,7 +90,7 @@ export default function MonthSummary({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-1.5">
-          <p className={TEXT.label}>Bilance měsíce</p>
+          <h2 className={TEXT.label}>Bilance měsíce</h2>
 
           <TermHelp
             term="balance"

@@ -263,7 +263,7 @@ function SummaryCard({
   return (
     <Card tone={tone}>
       <div className="flex items-center gap-1.5">
-        <p className={TEXT.label}>{label}</p>
+        <h2 className={TEXT.label}>{label}</h2>
         {help}
       </div>
 

@@ -82,7 +82,12 @@ export default function ChatInput({
               "outline-none",
               "placeholder:text-foreground-disabled",
             )}
-            disabled={isLoading || isDisabled}
+            /*
+             * Během odpovědi pole jen zamkneme. Vypnuté by ztratilo kurzor
+             * a uživatel by do něj musel před další otázkou znovu kliknout.
+             */
+            readOnly={isLoading}
+            disabled={isDisabled}
             onKeyDown={(event) => {
               /*
                * Při skládání znaku (`isComposing`, např. čínština nebo háček
@@ -102,7 +107,12 @@ export default function ChatInput({
           <button
             type="button"
             disabled={!value.trim() || isLoading || isDisabled}
-            onClick={onSend}
+            onClick={() => {
+              onSend();
+
+              // Tlačítko se po odeslání vypne, kurzor proto vrátíme do pole.
+              textareaRef.current?.focus();
+            }}
             aria-label="Odeslat zprávu"
             className={cn(
               "mb-1 flex size-10 shrink-0",

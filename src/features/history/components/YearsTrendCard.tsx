@@ -49,7 +49,7 @@ export default function YearsTrendCard({
 
   return (
     <Card className="flex flex-col">
-      <p className={TEXT.label}>Napříč lety</p>
+      <h2 className={TEXT.label}>Napříč lety</h2>
 
       <IncomeExpenseChart
         points={points}

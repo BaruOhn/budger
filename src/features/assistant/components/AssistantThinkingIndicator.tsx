@@ -15,7 +15,6 @@ export default function AssistantThinkingIndicator() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Budger připravuje odpověď"
       className={cn(
         "mr-auto flex items-center gap-3",
         "rounded-surface rounded-bl-small bg-surface",
@@ -40,7 +39,7 @@ export default function AssistantThinkingIndicator() {
         </span>
       </span>
 
-      <span className="sr-only">Probíhá načítání odpovědi.</span>
+      <span className="sr-only">Budger připravuje odpověď.</span>
     </div>
   );
 }
