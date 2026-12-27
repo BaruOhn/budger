@@ -1,39 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  buildInviteUrl,
-  buildQrPath,
-  createInviteKey,
-  getInviteStatus,
-  isInviteKeyValid,
-} from "./invite-token";
+import { createLinkKey } from "@/lib/link-key";
+
+import { buildInviteUrl, buildQrPath, getInviteStatus } from "./invite-token";
 
 const NOW = new Date("2026-12-09T12:00:00Z");
 const LATER = new Date("2026-12-10T12:00:00Z");
 
-describe("klíč pozvánky", () => {
-  it("nový klíč je náhodný a ukládá se jen jeho hash", () => {
-    const first = createInviteKey();
-    const second = createInviteKey();
-
-    assert.notEqual(first.key, second.key);
-    assert.notEqual(first.keyHash, first.key);
-    assert.match(first.key, /^[A-Za-z0-9_-]{43}$/);
-  });
-
-  it("sedí jen správný klíč", () => {
-    const { key, keyHash } = createInviteKey();
-
-    assert.equal(isInviteKeyValid(keyHash, key), true);
-    assert.equal(isInviteKeyValid(keyHash, `${key}x`), false);
-    assert.equal(isInviteKeyValid(keyHash, ""), false);
-    assert.equal(isInviteKeyValid(keyHash, undefined), false);
-  });
-});
-
 describe("getInviteStatus", () => {
-  const { key, keyHash } = createInviteKey();
+  const { key, keyHash } = createLinkKey();
   const invite = { keyHash, expiresAt: LATER, usedAt: null };
 
   it("platná pozvánka se správným klíčem", () => {
@@ -68,7 +44,7 @@ describe("odkaz a QR kód", () => {
 
   it("QR kód je čtvercová mřížka s tmavými moduly", () => {
     const { size, d } = buildQrPath(
-      buildInviteUrl("inv1", createInviteKey().key, "https://example.test"),
+      buildInviteUrl("inv1", createLinkKey().key, "https://example.test"),
     );
 
     assert.ok(size >= 21 && (size - 17) % 4 === 0, `size ${size}`);

@@ -2,14 +2,14 @@
 
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireUserId } from "@/lib/auth-utils";
+import { createLinkKey } from "@/lib/link-key";
 import { prisma } from "@/lib/prisma";
-import { consumeRateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { revalidateApp } from "@/lib/revalidate";
 
 import {
   buildInviteUrl,
   buildQrPath,
-  createInviteKey,
   getInviteStatus,
   INVITE_STATUS_MESSAGES,
   INVITE_TTL_HOURS,
@@ -25,17 +25,6 @@ export interface CreatedWalletInvite {
 
 const FULL_WALLET_MESSAGE = `Peněženka už má ${MAX_WALLET_MEMBERS} členů, víc jich mít nemůže.`;
 
-function checkRateLimit(
-  name: "walletInvitePerUser" | "walletInviteAcceptPerUser",
-  userId: string,
-) {
-  const rateLimit = consumeRateLimit(name, userId);
-
-  if (!rateLimit.allowed) {
-    throw new ActionError(rateLimitMessage(rateLimit.retryAfterSeconds));
-  }
-}
-
 /**
  * Vytvoří novou jednorázovou pozvánku a vrátí její odkaz a QR kód.
  *
@@ -49,7 +38,7 @@ export async function createWalletInvite(walletId: string) {
 
     const { userId } = await requireWalletOwner(walletId);
 
-    checkRateLimit("walletInvitePerUser", userId);
+    enforceRateLimit("walletInvitePerUser", userId);
 
     const memberCount = await prisma.walletMember.count({
       where: { walletId },
@@ -61,7 +50,7 @@ export async function createWalletInvite(walletId: string) {
 
     const now = new Date();
     const expiresAt = new Date(now.getTime() + INVITE_TTL_HOURS * 3600_000);
-    const { key, keyHash } = createInviteKey();
+    const { key, keyHash } = createLinkKey();
 
     const [, invite] = await prisma.$transaction([
       // Prošlé pozvánky všech peněženek rovnou uklidíme.
@@ -91,7 +80,7 @@ export async function acceptWalletInvite(inviteId: string, key: string) {
   return runAction(async () => {
     const userId = await requireUserId();
 
-    checkRateLimit("walletInviteAcceptPerUser", userId);
+    enforceRateLimit("walletInviteAcceptPerUser", userId);
 
     if (typeof inviteId !== "string" || !inviteId) {
       throw new ActionError(INVITE_STATUS_MESSAGES.invalid);

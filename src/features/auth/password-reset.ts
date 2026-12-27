@@ -1,14 +1,7 @@
-import { createHash, randomBytes, timingSafeEqual } from "crypto";
-
+import { createLinkKey, isLinkKeyValid } from "@/lib/link-key";
 import { prisma } from "@/lib/prisma";
 
 export const PASSWORD_RESET_TOKEN_TTL_MINUTES = 15;
-
-const KEY_BYTES = 32;
-
-function hashKey(key: string): Buffer {
-  return createHash("sha256").update(key).digest();
-}
 
 export interface PasswordResetLink {
   id: string;
@@ -44,8 +37,7 @@ export async function createPasswordResetToken(
     return null;
   }
 
-  const key = randomBytes(KEY_BYTES).toString("base64url");
-
+  const { key, keyHash } = createLinkKey();
   const expiresAt = new Date(
     now.getTime() + PASSWORD_RESET_TOKEN_TTL_MINUTES * 60 * 1000,
   );
@@ -56,7 +48,7 @@ export async function createPasswordResetToken(
     }),
 
     prisma.passwordResetToken.create({
-      data: { userId, keyHash: hashKey(key).toString("hex"), expiresAt },
+      data: { userId, keyHash, expiresAt },
       select: { id: true },
     }),
   ]);
@@ -73,7 +65,7 @@ export async function findValidPasswordResetToken(
   id: unknown,
   key: unknown,
 ): Promise<{ id: string; userId: string } | null> {
-  if (typeof id !== "string" || typeof key !== "string" || !id || !key) {
+  if (typeof id !== "string" || !id) {
     return null;
   }
 
@@ -82,13 +74,13 @@ export async function findValidPasswordResetToken(
     select: { id: true, userId: true, keyHash: true, expiresAt: true },
   });
 
-  if (!token || token.expiresAt <= new Date()) {
+  if (
+    !token ||
+    token.expiresAt <= new Date() ||
+    !isLinkKeyValid(token.keyHash, key)
+  ) {
     return null;
   }
 
-  // Porovnáváme vždy celé hashe, aby z doby odpovědi nešlo klíč uhodnout.
-  const storedHash = Buffer.from(token.keyHash, "hex");
-  const isKeyValid = timingSafeEqual(storedHash, hashKey(key));
-
-  return isKeyValid ? { id: token.id, userId: token.userId } : null;
+  return { id: token.id, userId: token.userId };
 }

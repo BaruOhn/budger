@@ -1,39 +1,11 @@
-import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import qrcode from "qrcode-generator";
+
+import { isLinkKeyValid } from "@/lib/link-key";
 
 export const INVITE_TTL_HOURS = 24;
 
 // Včetně vlastníka.
 export const MAX_WALLET_MEMBERS = 5;
-
-const KEY_BYTES = 32;
-
-export function hashInviteKey(key: string): string {
-  return createHash("sha256").update(key).digest("hex");
-}
-
-export function createInviteKey(): { key: string; keyHash: string } {
-  const key = randomBytes(KEY_BYTES).toString("base64url");
-
-  return { key, keyHash: hashInviteKey(key) };
-}
-
-/**
- * Ověří klíč z odkazu proti uloženému hashi.
- *
- * Porovnáváme v konstantním čase, aby útočník z doby odpovědi nepoznal,
- * jak velkou část uhodl.
- */
-export function isInviteKeyValid(storedHash: string, key: unknown): boolean {
-  if (typeof key !== "string" || !key) {
-    return false;
-  }
-
-  const stored = Buffer.from(storedHash, "hex");
-  const given = Buffer.from(hashInviteKey(key), "hex");
-
-  return stored.length === given.length && timingSafeEqual(stored, given);
-}
 
 export type InviteStatus = "valid" | "invalid" | "expired" | "used";
 
@@ -59,7 +31,7 @@ export function getInviteStatus(
   key: unknown,
   now: Date,
 ): InviteStatus {
-  if (!invite || !isInviteKeyValid(invite.keyHash, key)) {
+  if (!invite || !isLinkKeyValid(invite.keyHash, key)) {
     return "invalid";
   }
 
