@@ -38,7 +38,7 @@ export default async function ResetPasswordPage({
           </InlineAlert>
 
           <Link
-            href="/forgot-password"
+            href="/zapomenute-heslo"
             className={cn(
               TEXT.strong,
               "mt-6 inline-block text-primary hover:text-primary-hover hover:underline",

@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
         <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
           Heslo si pamatuješ?{" "}
           <Link
-            href="/login"
+            href="/prihlaseni"
             className="text-primary transition-colors hover:text-primary-hover hover:underline"
           >
             Zpět na přihlášení

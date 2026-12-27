@@ -44,7 +44,7 @@ export function isMailConfigured(): boolean {
 function buildPasswordResetUrl({ id, key }: PasswordResetLink): string {
   // `AUTH_URL` je veřejná adresa aplikace, stejná jakou používá Auth.js.
   const url = new URL(
-    "/reset-password",
+    "/obnova-hesla",
     process.env.AUTH_URL || "http://localhost:3000",
   );
 

@@ -127,7 +127,7 @@ export default function AuthModal({
         {isLogin && (
           <div className="-mt-2 flex justify-end">
             <Link
-              href="/forgot-password"
+              href="/zapomenute-heslo"
               className={cn(
                 TEXT.strong,
                 "text-primary transition-colors hover:text-primary-hover hover:underline",

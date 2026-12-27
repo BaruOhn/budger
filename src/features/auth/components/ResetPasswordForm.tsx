@@ -37,7 +37,7 @@ export default function ResetPasswordForm({
     void run(() => resetPassword(formData), {
       onSuccess: (message) => {
         setSuccess(message);
-        setTimeout(() => router.push("/login"), REDIRECT_DELAY_MS);
+        setTimeout(() => router.push("/prihlaseni"), REDIRECT_DELAY_MS);
       },
     });
   };
@@ -86,7 +86,7 @@ export default function ResetPasswordForm({
 
         <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
           <Link
-            href="/login"
+            href="/prihlaseni"
             className="text-primary transition-colors hover:text-primary-hover hover:underline"
           >
             Zpět na přihlášení

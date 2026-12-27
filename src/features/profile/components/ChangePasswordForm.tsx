@@ -32,7 +32,7 @@ export default function ChangePasswordForm({
        * Změna hesla zneplatnila všechna přihlášení včetně tohoto.
        * Odhlášením smažeme cookie a pošleme uživatele na přihlášení.
        */
-      onSuccess: () => signOut({ redirectTo: "/login" }),
+      onSuccess: () => signOut({ redirectTo: "/prihlaseni" }),
     });
   };
 

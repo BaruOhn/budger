@@ -35,7 +35,7 @@ export const { handlers, auth } = NextAuth({
   // Přihlášení heslem nepotřebuje databázový adaptér; session je jen
   // v podepsané cookie.
   session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
+  pages: { signIn: "/prihlaseni" },
   providers: [
     Credentials({
       name: "Credentials",

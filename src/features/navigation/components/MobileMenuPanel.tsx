@@ -176,7 +176,9 @@ export default function MobileMenuPanel({
           type="button"
           variant="danger"
           className="gap-2"
-          onClick={() => signOut({ callbackUrl: "/login", redirect: true })}
+          onClick={() =>
+            signOut({ callbackUrl: "/prihlaseni", redirect: true })
+          }
         >
           <LogOut size={18} aria-hidden="true" />
           Odhlásit se

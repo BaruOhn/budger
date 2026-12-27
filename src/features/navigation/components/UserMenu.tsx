@@ -164,7 +164,9 @@ export function UserMenu({ user, variant }: UserMenuProps) {
 
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: "/login", redirect: true })}
+            onClick={() =>
+              signOut({ callbackUrl: "/prihlaseni", redirect: true })
+            }
             className={cn(itemClassName, "text-danger hover:bg-danger-subtle")}
           >
             <LogOut size={18} aria-hidden="true" />

@@ -11,7 +11,7 @@ import {
   RETURN_PATH_PARAM,
 } from "@/lib/return-path";
 
-const publicRoutes = ["/login", "/forgot-password", "/reset-password"];
+const publicRoutes = ["/prihlaseni", "/zapomenute-heslo", "/obnova-hesla"];
 
 /*
  * Díky `auth()` ověříme verzi session v databázi už tady, takže zařízení
@@ -24,7 +24,7 @@ export default auth((req) => {
   const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
 
   if (!isLoggedIn && !isPublicRoute) {
-    const loginUrl = new URL("/login", nextUrl);
+    const loginUrl = new URL("/prihlaseni", nextUrl);
 
     // Pozvánka si adresu zapamatuje i s klíčem, aby po přihlášení šla přijmout.
     if (isInvitePath(nextUrl.pathname)) {

@@ -54,7 +54,7 @@ export default function ProfileClientPage({
     const result = await deleteAccount(deletePassword);
 
     if (result.ok) {
-      await signOut({ redirectTo: "/login" });
+      await signOut({ redirectTo: "/prihlaseni" });
     }
 
     return result;

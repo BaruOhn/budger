@@ -59,7 +59,7 @@ export const requireUserId = cache(async (): Promise<string> => {
   const userId = await getCurrentUserId();
 
   if (!userId) {
-    redirect("/login");
+    redirect("/prihlaseni");
   }
 
   return userId;
