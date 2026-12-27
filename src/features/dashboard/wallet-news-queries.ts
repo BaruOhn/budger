@@ -21,9 +21,9 @@ import {
   type RecordAuthor,
 } from "@/lib/record-author";
 import {
-  addsToWallet,
   isSavingsMovementType,
   parseTransactionKind,
+  signedForWallet,
 } from "@/lib/transaction-type";
 
 import {
@@ -170,7 +170,6 @@ export async function getWalletNews(
       }): NewsRecord => {
         const kind = parseTransactionKind(type);
         const isMovement = isSavingsMovementType(kind);
-        const value = toNumber(amount);
         const day = utcDateToDateOnly(date);
 
         return {
@@ -204,7 +203,7 @@ export async function getWalletNews(
                   color: category?.color ?? SAVINGS_MOVEMENT_COLOR,
                 },
             amount: {
-              value: addsToWallet(kind) ? Math.abs(value) : -Math.abs(value),
+              value: signedForWallet(kind, toNumber(amount)),
               tone: isMovement
                 ? "savings"
                 : kind === "income"

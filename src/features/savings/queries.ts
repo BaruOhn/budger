@@ -25,6 +25,7 @@ import {
 import {
   isSavingsMovementType,
   parseTransactionKind,
+  signedForGoal,
 } from "@/lib/transaction-type";
 
 import {
@@ -37,7 +38,7 @@ import { buildGoalHistory } from "./goal-history";
 import { parseGoalIconId } from "./savings-display";
 import type {
   PendingGoalCelebration,
-  SavingsContributionGroup,
+  SavingsContributionItem,
   SavingsGoalDetailData,
   SavingsGoalListEntry,
   SavingsPageData,
@@ -153,34 +154,28 @@ export async function loadSavingsGoals(
     select: { savingsGoalId: true, type: true, amount: true, date: true },
   });
 
-  const movementsByGoal = new Map<string, SignedMovement[]>();
-
-  for (const movement of movementsDb) {
+  const movements = movementsDb.flatMap((movement) => {
     const type = parseTransactionKind(movement.type);
 
-    if (!movement.savingsGoalId || !isSavingsMovementType(type)) {
-      continue;
-    }
-
-    const amount = toNumber(movement.amount);
-    const goalMovements = movementsByGoal.get(movement.savingsGoalId) ?? [];
-    goalMovements.push({
-      date: utcDateToDateOnly(movement.date),
-      amount: type === "deposit" ? amount : -amount,
-    });
-    movementsByGoal.set(movement.savingsGoalId, goalMovements);
-  }
-
+    // Dotaz vrací jen pohyby cílů, podmínkou jen zúžíme typ pro TypeScript.
+    return isSavingsMovementType(type)
+      ? [
+          {
+            goalId: movement.savingsGoalId,
+            date: utcDateToDateOnly(movement.date),
+            amount: signedForGoal(type, toNumber(movement.amount)),
+          },
+        ]
+      : [];
+  });
+  const movementsByGoal = Map.groupBy(movements, (movement) => movement.goalId);
   const nowMonthKey = getCurrentMonthKey();
 
   return {
     goals: goalsDb.map((goalDb) =>
       summarizeGoal(goalDb, movementsByGoal.get(goalDb.id) ?? [], nowMonthKey),
     ),
-    savedThisMonth: netSavedInMonth(
-      [...movementsByGoal.values()].flat(),
-      nowMonthKey,
-    ),
+    savedThisMonth: netSavedInMonth(movements, nowMonthKey),
   };
 }
 
@@ -222,54 +217,48 @@ export const getSavingsGoalDetail = cache(
 
     const isShared = await isWalletShared(walletId);
 
-    const groups: SavingsContributionGroup[] = [];
-    const signedMovements: SignedMovement[] = [];
+    const contributions = movementsDb.flatMap(
+      (movement): SavingsContributionItem[] => {
+        const type = parseTransactionKind(movement.type);
 
-    for (const movement of movementsDb) {
-      const type = parseTransactionKind(movement.type);
+        // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
+        if (!isSavingsMovementType(type)) {
+          return [];
+        }
 
-      // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
-      if (!isSavingsMovementType(type)) {
-        continue;
-      }
+        const rawDate = utcDateToDateOnly(movement.date);
 
-      const amount = toNumber(movement.amount);
-      const rawDate = utcDateToDateOnly(movement.date);
-      const monthKey: MonthKey = rawDate.slice(0, 7);
+        return [
+          {
+            id: movement.id,
+            type,
+            dateLabel: formatDayMonth(rawDate),
+            amount: toNumber(movement.amount),
+            rawDate,
+            author: toRecordAuthor(movement.createdBy, isShared),
+          },
+        ];
+      },
+    );
+    const signedMovements = contributions.map((item) => ({
+      date: item.rawDate,
+      amount: signedForGoal(item.type, item.amount),
+    }));
 
-      signedMovements.push({
-        date: rawDate,
-        amount: type === "deposit" ? amount : -amount,
-      });
-
-      // Pohyby jdou od nejnovějšího, skupinu jejich měsíce proto stačí hledat na konci.
-      let group = groups.at(-1);
-
-      if (group?.id !== monthKey) {
-        group = {
-          id: monthKey,
-          monthLabel: capitalizeFirstLetter(formatMonthYear(monthKey)),
-          items: [],
-        };
-
-        groups.push(group);
-      }
-
-      group.items.push({
-        id: movement.id,
-        type,
-        dateLabel: formatDayMonth(rawDate),
-        amount,
-        rawDate,
-        author: toRecordAuthor(movement.createdBy, isShared),
-      });
-    }
+    // Skupiny drží pořadí pohybů, nejnovější měsíc je proto první.
+    const contributionsByMonth = Map.groupBy(contributions, (item): MonthKey =>
+      item.rawDate.slice(0, 7),
+    );
 
     const nowMonthKey = getCurrentMonthKey();
 
     return {
       ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
-      groups,
+      groups: Array.from(contributionsByMonth, ([monthKey, items]) => ({
+        id: monthKey,
+        monthLabel: capitalizeFirstLetter(formatMonthYear(monthKey)),
+        items,
+      })),
       history: buildGoalHistory({
         movements: signedMovements,
         currentMonthKey: nowMonthKey,

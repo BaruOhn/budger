@@ -1,4 +1,5 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import { signedForGoal } from "@/lib/transaction-type";
 
 import type {
   TransactionGroup,
@@ -157,10 +158,7 @@ export function totalsByGoal(items: TransactionItem[]): GoalTotal[] {
       continue;
     }
 
-    const amount =
-      item.type === "deposit"
-        ? Math.abs(item.rawAmount)
-        : -Math.abs(item.rawAmount);
+    const amount = signedForGoal(item.type, item.rawAmount);
 
     const existing = totals.get(item.savingsGoalId);
 

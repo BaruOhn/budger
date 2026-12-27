@@ -1,6 +1,7 @@
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatSignedCurrency } from "@/lib/formatters";
+import { signedForGoal } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -23,8 +24,7 @@ export default function SavingsContributionGroup({
   // Součet měsíce počítáme z pohledu cíle, vklady minus výběry.
   const total = roundMoneyAmount(
     group.items.reduce(
-      (sum, item) =>
-        sum + (item.type === "deposit" ? item.amount : -item.amount),
+      (sum, item) => sum + signedForGoal(item.type, item.amount),
       0,
     ),
   );

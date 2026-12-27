@@ -1,4 +1,5 @@
 import { roundMoneyAmount } from "@/lib/amount";
+import { isSavingsMovementType, signedForGoal } from "@/lib/transaction-type";
 
 export interface SavingsMovementTotal {
   // Jiné typy než `deposit` a `withdrawal` přeskočíme.
@@ -12,17 +13,11 @@ export interface SavingsMovementTotal {
 export function netSavedAmount(
   totals: readonly SavingsMovementTotal[],
 ): number {
-  const saved = totals.reduce((sum, total) => {
-    if (total.type === "deposit") {
-      return sum + total.amount;
-    }
-
-    if (total.type === "withdrawal") {
-      return sum - total.amount;
-    }
-
-    return sum;
-  }, 0);
+  const saved = totals.reduce(
+    (sum, { type, amount }) =>
+      isSavingsMovementType(type) ? sum + signedForGoal(type, amount) : sum,
+    0,
+  );
 
   return roundMoneyAmount(saved);
 }
@@ -34,27 +29,16 @@ export function netSavedAmount(
 export function netSavedByGoal(
   rows: readonly (SavingsMovementTotal & { savingsGoalId: string | null })[],
 ): Map<string, number> {
-  const rowsByGoal = new Map<string, SavingsMovementTotal[]>();
-
-  for (const row of rows) {
-    if (row.savingsGoalId === null) {
-      continue;
-    }
-
-    const goalRows = rowsByGoal.get(row.savingsGoalId) ?? [];
-    goalRows.push(row);
-    rowsByGoal.set(row.savingsGoalId, goalRows);
-  }
+  const rowsByGoal = Map.groupBy(rows, (row) => row.savingsGoalId);
 
   return new Map(
-    Array.from(rowsByGoal, ([goalId, goalRows]) => [
-      goalId,
-      netSavedAmount(goalRows),
-    ]),
+    [...rowsByGoal].flatMap(([goalId, goalRows]) =>
+      goalId === null ? [] : [[goalId, netSavedAmount(goalRows)] as const],
+    ),
   );
 }
 
-export interface DatedSavingsMovement extends SavingsMovementTotal {
+interface DatedSavingsMovement extends SavingsMovementTotal {
   // Den pohybu jako YYYY-MM-DD.
   date: string;
 }
@@ -71,14 +55,7 @@ export interface DatedSavingsMovement extends SavingsMovementTotal {
 export function findFirstOverdrawnDate(
   movements: readonly DatedSavingsMovement[],
 ): string | null {
-  const byDay = new Map<string, SavingsMovementTotal[]>();
-
-  for (const movement of movements) {
-    const dayMovements = byDay.get(movement.date) ?? [];
-    dayMovements.push(movement);
-    byDay.set(movement.date, dayMovements);
-  }
-
+  const byDay = Map.groupBy(movements, (movement) => movement.date);
   let balance = 0;
 
   // Data ve tvaru YYYY-MM-DD řadíme přímo jako text.

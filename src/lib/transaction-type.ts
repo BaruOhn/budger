@@ -59,6 +59,24 @@ export function addsToWallet(type: TransactionKind): boolean {
   return type === "income" || type === "withdrawal";
 }
 
+/*
+ * V databázi je částka vždy kladná a směr určuje typ. Vklad a výběr mají
+ * pro peněženku opačné znaménko než pro cíl spoření, proto dvě funkce.
+ */
+
+/** Vrátí částku se znaménkem podle toho, jak změní volné peníze peněženky. */
+export function signedForWallet(type: TransactionKind, amount: number): number {
+  return addsToWallet(type) ? amount : -amount;
+}
+
+/** Vrátí částku se znaménkem podle toho, jak změní naspořené peníze v cíli. */
+export function signedForGoal(
+  type: SavingsMovementType,
+  amount: number,
+): number {
+  return type === "deposit" ? amount : -amount;
+}
+
 /**
  * Zúží typ transakce na takovou, která má kategorii.
  *

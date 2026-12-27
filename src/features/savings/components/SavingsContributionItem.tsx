@@ -3,6 +3,7 @@ import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatSignedCurrency } from "@/lib/formatters";
+import { signedForGoal } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
 import {
@@ -70,7 +71,7 @@ export default function SavingsContributionItem({
             isDeposit ? "text-success" : "text-foreground",
           )}
         >
-          {formatSignedCurrency(isDeposit ? item.amount : -item.amount)}
+          {formatSignedCurrency(signedForGoal(item.type, item.amount))}
         </p>
       </div>
     </li>

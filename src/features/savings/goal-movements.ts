@@ -6,10 +6,7 @@ import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { lockWalletRow } from "@/lib/row-lock";
 
-import {
-  findFirstOverdrawnDate,
-  type DatedSavingsMovement,
-} from "./goal-balance";
+import { findFirstOverdrawnDate } from "./goal-balance";
 
 /**
  * Provede změnu vkladů nebo výběrů cíle a ověří, že cíl nebude v žádném
@@ -62,27 +59,19 @@ export async function withSavingsGoalsBalanceCheck<T>(
    * Pohyby načteme celé, protože zůstatek kontrolujeme den po dni.
    * Cílů i pohybů bývá málo, dotaz tedy databázi nezatíží.
    */
-  const movements = await tx.transaction.findMany({
+  const movementsDb = await tx.transaction.findMany({
     where: { savingsGoalId: { in: sortedGoalIds } },
     select: { savingsGoalId: true, type: true, amount: true, date: true },
   });
 
-  const movementsByGoal = new Map<string, DatedSavingsMovement[]>();
-
-  for (const movement of movements) {
-    if (movement.savingsGoalId === null) {
-      continue;
-    }
-
-    const goalMovements = movementsByGoal.get(movement.savingsGoalId) ?? [];
-    goalMovements.push({
-      date: utcDateToDateOnly(movement.date),
-      type: movement.type,
+  const movementsByGoal = Map.groupBy(
+    movementsDb.map((movement) => ({
+      ...movement,
       amount: toNumber(movement.amount),
-    });
-
-    movementsByGoal.set(movement.savingsGoalId, goalMovements);
-  }
+      date: utcDateToDateOnly(movement.date),
+    })),
+    (movement) => movement.savingsGoalId,
+  );
 
   for (const goalId of sortedGoalIds) {
     const overdrawnDate = findFirstOverdrawnDate(

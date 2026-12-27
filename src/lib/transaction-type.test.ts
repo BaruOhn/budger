@@ -8,6 +8,8 @@ import {
   isTransactionType,
   parseTransactionKind,
   parseTransactionType,
+  signedForGoal,
+  signedForWallet,
 } from "./transaction-type";
 
 test("příjem a výdaj jsou platné typy", () => {
@@ -45,6 +47,16 @@ test("příjem a výběr ze spoření přidávají volné peníze, výdaj a vkla
   assert.equal(addsToWallet("withdrawal"), true);
   assert.equal(addsToWallet("expense"), false);
   assert.equal(addsToWallet("deposit"), false);
+});
+
+test("vklad volné peníze ubírá a cíli přidává, výběr naopak", () => {
+  assert.equal(signedForWallet("income", 100), 100);
+  assert.equal(signedForWallet("expense", 100), -100);
+  assert.equal(signedForWallet("deposit", 100), -100);
+  assert.equal(signedForWallet("withdrawal", 100), 100);
+
+  assert.equal(signedForGoal("deposit", 100), 100);
+  assert.equal(signedForGoal("withdrawal", 100), -100);
 });
 
 test("hasCategory propustí jen transakci s kategorií", () => {

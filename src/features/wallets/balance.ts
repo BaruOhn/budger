@@ -1,6 +1,6 @@
 import { roundMoneyAmount } from "@/lib/amount";
 import type { TypeTotal } from "@/lib/transaction-totals";
-import { addsToWallet, parseTransactionKind } from "@/lib/transaction-type";
+import { parseTransactionKind, signedForWallet } from "@/lib/transaction-type";
 
 interface WalletTypeTotal extends TypeTotal {
   walletId: string;
@@ -19,7 +19,7 @@ export function sumWalletBalance(
   return totals.reduce(
     (balance, { type, amount }) =>
       roundMoneyAmount(
-        balance + (addsToWallet(parseTransactionKind(type)) ? amount : -amount),
+        balance + signedForWallet(parseTransactionKind(type), amount),
       ),
     openingBalance,
   );

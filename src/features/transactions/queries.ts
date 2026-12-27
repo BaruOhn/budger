@@ -28,9 +28,9 @@ import {
   toRecordAuthor,
 } from "@/lib/record-author";
 import {
-  addsToWallet,
   hasCategory,
   parseTransactionKind,
+  signedForWallet,
 } from "@/lib/transaction-type";
 
 import {
@@ -39,11 +39,7 @@ import {
   type CategoryTrendInput,
 } from "./category-trend";
 import { getAddTransactionFormOptions } from "./get-add-transaction-form-options";
-import type {
-  TransactionGroup,
-  TransactionItem,
-  TransactionsPageData,
-} from "./types";
+import type { TransactionItem, TransactionsPageData } from "./types";
 
 /**
  * Načte transakce vybraného měsíce seskupené po dnech a možnosti okna
@@ -79,23 +75,16 @@ export async function getTransactionsPageData({
     isWalletShared(walletId),
   ]);
 
-  const groupsMap = new Map<string, TransactionGroup>();
-
-  transactionsDb.forEach((transaction) => {
+  const items = transactionsDb.flatMap((transaction): TransactionItem[] => {
     const type = parseTransactionKind(transaction.type);
-    const dateString = utcDateToDateOnly(transaction.date);
-    const dateLabel = capitalizeFirstLetter(formatWeekdayDate(dateString));
     const rawAmount = toNumber(transaction.amount);
-    const displayAmount = addsToWallet(type)
-      ? Math.abs(rawAmount)
-      : -Math.abs(rawAmount);
 
     const common = {
       id: transaction.id,
-      amount: displayAmount,
+      amount: signedForWallet(type, rawAmount),
       rawAmount,
       note: transaction.note || "",
-      date: dateString,
+      date: utcDateToDateOnly(transaction.date),
       tagIds: transaction.tags.map((tag) => tag.id),
       // Stejné pořadí jako ve výběru štítků.
       tags: sortByCzechName(
@@ -113,36 +102,43 @@ export async function getTransactionsPageData({
       author: toRecordAuthor(transaction.createdBy, isShared),
     };
 
-    let item: TransactionItem;
-
     if (type === "deposit" || type === "withdrawal") {
       // Vklad a výběr nemají kategorii, jmenují se podle cíle spoření.
       const goalName = transaction.savingsGoal?.name ?? "";
       const goalDeleted = Boolean(transaction.savingsGoal?.deletedAt);
 
-      item = {
-        ...common,
-        type,
-        title: transaction.note || goalName,
-        // Cíl je pod nadpisem vždy, i když nadpisem je poznámka.
-        category: savingsMovementSubtitle({
+      return [
+        {
+          ...common,
           type,
-          goalName,
-          hasNote: Boolean(transaction.note),
-          goalDeleted,
-        }),
-        categoryId: null,
-        categoryColor: SAVINGS_MOVEMENT_COLOR,
-        icon: SAVINGS_MOVEMENT_ICON,
+          title: transaction.note || goalName,
+          // Cíl je pod nadpisem vždy, i když nadpisem je poznámka.
+          category: savingsMovementSubtitle({
+            type,
+            goalName,
+            hasNote: Boolean(transaction.note),
+            goalDeleted,
+          }),
+          categoryId: null,
+          categoryColor: SAVINGS_MOVEMENT_COLOR,
+          icon: SAVINGS_MOVEMENT_ICON,
 
-        savingsGoalName: goalName,
-        savingsGoalDeleted: goalDeleted,
-        savingsGoalId: transaction.savingsGoalId ?? "",
-        savingsGoalColor:
-          transaction.savingsGoal?.color ?? SAVINGS_MOVEMENT_COLOR,
-      };
-    } else if (hasCategory(transaction)) {
-      item = {
+          savingsGoalName: goalName,
+          savingsGoalDeleted: goalDeleted,
+          savingsGoalId: transaction.savingsGoalId ?? "",
+          savingsGoalColor:
+            transaction.savingsGoal?.color ?? SAVINGS_MOVEMENT_COLOR,
+        },
+      ];
+    }
+
+    // Příjem a výdaj mají kategorii vždy (CHECK v databázi), podmínka je pro TypeScript.
+    if (!hasCategory(transaction)) {
+      return [];
+    }
+
+    return [
+      {
         ...common,
         type,
         title: transaction.note || transaction.category.name,
@@ -152,23 +148,21 @@ export async function getTransactionsPageData({
         icon: parseCategoryIconId(transaction.category.icon, type),
 
         savingsGoalName: null,
-      };
-    } else {
-      // Nenastane: příjem a výdaj mají kategorii vždy (CHECK v databázi).
-      return;
-    }
-
-    const existingGroup = groupsMap.get(dateString);
-
-    if (existingGroup) {
-      existingGroup.items.push(item);
-      return;
-    }
-
-    groupsMap.set(dateString, { id: dateString, dateLabel, items: [item] });
+      },
+    ];
   });
 
-  return { groups: Array.from(groupsMap.values()), formOptions };
+  // Skupiny drží pořadí transakcí, nejnovější den je proto první.
+  const itemsByDay = Map.groupBy(items, (item) => item.date);
+
+  return {
+    groups: Array.from(itemsByDay, ([day, dayItems]) => ({
+      id: day,
+      dateLabel: capitalizeFirstLetter(formatWeekdayDate(day)),
+      items: dayItems,
+    })),
+    formOptions,
+  };
 }
 
 /**
