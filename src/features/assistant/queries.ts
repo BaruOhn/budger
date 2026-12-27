@@ -139,7 +139,8 @@ async function groupByTag(
 
 /*
  * Sečte výdaje se stejnou poznámkou v jedné kategorii.
- * Jednotlivé transakce model nedostane, jen tyto součty. Poznámky
+ * Jednotlivé transakce model nedostane, jen tyto součty. Poznámku použitou
+ * jen jednou proto vynecháme, její součet by byl jediná transakce. Poznámky
  * porovnáváme bez ohledu na velikost písmen a mezery.
  */
 async function groupExpensesByNote(
@@ -164,6 +165,7 @@ async function groupExpensesByNote(
       AND "categoryId" IS NOT NULL
       AND btrim(coalesce("note", '')) <> ''
     GROUP BY "categoryId", lower(regexp_replace(btrim("note"), '\\s+', ' ', 'g'))
+    HAVING COUNT(*) > 1
     ORDER BY "amount" DESC
     LIMIT ${NOTE_GROUP_COUNT}
   `;
