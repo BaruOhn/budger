@@ -74,7 +74,6 @@ export interface ImportReviewRow {
   type: TransactionType;
   note: string | null;
   counterparty: string | null;
-  variableSymbol: string | null;
   categoryId: string | null;
 
   // Navržený cíl spoření (vklad/výběr) z historie.
