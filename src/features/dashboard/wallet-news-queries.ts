@@ -126,6 +126,7 @@ export async function getWalletNews(
         note: true,
         category: { select: { name: true, icon: true, color: true } },
         savingsGoal: { select: { name: true, deletedAt: true } },
+        recurringOccurrence: { select: { id: true } },
       },
     }),
     prisma.budget.findMany({
@@ -169,6 +170,7 @@ export async function getWalletNews(
         note,
         category,
         savingsGoal,
+        recurringOccurrence,
         ...change
       }): NewsRecord => {
         const kind = parseTransactionKind(type);
@@ -177,6 +179,8 @@ export async function getWalletNews(
 
         return {
           ...change,
+          // Autor plánu transakci nepřidal, bez autora se počítá jen její úprava.
+          createdById: recurringOccurrence ? null : change.createdById,
           kind: isMovement ? kind : "transaction",
           link: {
             key: `transaction-${id}`,

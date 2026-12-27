@@ -100,8 +100,8 @@ const increment = (counts: KindCounts, kind: NewsRecordKind) => {
  * poprvé objevili.
  *
  * Přidaný záznam započítáme autorovi, upravený tomu, kdo ho upravil
- * naposledy, ale jen když vznikl před `since`, aby se nepočítal dvakrát.
- * Vlastní změny přihlášeného uživatele vynecháme.
+ * naposledy. Záznam, který už je mezi přidanými, mezi upravené znovu
+ * nedáme. Vlastní změny přihlášeného uživatele vynecháme.
  */
 export function summarizeWalletNews(
   records: readonly NewsRecord[],
@@ -122,9 +122,11 @@ export function summarizeWalletNews(
   };
 
   for (const record of records) {
-    const isNew = record.createdAt > since;
-
-    if (isNew && record.createdById && record.createdById !== currentUserId) {
+    if (
+      record.createdAt > since &&
+      record.createdById &&
+      record.createdById !== currentUserId
+    ) {
       const news = memberNews(record.createdById);
 
       increment(news.added, record.kind);
@@ -133,10 +135,7 @@ export function summarizeWalletNews(
         action: "added",
         at: record.createdAt,
       });
-    }
-
-    if (
-      !isNew &&
+    } else if (
       record.lastEditedAt &&
       record.lastEditedAt > since &&
       record.lastEditedById &&

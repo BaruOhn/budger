@@ -80,6 +80,44 @@ describe("summarizeWalletNews", () => {
     assert.deepEqual(news[0].added, { transaction: 1 });
   });
 
+  it("úprava vlastního nového záznamu se počítá tomu, kdo ho upravil", () => {
+    const news = summarizeWalletNews(
+      [
+        record({
+          createdById: "olga",
+          lastEditedById: "marek",
+          lastEditedAt: AFTER,
+        }),
+      ],
+      "olga",
+      SINCE,
+    );
+
+    assert.equal(news.length, 1);
+    assert.equal(news[0].userId, "marek");
+    assert.deepEqual(news[0].added, {});
+    assert.deepEqual(news[0].edited, { transaction: 1 });
+  });
+
+  it("úprava nového záznamu bez autora se počítá tomu, kdo ho upravil", () => {
+    const news = summarizeWalletNews(
+      [
+        record({
+          createdById: null,
+          lastEditedById: "marek",
+          lastEditedAt: AFTER,
+        }),
+      ],
+      "olga",
+      SINCE,
+    );
+
+    assert.equal(news.length, 1);
+    assert.equal(news[0].userId, "marek");
+    assert.deepEqual(news[0].added, {});
+    assert.deepEqual(news[0].edited, { transaction: 1 });
+  });
+
   it("vlastní, staré a bezautorské změny se nepočítají", () => {
     assert.deepEqual(
       summarizeWalletNews(
