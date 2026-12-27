@@ -75,6 +75,19 @@ export function isAssistantConfigured(): boolean {
   return getAiConfig() !== null;
 }
 
+// Převede vypršení času nebo výpadek spojení na zprávu pro uživatele.
+function toRequestError(error: unknown): ActionError {
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return new ActionError("Asistent neodpověděl včas. Zkus to prosím znovu.");
+  }
+
+  console.error("[AI_CLIENT] Request failed", error);
+
+  return new ActionError(
+    "Nepodařilo se spojit s AI asistentem. Zkus to prosím později.",
+  );
+}
+
 /**
  * Pošle konverzaci modelu a vrátí text odpovědi.
  *
@@ -114,15 +127,7 @@ export async function askAssistantModel(
       signal: AbortSignal.timeout(config.timeoutMs),
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new ActionError("Asistent neodpověděl včas. Zkus to prosím znovu.");
-    }
-
-    console.error("[AI_CLIENT] Request failed", error);
-
-    throw new ActionError(
-      "Nepodařilo se spojit s AI asistentem. Zkus to prosím později.",
-    );
+    throw toRequestError(error);
   }
 
   if (!response.ok) {
@@ -138,7 +143,15 @@ export async function askAssistantModel(
     );
   }
 
-  const data = (await response.json()) as ChatCompletionResponse;
+  let data: ChatCompletionResponse;
+
+  try {
+    // Tělo čteme zvlášť, model se může zaseknout i po odeslání hlaviček.
+    data = (await response.json()) as ChatCompletionResponse;
+  } catch (error) {
+    throw toRequestError(error);
+  }
+
   const choice = data.choices?.[0];
   const content = choice?.message?.content?.trim();
 
