@@ -378,12 +378,11 @@ model TransactionImport {
 model TransactionImportRow {
   id String @id @default(cuid())
 
-  date           DateTime
-  amount         Decimal  @db.Decimal(12, 2)
-  type           String // "income" nebo "expense", s cílem znamená vklad nebo výběr
-  note           String?  @db.Text
-  counterparty   String?
-  variableSymbol String?
+  date         DateTime
+  amount       Decimal  @db.Decimal(12, 2)
+  type         String // "income" nebo "expense", s cílem znamená vklad nebo výběr
+  note         String?  @db.Text
+  counterparty String?
 
   categoryId String?
   tagIds     String[] @default([])

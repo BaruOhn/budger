@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 export default function UniversalCsvGuide() {
   const exampleCsv = [
-    "date;amount;type;note;counterparty;variableSymbol",
-    "2026-06-24;-250.50;expense;Oběd;Bistro Praha;",
-    "2026-06-25;30000;income;Výplata;ACME s.r.o.;123456",
+    "date;amount;type;note;counterparty",
+    "2026-06-24;-250.50;expense;Oběd;Bistro Praha",
+    "2026-06-25;30000;income;Výplata;ACME s.r.o.",
   ].join("\n");
 
   return (
@@ -68,8 +68,6 @@ export default function UniversalCsvGuide() {
               name="counterparty"
               description="Protistrana, obchodník, plátce nebo příjemce."
             />
-
-            <CsvRow name="variableSymbol" description="Variabilní symbol." />
 
             <CsvRow
               name="currency"

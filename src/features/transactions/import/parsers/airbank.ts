@@ -70,7 +70,6 @@ export const airbankParser: BankParser = {
             row["Název účtu protistrany"],
             row["Obchodní místo"],
           ) || undefined,
-        variableSymbol: firstNonEmpty(row["Variabilní symbol"]) || undefined,
         currency: currency || undefined,
       };
     });

@@ -21,7 +21,6 @@ export interface ParsedImportTransaction {
   type: TransactionType;
   note?: string;
   counterparty?: string;
-  variableSymbol?: string;
   // Měna účtu podle výpisu; bez sloupce s měnou chybí a počítáme s CZK.
   currency?: string;
 }

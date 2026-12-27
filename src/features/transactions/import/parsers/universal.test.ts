@@ -4,14 +4,14 @@ import test from "node:test";
 import { universalParser } from "./universal";
 
 // Stejný formát, jaký ukazuje návod `UniversalCsvGuide`.
-const HEADER = "date;amount;type;note;counterparty;variableSymbol";
+const HEADER = "date;amount;type;note;counterparty";
 
 test("univerzální CSV: přečte řádky z návodu", () => {
   const [expense, income] = universalParser.parse(
     [
       HEADER,
-      "2026-06-24;-250.50;expense;Oběd;Bistro Praha;",
-      "2026-06-25;30000;income;Výplata;ACME s.r.o.;123456",
+      "2026-06-24;-250.50;expense;Oběd;Bistro Praha",
+      "2026-06-25;30000;income;Výplata;ACME s.r.o.",
     ].join("\n"),
   );
 
@@ -20,11 +20,9 @@ test("univerzální CSV: přečte řádky z návodu", () => {
   assert.equal(expense.type, "expense");
   assert.equal(expense.note, "Oběd");
   assert.equal(expense.counterparty, "Bistro Praha");
-  assert.equal(expense.variableSymbol, undefined);
 
   assert.equal(income.type, "income");
   assert.equal(income.amount, 30000);
-  assert.equal(income.variableSymbol, "123456");
 });
 
 test("univerzální CSV: bez sloupce type rozhodne znaménko částky", () => {
@@ -35,6 +33,21 @@ test("univerzální CSV: bez sloupce type rozhodne znaménko částky", () => {
   assert.equal(expense.type, "expense");
   assert.equal(expense.amount, 1250);
   assert.equal(income.type, "income");
+});
+
+test("univerzální CSV: sloupec, který neznáme, přeskočí", () => {
+  const [row] = universalParser.parse(
+    ["date;variableSymbol;amount", "2026-06-24;123456;-99"].join("\n"),
+  );
+
+  assert.deepEqual(row, {
+    date: "2026-06-24",
+    amount: 99,
+    type: "expense",
+    note: undefined,
+    counterparty: undefined,
+    currency: undefined,
+  });
 });
 
 test("univerzální CSV: bez poznámky použije protistranu", () => {

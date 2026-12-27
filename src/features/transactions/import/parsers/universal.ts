@@ -52,24 +52,12 @@ export const universalParser: BankParser = {
         counterparty,
       );
 
-      const variableSymbol = getRowValue(
-        row,
-        "variableSymbol",
-        "variable_symbol",
-        "variabilniSymbol",
-        "variabilníSymbol",
-        "variabilni_symbol",
-        "variabilní_symbol",
-        "vs",
-      );
-
       return {
         date: parseCzechDate(rawDate),
         amount: Math.abs(rawAmount),
         type,
         note: note || undefined,
         counterparty: counterparty || undefined,
-        variableSymbol: variableSymbol || undefined,
         currency: getRowValue(row, "currency", "mena") || undefined,
       };
     });

@@ -278,7 +278,6 @@ export async function createTransactionImport(
             // Stejný limit jako u ručně zadané transakce.
             note: row.note?.trim().slice(0, NOTE_MAX_LENGTH) || null,
             counterparty: row.counterparty,
-            variableSymbol: row.variableSymbol,
             ...suggestRowDefaults(row),
           })),
         },

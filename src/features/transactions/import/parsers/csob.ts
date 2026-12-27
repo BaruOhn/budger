@@ -80,9 +80,6 @@ export const csobParser: BankParser = {
         type: rawAmount < 0 ? "expense" : "income",
         note: note || undefined,
         counterparty: counterparty || undefined,
-        variableSymbol:
-          getRowValue(row, "variable symbol", "Variabilní symbol", "VS") ||
-          undefined,
         currency: getRowValue(row, "currency", "Měna") || undefined,
       };
     });

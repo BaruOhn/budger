@@ -61,9 +61,6 @@ export const csasParser: BankParser = {
         type: rawAmount < 0 ? "expense" : "income",
         note: note || undefined,
         counterparty: counterparty || undefined,
-        variableSymbol:
-          getRowValue(row, "Variabilní symbol", "VS", "variableSymbol") ||
-          undefined,
         currency: getRowValue(row, "Měna", "currency") || undefined,
       };
     });
