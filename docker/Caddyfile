@@ -8,5 +8,11 @@
 # adresu, takže limity pokusů (getClientIp) nejde obejít podvrženou IP.
 {$DOMAIN} {
 	encode zstd gzip
+
+	# Prohlížeč pak rok otevírá adresu rovnou přes HTTPS, i když uživatel
+	# napíše http://. První požadavek přes HTTP tak nejde zachytit třeba
+	# na veřejné Wi-Fi. Platí jen pro tuto adresu, ne pro subdomény.
+	header Strict-Transport-Security "max-age=31536000"
+
 	reverse_proxy app:3000
 }
