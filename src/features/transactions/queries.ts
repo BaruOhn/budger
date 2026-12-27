@@ -9,6 +9,7 @@ import {
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
 import { sortByCzechName } from "@/lib/czech-sort";
+import { formatWeekdayDate } from "@/lib/date-label";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { capitalizeFirstLetter } from "@/lib/formatters";
@@ -43,14 +44,6 @@ import type {
   TransactionItem,
   TransactionsPageData,
 } from "./types";
-
-const DAY_LABEL_FORMAT = new Intl.DateTimeFormat("cs-CZ", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 /**
  * Načte transakce vybraného měsíce seskupené po dnech a možnosti okna
@@ -91,9 +84,7 @@ export async function getTransactionsPageData({
   transactionsDb.forEach((transaction) => {
     const type = parseTransactionKind(transaction.type);
     const dateString = utcDateToDateOnly(transaction.date);
-    const dateLabel = capitalizeFirstLetter(
-      DAY_LABEL_FORMAT.format(transaction.date),
-    );
+    const dateLabel = capitalizeFirstLetter(formatWeekdayDate(dateString));
     const rawAmount = toNumber(transaction.amount);
     const displayAmount = addsToWallet(type)
       ? Math.abs(rawAmount)

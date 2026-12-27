@@ -1,4 +1,9 @@
-import { DAY_MS, dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
+import {
+  DAY_MS,
+  dateOnlyToUtcDate,
+  isDateOnlyString,
+  type DateOnlyString,
+} from "@/lib/date-only";
 
 /*
  * Data formátujeme v UTC, aby se den neposunul podle časového pásma
@@ -24,6 +29,30 @@ const shortDateFormatter = new Intl.DateTimeFormat("cs-CZ", {
   year: "numeric",
   timeZone: "UTC",
 });
+
+const dayMonthFormatter = new Intl.DateTimeFormat("cs-CZ", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+const weekdayDateFormatter = new Intl.DateTimeFormat("cs-CZ", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Naformátuje datum bez roku („5. prosince“), když rok plyne z okolí. */
+export function formatDayMonth(value: DateOnlyString): string {
+  return dayMonthFormatter.format(dateOnlyToUtcDate(value));
+}
+
+/** Naformátuje datum s dnem v týdnu („sobota 5. prosince 2026“). */
+export function formatWeekdayDate(value: DateOnlyString): string {
+  return weekdayDateFormatter.format(dateOnlyToUtcDate(value));
+}
 
 /** Naformátuje datum krátce („5. 12. 2026“), neplatné jako výzvu „Vyber datum“. */
 export function formatDateOnlyShort(value: string): string {

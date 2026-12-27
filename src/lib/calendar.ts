@@ -23,20 +23,6 @@ export const WEEKDAY_NAMES = [
   "neděle",
 ];
 
-const monthFormatter = new Intl.DateTimeFormat("cs-CZ", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 /** Posune datum o daný počet dnů (i záporný). */
 export function addDays(value: string, days: number): string {
   const date = dateOnlyToUtcDate(value);
@@ -111,14 +97,4 @@ export function clampDate(value: string, min?: string, max?: string): string {
   }
 
   return value;
-}
-
-/** Vrátí nadpis kalendáře, např. „prosinec 2026“. */
-export function formatCalendarMonth(month: string): string {
-  return monthFormatter.format(dateOnlyToUtcDate(startOfMonth(month)));
-}
-
-/** Vrátí celý název dne pro čtečky obrazovky („sobota 5. prosince 2026“). */
-export function formatCalendarDay(value: string): string {
-  return dayFormatter.format(dateOnlyToUtcDate(value));
 }

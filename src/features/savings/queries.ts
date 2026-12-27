@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
+import { formatDayMonth } from "@/lib/date-label";
 import {
   APP_TIME_ZONE,
   dateToDateOnlyInTimeZone,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { capitalizeFirstLetter } from "@/lib/formatters";
-import { formatMonthName } from "@/lib/month-format";
+import { formatMonthYear } from "@/lib/month-format";
 import { getCurrentMonthKey, type MonthKey } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import {
@@ -220,11 +221,6 @@ export const getSavingsGoalDetail = cache(
     });
 
     const isShared = await isWalletShared(walletId);
-    const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-    });
 
     const groups: SavingsContributionGroup[] = [];
     const signedMovements: SignedMovement[] = [];
@@ -252,9 +248,7 @@ export const getSavingsGoalDetail = cache(
       if (group?.id !== monthKey) {
         group = {
           id: monthKey,
-          monthLabel: capitalizeFirstLetter(
-            formatMonthName(monthKey, { month: "long", year: "numeric" }),
-          ),
+          monthLabel: capitalizeFirstLetter(formatMonthYear(monthKey)),
           items: [],
         };
 
@@ -264,7 +258,7 @@ export const getSavingsGoalDetail = cache(
       group.items.push({
         id: movement.id,
         type,
-        dateLabel: dayFormatter.format(movement.date),
+        dateLabel: formatDayMonth(rawDate),
         amount,
         rawDate,
         author: toRecordAuthor(movement.createdBy, isShared),

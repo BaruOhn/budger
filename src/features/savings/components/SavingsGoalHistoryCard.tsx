@@ -12,7 +12,7 @@ import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import type { TrendMonthCount } from "@/lib/charts/trend-period";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
-import { formatMonthName } from "@/lib/month-format";
+import { formatMonthName, formatMonthYear } from "@/lib/month-format";
 import { cn } from "@/lib/utils";
 
 import type { GoalHistoryMonth } from "../goal-history";
@@ -80,12 +80,7 @@ export default function SavingsGoalHistoryCard({
       },
       options: moneyChartOptions<"bar" | "line">(theme, {
         tooltipTitle: (index) =>
-          capitalizeFirstLetter(
-            formatMonthName(visible[index].month, {
-              month: "long",
-              year: "numeric",
-            }),
-          ),
+          capitalizeFirstLetter(formatMonthYear(visible[index].month)),
         tooltip: {
           /*
            * Bublina by řadila podle `order` a čáru cíle dala první. Hlavní

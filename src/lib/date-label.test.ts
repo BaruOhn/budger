@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatDateOnlyLabel, formatDateOnlyShort } from "./date-label";
+import {
+  formatDateOnlyLabel,
+  formatDateOnlyShort,
+  formatDayMonth,
+  formatWeekdayDate,
+} from "./date-label";
 
 // Intl odděluje části data nedělitelnou mezerou; pro čitelnost ji nahradíme.
 function label(value: string, today = "2026-12-05") {
@@ -24,6 +29,17 @@ test("přes hranici měsíce i roku", () => {
 
 test("neplatná hodnota vybídne k výběru", () => {
   assert.equal(label(""), "Vyber datum");
+});
+
+test("datum bez roku", () => {
+  assert.equal(formatDayMonth("2026-12-05").replace(/\s/g, " "), "5. prosince");
+});
+
+test("datum s dnem v týdnu", () => {
+  assert.equal(
+    formatWeekdayDate("2026-12-05").replace(/\s/g, " "),
+    "sobota 5. prosince 2026",
+  );
 });
 
 test("krátké datum v řádku importu", () => {

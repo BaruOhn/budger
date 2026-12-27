@@ -1,7 +1,7 @@
 import { ActionError } from "@/lib/action-result";
 import { todayDateOnly } from "@/lib/date-only";
 import { capitalizeFirstLetter } from "@/lib/formatters";
-import { formatMonthName } from "@/lib/month-format";
+import { formatMonthYear } from "@/lib/month-format";
 
 /*
  * Nabídka výběru měsíce má jen posledních 12 měsíců.
@@ -107,9 +107,7 @@ function formatMonthKey(value: Date): MonthKey {
 }
 
 function formatMonthLabel(value: Date): string {
-  return capitalizeFirstLetter(
-    formatMonthName(formatMonthKey(value), { month: "long", year: "numeric" }),
-  );
+  return capitalizeFirstLetter(formatMonthYear(formatMonthKey(value)));
 }
 
 /** Vrátí aktuální měsíc v časovém pásmu aplikace. */

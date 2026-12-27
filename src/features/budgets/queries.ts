@@ -6,7 +6,7 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { todayDateOnly, utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber, withNumberAmounts } from "@/lib/decimal";
-import { formatMonthName } from "@/lib/month-format";
+import { formatMonthYear } from "@/lib/month-format";
 import {
   monthKeyToUtcStart,
   shiftMonthKey,
@@ -168,10 +168,7 @@ export async function getBudgetsPageData({
     budgets,
     categories,
     carryOver: {
-      monthLabel: formatMonthName(previousMonthKey, {
-        month: "long",
-        year: "numeric",
-      }),
+      monthLabel: formatMonthYear(previousMonthKey),
       items: carryOverItems,
     },
   };
@@ -273,7 +270,7 @@ export const getBudgetDetailData = cache(
       name: budgetDb.name,
       pinned: budgetDb.pinned,
       monthKey,
-      monthLabel: formatMonthName(monthKey, { month: "long", year: "numeric" }),
+      monthLabel: formatMonthYear(monthKey),
       total,
       spent: calculateBudgetSpentAmount(budgetDb, trackedTransactions),
       categories,

@@ -5,7 +5,6 @@ import {
   addDays,
   addMonths,
   clampDate,
-  formatCalendarMonth,
   getCalendarWeeks,
   isWithinRange,
   weekdayIndex,
@@ -55,8 +54,4 @@ test("rozsah a přitažení data do rozsahu", () => {
   assert.equal(clampDate("2026-11-30", "2026-12-01"), "2026-12-01");
   assert.equal(clampDate("2027-01-01", undefined, "2026-12-31"), "2026-12-31");
   assert.equal(clampDate("2026-12-05", "2026-12-01"), "2026-12-05");
-});
-
-test("nadpis měsíce česky", () => {
-  assert.equal(formatCalendarMonth("2026-12-05"), "prosinec 2026");
 });

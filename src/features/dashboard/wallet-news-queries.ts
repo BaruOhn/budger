@@ -8,6 +8,7 @@ import {
   savingsMovementSubtitle,
 } from "@/features/savings/savings-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
+import { formatDayMonth } from "@/lib/date-label";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { editHref } from "@/lib/edit-link";
@@ -58,12 +59,6 @@ export interface WalletNewsMember {
 
 // Po delší nepřítomnosti by karta bez limitu byla obří.
 const MAX_CHANGES_PER_MEMBER = 10;
-
-const dayFormatter = new Intl.DateTimeFormat("cs-CZ", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
 
 const CHANGE_SELECT = {
   createdById: true,
@@ -176,6 +171,7 @@ export async function getWalletNews(
         const kind = parseTransactionKind(type);
         const isMovement = isSavingsMovementType(kind);
         const value = toNumber(amount);
+        const day = utcDateToDateOnly(date);
 
         return {
           ...change,
@@ -215,11 +211,11 @@ export async function getWalletNews(
                   ? "income"
                   : "expense",
             },
-            note: dayFormatter.format(date),
+            note: formatDayMonth(day),
 
             // Odkaz otevře transakci v jejím měsíci rovnou v okně úpravy.
             href: editHref(`${base}/transakce`, id, {
-              [HISTORY_MONTH_QUERY_PARAM]: utcDateToDateOnly(date).slice(0, 7),
+              [HISTORY_MONTH_QUERY_PARAM]: day.slice(0, 7),
             }),
           },
         };

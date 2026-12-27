@@ -3,7 +3,6 @@ import type { MonthKey } from "./month-period";
 /**
  * Vrátí český název měsíce v zadaném tvaru, např. „lis“ nebo
  * „listopad 2026“.
- *
  */
 export function formatMonthName(
   key: MonthKey,
@@ -15,6 +14,11 @@ export function formatMonthName(
   return new Intl.DateTimeFormat("cs-CZ", { ...options, timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, 1)))
     .replace(".", "");
+}
+
+/** Vrátí měsíc s rokem, např. „listopad 2026“. */
+export function formatMonthYear(key: MonthKey): string {
+  return formatMonthName(key, { month: "long", year: "numeric" });
 }
 
 /**

@@ -7,8 +7,6 @@ import {
   addDays,
   addMonths,
   clampDate,
-  formatCalendarDay,
-  formatCalendarMonth,
   getCalendarWeeks,
   isWithinRange,
   startOfMonth,
@@ -16,7 +14,9 @@ import {
   WEEKDAY_LABELS,
   WEEKDAY_NAMES,
 } from "@/lib/calendar";
+import { formatWeekdayDate } from "@/lib/date-label";
 import { isDateOnlyString, todayDateOnly } from "@/lib/date-only";
+import { formatMonthYear } from "@/lib/month-format";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -144,7 +144,7 @@ export default function Calendar({
             "text-foreground first-letter:uppercase",
           )}
         >
-          {formatCalendarMonth(month)}
+          {formatMonthYear(month.slice(0, 7))}
         </h3>
 
         <button
@@ -206,7 +206,7 @@ export default function Calendar({
                        */
                       aria-disabled={isDisabled || undefined}
                       aria-current={isToday ? "date" : undefined}
-                      aria-label={formatCalendarDay(day)}
+                      aria-label={formatWeekdayDate(day)}
                       onClick={() => {
                         if (!isDisabled) {
                           onSelect(day);

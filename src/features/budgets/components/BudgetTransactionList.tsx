@@ -9,7 +9,7 @@ import Switch from "@/components/ui/Switch";
 import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
-import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
+import { formatDayMonth } from "@/lib/date-label";
 import { formatSignedCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -23,15 +23,6 @@ interface BudgetTransactionListProps {
 
   // Transakce, které by rozpočet sledoval, ale uživatel je vyřadil.
   excludedTransactions: BudgetTransactionDetail[];
-}
-
-// Bez roku: všechny transakce jsou z měsíce rozpočtu, ten je v nadpisu.
-function formatTransactionDate(value: DateOnlyString): string {
-  return new Intl.DateTimeFormat("cs-CZ", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(dateOnlyToUtcDate(value));
 }
 
 const rowListClassName =
@@ -169,7 +160,7 @@ export default function BudgetTransactionList({
                 >
                   {transaction.categoryName}
                   {" · "}
-                  {formatTransactionDate(transaction.date)}
+                  {formatDayMonth(transaction.date)}
                 </p>
 
                 <div className="col-start-3 row-start-2 flex justify-self-end md:col-start-4 md:row-span-2 md:row-start-1">

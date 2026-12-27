@@ -20,7 +20,7 @@ import {
   type TrendMonthCount,
 } from "@/lib/charts/trend-period";
 import { capitalizeFirstLetter } from "@/lib/formatters";
-import { formatMonthName } from "@/lib/month-format";
+import { formatMonthName, formatMonthYear } from "@/lib/month-format";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
 
@@ -59,9 +59,7 @@ export default function IncomeExpenseTrendCard({
     (): IncomeExpensePoint[] =>
       visibleMonths.map((month) => ({
         label: formatMonthName(month.month, { month: "short" }),
-        tooltipTitle: capitalizeFirstLetter(
-          formatMonthName(month.month, { month: "long", year: "numeric" }),
-        ),
+        tooltipTitle: capitalizeFirstLetter(formatMonthYear(month.month)),
         income: month.income,
         expenses: month.expenses,
         balance: month.balance,

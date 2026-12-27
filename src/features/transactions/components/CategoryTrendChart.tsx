@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/use-month-navigation";
 import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { dimChartColor } from "@/lib/charts/chart-colors";
-import { formatMonthName } from "@/lib/month-format";
+import { formatMonthName, formatMonthYear } from "@/lib/month-format";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import {
   getEffectiveTrendMonthCount,
@@ -186,12 +186,7 @@ export default function CategoryTrendChart({
         options: moneyChartOptions<"bar">(theme, {
           stacked: true,
           tooltipTitle: (index) =>
-            capitalizeFirstLetter(
-              formatMonthName(months[index], {
-                month: "long",
-                year: "numeric",
-              }),
-            ),
+            capitalizeFirstLetter(formatMonthYear(months[index])),
           tooltip: {
             // U více kategorií jen ty, které v měsíci něco mají.
             filter: (item) => !isStacked || Number(item.raw) > 0,
