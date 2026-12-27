@@ -72,7 +72,6 @@ export const airbankParser: BankParser = {
           ) || undefined,
         variableSymbol: firstNonEmpty(row["Variabilní symbol"]) || undefined,
         currency: currency || undefined,
-        rawData: row,
       };
     });
   },

@@ -279,7 +279,6 @@ export async function createTransactionImport(
             note: row.note?.trim().slice(0, NOTE_MAX_LENGTH) || null,
             counterparty: row.counterparty,
             variableSymbol: row.variableSymbol,
-            bankRawData: row.rawData ?? {},
             ...suggestRowDefaults(row),
           })),
         },

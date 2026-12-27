@@ -384,7 +384,6 @@ model TransactionImportRow {
   note           String?  @db.Text
   counterparty   String?
   variableSymbol String?
-  bankRawData    Json?
 
   categoryId String?
   tagIds     String[] @default([])

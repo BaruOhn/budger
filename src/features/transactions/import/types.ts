@@ -1,5 +1,3 @@
-import type { Prisma } from "@prisma/client";
-
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { RecordAuthor } from "@/lib/record-author";
@@ -26,7 +24,6 @@ export interface ParsedImportTransaction {
   variableSymbol?: string;
   // Měna účtu podle výpisu; bez sloupce s měnou chybí a počítáme s CZK.
   currency?: string;
-  rawData?: Prisma.InputJsonObject;
 }
 
 export interface BankParser {

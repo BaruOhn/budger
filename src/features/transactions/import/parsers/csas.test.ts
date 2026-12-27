@@ -77,9 +77,6 @@ test("export z George: protistrana a poznámka z názvu protiúčtu", () => {
   assert.equal(row.note, "Jan Novák");
 
   assert.equal(row.amount, 89.9);
-
-  // Původní řádek ukládáme pro zobrazení podrobností v kontrole importu.
-  assert.equal(row.rawData?.["Měna"], "CZK");
 });
 
 test("export z George: tisíce oddělené nezlomitelnou mezerou a BOM na začátku", () => {
