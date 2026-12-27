@@ -1,7 +1,6 @@
 import { cache } from "react";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
-import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { todayDateOnly, utcDateToDateOnly } from "@/lib/date-only";
@@ -22,6 +21,7 @@ import {
   budgetTrackedExpensesWhere,
   calculateBudgetSpentAmount,
   filterBudgetTransactions,
+  sumSpentByCategory,
 } from "./budget-spending";
 import type {
   BudgetCategoryDetail,
@@ -227,15 +227,7 @@ export const getBudgetDetailData = cache(
       trackedTransactions,
     );
     const includedIds = new Set(includedTransactions.map(({ id }) => id));
-    const spentByCategory = new Map<string, number>();
-
-    for (const transaction of includedTransactions) {
-      spentByCategory.set(
-        transaction.categoryId,
-        (spentByCategory.get(transaction.categoryId) ?? 0) +
-          Math.abs(transaction.amount),
-      );
-    }
+    const spentByCategory = sumSpentByCategory(includedTransactions);
 
     const categories: BudgetCategoryDetail[] = sortByCzechName(
       budgetDb.categoryLimits,
@@ -243,7 +235,7 @@ export const getBudgetDetailData = cache(
     ).map((limit) => ({
       id: limit.id,
       name: limit.category.name,
-      spent: roundMoneyAmount(spentByCategory.get(limit.categoryId) ?? 0),
+      spent: spentByCategory.get(limit.categoryId) ?? 0,
       total: toNumber(limit.amount),
       icon: parseCategoryIconId(limit.category.icon, "expense"),
       color: limit.category.color,

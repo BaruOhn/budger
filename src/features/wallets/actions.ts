@@ -3,13 +3,13 @@
 import { ActionError, runAction } from "@/lib/action-result";
 import { isSignedMoneyAmount } from "@/lib/amount";
 import { requireUserId } from "@/lib/auth-utils";
-import { toNumber } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 import { revalidateApp } from "@/lib/revalidate";
+import { sumByType } from "@/lib/transaction-totals-query";
 
 import { DEFAULT_CATEGORIES } from "../categories/default-categories";
 import { DEFAULT_TAGS } from "../tags/default-tags";
-import { openingBalanceForBankBalance, sumWalletBalances } from "./balance";
+import { openingBalanceForBankBalance, sumWalletBalance } from "./balance";
 import { deleteWalletBlockingData } from "./delete-wallet-data";
 import {
   ownedBy,
@@ -169,24 +169,9 @@ export async function setOpeningBalanceFromBankBalance(
     const id = parseWalletId(walletId);
     await requireWalletOwner(id);
 
-    const totals = await prisma.transaction.groupBy({
-      by: ["type"],
-      where: { walletId: id },
-      _sum: { amount: true },
-    });
-
-    const transactionsBalance =
-      sumWalletBalances(
-        totals.map((row) => ({
-          walletId: id,
-          type: row.type,
-          amount: toNumber(row._sum.amount),
-        })),
-      ).get(id) ?? 0;
-
     const openingBalance = openingBalanceForBankBalance(
       bankBalance,
-      transactionsBalance,
+      sumWalletBalance(await sumByType({ walletId: id })),
     );
 
     // Výsledek se musí vejít do sloupce `Decimal(12,2)`.

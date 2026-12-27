@@ -5,6 +5,7 @@ import { loadSavingsGoals } from "@/features/savings/queries";
 import { roundMoneyAmount } from "@/lib/amount";
 import { toNumber } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
+import { sumByType } from "@/lib/transaction-totals-query";
 
 import { buildDailyTips, type DailyTips } from "./daily-tip";
 import {
@@ -111,11 +112,7 @@ async function getWalletTipFacts(
       select: { date: true },
     }),
 
-    prisma.transaction.groupBy({
-      by: ["type"],
-      where: { walletId, type: { in: ["deposit", "withdrawal"] } },
-      _sum: { amount: true },
-    }),
+    sumByType({ walletId, type: { in: ["deposit", "withdrawal"] } }),
 
     prisma.transaction.findFirst({
       where: {
@@ -155,12 +152,7 @@ async function getWalletTipFacts(
       ranges,
     }),
 
-    savingsTotal: netSavedAmount(
-      savingsTotals.map((row) => ({
-        type: row.type,
-        amount: toNumber(row._sum.amount),
-      })),
-    ),
+    savingsTotal: netSavedAmount(savingsTotals),
 
     previousBudget:
       budgetPreviousMonth && previousBudgetSpent !== null

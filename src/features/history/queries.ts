@@ -10,6 +10,7 @@ import {
 import type { MonthTotals } from "@/lib/month-totals";
 import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
+import { sumByCategory } from "@/lib/transaction-totals-query";
 
 import {
   yearMonthKeys,
@@ -140,31 +141,19 @@ export async function getYearTotals(walletId: string): Promise<YearTotals[]> {
 }
 
 // Vrátí výdaje podle kategorie za prvních `monthCount` měsíců roku.
-async function getCategoryExpenses(
+function getCategoryExpenses(
   walletId: string,
   year: number,
   monthCount: number,
 ): Promise<Map<string, number>> {
-  const groups = await prisma.transaction.groupBy({
-    by: ["categoryId"],
-    where: {
-      walletId,
-      type: "expense",
-      date: {
-        gte: new Date(Date.UTC(year, 0, 1)),
-        lt: new Date(Date.UTC(year, monthCount, 1)),
-      },
+  return sumByCategory({
+    walletId,
+    type: "expense",
+    date: {
+      gte: new Date(Date.UTC(year, 0, 1)),
+      lt: new Date(Date.UTC(year, monthCount, 1)),
     },
-    _sum: { amount: true },
   });
-
-  return new Map(
-    groups.flatMap((group) =>
-      group.categoryId
-        ? [[group.categoryId, toNumber(group._sum.amount)] as const]
-        : [],
-    ),
-  );
 }
 
 /*

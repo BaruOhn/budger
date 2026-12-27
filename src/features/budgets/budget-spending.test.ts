@@ -6,6 +6,7 @@ import {
   budgetTrackedExpensesWhere,
   budgetTracksCategory,
   calculateBudgetSpentAmount,
+  sumSpentByCategory,
 } from "./budget-spending";
 
 const budget = {
@@ -73,6 +74,22 @@ test("součet čerpání je přesný na haléře", () => {
   ]);
 
   assert.equal(spent, 0.3);
+});
+
+test("útrata po kategoriích je přesná na haléře", () => {
+  const spent = sumSpentByCategory([
+    { amount: 0.1, categoryId: "food" },
+    { amount: 0.2, categoryId: "food" },
+    { amount: 200, categoryId: "transport" },
+  ]);
+
+  assert.deepEqual(
+    [...spent],
+    [
+      ["food", 0.3],
+      ["transport", 200],
+    ],
+  );
 });
 
 const scope = {

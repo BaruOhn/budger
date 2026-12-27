@@ -77,6 +77,27 @@ export function calculateBudgetSpentAmount(
   return roundMoneyAmount(spent);
 }
 
+/**
+ * Sečte útratu podle ID kategorie. Transakce musí být už vybrané přes
+ * `filterBudgetTransactions`; kategorie bez útraty ve výsledku chybí.
+ */
+export function sumSpentByCategory(
+  transactions: readonly { amount: number; categoryId: string }[],
+): Map<string, number> {
+  const spentByCategory = new Map<string, number>();
+
+  for (const { amount, categoryId } of transactions) {
+    spentByCategory.set(
+      categoryId,
+      roundMoneyAmount(
+        (spentByCategory.get(categoryId) ?? 0) + Math.abs(amount),
+      ),
+    );
+  }
+
+  return spentByCategory;
+}
+
 interface BudgetScope {
   id: string;
   walletId: string;

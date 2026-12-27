@@ -5,7 +5,7 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { parseGoalIconId } from "@/features/savings/savings-display";
 import { getDailyTips } from "@/features/tips/queries";
-import { sumWalletBalances } from "@/features/wallets/balance";
+import { sumWalletBalance } from "@/features/wallets/balance";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
@@ -20,6 +20,8 @@ import { toNumber } from "@/lib/decimal";
 import { getTrailingMonthKeys, type HistoryPeriod } from "@/lib/month-period";
 import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
+import { amountOfType } from "@/lib/transaction-totals";
+import { sumByCategory, sumByType } from "@/lib/transaction-totals-query";
 import { parseTransactionType } from "@/lib/transaction-type";
 
 import { getVisibleDashboardCards } from "./dashboard-cards";
@@ -38,8 +40,6 @@ interface MonthWhere {
   walletId: string;
   date: { gte: Date; lt: Date };
 }
-
-type TypeTotalRow = { type: string; _sum: { amount: Prisma.Decimal | null } };
 
 const BUDGET_INCLUDE = {
   categoryLimits: {
@@ -99,26 +99,18 @@ export async function getDashboardData({
     dailyTips,
     firstStepsState,
   ] = await Promise.all([
-    showSummary
-      ? prisma.transaction.groupBy({
-          by: ["type"],
-          where: monthWhere,
-          _sum: { amount: true },
-        })
-      : [],
+    showSummary ? sumByType(monthWhere) : [],
 
     /*
      * Zůstatek u aktuálního měsíce počítáme za celou dobu. Minulý měsíc
      * ukazujeme v tehdejším kontextu, tedy ke konci toho měsíce.
      */
     showSummary
-      ? prisma.transaction.groupBy({
-          by: ["type"],
-          where: period.isCurrentMonth
+      ? sumByType(
+          period.isCurrentMonth
             ? { walletId }
             : { walletId, date: { lt: period.endExclusive } },
-          _sum: { amount: true },
-        })
+        )
       : [],
 
     // Připnutý rozpočet měsíce, jinak ten nejdřív založený.
@@ -180,33 +172,15 @@ export async function getDashboardData({
     visibleCards.includes("first-steps") ? getFirstStepsState(walletId) : null,
   ]);
 
-  const toTotals = (rows: TypeTotalRow[]) =>
-    rows.map((row) => ({
-      walletId,
-      type: row.type,
-      amount: toNumber(row._sum.amount),
-    }));
-  const monthByType = new Map(
-    toTotals(monthTotals).map((total) => [total.type, total.amount]),
-  );
-  const walletByType = new Map(
-    toTotals(walletTotals).map((total) => [total.type, total.amount]),
-  );
-  const totalIncome = monthByType.get("income") ?? 0;
-  const totalExpenses = monthByType.get("expense") ?? 0;
+  const totalIncome = amountOfType(monthTotals, "income");
+  const totalExpenses = amountOfType(monthTotals, "expense");
   const openingBalance = toNumber(wallet.openingBalance);
 
   const [budget, goalTotals] = await Promise.all([
     activeBudget ? getDashboardBudget(activeBudget) : null,
 
     // Naspořeno jsou vklady minus výběry cíle.
-    latestGoal
-      ? prisma.transaction.groupBy({
-          by: ["type"],
-          where: { savingsGoalId: latestGoal.id },
-          _sum: { amount: true },
-        })
-      : [],
+    latestGoal ? sumByType({ savingsGoalId: latestGoal.id }) : [],
   ]);
 
   return {
@@ -219,22 +193,18 @@ export async function getDashboardData({
           income: roundMoneyAmount(totalIncome),
           expenses: roundMoneyAmount(totalExpenses),
           balance: roundMoneyAmount(totalIncome - totalExpenses),
-          walletBalance:
-            sumWalletBalances(
-              toTotals(walletTotals),
-              new Map([[walletId, openingBalance]]),
-            ).get(walletId) ?? 0,
+          walletBalance: sumWalletBalance(walletTotals, openingBalance),
           walletTotals: {
             openingBalance,
-            income: walletByType.get("income") ?? 0,
-            expenses: walletByType.get("expense") ?? 0,
+            income: amountOfType(walletTotals, "income"),
+            expenses: amountOfType(walletTotals, "expense"),
           },
 
           /*
            * Spoření počítáme ze stejných součtů jako zůstatek. Smazané cíle
            * se při smazání vyberou do nuly, takže nic nepřidají.
            */
-          savingsTotal: netSavedAmount(toTotals(walletTotals)),
+          savingsTotal: netSavedAmount(walletTotals),
           balanceAsOf: period.isCurrentMonth
             ? null
             : formatDateOnlyShort(
@@ -251,7 +221,7 @@ export async function getDashboardData({
           name: latestGoal.name,
           icon: parseGoalIconId(latestGoal.icon),
           color: latestGoal.color,
-          savedAmount: netSavedAmount(toTotals(goalTotals)),
+          savedAmount: netSavedAmount(goalTotals),
           targetAmount: toNumber(latestGoal.targetAmount),
         }
       : null,
@@ -281,19 +251,9 @@ export async function getDashboardData({
 async function getDashboardBudget(
   budget: Prisma.BudgetGetPayload<{ include: typeof BUDGET_INCLUDE }>,
 ): Promise<DashboardBudget> {
-  const spentRows = await prisma.transaction.groupBy({
-    by: ["categoryId"],
-    where: budgetCountedExpensesWhere(budget),
-    _sum: { amount: true },
-  });
-  const spentByCategory = new Map<string, number>();
-
-  for (const row of spentRows) {
-    if (row.categoryId !== null) {
-      spentByCategory.set(row.categoryId, toNumber(row._sum.amount));
-    }
-  }
-
+  const spentByCategory = await sumByCategory(
+    budgetCountedExpensesWhere(budget),
+  );
   const spentAmount = [...spentByCategory.values()].reduce(
     (sum, amount) => sum + amount,
     0,
@@ -409,25 +369,17 @@ async function getFirstStepsState(walletId: string): Promise<FirstStepsState> {
 async function getExpenseCategoryShares(
   monthWhere: MonthWhere,
 ): Promise<ExpenseCategoryShare[]> {
-  const totals = await prisma.transaction.groupBy({
-    by: ["categoryId"],
-    where: { ...monthWhere, type: "expense" },
-    _sum: { amount: true },
-  });
-  const categoryTotals = totals.flatMap((total) =>
-    total.categoryId
-      ? [{ categoryId: total.categoryId, amount: toNumber(total._sum.amount) }]
-      : [],
-  );
+  const totals = await sumByCategory({ ...monthWhere, type: "expense" });
   const categories =
-    categoryTotals.length > 0
+    totals.size > 0
       ? await prisma.category.findMany({
-          where: {
-            id: { in: categoryTotals.map((total) => total.categoryId) },
-          },
+          where: { id: { in: [...totals.keys()] } },
           select: { id: true, name: true, color: true, icon: true },
         })
       : [];
 
-  return buildExpenseCategoryShares(categoryTotals, categories);
+  return buildExpenseCategoryShares(
+    Array.from(totals, ([categoryId, amount]) => ({ categoryId, amount })),
+    categories,
+  );
 }

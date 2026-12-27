@@ -1,36 +1,47 @@
 import { roundMoneyAmount } from "@/lib/amount";
+import type { TypeTotal } from "@/lib/transaction-totals";
 import { addsToWallet, parseTransactionKind } from "@/lib/transaction-type";
 
-export interface WalletTypeTotal {
+interface WalletTypeTotal extends TypeTotal {
   walletId: string;
-  // `income`, `expense`, `deposit` nebo `withdrawal`.
-  type: string;
-  amount: number;
 }
 
 /**
- * Spočítá ze součtů podle typu volné peníze každé peněženky: příjmy
- * a výběry ze spoření minus výdaje a vklady do spoření.
+ * Spočítá ze součtů podle typu volné peníze peněženky: počáteční zůstatek,
+ * příjmy a výběry ze spoření minus výdaje a vklady do spoření.
  *
  * Vklady odečítáme, protože odložené peníze uživatel nechce utrácet.
+ */
+export function sumWalletBalance(
+  totals: readonly TypeTotal[],
+  openingBalance = 0,
+): number {
+  return totals.reduce(
+    (balance, { type, amount }) =>
+      roundMoneyAmount(
+        balance + (addsToWallet(parseTransactionKind(type)) ? amount : -amount),
+      ),
+    openingBalance,
+  );
+}
+
+/**
+ * Spočítá volné peníze více peněženek najednou, každé stejně jako
+ * `sumWalletBalance`.
  *
  * @returns mapu podle ID peněženky; peněženka bez transakcí i bez
  *   počátečního zůstatku v ní chybí.
  */
 export function sumWalletBalances(
-  totals: WalletTypeTotal[],
+  totals: readonly WalletTypeTotal[],
   openingBalances: ReadonlyMap<string, number> = new Map(),
 ): Map<string, number> {
   const balances = new Map<string, number>(openingBalances);
 
-  for (const { walletId, type, amount } of totals) {
-    const signedAmount = addsToWallet(parseTransactionKind(type))
-      ? amount
-      : -amount;
-
+  for (const total of totals) {
     balances.set(
-      walletId,
-      roundMoneyAmount((balances.get(walletId) ?? 0) + signedAmount),
+      total.walletId,
+      sumWalletBalance([total], balances.get(total.walletId)),
     );
   }
 
