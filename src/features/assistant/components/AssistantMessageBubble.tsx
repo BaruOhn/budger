@@ -32,6 +32,8 @@ export default function AssistantMessageBubble({
   if (message.role === "user") {
     return (
       <div
+        // Vlastní otázku uživatel zná, čtečka ohlásí jen odpověď.
+        aria-live="off"
         className={cn(
           TEXT.text,
           "ml-auto max-w-[85%] rounded-surface rounded-br-small px-5 py-4",

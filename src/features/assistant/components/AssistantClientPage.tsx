@@ -67,6 +67,15 @@ export default function AssistantClientPage({
   const [activeConversationId, setActiveConversationId] = useState(
     initialConversation?.id ?? null,
   );
+
+  /*
+   * Konverzace otevřená z historie, první zpráva nové konverzace ji nemění.
+   * Slouží jako klíč oblasti zpráv: jiná konverzace oblast založí znovu,
+   * a čtečka tak nepřečte celou její historii.
+   */
+  const [openedConversationId, setOpenedConversationId] = useState(
+    initialConversation?.id ?? null,
+  );
   const [messages, setMessages] = useState<AssistantChatMessage[]>(
     initialConversation?.messages ?? [],
   );
@@ -121,6 +130,7 @@ export default function AssistantClientPage({
     conversation: AssistantConversationDetail | null,
   ) => {
     setActiveConversationId(conversation?.id ?? null);
+    setOpenedConversationId(conversation?.id ?? null);
     setMessages(conversation?.messages ?? []);
     setInputValue("");
     syncConversationUrl(conversation?.id ?? null);
@@ -451,12 +461,20 @@ export default function AssistantClientPage({
 
           {hasMessages && (
             <div className="flex flex-col gap-4">
-              {messages.map((message, index) => (
-                <AssistantMessageBubble
-                  key={message.id ?? `${message.role}-${index}`}
-                  message={message}
-                />
-              ))}
+              {/* Novou odpověď v oblasti `log` čtečka sama přečte. */}
+              <div
+                key={openedConversationId}
+                role="log"
+                aria-label="Konverzace"
+                className="flex flex-col gap-4"
+              >
+                {messages.map((message, index) => (
+                  <AssistantMessageBubble
+                    key={message.id ?? `${message.role}-${index}`}
+                    message={message}
+                  />
+                ))}
+              </div>
 
               {send.isPending && <AssistantThinkingIndicator />}
             </div>
