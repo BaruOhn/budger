@@ -34,7 +34,7 @@ import {
   parseAmountInput,
   positiveAmountError,
 } from "@/lib/amount";
-import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
+import { isDateOnlyString, todayDateOnly } from "@/lib/date-only";
 import {
   getTransactionDateBounds,
   isTransactionDateInRange,
@@ -98,7 +98,7 @@ export default function AddTransactionModal({
   );
   const [note, setNote] = useState(() => transactionToEdit?.note ?? "");
   const [transactionDate, setTransactionDate] = useState<string>(
-    () => transactionToEdit?.date ?? localDateToDateOnly(new Date()),
+    () => transactionToEdit?.date ?? todayDateOnly(),
   );
   const dateBounds = useMemo(() => getTransactionDateBounds(), []);
   const [selectedTags, setSelectedTags] = useState<string[]>(() => [

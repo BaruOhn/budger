@@ -2,11 +2,7 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
-import {
-  APP_TIME_ZONE,
-  dateToDateOnlyInTimeZone,
-  utcDateToDateOnly,
-} from "@/lib/date-only";
+import { todayDateOnly, utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber, withNumberAmounts } from "@/lib/decimal";
 import { formatMonthName } from "@/lib/month-format";
 import {
@@ -55,10 +51,6 @@ async function getBudgetCategoryOptions(
       archived: category.archivedAt !== null,
     }),
   );
-}
-
-function getToday() {
-  return dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
 }
 
 /**
@@ -128,7 +120,7 @@ export async function getBudgetsPageData({
 
   // Výdaje mají vždy kategorii, filtr to jen potvrdí TypeScriptu.
   const expenses = withNumberAmounts(transactionsDb.filter(hasCategory));
-  const today = getToday();
+  const today = todayDateOnly();
 
   const budgets: BudgetItem[] = budgetsDb.map((budget) => {
     const totalAmount = toNumber(budget.totalAmount);
@@ -284,7 +276,12 @@ export async function getBudgetDetailData(
     excludedTransactions: trackedTransactions
       .filter((transaction) => !includedIds.has(transaction.id))
       .map(toTransactionDetail),
-    pace: buildBudgetPace({ monthKey, total, transactions, today: getToday() }),
+    pace: buildBudgetPace({
+      monthKey,
+      total,
+      transactions,
+      today: todayDateOnly(),
+    }),
     editData: {
       id: budgetDb.id,
       name: budgetDb.name,

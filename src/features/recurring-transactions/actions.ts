@@ -10,11 +10,7 @@ import { requireUsableCategories } from "@/features/categories/usable-categories
 import { requireUsableTags } from "@/features/tags/usable-tags";
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import {
-  APP_TIME_ZONE,
-  dateOnlyToUtcDate,
-  dateToDateOnlyInTimeZone,
-} from "@/lib/date-only";
+import { dateOnlyToUtcDate, todayDateOnly } from "@/lib/date-only";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lastEditedBy } from "@/lib/record-author";
@@ -66,10 +62,6 @@ function assertEndDateNotBefore(endsAt: Date | null, minimumDate: Date): void {
   }
 }
 
-function getToday(): Date {
-  return dateOnlyToUtcDate(dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE));
-}
-
 /**
  * Vrátí harmonogram nového plánu.
  *
@@ -84,7 +76,9 @@ function resolveNewSchedule(
   validated: ParsedRecurringSchedule,
   kind: RecurringPlanKind,
 ) {
-  if (validated.nextDate.getTime() < getToday().getTime()) {
+  if (
+    validated.nextDate.getTime() < dateOnlyToUtcDate(todayDateOnly()).getTime()
+  ) {
     throw new ActionError(PLAN_MESSAGES[kind].firstInPast);
   }
 
@@ -166,7 +160,10 @@ async function resolveScheduleUpdate(
     validated.endsAt === undefined ? existing.endsAt : validated.endsAt;
 
   if (scheduleChanged) {
-    if (validated.nextDate.getTime() < getToday().getTime()) {
+    if (
+      validated.nextDate.getTime() <
+      dateOnlyToUtcDate(todayDateOnly()).getTime()
+    ) {
       throw new ActionError("Datum nemůže být v minulosti.");
     }
 
@@ -421,7 +418,7 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
 export async function resumeRecurringTransaction(walletId: string, id: string) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
-    const today = getToday();
+    const today = dateOnlyToUtcDate(todayDateOnly());
 
     await runTransactionWithRetry(async (tx) => {
       // Opakované obnovení, např. dvojklikem, počká a uvidí už aktivní plán.

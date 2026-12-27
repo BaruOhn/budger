@@ -4,7 +4,7 @@ import { useId } from "react";
 import { CalendarDays, ChevronRight } from "lucide-react";
 
 import { formatDateOnlyLabel } from "@/lib/date-label";
-import { localDateToDateOnly } from "@/lib/date-only";
+import { todayDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -29,7 +29,7 @@ export default function HeaderDatePicker({
   error?: string;
 }) {
   const errorId = useId();
-  const text = formatDateOnlyLabel(value, localDateToDateOnly(new Date()));
+  const text = formatDateOnlyLabel(value, todayDateOnly());
 
   return (
     <div className="flex flex-col items-center">

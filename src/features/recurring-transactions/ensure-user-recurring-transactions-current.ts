@@ -3,11 +3,7 @@ import {
   RecurringTransactionStatus,
 } from "@prisma/client";
 
-import {
-  APP_TIME_ZONE,
-  dateOnlyToUtcDate,
-  dateToDateOnlyInTimeZone,
-} from "@/lib/date-only";
+import { dateOnlyToUtcDate, todayDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
 
@@ -117,9 +113,7 @@ async function generateDueOccurrences(plan: DuePlan, today: Date) {
 export async function ensureUserRecurringTransactionsCurrent(
   userId: string,
 ): Promise<void> {
-  const today = dateOnlyToUtcDate(
-    dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE),
-  );
+  const today = dateOnlyToUtcDate(todayDateOnly());
 
   /*
    * Pozastavenému plánu s uplynulým datem ukončení nezbývá žádný termín

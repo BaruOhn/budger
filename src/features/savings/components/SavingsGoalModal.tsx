@@ -29,13 +29,12 @@ import {
   positiveAmountError,
 } from "@/lib/amount";
 import { formatDateOnlyLabel } from "@/lib/date-label";
-import { isDateOnlyString } from "@/lib/date-only";
+import { isDateOnlyString, todayDateOnly } from "@/lib/date-only";
 import { getDefaultColor } from "@/lib/default-colors";
 import { recordNameError } from "@/lib/record-name";
 import { getTransactionDateBounds } from "@/lib/transaction-date";
 
 import { createSavingsGoal, updateSavingsGoal } from "../actions";
-import { getDefaultContributionDate } from "../contribution-date";
 import type { SavingsGoal } from "../types";
 
 interface SavingsGoalModalProps {
@@ -103,7 +102,7 @@ function SavingsGoalForm({
       : "",
   );
   const [initialDepositDate, setInitialDepositDate] = useState(() =>
-    getDefaultContributionDate(),
+    todayDateOnly(),
   );
   const { run, isPending, error, setError } = useServerAction();
   const dateBounds = useMemo(() => getTransactionDateBounds(), []);
@@ -297,10 +296,7 @@ function SavingsGoalForm({
                     onOpen={() => subView.open("depositDate")}
                     leading={<CalendarDays size={22} aria-hidden="true" />}
                   >
-                    {formatDateOnlyLabel(
-                      initialDepositDate,
-                      getDefaultContributionDate(),
-                    )}
+                    {formatDateOnlyLabel(initialDepositDate, todayDateOnly())}
                   </PickerTile>
                 </Field>
               )}

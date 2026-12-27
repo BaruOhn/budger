@@ -10,12 +10,7 @@ import { requireUsableTags } from "@/features/tags/usable-tags";
 import { ActionError, runAction } from "@/lib/action-result";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import {
-  APP_TIME_ZONE,
-  DAY_MS,
-  dateOnlyToUtcDate,
-  dateToDateOnlyInTimeZone,
-} from "@/lib/date-only";
+import { dateOnlyToUtcDate, DAY_MS, todayDateOnly } from "@/lib/date-only";
 import { prisma } from "@/lib/prisma";
 import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { revalidateWallet } from "@/lib/revalidate";
@@ -313,7 +308,7 @@ export async function confirmTransactionImport(
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
     const validatedRows = validateConfirmTransactionImportRows(rows);
-    const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
+    const today = todayDateOnly();
 
     await runTransactionWithRetry(
       async (tx) => {

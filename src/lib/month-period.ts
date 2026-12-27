@@ -1,5 +1,5 @@
 import { ActionError } from "@/lib/action-result";
-import { APP_TIME_ZONE } from "@/lib/date-only";
+import { todayDateOnly } from "@/lib/date-only";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
 
@@ -118,24 +118,9 @@ export function getCurrentMonthKey(now = new Date()): MonthKey {
 }
 
 function getCurrentMonthStart(now: Date): Date {
-  if (Number.isNaN(now.getTime())) {
-    throw new Error("Nelze určit období z neplatného data.");
-  }
+  const [year, month] = todayDateOnly(now).split("-").map(Number);
 
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    timeZone: APP_TIME_ZONE,
-  }).formatToParts(now);
-
-  const year = parts.find((part) => part.type === "year");
-  const month = parts.find((part) => part.type === "month");
-
-  if (!year || !month) {
-    throw new Error("Nepodařilo se určit aktuální kalendářní měsíc.");
-  }
-
-  return createUtcMonthStart(Number(year.value), Number(month.value));
+  return createUtcMonthStart(year, month);
 }
 
 function parseMonthKey(value: string): Date | null {

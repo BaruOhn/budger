@@ -1,11 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { ActionError } from "@/lib/action-result";
-import {
-  APP_TIME_ZONE,
-  dateOnlyToUtcDate,
-  dateToDateOnlyInTimeZone,
-} from "@/lib/date-only";
+import { dateOnlyToUtcDate, todayDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { formatCurrency } from "@/lib/formatters";
 
@@ -62,9 +58,7 @@ export async function withdrawAndDeleteSavingsGoal(
         );
       }
 
-      const today = dateOnlyToUtcDate(
-        dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE),
-      );
+      const today = dateOnlyToUtcDate(todayDateOnly());
       // Výběr dáme na dnešek, nebo na pozdější datum vkladu zapsaného dopředu, jinak by byl cíl do té doby v minusu.
       const date = movements.reduce(
         (latest, movement) => (movement.date > latest ? movement.date : latest),

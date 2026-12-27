@@ -16,7 +16,7 @@ import {
   WEEKDAY_LABELS,
   WEEKDAY_NAMES,
 } from "@/lib/calendar";
-import { isDateOnlyString, localDateToDateOnly } from "@/lib/date-only";
+import { isDateOnlyString, todayDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -63,7 +63,7 @@ export default function Calendar({
   onSelect,
   min,
   max,
-  today = localDateToDateOnly(new Date()),
+  today = todayDateOnly(),
   compact = false,
   onClear,
   clearLabel = "Zrušit datum",

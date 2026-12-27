@@ -12,11 +12,7 @@ import { loadSavingsGoals } from "@/features/savings/queries";
 import { sumWalletBalances } from "@/features/wallets/balance";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import {
-  APP_TIME_ZONE,
-  dateToDateOnlyInTimeZone,
-  utcDateToDateOnly,
-} from "@/lib/date-only";
+import { todayDateOnly, utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber, withNumberAmounts } from "@/lib/decimal";
 import {
   getTrailingMonthKeys,
@@ -200,7 +196,7 @@ export async function getAssistantWalletContext(
 ): Promise<AssistantWalletContext> {
   const { wallet } = await requireWalletAccess(walletId);
   const month = resolveHistoryPeriod(undefined);
-  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
+  const today = todayDateOnly();
   const year = month.start.getUTCFullYear();
   const monthDate: DateRange = { gte: month.start, lt: month.endExclusive };
   const previousMonthDate: DateRange = {

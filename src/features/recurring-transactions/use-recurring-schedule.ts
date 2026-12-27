@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { APP_TIME_ZONE, dateToDateOnlyInTimeZone } from "@/lib/date-only";
+import { todayDateOnly } from "@/lib/date-only";
 
 import {
   getMinimumEndDate,
@@ -15,7 +15,7 @@ import type { RecurrenceFrequency, RecurringPlan } from "./types";
  * začíná dnes s měsíčním opakováním, nejčastějším u trvalých příkazů.
  */
 export function useRecurringSchedule(saved: RecurringPlan | null) {
-  const today = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
+  const today = todayDateOnly();
   const [frequency, setFrequency] = useState<RecurrenceFrequency>(
     saved?.frequency ?? "monthly",
   );

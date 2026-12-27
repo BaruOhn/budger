@@ -1,3 +1,5 @@
+import { ActionError } from "@/lib/action-result";
+
 /*
  * Data bez času (např. datum transakce) předáváme jako text YYYY-MM-DD
  * a v databázi ukládáme jako půlnoc UTC. Kdybychom počítali v místním
@@ -93,17 +95,6 @@ export function utcDateToDateOnly(value: Date): DateOnlyString {
   });
 }
 
-/** Vrátí den v místním časovém pásmu (v prohlížeči pásmo uživatele). */
-export function localDateToDateOnly(value: Date): DateOnlyString {
-  assertValidDate(value);
-
-  return formatDateOnlyParts({
-    year: value.getFullYear(),
-    month: value.getMonth() + 1,
-    day: value.getDate(),
-  });
-}
-
 /** Vrátí den, na který okamžik připadá v daném časovém pásmu. */
 export function dateToDateOnlyInTimeZone(
   value: Date,
@@ -131,4 +122,27 @@ export function dateToDateOnlyInTimeZone(
   }
 
   return result;
+}
+
+/**
+ * Vrátí dnešek v časovém pásmu aplikace. Server i prohlížeč tak mají
+ * stejný dnešek, i když kontejner běží v UTC a uživatel třeba v cizině.
+ */
+export function todayDateOnly(now = new Date()): DateOnlyString {
+  return dateToDateOnlyInTimeZone(now, APP_TIME_ZONE);
+}
+
+/**
+ * Ověří datum z formuláře a převede ho na půlnoc UTC. Server action jde
+ * zavolat s libovolnými daty, proto ověří i to, že jde o text.
+ *
+ * @throws {ActionError} s předanou hláškou, když hodnota není platné
+ *   kalendářní datum YYYY-MM-DD.
+ */
+export function parseDateOnlyInput(value: unknown, message: string): Date {
+  if (typeof value !== "string" || !isDateOnlyString(value)) {
+    throw new ActionError(message);
+  }
+
+  return dateOnlyToUtcDate(value);
 }

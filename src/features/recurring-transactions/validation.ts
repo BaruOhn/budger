@@ -1,6 +1,6 @@
 import { ActionError } from "@/lib/action-result";
 import { isMoneyAmount } from "@/lib/amount";
-import { dateOnlyToUtcDate, isDateOnlyString } from "@/lib/date-only";
+import { parseDateOnlyInput } from "@/lib/date-only";
 import { parseIdList, parseRequiredId } from "@/lib/id-input";
 import { parseRecordName } from "@/lib/record-name";
 import { parseTransactionType } from "@/lib/transaction-type";
@@ -33,14 +33,6 @@ export interface ParsedRecurringDepositInput extends ParsedRecurringSchedule {
  * neomezujeme. Že první termín není v minulosti, ověří akce podle
  * dneška a podle toho, zda jde o nový plán.
  */
-function parseScheduleDate(value: unknown, message: string): Date {
-  if (typeof value !== "string" || !isDateOnlyString(value)) {
-    throw new ActionError(message);
-  }
-
-  return dateOnlyToUtcDate(value);
-}
-
 function parseSchedule(data: Record<string, unknown>): ParsedRecurringSchedule {
   if (!isMoneyAmount(data.amount)) {
     throw new ActionError(
@@ -51,11 +43,11 @@ function parseSchedule(data: Record<string, unknown>): ParsedRecurringSchedule {
   return {
     amount: data.amount,
     frequency: parseRecurrenceFrequency(data.frequency),
-    nextDate: parseScheduleDate(data.nextDate, "Vyber platné datum."),
+    nextDate: parseDateOnlyInput(data.nextDate, "Vyber platné datum."),
     endsAt:
       data.endsAt === undefined || data.endsAt === null
         ? data.endsAt
-        : parseScheduleDate(data.endsAt, "Vyber platné datum ukončení."),
+        : parseDateOnlyInput(data.endsAt, "Vyber platné datum ukončení."),
   };
 }
 

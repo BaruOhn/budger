@@ -11,10 +11,9 @@ import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
 import { formatDateOnlyShort } from "@/lib/date-label";
 import {
-  APP_TIME_ZONE,
-  DAY_MS,
   dateOnlyToUtcDate,
-  dateToDateOnlyInTimeZone,
+  DAY_MS,
+  todayDateOnly,
   utcDateToDateOnly,
 } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
@@ -83,7 +82,7 @@ export async function getDashboardData({
   const visibleCards = getVisibleDashboardCards(member.hiddenDashboardCards);
   const showSummary = visibleCards.includes("month-summary");
   const showUpcoming = visibleCards.includes("upcoming-payments");
-  const todayDateOnly = dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE);
+  const today = todayDateOnly();
   const monthWhere: MonthWhere = {
     walletId,
     date: { gte: period.start, lt: period.endExclusive },
@@ -158,7 +157,7 @@ export async function getDashboardData({
       ? getMonthTotals(
           walletId,
           getTrailingMonthKeys(
-            getTrendEndMonth(period.key, todayDateOnly.slice(0, 7)),
+            getTrendEndMonth(period.key, today.slice(0, 7)),
             TREND_MAX_MONTHS,
           ),
         )
@@ -176,9 +175,7 @@ export async function getDashboardData({
         })
       : [],
 
-    visibleCards.includes("tip")
-      ? getDailyTips(walletId, todayDateOnly, userId)
-      : null,
+    visibleCards.includes("tip") ? getDailyTips(walletId, today, userId) : null,
 
     visibleCards.includes("first-steps") ? getFirstStepsState(walletId) : null,
   ]);
@@ -261,10 +258,10 @@ export async function getDashboardData({
     upcomingPayments: showUpcoming
       ? buildUpcomingPayments(
           upcomingPlans.flatMap(toUpcomingPlan),
-          dateOnlyToUtcDate(todayDateOnly),
+          dateOnlyToUtcDate(today),
         )
       : null,
-    today: todayDateOnly,
+    today,
     tips: dailyTips,
     firstSteps:
       firstStepsState && !areFirstStepsDone(firstStepsState)

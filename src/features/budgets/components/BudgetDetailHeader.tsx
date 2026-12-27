@@ -10,9 +10,9 @@ import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
 import { useServerAction } from "@/components/ui/use-server-action";
-import { APP_TIME_ZONE, dateToDateOnlyInTimeZone } from "@/lib/date-only";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthTitle } from "@/lib/month-format";
+import { getCurrentMonthKey } from "@/lib/month-period";
 
 import { deleteBudget, setBudgetPinned } from "../actions";
 import type { BudgetDetailData } from "../types";
@@ -84,7 +84,7 @@ export default function BudgetDetailHeader({
         // Měsíc je součástí nadpisu jako u Rozpočtů: „Jídlo na prosinec“.
         title={`${data.name} na ${formatMonthTitle(
           data.monthKey,
-          dateToDateOnlyInTimeZone(new Date(), APP_TIME_ZONE).slice(0, 7),
+          getCurrentMonthKey(),
         )}`}
         back={{
           href: `/${walletId}/rozpocty?month=${data.monthKey}`,

@@ -18,13 +18,12 @@ import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { useWalletBalance } from "@/features/wallets/components/WalletBalanceProvider";
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
-import { isDateOnlyString } from "@/lib/date-only";
+import { isDateOnlyString, todayDateOnly } from "@/lib/date-only";
 import { formatCurrency } from "@/lib/formatters";
 import { getTransactionDateBounds } from "@/lib/transaction-date";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import { createSavingsMovement, updateSavingsMovement } from "../actions";
-import { getDefaultContributionDate } from "../contribution-date";
 import {
   availableForDeposit,
   depositExceedsAvailable,
@@ -120,7 +119,7 @@ function ContributionForm({
     return preset === undefined ? "" : formatAmountInput(preset);
   });
   const [contributionDate, setContributionDate] = useState(
-    () => contributionToEdit?.rawDate ?? getDefaultContributionDate(),
+    () => contributionToEdit?.rawDate ?? todayDateOnly(),
   );
   // Jediný cíl předvybereme, víc jich nabídneme ve výběru.
   const [selectedGoalId, setSelectedGoalId] = useState(

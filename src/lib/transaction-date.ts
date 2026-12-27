@@ -1,7 +1,7 @@
 import { ActionError } from "@/lib/action-result";
 import {
-  dateOnlyToUtcDate,
-  isDateOnlyString,
+  parseDateOnlyInput,
+  utcDateToDateOnly,
   type DateOnlyString,
 } from "@/lib/date-only";
 import {
@@ -61,13 +61,11 @@ export function parseTransactionDate(
   invalidMessage: string,
   now = new Date(),
 ): Date {
-  if (typeof value !== "string" || !isDateOnlyString(value)) {
-    throw new ActionError(invalidMessage);
-  }
+  const date = parseDateOnlyInput(value, invalidMessage);
 
-  if (!isTransactionDateInRange(value, now)) {
+  if (!isTransactionDateInRange(utcDateToDateOnly(date), now)) {
     throw new ActionError(TRANSACTION_DATE_RANGE_MESSAGE);
   }
 
-  return dateOnlyToUtcDate(value);
+  return date;
 }
