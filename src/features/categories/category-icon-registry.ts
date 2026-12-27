@@ -58,6 +58,7 @@ import {
   MedicalKit,
   MeditationRound,
   MoneyBag,
+  Monitor,
   MusicNote,
   PaintRoller,
   Palette,
@@ -72,7 +73,6 @@ import {
   Safe2,
   Sale,
   Scissors,
-  Screencast,
   ShieldCheck,
   Shop,
   SmartHome,
@@ -205,7 +205,7 @@ export const CATEGORY_ICON_COMPONENTS = {
   calculator: Calculator,
 
   // Technologie
-  technology: Screencast,
+  technology: Monitor,
   software: CodeSquare,
   phone: Smartphone,
   computer: Laptop,
