@@ -81,6 +81,47 @@ Na Linuxu musí Ollama naslouchat i mimo `localhost` (proměnná `OLLAMA_HOST=0.
 
 Modelu se s otázkou posílá souhrn peněženky: součty, rozpočty, cíle, pravidelné platby a opakované poznámky výdajů. U externího poskytovatele tato data opouštějí tvůj počítač.
 
+## Nasazení na server
+
+Na veřejném serveru běží stejné kontejnery jako lokálně. HTTPS zajišťuje [Caddy](https://caddyserver.com/) a sám obnovuje certifikát od Let's Encrypt. Aplikace pak není dostupná jinak než přes něj.
+
+Potřeba je linuxový server s Dockerem (Compose 2.24 nebo novější), veřejná IP adresa, otevřené porty 80 a 443 a doménové jméno, které na tuto adresu míří.
+
+```bash
+git clone <adresa repozitáře> budger
+cd budger
+cp .env.server.example .env
+```
+
+V `.env` doplň `DOMAIN`, `POSTGRES_PASSWORD` a případně klíč a model pro asistenta. Pak aplikaci spusť:
+
+```bash
+docker compose up -d --build
+```
+
+Demo účet se na serveru nezakládá. Bez nastaveného SMTP zachytí e-maily obnovy hesla Mailpit, který je dostupný jen ze serveru; ze svého počítače ho otevřeš přes SSH tunel a adresu <http://localhost:8025>:
+
+```bash
+ssh -L 8025:localhost:8025 uzivatel@server
+```
+
+**Aktualizace** na novou verzi z repozitáře:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+**Záloha a obnova** databáze (jméno uživatele a databáze podle `.env`, výchozí je `budger`):
+
+```bash
+docker compose exec database pg_dump -U budger budger > zaloha.sql
+```
+
+```bash
+docker compose exec -T database psql -U budger budger < zaloha.sql
+```
+
 ## Lokální vývoj
 
 Pro úpravy kódu se aplikace spouští mimo Docker a v Dockeru běží jen databáze a testovací schránka. Potřebuješ [Node.js](https://nodejs.org/) 26 (verze je v `.nvmrc`) a Docker.

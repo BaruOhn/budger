@@ -1,0 +1,12 @@
+# Veřejný vstup do aplikace na serveru (docker-compose.server.yml).
+#
+# Caddy vystaví a obnovuje certifikát HTTPS od Let's Encrypt sám, stačí,
+# aby DOMAIN mířila na tento server a porty 80 a 443 byly otevřené.
+# Požadavky na http:// přesměruje na https://.
+#
+# Hlavičku X-Forwarded-For od klienta Caddy zahodí a nastaví skutečnou
+# adresu, takže limity pokusů (getClientIp) nejde obejít podvrženou IP.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
