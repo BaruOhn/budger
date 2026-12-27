@@ -11,13 +11,13 @@ import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
 import { TEXT } from "@/components/ui/typography";
-import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
 import UserAvatar from "@/components/ui/UserAvatar";
 import TagFilterList from "@/features/tags/components/TagFilterList";
 import { displayColor } from "@/lib/display-color";
 import { calculatePercentage } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
 import type { RecordAuthor } from "@/lib/record-author";
+import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 import type { ChartType, TransactionFilters } from "../filter-transactions";
@@ -90,7 +90,7 @@ interface TransactionsChartCardProps {
   // Pro graf vybraných kategorií po měsících.
   selectedMonth: MonthKey;
   availableMonths: readonly MonthKey[];
-  searchParams: SearchParamsSnapshot;
+  searchParams: SearchParams;
 }
 
 /*

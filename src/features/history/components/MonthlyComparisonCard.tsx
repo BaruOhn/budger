@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ComponentProps } from "react";
+import { useCallback, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 import { useRouter } from "next/navigation";
 
@@ -19,6 +19,7 @@ import { formatMonthName } from "@/lib/month-format";
 import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
 import { cn } from "@/lib/utils";
+import type { ChartThemeColors } from "@/styles/chart-theme";
 
 import type { HistoryPageData } from "../queries";
 
@@ -26,13 +27,13 @@ registerTrendChart();
 
 type Metric = "expenses" | "income" | "balance";
 
-type ChartTheme = Parameters<
-  ComponentProps<typeof ChartCanvas<"bar">>["createConfig"]
->[0];
-
 const METRICS: Record<
   Metric,
-  { label: string; dotClass: string; color: (theme: ChartTheme) => string }
+  {
+    label: string;
+    dotClass: string;
+    color: (theme: ChartThemeColors) => string;
+  }
 > = {
   expenses: {
     label: "Výdaje",
@@ -79,7 +80,7 @@ export default function MonthlyComparisonCard({
   );
 
   const createConfig = useCallback(
-    (theme: ChartTheme): ChartConfiguration<"bar"> => {
+    (theme: ChartThemeColors): ChartConfiguration<"bar"> => {
       const color = METRICS[metric].color(theme);
 
       // Budoucí měsíc dostane `null`, aby neměl ani nulový sloupec.

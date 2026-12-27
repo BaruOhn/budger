@@ -7,10 +7,7 @@ import ChartCanvas from "@/components/charts/ChartCanvas";
 import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import EmptyState from "@/components/ui/EmptyState";
 import InlineAlert from "@/components/ui/InlineAlert";
-import {
-  useMonthNavigation,
-  type SearchParamsSnapshot,
-} from "@/components/ui/use-month-navigation";
+import { useMonthNavigation } from "@/components/ui/use-month-navigation";
 import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { dimChartColor } from "@/lib/charts/chart-colors";
 import { formatMonthName, formatMonthYear } from "@/lib/month-format";
@@ -27,9 +24,11 @@ import {
   getTrailingMonthKeys,
   type MonthKey,
 } from "@/lib/month-period";
+import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import { TEXT } from "@/components/ui/typography";
+import type { ChartThemeColors } from "@/styles/chart-theme";
 
 import { loadCategoryTrend } from "../actions";
 import type { CategoryTrend, CategoryTrendInput } from "../category-trend";
@@ -67,7 +66,7 @@ export default function CategoryTrendChart({
   selectedMonth: MonthKey;
   // Od aktuálního měsíce do minulosti.
   availableMonths: readonly MonthKey[];
-  searchParams: SearchParamsSnapshot;
+  searchParams: SearchParams;
 }) {
   /*
    * Výběr převedený na text: na pořadí kliknutí nezáleží a efekt
@@ -157,11 +156,7 @@ export default function CategoryTrendChart({
   const isStacked = (visible?.series.length ?? 0) > 1;
 
   const createConfig = useCallback(
-    (
-      theme: Parameters<
-        React.ComponentProps<typeof ChartCanvas<"bar">>["createConfig"]
-      >[0],
-    ): ChartConfiguration<"bar"> => {
+    (theme: ChartThemeColors): ChartConfiguration<"bar"> => {
       const months = visible?.months ?? [];
       const isDimmed = (index: number) => months[index] !== selectedMonth;
 

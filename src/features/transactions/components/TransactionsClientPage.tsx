@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
-import type { SearchParamsSnapshot } from "@/components/ui/use-month-navigation";
 import { compareCzech } from "@/lib/czech-sort";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
 import type { RecordAuthor } from "@/lib/record-author";
+import type { SearchParams } from "@/lib/search-params";
 
 import {
   EMPTY_FILTERS,
@@ -44,7 +44,7 @@ interface TransactionsClientPageProps {
   // Graf po měsících potřebuje zobrazený měsíc a měsíce, na které jde přepnout.
   selectedMonth: MonthKey;
   availableMonths: readonly MonthKey[];
-  searchParams: SearchParamsSnapshot;
+  searchParams: SearchParams;
 }
 
 function toggle(ids: string[], id: string): string[] {

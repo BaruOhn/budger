@@ -4,18 +4,12 @@ import { useOptimistic, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
+import type { SearchParams } from "@/lib/search-params";
 
-export type SearchParamsSnapshot = Record<
-  string,
-  string | string[] | undefined
->;
-
-function createUrlSearchParams(
-  snapshot: SearchParamsSnapshot,
-): URLSearchParams {
+function createUrlSearchParams(searchParams: SearchParams): URLSearchParams {
   const params = new URLSearchParams();
 
-  Object.entries(snapshot).forEach(([key, value]) => {
+  Object.entries(searchParams).forEach(([key, value]) => {
     if (Array.isArray(value)) {
       value.forEach((item) => {
         params.append(key, item);
@@ -41,7 +35,7 @@ function createUrlSearchParams(
  */
 export function useMonthNavigation(
   value: MonthKey,
-  searchParams: SearchParamsSnapshot = {},
+  searchParams: SearchParams = {},
 ) {
   const router = useRouter();
   const pathname = usePathname();

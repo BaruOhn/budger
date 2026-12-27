@@ -9,14 +9,13 @@ import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
+import type { SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Rozpočty" };
 
-type BudgetSearchParams = Record<string, string | string[] | undefined>;
-
 interface BudgetPageProps {
   params: Promise<{ walletId: string }>;
-  searchParams: Promise<BudgetSearchParams>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function BudgetPage({

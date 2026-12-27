@@ -11,10 +11,7 @@ import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import { TEXT } from "@/components/ui/typography";
-import {
-  useMonthNavigation,
-  type SearchParamsSnapshot,
-} from "@/components/ui/use-month-navigation";
+import { useMonthNavigation } from "@/components/ui/use-month-navigation";
 import {
   getEffectiveTrendMonthCount,
   type TrendMonthCount,
@@ -23,6 +20,7 @@ import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthName, formatMonthYear } from "@/lib/month-format";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
+import type { SearchParams } from "@/lib/search-params";
 
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
@@ -41,7 +39,7 @@ export default function IncomeExpenseTrendCard({
   // 12 měsíců osy grafu od nejstaršího.
   months: MonthTotals[];
   selectedMonth: MonthKey;
-  searchParams: SearchParamsSnapshot;
+  searchParams: SearchParams;
 }) {
   // Volbu uživatele po prvním vykreslení už neměníme.
   const [monthCount, setMonthCount] = useState<TrendMonthCount>(() =>

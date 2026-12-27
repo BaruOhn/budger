@@ -2,6 +2,7 @@ import { ActionError } from "@/lib/action-result";
 import { todayDateOnly } from "@/lib/date-only";
 import { capitalizeFirstLetter } from "@/lib/formatters";
 import { formatMonthYear } from "@/lib/month-format";
+import { firstParam, type SearchParams } from "@/lib/search-params";
 
 /*
  * Nabídka výběru měsíce má jen posledních 12 měsíců.
@@ -162,12 +163,12 @@ function getRecentMonthOptions(currentMonthStart: Date): HistoryMonthOption[] {
  * Neplatná nebo nepovolená hodnota vede k aktuálnímu měsíci.
  */
 export function resolveHistoryPeriod(
-  rawMonth: string | string[] | undefined,
+  rawMonth: SearchParams[string],
   now = new Date(),
 ): HistoryPeriod {
   const currentMonthStart = getCurrentMonthStart(now);
   const earliestMonthStart = getEarliestMonthStart();
-  const monthParam = Array.isArray(rawMonth) ? rawMonth[0] : rawMonth;
+  const monthParam = firstParam(rawMonth);
   const requestedMonth = monthParam ? parseMonthKey(monthParam) : null;
 
   const selectedMonthStart =

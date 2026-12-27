@@ -21,19 +21,13 @@ import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
+import { firstParam, type SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Transakce" };
 
-type TransactionsSearchParams = Record<string, string | string[] | undefined>;
-
-// Parametr adresy může přijít i vícekrát, použijeme první hodnotu.
-function firstParam(value: string | string[] | undefined): string | null {
-  return (Array.isArray(value) ? value[0] : value) ?? null;
-}
-
 interface TransactionsPageProps {
   params: Promise<{ walletId: string }>;
-  searchParams: Promise<TransactionsSearchParams>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function TransactionsPage({

@@ -8,18 +8,16 @@ import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { optionRowClassName } from "@/components/ui/OptionList";
 import { formatMonthTitle } from "@/lib/month-format";
 import type { HistoryMonthOption, MonthKey } from "@/lib/month-period";
+import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 import TitlePickerLabel from "./TitlePickerLabel";
-import {
-  useMonthNavigation,
-  type SearchParamsSnapshot,
-} from "./use-month-navigation";
+import { useMonthNavigation } from "./use-month-navigation";
 
 interface MonthDropdownProps {
   value: MonthKey;
   options: HistoryMonthOption[];
-  searchParams?: SearchParamsSnapshot;
+  searchParams?: SearchParams;
   pageTitle: string;
   preposition: "za" | "na";
 }

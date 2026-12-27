@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ComponentProps } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
@@ -14,6 +14,7 @@ import { chartDisplayColor, displayColor } from "@/lib/display-color";
 import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
 import { formatMonthName, formatMonthYear } from "@/lib/month-format";
 import { cn } from "@/lib/utils";
+import type { ChartThemeColors } from "@/styles/chart-theme";
 
 import type { GoalHistoryMonth } from "../goal-history";
 
@@ -44,11 +45,7 @@ export default function SavingsGoalHistoryCard({
   );
 
   const createConfig = useCallback(
-    (
-      theme: Parameters<
-        ComponentProps<typeof ChartCanvas<HistoryChartType>>["createConfig"]
-      >[0],
-    ): ChartConfiguration<HistoryChartType> => ({
+    (theme: ChartThemeColors): ChartConfiguration<HistoryChartType> => ({
       type: "bar",
       data: {
         labels: visible.map((month) =>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import InviteAcceptCard from "@/features/wallets/components/InviteAcceptCard";
 import { getInvitePageData } from "@/features/wallets/invite-page";
 import { INVITE_STATUS_MESSAGES } from "@/features/wallets/invite-token";
+import type { SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = {
   title: "Pozvánka do peněženky",
@@ -20,7 +21,7 @@ export default async function InvitePage({
   searchParams,
 }: {
   params: Promise<{ inviteId: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const { inviteId } = await params;
   const { k } = await searchParams;

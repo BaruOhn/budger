@@ -13,6 +13,7 @@ import AuthModal from "@/features/auth/components/AuthModal";
 import HeroCopy from "@/features/auth/components/HeroCopy";
 import type { ActionResult } from "@/lib/action-result";
 import { parseReturnPath, RETURN_PATH_PARAM } from "@/lib/return-path";
+import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "register" | null;
@@ -20,7 +21,7 @@ type AuthMode = "login" | "register" | null;
 export default function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   /*
    * Z odkazu pozvánky se po přihlášení vrátíme na pozvánku. Jinou adresu

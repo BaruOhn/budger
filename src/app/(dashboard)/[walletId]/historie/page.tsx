@@ -6,6 +6,7 @@ import {
   HISTORY_COMPARE_PARAM,
   HISTORY_YEAR_PARAM,
 } from "@/features/history/year-summary";
+import type { SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Historie" };
 
@@ -15,7 +16,7 @@ export default async function HistoryPage({
   searchParams,
 }: {
   params: Promise<{ walletId: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const [{ walletId }, query] = await Promise.all([params, searchParams]);
   const data = await getHistoryPageData(

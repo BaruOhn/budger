@@ -29,6 +29,7 @@ import {
   HISTORY_MONTH_QUERY_PARAM,
   resolveHistoryPeriod,
 } from "@/lib/month-period";
+import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Přehled" };
@@ -39,7 +40,7 @@ export default async function DashboardPage({
   searchParams,
 }: {
   params: Promise<{ walletId: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const [{ walletId }, resolvedSearchParams] = await Promise.all([
     params,
