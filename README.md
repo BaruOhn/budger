@@ -112,6 +112,15 @@ git pull
 docker compose up -d --build
 ```
 
+Po každém sestavení zůstane na disku předchozí verze a mezipaměť Dockeru. Až nová verze běží, ukliď je; databáze ani běžící aplikace se úklid nedotkne:
+
+```bash
+docker image prune -f
+docker builder prune -f --filter until=168h
+```
+
+První příkaz smaže nepoužívané obrazy beze jména, druhý mezipaměť nepoužitou déle než týden. Platí pro celý Docker na serveru, nejen pro Budger.
+
 **Záloha a obnova** databáze (jméno uživatele a databáze podle `.env`, výchozí je `budger`):
 
 ```bash
