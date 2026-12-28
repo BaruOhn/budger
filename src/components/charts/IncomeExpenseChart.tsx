@@ -3,7 +3,6 @@
 import { useCallback, type ReactNode } from "react";
 import type { ChartConfiguration } from "chart.js";
 
-import { TEXT } from "@/components/ui/typography";
 import { dimChartColor } from "@/lib/charts/chart-colors";
 import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
@@ -11,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { ChartThemeColors } from "@/styles/chart-theme";
 
 import ChartCanvas from "./ChartCanvas";
+import ChartLegend, { LegendItem } from "./ChartLegend";
 
 registerTrendChart();
 
@@ -112,26 +112,13 @@ export default function IncomeExpenseChart({
   return (
     <>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <ul className={cn(TEXT.caption, "flex flex-wrap gap-x-4 gap-y-1")}>
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 rounded-full bg-success"
-            />
-            Příjmy
-          </li>
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 rounded-full bg-primary"
-            />
-            Výdaje
-          </li>
-          <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-0.5 w-4 bg-foreground" />
+        <ChartLegend>
+          <LegendItem markerClassName="bg-success">Příjmy</LegendItem>
+          <LegendItem markerClassName="bg-primary">Výdaje</LegendItem>
+          <LegendItem marker="line" markerClassName="bg-foreground">
             Bilance
-          </li>
-        </ul>
+          </LegendItem>
+        </ChartLegend>
 
         {legendAddon}
       </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import ChartLegend, { LegendItem } from "@/components/charts/ChartLegend";
 import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import EmptyState from "@/components/ui/EmptyState";
 import InlineAlert from "@/components/ui/InlineAlert";
@@ -26,7 +27,7 @@ import {
 } from "@/lib/month-period";
 import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
-import { chartDisplayColor, displayColor } from "@/lib/display-color";
+import { chartDisplayColor } from "@/lib/display-color";
 import { TEXT } from "@/components/ui/typography";
 import type { ChartThemeColors } from "@/styles/chart-theme";
 
@@ -226,18 +227,13 @@ export default function CategoryTrendChart({
       </div>
 
       {isStacked && visible && (
-        <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
+        <ChartLegend className="mt-3">
           {visible.series.map((series) => (
-            <li key={series.id} className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="size-3 rounded-full"
-                style={{ backgroundColor: displayColor(series.color) }}
-              />
+            <LegendItem key={series.id} color={series.color}>
               {series.name}
-            </li>
+            </LegendItem>
           ))}
-        </ul>
+        </ChartLegend>
       )}
 
       <div

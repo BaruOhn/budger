@@ -4,16 +4,16 @@ import { useCallback, useMemo, useState } from "react";
 import type { ChartConfiguration } from "chart.js";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import ChartLegend, { LegendItem } from "@/components/charts/ChartLegend";
 import TrendPeriodControl from "@/components/charts/TrendPeriodControl";
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import { moneyChartOptions } from "@/lib/charts/money-chart-options";
 import { registerTrendChart } from "@/lib/charts/register-trend-chart";
 import type { TrendMonthCount } from "@/lib/charts/trend-period";
-import { chartDisplayColor, displayColor } from "@/lib/display-color";
+import { chartDisplayColor } from "@/lib/display-color";
 import { capitalizeFirstLetter, formatCurrency } from "@/lib/formatters";
 import { formatMonthName, formatMonthYear } from "@/lib/month-format";
-import { cn } from "@/lib/utils";
 import type { ChartThemeColors } from "@/styles/chart-theme";
 
 import type { GoalHistoryMonth } from "../goal-history";
@@ -115,24 +115,12 @@ export default function SavingsGoalHistoryCard({
         />
       </div>
 
-      <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
-        <li className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="size-3 rounded-full"
-            style={{ backgroundColor: displayColor(color) }}
-          />
-          Naspořeno na konci měsíce
-        </li>
-
-        <li className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="w-4 border-t-2 border-dashed border-foreground-muted"
-          />
+      <ChartLegend className="mt-3">
+        <LegendItem color={color}>Naspořeno na konci měsíce</LegendItem>
+        <LegendItem marker="dashed" markerClassName="border-foreground-muted">
           Cíl {formatCurrency(targetAmount)}
-        </li>
-      </ul>
+        </LegendItem>
+      </ChartLegend>
 
       <ChartCanvas
         ariaLabel={`Naspořeno na konci měsíce za posledních ${monthCount} měsíců, naposledy ${formatCurrency(last?.saved ?? 0)} z cíle ${formatCurrency(targetAmount)}.`}

@@ -5,6 +5,7 @@ import type { ChartConfiguration } from "chart.js";
 import { useRouter } from "next/navigation";
 
 import ChartCanvas from "@/components/charts/ChartCanvas";
+import ChartLegend, { LegendItem } from "@/components/charts/ChartLegend";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import SegmentedControl, {
@@ -158,25 +159,17 @@ export default function MonthlyComparisonCard({
         />
       </div>
 
-      <ul className={cn(TEXT.caption, "mt-3 flex flex-wrap gap-x-4 gap-y-1")}>
-        <li className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={cn("size-3 rounded-full", dotClass)}
-          />
+      <ChartLegend className="mt-3">
+        <LegendItem markerClassName={dotClass}>
           {label} {year}
-        </li>
+        </LegendItem>
 
         {compareYear !== null && (
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={cn("size-3 rounded-full opacity-40", dotClass)}
-            />
+          <LegendItem markerClassName={cn("opacity-40", dotClass)}>
             {label} {compareYear}
-          </li>
+          </LegendItem>
         )}
-      </ul>
+      </ChartLegend>
 
       {hasData ? (
         <ChartCanvas
