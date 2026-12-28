@@ -5,8 +5,8 @@ import { monthKeyToUtcStart, shiftMonthKey } from "@/lib/month-period";
 import type { WalletTipFacts } from "./types";
 
 /*
- * Tipy na míru počítáme z dat peněženky bez AI. Na kartě Tip mají
- * přednost, tip dne je tip na míru, dokud nějaký platí.
+ * Tipy na míru počítáme z dat peněženky bez AI. Na kartě Tip se po dnech
+ * střídají s běžnými tipy, přednost má jen gratulace.
  */
 
 export interface PersonalTip {

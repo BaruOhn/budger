@@ -72,12 +72,27 @@ function rotate<T>(items: readonly T[], start: number): T[] {
   return [...items.slice(start), ...items.slice(0, start)];
 }
 
+/*
+ * Proloží tipy na míru s běžnými. Kratší seznam opakujeme dokola, takže
+ * i jediný tip na míru je tipem dne nejvýš každý druhý den.
+ */
+function interleave<T>(personal: readonly T[], regular: readonly T[]): T[] {
+  if (personal.length === 0 || regular.length === 0) {
+    return [...personal, ...regular];
+  }
+
+  return Array.from(
+    { length: Math.max(personal.length, regular.length) },
+    (_, i) => [personal[i % personal.length], regular[i % regular.length]],
+  ).flat();
+}
+
 /**
  * Vrátí tipy pro peněženku v pořadí, ve kterém je karta ukazuje.
  *
- * Tipy na míru mají přednost a mezi sebou se po dnech střídají, za nimi
- * jdou běžné tipy od dnešního tipu dne. Tipy, jejichž podmínka pro
- * peněženku neplatí, vynecháme.
+ * Tip dne je střídavě tip na míru a běžný tip. Tipů na míru je málo
+ * a platí dlouho, kdyby měly přednost vždy, zůstával by na kartě pořád
+ * stejný. Tipy, jejichž podmínka pro peněženku neplatí, vynecháme.
  */
 export function buildDailyTips({
   walletId,
@@ -101,7 +116,7 @@ export function buildDailyTips({
     action: tip.action ?? null,
   });
 
-  // Gratulaci dáme vždy na začátek, ostatní tipy na míru střídáme po dnech.
+  // Gratulaci dáme vždy na začátek, ostatní tipy na míru střídáme s běžnými.
   const leading = personal.filter((tip) => tip.alwaysFirst).map(toPersonalView);
   const rotating = personal
     .filter((tip) => !tip.alwaysFirst)
@@ -118,12 +133,12 @@ export function buildDailyTips({
       action: null,
     }));
 
+  const cycle = interleave(rotating, regular);
+  const fromToday = rotate(cycle, dailyTipIndex(today, walletId, cycle.length));
+
   return {
-    items: [
-      ...leading,
-      ...rotate(rotating, dailyTipIndex(today, walletId, rotating.length)),
-      ...rotate(regular, dailyTipIndex(today, walletId, regular.length)),
-    ],
+    // V cyklu se tipy opakují, „Další tip“ má ale každý ukázat jen jednou.
+    items: [...leading, ...new Set(fromToday)],
     savings: null,
   };
 }

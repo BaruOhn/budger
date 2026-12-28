@@ -81,6 +81,16 @@ const ids = (facts: WalletTipFacts) =>
     (tip) => tip.id,
   );
 
+// ID tipů dne pro `count` po sobě jdoucích dnů.
+const dailyIds = (facts: WalletTipFacts, count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const today = new Date(Date.UTC(2026, 11, 11 + i))
+      .toISOString()
+      .slice(0, 10);
+
+    return buildDailyTips({ walletId: "w1", today, facts }).items[0].id;
+  });
+
 describe("buildDailyTips", () => {
   it("bez nastaveného AI vynechá tip na asistenta", () => {
     assert.ok(ids(ALL_USED).includes("feature-assistant"));
@@ -138,13 +148,53 @@ describe("buildDailyTips", () => {
     );
   });
 
-  it("tip na míru je první (tip dne), běžné tipy následují", () => {
+  it("tip na míru vynechá obecný tip, který by jen opakoval", () => {
     const result = ids({ ...ALL_USED, hasBudgetThisMonth: false });
 
-    assert.equal(result[0], "personal-budget-transfer");
-
-    // Obecný tip na převod rozpočtu by tip na míru jen opakoval.
+    assert.ok(result.includes("personal-budget-transfer"));
     assert.ok(!result.includes("feature-budget-transfer"));
+  });
+
+  it("jediný tip na míru je tipem dne každý druhý den", () => {
+    const facts = { ...ALL_USED, averageMonthlyIncome: 30000 };
+    const regularCount = ids(facts).length - 1;
+    const days = dailyIds(facts, 2 * regularCount);
+
+    for (const [i, id] of days.entries()) {
+      assert.equal(
+        id === "personal-reserve",
+        i % 2 === days.indexOf("personal-reserve"),
+      );
+    }
+
+    // Mezi nimi se vystřídají všechny běžné tipy.
+    assert.equal(new Set(days).size, regularCount + 1);
+  });
+
+  it("víc tipů na míru se střídá i mezi sebou", () => {
+    const days = dailyIds(
+      { ...ALL_USED, hasBudgetThisMonth: false, averageMonthlyIncome: 30000 },
+      4,
+    ).filter((id) => id.startsWith("personal-"));
+
+    assert.deepEqual(days.toSorted(), [
+      "personal-budget-transfer",
+      "personal-reserve",
+    ]);
+  });
+
+  it("bez běžných tipů ukáže tipy na míru", () => {
+    const { items } = buildDailyTips({
+      walletId: "w1",
+      today: "2026-12-08",
+      facts: { ...ALL_USED, averageMonthlyIncome: 30000 },
+      tips: [],
+    });
+
+    assert.deepEqual(
+      items.map((tip) => tip.id),
+      ["personal-reserve"],
+    );
   });
 
   it("tip dne je pro stejný den stejný a další den jiný", () => {
