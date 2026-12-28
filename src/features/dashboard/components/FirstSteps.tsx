@@ -89,8 +89,8 @@ export default function FirstSteps({
           </div>
 
           <p className={cn(TEXT.text, "mt-1 text-foreground-muted")}>
-            Čtyři kroky a Přehled se začne plnit. Hotové se odškrtnou samy,
-            zatím {doneCount} ze {steps.length}.
+            Projdi čtyři kroky a Přehled se ti začne plnit. Co máš hotové, se
+            odškrtne samo.
           </p>
         </div>
       </div>
