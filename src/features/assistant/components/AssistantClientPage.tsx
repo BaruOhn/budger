@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Edit2, MessageSquare, Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
+import { BrandMark } from "@/components/ui/Brand";
 import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import { TEXT } from "@/components/ui/typography";
@@ -393,32 +394,10 @@ export default function AssistantClientPage({
             <>
               <div className="mb-12 mt-8 flex flex-col items-center text-center md:mt-12">
                 <div className="relative mb-6">
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none",
-                      "absolute left-1/2 top-1/2",
-                      "h-[82%] w-[92%]",
-                      "-translate-x-1/2",
-                      "-translate-y-1/2",
-                      "rotate-[-7deg]",
-                      "rounded-blob",
-                      "bg-secondary-subtle",
-                    )}
-                  />
-
-                  <Image
-                    src="/images/budger_logo.png"
-                    alt=""
-                    width={100}
-                    height={100}
-                    priority
-                    className={cn(
-                      "relative z-10",
-                      "h-auto w-14",
-                      "object-contain",
-                      "md:w-20",
-                    )}
+                  <BrandMark
+                    decorative
+                    backdropClassName="bg-secondary-subtle"
+                    imageClassName="w-14 md:w-20"
                   />
 
                   <span

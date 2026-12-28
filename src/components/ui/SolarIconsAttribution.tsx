@@ -1,20 +1,9 @@
-import Attribution from "@/components/ui/Attribution";
-
-/*
- * Licence CC BY 4.0 ikon kategorií vyžaduje uvést autora, licenci
- * a provedené změny.
- */
-const SOLAR_ICONS = {
-  work: "Solar Icons",
-  creator: "480 Design",
-  workHref: "https://solar-icons.vercel.app/",
-  license: "CC BY 4.0",
-  licenseHref: "https://creativecommons.org/licenses/by/4.0/",
-  changes: "Barvy ikon jsou upraveny podle palety aplikace.",
-};
+import Attribution, { AttributionLink } from "@/components/ui/Attribution";
 
 /**
  * Vykreslí uvedení autora a licence ikon kategorií.
+ *
+ * Licence CC BY 4.0 chce uvést autora, licenci i provedené změny.
  *
  * @param compact Zkrácený text pro patičku sidebaru.
  */
@@ -26,10 +15,19 @@ export default function SolarIconsAttribution({
   className?: string;
 }) {
   return (
-    <Attribution
-      {...SOLAR_ICONS}
-      changes={compact ? "Barvy upraveny." : SOLAR_ICONS.changes}
-      className={className}
-    />
+    <Attribution className={className}>
+      Ikony{" "}
+      <AttributionLink href="https://solar-icons.vercel.app/">
+        Solar Icons
+      </AttributionLink>{" "}
+      od 480 Design, licencované pod{" "}
+      <AttributionLink href="https://creativecommons.org/licenses/by/4.0/">
+        CC BY 4.0
+      </AttributionLink>
+      .{" "}
+      {compact
+        ? "Barvy upraveny."
+        : "Barvy ikon jsou upraveny podle palety aplikace."}
+    </Attribution>
   );
 }

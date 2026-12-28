@@ -9,11 +9,14 @@ import { TEXT } from "@/components/ui/typography";
  */
 export function BrandMark({
   className,
+  backdropClassName,
   imageClassName,
   decorative = false,
 }: {
   // Velikost obalu, skvrna se jí přizpůsobí.
   className?: string;
+  // Jiná barva skvrny.
+  backdropClassName?: string;
   imageClassName?: string;
   // Ozdoba vedle textu, čtečka ji přeskočí.
   decorative?: boolean;
@@ -27,7 +30,10 @@ export function BrandMark({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[92%] -translate-x-1/2 -translate-y-1/2 rotate-[-7deg] rounded-blob bg-brand-backdrop"
+        className={cn(
+          "pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[92%] -translate-x-1/2 -translate-y-1/2 rotate-[-7deg] rounded-blob bg-brand-backdrop",
+          backdropClassName,
+        )}
       />
       <Image
         src="/images/budger_logo.png"
