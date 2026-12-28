@@ -73,6 +73,7 @@ export default function TransactionList({
 
             <ul
               className="
+                list-corners
                 divide-y divide-border
                 overflow-hidden
                 rounded-bleed

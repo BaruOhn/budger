@@ -196,7 +196,7 @@ function TagCollection({
   if (viewMode === "list") {
     return (
       <div className="overflow-hidden rounded-bleed bg-surface">
-        <div className="divide-y divide-border">
+        <div className="list-corners divide-y divide-border">
           {tags.map((tag) => (
             <TagRow key={tag.id} tag={tag} onOpen={onOpen} />
           ))}

@@ -42,7 +42,7 @@ export default function PendingImports({
         className={PAGE_GUTTER_RIGHT}
       />
 
-      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+      <ul className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         {imports.map((importBatch) => (
           <li
             key={importBatch.id}

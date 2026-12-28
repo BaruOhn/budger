@@ -41,7 +41,7 @@ export default function CategorySection({
         <EmptyState variant="card" description={emptyMessage} />
       ) : viewMode === "list" ? (
         <div className="overflow-hidden rounded-bleed bg-surface">
-          <div className="divide-y divide-border">
+          <div className="list-corners divide-y divide-border">
             {categories.map((category) => (
               <CategoryRow
                 key={category.id}

@@ -36,7 +36,7 @@ export default function RecurringPlanGroups<
           <section key={group.status}>
             <SectionHeading title={group.title} className={PAGE_GUTTER_RIGHT} />
 
-            <div className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+            <div className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
               {groupItems.map((item) => (
                 <Fragment key={item.id}>{renderRow(item)}</Fragment>
               ))}

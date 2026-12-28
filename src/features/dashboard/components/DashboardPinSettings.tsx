@@ -87,7 +87,7 @@ export default function DashboardPinSettings({
         className={PAGE_GUTTER_RIGHT}
       />
 
-      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+      <ul className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
         <PinRow
           icon={Target}
           title={`Rozpočet (${monthLabel})`}
@@ -165,7 +165,7 @@ interface PinEmptyLink {
 // Řádek vypadá jako na záložkách Kategorie a Štítky, ať je tlačítkem, nebo odkazem.
 const ROW_CLASS = cn(
   "group flex w-full items-center gap-4 px-4 py-4 text-left md:px-6",
-  "transition-colors hover:bg-surface-hover",
+  "rounded-(--item-radius) transition-colors hover:bg-surface-hover",
   FOCUS_RING.line,
 );
 
