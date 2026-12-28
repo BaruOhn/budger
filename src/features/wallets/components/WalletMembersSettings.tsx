@@ -12,6 +12,7 @@ import Card from "@/components/ui/Card";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { optionRowClassName } from "@/components/ui/OptionList";
 import { PageActionButton } from "@/components/ui/PageActions";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -180,7 +181,7 @@ export default function WalletMembersSettings({
         <section>
           <SectionHeading title="Členové" className={PAGE_GUTTER_RIGHT} />
 
-          <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+          <ul className={LIST_FRAME_CLASS}>
             {data.members.map((member) => (
               <li
                 key={member.userId}

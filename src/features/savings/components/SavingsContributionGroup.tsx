@@ -1,3 +1,4 @@
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatSignedCurrency } from "@/lib/formatters";
@@ -54,7 +55,7 @@ export default function SavingsContributionGroup({
         )}
       </div>
 
-      <ul className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+      <ul className={LIST_FRAME_CLASS}>
         {group.items.map((item) => (
           <SavingsContributionItem
             key={item.id}

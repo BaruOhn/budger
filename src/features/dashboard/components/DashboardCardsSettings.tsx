@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SaveStatus from "@/components/ui/SaveStatus";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -101,7 +102,7 @@ export default function DashboardCardsSettings({
     <section>
       <SectionHeading title="Karty na Přehledu" className={PAGE_GUTTER_RIGHT} />
 
-      <ul className="divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+      <ul className={LIST_FRAME_CLASS}>
         {DASHBOARD_CARDS.map((card) => {
           const isVisible = !hiddenCards.includes(card.id);
           const CardIcon = CARD_ICONS[card.id];

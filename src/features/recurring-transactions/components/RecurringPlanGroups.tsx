@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -36,7 +37,7 @@ export default function RecurringPlanGroups<
           <section key={group.status}>
             <SectionHeading title={group.title} className={PAGE_GUTTER_RIGHT} />
 
-            <div className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+            <div className={LIST_FRAME_CLASS}>
               {groupItems.map((item) => (
                 <Fragment key={item.id}>{renderRow(item)}</Fragment>
               ))}

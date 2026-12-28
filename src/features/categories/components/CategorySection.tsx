@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
@@ -40,16 +41,14 @@ export default function CategorySection({
       {categories.length === 0 ? (
         <EmptyState variant="card" description={emptyMessage} />
       ) : viewMode === "list" ? (
-        <div className="overflow-hidden rounded-bleed bg-surface">
-          <div className="list-corners divide-y divide-border">
-            {categories.map((category) => (
-              <CategoryRow
-                key={category.id}
-                category={category}
-                onOpen={onOpen}
-              />
-            ))}
-          </div>
+        <div className={LIST_FRAME_CLASS}>
+          {categories.map((category) => (
+            <CategoryRow
+              key={category.id}
+              category={category}
+              onOpen={onOpen}
+            />
+          ))}
         </div>
       ) : (
         <div

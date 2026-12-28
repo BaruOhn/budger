@@ -12,6 +12,7 @@ import {
 
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SaveStatus from "@/components/ui/SaveStatus";
@@ -87,7 +88,7 @@ export default function DashboardPinSettings({
         className={PAGE_GUTTER_RIGHT}
       />
 
-      <ul className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+      <ul className={LIST_FRAME_CLASS}>
         <PinRow
           icon={Target}
           title={`Rozpočet (${monthLabel})`}

@@ -2,7 +2,10 @@ import Link from "next/link";
 import { FileText } from "lucide-react";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
-import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
+import {
+  ITEM_STRETCHED_CLASS,
+  LIST_FRAME_CLASS,
+} from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { formatCount } from "@/lib/formatters";
@@ -42,7 +45,7 @@ export default function PendingImports({
         className={PAGE_GUTTER_RIGHT}
       />
 
-      <ul className="list-corners divide-y divide-border overflow-hidden rounded-bleed bg-surface">
+      <ul className={LIST_FRAME_CLASS}>
         {imports.map((importBatch) => (
           <li
             key={importBatch.id}

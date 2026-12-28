@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatSignedCurrency } from "@/lib/formatters";
@@ -71,15 +72,7 @@ export default function TransactionList({
               )}
             </div>
 
-            <ul
-              className="
-                list-corners
-                divide-y divide-border
-                overflow-hidden
-                rounded-bleed
-                bg-surface
-              "
-            >
+            <ul className={LIST_FRAME_CLASS}>
               {group.items.map((transaction) => (
                 <TransactionListItem
                   key={transaction.id}

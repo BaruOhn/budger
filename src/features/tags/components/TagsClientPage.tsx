@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import ArchiveSection from "@/components/ui/ArchiveSection";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PageActionButton } from "@/components/ui/PageActions";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -195,12 +196,10 @@ function TagCollection({
 }) {
   if (viewMode === "list") {
     return (
-      <div className="overflow-hidden rounded-bleed bg-surface">
-        <div className="list-corners divide-y divide-border">
-          {tags.map((tag) => (
-            <TagRow key={tag.id} tag={tag} onOpen={onOpen} />
-          ))}
-        </div>
+      <div className={LIST_FRAME_CLASS}>
+        {tags.map((tag) => (
+          <TagRow key={tag.id} tag={tag} onOpen={onOpen} />
+        ))}
       </div>
     );
   }

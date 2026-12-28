@@ -4,6 +4,7 @@ import { useOptimistic } from "react";
 import { Receipt } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
 import { TEXT } from "@/components/ui/typography";
@@ -24,9 +25,6 @@ interface BudgetTransactionListProps {
   // Transakce, které by rozpočet sledoval, ale uživatel je vyřadil.
   excludedTransactions: BudgetTransactionDetail[];
 }
-
-const rowListClassName =
-  "flex flex-col divide-y divide-border overflow-hidden rounded-bleed bg-surface";
 
 /**
  * Vykreslí transakce rozpočtu od nejnovější s vypínačem zahrnutí do
@@ -94,7 +92,7 @@ export default function BudgetTransactionList({
           description="Výdaje, které do rozpočtu patří, se tu objeví automaticky."
         />
       ) : (
-        <div className={rowListClassName}>
+        <div className={LIST_FRAME_CLASS}>
           {allTransactions.map((transaction) => {
             const isIncluded =
               includedOverrides[transaction.id] ??
