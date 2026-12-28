@@ -17,6 +17,7 @@ import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
+import Strong from "@/components/ui/Strong";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
   APPEARANCE_VIEW_TITLES,
@@ -161,13 +162,9 @@ function WalletModalContent({
       title: "Smazat peněženku?",
       description: (
         <>
-          Peněženka{" "}
-          <strong className="font-black text-foreground">{wallet.name}</strong>{" "}
-          se smaže i s transakcemi, kategoriemi, rozpočty, štítky a dalšími
-          daty.{" "}
-          <strong className="text-foreground">
-            Po smazání už ji nepůjde obnovit.
-          </strong>
+          Peněženka <Strong>{wallet.name}</Strong> se smaže i s transakcemi,
+          kategoriemi, rozpočty, štítky a dalšími daty.{" "}
+          <Strong>Po smazání už ji nepůjde obnovit.</Strong>
         </>
       ),
       tone: "danger",

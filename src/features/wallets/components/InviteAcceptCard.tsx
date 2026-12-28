@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
-import { TEXT } from "@/components/ui/typography";
+import Strong from "@/components/ui/Strong";
+import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { cn } from "@/lib/utils";
@@ -65,10 +66,7 @@ export default function InviteAcceptCard({
 
             <Link
               href="/"
-              className={cn(
-                TEXT.strong,
-                "inline-block text-primary hover:underline",
-              )}
+              className={cn(TEXT.strong, TEXT_LINK_CLASS, "inline-block")}
             >
               Zpět do aplikace
             </Link>
@@ -93,13 +91,9 @@ export default function InviteAcceptCard({
                   "leading-relaxed text-foreground-muted",
                 )}
               >
-                <strong className="text-foreground">
-                  {data.inviter.name ?? data.inviter.email}
-                </strong>{" "}
-                tě zve do peněženky{" "}
-                <strong className="text-foreground">{data.walletName}</strong>.
-                Jako člen v ní uvidíš a budeš moct zapisovat transakce, rozpočty
-                i spoření.
+                <Strong>{data.inviter.name ?? data.inviter.email}</Strong> tě
+                zve do peněženky <Strong>{data.walletName}</Strong>. Jako člen v
+                ní uvidíš a budeš moct zapisovat transakce, rozpočty i spoření.
               </p>
             </div>
 

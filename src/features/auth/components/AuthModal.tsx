@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-import { TEXT } from "@/components/ui/typography";
+import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
 import {
   NAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -70,7 +70,10 @@ export default function AuthModal({
               type="button"
               onClick={onModeChange}
               disabled={isLoading}
-              className="text-primary transition-colors hover:text-primary-hover hover:underline disabled:pointer-events-none disabled:opacity-50"
+              className={cn(
+                TEXT_LINK_CLASS,
+                "disabled:pointer-events-none disabled:opacity-50",
+              )}
             >
               {isLogin ? "Vytvoř si ho" : "Přihlas se"}
             </button>
@@ -128,10 +131,7 @@ export default function AuthModal({
           <div className="-mt-2 flex justify-end">
             <Link
               href="/zapomenute-heslo"
-              className={cn(
-                TEXT.strong,
-                "text-primary transition-colors hover:text-primary-hover hover:underline",
-              )}
+              className={cn(TEXT.strong, TEXT_LINK_CLASS)}
             >
               Nepamatuješ si heslo?
             </Link>

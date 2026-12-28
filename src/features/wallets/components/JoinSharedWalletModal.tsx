@@ -10,6 +10,7 @@ import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import IconTile from "@/components/ui/IconTile";
 import InlineAlert from "@/components/ui/InlineAlert";
+import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import { parseInviteLink } from "@/lib/return-path";
 import { cn } from "@/lib/utils";
@@ -69,8 +70,8 @@ export default function JoinSharedWalletModal({
             <p
               className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
             >
-              <strong className="text-foreground">QR kód</strong> naskenuj
-              fotoaparátem telefonu – pozvánka se otevře sama.
+              <Strong>QR kód</Strong> naskenuj fotoaparátem telefonu – pozvánka
+              se otevře sama.
             </p>
           </li>
 
@@ -80,8 +81,7 @@ export default function JoinSharedWalletModal({
             <p
               className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
             >
-              <strong className="text-foreground">Odkaz</strong> vlož do pole
-              níže.
+              <Strong>Odkaz</Strong> vlož do pole níže.
             </p>
           </li>
         </ol>

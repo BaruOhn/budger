@@ -9,7 +9,7 @@ import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
-import { TEXT } from "@/components/ui/typography";
+import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import { requestPasswordReset } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -69,10 +69,7 @@ export default function ForgotPasswordPage() {
 
         <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
           Heslo si pamatuješ?{" "}
-          <Link
-            href="/prihlaseni"
-            className="text-primary transition-colors hover:text-primary-hover hover:underline"
-          >
+          <Link href="/prihlaseni" className={TEXT_LINK_CLASS}>
             Zpět na přihlášení
           </Link>
         </p>

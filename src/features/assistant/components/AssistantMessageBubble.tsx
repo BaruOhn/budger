@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 
+import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -11,9 +12,7 @@ import type { AssistantChatMessage } from "../types";
 function InlineMarkdown({ text }: { text: string }) {
   return splitBoldText(text).map((segment, index) =>
     segment.bold ? (
-      <strong key={index} className="font-black text-foreground">
-        {segment.text}
-      </strong>
+      <Strong key={index}>{segment.text}</Strong>
     ) : (
       <Fragment key={index}>{segment.text}</Fragment>
     ),

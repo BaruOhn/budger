@@ -8,6 +8,7 @@ import ArchiveSection from "@/components/ui/ArchiveSection";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
+import Strong from "@/components/ui/Strong";
 import { useArchiveActions } from "@/components/ui/use-archive-actions";
 import { useViewMode } from "@/components/ui/use-view-mode";
 import ViewModeToggle from "@/components/ui/ViewModeToggle";
@@ -79,10 +80,8 @@ export default function CategoriesClientPage({
             title: "Archivovat kategorii?",
             description: (
               <>
-                Kategorie{" "}
-                <strong className="text-foreground">{category.name}</strong>{" "}
-                zmizí z běžných výběrů, ale zůstane zachována u historických
-                záznamů.
+                Kategorie <Strong>{category.name}</Strong> zmizí z běžných
+                výběrů, ale zůstane zachována u historických záznamů.
               </>
             ),
             tone: "warning",
@@ -93,9 +92,8 @@ export default function CategoriesClientPage({
             title: "Trvale smazat kategorii?",
             description: (
               <>
-                Kategorii{" "}
-                <strong className="text-foreground">{category.name}</strong> po
-                smazání už nepůjde obnovit.
+                Kategorii <Strong>{category.name}</Strong> po smazání už nepůjde
+                obnovit.
               </>
             ),
             tone: "danger",
@@ -107,8 +105,8 @@ export default function CategoriesClientPage({
       title: "Obnovit kategorii?",
       description: (
         <>
-          Kategorie <strong className="text-foreground">{category.name}</strong>{" "}
-          se znovu objeví ve výběrech pro nové transakce a další záznamy.
+          Kategorie <Strong>{category.name}</Strong> se znovu objeví ve výběrech
+          pro nové transakce a další záznamy.
         </>
       ),
       tone: "primary",

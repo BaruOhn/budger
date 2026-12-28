@@ -33,3 +33,7 @@ export const TEXT = {
   // Štítek karty a popisek pole formuláře
   label: "text-xs font-bold uppercase tracking-widest text-foreground-muted",
 } as const;
+
+// Odkaz ve větě nebo pod formulářem, velikost písma přebírá z okolí.
+export const TEXT_LINK_CLASS =
+  "text-primary transition-colors hover:text-primary-hover hover:underline";

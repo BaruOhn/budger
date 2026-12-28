@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Check, ChevronRight, X } from "lucide-react";
 
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
-import { TEXT } from "@/components/ui/typography";
+import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import { useAddTransactionModal } from "@/features/transactions/components/use-add-transaction-modal";
 import { cn } from "@/lib/utils";
@@ -260,7 +260,7 @@ function StepHint({ step }: { step: FirstStep }) {
       {before}
       <Link
         href={step.hintLink.href}
-        className="relative z-10 font-bold text-primary hover:underline"
+        className={cn(TEXT_LINK_CLASS, "relative z-10 font-bold")}
       >
         {step.hintLink.text}
       </Link>

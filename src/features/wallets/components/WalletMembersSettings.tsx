@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Crown, Ellipsis, LogOut, QrCode, UserMinus } from "lucide-react";
 
@@ -16,6 +16,7 @@ import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { optionRowClassName } from "@/components/ui/OptionList";
 import { PageActionButton } from "@/components/ui/PageActions";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Strong from "@/components/ui/Strong";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
@@ -334,10 +335,6 @@ export default function WalletMembersSettings({
       </div>
     </>
   );
-}
-
-function Strong({ children }: { children: ReactNode }) {
-  return <strong className="text-foreground">{children}</strong>;
 }
 
 function RoleBadge({

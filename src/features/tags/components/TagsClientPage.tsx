@@ -10,6 +10,7 @@ import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PageActionButton } from "@/components/ui/PageActions";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Strong from "@/components/ui/Strong";
 import { useArchiveActions } from "@/components/ui/use-archive-actions";
 import { useViewMode } from "@/components/ui/use-view-mode";
 import ViewModeToggle from "@/components/ui/ViewModeToggle";
@@ -59,9 +60,8 @@ export default function TagsClientPage({
             title: "Archivovat štítek?",
             description: (
               <>
-                Štítek <strong className="text-foreground">{tag.name}</strong>{" "}
-                zůstane zachovaný u historických transakcí, ale nebude možné jej
-                nově přiřazovat.
+                Štítek <Strong>{tag.name}</Strong> zůstane zachovaný u
+                historických transakcí, ale nebude možné jej nově přiřazovat.
               </>
             ),
             tone: "warning",
@@ -72,8 +72,8 @@ export default function TagsClientPage({
             title: "Trvale smazat štítek?",
             description: (
               <>
-                Štítek <strong className="text-foreground">{tag.name}</strong>{" "}
-                po smazání už nepůjde obnovit.
+                Štítek <Strong>{tag.name}</Strong> po smazání už nepůjde
+                obnovit.
               </>
             ),
             tone: "danger",
@@ -85,8 +85,8 @@ export default function TagsClientPage({
       title: "Obnovit štítek?",
       description: (
         <>
-          Štítek <strong className="text-foreground">{tag.name}</strong> bude
-          znovu dostupný pro přiřazení k novým transakcím.
+          Štítek <Strong>{tag.name}</Strong> bude znovu dostupný pro přiřazení k
+          novým transakcím.
         </>
       ),
       tone: "primary",

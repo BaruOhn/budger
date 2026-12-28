@@ -6,6 +6,7 @@ import { FileText, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import IconTile from "@/components/ui/IconTile";
 import { cn } from "@/lib/utils";
+import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 
 /**
@@ -161,10 +162,7 @@ export default function FileDropzone({
               )}
             >
               Nahraj CSV soubor ve formátu{" "}
-              <span className="font-black text-foreground">
-                {bankName || "vybrané banky"}
-              </span>
-              .
+              <Strong>{bankName || "vybrané banky"}</Strong>.
             </p>
 
             <Button

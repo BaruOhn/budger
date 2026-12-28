@@ -4,7 +4,7 @@ import Link from "next/link";
 import Card from "@/components/ui/Card";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
-import { TEXT } from "@/components/ui/typography";
+import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
 import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
 import { findValidPasswordResetToken } from "@/features/auth/password-reset";
 import { cn } from "@/lib/utils";
@@ -39,10 +39,7 @@ export default async function ResetPasswordPage({
 
           <Link
             href="/zapomenute-heslo"
-            className={cn(
-              TEXT.strong,
-              "mt-6 inline-block text-primary hover:text-primary-hover hover:underline",
-            )}
+            className={cn(TEXT.strong, TEXT_LINK_CLASS, "mt-6 inline-block")}
           >
             Požádat o nový odkaz
           </Link>

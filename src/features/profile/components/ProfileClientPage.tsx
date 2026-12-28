@@ -12,6 +12,7 @@ import { FOCUS_RING } from "@/components/ui/focus-ring";
 import TextInput from "@/components/ui/form/TextInput";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { APP_TIME_ZONE } from "@/lib/date-only";
@@ -186,16 +187,11 @@ export default function ProfileClientPage({
                 {sharedWalletNames.length === 1
                   ? "je sdílená peněženka"
                   : "jsou sdílené peněženky"}{" "}
-                <strong className="text-foreground">
-                  {sharedWalletNames.join(", ")}
-                </strong>
-                : přejde na člena, který je v ní nejdéle, a ostatním členům
-                zůstane.{" "}
+                <Strong>{sharedWalletNames.join(", ")}</Strong>: přejde na
+                člena, který je v ní nejdéle, a ostatním členům zůstane.{" "}
               </>
             )}
-            <strong className="text-foreground">
-              Po smazání už je nepůjde obnovit.
-            </strong>
+            <Strong>Po smazání už je nepůjde obnovit.</Strong>
           </>
         }
       >

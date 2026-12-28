@@ -7,6 +7,7 @@ import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
@@ -76,10 +77,7 @@ export default function SavingsClientPage({
         {hasGoals && (
           <p className={cn(TEXT.text, "text-foreground-muted")}>
             Ve všech cílech je naspořeno{" "}
-            <strong className="font-black text-foreground">
-              {formatCurrency(totalSaved)}
-            </strong>
-            .
+            <Strong>{formatCurrency(totalSaved)}</Strong>.
             {/* Odložené peníze ukazujeme tady, do rozpočtů ani výdajů nepatří. */}
             {savedThisMonth > 0 && (
               <>
@@ -95,10 +93,7 @@ export default function SavingsClientPage({
               <>
                 {" "}
                 Tento měsíc bylo vybráno{" "}
-                <strong className="font-black text-foreground">
-                  {formatCurrency(-savedThisMonth)}
-                </strong>
-                .
+                <Strong>{formatCurrency(-savedThisMonth)}</Strong>.
               </>
             )}
           </p>

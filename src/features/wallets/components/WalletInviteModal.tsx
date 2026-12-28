@@ -7,6 +7,7 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlineAlert from "@/components/ui/InlineAlert";
+import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import { callServerAction } from "@/lib/call-server-action";
 import { APP_TIME_ZONE } from "@/lib/date-only";
@@ -97,8 +98,8 @@ export default function WalletInviteModal({
         <div className="flex flex-col items-center gap-4 text-center">
           <p className={cn(TEXT.text, "text-foreground-muted")}>
             Ukaž QR kód nebo pošli odkaz člověku, se kterým chceš sdílet
-            peněženku <strong className="text-foreground">{walletName}</strong>.
-            Uvidí v ní všechny záznamy a bude moct přidávat další.
+            peněženku <Strong>{walletName}</Strong>. Uvidí v ní všechny záznamy
+            a bude moct přidávat další.
           </p>
 
           {/*
