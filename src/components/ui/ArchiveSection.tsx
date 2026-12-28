@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Archive, ChevronDown } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -36,7 +37,7 @@ export default function ArchiveSection({
           "max-md:w-[calc(100%-1rem)]",
           "rounded-bleed bg-surface-subtle px-4 py-4 text-left md:px-6",
           "transition-colors hover:bg-surface-hover",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          FOCUS_RING.line,
         )}
       >
         <span className="flex items-center gap-3">

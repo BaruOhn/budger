@@ -8,6 +8,7 @@ import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Field from "@/components/ui/Field";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import TextInput from "@/components/ui/form/TextInput";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -92,7 +93,7 @@ export default function ProfileClientPage({
               "rounded-full border-2 border-surface bg-surface-subtle text-foreground-muted",
               "transition-[background-color,color,transform]",
               "hover:bg-surface-hover hover:text-foreground active:scale-95",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              FOCUS_RING.button,
             )}
           >
             <Pencil size={13} strokeWidth={2.5} aria-hidden="true" />

@@ -34,7 +34,7 @@ export default function Checkbox({
         "relative inline-flex size-5 shrink-0 items-center justify-center rounded-small",
         "transition-colors",
         // Fokus na průhledném poli ukážeme na čtverečku.
-        "has-focus-visible:ring-2 has-focus-visible:ring-focus-ring",
+        "has-focus-visible:ring-4 has-focus-visible:ring-focus-ring/20",
         filled
           ? "bg-primary text-primary-foreground"
           : "bg-surface-active text-transparent",

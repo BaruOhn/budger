@@ -1,5 +1,6 @@
 "use client";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,7 +37,7 @@ export default function Switch({
       className={cn(
         "relative inline-flex h-7 w-12 shrink-0 rounded-full",
         "transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+        FOCUS_RING.button,
         "disabled:cursor-not-allowed disabled:opacity-50",
         checked ? "bg-primary" : "bg-surface-active",
         className,

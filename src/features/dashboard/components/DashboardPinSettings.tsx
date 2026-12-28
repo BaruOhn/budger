@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
@@ -165,7 +166,7 @@ interface PinEmptyLink {
 const ROW_CLASS = cn(
   "group flex w-full items-center gap-4 px-4 py-4 text-left md:px-6",
   "transition-colors hover:bg-surface-hover",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+  FOCUS_RING.line,
 );
 
 /*

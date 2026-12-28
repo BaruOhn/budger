@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Plus, Repeat } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,7 @@ export default function GoalRecurringDepositLink({
         TEXT.strong,
         "text-foreground-muted transition-colors",
         "hover:bg-surface-hover hover:text-foreground",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+        FOCUS_RING.button,
       )}
     >
       <Icon size={14} aria-hidden="true" className="shrink-0" />

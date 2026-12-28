@@ -1,3 +1,4 @@
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 
 /*
@@ -8,5 +9,5 @@ import { cn } from "@/lib/utils";
  */
 export const ITEM_STRETCHED_CLASS = cn(
   "after:absolute after:inset-0 after:z-0 after:content-['']",
-  "focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus-ring",
+  FOCUS_RING.stretched,
 );

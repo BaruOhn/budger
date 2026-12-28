@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type AriaAttributes } from "react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,7 @@ const FIELD_SURFACE_BASE = cn(
 export const FIELD_SURFACE_CLASS_NAME = cn(
   FIELD_SURFACE_BASE,
   "outline-none placeholder:text-foreground-disabled",
-  "focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
+  FOCUS_RING.field,
   "aria-[invalid=true]:bg-danger-subtle/40 aria-[invalid=true]:focus:ring-danger/70",
   // Tlačítko nesmí mít `aria-invalid`, chybu u něj značí `data-invalid`.
   "data-[invalid=true]:bg-danger-subtle/40 data-[invalid=true]:focus:ring-danger/70",
@@ -79,6 +80,6 @@ export const FIELD_SURFACE_CLASS_NAME = cn(
 export const FIELD_SURFACE_WITHIN_CLASS_NAME = cn(
   FIELD_SURFACE_BASE,
   "has-disabled:cursor-not-allowed has-disabled:opacity-60",
-  "focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring/60",
+  FOCUS_RING.fieldWithin,
   "has-[[aria-invalid=true]]:bg-danger-subtle/40 has-[[aria-invalid=true]]:focus-within:ring-danger/70",
 );

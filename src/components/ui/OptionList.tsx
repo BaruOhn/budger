@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -22,7 +23,7 @@ export function optionRowClassName(isSelected: boolean, compact: boolean) {
     "flex w-full items-center gap-2 rounded-inner px-3 text-left",
     compact ? [TEXT.text, "min-h-10"] : [TEXT.field, "min-h-12"],
     "transition-colors hover:bg-surface-hover",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+    FOCUS_RING.line,
     isSelected ? "bg-primary-subtle text-primary" : "text-foreground",
   );
 }

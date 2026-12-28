@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList from "@/components/ui/OptionList";
 import { TEXT } from "@/components/ui/typography";
@@ -48,7 +49,7 @@ export default function CompareYearPicker({
             TEXT.strong,
             "text-foreground-muted transition-colors",
             "hover:bg-surface-hover hover:text-foreground",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.button,
           )}
         >
           {compareYear === null

@@ -5,6 +5,7 @@ import { Check, Copy } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
 import { callServerAction } from "@/lib/call-server-action";
@@ -145,7 +146,8 @@ export default function WalletInviteModal({
                   onFocus={(event) => event.currentTarget.select()}
                   className={cn(
                     TEXT.text,
-                    "h-11 min-w-0 flex-1 rounded-inner bg-surface-subtle px-3 text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                    "h-11 min-w-0 flex-1 rounded-inner bg-surface-subtle px-3 text-foreground-muted",
+                    FOCUS_RING.field,
                   )}
                 />
 

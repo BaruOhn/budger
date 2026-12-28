@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -88,14 +89,13 @@ export default function GuideButton({
         onClick={() => setIsOpen(true)}
         aria-label={guide.title}
         title={guide.title}
-        className="
-          flex size-12 shrink-0 items-center justify-center
-          rounded-full bg-info-subtle text-info
-          transition-[background-color,transform]
-          hover:bg-info-subtle/70
-          active:scale-95
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring
-        "
+        className={cn(
+          "flex size-12 shrink-0 items-center justify-center",
+          "rounded-full bg-info-subtle text-info",
+          "transition-[background-color,transform]",
+          "hover:bg-info-subtle/70 active:scale-95",
+          FOCUS_RING.button,
+        )}
       >
         <Lightbulb size={20} aria-hidden="true" />
       </button>
@@ -175,7 +175,7 @@ function GuideModal({
                   aria-current={itemIndex === index ? "step" : undefined}
                   className={cn(
                     "h-2 rounded-full transition-[width,background-color]",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                    FOCUS_RING.button,
                     itemIndex === index
                       ? "w-6 bg-primary"
                       : "w-2 bg-border hover:bg-foreground-muted",
@@ -302,7 +302,7 @@ function ArrowButton({
         "transition-[background-color,color,transform]",
         "hover:bg-surface-hover hover:text-foreground",
         "active:scale-95",
-        "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus-ring/20",
+        FOCUS_RING.button,
         hidden && "invisible",
       )}
     >

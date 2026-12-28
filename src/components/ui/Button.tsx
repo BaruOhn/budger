@@ -1,5 +1,6 @@
 import React from "react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 
 import { TEXT } from "./typography";
@@ -34,8 +35,7 @@ const baseStyles = cn(
   "duration-200",
   "active:scale-[0.98]",
   "disabled:pointer-events-none disabled:opacity-50",
-  "focus-visible:outline-none",
-  "focus-visible:ring-4 focus-visible:ring-focus-ring/20",
+  FOCUS_RING.button,
 );
 
 const variants: Record<ButtonVariant, string> = {

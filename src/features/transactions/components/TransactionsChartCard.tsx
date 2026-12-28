@@ -7,6 +7,7 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import FilterChip from "@/components/ui/FilterChip";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
@@ -236,7 +237,7 @@ export default function TransactionsChartCard({
                        * a částka s podílem pokračují pod ním.
                        */
                       "block max-w-full wrap-break-word rounded-inner px-2.5 py-1.5 text-left transition-colors max-md:px-1.5",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                      FOCUS_RING.line,
                       item.selected
                         ? "bg-primary-subtle"
                         : "hover:bg-surface-hover",

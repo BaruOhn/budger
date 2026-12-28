@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import SearchField from "@/components/ui/SearchField";
 import { TEXT } from "@/components/ui/typography";
 import { matchesSearchText } from "@/lib/search-text";
@@ -104,7 +105,7 @@ export default function CategoryIconPickerView({
                       className={cn(
                         "mx-auto flex size-14 items-center justify-center rounded-inner",
                         "transition-[background-color,transform,box-shadow] hover:bg-surface-hover",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+                        FOCUS_RING.line,
                         isSelected
                           ? "bg-primary-subtle ring-2 ring-inset ring-primary"
                           : "bg-transparent",

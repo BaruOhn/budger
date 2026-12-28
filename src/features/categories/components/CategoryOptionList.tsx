@@ -4,6 +4,7 @@ import { Check, Shapes } from "lucide-react";
 
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +62,7 @@ export default function CategoryOptionList({
             className={cn(
               "flex w-full items-center text-left",
               "transition-[background-color,box-shadow,opacity] hover:bg-surface-hover",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+              FOCUS_RING.line,
               "disabled:cursor-not-allowed disabled:opacity-50",
               /*
                * V nabídce importu vypadá jako ostatní seznamy voleb

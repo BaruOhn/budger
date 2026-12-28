@@ -2,6 +2,7 @@
 
 import { Plus, X } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,8 @@ export default function CompactTagPicker({
             aria-label="Přidat nebo odebrat štítky"
             className={cn(
               TEXT.caption,
-              "inline-flex h-8 font-bold items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60",
+              "inline-flex h-8 font-bold items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60",
+              FOCUS_RING.button,
             )}
           >
             <Plus size={12} aria-hidden="true" className="shrink-0" />

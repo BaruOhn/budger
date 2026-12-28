@@ -6,6 +6,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import Brand from "@/components/ui/Brand";
 import { buttonClasses } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { useMobileMenu } from "@/components/ui/MobileMenuProvider";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { TEXT } from "@/components/ui/typography";
@@ -201,7 +202,7 @@ function BrandLink({
       href={`/${walletId}`}
       onClick={onNavigate}
       aria-label="Budger – Přehled"
-      className="rounded-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className={cn("rounded-surface", FOCUS_RING.button)}
     >
       <Brand nameClassName="sidebar-compact:hidden" />
     </Link>

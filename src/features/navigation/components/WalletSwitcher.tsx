@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Wallet } from "@solar-icons/react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { optionRowClassName } from "@/components/ui/OptionList";
 import { TEXT } from "@/components/ui/typography";
@@ -65,7 +66,7 @@ export default function WalletSwitcher({
             className={cn(
               "flex w-full items-center gap-3 rounded-surface p-3 text-left transition-colors",
               "hover:bg-surface-hover aria-expanded:bg-surface-hover",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              FOCUS_RING.line,
               "sidebar-compact:justify-center sidebar-compact:p-1",
             )}
           >

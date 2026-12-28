@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { CalendarDays, ChevronRight } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { formatDateOnlyLabel } from "@/lib/date-label";
 import { todayDateOnly } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export default function HeaderDatePicker({
           TEXT.strong,
           "text-foreground-muted",
           "transition-colors hover:bg-surface-hover hover:text-foreground",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          FOCUS_RING.line,
           "disabled:cursor-not-allowed disabled:opacity-60",
           error && "text-danger hover:text-danger",
         )}

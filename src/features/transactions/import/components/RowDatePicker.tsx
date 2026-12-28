@@ -3,6 +3,7 @@
 import { CalendarDays, ChevronDown } from "lucide-react";
 
 import Calendar from "@/components/ui/Calendar";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { formatDateOnlyShort } from "@/lib/date-label";
 import { getTransactionDateBounds } from "@/lib/transaction-date";
@@ -36,7 +37,7 @@ export default function RowDatePicker({
             "-ml-1.5 flex items-center gap-1 rounded-full px-1.5 py-0.5",
             "font-bold tabular-nums text-foreground-muted transition-colors",
             "hover:bg-surface-hover hover:text-foreground",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.line,
             "disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >

@@ -1,6 +1,7 @@
 import { AlertCircle, WalletCards, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import SearchField from "@/components/ui/SearchField";
 import SegmentedControl, {
   type SegmentedOption,
@@ -367,7 +368,8 @@ function SelectionBar(props: ImportReviewToolbarProps) {
         onClick={onClearSelection}
         className={cn(
           TEXT.caption,
-          "font-bold ml-auto flex h-9 items-center gap-1 rounded-full px-3 transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring @xl/toolbar:order-last",
+          "font-bold ml-auto flex h-9 items-center gap-1 rounded-full px-3 transition-colors hover:bg-surface-hover hover:text-foreground @xl/toolbar:order-last",
+          FOCUS_RING.button,
         )}
       >
         <X size={14} aria-hidden="true" />

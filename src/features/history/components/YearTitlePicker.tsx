@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList from "@/components/ui/OptionList";
 import TitlePickerLabel from "@/components/ui/TitlePickerLabel";
@@ -37,7 +38,7 @@ export default function YearTitlePicker({
           className={cn(
             "max-w-full rounded-inner text-left",
             "transition-colors hover:text-primary",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.button,
           )}
         >
           <TitlePickerLabel lead="Historie za rok" value={year} />

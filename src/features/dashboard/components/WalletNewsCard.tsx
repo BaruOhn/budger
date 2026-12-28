@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
 
 import Card from "@/components/ui/Card";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -109,7 +110,7 @@ function MemberNewsItem({ member }: { member: WalletNewsMember }) {
         aria-controls={listId}
         className={cn(
           "group flex w-full items-center gap-3 rounded-inner py-1 text-left",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          FOCUS_RING.button,
         )}
       >
         <UserAvatar
@@ -187,7 +188,7 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
       className={cn(
         "-mx-2 flex items-center gap-3 rounded-inner px-2 py-1.5",
         "transition-colors hover:bg-surface-hover",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+        FOCUS_RING.line,
       )}
     >
       {/* Rozpočet nemá vlastní ikonu, použijeme kalkulačku ze stejné sady. */}

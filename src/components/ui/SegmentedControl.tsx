@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -82,7 +83,7 @@ export default function SegmentedControl<T extends string>({
                         ? "px-2.5 py-1.5"
                         : "px-4 py-1.5",
                   ],
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+              FOCUS_RING.line,
               "disabled:cursor-not-allowed disabled:opacity-50",
               isActive
                 ? option.tone === "success"

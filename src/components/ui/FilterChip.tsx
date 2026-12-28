@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -33,7 +34,7 @@ export default function FilterChip({
         leading && "gap-1.5 pl-1.5",
         TEXT.caption,
         "font-bold transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+        FOCUS_RING.line,
 
         active && "bg-primary text-primary-foreground",
 

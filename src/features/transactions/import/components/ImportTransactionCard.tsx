@@ -2,6 +2,7 @@ import { Check, Copy, EyeOff } from "lucide-react";
 
 import Badge from "@/components/ui/Badge";
 import Checkbox from "@/components/ui/Checkbox";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
 import { cn } from "@/lib/utils";
@@ -144,7 +145,7 @@ export default function ImportTransactionCard({
           "col-start-1 row-start-2 self-start justify-self-center",
           "@4xl/main:col-start-2 @4xl/main:row-span-2 @4xl/main:row-start-1 @4xl/main:self-center",
           "flex size-8 items-center justify-center rounded-full transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+          FOCUS_RING.button,
           row.included
             ? "bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground"
             : "bg-surface-active text-foreground hover:bg-surface-hover",
@@ -161,7 +162,8 @@ export default function ImportTransactionCard({
             "@4xl/main:col-start-3 @4xl/main:row-start-1 @4xl/main:justify-self-start",
             "transition-[background-color,box-shadow]",
             "hover:bg-surface-hover",
-            "focus-within:bg-surface-hover focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring/60",
+            "focus-within:bg-surface-hover",
+            FOCUS_RING.fieldWithin,
             row.included ? "cursor-text" : "cursor-not-allowed",
             dimmed,
           )}

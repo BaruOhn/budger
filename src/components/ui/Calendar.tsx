@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import {
   addDays,
   addMonths,
@@ -47,7 +48,7 @@ const NAV_BUTTON_CLASS_NAME = cn(
   "flex size-9 items-center justify-center rounded-full",
   "text-foreground-muted transition-colors",
   "hover:bg-surface-hover hover:text-foreground",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+  FOCUS_RING.button,
   "disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent",
 );
 
@@ -218,7 +219,7 @@ export default function Calendar({
                           ? [TEXT.caption, "h-8 font-bold"]
                           : [TEXT.strong, "h-10"],
                         "tabular-nums transition-colors",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                        FOCUS_RING.line,
                         isSelected
                           ? "bg-primary text-primary-foreground"
                           : cn(
@@ -251,7 +252,8 @@ export default function Calendar({
               onClick={() => onSelect(today)}
               className={cn(
                 TEXT.strong,
-                "rounded-full px-3 py-1.5 text-primary transition-colors hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                "rounded-full px-3 py-1.5 text-primary transition-colors hover:bg-primary-subtle",
+                FOCUS_RING.button,
               )}
             >
               Dnes
@@ -266,7 +268,8 @@ export default function Calendar({
               onClick={onClear}
               className={cn(
                 TEXT.strong,
-                "rounded-full px-3 py-1.5 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                "rounded-full px-3 py-1.5 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground",
+                FOCUS_RING.button,
               )}
             >
               {clearLabel}

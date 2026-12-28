@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight, History } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList, { optionRowClassName } from "@/components/ui/OptionList";
 import { formatMonthTitle } from "@/lib/month-format";
@@ -54,7 +55,7 @@ export default function MonthDropdown({
           className={cn(
             "max-w-full rounded-inner text-left",
             "transition-colors hover:text-primary",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.button,
           )}
         >
           <TitlePickerLabel

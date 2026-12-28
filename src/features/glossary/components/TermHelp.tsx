@@ -2,6 +2,7 @@
 
 import { CircleQuestionMark, X } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export default function TermHelp({
              */
             "relative z-10 -m-1.5 shrink-0 rounded-full p-1.5",
             "text-foreground-muted transition-colors hover:text-foreground",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.button,
             className,
           )}
         >
@@ -74,7 +75,7 @@ export default function TermHelp({
                 "-my-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full",
                 "text-foreground-muted transition-colors",
                 "hover:bg-surface-raised-hover hover:text-foreground",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                FOCUS_RING.button,
               )}
             >
               <X size={16} aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +21,7 @@ export default function TipSourcesAttribution({
     "transition-colors",
     "hover:text-foreground-muted",
     "focus-visible:rounded-small",
-    "focus-visible:outline-none",
-    "focus-visible:ring-2",
-    "focus-visible:ring-focus-ring",
+    FOCUS_RING.button,
   );
 
   return (

@@ -2,6 +2,7 @@
 
 import { ChevronDown, Repeat } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import OptionList from "@/components/ui/OptionList";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,7 @@ export default function RepeatPicker({
           className={cn(
             "flex min-h-5 items-center gap-1 rounded-full px-1.5 py-0.5",
             "font-bold transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.line,
             "disabled:cursor-not-allowed disabled:opacity-60",
             /*
              * Vedlejší údaj je bez podkladu, aby nepřebíjel kategorii.

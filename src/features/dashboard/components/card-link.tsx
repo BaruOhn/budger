@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -44,9 +45,9 @@ export function DashboardCardDetailLink({
         // Silně zaoblený roh by šipku opticky odsunul, `-mt-3` ji vrátí k hraně.
         "-mr-2 -mt-3 flex size-9 shrink-0 items-center justify-center",
         "text-foreground-muted transition-colors group-hover/card:text-foreground",
-        // Obrys při ovládání klávesnicí kreslíme kolem celé karty.
+        // Obrys při ovládání klávesnicí kreslíme po obvodu celé karty.
         "after:absolute after:inset-0 after:rounded-surface after:content-['']",
-        "focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus-ring",
+        FOCUS_RING.stretched,
       )}
     >
       <ArrowUpRight

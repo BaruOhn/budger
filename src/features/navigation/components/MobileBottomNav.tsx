@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ function tabClassName(isActive: boolean) {
     "flex h-full w-full flex-col items-center justify-center gap-1",
     TEXT.caption,
     "font-bold transition-colors",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+    FOCUS_RING.line,
     isActive ? "text-primary" : "text-foreground-muted hover:text-foreground",
   );
 }

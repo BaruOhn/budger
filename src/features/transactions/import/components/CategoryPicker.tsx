@@ -2,6 +2,7 @@
 
 import { ChevronDown, Tag } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -90,7 +91,7 @@ export default function CategoryPicker({
               : [TEXT.caption, "h-8 rounded-full px-2.5 font-bold"],
             "text-left",
             "transition-[background-color,border-color]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+            FOCUS_RING.line,
             "disabled:cursor-not-allowed disabled:opacity-60",
             missing
               ? "bg-attention-field text-attention-strong hover:bg-attention-field-hover"

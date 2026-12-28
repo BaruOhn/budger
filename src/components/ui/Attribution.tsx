@@ -1,3 +1,4 @@
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -25,9 +26,7 @@ export default function Attribution({
     "transition-colors",
     "hover:text-foreground-muted",
     "focus-visible:rounded-small",
-    "focus-visible:outline-none",
-    "focus-visible:ring-2",
-    "focus-visible:ring-focus-ring",
+    FOCUS_RING.button,
   );
 
   return (

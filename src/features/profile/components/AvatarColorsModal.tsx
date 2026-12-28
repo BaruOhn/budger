@@ -5,6 +5,7 @@ import { RotateCcw } from "lucide-react";
 
 import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -137,7 +138,7 @@ export default function AvatarColorsModal({
                     className={cn(
                       "flex size-11 items-center justify-center rounded-full",
                       "transition-[background-color,box-shadow]",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+                      FOCUS_RING.line,
                       "disabled:cursor-not-allowed disabled:opacity-50",
                       isSelected
                         ? "bg-primary-subtle ring-2 ring-inset ring-primary"

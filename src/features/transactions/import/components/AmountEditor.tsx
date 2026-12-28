@@ -1,4 +1,5 @@
 import AmountInput from "@/components/ui/AmountInput";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -57,7 +58,8 @@ export function AmountField({
         "-mr-2 flex items-center gap-1 rounded-inner px-2 py-0.5",
         "transition-[background-color,box-shadow]",
         "hover:bg-surface-hover",
-        "focus-within:bg-surface-hover focus-within:ring-2 focus-within:ring-inset focus-within:ring-focus-ring/60",
+        "focus-within:bg-surface-hover",
+        FOCUS_RING.fieldWithin,
         disabled ? "cursor-not-allowed" : "cursor-text",
       )}
     >
@@ -148,7 +150,7 @@ export function TypeSwitch({
               TEXT.strong,
               "flex w-8 items-center justify-center rounded-full leading-none",
               "transition-[background-color,color,box-shadow]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              FOCUS_RING.line,
               "disabled:cursor-not-allowed",
               isActive
                 ? ["bg-(--row-field-active) shadow-raised", TONE_TEXT[tone]]

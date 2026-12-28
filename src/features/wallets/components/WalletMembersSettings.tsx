@@ -10,6 +10,7 @@ import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { optionRowClassName } from "@/components/ui/OptionList";
 import { PageActionButton } from "@/components/ui/PageActions";
@@ -41,7 +42,7 @@ const ROW_ACTION_CLASS = cn(
   "relative z-10 flex size-10 shrink-0 items-center justify-center",
   "rounded-full text-foreground-muted transition-[background-color,color,transform]",
   "hover:bg-surface-hover hover:text-foreground active:scale-95",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+  FOCUS_RING.button,
   "disabled:cursor-not-allowed disabled:opacity-40",
 );
 

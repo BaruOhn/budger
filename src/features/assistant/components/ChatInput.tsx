@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { SendHorizontal } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -58,8 +59,7 @@ export default function ChatInput({
             "rounded-surface",
             "bg-surface px-4 py-3",
             "transition-shadow",
-            "focus-within:ring-4",
-            "focus-within:ring-focus-ring/20",
+            FOCUS_RING.fieldWithin,
           )}
         >
           <textarea

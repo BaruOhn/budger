@@ -2,6 +2,7 @@
 
 import { Search, X } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -57,7 +58,8 @@ export default function SearchField({
           "h-full w-full rounded-full bg-surface-subtle pl-10 pr-10",
           TEXT.field,
           "text-foreground placeholder:text-foreground-disabled",
-          "outline-none transition-shadow focus:ring-2 focus:ring-inset focus:ring-focus-ring/60",
+          "outline-none transition-shadow",
+          FOCUS_RING.field,
           // Křížek prohlížeče skryjeme, máme vlastní.
           "[&::-webkit-search-cancel-button]:appearance-none",
         )}
@@ -68,7 +70,10 @@ export default function SearchField({
           type="button"
           onClick={() => onChange("")}
           aria-label="Smazat hledání"
-          className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className={cn(
+            "absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground",
+            FOCUS_RING.button,
+          )}
         >
           <X size={14} aria-hidden="true" />
         </button>

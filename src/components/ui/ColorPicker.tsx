@@ -1,5 +1,6 @@
 "use client";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { DEFAULT_COLORS } from "@/lib/default-colors";
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/display-color";
@@ -66,10 +67,7 @@ export default function ColorPicker({
                 "rounded-full",
 
                 "transition-[background-color,box-shadow,opacity]",
-                "focus-visible:outline-none",
-                "focus-visible:ring-2",
-                "focus-visible:ring-inset",
-                "focus-visible:ring-focus-ring",
+                FOCUS_RING.line,
 
                 "disabled:cursor-not-allowed",
                 "disabled:opacity-50",

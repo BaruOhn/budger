@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 
 import { trapTabKey } from "@/components/modals/focus-trap";
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import SolarIconsAttribution from "@/components/ui/SolarIconsAttribution";
 import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -106,7 +107,10 @@ export default function MobileMenuPanel({
           href="/profil"
           onClick={onClose}
           aria-label={`Profil: ${displayName}`}
-          className="relative flex shrink-0 items-center gap-4 rounded-surface bg-surface-subtle p-5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className={cn(
+            "relative flex shrink-0 items-center gap-4 rounded-surface bg-surface-subtle p-5 transition-colors hover:bg-surface-hover",
+            FOCUS_RING.line,
+          )}
         >
           <UserAvatar
             decorative
@@ -234,7 +238,7 @@ function MenuRow({
     // Odsazení `px-3` zarovná ikonu s nadpisem oddílu.
     "flex min-h-14 w-full min-w-0 items-center gap-3 px-3 py-3 text-left",
     "transition-colors duration-200 hover:bg-surface-hover",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+    FOCUS_RING.line,
     isActive ? "text-primary" : "text-foreground",
   );
 
