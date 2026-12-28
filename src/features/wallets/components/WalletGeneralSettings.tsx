@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronRight, Wallet } from "lucide-react";
 
+import IconTile from "@/components/ui/IconTile";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
@@ -54,16 +55,13 @@ export default function WalletGeneralSettings({
               canEdit && "transition-colors hover:bg-surface-hover",
             )}
           >
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-inner"
+            <IconTile
+              icon={Wallet}
               style={{
                 backgroundColor: displayColorWithAlpha(wallet.color, 20),
                 color: displayColor(wallet.color),
               }}
-            >
-              <Wallet size={20} />
-            </span>
+            />
 
             <div className="min-w-0 flex-1">
               {canEdit ? (

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { FOCUS_RING } from "@/components/ui/focus-ring";
+import IconTile from "@/components/ui/IconTile";
 import InlinePicker from "@/components/ui/InlinePicker";
 import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import OptionList, { type OptionListItem } from "@/components/ui/OptionList";
@@ -176,7 +177,7 @@ const ROW_CLASS = cn(
  * vznikne.
  */
 function PinRow({
-  icon: Icon,
+  icon,
   title,
   description,
   menuLabel,
@@ -200,12 +201,7 @@ function PinRow({
   const titleId = useId();
   const rowText = (rowDescription: string, rowValue?: string) => (
     <>
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
-      >
-        <Icon size={20} />
-      </span>
+      <IconTile icon={icon} />
 
       <span className="min-w-0 flex-1">
         <span

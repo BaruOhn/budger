@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
+import IconTile from "@/components/ui/IconTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Switch from "@/components/ui/Switch";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -314,9 +315,7 @@ export default function BudgetModal({
           {/* Plocha přepínače je stejně vysoká a odsazená jako pole nad ní. */}
           <div className="flex min-h-16 items-center justify-between gap-3 rounded-surface bg-surface-subtle px-4 py-2">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary">
-                <Grid2x2 size={18} aria-hidden="true" />
-              </div>
+              <IconTile icon={Grid2x2} iconSize={18} className="size-9" />
 
               <div className="min-w-0">
                 <p

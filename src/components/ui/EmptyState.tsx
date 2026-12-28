@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import Card from "@/components/ui/Card";
+import IconTile from "@/components/ui/IconTile";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -30,7 +31,7 @@ interface EmptyStateProps {
 export default function EmptyState({
   description,
   title,
-  icon: Icon,
+  icon,
   children,
   variant = "subtle",
   edge = "bleed",
@@ -38,14 +39,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   const content = (
     <>
-      {Icon && (
-        <span
-          aria-hidden="true"
-          className="mb-3 flex size-11 items-center justify-center rounded-inner bg-primary-subtle text-primary"
-        >
-          <Icon size={22} />
-        </span>
-      )}
+      {icon && <IconTile icon={icon} iconSize={22} className="mb-3 size-11" />}
 
       {title && <p className={cn(TEXT.heading, "text-foreground")}>{title}</p>}
 

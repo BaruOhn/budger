@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Archive, ChevronDown } from "lucide-react";
 
 import { FOCUS_RING } from "@/components/ui/focus-ring";
+import IconTile from "@/components/ui/IconTile";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -41,9 +42,11 @@ export default function ArchiveSection({
         )}
       >
         <span className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-inner bg-surface text-foreground-muted">
-            <Archive size={17} aria-hidden />
-          </span>
+          <IconTile
+            icon={Archive}
+            iconSize={18}
+            className="size-9 bg-surface text-foreground-muted"
+          />
 
           <span>
             <span className={cn(TEXT.strong, "block text-foreground")}>

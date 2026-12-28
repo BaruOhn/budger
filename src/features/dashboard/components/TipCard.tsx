@@ -6,6 +6,7 @@ import { ArrowRight, ChevronRight, Lightbulb, PiggyBank } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import IconTile from "@/components/ui/IconTile";
 import { TEXT } from "@/components/ui/typography";
 import ContributionModal from "@/features/savings/components/ContributionModal";
 import SavingsGoalModal from "@/features/savings/components/SavingsGoalModal";
@@ -51,12 +52,10 @@ export default function TipCard({
   return (
     <Card tone="attention">
       <div className="flex items-start gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-attention-strong/15 text-attention-strong"
-        >
-          <Lightbulb size={20} />
-        </span>
+        <IconTile
+          icon={Lightbulb}
+          className="bg-attention-strong/15 text-attention-strong"
+        />
 
         <div className="min-w-0 flex-1">
           {/* „Další tip“ dáme do řádku nadpisu, aby kvůli němu karta nebyla vyšší. */}

@@ -4,6 +4,7 @@ import React, { type ReactNode } from "react";
 import { FileText, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import IconTile from "@/components/ui/IconTile";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -108,16 +109,11 @@ export default function FileDropzone({
                 "bg-surface px-4 py-3",
               )}
             >
-              <div
-                className={cn(
-                  "flex size-9 shrink-0",
-                  "items-center justify-center",
-                  "rounded-inner",
-                  "bg-info-subtle text-info",
-                )}
-              >
-                <FileText size={18} />
-              </div>
+              <IconTile
+                icon={FileText}
+                iconSize={18}
+                className="size-9 bg-info-subtle text-info"
+              />
 
               <span
                 className={cn(TEXT.item, "min-w-0 truncate text-foreground")}

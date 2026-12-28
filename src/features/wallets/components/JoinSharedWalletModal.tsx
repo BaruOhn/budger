@@ -8,6 +8,7 @@ import Modal from "@/components/modals/Modal";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
+import IconTile from "@/components/ui/IconTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { TEXT } from "@/components/ui/typography";
 import { parseInviteLink } from "@/lib/return-path";
@@ -63,12 +64,7 @@ export default function JoinSharedWalletModal({
 
         <ol className="flex flex-col gap-4">
           <li className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
-            >
-              <QrCode size={20} />
-            </span>
+            <IconTile icon={QrCode} />
 
             <p
               className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
@@ -79,12 +75,7 @@ export default function JoinSharedWalletModal({
           </li>
 
           <li className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
-            >
-              <Link2 size={20} />
-            </span>
+            <IconTile icon={Link2} />
 
             <p
               className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}

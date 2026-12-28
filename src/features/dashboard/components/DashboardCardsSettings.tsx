@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import IconTile from "@/components/ui/IconTile";
 import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SaveStatus from "@/components/ui/SaveStatus";
@@ -105,7 +106,6 @@ export default function DashboardCardsSettings({
       <ul className={LIST_FRAME_CLASS}>
         {DASHBOARD_CARDS.map((card) => {
           const isVisible = !hiddenCards.includes(card.id);
-          const CardIcon = CARD_ICONS[card.id];
 
           // Vypínač nemá vlastní text, jméno a popis bere z textů v řádku.
           const nameId = `dashboard-card-${card.id}-name`;
@@ -123,18 +123,13 @@ export default function DashboardCardsSettings({
               )}
             >
               <div className="flex min-w-0 items-center gap-4">
-                <span
-                  aria-hidden="true"
+                <IconTile
+                  icon={CARD_ICONS[card.id]}
                   className={cn(
-                    "flex size-10 shrink-0 items-center justify-center",
-                    "rounded-inner transition-colors",
-                    isVisible
-                      ? "bg-primary-subtle text-primary"
-                      : "bg-surface-active text-foreground-muted",
+                    "transition-colors",
+                    !isVisible && "bg-surface-active text-foreground-muted",
                   )}
-                >
-                  <CardIcon size={20} />
-                </span>
+                />
 
                 <div className="min-w-0">
                   <p

@@ -3,6 +3,7 @@ import { Lightbulb, PartyPopper } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import IconTile from "@/components/ui/IconTile";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import ProgressRing from "@/components/ui/ProgressRing";
 import { TEXT } from "@/components/ui/typography";
@@ -143,13 +144,13 @@ export default function SavingsGoalOverview({
         )}
       >
         {forecast.isReached ? (
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-inner bg-success-subtle text-success">
-            <PartyPopper size={22} aria-hidden="true" />
-          </div>
+          <IconTile
+            icon={PartyPopper}
+            iconSize={22}
+            className="size-12 bg-success-subtle text-success"
+          />
         ) : (
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary">
-            <Lightbulb size={22} aria-hidden="true" />
-          </div>
+          <IconTile icon={Lightbulb} iconSize={22} className="size-12" />
         )}
 
         <div className="min-w-0 flex-1 self-center">

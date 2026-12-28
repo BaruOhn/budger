@@ -3,6 +3,7 @@
 import { MessageSquare } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import IconTile from "@/components/ui/IconTile";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -52,18 +53,16 @@ export default function AssistantConversationList({
               className="w-full px-4 py-3 text-left"
             >
               <div className="flex items-start gap-3">
-                <span
+                <IconTile
+                  icon={MessageSquare}
+                  iconSize={16}
                   className={cn(
-                    "mt-0.5 flex size-8 shrink-0",
-                    "items-center justify-center",
-                    "rounded-inner",
+                    "mt-0.5 size-8",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-surface-active text-foreground-muted",
                   )}
-                >
-                  <MessageSquare size={16} aria-hidden="true" />
-                </span>
+                />
 
                 <div className="min-w-0 flex-1">
                   <p className={cn(TEXT.strong, "truncate text-foreground")}>

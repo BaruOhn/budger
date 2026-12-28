@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FileText } from "lucide-react";
 
 import AuthorBadge from "@/components/ui/AuthorBadge";
+import IconTile from "@/components/ui/IconTile";
 import {
   ITEM_STRETCHED_CLASS,
   LIST_FRAME_CLASS,
@@ -52,12 +53,7 @@ export default function PendingImports({
             className="group relative flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-hover md:px-6"
           >
             <AuthorBadge author={importBatch.author}>
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-inner bg-primary-subtle text-primary"
-              >
-                <FileText size={20} />
-              </span>
+              <IconTile icon={FileText} />
             </AuthorBadge>
 
             <div className="min-w-0">
