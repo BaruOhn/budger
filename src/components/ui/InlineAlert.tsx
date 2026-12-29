@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -6,10 +6,7 @@ import { TEXT } from "@/components/ui/typography";
 
 type InlineAlertTone = "info" | "success" | "warning" | "danger";
 
-interface InlineAlertProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
-  "title"
-> {
+interface InlineAlertProps extends Omit<ComponentProps<"div">, "title"> {
   tone?: InlineAlertTone;
   title?: ReactNode;
   children: ReactNode;

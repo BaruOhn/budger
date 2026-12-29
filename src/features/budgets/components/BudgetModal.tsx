@@ -1,14 +1,13 @@
 "use client";
 
-import { useId, useMemo, useState, type SubmitEvent } from "react";
+import { useMemo, useState } from "react";
 import { Grid2x2 } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import Badge from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import {
   FIELD_HINT_CLASS,
@@ -23,10 +22,8 @@ import Strong from "@/components/ui/Strong";
 import Switch from "@/components/ui/Switch";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
-  APPEARANCE_VIEW_TITLES,
-  AppearanceSubView,
   AppearanceTiles,
-  type AppearanceView,
+  getColorSubView,
 } from "@/features/categories/components/AppearancePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import type { CategoryOption } from "@/features/categories/types";
@@ -69,8 +66,7 @@ export default function BudgetModal({
   // Smazání nabízí jen okno úpravy v detailu rozpočtu.
   onDelete?: () => void;
 }) {
-  const formId = useId();
-  const subView = useSubView<AppearanceView>();
+  const subView = useSubView<"color">();
   const [name, setName] = useState(() => budgetToEdit?.name ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [color, setColor] = useState(
@@ -123,8 +119,7 @@ export default function BudgetModal({
     };
   }, [totalAmount, categoryAmounts, useCategories]);
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = () => {
     setError(null);
 
     const nextNameError = recordNameError(name, "rozpočtu");
@@ -197,204 +192,158 @@ export default function BudgetModal({
   });
 
   return (
-    <Modal
+    <FormModal
+      title={budgetToEdit ? "Upravit rozpočet" : "Nový rozpočet"}
+      submitLabel={budgetToEdit ? "Uložit změny" : "Vytvořit rozpočet"}
+      size="lg"
+      error={error}
+      errorTitle="Rozpočet se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={modalItemActions({
         onDelete: budgetToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      onClose={onClose}
-      size="lg"
-      busy={isPending}
-      title={
-        subView.isForm
-          ? budgetToEdit
-            ? "Upravit rozpočet"
-            : "Nový rozpočet"
-          : APPEARANCE_VIEW_TITLES.color
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backButtonRef={subView.backButtonRef}
-      footer={
-        subView.isForm && (
-          <div className="flex flex-col gap-4">
-            {/* Stav se mění při psaní, proto zdvořilé oznámení, ne přerušující. */}
-            {useCategories && (
-              <InlineAlert
-                role="status"
-                tone={
-                  stats.overAllocated > 0
-                    ? "danger"
-                    : stats.remaining === 0
-                      ? "success"
-                      : "info"
-                }
-              >
-                {stats.overAllocated > 0 ? (
-                  <>
-                    Limity překračují rozpočet o{" "}
-                    <Strong className="text-inherit">
-                      {formatCurrency(stats.overAllocated)}
-                    </Strong>
-                  </>
-                ) : (
-                  <>
-                    Zbývá rozdělit{" "}
-                    <Strong className="text-inherit">
-                      {formatCurrency(stats.remaining)}
-                    </Strong>{" "}
-                    z {formatCurrency(stats.total)}
-                  </>
-                )}
-              </InlineAlert>
+      footerNote={
+        // Stav se mění při psaní, proto zdvořilé oznámení, ne přerušující.
+        useCategories && (
+          <InlineAlert
+            role="status"
+            tone={
+              stats.overAllocated > 0
+                ? "danger"
+                : stats.remaining === 0
+                  ? "success"
+                  : "info"
+            }
+          >
+            {stats.overAllocated > 0 ? (
+              <>
+                Limity překračují rozpočet o{" "}
+                <Strong className="text-inherit">
+                  {formatCurrency(stats.overAllocated)}
+                </Strong>
+              </>
+            ) : (
+              <>
+                Zbývá rozdělit{" "}
+                <Strong className="text-inherit">
+                  {formatCurrency(stats.remaining)}
+                </Strong>{" "}
+                z {formatCurrency(stats.total)}
+              </>
             )}
-            <Button
-              variant="primary"
-              size="xl"
-              type="submit"
-              form={formId}
-              disabled={isPending}
-            >
-              {isPending
-                ? "Ukládám…"
-                : budgetToEdit
-                  ? "Uložit změny"
-                  : "Vytvořit rozpočet"}
-            </Button>
-          </div>
+          </InlineAlert>
         )
       }
+      subView={subView}
+      subViews={{
+        color: getColorSubView(color, (nextColor) => {
+          setColor(nextColor);
+          subView.back();
+        }),
+      }}
     >
-      {!subView.isForm ? (
-        <AppearanceSubView
-          view="color"
-          color={color}
-          onColorChange={(nextColor) => {
-            setColor(nextColor);
-            subView.back();
-          }}
+      <NameField
+        id="budget-name"
+        label="Název rozpočtu"
+        value={name}
+        onChange={(value) => {
+          setName(value);
+          setNameError(null);
+        }}
+        error={nameError}
+        placeholder="Např. Rodinný rozpočet"
+      />
+
+      <AppearanceTiles idPrefix="budget" color={color} onOpen={subView.open} />
+
+      <Field label={`Celkový rozpočet (${monthLabel})`} htmlFor="budget-total">
+        <MoneyInput
+          value={totalAmount}
+          onValueChange={setTotalAmount}
+          required
         />
-      ) : (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-6"
-        >
-          <NameField
-            id="budget-name"
-            label="Název rozpočtu"
-            value={name}
-            onChange={(value) => {
-              setName(value);
-              setNameError(null);
-            }}
-            error={nameError}
-            placeholder="Např. Rodinný rozpočet"
-          />
+      </Field>
 
-          <AppearanceTiles
-            idPrefix="budget"
-            color={color}
-            disabled={isPending}
-            onOpen={subView.open}
-          />
+      {/* Plocha přepínače je stejně vysoká a odsazená jako pole nad ní. */}
+      <div className="flex min-h-16 items-center justify-between gap-3 rounded-surface bg-surface-subtle px-4 py-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <IconTile icon={Grid2x2} iconSize={18} className="size-9" />
 
-          <Field
-            label={`Celkový rozpočet (${monthLabel})`}
-            htmlFor="budget-total"
-          >
-            <MoneyInput
-              value={totalAmount}
-              onValueChange={setTotalAmount}
-              required
-            />
-          </Field>
+          <div className="min-w-0">
+            <p
+              id="budget-categories-label"
+              className={cn(FIELD_VALUE_CLASS, "leading-tight")}
+            >
+              Limity kategorií
+            </p>
 
-          {/* Plocha přepínače je stejně vysoká a odsazená jako pole nad ní. */}
-          <div className="flex min-h-16 items-center justify-between gap-3 rounded-surface bg-surface-subtle px-4 py-2">
-            <div className="flex min-w-0 items-center gap-3">
-              <IconTile icon={Grid2x2} iconSize={18} className="size-9" />
+            <p
+              id="budget-categories-description"
+              className={cn(FIELD_HINT_CLASS, "text-balance")}
+            >
+              {useCategories
+                ? "Urči, kolik chceš utratit v jednotlivých kategoriích"
+                : "Bez kategorií rozpočet sleduje všechny výdaje měsíce"}
+            </p>
+          </div>
+        </div>
+
+        {/* Přepínač nemá vlastní text, jméno a popis bere z textů vlevo. */}
+        <Switch
+          checked={useCategories}
+          onChange={setUseCategories}
+          ariaLabelledBy="budget-categories-label"
+          ariaDescribedBy="budget-categories-description"
+        />
+      </div>
+
+      {/*
+       * Seznam nemá vlastní posuvník, posouvá se celé okno. Dva posuvníky
+       * v sobě se špatně ovládají.
+       */}
+      {useCategories && (
+        <div className="flex flex-col divide-y divide-border">
+          {visibleCategories.map((category) => (
+            <div
+              key={category.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
+            >
+              <CategoryIcon
+                icon={category.icon}
+                color={category.color}
+                size={32}
+              />
 
               <div className="min-w-0">
-                <p
-                  id="budget-categories-label"
-                  className={cn(FIELD_VALUE_CLASS, "leading-tight")}
-                >
-                  Limity kategorií
+                <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
+                  {category.name}
                 </p>
 
-                <p
-                  id="budget-categories-description"
-                  className={cn(FIELD_HINT_CLASS, "text-balance")}
-                >
-                  {useCategories
-                    ? "Urči, kolik chceš utratit v jednotlivých kategoriích"
-                    : "Bez kategorií rozpočet sleduje všechny výdaje měsíce"}
-                </p>
+                {category.archived && (
+                  <Badge className="mt-1">Archivováno</Badge>
+                )}
               </div>
+
+              <MoneyInput
+                compact
+                className="w-32 md:w-48"
+                aria-label={`Limit kategorie ${category.name}`}
+                value={categoryAmounts[category.id] ?? ""}
+                onValueChange={(value) =>
+                  setCategoryAmounts((current) => ({
+                    ...current,
+                    [category.id]: value,
+                  }))
+                }
+              />
             </div>
-
-            {/* Přepínač nemá vlastní text, jméno a popis bere z textů vlevo. */}
-            <Switch
-              checked={useCategories}
-              onChange={setUseCategories}
-              ariaLabelledBy="budget-categories-label"
-              ariaDescribedBy="budget-categories-description"
-            />
-          </div>
-
-          {/*
-           * Seznam nemá vlastní posuvník, posouvá se celé okno. Dva posuvníky
-           * v sobě se špatně ovládají.
-           */}
-          {useCategories && (
-            <div className="flex flex-col divide-y divide-border">
-              {visibleCategories.map((category) => (
-                <div
-                  key={category.id}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
-                >
-                  <CategoryIcon
-                    icon={category.icon}
-                    color={category.color}
-                    size={32}
-                  />
-
-                  <div className="min-w-0">
-                    <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
-                      {category.name}
-                    </p>
-
-                    {category.archived && (
-                      <Badge className="mt-1">Archivováno</Badge>
-                    )}
-                  </div>
-
-                  <MoneyInput
-                    compact
-                    className="w-32 md:w-48"
-                    aria-label={`Limit kategorie ${category.name}`}
-                    value={categoryAmounts[category.id] ?? ""}
-                    onValueChange={(value) =>
-                      setCategoryAmounts((current) => ({
-                        ...current,
-                        [category.id]: value,
-                      }))
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {error && (
-            <InlineAlert tone="danger" title="Rozpočet se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
-        </form>
+          ))}
+        </div>
       )}
-    </Modal>
+    </FormModal>
   );
 }

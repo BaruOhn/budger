@@ -47,5 +47,7 @@ export function useSubView<View extends string>() {
     );
   }, []);
 
-  return { view, isForm: view === "form", open, back, backButtonRef };
+  return { view, open, back, backButtonRef };
 }
+
+export type SubView<View extends string> = ReturnType<typeof useSubView<View>>;

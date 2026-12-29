@@ -1,12 +1,11 @@
 "use client";
 
-import { useId, useMemo, useState, type SubmitEvent } from "react";
+import { useMemo, useState } from "react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
 import Field from "@/components/ui/Field";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
@@ -92,7 +91,6 @@ export default function SavingsMovementModal({
   onDelete,
   initialAmount,
 }: SavingsMovementModalProps) {
-  const formId = useId();
   const subView = useSubView<"date" | "goal">();
   const type = movementToEdit?.type ?? movementType;
   const texts = TEXTS[type];
@@ -130,8 +128,7 @@ export default function SavingsMovementModal({
     availableBalance !== null &&
     depositExceedsAvailable(parseAmountInput(amount), availableBalance);
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = () => {
     setError(null);
     const numericAmount = parseAmountInput(amount);
 
@@ -171,131 +168,100 @@ export default function SavingsMovementModal({
   const isDirty = useIsDirty({ amount, movementDate, selectedGoalId });
 
   return (
-    <Modal
+    <FormModal
+      title={movementToEdit ? texts.editTitle : texts.newTitle}
+      submitLabel={movementToEdit ? "Uložit změny" : texts.submit}
+      size="sm"
+      fitContent
+      error={error}
+      errorTitle="Záznam se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={modalItemActions({
         onDelete: movementToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      onClose={onClose}
-      size="sm"
-      fitContent
-      busy={isPending}
-      title={
-        subView.isForm
-          ? movementToEdit
-            ? texts.editTitle
-            : texts.newTitle
-          : subView.view === "goal"
-            ? "Vybrat cíl"
-            : "Vybrat datum"
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backLabel="Zpět do formuláře"
-      backButtonRef={subView.backButtonRef}
       subtitle={
-        subView.isForm && (
-          <HeaderDatePicker
-            label={texts.dateLabel}
-            value={movementDate}
-            onOpen={() => subView.open("date")}
-            disabled={isPending}
-          />
-        )
-      }
-      footer={
-        subView.isForm && (
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : movementToEdit
-                ? "Uložit změny"
-                : texts.submit}
-          </Button>
-        )
-      }
-    >
-      {subView.isForm ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-6"
-        >
-          {goals && (
-            <Field label="Cíl" htmlFor="movement-goal">
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => subView.open("goal")}
-                leading={
-                  selectedGoal && (
-                    <CategoryIcon
-                      icon={selectedGoal.icon}
-                      color={selectedGoal.color}
-                      size={32}
-                    />
-                  )
-                }
-              >
-                {selectedGoal?.name ?? "Vybrat"}
-              </PickerTile>
-            </Field>
-          )}
-
-          <Field label="Částka" htmlFor="movement-amount">
-            <MoneyInput value={amount} onValueChange={setAmount} required />
-          </Field>
-
-          {showsBalanceWarning && (
-            <InlineAlert tone="info" title="Vklad je vyšší než volné peníze">
-              {availableBalance > 0
-                ? `V peněžence máš volných ${formatCurrency(availableBalance)}.`
-                : "V peněžence teď nemáš žádné volné peníze."}{" "}
-              Jde o peníze, které nemáš zapsané, třeba hotovost nebo dárek?
-              Zapiš je nejdřív jako příjem, ať zůstatek sedí. Peníze z doby před
-              začátkem zapisování patří do počátečního zůstatku v Nastavení
-              peněženky. Vklad můžeš uložit i tak.
-            </InlineAlert>
-          )}
-
-          {error && (
-            <InlineAlert tone="danger" title="Záznam se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
-        </form>
-      ) : subView.view === "goal" ? (
-        <OptionList
-          ariaLabel="Cíl spoření"
-          options={(goals ?? []).map((goal) => ({
-            value: goal.id,
-            label: goal.name,
-            // Naspořenou částku ukážeme, aby šly rozlišit cíle se stejným jménem.
-            hint: formatCurrency(goal.currentAmount),
-          }))}
-          value={selectedGoalId}
-          onChange={(value) => {
-            setSelectedGoalId(value);
-            subView.back();
-          }}
-        />
-      ) : (
-        <Calendar
+        <HeaderDatePicker
+          label={texts.dateLabel}
           value={movementDate}
-          min={dateBounds.min}
-          max={dateBounds.max}
-          onSelect={(value) => {
-            setMovementDate(value);
-            subView.back();
-          }}
+          onOpen={() => subView.open("date")}
+          disabled={isPending}
         />
+      }
+      subView={subView}
+      subViews={{
+        goal: {
+          title: "Vybrat cíl",
+          content: (
+            <OptionList
+              ariaLabel="Cíl spoření"
+              options={(goals ?? []).map((goal) => ({
+                value: goal.id,
+                label: goal.name,
+                // Naspořenou částku ukážeme, aby šly rozlišit cíle se stejným jménem.
+                hint: formatCurrency(goal.currentAmount),
+              }))}
+              value={selectedGoalId}
+              onChange={(value) => {
+                setSelectedGoalId(value);
+                subView.back();
+              }}
+            />
+          ),
+        },
+        date: {
+          title: "Vybrat datum",
+          content: (
+            <Calendar
+              value={movementDate}
+              min={dateBounds.min}
+              max={dateBounds.max}
+              onSelect={(value) => {
+                setMovementDate(value);
+                subView.back();
+              }}
+            />
+          ),
+        },
+      }}
+    >
+      {goals && (
+        <Field label="Cíl" htmlFor="movement-goal">
+          <PickerTile
+            onOpen={() => subView.open("goal")}
+            leading={
+              selectedGoal && (
+                <CategoryIcon
+                  icon={selectedGoal.icon}
+                  color={selectedGoal.color}
+                  size={32}
+                />
+              )
+            }
+          >
+            {selectedGoal?.name ?? "Vybrat"}
+          </PickerTile>
+        </Field>
       )}
-    </Modal>
+
+      <Field label="Částka" htmlFor="movement-amount">
+        <MoneyInput value={amount} onValueChange={setAmount} required />
+      </Field>
+
+      {showsBalanceWarning && (
+        <InlineAlert tone="info" title="Vklad je vyšší než volné peníze">
+          {availableBalance > 0
+            ? `V peněžence máš volných ${formatCurrency(availableBalance)}.`
+            : "V peněžence teď nemáš žádné volné peníze."}{" "}
+          Jde o peníze, které nemáš zapsané, třeba hotovost nebo dárek? Zapiš je
+          nejdřív jako příjem, ať zůstatek sedí. Peníze z doby před začátkem
+          zapisování patří do počátečního zůstatku v Nastavení peněženky. Vklad
+          můžeš uložit i tak.
+        </InlineAlert>
+      )}
+    </FormModal>
   );
 }

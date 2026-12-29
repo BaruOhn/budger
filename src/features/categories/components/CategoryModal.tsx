@@ -1,16 +1,14 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { Archive } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import NameField from "@/components/ui/form/NameField";
-import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { TEXT } from "@/components/ui/typography";
@@ -26,9 +24,9 @@ import {
 } from "../category-icon-preset";
 import type { Category, TransactionType } from "../types";
 import {
-  APPEARANCE_VIEW_TITLES,
-  AppearanceSubView,
   AppearanceTiles,
+  getColorSubView,
+  getIconSubView,
   type AppearanceView,
 } from "./AppearancePicker";
 
@@ -54,7 +52,6 @@ export default function CategoryModal({
   onArchive,
   onDelete,
 }: CategoryModalProps) {
-  const formId = useId();
   const subView = useSubView<AppearanceView>();
   const isEditing = category !== null && category !== undefined;
   const typeIsLocked = isEditing && category.usage.total > 0;
@@ -82,13 +79,7 @@ export default function CategoryModal({
     subView.back();
   };
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isPending) {
-      return;
-    }
-
+  const handleSubmit = () => {
     const nextNameError = recordNameError(name, "kategorie");
 
     setNameError(nextNameError);
@@ -111,7 +102,7 @@ export default function CategoryModal({
   };
 
   const handleTypeChange = (nextType: TransactionType) => {
-    if (typeIsLocked || isPending) {
+    if (typeIsLocked) {
       return;
     }
 
@@ -133,8 +124,15 @@ export default function CategoryModal({
   const isDirty = useIsDirty({ type, name, icon, color });
 
   return (
-    <Modal
+    <FormModal
+      title={isEditing ? "Upravit kategorii" : "Nová kategorie"}
+      submitLabel={isEditing ? "Uložit změny" : "Vytvořit kategorii"}
+      error={error}
+      errorTitle="Kategorii se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={modalItemActions({
         actions:
           isEditing && onArchive
@@ -143,101 +141,50 @@ export default function CategoryModal({
         onDelete: isEditing ? onDelete : undefined,
         disabled: isPending,
       })}
-      onClose={onClose}
-      size="md"
-      busy={isPending}
-      title={
-        subView.isForm
-          ? isEditing
-            ? "Upravit kategorii"
-            : "Nová kategorie"
-          : APPEARANCE_VIEW_TITLES[subView.view as AppearanceView]
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backButtonRef={subView.backButtonRef}
-      backLabel="Zpět do formuláře kategorie"
-      footer={
-        subView.isForm ? (
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : isEditing
-                ? "Uložit změny"
-                : "Vytvořit kategorii"}
-          </Button>
-        ) : undefined
-      }
+      subView={subView}
+      subViews={{
+        icon: getIconSubView({ icon, color, onChange: handleIconChange }),
+        color: getColorSubView(color, handleColorChange),
+      }}
     >
-      {subView.isForm ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex w-full min-w-0 flex-col gap-6"
-        >
-          {error && (
-            <InlineAlert tone="danger" title="Kategorii se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
+      {/* U zamčeného typu necháme vybranou volbu vidět, druhou vypneme. */}
+      <SegmentedControl
+        ariaLabel="Typ kategorie"
+        fullWidth
+        value={type}
+        onChange={handleTypeChange}
+        options={TRANSACTION_TYPE_OPTIONS.map((option) => ({
+          ...option,
+          disabled: typeIsLocked && option.value !== type,
+          title: typeIsLocked
+            ? "Typ používané kategorie nelze změnit."
+            : undefined,
+        }))}
+      />
 
-          {/* U zamčeného typu necháme vybranou volbu vidět, druhou vypneme. */}
-          <SegmentedControl
-            ariaLabel="Typ kategorie"
-            fullWidth
-            disabled={isPending}
-            value={type}
-            onChange={handleTypeChange}
-            options={TRANSACTION_TYPE_OPTIONS.map((option) => ({
-              ...option,
-              disabled: typeIsLocked && option.value !== type,
-              title: typeIsLocked
-                ? "Typ používané kategorie nelze změnit."
-                : undefined,
-            }))}
-          />
-
-          {typeIsLocked && (
-            <p className={cn(TEXT.caption, "-mt-4 leading-relaxed")}>
-              Typ kategorie už nelze změnit, protože je používaná v existujících
-              záznamech.
-            </p>
-          )}
-
-          <NameField
-            id="cat-name"
-            label="Název kategorie"
-            value={name}
-            onChange={handleNameChange}
-            error={nameError}
-            disabled={isPending}
-            placeholder="Např. Fitness, Mazlíčci…"
-            autoFocus
-          />
-
-          <AppearanceTiles
-            idPrefix="category"
-            icon={icon}
-            color={color}
-            disabled={isPending}
-            onOpen={subView.open}
-          />
-        </form>
-      ) : (
-        <AppearanceSubView
-          view={subView.view as AppearanceView}
-          icon={icon}
-          color={color}
-          onIconChange={handleIconChange}
-          onColorChange={handleColorChange}
-        />
+      {typeIsLocked && (
+        <p className={cn(TEXT.caption, "-mt-4 leading-relaxed")}>
+          Typ kategorie už nelze změnit, protože je používaná v existujících
+          záznamech.
+        </p>
       )}
-    </Modal>
+
+      <NameField
+        id="cat-name"
+        label="Název kategorie"
+        value={name}
+        onChange={handleNameChange}
+        error={nameError}
+        placeholder="Např. Fitness, Mazlíčci…"
+        autoFocus
+      />
+
+      <AppearanceTiles
+        idPrefix="category"
+        icon={icon}
+        color={color}
+        onOpen={subView.open}
+      />
+    </FormModal>
   );
 }

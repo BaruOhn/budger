@@ -19,7 +19,6 @@ export default function NameField({
   onChange,
   error,
   placeholder,
-  disabled = false,
   autoFocus = false,
 }: {
   id: string;
@@ -28,7 +27,6 @@ export default function NameField({
   onChange: (value: string) => void;
   error?: string | null;
   placeholder: string;
-  disabled?: boolean;
   autoFocus?: boolean;
 }) {
   return (
@@ -42,7 +40,6 @@ export default function NameField({
       <TextInput
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        disabled={disabled}
         maxLength={MAX_NAME_LENGTH}
         data-autofocus={autoFocus || undefined}
         required

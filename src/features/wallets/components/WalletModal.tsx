@@ -1,15 +1,14 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, PackageOpen, Sparkles, type LucideIcon } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
@@ -20,10 +19,8 @@ import OptionList from "@/components/ui/OptionList";
 import Strong from "@/components/ui/Strong";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
-  APPEARANCE_VIEW_TITLES,
-  AppearanceSubView,
   AppearanceTiles,
-  type AppearanceView,
+  getColorSubView,
 } from "@/features/categories/components/AppearancePicker";
 import { formatAmountInput, parseSignedAmountInput } from "@/lib/amount";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
@@ -72,7 +69,6 @@ export default function WalletModal({
 }: WalletModalProps) {
   const router = useRouter();
   const dialog = useDialog();
-  const formId = useId();
   const isEditing = wallet !== undefined;
   const [name, setName] = useState(wallet?.name ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
@@ -91,7 +87,7 @@ export default function WalletModal({
    */
   const [setupValue, setSetupValue] = useState<SetupValue>("defaults");
   const { run, isPending, error, setError } = useServerAction();
-  const subView = useSubView<AppearanceView | "setup">();
+  const subView = useSubView<"color" | "setup">();
   const isDirty = useIsDirty({ name, color, openingBalance, setupValue });
 
   const setupOptions = buildSetupOptions(sourceWallets ?? []);
@@ -99,8 +95,7 @@ export default function WalletModal({
     setupOptions.find((option) => option.value === setupValue) ??
     setupOptions[0];
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = () => {
     setError(null);
     const nextNameError = recordNameError(name, "peněženky");
 
@@ -175,146 +170,102 @@ export default function WalletModal({
   };
 
   return (
-    <Modal
+    <FormModal
+      title={isEditing ? "Upravit peněženku" : "Nová peněženka"}
+      submitLabel={isEditing ? "Uložit změny" : "Vytvořit peněženku"}
+      error={error}
+      errorTitle="Peněženku se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
       onClose={onClose}
-      headerActions={
-        isEditing
-          ? modalItemActions({ onDelete: handleDelete, disabled: isPending })
-          : undefined
-      }
-      busy={isPending}
-      title={
-        subView.isForm
-          ? isEditing
-            ? "Upravit peněženku"
-            : "Nová peněženka"
-          : subView.view === "setup"
-            ? "Kategorie a štítky"
-            : APPEARANCE_VIEW_TITLES.color
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backButtonRef={subView.backButtonRef}
-      backLabel="Zpět do formuláře peněženky"
-      footer={
-        subView.isForm && (
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : isEditing
-                ? "Uložit změny"
-                : "Vytvořit peněženku"}
-          </Button>
-        )
-      }
+      headerActions={modalItemActions({
+        onDelete: isEditing ? handleDelete : undefined,
+        disabled: isPending,
+      })}
+      subView={subView}
+      subViews={{
+        color: getColorSubView(color, (nextColor) => {
+          setColor(nextColor);
+          subView.back();
+        }),
+        setup: {
+          title: "Kategorie a štítky",
+          content: (
+            <OptionList
+              ariaLabel="Kategorie a štítky"
+              options={setupOptions.map(({ value, label }) => ({
+                value,
+                label,
+              }))}
+              value={selectedSetup.value}
+              onChange={(value) => {
+                setSetupValue(value);
+                subView.back();
+              }}
+            />
+          ),
+        },
+      }}
     >
-      {subView.isForm ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-6"
-        >
-          <NameField
-            id="wallet-name"
-            label="Název"
-            value={name}
-            onChange={(value) => {
-              setName(value);
-              setNameError(null);
-              setError(null);
-            }}
-            error={nameError}
-            placeholder="Např. Osobní finance"
-          />
+      <NameField
+        id="wallet-name"
+        label="Název"
+        value={name}
+        onChange={(value) => {
+          setName(value);
+          setNameError(null);
+          setError(null);
+        }}
+        error={nameError}
+        placeholder="Např. Osobní finance"
+      />
 
-          <AppearanceTiles
-            idPrefix="wallet"
-            color={color}
-            disabled={isPending}
-            onOpen={subView.open}
-          />
+      <AppearanceTiles idPrefix="wallet" color={color} onOpen={subView.open} />
+
+      <Field
+        label={
+          isEditing ? "Počáteční zůstatek" : "Počáteční zůstatek (volitelné)"
+        }
+        description={OPENING_BALANCE_DESCRIPTION}
+      >
+        <MoneyInput
+          allowNegative
+          value={openingBalance}
+          onValueChange={(value) => {
+            setOpeningBalance(value);
+            setError(null);
+          }}
+        />
+      </Field>
+
+      {!isEditing && (
+        <>
+          <InlineAlert tone="info" title="Nevíš zůstatek přesně?">
+            Nech pole prázdné. Až nahraješ výpis z banky, aplikace se zeptá,
+            kolik máš na účtu, a počáteční zůstatek dopočítá.
+          </InlineAlert>
 
           <Field
-            label={
-              isEditing
-                ? "Počáteční zůstatek"
-                : "Počáteční zůstatek (volitelné)"
-            }
-            description={OPENING_BALANCE_DESCRIPTION}
+            label="Kategorie a štítky"
+            description={selectedSetup.description}
           >
-            <MoneyInput
-              allowNegative
-              value={openingBalance}
-              onValueChange={(value) => {
-                setOpeningBalance(value);
-                setError(null);
-              }}
-              disabled={isPending}
-            />
+            <PickerTile
+              onOpen={() => subView.open("setup")}
+              leading={
+                <selectedSetup.icon
+                  size={20}
+                  aria-hidden="true"
+                  className="text-foreground-muted"
+                />
+              }
+            >
+              {selectedSetup.label}
+            </PickerTile>
           </Field>
-
-          {!isEditing && (
-            <>
-              <InlineAlert tone="info" title="Nevíš zůstatek přesně?">
-                Nech pole prázdné. Až nahraješ výpis z banky, aplikace se zeptá,
-                kolik máš na účtu, a počáteční zůstatek dopočítá.
-              </InlineAlert>
-
-              <Field
-                label="Kategorie a štítky"
-                description={selectedSetup.description}
-              >
-                <PickerTile
-                  disabled={isPending}
-                  onOpen={() => subView.open("setup")}
-                  leading={
-                    <selectedSetup.icon
-                      size={20}
-                      aria-hidden="true"
-                      className="text-foreground-muted"
-                    />
-                  }
-                >
-                  {selectedSetup.label}
-                </PickerTile>
-              </Field>
-            </>
-          )}
-
-          {error && (
-            <InlineAlert tone="danger" title="Peněženku se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
-        </form>
-      ) : subView.view === "setup" ? (
-        <OptionList
-          ariaLabel="Kategorie a štítky"
-          options={setupOptions.map(({ value, label }) => ({ value, label }))}
-          value={selectedSetup.value}
-          onChange={(value) => {
-            setSetupValue(value);
-            subView.back();
-          }}
-        />
-      ) : (
-        <AppearanceSubView
-          view="color"
-          color={color}
-          onColorChange={(nextColor) => {
-            setColor(nextColor);
-            subView.back();
-          }}
-        />
+        </>
       )}
-    </Modal>
+    </FormModal>
   );
 }
 

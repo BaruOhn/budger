@@ -1,5 +1,6 @@
 "use client";
 
+import type { FormSubView } from "@/components/modals/FormModal";
 import ColorPicker from "@/components/ui/ColorPicker";
 import Field from "@/components/ui/Field";
 import PickerTile from "@/components/ui/form/PickerTile";
@@ -20,34 +21,27 @@ import CategoryIconPickerView from "./CategoryIconPickerView";
  */
 export type AppearanceView = "icon" | "color";
 
-export const APPEARANCE_VIEW_TITLES: Record<AppearanceView, string> = {
-  icon: "Vybrat ikonu",
-  color: "Vybrat barvu",
-};
-
 /**
  * Vykreslí dlaždice Ikona a Barva, bez `icon` jen Barvu přes celou šířku.
  */
 export function AppearanceTiles({
   icon,
   color,
-  disabled = false,
   onOpen,
   idPrefix,
 }: {
-  icon?: CategoryIconId;
   color: string;
-  disabled?: boolean;
-  onOpen: (view: AppearanceView) => void;
   // Musí být v okně jedinečná, tvoří `id` dlaždic.
   idPrefix: string;
-}) {
+} & (
+  | { icon: CategoryIconId; onOpen: (view: AppearanceView) => void }
+  | { icon?: undefined; onOpen: (view: "color") => void }
+)) {
   return (
     <div className={cn("grid gap-4", icon && "sm:grid-cols-2")}>
       {icon && (
         <Field label="Ikona" htmlFor={`${idPrefix}-icon`}>
           <PickerTile
-            disabled={disabled}
             onOpen={() => onOpen("icon")}
             leading={<CategoryIcon icon={icon} color={color} size={32} />}
           >
@@ -58,7 +52,6 @@ export function AppearanceTiles({
 
       <Field label="Barva" htmlFor={`${idPrefix}-color`}>
         <PickerTile
-          disabled={disabled}
           onOpen={() => onOpen("color")}
           leading={
             <span
@@ -75,31 +68,31 @@ export function AppearanceTiles({
   );
 }
 
-/**
- * Vykreslí dílčí pohled okna s mřížkou ikon, nebo barev.
- */
-export function AppearanceSubView({
-  view,
+/** Vrátí dílčí pohled okna s mřížkou ikon v barvě položky. */
+export function getIconSubView({
   icon,
   color,
-  onIconChange,
-  onColorChange,
+  onChange,
 }: {
-  view: AppearanceView;
-  icon?: CategoryIconId;
+  icon: CategoryIconId;
   color: string;
-  onIconChange?: (icon: CategoryIconId) => void;
-  onColorChange: (color: string) => void;
-}) {
-  if (view === "icon" && icon && onIconChange) {
-    return (
-      <CategoryIconPickerView
-        value={icon}
-        color={color}
-        onChange={onIconChange}
-      />
-    );
-  }
+  onChange: (icon: CategoryIconId) => void;
+}): FormSubView {
+  return {
+    title: "Vybrat ikonu",
+    content: (
+      <CategoryIconPickerView value={icon} color={color} onChange={onChange} />
+    ),
+  };
+}
 
-  return <ColorPicker value={color} onChange={onColorChange} legendHidden />;
+/** Vrátí dílčí pohled okna s mřížkou barev. */
+export function getColorSubView(
+  color: string,
+  onChange: (color: string) => void,
+): FormSubView {
+  return {
+    title: "Vybrat barvu",
+    content: <ColorPicker value={color} onChange={onChange} legendHidden />,
+  };
 }

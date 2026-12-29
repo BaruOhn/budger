@@ -28,15 +28,6 @@ export const RECURRING_PLAN_WORDS = {
 
 export type RecurringScheduleView = "frequency" | "nextDate" | "endsAt";
 
-export const RECURRING_SCHEDULE_VIEW_TITLES: Record<
-  RecurringScheduleView,
-  string
-> = {
-  frequency: "Opakování",
-  nextDate: "Vybrat datum",
-  endsAt: "Vybrat datum",
-};
-
 // Prázdné datum ukončení znamená plán bez ukončení.
 export interface RecurringScheduleValues {
   frequency: RecurrenceFrequency;

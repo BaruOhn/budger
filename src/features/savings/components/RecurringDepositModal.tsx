@@ -1,15 +1,13 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
-import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
 import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -22,10 +20,9 @@ import {
   type RecurringPlanModalProps,
 } from "@/features/recurring-transactions/components/recurring-plan-modal";
 import RecurringScheduleFields from "@/features/recurring-transactions/components/RecurringScheduleFields";
-import RecurringSchedulePicker from "@/features/recurring-transactions/components/RecurringSchedulePicker";
+import { getRecurringScheduleSubViews } from "@/features/recurring-transactions/components/recurring-schedule-sub-views";
 import {
   clearFormErrors,
-  RECURRING_SCHEDULE_VIEW_TITLES,
   validateRecurringSchedule,
   type RecurringScheduleErrors,
   type RecurringScheduleView,
@@ -64,7 +61,6 @@ export default function RecurringDepositModal({
   onDelete,
   actionPending = false,
 }: RecurringPlanModalProps<RecurringDeposit> & { goals: SavingsGoalOption[] }) {
-  const formId = useId();
   const subView = useSubView<"goal" | RecurringScheduleView>();
   const schedule = useRecurringSchedule(item);
   // Jediný cíl předvybereme, víc jich nabídneme ve výběru.
@@ -83,19 +79,7 @@ export default function RecurringDepositModal({
     setError(null);
   };
 
-  const openView = (view: "goal" | RecurringScheduleView) => {
-    if (!isPending) {
-      subView.open(view);
-    }
-  };
-
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isPending) {
-      return;
-    }
-
+  const handleSubmit = () => {
     const numericAmount = parseAmountInput(amount);
     const scheduleResult = validateRecurringSchedule(item, schedule.values, {
       kind: "deposit",
@@ -147,8 +131,16 @@ export default function RecurringDepositModal({
   const isDirty = useIsDirty({ goalId, amount, ...schedule.values });
 
   return (
-    <Modal
+    <FormModal
+      title={item ? "Upravit pravidelný vklad" : "Nový pravidelný vklad"}
+      submitLabel={item ? "Uložit změny" : "Přidat pravidelný vklad"}
+      submitDisabled={actionPending}
+      error={error}
+      errorTitle="Pravidelný vklad se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={getRecurringPlanHeaderActions({
         item,
         onPause,
@@ -156,121 +148,68 @@ export default function RecurringDepositModal({
         onDelete,
         disabled: isPending || actionPending,
       })}
-      onClose={onClose}
-      size="md"
-      busy={isPending}
-      title={
-        subView.view === "form"
-          ? item
-            ? "Upravit pravidelný vklad"
-            : "Nový pravidelný vklad"
-          : subView.view === "goal"
-            ? "Vybrat cíl"
-            : RECURRING_SCHEDULE_VIEW_TITLES[subView.view]
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backLabel="Zpět do formuláře pravidelného vkladu"
-      backButtonRef={subView.backButtonRef}
-      footer={
-        subView.isForm && (
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending || actionPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : item
-                ? "Uložit změny"
-                : "Přidat pravidelný vklad"}
-          </Button>
-        )
-      }
-    >
-      {subView.view === "form" ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex w-full min-w-0 flex-col gap-6"
-        >
-          {error && (
-            <InlineAlert
-              tone="danger"
-              title="Pravidelný vklad se nepodařilo uložit"
-            >
-              {error}
-            </InlineAlert>
-          )}
-
-          <Field
-            label="Částka"
-            htmlFor="rd-amount"
-            required
-            error={errors.amount}
-          >
-            <MoneyInput
-              value={amount}
-              onValueChange={(value) => {
-                setAmount(value);
-                clearErrors(["amount"]);
+      subView={subView}
+      subViews={{
+        goal: {
+          title: "Vybrat cíl",
+          content: (
+            <OptionList
+              ariaLabel="Cíl spoření"
+              options={goals.map((goal) => ({
+                value: goal.id,
+                label: goal.name,
+              }))}
+              value={goalId}
+              onChange={(value) => {
+                setGoalId(value);
+                clearErrors(["goal"]);
+                subView.back();
               }}
-              disabled={isPending}
-              data-autofocus
-              required
             />
-          </Field>
-
-          <Field label="Cíl" htmlFor="rd-goal" required error={errors.goal}>
-            <PickerTile
-              disabled={isPending}
-              onOpen={() => openView("goal")}
-              leading={
-                selectedGoal && (
-                  <CategoryIcon
-                    icon={selectedGoal.icon}
-                    color={selectedGoal.color}
-                    size={32}
-                  />
-                )
-              }
-            >
-              {selectedGoal?.name ?? "Vybrat cíl"}
-            </PickerTile>
-          </Field>
-
-          <RecurringScheduleFields
-            schedule={schedule}
-            kind="deposit"
-            errors={errors}
-            disabled={isPending}
-            idPrefix="rd"
-            onOpenView={openView}
-          />
-        </form>
-      ) : subView.view === "goal" ? (
-        <OptionList
-          ariaLabel="Cíl spoření"
-          options={goals.map((goal) => ({ value: goal.id, label: goal.name }))}
-          value={goalId}
-          onChange={(value) => {
-            setGoalId(value);
-            clearErrors(["goal"]);
-            subView.back();
+          ),
+        },
+        ...getRecurringScheduleSubViews(schedule, (clearedErrors) => {
+          clearErrors(clearedErrors);
+          subView.back();
+        }),
+      }}
+    >
+      <Field label="Částka" htmlFor="rd-amount" required error={errors.amount}>
+        <MoneyInput
+          value={amount}
+          onValueChange={(value) => {
+            setAmount(value);
+            clearErrors(["amount"]);
           }}
+          data-autofocus
+          required
         />
-      ) : (
-        <RecurringSchedulePicker
-          view={subView.view}
-          schedule={schedule}
-          onPicked={(clearedErrors) => {
-            clearErrors(clearedErrors);
-            subView.back();
-          }}
-        />
-      )}
-    </Modal>
+      </Field>
+
+      <Field label="Cíl" htmlFor="rd-goal" required error={errors.goal}>
+        <PickerTile
+          onOpen={() => subView.open("goal")}
+          leading={
+            selectedGoal && (
+              <CategoryIcon
+                icon={selectedGoal.icon}
+                color={selectedGoal.color}
+                size={32}
+              />
+            )
+          }
+        >
+          {selectedGoal?.name ?? "Vybrat cíl"}
+        </PickerTile>
+      </Field>
+
+      <RecurringScheduleFields
+        schedule={schedule}
+        kind="deposit"
+        errors={errors}
+        idPrefix="rd"
+        onOpenView={subView.open}
+      />
+    </FormModal>
   );
 }

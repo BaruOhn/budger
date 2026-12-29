@@ -1,12 +1,11 @@
 "use client";
 
-import { useId, useMemo, useState, type SubmitEvent } from "react";
+import { useMemo, useState } from "react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
 import Field from "@/components/ui/Field";
 import {
@@ -19,7 +18,6 @@ import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import TextArea from "@/components/ui/form/TextArea";
-import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import Switch from "@/components/ui/Switch";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
@@ -81,7 +79,6 @@ export default function AddTransactionModal({
   transactionToEdit,
   onDelete,
 }: AddTransactionModalProps) {
-  const formId = useId();
   const subView = useSubView<"category" | "tags" | "date">();
 
   const [transactionType, setTransactionType] = useState<TransactionType>(
@@ -208,19 +205,7 @@ export default function AddTransactionModal({
     );
   };
 
-  const openSubView = (next: "category" | "tags" | "date") => {
-    if (!isPending) {
-      subView.open(next);
-    }
-  };
-
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isPending) {
-      return;
-    }
-
+  const handleSubmit = () => {
     const numericAmount = parseAmountInput(amount);
     const nextErrors: TransactionFormErrors = {};
 
@@ -287,226 +272,177 @@ export default function AddTransactionModal({
   });
 
   return (
-    <Modal
+    <FormModal
+      title={transactionToEdit ? "Upravit transakci" : "Nová transakce"}
+      submitLabel={transactionToEdit ? "Uložit změny" : "Uložit transakci"}
+      error={error}
+      errorTitle="Transakci se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={modalItemActions({
         onDelete: transactionToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      onClose={onClose}
-      size="md"
-      busy={isPending}
-      title={
-        subView.view === "category"
-          ? "Vybrat kategorii"
-          : subView.view === "tags"
-            ? "Vybrat štítky"
-            : subView.view === "date"
-              ? "Vybrat datum"
-              : transactionToEdit
-                ? "Upravit transakci"
-                : "Nová transakce"
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backLabel="Zpět do formuláře transakce"
-      backButtonRef={subView.backButtonRef}
       // Datum těsně pod nadpisem šetří místo samostatného pole.
       subtitle={
-        subView.isForm && (
-          <HeaderDatePicker
-            id="transaction-date"
-            value={transactionDate}
-            onOpen={() => openSubView("date")}
-            disabled={isPending}
-            error={errors.date}
-          />
-        )
+        <HeaderDatePicker
+          id="transaction-date"
+          value={transactionDate}
+          onOpen={() => subView.open("date")}
+          disabled={isPending}
+          error={errors.date}
+        />
       }
       header={
-        subView.isForm && (
-          <SegmentedControl
-            ariaLabel="Typ transakce"
-            fullWidth
-            disabled={isPending}
-            value={transactionType}
-            onChange={changeTransactionType}
-            options={TRANSACTION_TYPE_OPTIONS}
-          />
-        )
+        <SegmentedControl
+          ariaLabel="Typ transakce"
+          fullWidth
+          disabled={isPending}
+          value={transactionType}
+          onChange={changeTransactionType}
+          options={TRANSACTION_TYPE_OPTIONS}
+        />
       }
-      footer={
-        subView.isForm ? (
-          <Button
-            key="submit"
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : transactionToEdit
-                ? "Uložit změny"
-                : "Uložit transakci"}
-          </Button>
-        ) : subView.view === "tags" ? (
-          <Button
-            key="done"
-            variant="primary"
-            size="xl"
-            type="button"
-            onClick={subView.back}
-          >
-            Hotovo
-          </Button>
-        ) : undefined
-      }
+      subView={subView}
+      subViews={{
+        category: {
+          title: "Vybrat kategorii",
+          content: (
+            <CategoryOptionList
+              ariaLabel="Kategorie transakce"
+              categories={availableCategories}
+              value={categoryId}
+              onChange={pickCategory}
+              emptyDescription={getNoCategoryMessage(transactionType)}
+            />
+          ),
+        },
+        tags: {
+          title: "Vybrat štítky",
+          hasDoneButton: true,
+          content: (
+            <TagOptionList
+              tags={visibleTags}
+              selectedIds={selectedTags}
+              onToggle={toggleTag}
+            />
+          ),
+        },
+        date: {
+          title: "Vybrat datum",
+          content: (
+            <Calendar
+              value={transactionDate}
+              min={dateBounds.min}
+              max={dateBounds.max}
+              onSelect={pickDate}
+            />
+          ),
+        },
+      }}
     >
-      {subView.isForm ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex w-full min-w-0 flex-col gap-6"
+      <Field label="Částka" htmlFor="amount" required error={errors.amount}>
+        <MoneyInput
+          negative={transactionType === "expense"}
+          data-autofocus
+          value={amount}
+          onValueChange={(value) => {
+            setAmount(value);
+            clearFieldError("amount");
+          }}
+          required
+        />
+      </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Kategorie"
+          htmlFor="transaction-category"
+          required
+          error={errors.category}
         >
-          {error && (
-            <InlineAlert tone="danger" title="Transakci se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
-
-          <Field label="Částka" htmlFor="amount" required error={errors.amount}>
-            <MoneyInput
-              negative={transactionType === "expense"}
-              disabled={isPending}
-              data-autofocus
-              value={amount}
-              onValueChange={(value) => {
-                setAmount(value);
-                clearFieldError("amount");
-              }}
-              required
-            />
-          </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Kategorie"
-              htmlFor="transaction-category"
-              required
-              error={errors.category}
-            >
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openSubView("category")}
-                leading={
-                  selectedCategory && (
-                    <CategoryIcon
-                      icon={selectedCategory.icon}
-                      color={selectedCategory.color}
-                      size={32}
-                    />
-                  )
-                }
-              >
-                {selectedCategory?.name ?? "Vybrat"}
-              </PickerTile>
-            </Field>
-
-            <Field label="Štítky (volitelné)" htmlFor="transaction-tags">
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openSubView("tags")}
-              >
-                {selectedTagOptions.length === 0
-                  ? "Bez štítků"
-                  : selectedTagOptions.length === 1
-                    ? selectedTagOptions[0].name
-                    : `${selectedTagOptions[0].name} +${selectedTagOptions.length - 1}`}
-              </PickerTile>
-            </Field>
-          </div>
-
-          {selectedCategory?.archived && (
-            <p className={cn(TEXT.caption, "-mt-6")}>
-              Tato kategorie je archivovaná. U historické transakce ji můžeš
-              ponechat, ale nelze ji přiřadit nové transakci.
-            </p>
-          )}
-
-          {eligibleBudgets.length > 0 && (
-            <fieldset disabled={isPending} className="space-y-3">
-              <legend className={FIELD_LABEL_CLASS}>
-                Zahrnutí do rozpočtů
-              </legend>
-
-              <p className={FIELD_HINT_CLASS}>
-                Transakce se počítá do těchto rozpočtů. Když do některého
-                nepatří, vypni ji.
-              </p>
-
-              <div className="flex flex-col gap-2">
-                {eligibleBudgets.map((budget) => (
-                  <div
-                    key={budget.id}
-                    className="flex min-h-16 items-center justify-between gap-4 rounded-surface bg-surface-subtle px-4 py-2"
-                  >
-                    <span
-                      id={`budget-include-${budget.id}`}
-                      className={FIELD_VALUE_CLASS}
-                    >
-                      {budget.label}
-                    </span>
-
-                    <Switch
-                      checked={!excludedBudgetIds.includes(budget.id)}
-                      onChange={() => toggleBudgetVisibility(budget.id)}
-                      ariaLabelledBy={`budget-include-${budget.id}`}
-                    />
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          <Field
-            label="Poznámka (volitelné)"
-            htmlFor="note"
-            description={`${note.length}/${NOTE_MAX_LENGTH} znaků`}
+          <PickerTile
+            onOpen={() => subView.open("category")}
+            leading={
+              selectedCategory && (
+                <CategoryIcon
+                  icon={selectedCategory.icon}
+                  color={selectedCategory.color}
+                  size={32}
+                />
+              )
+            }
           >
-            <TextArea
-              disabled={isPending}
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              maxLength={NOTE_MAX_LENGTH}
-              rows={2}
-              placeholder="Např. oběd s kolegy…"
-            />
-          </Field>
-        </form>
-      ) : subView.view === "date" ? (
-        <Calendar
-          value={transactionDate}
-          min={dateBounds.min}
-          max={dateBounds.max}
-          onSelect={pickDate}
-        />
-      ) : subView.view === "category" ? (
-        <CategoryOptionList
-          ariaLabel="Kategorie transakce"
-          categories={availableCategories}
-          value={categoryId}
-          onChange={pickCategory}
-          emptyDescription={getNoCategoryMessage(transactionType)}
-        />
-      ) : (
-        <TagOptionList
-          tags={visibleTags}
-          selectedIds={selectedTags}
-          onToggle={toggleTag}
-        />
+            {selectedCategory?.name ?? "Vybrat"}
+          </PickerTile>
+        </Field>
+
+        <Field label="Štítky (volitelné)" htmlFor="transaction-tags">
+          <PickerTile onOpen={() => subView.open("tags")}>
+            {selectedTagOptions.length === 0
+              ? "Bez štítků"
+              : selectedTagOptions.length === 1
+                ? selectedTagOptions[0].name
+                : `${selectedTagOptions[0].name} +${selectedTagOptions.length - 1}`}
+          </PickerTile>
+        </Field>
+      </div>
+
+      {selectedCategory?.archived && (
+        <p className={cn(TEXT.caption, "-mt-6")}>
+          Tato kategorie je archivovaná. U historické transakce ji můžeš
+          ponechat, ale nelze ji přiřadit nové transakci.
+        </p>
       )}
-    </Modal>
+
+      {eligibleBudgets.length > 0 && (
+        <fieldset className="space-y-3">
+          <legend className={FIELD_LABEL_CLASS}>Zahrnutí do rozpočtů</legend>
+
+          <p className={FIELD_HINT_CLASS}>
+            Transakce se počítá do těchto rozpočtů. Když do některého nepatří,
+            vypni ji.
+          </p>
+
+          <div className="flex flex-col gap-2">
+            {eligibleBudgets.map((budget) => (
+              <div
+                key={budget.id}
+                className="flex min-h-16 items-center justify-between gap-4 rounded-surface bg-surface-subtle px-4 py-2"
+              >
+                <span
+                  id={`budget-include-${budget.id}`}
+                  className={FIELD_VALUE_CLASS}
+                >
+                  {budget.label}
+                </span>
+
+                <Switch
+                  checked={!excludedBudgetIds.includes(budget.id)}
+                  onChange={() => toggleBudgetVisibility(budget.id)}
+                  ariaLabelledBy={`budget-include-${budget.id}`}
+                />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      <Field
+        label="Poznámka (volitelné)"
+        htmlFor="note"
+        description={`${note.length}/${NOTE_MAX_LENGTH} znaků`}
+      >
+        <TextArea
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          maxLength={NOTE_MAX_LENGTH}
+          rows={2}
+          placeholder="Např. oběd s kolegy…"
+        />
+      </Field>
+    </FormModal>
   );
 }

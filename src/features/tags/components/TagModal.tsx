@@ -1,22 +1,18 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { Archive } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import NameField from "@/components/ui/form/NameField";
-import InlineAlert from "@/components/ui/InlineAlert";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
-  APPEARANCE_VIEW_TITLES,
-  AppearanceSubView,
   AppearanceTiles,
-  type AppearanceView,
+  getColorSubView,
 } from "@/features/categories/components/AppearancePicker";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
 import { recordNameError } from "@/lib/record-name";
@@ -46,13 +42,12 @@ export default function TagModal({
   onArchive,
   onDelete,
 }: TagModalProps) {
-  const formId = useId();
   const isEditing = Boolean(tag);
   const [name, setName] = useState(() => tag?.name ?? "");
   const [color, setColor] = useState(() => tag?.color || DEFAULT_COLOR);
   const [nameError, setNameError] = useState<string | null>(null);
   const { run, isPending, error, setError } = useServerAction();
-  const subView = useSubView<AppearanceView>();
+  const subView = useSubView<"color">();
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -66,13 +61,7 @@ export default function TagModal({
     setError(null);
   };
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isPending) {
-      return;
-    }
-
+  const handleSubmit = () => {
     const nextNameError = recordNameError(name, "štítku");
 
     setNameError(nextNameError);
@@ -97,8 +86,17 @@ export default function TagModal({
   const isDirty = useIsDirty({ name, color });
 
   return (
-    <Modal
+    <FormModal
+      title={isEditing ? "Upravit štítek" : "Nový štítek"}
+      submitLabel={isEditing ? "Uložit změny" : "Vytvořit štítek"}
+      size="sm"
+      fitContent
+      error={error}
+      errorTitle="Štítek se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={modalItemActions({
         actions:
           isEditing && onArchive
@@ -107,75 +105,20 @@ export default function TagModal({
         onDelete: isEditing ? onDelete : undefined,
         disabled: isPending,
       })}
-      onClose={onClose}
-      size="sm"
-      busy={isPending}
-      fitContent
-      title={
-        subView.isForm
-          ? isEditing
-            ? "Upravit štítek"
-            : "Nový štítek"
-          : APPEARANCE_VIEW_TITLES.color
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backButtonRef={subView.backButtonRef}
-      footer={
-        subView.isForm && (
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : isEditing
-                ? "Uložit změny"
-                : "Vytvořit štítek"}
-          </Button>
-        )
-      }
+      subView={subView}
+      subViews={{ color: getColorSubView(color, handleColorChange) }}
     >
-      {subView.isForm ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex w-full min-w-0 flex-col gap-6"
-        >
-          {error && (
-            <InlineAlert tone="danger" title="Štítek se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
+      <NameField
+        id="tag-name"
+        label="Název štítku"
+        value={name}
+        onChange={handleNameChange}
+        error={nameError}
+        placeholder="Např. Dovolená, Vedlejšák…"
+        autoFocus
+      />
 
-          <NameField
-            id="tag-name"
-            label="Název štítku"
-            value={name}
-            onChange={handleNameChange}
-            error={nameError}
-            disabled={isPending}
-            placeholder="Např. Dovolená, Vedlejšák…"
-            autoFocus
-          />
-
-          <AppearanceTiles
-            idPrefix="tag"
-            color={color}
-            disabled={isPending}
-            onOpen={subView.open}
-          />
-        </form>
-      ) : (
-        <AppearanceSubView
-          view="color"
-          color={color}
-          onColorChange={handleColorChange}
-        />
-      )}
-    </Modal>
+      <AppearanceTiles idPrefix="tag" color={color} onOpen={subView.open} />
+    </FormModal>
   );
 }

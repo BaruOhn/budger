@@ -1,15 +1,13 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Link2, QrCode } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
-import { Button } from "@/components/ui/Button";
+import FormModal from "@/components/modals/FormModal";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import IconTile from "@/components/ui/IconTile";
-import InlineAlert from "@/components/ui/InlineAlert";
 import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import { parseInviteLink } from "@/lib/return-path";
@@ -24,13 +22,11 @@ export default function JoinSharedWalletModal({
 }: {
   onClose: () => void;
 }) {
-  const formId = useId();
   const router = useRouter();
   const [link, setLink] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = () => {
     const path = parseInviteLink(link);
 
     if (!path) {
@@ -45,66 +41,53 @@ export default function JoinSharedWalletModal({
   };
 
   return (
-    <Modal
-      onClose={onClose}
+    <FormModal
       title="Připojit se ke sdílené peněžence"
+      submitLabel="Pokračovat na pozvánku"
       size="sm"
+      error={error}
+      errorTitle="Odkaz nefunguje"
       isDirty={link.trim() !== ""}
-      footer={
-        <Button variant="primary" size="xl" type="submit" form={formId}>
-          Pokračovat na pozvánku
-        </Button>
-      }
+      onSubmit={handleSubmit}
+      onClose={onClose}
     >
-      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
-          Do sdílené peněženky tě pozve její vlastník – v Nastavení peněženky ›
-          Členové ti ukáže QR kód nebo pošle odkaz.
-        </p>
+      <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
+        Do sdílené peněženky tě pozve její vlastník – v Nastavení peněženky ›
+        Členové ti ukáže QR kód nebo pošle odkaz.
+      </p>
 
-        <ol className="flex flex-col gap-4">
-          <li className="flex items-start gap-3">
-            <IconTile icon={QrCode} />
+      <ol className="flex flex-col gap-4">
+        <li className="flex items-start gap-3">
+          <IconTile icon={QrCode} />
 
-            <p
-              className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
-            >
-              <Strong>QR kód</Strong> naskenuj fotoaparátem telefonu – pozvánka
-              se otevře sama.
-            </p>
-          </li>
+          <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
+            <Strong>QR kód</Strong> naskenuj fotoaparátem telefonu – pozvánka se
+            otevře sama.
+          </p>
+        </li>
 
-          <li className="flex items-start gap-3">
-            <IconTile icon={Link2} />
+        <li className="flex items-start gap-3">
+          <IconTile icon={Link2} />
 
-            <p
-              className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}
-            >
-              <Strong>Odkaz</Strong> vlož do pole níže.
-            </p>
-          </li>
-        </ol>
+          <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
+            <Strong>Odkaz</Strong> vlož do pole níže.
+          </p>
+        </li>
+      </ol>
 
-        <Field label="Odkaz pozvánky" htmlFor="invite-link">
-          <TextInput
-            type="text"
-            inputMode="url"
-            autoComplete="off"
-            value={link}
-            onChange={(event) => {
-              setLink(event.target.value);
-              setError(null);
-            }}
-            placeholder="https://…/pozvanka/…"
-          />
-        </Field>
-
-        {error && (
-          <InlineAlert tone="danger" title="Odkaz nefunguje">
-            {error}
-          </InlineAlert>
-        )}
-      </form>
-    </Modal>
+      <Field label="Odkaz pozvánky" htmlFor="invite-link">
+        <TextInput
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          value={link}
+          onChange={(event) => {
+            setLink(event.target.value);
+            setError(null);
+          }}
+          placeholder="https://…/pozvanka/…"
+        />
+      </Field>
+    </FormModal>
   );
 }

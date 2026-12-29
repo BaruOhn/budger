@@ -1,14 +1,12 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
-import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
-import InlineAlert from "@/components/ui/InlineAlert";
 import { useServerAction } from "@/components/ui/use-server-action";
 
 import { renameAssistantConversation } from "../actions";
@@ -34,16 +32,13 @@ export default function AssistantConversationModal({
   onRenamed: (conversation: AssistantConversationListItem) => void;
   onDelete: () => void;
 }) {
-  const formId = useId();
   const [value, setValue] = useState(title);
   const { run, isPending, error, setError } = useServerAction();
 
   // Rozepsaný název okno bez dotazu nezavře.
   const isDirty = useIsDirty({ value });
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const handleSubmit = () => {
     const normalized = value.trim().replace(/\s+/g, " ");
 
     if (!normalized) {
@@ -70,49 +65,32 @@ export default function AssistantConversationModal({
   };
 
   return (
-    <Modal
-      isDirty={isDirty}
-      headerActions={modalItemActions({ onDelete, disabled: isPending })}
-      onClose={onClose}
+    <FormModal
+      title="Upravit konverzaci"
+      submitLabel="Uložit změny"
       size="sm"
       fitContent
-      busy={isPending}
-      title="Upravit konverzaci"
-      footer={
-        <Button
-          variant="primary"
-          size="xl"
-          type="submit"
-          form={formId}
-          disabled={isPending}
-        >
-          {isPending ? "Ukládám…" : "Uložit změny"}
-        </Button>
-      }
+      error={error}
+      errorTitle="Název se nepodařilo uložit"
+      isPending={isPending}
+      isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
+      headerActions={modalItemActions({ onDelete, disabled: isPending })}
     >
-      <form
-        id={formId}
-        noValidate
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-6"
+      <Field
+        label="Název konverzace"
+        htmlFor="conversation-title"
+        description={`${value.length}/${MAX_CONVERSATION_TITLE_LENGTH} znaků`}
       >
-        {error && <InlineAlert tone="danger">{error}</InlineAlert>}
-
-        <Field
-          label="Název konverzace"
-          htmlFor="conversation-title"
-          description={`${value.length}/${MAX_CONVERSATION_TITLE_LENGTH} znaků`}
-        >
-          <TextInput
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            maxLength={MAX_CONVERSATION_TITLE_LENGTH}
-            disabled={isPending}
-            data-autofocus
-            required
-          />
-        </Field>
-      </form>
-    </Modal>
+        <TextInput
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          maxLength={MAX_CONVERSATION_TITLE_LENGTH}
+          data-autofocus
+          required
+        />
+      </Field>
+    </FormModal>
   );
 }

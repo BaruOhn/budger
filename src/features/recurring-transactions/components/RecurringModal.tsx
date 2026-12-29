@@ -1,17 +1,15 @@
 "use client";
 
-import { useId, useState, type SubmitEvent } from "react";
+import { useState } from "react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
-import InlineAlert from "@/components/ui/InlineAlert";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -34,7 +32,6 @@ import {
 } from "../actions";
 import {
   clearFormErrors,
-  RECURRING_SCHEDULE_VIEW_TITLES,
   validateRecurringSchedule,
   type RecurringScheduleErrors,
   type RecurringScheduleView,
@@ -49,8 +46,8 @@ import {
   getRecurringPlanHeaderActions,
   type RecurringPlanModalProps,
 } from "./recurring-plan-modal";
+import { getRecurringScheduleSubViews } from "./recurring-schedule-sub-views";
 import RecurringScheduleFields from "./RecurringScheduleFields";
-import RecurringSchedulePicker from "./RecurringSchedulePicker";
 
 interface RecurringFormErrors extends RecurringScheduleErrors {
   name?: string;
@@ -89,7 +86,6 @@ export default function RecurringModal({
   // Štítky peněženky, archivované jen ty, které plán už má.
   tags: TagOption[];
 }) {
-  const formId = useId();
   const subView = useSubView<"category" | "tags" | RecurringScheduleView>();
   const schedule = useRecurringSchedule(item);
   const [label, setLabel] = useState(item?.label ?? "");
@@ -128,15 +124,9 @@ export default function RecurringModal({
     setError(null);
   };
 
-  const openView = (view: "category" | "tags" | RecurringScheduleView) => {
-    if (!isPending) {
-      subView.open(view);
-    }
-  };
-
   // Kategorie jednoho typu u druhého neplatí, proto vybereme první platnou.
   const changeType = (nextType: TransactionType) => {
-    if (isPending || nextType === type) {
+    if (nextType === type) {
       return;
     }
 
@@ -156,13 +146,7 @@ export default function RecurringModal({
     );
   };
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isPending) {
-      return;
-    }
-
+  const handleSubmit = () => {
     const numericAmount = parseAmountInput(amount);
     const scheduleResult = validateRecurringSchedule(item, schedule.values, {
       kind: "payment",
@@ -236,8 +220,16 @@ export default function RecurringModal({
   });
 
   return (
-    <Modal
+    <FormModal
+      title={item ? "Upravit platbu" : "Nová pravidelná platba"}
+      submitLabel={item ? "Uložit změny" : "Přidat pravidelnou platbu"}
+      submitDisabled={actionPending}
+      error={error}
+      errorTitle="Pravidelnou platbu se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={getRecurringPlanHeaderActions({
         item,
         onPause,
@@ -245,188 +237,117 @@ export default function RecurringModal({
         onDelete,
         disabled: isPending || actionPending,
       })}
-      onClose={onClose}
-      size="md"
-      busy={isPending}
-      title={
-        subView.view === "form"
-          ? item
-            ? "Upravit platbu"
-            : "Nová pravidelná platba"
-          : subView.view === "category"
-            ? "Vybrat kategorii"
-            : subView.view === "tags"
-              ? "Vybrat štítky"
-              : RECURRING_SCHEDULE_VIEW_TITLES[subView.view]
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backLabel="Zpět do formuláře pravidelné platby"
-      backButtonRef={subView.backButtonRef}
       header={
-        subView.isForm && (
-          <SegmentedControl
-            ariaLabel="Typ platby"
-            fullWidth
-            disabled={isPending}
-            value={type}
-            onChange={changeType}
-            options={TRANSACTION_TYPE_OPTIONS}
-          />
-        )
+        <SegmentedControl
+          ariaLabel="Typ platby"
+          fullWidth
+          disabled={isPending}
+          value={type}
+          onChange={changeType}
+          options={TRANSACTION_TYPE_OPTIONS}
+        />
       }
-      footer={
-        /*
-         * Různé `key` zabrání Reactu tlačítka zaměnit, jinak by „Hotovo“
-         * během kliknutí změnilo typ na submit a odeslalo formulář.
-         */
-        subView.isForm ? (
-          <Button
-            key="submit"
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending || actionPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : item
-                ? "Uložit změny"
-                : "Přidat pravidelnou platbu"}
-          </Button>
-        ) : subView.view === "tags" ? (
-          <Button
-            key="done"
-            variant="primary"
-            size="xl"
-            type="button"
-            onClick={subView.back}
-          >
-            Hotovo
-          </Button>
-        ) : undefined
-      }
-    >
-      {subView.view === "form" ? (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex w-full min-w-0 flex-col gap-6"
-        >
-          {error && (
-            <InlineAlert
-              tone="danger"
-              title="Pravidelnou platbu se nepodařilo uložit"
-            >
-              {error}
-            </InlineAlert>
-          )}
-
-          <NameField
-            id="r-label"
-            label="Název"
-            value={label}
-            onChange={(value) => {
-              setLabel(value);
-              clearErrors(["name"]);
-            }}
-            error={errors.name}
-            disabled={isPending}
-            placeholder="Např. Nájem, Spotify…"
-            autoFocus
-          />
-
-          <Field
-            label="Částka"
-            htmlFor="r-amount"
-            required
-            error={errors.amount}
-          >
-            <MoneyInput
-              negative={type === "expense"}
-              value={amount}
-              onValueChange={(value) => {
-                setAmount(value);
-                clearErrors(["amount"]);
+      subView={subView}
+      subViews={{
+        category: {
+          title: "Vybrat kategorii",
+          content: (
+            <CategoryOptionList
+              ariaLabel="Kategorie pravidelné platby"
+              categories={availableCategories}
+              value={categoryId}
+              onChange={(value) => {
+                setCategoryId(value);
+                clearErrors(["category"]);
+                subView.back();
               }}
-              disabled={isPending}
-              required
+              emptyDescription={getNoCategoryMessage(type)}
             />
-          </Field>
+          ),
+        },
+        tags: {
+          title: "Vybrat štítky",
+          hasDoneButton: true,
+          content: (
+            <TagOptionList
+              tags={visibleTags}
+              selectedIds={selectedTags}
+              onToggle={toggleTag}
+            />
+          ),
+        },
+        ...getRecurringScheduleSubViews(schedule, (clearedErrors) => {
+          clearErrors(clearedErrors);
+          subView.back();
+        }),
+      }}
+    >
+      <NameField
+        id="r-label"
+        label="Název"
+        value={label}
+        onChange={(value) => {
+          setLabel(value);
+          clearErrors(["name"]);
+        }}
+        error={errors.name}
+        placeholder="Např. Nájem, Spotify…"
+        autoFocus
+      />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field
-              label="Kategorie"
-              htmlFor="r-category"
-              required
-              error={errors.category}
-            >
-              <PickerTile
-                disabled={isPending}
-                onOpen={() => openView("category")}
-                leading={
-                  selectedCategory && (
-                    <CategoryIcon
-                      icon={selectedCategory.icon}
-                      color={selectedCategory.color}
-                      size={32}
-                    />
-                  )
-                }
-              >
-                {selectedCategory?.name ?? "Vybrat kategorii"}
-              </PickerTile>
-            </Field>
-
-            <Field label="Štítky (volitelné)" htmlFor="r-tags">
-              <PickerTile disabled={isPending} onOpen={() => openView("tags")}>
-                {selectedTagOptions.length === 0
-                  ? "Bez štítků"
-                  : selectedTagOptions.length === 1
-                    ? selectedTagOptions[0].name
-                    : `${selectedTagOptions[0].name} +${selectedTagOptions.length - 1}`}
-              </PickerTile>
-            </Field>
-          </div>
-
-          <RecurringScheduleFields
-            schedule={schedule}
-            kind="payment"
-            errors={errors}
-            disabled={isPending}
-            idPrefix="r"
-            onOpenView={openView}
-          />
-        </form>
-      ) : subView.view === "category" ? (
-        <CategoryOptionList
-          ariaLabel="Kategorie pravidelné platby"
-          categories={availableCategories}
-          value={categoryId}
-          onChange={(value) => {
-            setCategoryId(value);
-            clearErrors(["category"]);
-            subView.back();
+      <Field label="Částka" htmlFor="r-amount" required error={errors.amount}>
+        <MoneyInput
+          negative={type === "expense"}
+          value={amount}
+          onValueChange={(value) => {
+            setAmount(value);
+            clearErrors(["amount"]);
           }}
-          emptyDescription={getNoCategoryMessage(type)}
+          required
         />
-      ) : subView.view === "tags" ? (
-        <TagOptionList
-          tags={visibleTags}
-          selectedIds={selectedTags}
-          onToggle={toggleTag}
-        />
-      ) : (
-        <RecurringSchedulePicker
-          view={subView.view}
-          schedule={schedule}
-          onPicked={(clearedErrors) => {
-            clearErrors(clearedErrors);
-            subView.back();
-          }}
-        />
-      )}
-    </Modal>
+      </Field>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field
+          label="Kategorie"
+          htmlFor="r-category"
+          required
+          error={errors.category}
+        >
+          <PickerTile
+            onOpen={() => subView.open("category")}
+            leading={
+              selectedCategory && (
+                <CategoryIcon
+                  icon={selectedCategory.icon}
+                  color={selectedCategory.color}
+                  size={32}
+                />
+              )
+            }
+          >
+            {selectedCategory?.name ?? "Vybrat kategorii"}
+          </PickerTile>
+        </Field>
+
+        <Field label="Štítky (volitelné)" htmlFor="r-tags">
+          <PickerTile onOpen={() => subView.open("tags")}>
+            {selectedTagOptions.length === 0
+              ? "Bez štítků"
+              : selectedTagOptions.length === 1
+                ? selectedTagOptions[0].name
+                : `${selectedTagOptions[0].name} +${selectedTagOptions.length - 1}`}
+          </PickerTile>
+        </Field>
+      </div>
+
+      <RecurringScheduleFields
+        schedule={schedule}
+        kind="payment"
+        errors={errors}
+        idPrefix="r"
+        onOpenView={subView.open}
+      />
+    </FormModal>
   );
 }

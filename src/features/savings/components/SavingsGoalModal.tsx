@@ -1,26 +1,24 @@
 "use client";
 
-import { useId, useMemo, useState, type SubmitEvent } from "react";
+import { useMemo, useState } from "react";
 import { CalendarDays } from "lucide-react";
 
-import Modal from "@/components/modals/Modal";
+import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { Button } from "@/components/ui/Button";
 import Calendar from "@/components/ui/Calendar";
 import Field from "@/components/ui/Field";
 import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
-import InlineAlert from "@/components/ui/InlineAlert";
 import { useServerAction } from "@/components/ui/use-server-action";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import {
-  APPEARANCE_VIEW_TITLES,
-  AppearanceSubView,
   AppearanceTiles,
+  getColorSubView,
+  getIconSubView,
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
 import {
@@ -64,7 +62,6 @@ export default function SavingsGoalModal({
   onDelete,
   initialValues,
 }: SavingsGoalModalProps) {
-  const formId = useId();
   const subView = useSubView<AppearanceView | "depositDate">();
   const [name, setName] = useState(
     () => goalToEdit?.name ?? initialValues?.name ?? "",
@@ -92,8 +89,7 @@ export default function SavingsGoalModal({
   const { run, isPending, error, setError } = useServerAction();
   const dateBounds = useMemo(() => getTransactionDateBounds(), []);
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = () => {
     setError(null);
     const nextNameError = recordNameError(name, "cíle");
     const numericTarget = parseAmountInput(targetAmount);
@@ -161,139 +157,100 @@ export default function SavingsGoalModal({
   });
 
   return (
-    <Modal
+    <FormModal
+      title={goalToEdit ? "Upravit cíl spoření" : "Nový cíl spoření"}
+      submitLabel={goalToEdit ? "Uložit změny" : "Vytvořit cíl"}
+      error={error}
+      errorTitle="Cíl se nepodařilo uložit"
+      isPending={isPending}
       isDirty={isDirty}
+      onSubmit={handleSubmit}
+      onClose={onClose}
       headerActions={modalItemActions({
         onDelete: goalToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      onClose={onClose}
-      busy={isPending}
-      title={
-        subView.view === "form"
-          ? goalToEdit
-            ? "Upravit cíl spoření"
-            : "Nový cíl spoření"
-          : subView.view === "depositDate"
-            ? "Vybrat datum"
-            : APPEARANCE_VIEW_TITLES[subView.view]
-      }
-      onBack={subView.isForm ? undefined : subView.back}
-      backButtonRef={subView.backButtonRef}
-      backLabel="Zpět do formuláře cíle"
-      footer={
-        subView.isForm && (
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            form={formId}
-            disabled={isPending}
-          >
-            {isPending
-              ? "Ukládám…"
-              : goalToEdit
-                ? "Uložit změny"
-                : "Vytvořit cíl"}
-          </Button>
-        )
-      }
-    >
-      {subView.view === "depositDate" ? (
-        <Calendar
-          value={initialDepositDate}
-          min={dateBounds.min}
-          max={dateBounds.max}
-          onSelect={(value) => {
-            setInitialDepositDate(value);
-            subView.back();
-          }}
-        />
-      ) : subView.view !== "form" ? (
-        <AppearanceSubView
-          view={subView.view}
-          icon={icon}
-          color={color}
-          onIconChange={(nextIcon) => {
+      subView={subView}
+      subViews={{
+        icon: getIconSubView({
+          icon,
+          color,
+          onChange: (nextIcon) => {
             setIcon(nextIcon);
             subView.back();
-          }}
-          onColorChange={(nextColor) => {
-            setColor(nextColor);
-            subView.back();
-          }}
-        />
-      ) : (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-6"
-        >
-          <NameField
-            id="goal-name"
-            label="Název cíle"
-            value={name}
-            onChange={(value) => {
-              setName(value);
-              setNameError(null);
-            }}
-            error={nameError}
-            placeholder="Např. Dovolená, auto…"
-          />
+          },
+        }),
+        color: getColorSubView(color, (nextColor) => {
+          setColor(nextColor);
+          subView.back();
+        }),
+        depositDate: {
+          title: "Vybrat datum",
+          content: (
+            <Calendar
+              value={initialDepositDate}
+              min={dateBounds.min}
+              max={dateBounds.max}
+              onSelect={(value) => {
+                setInitialDepositDate(value);
+                subView.back();
+              }}
+            />
+          ),
+        },
+      }}
+    >
+      <NameField
+        id="goal-name"
+        label="Název cíle"
+        value={name}
+        onChange={(value) => {
+          setName(value);
+          setNameError(null);
+        }}
+        error={nameError}
+        placeholder="Např. Dovolená, auto…"
+      />
 
-          <Field label="Cílová částka" htmlFor="target-amount">
+      <Field label="Cílová částka" htmlFor="target-amount">
+        <MoneyInput
+          value={targetAmount}
+          onValueChange={setTargetAmount}
+          required
+        />
+      </Field>
+
+      <AppearanceTiles
+        idPrefix="goal"
+        icon={icon}
+        color={color}
+        onOpen={subView.open}
+      />
+
+      {!goalToEdit && (
+        <>
+          <Field label="Počáteční vklad (volitelné)" htmlFor="initial-deposit">
             <MoneyInput
-              value={targetAmount}
-              onValueChange={setTargetAmount}
-              required
+              value={initialDeposit}
+              onValueChange={setInitialDeposit}
             />
           </Field>
 
-          <AppearanceTiles
-            idPrefix="goal"
-            icon={icon}
-            color={color}
-            disabled={isPending}
-            onOpen={subView.open}
-          />
-
-          {!goalToEdit && (
-            <>
-              <Field
-                label="Počáteční vklad (volitelné)"
-                htmlFor="initial-deposit"
+          {(parseAmountInput(initialDeposit) ?? 0) > 0 && (
+            <Field
+              label="Datum počátečního vkladu"
+              htmlFor="initial-deposit-date"
+            >
+              <PickerTile
+                onOpen={() => subView.open("depositDate")}
+                leading={<CalendarDays size={22} aria-hidden="true" />}
               >
-                <MoneyInput
-                  value={initialDeposit}
-                  onValueChange={setInitialDeposit}
-                />
-              </Field>
-
-              {(parseAmountInput(initialDeposit) ?? 0) > 0 && (
-                <Field
-                  label="Datum počátečního vkladu"
-                  htmlFor="initial-deposit-date"
-                >
-                  <PickerTile
-                    disabled={isPending}
-                    onOpen={() => subView.open("depositDate")}
-                    leading={<CalendarDays size={22} aria-hidden="true" />}
-                  >
-                    {formatDateOnlyLabel(initialDepositDate, todayDateOnly())}
-                  </PickerTile>
-                </Field>
-              )}
-            </>
+                {formatDateOnlyLabel(initialDepositDate, todayDateOnly())}
+              </PickerTile>
+            </Field>
           )}
-
-          {error && (
-            <InlineAlert tone="danger" title="Cíl se nepodařilo uložit">
-              {error}
-            </InlineAlert>
-          )}
-        </form>
+        </>
       )}
-    </Modal>
+    </FormModal>
   );
 }
