@@ -409,6 +409,39 @@ export async function pauseRecurringTransaction(walletId: string, id: string) {
 }
 
 /**
+ * Pozastaví všechny aktivní pravidelné vklady cíle, např. po jeho splnění.
+ *
+ * Zapisujeme je jedním dotazem, aby se při chybě nepozastavila jen část.
+ */
+export async function pauseGoalDeposits(walletId: string, goalId: string) {
+  return runAction(async () => {
+    const { userId } = await requireWalletAccess(walletId);
+    const goal = await prisma.savingsGoal.findFirst({
+      where: { id: goalId, walletId },
+      select: { id: true },
+    });
+
+    if (!goal) {
+      throw new ActionError("Cíl spoření nebyl nalezen.");
+    }
+
+    await prisma.recurringTransaction.updateMany({
+      where: {
+        walletId,
+        savingsGoalId: goal.id,
+        status: RecurringTransactionStatus.ACTIVE,
+      },
+      data: {
+        status: RecurringTransactionStatus.PAUSED,
+        ...lastEditedBy(userId),
+      },
+    });
+
+    revalidateWallet(walletId);
+  });
+}
+
+/**
  * Obnoví pozastavený plán. Termíny z doby pauzy, včetně dnešního,
  * uložíme jako přeskočené, transakce za ně nevzniknou.
  *

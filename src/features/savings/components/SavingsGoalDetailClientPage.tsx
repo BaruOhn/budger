@@ -11,8 +11,7 @@ import { PageActionButton, PageActions } from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import PinButton from "@/components/ui/PinButton";
 import { useServerAction } from "@/components/ui/use-server-action";
-import { pauseRecurringTransaction } from "@/features/recurring-transactions/actions";
-import type { ActionResult } from "@/lib/action-result";
+import { pauseGoalDeposits } from "@/features/recurring-transactions/actions";
 import { formatCurrency } from "@/lib/formatters";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
@@ -94,26 +93,12 @@ export default function SavingsGoalDetailClientPage({
   };
 
   const pauseRecurringDeposits = async () => {
-    await action.run(
-      async (): Promise<ActionResult> => {
-        for (const deposit of activeDeposits) {
-          const result = await pauseRecurringTransaction(walletId, deposit.id);
-
-          // Další vklady už nepozastavujeme, ty pozastavené před chybou ukáže obnovení stránky.
-          if (!result.ok) {
-            return result;
-          }
-        }
-
-        return { ok: true, data: undefined };
-      },
-      {
-        errorTitle:
-          activeDeposits.length === 1
-            ? "Pravidelný vklad se nepodařilo pozastavit"
-            : "Pravidelné vklady se nepodařilo pozastavit",
-      },
-    );
+    await action.run(() => pauseGoalDeposits(walletId, goal.id), {
+      errorTitle:
+        activeDeposits.length === 1
+          ? "Pravidelný vklad se nepodařilo pozastavit"
+          : "Pravidelné vklady se nepodařilo pozastavit",
+    });
   };
 
   const openNewMovement = (type: SavingsMovementType, amount?: number) => {
