@@ -8,7 +8,8 @@ import { useServerAction } from "@/components/ui/use-server-action";
 import type { ActionResult } from "@/lib/action-result";
 
 interface ArchivableItem {
-  id: string;
+  // Kolik záznamů položku používá.
+  usage: { total: number };
 }
 
 interface ArchiveActionsOptions<T extends ArchivableItem> {
@@ -23,10 +24,10 @@ interface ArchiveActionsOptions<T extends ArchivableItem> {
 }
 
 /**
- * Vrátí funkce pro smazání (archivaci) a obnovení položky s potvrzením,
- * chybovou hláškou a obnovením stránky.
+ * Spravuje okno úpravy položky a její smazání, archivaci a obnovení
+ * s potvrzením a chybovou hláškou.
  *
- * Sdílí je Kategorie a Štítky, aby se chovaly stejně. Dokud jedna akce
+ * Sdílí ho Kategorie a Štítky, aby se chovaly stejně. Dokud jedna akce
  * běží, druhou nespustíme, aby se požadavky na server nepřekřížily.
  */
 export function useArchiveActions<T extends ArchivableItem>({
@@ -40,7 +41,9 @@ export function useArchiveActions<T extends ArchivableItem>({
 }: ArchiveActionsOptions<T>) {
   const dialog = useDialog();
   const { run: runAction, isPending } = useServerAction();
-  const [itemId, setItemId] = useState<string | null>(null);
+
+  // `null` je nová položka, `undefined` zavřené okno.
+  const [editing, setEditing] = useState<T | null | undefined>();
 
   const run = async (
     item: T,
@@ -52,22 +55,30 @@ export function useArchiveActions<T extends ArchivableItem>({
       return false;
     }
 
-    setItemId(item.id);
-
     return runAction(() => action(item), { errorTitle });
   };
 
+  const closeEditor = () => setEditing(undefined);
+
+  const removeEditing = async () => {
+    if (!editing || isPending || (canRemove && !(await canRemove(editing)))) {
+      return;
+    }
+
+    if (await run(editing, confirmRemove(editing), remove, removeErrorTitle)) {
+      closeEditor();
+    }
+  };
+
   return {
-    pendingId: isPending ? itemId : null,
+    editing,
+    openNew: () => setEditing(null),
+    openEditor: (item: T) => setEditing(item),
+    closeEditor,
 
-    // Vrátí, zda se položka smazala nebo archivovala; okno úpravy se pak zavře.
-    remove: async (item: T): Promise<boolean> => {
-      if (isPending || (canRemove && !(await canRemove(item)))) {
-        return false;
-      }
-
-      return run(item, confirmRemove(item), remove, removeErrorTitle);
-    },
+    // Používanou položku jde jen archivovat, nepoužitou smazat.
+    onArchive: editing && editing.usage.total > 0 ? removeEditing : undefined,
+    onDelete: editing && editing.usage.total === 0 ? removeEditing : undefined,
 
     restore: async (item: T): Promise<void> => {
       await run(item, confirmRestore(item), restore, restoreErrorTitle);

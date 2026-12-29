@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Plus } from "lucide-react";
 
 import ArchivableItemList from "@/components/ui/ArchivableItemList";
@@ -43,9 +42,6 @@ export default function TagsClientPage({
   initialViewMode: ViewMode;
 }) {
   const [viewMode, setViewMode] = useViewMode("tags", initialViewMode);
-
-  // `null` je nový štítek, `undefined` zavřené okno.
-  const [editing, setEditing] = useState<Tag | null | undefined>();
 
   const archive = useArchiveActions<Tag>({
     remove: (tag) => deleteTag(walletId, tag.id),
@@ -94,21 +90,13 @@ export default function TagsClientPage({
     }),
   });
 
-  const closeModal = () => setEditing(undefined);
-
-  const removeEditing = async () => {
-    if (editing && (await archive.remove(editing))) {
-      closeModal();
-    }
-  };
-
   return (
     <>
       {/* Na mobilu je stejná akce v plovoucím „+“. */}
       <WalletSettingsHeader
         walletId={walletId}
         actions={
-          <PageActionButton icon={Plus} onClick={() => setEditing(null)}>
+          <PageActionButton icon={Plus} onClick={archive.openNew}>
             Nový štítek
           </PageActionButton>
         }
@@ -130,7 +118,11 @@ export default function TagsClientPage({
               className={PAGE_GUTTER_RIGHT}
             />
 
-            <TagList tags={data.tags} viewMode={viewMode} onOpen={setEditing} />
+            <TagList
+              tags={data.tags}
+              viewMode={viewMode}
+              onOpen={archive.openEditor}
+            />
           </section>
         )}
 
@@ -154,24 +146,19 @@ export default function TagsClientPage({
 
         <FloatingActionButton
           actions={TAG_ACTIONS}
-          onAction={() => setEditing(null)}
+          onAction={archive.openNew}
         />
 
-        {editing !== undefined && (
+        {archive.editing !== undefined && (
           <TagModal
-            key={editing?.id ?? "new-tag"}
+            key={archive.editing?.id ?? "new-tag"}
             isOpen
-            tag={editing}
-            onClose={closeModal}
-            onSaved={closeModal}
+            tag={archive.editing}
+            onClose={archive.closeEditor}
+            onSaved={archive.closeEditor}
             walletId={walletId}
-            // Používaný štítek jde jen archivovat, nepoužitý smazat.
-            onArchive={
-              editing && editing.usage.total > 0 ? removeEditing : undefined
-            }
-            onDelete={
-              editing && editing.usage.total === 0 ? removeEditing : undefined
-            }
+            onArchive={archive.onArchive}
+            onDelete={archive.onDelete}
           />
         )}
       </div>

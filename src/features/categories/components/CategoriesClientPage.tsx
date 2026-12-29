@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Plus } from "lucide-react";
 
 import { useDialog } from "@/components/modals/DialogProvider";
@@ -42,8 +41,6 @@ export default function CategoriesClientPage({
   const dialog = useDialog();
   const [viewMode, setViewMode] = useViewMode("categories", initialViewMode);
 
-  // `null` je nová kategorie, `undefined` zavřené okno.
-  const [editing, setEditing] = useState<Category | null | undefined>();
   const hasActiveCategories = data.expense.length > 0 || data.income.length > 0;
   const archivedCount =
     data.archivedExpense.length + data.archivedIncome.length;
@@ -115,21 +112,13 @@ export default function CategoriesClientPage({
     }),
   });
 
-  const closeModal = () => setEditing(undefined);
-
-  const removeEditing = async () => {
-    if (editing && (await archive.remove(editing))) {
-      closeModal();
-    }
-  };
-
   return (
     <>
       {/* Na mobilu je stejná akce v plovoucím „+“. */}
       <WalletSettingsHeader
         walletId={walletId}
         actions={
-          <PageActionButton icon={Plus} onClick={() => setEditing(null)}>
+          <PageActionButton icon={Plus} onClick={archive.openNew}>
             Nová kategorie
           </PageActionButton>
         }
@@ -143,7 +132,7 @@ export default function CategoriesClientPage({
               emptyMessage="Zatím žádné kategorie výdajů."
               categories={data.expense}
               viewMode={viewMode}
-              onOpen={setEditing}
+              onOpen={archive.openEditor}
               headerAction={
                 <ViewModeToggle value={viewMode} onChange={setViewMode} />
               }
@@ -154,7 +143,7 @@ export default function CategoriesClientPage({
               emptyMessage="Zatím žádné kategorie příjmů."
               categories={data.income}
               viewMode={viewMode}
-              onOpen={setEditing}
+              onOpen={archive.openEditor}
             />
           </>
         ) : (
@@ -204,24 +193,19 @@ export default function CategoriesClientPage({
 
         <FloatingActionButton
           actions={CATEGORY_ACTIONS}
-          onAction={() => setEditing(null)}
+          onAction={archive.openNew}
         />
 
-        {editing !== undefined && (
+        {archive.editing !== undefined && (
           <CategoryModal
-            key={editing?.id ?? "new-category"}
+            key={archive.editing?.id ?? "new-category"}
             isOpen
-            category={editing}
-            onClose={closeModal}
-            onSaved={closeModal}
+            category={archive.editing}
+            onClose={archive.closeEditor}
+            onSaved={archive.closeEditor}
             walletId={walletId}
-            // Používanou kategorii jde jen archivovat, nepoužitou smazat.
-            onArchive={
-              editing && editing.usage.total > 0 ? removeEditing : undefined
-            }
-            onDelete={
-              editing && editing.usage.total === 0 ? removeEditing : undefined
-            }
+            onArchive={archive.onArchive}
+            onDelete={archive.onDelete}
           />
         )}
       </div>
