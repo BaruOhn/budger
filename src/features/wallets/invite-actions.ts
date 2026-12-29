@@ -16,12 +16,7 @@ import {
   MAX_WALLET_MEMBERS,
 } from "./invite-token";
 import { requireWalletOwner, WALLET_NOT_FOUND_MESSAGE } from "./ownership";
-
-export interface CreatedWalletInvite {
-  url: string;
-  qr: { size: number; d: string };
-  expiresAt: string;
-}
+import type { CreatedWalletInvite } from "./types";
 
 const FULL_WALLET_MESSAGE = `Peněženka už má ${MAX_WALLET_MEMBERS} členů, víc jich mít nemůže.`;
 

@@ -13,10 +13,8 @@ import { callServerAction } from "@/lib/call-server-action";
 import { APP_TIME_ZONE } from "@/lib/date-only";
 import { cn } from "@/lib/utils";
 
-import {
-  createWalletInvite,
-  type CreatedWalletInvite,
-} from "../invite-actions";
+import { createWalletInvite } from "../invite-actions";
+import type { CreatedWalletInvite } from "../types";
 
 type InviteState =
   | { kind: "loading" }

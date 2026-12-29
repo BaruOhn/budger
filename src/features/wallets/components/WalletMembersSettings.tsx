@@ -28,7 +28,7 @@ import {
   removeWalletMember,
   transferWalletOwnership,
 } from "../member-actions";
-import type { WalletMemberView, WalletMembersData } from "../members";
+import type { WalletMemberView, WalletMembersData } from "../types";
 import WalletInviteModal from "./WalletInviteModal";
 import WalletSettingsHeader from "./WalletSettingsHeader";
 
@@ -119,7 +119,8 @@ export default function WalletMembersSettings({
           <>
             <Strong>{memberLabel(member)}</Strong> ztratí přístup k peněžence{" "}
             <Strong>{walletName}</Strong>. Transakce a další záznamy od tohoto
-            člena v peněžence zůstanou.
+            člena v peněžence zůstanou, jeho konverzace s asistentem se ale
+            smažou.
           </>
         ),
         tone: "danger",
@@ -137,8 +138,8 @@ export default function WalletMembersSettings({
         description: (
           <>
             Ztratíš přístup k peněžence <Strong>{walletName}</Strong>. Tvoje
-            záznamy v ní ostatním členům zůstanou. Zpátky se dostaneš jen s
-            novou pozvánkou.
+            záznamy v ní ostatním členům zůstanou, tvoje konverzace s asistentem
+            se ale smažou. Zpátky se dostaneš jen s novou pozvánkou.
           </>
         ),
         tone: "danger",

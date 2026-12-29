@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import InviteAcceptCard from "@/features/wallets/components/InviteAcceptCard";
-import { getInvitePageData } from "@/features/wallets/invite-page";
 import { INVITE_STATUS_MESSAGES } from "@/features/wallets/invite-token";
+import { getInvitePageData } from "@/features/wallets/queries";
 import type { SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = {

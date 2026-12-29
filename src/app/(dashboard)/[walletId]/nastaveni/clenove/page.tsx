@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import WalletMembersSettings from "@/features/wallets/components/WalletMembersSettings";
-import { getWalletMembers } from "@/features/wallets/members";
+import { getWalletMembers } from "@/features/wallets/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 
 export const metadata: Metadata = { title: "Členové" };

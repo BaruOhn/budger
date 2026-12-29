@@ -15,7 +15,7 @@ import UserAvatar from "@/components/ui/UserAvatar";
 import { cn } from "@/lib/utils";
 
 import { acceptWalletInvite } from "../invite-actions";
-import type { InvitePageData } from "../invite-page";
+import type { InvitePageData } from "../types";
 
 const INVALID_TITLES = {
   invalid: "Pozvánka nefunguje",
