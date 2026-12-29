@@ -6,10 +6,9 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
-import ProgressBar from "@/components/ui/ProgressBar";
 import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
-import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import CategoryBarRow from "@/features/categories/components/CategoryBarRow";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -49,40 +48,16 @@ export default function CategoryComparisonCard({
         <>
           <ul className="mt-4 flex flex-col gap-4">
             {visible.map((item) => (
-              <li key={item.id} className="flex items-center gap-3">
-                <CategoryIcon
-                  icon={parseCategoryIconId(item.icon, "expense")}
-                  color={item.color}
-                  size={32}
-                />
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p
-                      className={cn(
-                        TEXT.strong,
-                        "wrap-break-word text-foreground",
-                      )}
-                    >
-                      {item.name}
-                    </p>
-
-                    <p
-                      className={cn(
-                        TEXT.strong,
-                        "shrink-0 whitespace-nowrap text-foreground",
-                      )}
-                    >
-                      {formatCurrency(item.amount)}
-                    </p>
-                  </div>
-
-                  <ProgressBar
-                    value={calculatePercentage(item.amount, maxAmount)}
-                    color={item.color}
-                    className="mt-1.5 h-2"
-                  />
-
+              <li key={item.id}>
+                <CategoryBarRow
+                  category={{
+                    icon: parseCategoryIconId(item.icon, "expense"),
+                    color: item.color,
+                  }}
+                  name={item.name}
+                  amount={item.amount}
+                  percent={calculatePercentage(item.amount, maxAmount)}
+                >
                   {/* Změnu ukážeme neutrálně, víc výdajů nemusí být problém. */}
                   {compareYear !== null && item.compareAmount !== null && (
                     <div
@@ -113,7 +88,7 @@ export default function CategoryComparisonCard({
                       )}
                     </div>
                   )}
-                </div>
+                </CategoryBarRow>
               </li>
             ))}
           </ul>

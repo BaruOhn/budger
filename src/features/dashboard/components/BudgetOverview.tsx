@@ -6,7 +6,7 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import { TEXT } from "@/components/ui/typography";
 import { getBudgetRemainingLabel } from "@/features/budgets/budget-remaining-label";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
-import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import CategoryBarRow from "@/features/categories/components/CategoryBarRow";
 import {
   calculatePercentage,
   capitalizeFirstLetter,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import type { DashboardBudget, DashboardBudgetCategory } from "../types";
+import type { DashboardBudget } from "../types";
 import {
   DASHBOARD_CARD_LINK_CLASS,
   DASHBOARD_LINKED_CARD_CLASS,
@@ -109,53 +109,28 @@ export default function BudgetOverview({
       {budget.categories.length > 0 && (
         <ul className="mt-6 space-y-5 border-t border-border pt-6">
           {budget.categories.map((category) => (
-            <CategoryRow key={category.id} category={category} />
+            <li key={category.id}>
+              <CategoryBarRow
+                category={{
+                  icon: parseCategoryIconId(category.icon, "expense"),
+                  color: category.color,
+                }}
+                name={category.name}
+                amount={category.spentAmount}
+                amountNote={
+                  <span className={cn(TEXT.text, "text-foreground-muted")}>
+                    {" "}
+                    / {formatCurrency(category.limitAmount)}
+                  </span>
+                }
+                // Přesně vyčerpaný limit problém není, překročený ano.
+                isOver={category.spentAmount > category.limitAmount}
+                percent={category.progressPercent}
+              />
+            </li>
           ))}
         </ul>
       )}
     </Card>
-  );
-}
-
-/*
- * Překročený limit kategorie ukážeme červenou částkou, lištu necháme
- * v barvě kategorie jako v kartě Výdaje podle kategorií.
- */
-function CategoryRow({ category }: { category: DashboardBudgetCategory }) {
-  // Přesně vyčerpaný limit problém není, překročený ano.
-  const isOver = category.spentAmount > category.limitAmount;
-
-  return (
-    <li className="flex items-center gap-3">
-      <CategoryIcon
-        icon={parseCategoryIconId(category.icon, "expense")}
-        color={category.color}
-        size={36}
-      />
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className={cn(TEXT.strong, "wrap-break-word")}>{category.name}</p>
-
-          <p className={cn(TEXT.text, "shrink-0 text-foreground-muted")}>
-            <span
-              className={cn(
-                TEXT.strong,
-                isOver ? "text-danger" : "text-foreground",
-              )}
-            >
-              {formatCurrency(category.spentAmount)}
-            </span>{" "}
-            / {formatCurrency(category.limitAmount)}
-          </p>
-        </div>
-
-        <ProgressBar
-          value={category.progressPercent}
-          color={category.color}
-          className="mt-1.5 h-2"
-        />
-      </div>
-    </li>
   );
 }

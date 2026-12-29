@@ -4,9 +4,8 @@ import Card from "@/components/ui/Card";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
-import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import CategoryBarRow from "@/features/categories/components/CategoryBarRow";
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
-import { displayColor } from "@/lib/display-color";
 import { formatCurrency } from "@/lib/formatters";
 import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
@@ -51,69 +50,42 @@ export default function ExpenseCategoriesCard({
       ) : (
         <ul className="mt-4 flex flex-col gap-2">
           {shares.map((share) => {
-            const content = (
-              <>
-                {share.category ? (
-                  <CategoryIcon
-                    icon={parseCategoryIconId(share.category.icon, "expense")}
-                    color={share.category.color}
-                    size={36}
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="size-9 shrink-0 rounded-inner bg-surface-subtle"
-                  />
-                )}
-
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span
-                      className={cn(TEXT.strong, "min-w-0 wrap-break-word")}
-                    >
-                      {share.category?.name ?? "Ostatní"}
-                    </span>
-
-                    <span className={cn(TEXT.strong, "shrink-0")}>
-                      {formatCurrency(share.amount)}
-                      <span className={cn(TEXT.caption, "ml-1.5")}>
-                        {share.percent} %
-                      </span>
-                    </span>
+            const { category } = share;
+            const row = (
+              <CategoryBarRow
+                category={
+                  category && {
+                    icon: parseCategoryIconId(category.icon, "expense"),
+                    color: category.color,
+                  }
+                }
+                name={category?.name ?? "Ostatní"}
+                amount={share.amount}
+                amountNote={
+                  <span className={cn(TEXT.caption, "ml-1.5")}>
+                    {share.percent} %
                   </span>
-
-                  {/* Malý podíl dostane aspoň 2 %, aby pruh nezmizel úplně. */}
-                  <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-surface-subtle">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{
-                        width: `${Math.max(share.percent, 2)}%`,
-                        backgroundColor: share.category
-                          ? displayColor(share.category.color)
-                          : "var(--foreground-muted)",
-                      }}
-                    />
-                  </span>
-                </span>
-              </>
+                }
+                percent={share.percent}
+              />
             );
 
             return (
-              <li key={share.category?.id ?? "rest"}>
-                {share.category ? (
+              <li key={category?.id ?? "rest"}>
+                {category ? (
                   // Odkaz kategorie leží nad vrstvou odkazu celé karty (`relative z-10`).
                   <Link
-                    href={`${transactionsHref}&${TRANSACTIONS_CATEGORY_QUERY_PARAM}=${share.category.id}`}
-                    aria-label={`${share.category.name}: ${formatCurrency(share.amount)}, ${share.percent} % výdajů. Zobrazit transakce kategorie`}
+                    href={`${transactionsHref}&${TRANSACTIONS_CATEGORY_QUERY_PARAM}=${category.id}`}
+                    aria-label={`${category.name}: ${formatCurrency(share.amount)}, ${share.percent} % výdajů. Zobrazit transakce kategorie`}
                     className={cn(
-                      "relative z-10 -mx-2 flex items-center gap-3 rounded-inner px-2 py-2 transition-colors hover:bg-surface-active",
+                      "group/row relative z-10 -mx-2 block rounded-inner px-2 py-2 transition-colors hover:bg-surface-active",
                       FOCUS_RING.line,
                     )}
                   >
-                    {content}
+                    {row}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-3 py-2">{content}</div>
+                  <div className="py-2">{row}</div>
                 )}
               </li>
             );

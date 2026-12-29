@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
 import { displayColor } from "@/lib/display-color";
 
-type ProgressTone = "default" | "success" | "danger";
+type ProgressTone = "default" | "success" | "danger" | "muted";
 
 const TONES: Record<ProgressTone, string> = {
   default: "bg-primary",
   success: "bg-success",
   danger: "bg-danger",
+  muted: "bg-foreground-muted",
 };
 
 export default function ProgressBar({
