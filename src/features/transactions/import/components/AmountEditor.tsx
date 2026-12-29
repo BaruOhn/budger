@@ -1,19 +1,15 @@
+import { AMOUNT_TONE_CLASS } from "@/components/ui/amount-tone";
 import AmountInput from "@/components/ui/AmountInput";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
+import type { AmountTone } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
 import type { TransactionType } from "../types";
 
-type Tone = "expense" | "income" | "savings";
-
 // Barva jako v seznamu transakcí: výdaj běžnou barvou, příjem zeleně, spoření modře.
-function getTone(type: TransactionType, savings: boolean): Tone {
-  if (savings) {
-    return "savings";
-  }
-
-  return type === "expense" ? "expense" : "income";
+function getTone(type: TransactionType, savings: boolean): AmountTone {
+  return savings ? "savings" : type;
 }
 
 function typeLabel(type: TransactionType, savings: boolean): string {
@@ -26,12 +22,6 @@ function typeLabel(type: TransactionType, savings: boolean): string {
 
 export const EDITABLE_TEXT_CLASS =
   "underline decoration-dashed decoration-1 decoration-foreground-muted/50 underline-offset-[5px]";
-
-const TONE_TEXT: Record<Tone, string> = {
-  expense: "text-foreground",
-  income: "text-success",
-  savings: "text-info",
-};
 
 interface AmountFieldProps {
   value: string;
@@ -63,7 +53,9 @@ export function AmountField({
         disabled ? "cursor-not-allowed" : "cursor-text",
       )}
     >
-      <span className={cn(TEXT.heading, "tabular-nums", TONE_TEXT[tone])}>
+      <span
+        className={cn(TEXT.heading, "tabular-nums", AMOUNT_TONE_CLASS[tone])}
+      >
         {type === "expense" ? "−" : "+"}
       </span>
 
@@ -86,7 +78,7 @@ export function AmountField({
           className={cn(
             "col-start-1 row-start-1 min-w-0 bg-transparent outline-none",
             EDITABLE_TEXT_CLASS,
-            TONE_TEXT[tone],
+            AMOUNT_TONE_CLASS[tone],
           )}
         />
       </span>
@@ -153,7 +145,10 @@ export function TypeSwitch({
               FOCUS_RING.line,
               "disabled:cursor-not-allowed",
               isActive
-                ? ["bg-(--row-field-active) shadow-raised", TONE_TEXT[tone]]
+                ? [
+                    "bg-(--row-field-active) shadow-raised",
+                    AMOUNT_TONE_CLASS[tone],
+                  ]
                 : "text-foreground-muted enabled:hover:text-foreground",
             )}
           >

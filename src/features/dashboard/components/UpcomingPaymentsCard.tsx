@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
+import { AMOUNT_TONE_CLASS } from "@/components/ui/amount-tone";
 import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -11,6 +12,7 @@ import {
   formatCurrency,
   formatSignedCurrency,
 } from "@/lib/formatters";
+import { signedForWallet, walletAmountTone } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
 import { UPCOMING_DAYS, type UpcomingPayments } from "../upcoming-payments";
@@ -69,49 +71,37 @@ export default function UpcomingPaymentsCard({
       </div>
 
       <ul className="mt-5 flex flex-col gap-4">
-        {upcoming.items.map((payment) => {
-          const isIncome = payment.type === "income";
+        {upcoming.items.map((payment) => (
+          <li key={payment.key} className="flex items-center gap-3">
+            <CategoryIcon icon={payment.icon} color={payment.color} size={32} />
 
-          return (
-            <li key={payment.key} className="flex items-center gap-3">
-              <CategoryIcon
-                icon={payment.icon}
-                color={payment.color}
-                size={32}
-              />
-
-              <div className="min-w-0 flex-1">
-                <p className={cn(TEXT.strong, "wrap-break-word")}>
-                  {payment.name}
-                </p>
-
-                <p className={TEXT.caption}>
-                  {formatDateOnlyLabel(payment.date, today)}
-                </p>
-              </div>
-
-              {/*
-               * Vklad má „−“ jako v Transakcích, protože z volných peněz
-               * odejde. Modrou barvou ho odlišíme od výdaje.
-               */}
-              <p
-                className={cn(
-                  TEXT.strong,
-                  "shrink-0 whitespace-nowrap",
-                  isIncome
-                    ? "text-success"
-                    : payment.type === "deposit"
-                      ? "text-info"
-                      : "text-foreground",
-                )}
-              >
-                {formatSignedCurrency(
-                  isIncome ? payment.amount : -payment.amount,
-                )}
+            <div className="min-w-0 flex-1">
+              <p className={cn(TEXT.strong, "wrap-break-word")}>
+                {payment.name}
               </p>
-            </li>
-          );
-        })}
+
+              <p className={TEXT.caption}>
+                {formatDateOnlyLabel(payment.date, today)}
+              </p>
+            </div>
+
+            {/*
+             * Vklad má „−“ jako v Transakcích, protože z volných peněz
+             * odejde. Modrou barvou ho odlišíme od výdaje.
+             */}
+            <p
+              className={cn(
+                TEXT.strong,
+                "shrink-0 whitespace-nowrap",
+                AMOUNT_TONE_CLASS[walletAmountTone(payment.type)],
+              )}
+            >
+              {formatSignedCurrency(
+                signedForWallet(payment.type, payment.amount),
+              )}
+            </p>
+          </li>
+        ))}
       </ul>
 
       {hiddenCount > 0 && (

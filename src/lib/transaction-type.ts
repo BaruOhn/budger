@@ -77,6 +77,20 @@ export function signedForGoal(
   return type === "deposit" ? amount : -amount;
 }
 
+/*
+ * Druh částky pro její barvu. Rozpočet nebo cíl nejsou pohybem peněz,
+ * jejich částka je proto neutrální.
+ */
+export type AmountTone = "income" | "expense" | "savings" | "neutral";
+
+/**
+ * Vrátí druh částky z pohledu peněženky. Vklad a výběr nejsou příjem ani
+ * výdaj, mají proto vlastní barvu a směr říká jen znaménko.
+ */
+export function walletAmountTone(type: TransactionKind): AmountTone {
+  return isSavingsMovementType(type) ? "savings" : type;
+}
+
 /**
  * Zúží typ transakce na takovou, která má kategorii.
  *

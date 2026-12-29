@@ -3,22 +3,16 @@
 import type { ReactNode } from "react";
 
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
-import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
-import { TEXT } from "@/components/ui/typography";
-import { roundMoneyAmount } from "@/lib/amount";
-import { formatSignedCurrency } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { walletAmountTone } from "@/lib/transaction-type";
 
 import type { TransactionGroup, TransactionItem } from "../types";
-import TransactionListItem from "./TransactionListItem";
+import MovementGroup from "./MovementGroup";
+import MovementRow from "./MovementRow";
 
-function getGroupTotal(transactions: TransactionItem[]): number {
-  // Součet zaokrouhlíme na haléře kvůli chybě desetinných čísel.
-  return roundMoneyAmount(
-    transactions.reduce((total, transaction) => total + transaction.amount, 0),
-  );
-}
-
+/**
+ * Vykreslí transakce po dnech od nejnovějšího. Částka je z pohledu
+ * peněženky, vklad do spoření tedy volné peníze ubírá.
+ */
 export default function TransactionList({
   groups,
   onEdit,
@@ -43,47 +37,29 @@ export default function TransactionList({
 
   return (
     <section className="space-y-6">
-      {groups.map((group) => {
-        const total = getGroupTotal(group.items);
-
-        return (
-          <section key={group.id}>
-            <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-              <h2 className={cn(TEXT.strong, "text-foreground-muted")}>
-                {group.dateLabel}
-              </h2>
-
-              {/* U jediné transakce by součet jen opakoval její částku. */}
-              {group.items.length > 1 && (
-                <span
-                  className={cn(
-                    TEXT.strong,
-                    "whitespace-nowrap",
-                    // Záporný součet dne není problém, proto ne červeně.
-                    total > 0
-                      ? "text-success"
-                      : total < 0
-                        ? "text-foreground"
-                        : "text-foreground-muted",
-                  )}
-                >
-                  {formatSignedCurrency(total)}
-                </span>
-              )}
-            </div>
-
-            <ul className={LIST_FRAME_CLASS}>
-              {group.items.map((transaction) => (
-                <TransactionListItem
-                  key={transaction.id}
-                  transaction={transaction}
-                  onEdit={() => onEdit(transaction)}
-                />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {groups.map((group) => (
+        <MovementGroup
+          key={group.id}
+          title={group.dateLabel}
+          amounts={group.items.map((transaction) => transaction.amount)}
+        >
+          {group.items.map((transaction) => (
+            <MovementRow
+              key={transaction.id}
+              icon={transaction.icon}
+              color={transaction.categoryColor}
+              author={transaction.author}
+              title={transaction.title}
+              subtitle={transaction.category}
+              tags={transaction.tags}
+              amount={transaction.amount}
+              tone={walletAmountTone(transaction.type)}
+              editLabel={`Upravit transakci ${transaction.title}`}
+              onEdit={() => onEdit(transaction)}
+            />
+          ))}
+        </MovementGroup>
+      ))}
     </section>
   );
 }

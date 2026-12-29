@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
 
+import { AMOUNT_TONE_CLASS } from "@/components/ui/amount-tone";
 import Card from "@/components/ui/Card";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
@@ -28,13 +29,6 @@ const ACTION_GROUPS = [
   { action: "added", label: "Přidáno" },
   { action: "edited", label: "Upraveno" },
 ] as const;
-
-const AMOUNT_TONE_CLASSES = {
-  income: "text-success",
-  expense: "text-foreground",
-  savings: "text-info",
-  neutral: "text-foreground",
-} as const;
 
 /**
  * Vykreslí kartu novinek ve sdílené peněžence: co ostatní členové přidali
@@ -218,7 +212,7 @@ function NewsChangeRow({ change }: { change: WalletNewsChange }) {
               className={cn(
                 TEXT.strong,
                 "block whitespace-nowrap",
-                AMOUNT_TONE_CLASSES[amount.tone],
+                AMOUNT_TONE_CLASS[amount.tone],
               )}
             >
               {/* Rozpočet a cíl nejsou pohybem peněz, znaménko proto nemají. */}

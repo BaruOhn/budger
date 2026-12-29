@@ -1,5 +1,6 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import { formatCount } from "@/lib/formatters";
+import type { AmountTone } from "@/lib/transaction-type";
 
 /*
  * Texty novinek píšeme neutrálně („Přidáno: 3 transakce“), ne „Marek
@@ -25,7 +26,7 @@ export type NewsIcon =
  */
 export interface NewsAmount {
   value: number;
-  tone: "income" | "expense" | "savings" | "neutral";
+  tone: AmountTone;
 }
 
 // Řádek záznamu v rozbaleném seznamu a kam vede jeho odkaz.

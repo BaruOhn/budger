@@ -23,6 +23,7 @@ import {
   isSavingsMovementType,
   parseTransactionKind,
   signedForWallet,
+  walletAmountTone,
 } from "@/lib/transaction-type";
 
 import type { WalletNews, WalletNewsChange } from "./types";
@@ -180,11 +181,7 @@ export async function getWalletNews(
                 },
             amount: {
               value: signedForWallet(kind, toNumber(amount)),
-              tone: isMovement
-                ? "savings"
-                : kind === "income"
-                  ? "income"
-                  : "expense",
+              tone: walletAmountTone(kind),
             },
             note: formatDayMonth(day),
 

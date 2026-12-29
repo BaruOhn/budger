@@ -1,3 +1,4 @@
+import { AMOUNT_TONE_CLASS } from "@/components/ui/amount-tone";
 import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
@@ -80,7 +81,7 @@ export default function RecurringRow({
             className={cn(
               TEXT.heading,
               "whitespace-nowrap text-right md:col-start-2 md:row-span-2 md:row-start-1",
-              item.tone === "expense" ? "text-foreground" : "text-success",
+              AMOUNT_TONE_CLASS[item.tone === "expense" ? "expense" : "income"],
             )}
           >
             {formatSignedCurrency(
