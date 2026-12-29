@@ -28,6 +28,7 @@ import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
+import type { CategoryOption } from "@/features/categories/types";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import {
   formatAmountInput,
@@ -48,7 +49,6 @@ import { findEligibleBudgets } from "../eligible-budgets";
 import type {
   AddTransactionFormOptions,
   CategorizedTransactionItem,
-  TransactionCategoryOption,
   TransactionType,
 } from "../types";
 
@@ -118,26 +118,25 @@ export default function AddTransactionModal({
   };
 
   // Archivovanou kategorii ukážeme, jen když ji upravovaná transakce má.
-  const currentArchivedCategory =
-    useMemo<TransactionCategoryOption | null>(() => {
-      if (
-        !transactionToEdit ||
-        options.categories.some(
-          (category) => category.value === transactionToEdit.categoryId,
-        )
-      ) {
-        return null;
-      }
+  const currentArchivedCategory = useMemo<CategoryOption | null>(() => {
+    if (
+      !transactionToEdit ||
+      options.categories.some(
+        (category) => category.id === transactionToEdit.categoryId,
+      )
+    ) {
+      return null;
+    }
 
-      return {
-        value: transactionToEdit.categoryId,
-        label: transactionToEdit.category,
-        type: transactionToEdit.type,
-        icon: transactionToEdit.icon,
-        color: transactionToEdit.categoryColor,
-        archived: true,
-      };
-    }, [options.categories, transactionToEdit]);
+    return {
+      id: transactionToEdit.categoryId,
+      name: transactionToEdit.category,
+      type: transactionToEdit.type,
+      icon: transactionToEdit.icon,
+      color: transactionToEdit.categoryColor,
+      archived: true,
+    };
+  }, [options.categories, transactionToEdit]);
 
   const availableCategories = useMemo(() => {
     const activeCategories = options.categories.filter(
@@ -148,7 +147,7 @@ export default function AddTransactionModal({
     if (
       currentArchivedCategory &&
       currentArchivedCategory.type === transactionType &&
-      categoryId === currentArchivedCategory.value
+      categoryId === currentArchivedCategory.id
     ) {
       return [currentArchivedCategory, ...activeCategories];
     }
@@ -162,8 +161,7 @@ export default function AddTransactionModal({
   ]);
 
   const selectedCategory =
-    availableCategories.find((category) => category.value === categoryId) ??
-    null;
+    availableCategories.find((category) => category.id === categoryId) ?? null;
 
   // Archivovaný štítek jde jen odebrat, proto ho nabízíme jen vybraný.
   const visibleTags = useMemo(
@@ -458,7 +456,7 @@ export default function AddTransactionModal({
                   )
                 }
               >
-                {selectedCategory?.label ?? "Vybrat"}
+                {selectedCategory?.name ?? "Vybrat"}
               </PickerTile>
             </Field>
 
@@ -477,7 +475,7 @@ export default function AddTransactionModal({
           </div>
 
           {currentArchivedCategory &&
-            categoryId === currentArchivedCategory.value && (
+            categoryId === currentArchivedCategory.id && (
               <p className={cn(TEXT.caption, "-mt-6")}>
                 Tato kategorie je archivovaná. U historické transakce ji můžeš
                 ponechat, ale nelze ji přiřadit nové transakci.

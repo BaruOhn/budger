@@ -21,7 +21,6 @@ import {
 } from "./import-review";
 import type {
   EditableImportRow,
-  ImportReviewCategoryOption,
   ImportReviewData,
   ImportReviewSummary,
   TransactionType,
@@ -68,13 +67,13 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const categoryById = useMemo(
     () =>
       new Map(
-        data.options.categories.map((category) => [category.value, category]),
+        data.options.categories.map((category) => [category.id, category]),
       ),
     [data.options.categories],
   );
 
   const savingsGoalById = useMemo(
-    () => new Map(data.options.savingsGoals.map((goal) => [goal.value, goal])),
+    () => new Map(data.options.savingsGoals.map((goal) => [goal.id, goal])),
     [data.options.savingsGoals],
   );
 
@@ -105,8 +104,8 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
       // Stejné hledání jako v Transakcích (bez diakritiky, víc slov).
       const searchableText = [
         row.note,
-        category?.label ?? "",
-        savingsGoal?.label ?? "",
+        category?.name ?? "",
+        savingsGoal?.name ?? "",
         row.amount,
       ].join(" ");
 
@@ -180,7 +179,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     [selectedRows],
   );
 
-  const bulkCategories = useMemo<ImportReviewCategoryOption[]>(() => {
+  const bulkCategories = useMemo(() => {
     if (!selectedType) {
       return [];
     }

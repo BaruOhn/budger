@@ -25,13 +25,26 @@ export interface CategoryUsageSummary {
   total: number;
 }
 
-export interface Category {
+/*
+ * Volba v seznamu kategorií. Import v něm nabízí i cíle spoření, které typ
+ * ani archivaci nemají.
+ */
+export interface CategoryPickerOption {
   id: string;
   name: string;
   icon: CategoryIconId;
-  type: TransactionType;
   color: string;
+  archived?: boolean;
+}
+
+// Kategorie k výběru. Archivovaná zůstává u záznamů, které ji už mají.
+export interface CategoryOption extends CategoryPickerOption {
+  type: TransactionType;
   archived: boolean;
+}
+
+// Kategorie v Nastavení s počty použití.
+export interface Category extends CategoryOption {
   usage: CategoryUsageSummary;
 }
 
@@ -40,14 +53,4 @@ export interface CategoriesPageData {
   expense: Category[];
   archivedIncome: Category[];
   archivedExpense: Category[];
-}
-
-export interface CategoryPickerOption {
-  value: string;
-  label: string;
-  icon: CategoryIconId;
-  color: string;
-  archived?: boolean;
-  disabled?: boolean;
-  description?: string;
 }

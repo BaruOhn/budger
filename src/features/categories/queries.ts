@@ -7,7 +7,54 @@ import { parseTransactionType } from "@/lib/transaction-type";
 
 import { parseCategoryIconId } from "./category-icon-preset";
 import { toCategoryUsage } from "./category-usage";
-import type { CategoriesPageData, Category } from "./types";
+import type {
+  CategoriesPageData,
+  Category,
+  CategoryOption,
+  TransactionType,
+} from "./types";
+
+/**
+ * Načte kategorie peněženky pro výběr, seřazené podle české abecedy.
+ * Přístup k peněžence ověřuje volající.
+ *
+ * Archivované vracíme taky, volající je vynechá, nebo ukáže jen u záznamu,
+ * který je už má.
+ *
+ * @param type vrátí jen výdajové, nebo příjmové kategorie.
+ */
+export async function getCategoryOptions(
+  walletId: string,
+  type?: TransactionType,
+): Promise<CategoryOption[]> {
+  const records = await prisma.category.findMany({
+    where: { walletId, type },
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      icon: true,
+      color: true,
+      archivedAt: true,
+    },
+  });
+
+  return sortByCzechName(
+    records.map((record) => {
+      const categoryType = parseTransactionType(record.type);
+
+      return {
+        id: record.id,
+        name: record.name,
+        type: categoryType,
+        icon: parseCategoryIconId(record.icon, categoryType),
+        color: record.color,
+        archived: record.archivedAt !== null,
+      };
+    }),
+    (category) => category.name,
+  );
+}
 
 /**
  * Načte kategorie peněženky pro Nastavení, rozdělené podle typu

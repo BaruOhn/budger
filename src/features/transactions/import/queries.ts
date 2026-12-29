@@ -1,4 +1,5 @@
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { getCategoryOptions } from "@/features/categories/queries";
+import { getSavingsGoalOptions } from "@/features/savings/queries";
 import { getTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
@@ -64,15 +65,9 @@ export async function getTransactionImportReviewData(
         },
       },
     }),
-    prisma.category.findMany({
-      where: { walletId, archivedAt: null },
-      select: { id: true, name: true, type: true, icon: true, color: true },
-    }),
+    getCategoryOptions(walletId),
     // Řádek jde zařadit i jako vklad do cíle nebo výběr z něj.
-    prisma.savingsGoal.findMany({
-      where: { walletId, deletedAt: null },
-      select: { id: true, name: true, icon: true, color: true },
-    }),
+    getSavingsGoalOptions(walletId),
     getTagOptions(walletId),
   ]);
 
@@ -114,30 +109,9 @@ export async function getTransactionImportReviewData(
       })),
     },
     options: {
-      categories: sortByCzechName(
-        categories.map((category) => {
-          const type = parseTransactionType(category.type);
-
-          return {
-            value: category.id,
-            label: category.name,
-            type,
-            icon: parseCategoryIconId(category.icon, type),
-            color: category.color,
-          };
-        }),
-        (category) => category.label,
-      ),
-      savingsGoals: sortByCzechName(
-        savingsGoals.map((goal) => ({
-          value: goal.id,
-          label: goal.name,
-          icon: parseCategoryIconId(goal.icon, "expense"),
-          color: goal.color,
-        })),
-        (goal) => goal.label,
-      ),
-      // Archivovaný štítek nejde k nové transakci přiřadit.
+      // Archivovaná kategorie ani štítek nejdou k nové transakci přiřadit.
+      categories: categories.filter((category) => !category.archived),
+      savingsGoals: sortByCzechName(savingsGoals, (goal) => goal.name),
       tags: tags.filter((tag) => !tag.archived),
       repeats: [...REPEAT_OPTIONS],
     },

@@ -1,4 +1,6 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import type { CategoryOption } from "@/features/categories/types";
+import type { SavingsGoalOption } from "@/features/savings/types";
 import type { TagOption } from "@/features/tags/types";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { RecordAuthor } from "@/lib/record-author";
@@ -57,30 +59,15 @@ export interface RecurringDeposit extends RecurringPlan {
   goalColor: string;
 }
 
-export interface CategorySelectOption {
-  id: string;
-  name: string;
-  type: TransactionType;
-  icon: CategoryIconId;
-  color: string;
-}
-
 export interface RecurringPageData {
   items: RecurringTransaction[];
-  categories: CategorySelectOption[];
+  categories: CategoryOption[];
   tags: TagOption[];
-}
-
-export interface RecurringDepositGoalOption {
-  id: string;
-  name: string;
-  icon: CategoryIconId;
-  color: string;
 }
 
 export interface RecurringDepositsPageData {
   items: RecurringDeposit[];
-  goals: RecurringDepositGoalOption[];
+  goals: SavingsGoalOption[];
 }
 
 // Harmonogram odeslaný z okna platby i vkladu.

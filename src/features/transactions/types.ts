@@ -1,7 +1,7 @@
 import type { RecordAuthor } from "@/lib/record-author";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-import type { CategoryPickerOption } from "@/features/categories/types";
+import type { CategoryOption } from "@/features/categories/types";
 import type { TagOption } from "@/features/tags/types";
 import type { MonthKey } from "@/lib/month-period";
 import type {
@@ -78,10 +78,6 @@ export interface TransactionGroup {
   items: TransactionItem[];
 }
 
-export interface TransactionCategoryOption extends CategoryPickerOption {
-  type: TransactionType;
-}
-
 interface TransactionBudgetOption {
   id: string;
   label: string;
@@ -90,7 +86,7 @@ interface TransactionBudgetOption {
 }
 
 export interface AddTransactionFormOptions {
-  categories: TransactionCategoryOption[];
+  categories: CategoryOption[];
   tags: TagOption[];
   budgets: TransactionBudgetOption[];
 }

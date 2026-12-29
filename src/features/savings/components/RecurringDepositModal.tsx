@@ -32,7 +32,6 @@ import {
 } from "@/features/recurring-transactions/recurring-schedule-form";
 import type {
   RecurringDeposit,
-  RecurringDepositGoalOption,
   SaveRecurringDepositInput,
 } from "@/features/recurring-transactions/types";
 import { useRecurringSchedule } from "@/features/recurring-transactions/use-recurring-schedule";
@@ -41,6 +40,8 @@ import {
   parseAmountInput,
   positiveAmountError,
 } from "@/lib/amount";
+
+import type { SavingsGoalOption } from "../types";
 
 interface FormErrors extends RecurringScheduleErrors {
   amount?: string;
@@ -63,9 +64,7 @@ export default function RecurringDepositModal({
   onResume,
   onDelete,
   actionPending = false,
-}: RecurringPlanModalProps<RecurringDeposit> & {
-  goals: RecurringDepositGoalOption[];
-}) {
+}: RecurringPlanModalProps<RecurringDeposit> & { goals: SavingsGoalOption[] }) {
   const formId = useId();
   const subView = useSubView<"goal" | RecurringScheduleView>();
   const schedule = useRecurringSchedule(item);

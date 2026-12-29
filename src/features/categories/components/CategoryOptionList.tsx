@@ -49,21 +49,19 @@ export default function CategoryOptionList({
       className={compact ? "space-y-1" : "space-y-2"}
     >
       {categories.map((category) => {
-        const isSelected = category.value === value;
+        const isSelected = category.id === value;
 
         return (
           <button
-            key={category.value}
+            key={category.id}
             type="button"
             role="radio"
             aria-checked={isSelected}
-            disabled={category.disabled}
-            onClick={() => onChange(category.value)}
+            onClick={() => onChange(category.id)}
             className={cn(
               "flex w-full items-center text-left",
               "transition-[background-color,box-shadow,opacity] hover:bg-surface-hover",
               FOCUS_RING.line,
-              "disabled:cursor-not-allowed disabled:opacity-50",
               /*
                * V nabídce importu vypadá jako ostatní seznamy voleb
                * (`OptionList`), v okně jako dlaždice pole formuláře.
@@ -96,14 +94,8 @@ export default function CategoryOptionList({
                     : [TEXT.item, "text-foreground"],
                 )}
               >
-                {category.label}
+                {category.name}
               </span>
-
-              {category.description && (
-                <span className={cn(TEXT.caption, "mt-0.5 block truncate")}>
-                  {category.description}
-                </span>
-              )}
 
               {category.archived && <Badge className="mt-1">Archivováno</Badge>}
             </span>

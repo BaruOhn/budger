@@ -1,4 +1,5 @@
-import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import type { CategoryOption } from "@/features/categories/types";
+import type { SavingsGoalOption } from "@/features/savings/types";
 import type { TagOption } from "@/features/tags/types";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { RecordAuthor } from "@/lib/record-author";
@@ -39,22 +40,6 @@ export type ReviewTypeFilter = "all" | "expense" | "income" | "savings";
 
 export type ReviewStatusFilter =
   "all" | "missing-category" | "possible-duplicate" | "excluded";
-
-export interface ImportReviewCategoryOption {
-  value: string;
-  label: string;
-  type: TransactionType;
-  // Seznam v nabídce importu vypadá stejně jako v oknech.
-  icon: CategoryIconId;
-  color: string;
-}
-
-export interface ImportReviewSavingsGoalOption {
-  value: string;
-  label: string;
-  icon: CategoryIconId;
-  color: string;
-}
 
 export interface ImportReviewRepeatOption {
   value: RepeatValue;
@@ -106,8 +91,8 @@ export interface ImportReviewData {
   };
 
   options: {
-    categories: ImportReviewCategoryOption[];
-    savingsGoals: ImportReviewSavingsGoalOption[];
+    categories: CategoryOption[];
+    savingsGoals: SavingsGoalOption[];
     tags: TagOption[];
     repeats: ImportReviewRepeatOption[];
   };

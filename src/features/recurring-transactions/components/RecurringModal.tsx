@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 
 import Modal from "@/components/modals/Modal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
@@ -18,6 +18,7 @@ import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
+import type { CategoryOption } from "@/features/categories/types";
 import TagOptionList from "@/features/tags/components/TagOptionList";
 import type { TagOption } from "@/features/tags/types";
 import {
@@ -39,7 +40,6 @@ import {
   type RecurringScheduleView,
 } from "../recurring-schedule-form";
 import type {
-  CategorySelectOption,
   RecurringTransaction,
   SaveRecurringTransactionInput,
   TransactionType,
@@ -85,7 +85,7 @@ export default function RecurringModal({
   onDelete,
   actionPending = false,
 }: RecurringPlanModalProps<RecurringTransaction> & {
-  categories: CategorySelectOption[];
+  categories: CategoryOption[];
 
   // Štítky peněženky, archivované jen ty, které plán už má.
   tags: TagOption[];
@@ -117,20 +117,11 @@ export default function RecurringModal({
   const selectedTagOptions = visibleTags.filter((tag) =>
     selectedTags.includes(tag.id),
   );
-  const categoryOptions = useMemo(
-    () =>
-      categories
-        .filter((category) => category.type === type)
-        .map((category) => ({
-          value: category.id,
-          label: category.name,
-          icon: category.icon,
-          color: category.color,
-        })),
-    [categories, type],
+  const availableCategories = categories.filter(
+    (category) => category.type === type,
   );
-  const selectedCategory = categories.find(
-    (category) => category.id === categoryId && category.type === type,
+  const selectedCategory = availableCategories.find(
+    (category) => category.id === categoryId,
   );
 
   const clearErrors = (fields: RecurringField[]) => {
@@ -424,7 +415,7 @@ export default function RecurringModal({
       ) : subView.view === "category" ? (
         <CategoryOptionList
           ariaLabel="Kategorie pravidelné platby"
-          categories={categoryOptions}
+          categories={availableCategories}
           value={categoryId}
           onChange={(value) => {
             setCategoryId(value);

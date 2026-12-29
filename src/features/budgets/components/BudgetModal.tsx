@@ -29,6 +29,7 @@ import {
   type AppearanceView,
 } from "@/features/categories/components/AppearancePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
+import type { CategoryOption } from "@/features/categories/types";
 import {
   formatAmountInput,
   INVALID_AMOUNT_MESSAGE,
@@ -42,7 +43,7 @@ import { recordNameError } from "@/lib/record-name";
 import { cn } from "@/lib/utils";
 
 import { createBudget, updateBudget } from "../actions";
-import type { BudgetCategoryOption, BudgetEditData } from "../types";
+import type { BudgetEditData } from "../types";
 
 /**
  * Vykreslí okno nového nebo upravovaného rozpočtu. Průběžný stav
@@ -61,7 +62,7 @@ export default function BudgetModal({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  categories: BudgetCategoryOption[];
+  categories: CategoryOption[];
   walletId: string;
   monthKey: MonthKey;
   monthLabel: string;

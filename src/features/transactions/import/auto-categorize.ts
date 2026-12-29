@@ -364,7 +364,7 @@ const CATEGORY_KEYWORD_RULES: CategoryKeywordRule[] = [
   },
 ];
 
-type CategoryOption = Pick<Category, "id" | "name" | "type">;
+type CategoryCandidate = Pick<Category, "id" | "name" | "type">;
 
 // Vyplňujeme nejvýš jedno pole, obě prázdná znamenají, že návrh nemáme.
 export interface ImportTarget {
@@ -386,7 +386,7 @@ const NO_TARGET: ImportTarget = { categoryId: null, savingsGoalId: null };
  */
 export function suggestImportTarget(
   row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
-  categories: CategoryOption[],
+  categories: CategoryCandidate[],
   savingsGoalIds: readonly string[] = [],
   history: ImportTargetHistory = new Map(),
 ): ImportTarget {
@@ -457,7 +457,7 @@ export function historyKey(type: TransactionType, note: string): string {
  */
 function categorizeByKeywords(
   row: Pick<ParsedImportTransaction, "type" | "note" | "counterparty">,
-  categories: CategoryOption[],
+  categories: CategoryCandidate[],
 ): string | null {
   /*
    * Ostatní sloupce výpisu vynecháme, slova z IBANu nebo názvu účtu
@@ -557,8 +557,8 @@ function keywordToWords(keyword: string): string[] {
  */
 function findCategoryByRule(
   rule: CategoryKeywordRule,
-  categories: CategoryOption[],
-): CategoryOption | null {
+  categories: CategoryCandidate[],
+): CategoryCandidate | null {
   for (const categoryName of rule.categoryNames) {
     const normalizedRuleCategoryName = normalizeText(categoryName);
 

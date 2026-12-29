@@ -4,6 +4,8 @@ import Badge from "@/components/ui/Badge";
 import Checkbox from "@/components/ui/Checkbox";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
+import type { CategoryOption } from "@/features/categories/types";
+import type { SavingsGoalOption } from "@/features/savings/types";
 import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
 import type { TagOption } from "@/features/tags/types";
 import { cn } from "@/lib/utils";
@@ -12,9 +14,7 @@ import { NOTE_MAX_LENGTH } from "../../constants";
 import { getRowPickerValue } from "../import-review";
 import type {
   EditableImportRow,
-  ImportReviewCategoryOption,
   ImportReviewRepeatOption,
-  ImportReviewSavingsGoalOption,
   UpdateEditableImportRow,
 } from "../types";
 import { canRepeatImportRow } from "../validation";
@@ -26,8 +26,8 @@ import RowDatePicker from "./RowDatePicker";
 interface ImportTransactionCardProps {
   row: EditableImportRow;
   selected: boolean;
-  categories: ImportReviewCategoryOption[];
-  savingsGoals: ImportReviewSavingsGoalOption[];
+  categories: CategoryOption[];
+  savingsGoals: SavingsGoalOption[];
   tags: TagOption[];
   repeats: ImportReviewRepeatOption[];
   updateRow: UpdateEditableImportRow;

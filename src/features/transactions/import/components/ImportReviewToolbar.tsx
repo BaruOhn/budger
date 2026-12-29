@@ -7,14 +7,14 @@ import SearchField from "@/components/ui/SearchField";
 import SegmentedControl, {
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
+import type { CategoryOption } from "@/features/categories/types";
+import type { SavingsGoalOption } from "@/features/savings/types";
 import { formatCount } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import FilterChip from "@/components/ui/FilterChip";
 import { TEXT } from "@/components/ui/typography";
 
 import type {
-  ImportReviewCategoryOption,
-  ImportReviewSavingsGoalOption,
   ImportReviewSummary,
   ReviewStatusFilter,
   ReviewTypeFilter,
@@ -37,8 +37,8 @@ interface ImportReviewToolbarProps {
   selectedCount: number;
   selectedType: TransactionType | null;
   selectedTypeCounts: Record<TransactionType, number>;
-  bulkCategories: ImportReviewCategoryOption[];
-  savingsGoals: ImportReviewSavingsGoalOption[];
+  bulkCategories: CategoryOption[];
+  savingsGoals: SavingsGoalOption[];
 
   onClearSelection: () => void;
   onKeepSelectedType: (type: TransactionType) => void;

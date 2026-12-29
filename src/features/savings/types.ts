@@ -10,16 +10,19 @@ import type { SavingsMovementType } from "@/lib/transaction-type";
 import type { GoalForecast } from "./goal-forecast";
 import type { GoalHistoryMonth } from "./goal-history";
 
-export interface SavingsGoal {
+// Cíl k výběru v okně pravidelného vkladu a v importu.
+export interface SavingsGoalOption {
   id: string;
   name: string;
+  icon: CategoryIconId;
+  color: string;
+}
 
+export interface SavingsGoal extends SavingsGoalOption {
   // Připnutý cíl se ukáže na Přehledu.
   pinned: boolean;
   currentAmount: number;
   targetAmount: number;
-  icon: CategoryIconId;
-  color: string;
   recurringDeposits: GoalRecurringDeposit[];
 }
 

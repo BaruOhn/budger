@@ -1,10 +1,11 @@
 import type { Prisma } from "@prisma/client";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { getCategoryOptions } from "@/features/categories/queries";
+import { getSavingsGoalOptions } from "@/features/savings/queries";
 import { parseGoalIconId } from "@/features/savings/savings-display";
 import { getTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { sortByCzechName } from "@/lib/czech-sort";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
 import { prisma } from "@/lib/prisma";
@@ -17,9 +18,7 @@ import { hasCategory, parseTransactionType } from "@/lib/transaction-type";
 
 import { parseRecurrenceFrequency } from "./recurrence";
 import type {
-  CategorySelectOption,
   RecurringDeposit,
-  RecurringDepositGoalOption,
   RecurringDepositsPageData,
   RecurringPageData,
   RecurringPlan,
@@ -81,7 +80,7 @@ export async function getRecurringPageData(
 
   const isShared = await isWalletShared(walletId);
 
-  const [itemsDb, categoriesDb, tags] = await Promise.all([
+  const [itemsDb, categories, tags] = await Promise.all([
     // Pravidelné vklady patří na stránku Spoření.
     prisma.recurringTransaction.findMany({
       where: { walletId, savingsGoalId: null },
@@ -95,10 +94,7 @@ export async function getRecurringPageData(
         tags: { select: { id: true } },
       },
     }),
-    prisma.category.findMany({
-      where: { walletId, archivedAt: null },
-      select: { id: true, name: true, type: true, icon: true, color: true },
-    }),
+    getCategoryOptions(walletId),
     getTagOptions(walletId),
   ]);
 
@@ -120,22 +116,11 @@ export async function getRecurringPageData(
       };
     });
 
-  const categories: CategorySelectOption[] = sortByCzechName(
-    categoriesDb,
-    (category) => category.name,
-  ).map((category) => {
-    const type = parseTransactionType(category.type);
-
-    return {
-      id: category.id,
-      name: category.name,
-      type,
-      icon: parseCategoryIconId(category.icon, type),
-      color: category.color,
-    };
-  });
-
-  return { items, categories, tags };
+  return {
+    items,
+    categories: categories.filter((category) => !category.archived),
+    tags,
+  };
 }
 
 /**
@@ -149,7 +134,7 @@ export async function getRecurringDepositsPageData(
 
   const isShared = await isWalletShared(walletId);
 
-  const [plansDb, goalsDb] = await Promise.all([
+  const [plansDb, goals] = await Promise.all([
     prisma.recurringTransaction.findMany({
       where: { walletId, savingsGoal: { deletedAt: null } },
       orderBy: PLAN_ORDER,
@@ -160,12 +145,7 @@ export async function getRecurringDepositsPageData(
         },
       },
     }),
-    // Cíle v pořadí, v jakém je ukazuje stránka Spoření.
-    prisma.savingsGoal.findMany({
-      where: { walletId, deletedAt: null },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, icon: true, color: true },
-    }),
+    getSavingsGoalOptions(walletId),
   ]);
 
   const items: RecurringDeposit[] = plansDb.flatMap((plan) => {
@@ -184,13 +164,6 @@ export async function getRecurringDepositsPageData(
       },
     ];
   });
-
-  const goals: RecurringDepositGoalOption[] = goalsDb.map((goal) => ({
-    id: goal.id,
-    name: goal.name,
-    icon: parseGoalIconId(goal.icon),
-    color: goal.color,
-  }));
 
   return { items, goals };
 }

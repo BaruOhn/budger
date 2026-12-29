@@ -1,4 +1,5 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import type { CategoryOption } from "@/features/categories/types";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { MonthKey } from "@/lib/month-period";
 
@@ -17,14 +18,6 @@ export interface BudgetItem {
 
   // Tempo čerpání pro větu „ještě X Kč na den“ na kartě.
   pace: BudgetPace;
-}
-
-export interface BudgetCategoryOption {
-  id: string;
-  name: string;
-  icon: CategoryIconId;
-  color: string;
-  archived: boolean;
 }
 
 export interface BudgetCategoryDetail {
@@ -48,7 +41,7 @@ export interface BudgetTransactionDetail {
 
 export interface BudgetsPageData {
   budgets: BudgetItem[];
-  categories: BudgetCategoryOption[];
+  categories: CategoryOption[];
 
   // Rozpočty minulého měsíce, které jde převést.
   carryOver: { monthLabel: string; items: BudgetCarryOverItem[] };
@@ -75,7 +68,7 @@ export interface BudgetDetailData {
 
   // Podklady pro úpravu rozpočtu přímo v detailu.
   editData: BudgetEditData;
-  categoryOptions: BudgetCategoryOption[];
+  categoryOptions: CategoryOption[];
 }
 
 export interface BudgetEditData {

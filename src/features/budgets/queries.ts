@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { getCategoryOptions } from "@/features/categories/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { todayDateOnly, utcDateToDateOnly } from "@/lib/date-only";
@@ -25,35 +26,11 @@ import {
 } from "./budget-spending";
 import type {
   BudgetCategoryDetail,
-  BudgetCategoryOption,
   BudgetDetailData,
   BudgetItem,
   BudgetsPageData,
   BudgetTransactionDetail,
 } from "./types";
-
-/**
- * Vrátí výdajové kategorie peněženky pro okno rozpočtu. Archivované
- * vracíme také, okno je ukáže jen u rozpočtu, který je už má.
- */
-async function getBudgetCategoryOptions(
-  walletId: string,
-): Promise<BudgetCategoryOption[]> {
-  const categories = await prisma.category.findMany({
-    where: { walletId, type: "expense" },
-    select: { id: true, name: true, icon: true, color: true, archivedAt: true },
-  });
-
-  return sortByCzechName(categories, (category) => category.name).map(
-    (category) => ({
-      id: category.id,
-      name: category.name,
-      icon: parseCategoryIconId(category.icon, "expense"),
-      color: category.color,
-      archived: category.archivedAt !== null,
-    }),
-  );
-}
 
 /**
  * Vrátí rozpočty vybraného měsíce s čerpáním a rozpočty minulého měsíce,
@@ -73,7 +50,7 @@ export async function getBudgetsPageData({
 
   const [categories, budgetsDb, transactionsDb, previousBudgetsDb] =
     await Promise.all([
-      getBudgetCategoryOptions(walletId),
+      getCategoryOptions(walletId, "expense"),
       prisma.budget.findMany({
         where: {
           walletId,
@@ -194,7 +171,7 @@ export const getBudgetDetailData = cache(
         where: { id: budgetId, walletId },
         include: { categoryLimits: { include: { category: true } } },
       }),
-      getBudgetCategoryOptions(walletId),
+      getCategoryOptions(walletId, "expense"),
     ]);
 
     if (!budgetDb) {

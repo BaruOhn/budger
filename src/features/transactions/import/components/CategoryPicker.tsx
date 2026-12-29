@@ -8,19 +8,17 @@ import InlinePicker from "@/components/ui/InlinePicker";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
+import type { CategoryOption } from "@/features/categories/types";
+import type { SavingsGoalOption } from "@/features/savings/types";
 import { cn } from "@/lib/utils";
 
 import { toSavingsGoalPickerValue } from "../import-review";
-import type {
-  ImportReviewCategoryOption,
-  ImportReviewSavingsGoalOption,
-  TransactionType,
-} from "../types";
+import type { TransactionType } from "../types";
 
 interface CategoryPickerProps {
   value: string;
-  categories: ImportReviewCategoryOption[];
-  savingsGoals: ImportReviewSavingsGoalOption[];
+  categories: CategoryOption[];
+  savingsGoals: SavingsGoalOption[];
   direction: TransactionType;
   missing: boolean;
   disabled: boolean;
@@ -53,22 +51,14 @@ export default function CategoryPicker({
 }: CategoryPickerProps) {
   const goalPrefix = direction === "expense" ? "Vklad do" : "Výběr z";
 
-  const categoryOptions = categories.map((category) => ({
-    value: category.value,
-    label: category.label,
-    icon: category.icon,
-    color: category.color,
-  }));
-
   const goalOptions = savingsGoals.map((goal) => ({
-    value: toSavingsGoalPickerValue(goal.value),
-    label: `${goalPrefix}: ${goal.label}`,
-    icon: goal.icon,
-    color: goal.color,
+    ...goal,
+    id: toSavingsGoalPickerValue(goal.id),
+    name: `${goalPrefix}: ${goal.name}`,
   }));
 
-  const selected = [...categoryOptions, ...goalOptions].find(
-    (option) => option.value === value,
+  const selected = [...categories, ...goalOptions].find(
+    (option) => option.id === value,
   );
 
   return (
@@ -82,7 +72,7 @@ export default function CategoryPicker({
           aria-label={
             placeholder && !selected
               ? placeholder
-              : `Kategorie nebo cíl spoření: ${selected?.label ?? "nevybráno"}`
+              : `Kategorie nebo cíl spoření: ${selected?.name ?? "nevybráno"}`
           }
           className={cn(
             "flex w-full min-w-0 items-center gap-2 rounded-full",
@@ -113,7 +103,7 @@ export default function CategoryPicker({
           )}
 
           <span className="min-w-0 flex-1 truncate">
-            {selected?.label ??
+            {selected?.name ??
               placeholder ??
               (missing ? "Vyber kategorii" : "Bez kategorie")}
           </span>
@@ -142,7 +132,7 @@ export default function CategoryPicker({
               <CategoryOptionList
                 ariaLabel="Kategorie"
                 compact
-                categories={categoryOptions}
+                categories={categories}
                 value={value}
                 onChange={pick}
                 emptyDescription={getNoCategoryMessage(direction)}

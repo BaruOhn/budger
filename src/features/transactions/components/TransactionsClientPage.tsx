@@ -69,12 +69,12 @@ export default function TransactionsClientPage({
 }: TransactionsClientPageProps) {
   // Kategorie z adresy platí, jen když v peněžence existuje; graf přepne na její typ.
   const initialCategory = formOptions.categories.find(
-    (category) => category.value === initialCategoryId,
+    (category) => category.id === initialCategoryId,
   );
 
   const [filters, setFilters] = useState<TransactionFilters>(() =>
     initialCategory
-      ? { ...EMPTY_FILTERS, categoryIds: [initialCategory.value] }
+      ? { ...EMPTY_FILTERS, categoryIds: [initialCategory.id] }
       : EMPTY_FILTERS,
   );
 

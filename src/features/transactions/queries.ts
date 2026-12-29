@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { getCategoryOptions } from "@/features/categories/queries";
 import {
   SAVINGS_MOVEMENT_COLOR,
   SAVINGS_MOVEMENT_ICON,
@@ -9,7 +10,6 @@ import {
 import { getTagOptions, toTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
-import { sortByCzechName } from "@/lib/czech-sort";
 import { formatWeekdayDate } from "@/lib/date-label";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
@@ -31,7 +31,6 @@ import {
 import {
   hasCategory,
   parseTransactionKind,
-  parseTransactionType,
   signedForWallet,
 } from "@/lib/transaction-type";
 
@@ -236,7 +235,7 @@ export async function getAddTransactionFormOptions(
   walletId: string,
 ): Promise<AddTransactionFormOptions> {
   const [categories, tags, budgets] = await Promise.all([
-    prisma.category.findMany({ where: { walletId, archivedAt: null } }),
+    getCategoryOptions(walletId),
     getTagOptions(walletId),
     prisma.budget.findMany({
       where: { walletId },
@@ -251,20 +250,7 @@ export async function getAddTransactionFormOptions(
   ]);
 
   return {
-    categories: sortByCzechName(
-      categories.map((category) => {
-        const type = parseTransactionType(category.type);
-
-        return {
-          value: category.id,
-          label: category.name,
-          type,
-          color: category.color,
-          icon: parseCategoryIconId(category.icon, type),
-        };
-      }),
-      (category) => category.label,
-    ),
+    categories: categories.filter((category) => !category.archived),
     tags,
     budgets: budgets.map((budget) => ({
       id: budget.id,

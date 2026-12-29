@@ -40,6 +40,7 @@ import type {
   PendingGoalCelebration,
   SavingsGoalDetailData,
   SavingsGoalListEntry,
+  SavingsGoalOption,
   SavingsMovement,
   SavingsPageData,
 } from "./types";
@@ -63,6 +64,22 @@ const GOAL_SELECT = {
     orderBy: { createdAt: "asc" },
   },
 } satisfies Prisma.SavingsGoalSelect;
+
+/**
+ * Načte cíle spoření pro výběr v pořadí, v jakém je ukazuje stránka
+ * Spoření. Přístup k peněžence ověřuje volající.
+ */
+export async function getSavingsGoalOptions(
+  walletId: string,
+): Promise<SavingsGoalOption[]> {
+  const goals = await prisma.savingsGoal.findMany({
+    where: { walletId, deletedAt: null },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, name: true, icon: true, color: true },
+  });
+
+  return goals.map((goal) => ({ ...goal, icon: parseGoalIconId(goal.icon) }));
+}
 
 /**
  * Vrátí naspořenou částku a odhad splnění cíle, stejně pro seznam
