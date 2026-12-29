@@ -48,7 +48,11 @@ export async function getTransactionImportReviewData(
         skippedForeignRows: true,
         skippedCurrencies: true,
         rows: {
-          orderBy: { date: "desc" },
+          /*
+           * Řádky ze stejného dne necháme v pořadí z výpisu: `cuid` roste
+           * podle pořadí vložení. `createdAt` mají všechny řádky stejné.
+           */
+          orderBy: [{ date: "desc" }, { id: "asc" }],
           select: {
             id: true,
             date: true,
