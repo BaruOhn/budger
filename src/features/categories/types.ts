@@ -12,10 +12,6 @@ export interface CategoryInput {
   color: string;
 }
 
-export type DeleteCategoryResult =
-  | { mode: "deleted"; usage: CategoryUsageSummary }
-  | { mode: "archived"; usage: CategoryUsageSummary };
-
 export interface CategoryUsageSummary {
   transactions: number;
   recurringTransactions: number;

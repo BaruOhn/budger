@@ -25,7 +25,3 @@ export interface TagsPageData {
   tags: Tag[];
   archivedTags: Tag[];
 }
-
-export type DeleteTagResult =
-  | { mode: "deleted"; usage: TagUsageSummary }
-  | { mode: "archived"; usage: TagUsageSummary };

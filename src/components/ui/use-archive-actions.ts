@@ -14,8 +14,8 @@ interface ArchivableItem {
 
 interface ArchiveActionsOptions<T extends ArchivableItem> {
   // Smaže nepoužitou položku, nebo archivuje používanou.
-  remove: (item: T) => Promise<ActionResult<unknown>>;
-  restore: (item: T) => Promise<ActionResult<unknown>>;
+  remove: (item: T) => Promise<ActionResult>;
+  restore: (item: T) => Promise<ActionResult>;
   confirmRemove: (item: T) => ConfirmDialogOptions;
   confirmRestore: (item: T) => ConfirmDialogOptions;
   removeErrorTitle: string;
@@ -48,7 +48,7 @@ export function useArchiveActions<T extends ArchivableItem>({
   const run = async (
     item: T,
     confirm: ConfirmDialogOptions,
-    action: (item: T) => Promise<ActionResult<unknown>>,
+    action: (item: T) => Promise<ActionResult>,
     errorTitle: string,
   ): Promise<boolean> => {
     if (isPending || !(await dialog.confirm(confirm))) {

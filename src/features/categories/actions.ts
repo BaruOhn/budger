@@ -3,7 +3,7 @@
 import { RecurringTransactionStatus, type Prisma } from "@prisma/client";
 
 import { removeCategoryFromImportRows } from "@/features/transactions/import/pending-rows";
-import { ActionError, runAction, type ActionResult } from "@/lib/action-result";
+import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
@@ -12,11 +12,7 @@ import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 
 import { toCategoryUsage } from "./category-usage";
-import type {
-  CategoryInput,
-  CategoryUsageSummary,
-  DeleteCategoryResult,
-} from "./types";
+import type { CategoryInput, CategoryUsageSummary } from "./types";
 import { parseCategoryInput } from "./validation";
 
 const NOT_FOUND_MESSAGE = "Kategorie nebyla nalezena.";
@@ -112,11 +108,15 @@ export async function updateCategory(
 
         const existing = await tx.category.findFirst({
           where: { id: categoryId, walletId },
-          select: { type: true },
+          select: { type: true, archivedAt: true },
         });
 
         if (!existing) {
           throw new ActionError(NOT_FOUND_MESSAGE);
+        }
+
+        if (existing.archivedAt) {
+          throw new ActionError("Archivovanou kategorii nejdřív obnov.");
         }
 
         const duplicate = await tx.category.findFirst({
@@ -181,14 +181,11 @@ export async function updateCategory(
  *
  * @throws {ActionError} když kategorii používá aktivní pravidelná platba.
  */
-export async function deleteCategory(
-  walletId: string,
-  categoryId: string,
-): Promise<ActionResult<DeleteCategoryResult>> {
+export async function deleteCategory(walletId: string, categoryId: string) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const result = await runTransactionWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       /*
        * Souběžně vytvářená transakce, rozpočet nebo plán s touto
        * kategorií počká, nebo se dokončí dřív a započítá do použití
@@ -205,12 +202,12 @@ export async function deleteCategory(
         throw new ActionError(NOT_FOUND_MESSAGE);
       }
 
-      const usage = await getCategoryUsage(tx, categoryId);
-
       // Opakovaný požadavek (např. z druhého okna) už nic nemění.
       if (existing.archivedAt) {
-        return { mode: "archived" as const, usage };
+        return;
       }
+
+      const usage = await getCategoryUsage(tx, categoryId);
 
       if (usage.activeRecurringTransactions > 0) {
         throw new ActionError(
@@ -232,7 +229,7 @@ export async function deleteCategory(
           throw new ActionError(CHANGED_MESSAGE);
         }
 
-        return { mode: "deleted" as const, usage };
+        return;
       }
 
       const { count } = await tx.category.updateMany({
@@ -243,13 +240,9 @@ export async function deleteCategory(
       if (count !== 1) {
         throw new ActionError(CHANGED_MESSAGE);
       }
-
-      return { mode: "archived" as const, usage };
     });
 
     revalidateWallet(walletId);
-
-    return result;
   });
 }
 

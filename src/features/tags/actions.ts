@@ -1,9 +1,7 @@
 "use server";
 
-import type { Prisma } from "@prisma/client";
-
 import { removeTagFromImportRows } from "@/features/transactions/import/pending-rows";
-import { ActionError, runAction, type ActionResult } from "@/lib/action-result";
+import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { isUniqueConstraintError } from "@/lib/prisma-errors";
@@ -11,38 +9,11 @@ import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { revalidateWallet } from "@/lib/revalidate";
 import { lockWalletRow } from "@/lib/row-lock";
 
-import type { DeleteTagResult, TagInput, TagUsageSummary } from "./types";
+import type { TagInput } from "./types";
 import { parseTagInput } from "./validation";
 
 const NOT_FOUND_MESSAGE = "Štítek nebyl nalezen.";
 const DUPLICATE_MESSAGE = "Štítek s tímto názvem už existuje.";
-
-async function getTagUsage(
-  tx: Prisma.TransactionClient,
-  walletId: string,
-  tagId: string,
-) {
-  const tag = await tx.tag.findFirst({
-    where: { id: tagId, walletId },
-    select: {
-      id: true,
-      archivedAt: true,
-      _count: { select: { transactions: true } },
-    },
-  });
-
-  if (!tag) {
-    throw new ActionError(NOT_FOUND_MESSAGE);
-  }
-
-  // Rozpracované importy nepočítáme, při smazání štítek z nich odebereme.
-  const usage: TagUsageSummary = {
-    transactions: tag._count.transactions,
-    total: tag._count.transactions,
-  };
-
-  return { tag, usage };
-}
 
 /*
  * Kontrolou před zápisem rozlišíme archivovaný štítek, unikátní index
@@ -79,11 +50,7 @@ export async function createTag(walletId: string, input: TagInput) {
     await assertTagNameFree(walletId, data.name);
 
     try {
-      const tag = await prisma.tag.create({ data: { ...data, walletId } });
-
-      revalidateWallet(walletId);
-
-      return tag;
+      await prisma.tag.create({ data: { ...data, walletId } });
     } catch (error) {
       // Dva souběžné požadavky mohou kontrolou výše projít oba.
       if (isUniqueConstraintError(error)) {
@@ -92,6 +59,8 @@ export async function createTag(walletId: string, input: TagInput) {
 
       throw error;
     }
+
+    revalidateWallet(walletId);
   });
 }
 
@@ -121,11 +90,7 @@ export async function updateTag(
     await assertTagNameFree(walletId, data.name, existing.id);
 
     try {
-      const tag = await prisma.tag.update({ where: { id: existing.id }, data });
-
-      revalidateWallet(walletId);
-
-      return tag;
+      await prisma.tag.update({ where: { id: existing.id }, data });
     } catch (error) {
       if (isUniqueConstraintError(error)) {
         throw new ActionError(DUPLICATE_MESSAGE);
@@ -133,6 +98,8 @@ export async function updateTag(
 
       throw error;
     }
+
+    revalidateWallet(walletId);
   });
 }
 
@@ -142,14 +109,11 @@ export async function updateTag(
  * Archivovaný štítek zůstane u starých transakcí, ale nejde ho nově
  * přiřadit.
  */
-export async function deleteTag(
-  walletId: string,
-  tagId: string,
-): Promise<ActionResult<DeleteTagResult>> {
+export async function deleteTag(walletId: string, tagId: string) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const result = await runTransactionWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       /*
        * Souběžné přiřazení štítku k transakci počká, nebo se dokončí
        * dřív a započítá do použití. Jinak by smazání nepoužitého štítku
@@ -157,33 +121,42 @@ export async function deleteTag(
        */
       await lockWalletRow(tx, "tag", walletId, tagId);
 
-      const { tag, usage } = await getTagUsage(tx, walletId, tagId);
+      const existing = await tx.tag.findFirst({
+        where: { id: tagId, walletId },
+        select: {
+          id: true,
+          archivedAt: true,
+          _count: { select: { transactions: true } },
+        },
+      });
 
-      // Opakovaný požadavek (např. z druhého okna) už nic nemění.
-      if (tag.archivedAt) {
-        return { mode: "archived" as const, usage };
+      if (!existing) {
+        throw new ActionError(NOT_FOUND_MESSAGE);
       }
 
-      // Uživatel při kontrole importu jen vybere jiné štítky.
-      await removeTagFromImportRows(tx, walletId, tag.id);
+      // Opakovaný požadavek (např. z druhého okna) už nic nemění.
+      if (existing.archivedAt) {
+        return;
+      }
 
-      if (usage.total === 0) {
-        await tx.tag.delete({ where: { id: tag.id } });
+      /*
+       * Řádky rozpracovaných importů do použití nepočítáme. Uživatel
+       * při kontrole importu jen vybere jiné štítky.
+       */
+      await removeTagFromImportRows(tx, walletId, existing.id);
 
-        return { mode: "deleted" as const, usage };
+      if (existing._count.transactions === 0) {
+        await tx.tag.delete({ where: { id: existing.id } });
+        return;
       }
 
       await tx.tag.update({
-        where: { id: tag.id },
+        where: { id: existing.id },
         data: { archivedAt: new Date() },
       });
-
-      return { mode: "archived" as const, usage };
     });
 
     revalidateWallet(walletId);
-
-    return result;
   });
 }
 
@@ -191,9 +164,10 @@ export async function restoreTag(walletId: string, tagId: string) {
   return runAction(async () => {
     await requireWalletAccess(walletId);
 
-    const tag = await runTransactionWithRetry(async (tx) => {
+    await runTransactionWithRetry(async (tx) => {
       const existing = await tx.tag.findFirst({
         where: { id: tagId, walletId },
+        select: { id: true, archivedAt: true },
       });
 
       if (!existing) {
@@ -202,17 +176,15 @@ export async function restoreTag(walletId: string, tagId: string) {
 
       // Opakovaný požadavek už nic nemění.
       if (!existing.archivedAt) {
-        return existing;
+        return;
       }
 
-      return tx.tag.update({
+      await tx.tag.update({
         where: { id: existing.id },
         data: { archivedAt: null },
       });
     });
 
     revalidateWallet(walletId);
-
-    return tag;
   });
 }
