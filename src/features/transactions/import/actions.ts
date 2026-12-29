@@ -18,19 +18,11 @@ import { revalidateWallet } from "@/lib/revalidate";
 import {
   IMPORT_CONFIRMED_QUERY_PARAM,
   IMPORT_CONFIRMED_QUERY_VALUE,
-  MAX_IMPORT_FILE_MB,
-  MAX_IMPORT_ROWS,
   NOTE_MAX_LENGTH,
 } from "../constants";
-import { suggestImportTags, suggestImportTarget } from "./auto-categorize";
-import {
-  buildImportTagHistory,
-  buildImportTargetHistory,
-} from "./category-history";
 import { buildImportConfirmationBatch } from "./confirmation-batch";
-import { splitByCurrency } from "./currency";
-import { decodeUploadedFile } from "./decode-file";
-import { getParser } from "./parsers";
+import { readStatement } from "./read-statement";
+import { loadRowSuggestions } from "./suggestion-queries";
 import type {
   ConfirmCategorizedImportRowInput,
   ConfirmTransactionImportRowInput,
@@ -43,13 +35,6 @@ import {
   parseImportDraftRows,
   validateConfirmTransactionImportRows,
 } from "./validation";
-
-/*
- * Opakované platby (předplatné, nájem, převod na spořicí účet) jsou mezi
- * posledními několika tisíci transakcí vždy, starší historie návrhy
- * nezlepší.
- */
-const IMPORT_HISTORY_LIMIT = 3000;
 
 // Výchozí limit databázové transakce (5 s) velký výpis nestihne.
 const IMPORT_CONFIRM_TIMEOUT_MS = 30_000;
@@ -131,13 +116,11 @@ async function findRepeatedDepositGoalNames(
  * Nahraje výpis z banky jako rozpracovaný import a přesměruje na jeho
  * kontrolu.
  *
- * Řádky v cizí měně neukládáme, jen jejich počet, aby je kontrola
- * oznámila. Řádky s nulovou částkou vynecháme, nic nemění. Ke každému
- * řádku navrhneme kategorii (nebo cíl spoření) a štítky podle toho, jak
- * uživatel zařadil starší transakce se stejnou poznámkou.
+ * Ke každému řádku navrhneme kategorii (nebo cíl spoření) a štítky podle
+ * toho, jak uživatel zařadil starší transakce se stejnou poznámkou.
  *
- * @throws {ActionError} když soubor chybí, je moc velký nebo nemá co
- *   importovat.
+ * @throws {ActionError} když banku neznáme nebo výpis nejde použít
+ *   (viz `readStatement`).
  */
 export async function createTransactionImport(
   walletId: string,
@@ -146,49 +129,7 @@ export async function createTransactionImport(
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
     const bankId = parseImportBankId(formData.get("bankId"));
-    const file = formData.get("file");
-
-    if (!(file instanceof File)) {
-      throw new ActionError("Soubor nebyl nahrán.");
-    }
-
-    if (file.size > MAX_IMPORT_FILE_MB * 1024 * 1024) {
-      throw new ActionError(
-        `Soubor je větší než ${MAX_IMPORT_FILE_MB} MB. Exportuj kratší období.`,
-      );
-    }
-
-    const parsedRows = getParser(bankId).parse(await decodeUploadedFile(file));
-
-    if (parsedRows.length === 0) {
-      throw new ActionError("Soubor neobsahuje žádné transakce.");
-    }
-
-    const {
-      rows: czkRows,
-      skippedCount,
-      skippedCurrencies,
-    } = splitByCurrency(parsedRows);
-
-    if (czkRows.length === 0) {
-      throw new ActionError(
-        `Soubor obsahuje transakce jen v cizí měně (${skippedCurrencies.join(", ")}) a ne v CZK. Vyber jiný soubor nebo exportuj z banky jen CZK.`,
-      );
-    }
-
-    const importRows = czkRows.filter(
-      (row) => roundMoneyAmount(row.amount) !== 0,
-    );
-
-    if (importRows.length === 0) {
-      throw new ActionError("Soubor neobsahuje žádné transakce s částkou.");
-    }
-
-    if (importRows.length > MAX_IMPORT_ROWS) {
-      throw new ActionError(
-        `Soubor má víc než ${MAX_IMPORT_ROWS} transakcí. Exportuj kratší období.`,
-      );
-    }
+    const statement = await readStatement(formData.get("file"), bankId);
 
     // Opuštěné importy uklízíme líně, při dalším nahrání.
     const staleBefore = new Date(
@@ -199,75 +140,18 @@ export async function createTransactionImport(
       cancelPendingImports(tx, walletId, { createdAt: { lt: staleBefore } }),
     );
 
-    const [categories, savingsGoals, activeTags, pastTransactions] =
-      await Promise.all([
-        prisma.category.findMany({
-          where: { walletId, archivedAt: null },
-          select: { id: true, name: true, type: true },
-        }),
-        prisma.savingsGoal.findMany({
-          where: { walletId, deletedAt: null },
-          select: { id: true },
-        }),
-        prisma.tag.findMany({
-          where: { walletId, archivedAt: null },
-          select: { id: true },
-        }),
-        prisma.transaction.findMany({
-          where: { walletId, note: { not: null } },
-          orderBy: { date: "desc" },
-          take: IMPORT_HISTORY_LIMIT,
-          select: {
-            type: true,
-            note: true,
-            categoryId: true,
-            savingsGoalId: true,
-            date: true,
-            category: { select: { archivedAt: true } },
-            tags: { select: { id: true } },
-          },
-        }),
-      ]);
-
-    const savingsGoalIds = savingsGoals.map((goal) => goal.id);
-
-    // Archivovanou kategorii nenavrhujeme, štítky té platby ale ano.
-    const targetHistory = buildImportTargetHistory(
-      pastTransactions.filter(
-        (transaction) => !transaction.category?.archivedAt,
-      ),
-    );
-
-    const tagHistory = buildImportTagHistory(
-      pastTransactions.map(({ type, note, tags }) => ({
-        type,
-        note,
-        tagIds: tags.map((tag) => tag.id),
-      })),
-      new Set(activeTags.map((tag) => tag.id)),
-    );
-
-    const suggestRowDefaults = (row: (typeof importRows)[number]) => {
-      const target = suggestImportTarget(
-        row,
-        categories,
-        savingsGoalIds,
-        targetHistory,
-      );
-
-      return { ...target, tagIds: suggestImportTags(row, target, tagHistory) };
-    };
+    const suggestRowDefaults = await loadRowSuggestions(walletId);
 
     const importBatch = await prisma.transactionImport.create({
       data: {
         walletId,
         createdById: userId,
         bankId,
-        fileName: file.name,
-        skippedForeignRows: skippedCount,
-        skippedCurrencies,
+        fileName: statement.fileName,
+        skippedForeignRows: statement.skippedCount,
+        skippedCurrencies: statement.skippedCurrencies,
         rows: {
-          create: importRows.map((row) => ({
+          create: statement.rows.map((row) => ({
             date: dateOnlyToUtcDate(row.date),
             // Výpis může obsahovat částku na víc desetinných míst.
             amount: roundMoneyAmount(row.amount),
