@@ -157,7 +157,7 @@ function SavingsGoalForm({
           ? updateSavingsGoal(walletId, goalToEdit.id, goalData)
           : createSavingsGoal(walletId, {
               ...goalData,
-              initialContribution:
+              initialDeposit:
                 numericInitialDeposit > 0
                   ? { amount: numericInitialDeposit, date: initialDepositDate }
                   : undefined,

@@ -5,13 +5,13 @@ import { useState, type ReactNode } from "react";
 import { useDialog } from "@/components/modals/DialogProvider";
 import { useOpenFromUrl } from "@/components/ui/use-open-from-url";
 import { useServerAction } from "@/components/ui/use-server-action";
-import ContributionModal from "@/features/savings/components/ContributionModal";
+import SavingsMovementModal from "@/features/savings/components/SavingsMovementModal";
 
 import { deleteTransaction } from "../actions";
 import type {
   AddTransactionFormOptions,
   CategorizedTransactionItem,
-  SavingsMovementItem,
+  SavingsTransactionItem,
   TransactionGroup,
   TransactionItem,
 } from "../types";
@@ -41,7 +41,7 @@ export default function EditableTransactionList({
   const [transactionToEdit, setTransactionToEdit] =
     useState<CategorizedTransactionItem | null>(null);
   const [movementToEdit, setMovementToEdit] =
-    useState<SavingsMovementItem | null>(null);
+    useState<SavingsTransactionItem | null>(null);
 
   const handleEdit = (transaction: TransactionItem) => {
     if (transaction.categoryId !== null) {
@@ -115,13 +115,13 @@ export default function EditableTransactionList({
       )}
 
       {movementToEdit && (
-        <ContributionModal
+        <SavingsMovementModal
           key={movementToEdit.id}
           isOpen
           onClose={() => setMovementToEdit(null)}
           walletId={walletId}
           movementType={movementToEdit.type}
-          contributionToEdit={{
+          movementToEdit={{
             id: movementToEdit.id,
             type: movementToEdit.type,
             amount: Math.abs(movementToEdit.rawAmount),

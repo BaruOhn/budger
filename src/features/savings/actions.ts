@@ -15,7 +15,7 @@ import { withSavingsGoalBalanceCheck } from "./goal-movements";
 import type {
   CreateSavingsGoalInput,
   CreateSavingsMovementInput,
-  SaveSavingsContributionInput,
+  SaveSavingsMovementInput,
   UpdateSavingsGoalInput,
 } from "./types";
 import {
@@ -82,9 +82,9 @@ export async function createSavingsGoal(
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);
     const goalData = parseSavingsGoalInput(data);
-    const initialDeposit = data.initialContribution
+    const initialDeposit = data.initialDeposit
       ? parseSavingsMovementInput(
-          data.initialContribution,
+          data.initialDeposit,
           "Počáteční vklad musí být kladné číslo.",
         )
       : null;
@@ -195,7 +195,7 @@ export async function createSavingsMovement(
 export async function updateSavingsMovement(
   walletId: string,
   movementId: string,
-  data: SaveSavingsContributionInput,
+  data: SaveSavingsMovementInput,
 ) {
   return runAction(async () => {
     const { userId } = await requireWalletAccess(walletId);

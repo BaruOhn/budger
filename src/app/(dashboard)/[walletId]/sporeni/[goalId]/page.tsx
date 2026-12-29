@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import SavingsGoalDetailClient from "@/features/savings/components/SavingsGoalDetailClient";
+import SavingsGoalDetailClientPage from "@/features/savings/components/SavingsGoalDetailClientPage";
 import { getSavingsGoalDetail } from "@/features/savings/queries";
 
 interface SavingsGoalPageProps {
@@ -29,7 +29,7 @@ export default async function SavingsGoalPage({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <SavingsGoalDetailClient walletId={walletId} data={data} />
+      <SavingsGoalDetailClientPage walletId={walletId} data={data} />
     </div>
   );
 }

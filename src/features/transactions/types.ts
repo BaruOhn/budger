@@ -55,7 +55,7 @@ export interface CategorizedTransactionItem extends TransactionItemBase {
 }
 
 // Vklad nebo výběr nemá kategorii, upravujeme ho v okně pohybu spoření (i z Transakcí).
-export interface SavingsMovementItem extends TransactionItemBase {
+export interface SavingsTransactionItem extends TransactionItemBase {
   type: SavingsMovementType;
   categoryId: null;
   savingsGoalName: string;
@@ -68,7 +68,8 @@ export interface SavingsMovementItem extends TransactionItemBase {
   savingsGoalDeleted: boolean;
 }
 
-export type TransactionItem = CategorizedTransactionItem | SavingsMovementItem;
+export type TransactionItem =
+  CategorizedTransactionItem | SavingsTransactionItem;
 
 export interface TransactionGroup {
   id: string;

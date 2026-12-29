@@ -14,9 +14,9 @@ import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 import type { SavingsGoalListEntry } from "../types";
-import ContributionModal from "./ContributionModal";
 import SavingsGoalListItem from "./SavingsGoalListItem";
 import SavingsGoalModal from "./SavingsGoalModal";
+import SavingsMovementModal from "./SavingsMovementModal";
 import SavingsPageHeader from "./SavingsPageHeader";
 
 /**
@@ -149,7 +149,7 @@ export default function SavingsClientPage({
         goalToEdit={null}
       />
 
-      <ContributionModal
+      <SavingsMovementModal
         isOpen={isDepositModalOpen}
         onClose={() => setIsDepositModalOpen(false)}
         walletId={walletId}

@@ -10,18 +10,18 @@ import {
   SAVINGS_MOVEMENT_COLOR,
   SAVINGS_MOVEMENT_ICON,
 } from "../savings-display";
-import type { SavingsContributionItem as ItemType } from "../types";
+import type { SavingsMovement } from "../types";
 
 /**
  * Vykreslí vklad nebo výběr v detailu cíle stejně jako řádek v seznamu
  * Transakcí. Částka je z pohledu cíle, vklad ho zvětší, výběr zmenší.
  * Klik na řádek otevře úpravu.
  */
-export default function SavingsContributionItem({
+export default function SavingsMovementListItem({
   item,
   onEdit,
 }: {
-  item: ItemType;
+  item: SavingsMovement;
   onEdit: () => void;
 }) {
   const isDeposit = item.type === "deposit";

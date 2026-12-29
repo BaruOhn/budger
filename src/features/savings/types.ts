@@ -31,7 +31,7 @@ export interface GoalRecurringDeposit {
 }
 
 // Vklad nebo výběr v seznamu pohybů cíle.
-export interface SavingsContributionItem {
+export interface SavingsMovement {
   id: string;
   type: SavingsMovementType;
 
@@ -46,10 +46,10 @@ export interface SavingsContributionItem {
   author: RecordAuthor | null;
 }
 
-export interface SavingsContributionGroup {
+export interface SavingsMovementGroup {
   id: string;
   monthLabel: string;
-  items: SavingsContributionItem[];
+  items: SavingsMovement[];
 }
 
 export interface SavingsGoalListEntry {
@@ -66,17 +66,17 @@ export interface SavingsPageData {
 
 // Detail cíle má navíc pohyby po měsících a stav na konci měsíců pro graf.
 export interface SavingsGoalDetailData extends SavingsGoalListEntry {
-  groups: SavingsContributionGroup[];
+  groups: SavingsMovementGroup[];
   history: GoalHistoryMonth[];
 }
 
-export interface SaveSavingsContributionInput {
+export interface SaveSavingsMovementInput {
   amount: number;
   date: DateOnlyString;
 }
 
 // Typ zadáváme jen u nového pohybu, po založení ho neměníme.
-export interface CreateSavingsMovementInput extends SaveSavingsContributionInput {
+export interface CreateSavingsMovementInput extends SaveSavingsMovementInput {
   type: SavingsMovementType;
 }
 
@@ -88,7 +88,7 @@ export interface UpdateSavingsGoalInput {
 }
 
 export interface CreateSavingsGoalInput extends UpdateSavingsGoalInput {
-  initialContribution?: { amount: number; date: DateOnlyString };
+  initialDeposit?: { amount: number; date: DateOnlyString };
 }
 
 // Splněný cíl, který čeká na gratulaci.

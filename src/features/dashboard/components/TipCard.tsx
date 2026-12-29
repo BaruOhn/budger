@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import IconTile from "@/components/ui/IconTile";
 import { TEXT } from "@/components/ui/typography";
-import ContributionModal from "@/features/savings/components/ContributionModal";
 import SavingsGoalModal from "@/features/savings/components/SavingsGoalModal";
+import SavingsMovementModal from "@/features/savings/components/SavingsMovementModal";
 import type { DailyTips } from "@/features/tips/daily-tip";
 import { cn } from "@/lib/utils";
 
@@ -106,7 +106,7 @@ export default function TipCard({
 
       {saveAction && tips.savings && (
         <>
-          <ContributionModal
+          <SavingsMovementModal
             isOpen={savingsModal === "deposit"}
             onClose={() => setSavingsModal(null)}
             walletId={walletId}

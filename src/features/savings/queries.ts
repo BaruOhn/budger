@@ -38,9 +38,9 @@ import { buildGoalHistory } from "./goal-history";
 import { parseGoalIconId } from "./savings-display";
 import type {
   PendingGoalCelebration,
-  SavingsContributionItem,
   SavingsGoalDetailData,
   SavingsGoalListEntry,
+  SavingsMovement,
   SavingsPageData,
 } from "./types";
 
@@ -217,36 +217,34 @@ export const getSavingsGoalDetail = cache(
 
     const isShared = await isWalletShared(walletId);
 
-    const contributions = movementsDb.flatMap(
-      (movement): SavingsContributionItem[] => {
-        const type = parseTransactionKind(movement.type);
+    const movements = movementsDb.flatMap((movement): SavingsMovement[] => {
+      const type = parseTransactionKind(movement.type);
 
-        // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
-        if (!isSavingsMovementType(type)) {
-          return [];
-        }
+      // Dotaz vrací jen pohyby cíle, podmínkou jen zúžíme typ pro TypeScript.
+      if (!isSavingsMovementType(type)) {
+        return [];
+      }
 
-        const rawDate = utcDateToDateOnly(movement.date);
+      const rawDate = utcDateToDateOnly(movement.date);
 
-        return [
-          {
-            id: movement.id,
-            type,
-            dateLabel: formatDayMonth(rawDate),
-            amount: toNumber(movement.amount),
-            rawDate,
-            author: toRecordAuthor(movement.createdBy, isShared),
-          },
-        ];
-      },
-    );
-    const signedMovements = contributions.map((item) => ({
+      return [
+        {
+          id: movement.id,
+          type,
+          dateLabel: formatDayMonth(rawDate),
+          amount: toNumber(movement.amount),
+          rawDate,
+          author: toRecordAuthor(movement.createdBy, isShared),
+        },
+      ];
+    });
+    const signedMovements = movements.map((item) => ({
       date: item.rawDate,
       amount: signedForGoal(item.type, item.amount),
     }));
 
     // Skupiny drží pořadí pohybů, nejnovější měsíc je proto první.
-    const contributionsByMonth = Map.groupBy(contributions, (item): MonthKey =>
+    const movementsByMonth = Map.groupBy(movements, (item): MonthKey =>
       item.rawDate.slice(0, 7),
     );
 
@@ -254,7 +252,7 @@ export const getSavingsGoalDetail = cache(
 
     return {
       ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
-      groups: Array.from(contributionsByMonth, ([monthKey, items]) => ({
+      groups: Array.from(movementsByMonth, ([monthKey, items]) => ({
         id: monthKey,
         monthLabel: capitalizeFirstLetter(formatMonthYear(monthKey)),
         items,

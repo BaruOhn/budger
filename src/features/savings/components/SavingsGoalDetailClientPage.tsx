@@ -21,20 +21,20 @@ import {
   deleteSavingsMovement,
   setSavingsGoalPinned,
 } from "../actions";
-import type { SavingsContributionItem, SavingsGoalDetailData } from "../types";
-import ContributionModal from "./ContributionModal";
+import type { SavingsGoalDetailData, SavingsMovement } from "../types";
 import GoalRecurringDepositLink from "./GoalRecurringDepositLink";
-import SavingsContributionList from "./SavingsContributionList";
 import SavingsGoalHistoryCard from "./SavingsGoalHistoryCard";
 import SavingsGoalModal from "./SavingsGoalModal";
 import SavingsGoalOverview from "./SavingsGoalOverview";
+import SavingsMovementList from "./SavingsMovementList";
+import SavingsMovementModal from "./SavingsMovementModal";
 
 /**
  * Vykreslí detail cíle spoření: hlavičku s připnutím, úpravou a akcemi
  * vklad a výběr, kruh plnění s řádkem stavu, graf vývoje a vklady
  * a výběry po měsících.
  */
-export default function SavingsGoalDetailClient({
+export default function SavingsGoalDetailClientPage({
   walletId,
   data,
 }: {
@@ -48,8 +48,9 @@ export default function SavingsGoalDetailClient({
   const [isMovementModalOpen, setIsMovementModalOpen] = useState(false);
   const [newMovementType, setNewMovementType] =
     useState<SavingsMovementType>("deposit");
-  const [movementToEdit, setMovementToEdit] =
-    useState<SavingsContributionItem | null>(null);
+  const [movementToEdit, setMovementToEdit] = useState<SavingsMovement | null>(
+    null,
+  );
   // Předvyplněná částka výběru u akce „Použít peníze“.
   const [newMovementAmount, setNewMovementAmount] = useState<
     number | undefined
@@ -231,9 +232,9 @@ export default function SavingsGoalDetailClient({
       {/* Sekce nemá viditelný nadpis, název proto dáme čtečkám. */}
       <section aria-label="Vklady a výběry">
         {data.groups.length > 0 ? (
-          <SavingsContributionList
+          <SavingsMovementList
             groups={data.groups}
-            onEditContribution={(item) => {
+            onEditMovement={(item) => {
               setMovementToEdit(item);
               setIsMovementModalOpen(true);
             }}
@@ -266,14 +267,14 @@ export default function SavingsGoalDetailClient({
         onDelete={handleDeleteGoal}
       />
 
-      <ContributionModal
+      <SavingsMovementModal
         isOpen={isMovementModalOpen}
         onClose={closeMovementModal}
         walletId={walletId}
         goalId={goal.id}
         movementType={newMovementType}
         initialAmount={movementToEdit ? undefined : newMovementAmount}
-        contributionToEdit={movementToEdit}
+        movementToEdit={movementToEdit}
         onDelete={
           movementToEdit
             ? async () => {

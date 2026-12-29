@@ -28,9 +28,9 @@ import {
   availableForDeposit,
   depositExceedsAvailable,
 } from "../deposit-warning";
-import type { SavingsContributionItem, SavingsGoal } from "../types";
+import type { SavingsGoal, SavingsMovement } from "../types";
 
-interface ContributionModalProps {
+interface SavingsMovementModalProps {
   isOpen: boolean;
   onClose: () => void;
   walletId: string;
@@ -44,7 +44,7 @@ interface ContributionModalProps {
 
   // Typ nového pohybu, úprava ho bere z upravovaného záznamu.
   movementType: SavingsMovementType;
-  contributionToEdit?: SavingsContributionItem | null;
+  movementToEdit?: SavingsMovement | null;
 
   // Předvyplněná částka nového pohybu (např. výběr všeho ze splněného cíle).
   initialAmount?: number;
@@ -88,38 +88,38 @@ const TEXTS: Record<
  * Při každém otevření vytvoříme novou instanci formuláře, takže se stav
  * nastaví z aktuálních vlastností bez synchronizace v `useEffect`.
  */
-export default function ContributionModal(props: ContributionModalProps) {
+export default function SavingsMovementModal(props: SavingsMovementModalProps) {
   const formKey = [
     props.isOpen ? "open" : "closed",
-    props.contributionToEdit?.id ?? `new-${props.movementType}`,
+    props.movementToEdit?.id ?? `new-${props.movementType}`,
     props.goalId,
   ].join(":");
 
-  return <ContributionForm key={formKey} {...props} />;
+  return <SavingsMovementForm key={formKey} {...props} />;
 }
 
-function ContributionForm({
+function SavingsMovementForm({
   isOpen,
   onClose,
   walletId,
   goalId,
   goals,
   movementType,
-  contributionToEdit,
+  movementToEdit,
   onDelete,
   initialAmount,
-}: ContributionModalProps) {
+}: SavingsMovementModalProps) {
   const formId = useId();
   const subView = useSubView<"date" | "goal">();
-  const type = contributionToEdit?.type ?? movementType;
+  const type = movementToEdit?.type ?? movementType;
   const texts = TEXTS[type];
   const [amount, setAmount] = useState(() => {
-    const preset = contributionToEdit?.amount ?? initialAmount;
+    const preset = movementToEdit?.amount ?? initialAmount;
 
     return preset === undefined ? "" : formatAmountInput(preset);
   });
-  const [contributionDate, setContributionDate] = useState(
-    () => contributionToEdit?.rawDate ?? todayDateOnly(),
+  const [movementDate, setMovementDate] = useState(
+    () => movementToEdit?.rawDate ?? todayDateOnly(),
   );
   // Jediný cíl předvybereme, víc jich nabídneme ve výběru.
   const [selectedGoalId, setSelectedGoalId] = useState(
@@ -140,9 +140,7 @@ function ContributionForm({
       ? null
       : availableForDeposit(
           walletBalance,
-          contributionToEdit?.type === "deposit"
-            ? contributionToEdit.amount
-            : 0,
+          movementToEdit?.type === "deposit" ? movementToEdit.amount : 0,
         );
   const showsBalanceWarning =
     type === "deposit" &&
@@ -160,25 +158,25 @@ function ContributionForm({
       return;
     }
 
-    if (!contributionToEdit && !selectedGoalId) {
+    if (!movementToEdit && !selectedGoalId) {
       setError(texts.missingGoal);
 
       return;
     }
 
-    if (!isDateOnlyString(contributionDate)) {
+    if (!isDateOnlyString(movementDate)) {
       setError(texts.invalidDate);
 
       return;
     }
 
-    const payload = { amount: numericAmount, date: contributionDate };
+    const payload = { amount: numericAmount, date: movementDate };
 
     // Gratulaci tu neukazujeme, splněný cíl oslaví společná gratulace v layoutu peněženky.
     void run(
       () =>
-        contributionToEdit
-          ? updateSavingsMovement(walletId, contributionToEdit.id, payload)
+        movementToEdit
+          ? updateSavingsMovement(walletId, movementToEdit.id, payload)
           : createSavingsMovement(walletId, selectedGoalId, {
               ...payload,
               type,
@@ -187,13 +185,13 @@ function ContributionForm({
     );
   };
 
-  const isDirty = useIsDirty({ amount, contributionDate, selectedGoalId });
+  const isDirty = useIsDirty({ amount, movementDate, selectedGoalId });
 
   return (
     <Modal
       isDirty={isDirty}
       headerActions={modalItemActions({
-        onDelete: contributionToEdit ? onDelete : undefined,
+        onDelete: movementToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
       isOpen={isOpen}
@@ -203,7 +201,7 @@ function ContributionForm({
       busy={isPending}
       title={
         subView.isForm
-          ? contributionToEdit
+          ? movementToEdit
             ? texts.editTitle
             : texts.newTitle
           : subView.view === "goal"
@@ -217,7 +215,7 @@ function ContributionForm({
         subView.isForm && (
           <HeaderDatePicker
             label={texts.dateLabel}
-            value={contributionDate}
+            value={movementDate}
             onOpen={() => subView.open("date")}
             disabled={isPending}
           />
@@ -234,7 +232,7 @@ function ContributionForm({
           >
             {isPending
               ? "Ukládám…"
-              : contributionToEdit
+              : movementToEdit
                 ? "Uložit změny"
                 : texts.submit}
           </Button>
@@ -249,7 +247,7 @@ function ContributionForm({
           className="flex flex-col gap-6"
         >
           {goals && (
-            <Field label="Cíl" htmlFor="contrib-goal">
+            <Field label="Cíl" htmlFor="movement-goal">
               <PickerTile
                 disabled={isPending}
                 onOpen={() => subView.open("goal")}
@@ -268,7 +266,7 @@ function ContributionForm({
             </Field>
           )}
 
-          <Field label="Částka" htmlFor="contrib-amount">
+          <Field label="Částka" htmlFor="movement-amount">
             <MoneyInput value={amount} onValueChange={setAmount} required />
           </Field>
 
@@ -307,11 +305,11 @@ function ContributionForm({
         />
       ) : (
         <Calendar
-          value={contributionDate}
+          value={movementDate}
           min={dateBounds.min}
           max={dateBounds.max}
           onSelect={(value) => {
-            setContributionDate(value);
+            setMovementDate(value);
             subView.back();
           }}
         />

@@ -5,22 +5,19 @@ import { formatSignedCurrency } from "@/lib/formatters";
 import { signedForGoal } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
-import type {
-  SavingsContributionGroup as SavingsContributionGroupType,
-  SavingsContributionItem as SavingsContributionItemType,
-} from "../types";
-import SavingsContributionItem from "./SavingsContributionItem";
+import type { SavingsMovement, SavingsMovementGroup } from "../types";
+import SavingsMovementListItem from "./SavingsMovementListItem";
 
 /**
  * Vykreslí pohyby jednoho měsíce stejně jako den v seznamu Transakcí:
  * nadpis se součtem vpravo a pod ním řádky.
  */
-export default function SavingsContributionGroup({
+export default function SavingsMovementMonth({
   group,
-  onEditContribution,
+  onEditMovement,
 }: {
-  group: SavingsContributionGroupType;
-  onEditContribution: (item: SavingsContributionItemType) => void;
+  group: SavingsMovementGroup;
+  onEditMovement: (item: SavingsMovement) => void;
 }) {
   // Součet měsíce počítáme z pohledu cíle, vklady minus výběry.
   const total = roundMoneyAmount(
@@ -57,10 +54,10 @@ export default function SavingsContributionGroup({
 
       <ul className={LIST_FRAME_CLASS}>
         {group.items.map((item) => (
-          <SavingsContributionItem
+          <SavingsMovementListItem
             key={item.id}
             item={item}
-            onEdit={() => onEditContribution(item)}
+            onEdit={() => onEditMovement(item)}
           />
         ))}
       </ul>
