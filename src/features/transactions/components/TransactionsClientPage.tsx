@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 
 import EmptyState from "@/components/ui/EmptyState";
-import { compareCzech } from "@/lib/czech-sort";
-import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
 import type { RecordAuthor } from "@/lib/record-author";
 import type { SearchParams } from "@/lib/search-params";
@@ -15,23 +13,18 @@ import {
   hasActiveFilters,
   matchesType,
   pruneHiddenSelection,
-  totalsByCategory,
-  totalsByGoal,
   type ChartType,
   type TransactionFilters,
 } from "../filter-transactions";
 import { searchTransactionGroups } from "../search-transactions";
-import type {
-  AddTransactionFormOptions,
-  TransactionGroup,
-  TransactionItem,
-} from "../types";
+import {
+  buildMemberOptions,
+  buildTransactionChart,
+  countByAuthor,
+} from "../transaction-chart";
+import type { AddTransactionFormOptions, TransactionGroup } from "../types";
 import EditableTransactionList from "./EditableTransactionList";
-import TransactionsChartCard, {
-  type ChartCenter,
-  type ChartLegendItem,
-  type MemberFilterOption,
-} from "./TransactionsChartCard";
+import TransactionsChartCard from "./TransactionsChartCard";
 import { useTransactionSearch } from "./TransactionSearch";
 
 interface TransactionsClientPageProps {
@@ -118,25 +111,7 @@ export default function TransactionsClientPage({
     ReadonlyMap<string, RecordAuthor>
   >(() => new Map());
 
-  const monthAuthors = useMemo(() => {
-    const counts = new Map<string, { author: RecordAuthor; count: number }>();
-
-    for (const item of allItems) {
-      if (!item.author) {
-        continue;
-      }
-
-      const entry = counts.get(item.author.userId);
-
-      if (entry) {
-        entry.count += 1;
-      } else {
-        counts.set(item.author.userId, { author: item.author, count: 1 });
-      }
-    }
-
-    return counts;
-  }, [allItems]);
+  const monthAuthors = useMemo(() => countByAuthor(allItems), [allItems]);
 
   // Stav upravujeme při vykreslení, aby nový měsíc nevykreslil filtr bez autorů.
   if ([...monthAuthors.keys()].some((id) => !knownAuthors.has(id))) {
@@ -149,24 +124,13 @@ export default function TransactionsClientPage({
     setKnownAuthors(next);
   }
 
-  const memberOptions = useMemo<MemberFilterOption[]>(
+  const memberOptions = useMemo(
     () =>
-      [...knownAuthors.values()]
-        .filter(
-          (author) =>
-            monthAuthors.has(author.userId) ||
-            filters.authorIds.includes(author.userId),
-        )
-        .map((author) => ({
-          author,
-          count: monthAuthors.get(author.userId)?.count ?? 0,
-        }))
-        .sort((a, b) =>
-          compareCzech(
-            a.author.name ?? a.author.email,
-            b.author.name ?? b.author.email,
-          ),
-        ),
+      buildMemberOptions({
+        knownAuthors,
+        monthAuthors,
+        selectedIds: filters.authorIds,
+      }),
     [knownAuthors, monthAuthors, filters.authorIds],
   );
 
@@ -194,7 +158,7 @@ export default function TransactionsClientPage({
    */
   const chart = useMemo(
     () =>
-      buildChart(
+      buildTransactionChart(
         filterTransactionGroups(groups, {
           ...EMPTY_FILTERS,
           tagIds: filters.tagIds,
@@ -295,82 +259,4 @@ export default function TransactionsClientPage({
       />
     </div>
   );
-}
-
-interface ChartModel {
-  title: string;
-  legend: ChartLegendItem[];
-  center: ChartCenter;
-}
-
-const TYPE_LABEL: Record<ChartType, string> = {
-  expense: "Výdaje",
-  income: "Příjmy",
-  savings: "Spoření",
-};
-
-/**
- * Sestaví data grafu: u výdajů a příjmů podle kategorií, u spoření
- * podle cílů. `items` už jsou zúžené štítky a členy.
- */
-function buildChart(
-  items: TransactionItem[],
-  chartType: ChartType,
-  filters: TransactionFilters,
-): ChartModel {
-  if (chartType === "savings") {
-    const goals = totalsByGoal(items);
-    const net = goals.reduce((sum, goal) => sum + goal.net, 0);
-    const selected = goals.filter((goal) =>
-      filters.goalIds.includes(goal.goalId),
-    );
-
-    return {
-      title: "Podle cílů",
-      center:
-        selected.length > 0
-          ? {
-              label: "Vybráno",
-              value: formatSignedCurrency(
-                selected.reduce((sum, goal) => sum + goal.net, 0),
-              ),
-              caption: `z ${formatSignedCurrency(net)}`,
-            }
-          : { label: "Odloženo", value: formatSignedCurrency(net) },
-      legend: goals.map((goal) => ({
-        id: goal.goalId,
-        label: goal.goalName,
-        value: Math.abs(goal.net),
-        amountLabel: formatSignedCurrency(goal.net),
-        color: goal.color,
-        selected: filters.goalIds.includes(goal.goalId),
-      })),
-    };
-  }
-
-  const categories = totalsByCategory(items, chartType);
-  const total = categories.reduce((sum, category) => sum + category.amount, 0);
-  const selectedTotal = categories
-    .filter((category) => filters.categoryIds.includes(category.categoryId))
-    .reduce((sum, category) => sum + category.amount, 0);
-
-  return {
-    title: "Podle kategorií",
-    center:
-      filters.categoryIds.length > 0
-        ? {
-            label: "Vybráno",
-            value: formatCurrency(selectedTotal),
-            caption: `z ${formatCurrency(total)}`,
-          }
-        : { label: TYPE_LABEL[chartType], value: formatCurrency(total) },
-    legend: categories.map((category) => ({
-      id: category.categoryId,
-      label: category.categoryName,
-      value: category.amount,
-      amountLabel: formatCurrency(category.amount),
-      color: category.color,
-      selected: filters.categoryIds.includes(category.categoryId),
-    })),
-  };
 }

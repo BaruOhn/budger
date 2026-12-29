@@ -18,38 +18,16 @@ import type { TagOption } from "@/features/tags/types";
 import { displayColor } from "@/lib/display-color";
 import { calculatePercentage } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
-import type { RecordAuthor } from "@/lib/record-author";
 import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 import type { ChartType, TransactionFilters } from "../filter-transactions";
+import type {
+  ChartCenter,
+  ChartLegendItem,
+  MemberFilterOption,
+} from "../transaction-chart";
 import CategoryTrendChart from "./CategoryTrendChart";
-
-// Člen sdílené peněženky ve filtru a počet jeho transakcí v měsíci.
-export interface MemberFilterOption {
-  author: RecordAuthor;
-  count: number;
-}
-
-// Položka grafu a legendy – kategorie, nebo cíl spoření (barva z palety).
-export interface ChartLegendItem {
-  id: string;
-  label: string;
-
-  // Velikost výseče (nezáporná) a částka v legendě (může mít znaménko).
-  value: number;
-  amountLabel: string;
-
-  color: string;
-
-  selected: boolean;
-}
-
-export interface ChartCenter {
-  label: string;
-  value: string;
-  caption?: string;
-}
 
 interface TransactionsChartCardProps {
   walletId: string;
