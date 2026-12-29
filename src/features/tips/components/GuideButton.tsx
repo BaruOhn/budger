@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image, { getImageProps } from "next/image";
 import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
 
@@ -22,6 +22,12 @@ const GUIDE_IMAGE_PROPS = {
   height: 1086,
   sizes: "(max-width: 600px) 100vw, 500px",
 } as const;
+
+// O kolik oken posune šipka na klávesnici.
+const ARROW_KEY_STEPS: Partial<Record<string, number>> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+};
 
 // Obrázky každého průvodce přednačteme jen jednou.
 const preloadedGuides = new Set<Guide["id"]>();
@@ -122,24 +128,50 @@ function GuideModal({
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(0);
+  const dotsRef = useRef<HTMLDivElement>(null);
   const slides = guide.slides;
   const slide = slides[index];
   const isFirst = index === 0;
   const isLast = index === slides.length - 1;
 
-  const goTo = (next: number) =>
-    setIndex(Math.min(Math.max(next, 0), slides.length - 1));
+  /*
+   * Šipky na klávesnici listují okny, v okně nejsou pole, kterým by to
+   * vadilo. Posloucháme celý dokument, protože fokus bývá v patičce a na
+   * krajním okně zmizí i s tlačítkem šipky.
+   */
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const step = ARROW_KEY_STEPS[event.key];
 
-  // Šipky na klávesnici listují okny, v okně nejsou pole, kterým by to vadilo.
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowRight") {
+      // Zkratky prohlížeče, např. Alt + šipka pro návrat zpět, necháme být.
+      if (!step || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+
       event.preventDefault();
-      goTo(index + 1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      goTo(index - 1);
-    }
-  };
+
+      const next = index + step;
+
+      if (next < 0 || next >= slides.length) {
+        return;
+      }
+
+      setIndex(next);
+
+      // Fokus na tečce posuneme s oknem, jinak by obrys zůstal na předchozí.
+      const dots = Array.from(
+        dotsRef.current?.querySelectorAll("button") ?? [],
+      );
+
+      if (dots.some((dot) => dot === document.activeElement)) {
+        dots[next].focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [index, slides.length]);
 
   const finish = () => {
     onClose();
@@ -159,18 +191,18 @@ function GuideModal({
             <ArrowButton
               label="Předchozí okno"
               hidden={isFirst}
-              onClick={() => goTo(index - 1)}
+              onClick={() => setIndex(index - 1)}
             >
               <ChevronLeft size={20} aria-hidden="true" />
             </ArrowButton>
 
             {/* Tečky ukazují průběh a zároveň přeskočí na libovolné okno. */}
-            <div className="flex items-center gap-2">
+            <div ref={dotsRef} className="flex items-center gap-2">
               {slides.map((item, itemIndex) => (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => goTo(itemIndex)}
+                  onClick={() => setIndex(itemIndex)}
                   aria-label={`Okno ${itemIndex + 1}: ${item.title}`}
                   aria-current={itemIndex === index ? "step" : undefined}
                   className={cn(
@@ -187,7 +219,7 @@ function GuideModal({
             <ArrowButton
               label="Další okno"
               hidden={isLast}
-              onClick={() => goTo(index + 1)}
+              onClick={() => setIndex(index + 1)}
             >
               <ChevronRight size={20} aria-hidden="true" />
             </ArrowButton>
@@ -203,7 +235,6 @@ function GuideModal({
       }
     >
       <div
-        onKeyDown={handleKeyDown}
         role="group"
         aria-roledescription="okno průvodce"
         aria-label={`${index + 1} z ${slides.length}: ${slide.title}`}
