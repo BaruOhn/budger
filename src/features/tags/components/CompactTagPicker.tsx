@@ -74,8 +74,8 @@ export default function CompactTagPicker({
             title="Přidat nebo odebrat štítky"
             aria-label="Přidat nebo odebrat štítky"
             className={cn(
-              TEXT.caption,
-              "inline-flex h-8 font-bold items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60",
+              TEXT.captionStrong,
+              "inline-flex h-8 items-center gap-1 rounded-full bg-surface-subtle px-3 transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60",
               FOCUS_RING.button,
             )}
           >

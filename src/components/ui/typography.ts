@@ -34,6 +34,9 @@ export const TEXT = {
   // Datum, procenta, legenda, drobný odkaz
   caption: "text-xs font-semibold text-foreground-muted",
 
+  // Drobné tlačítko, odznak, štítek a nadpis bubliny v grafu
+  captionStrong: "text-xs font-bold text-foreground-muted",
+
   // Štítek karty a popisek pole formuláře
   label: "text-xs font-bold uppercase tracking-widest text-foreground-muted",
 } as const;

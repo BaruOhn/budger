@@ -74,7 +74,7 @@ export default function SegmentedControl<T extends string>({
             className={cn(
               "inline-flex items-center justify-center rounded-full transition-[background-color,color,box-shadow]",
               isSmall
-                ? [TEXT.caption, "whitespace-nowrap px-3 font-bold"]
+                ? [TEXT.captionStrong, "whitespace-nowrap px-3"]
                 : [
                     TEXT.strong,
                     fullWidth

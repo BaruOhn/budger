@@ -55,8 +55,8 @@ export default function MobileBottomNav({
 function tabClassName(isActive: boolean) {
   return cn(
     "flex h-full w-full flex-col items-center justify-center gap-1",
-    TEXT.caption,
-    "font-bold transition-colors",
+    TEXT.captionStrong,
+    "transition-colors",
     FOCUS_RING.line,
     isActive ? "text-primary" : "text-foreground-muted hover:text-foreground",
   );

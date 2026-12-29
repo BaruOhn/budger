@@ -97,7 +97,7 @@ const variants: Record<ButtonVariant, string> = {
 
 // `xs` je drobné tlačítko v liště, `xl` hlavní tlačítko okna.
 const regularSizes: Record<ButtonSize, string> = {
-  xs: cn(TEXT.caption, "h-8 px-3 font-bold"),
+  xs: cn(TEXT.captionStrong, "h-8 px-3"),
   sm: cn(TEXT.strong, "h-10 px-4"),
   md: cn(TEXT.strong, "h-12 px-5"),
   lg: cn(TEXT.item, "h-14 px-6"),

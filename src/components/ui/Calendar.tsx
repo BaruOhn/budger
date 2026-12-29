@@ -216,7 +216,7 @@ export default function Calendar({
                       className={cn(
                         "mx-auto flex w-full items-center justify-center rounded-full",
                         compact
-                          ? [TEXT.caption, "h-8 font-bold"]
+                          ? [TEXT.captionStrong, "h-8"]
                           : [TEXT.strong, "h-10"],
                         "tabular-nums transition-colors",
                         isSelected

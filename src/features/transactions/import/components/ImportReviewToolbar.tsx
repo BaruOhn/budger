@@ -359,8 +359,8 @@ function SelectionBar(props: ImportReviewToolbarProps) {
         type="button"
         onClick={onClearSelection}
         className={cn(
-          TEXT.caption,
-          "font-bold ml-auto flex h-9 items-center gap-1 rounded-full px-3 transition-colors hover:bg-surface-hover hover:text-foreground @xl/toolbar:order-last",
+          TEXT.captionStrong,
+          "ml-auto flex h-9 items-center gap-1 rounded-full px-3 transition-colors hover:bg-surface-hover hover:text-foreground @xl/toolbar:order-last",
           FOCUS_RING.button,
         )}
       >

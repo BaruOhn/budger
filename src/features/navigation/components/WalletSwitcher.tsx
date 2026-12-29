@@ -118,7 +118,7 @@ export default function WalletSwitcher({
 
                       <span className="min-w-0 flex-1">
                         <span className="flex min-w-0 items-center gap-1.5">
-                          <span className="truncate font-bold">
+                          <span className={cn(TEXT.strong, "truncate")}>
                             {wallet.name}
                           </span>
 
@@ -215,7 +215,8 @@ function WalletAction({
       onClick={onClick}
       className={cn(
         optionRowClassName(false, true),
-        "gap-3 font-bold text-primary hover:bg-primary-subtle",
+        TEXT.strong,
+        "gap-3 text-primary hover:bg-primary-subtle",
       )}
     >
       <Icon size={18} aria-hidden="true" />

@@ -83,9 +83,9 @@ export default function SavingsClientPage({
               <>
                 {" "}
                 Tento měsíc přibylo{" "}
-                <strong className="font-black text-success">
+                <Strong className="text-success">
                   {formatCurrency(savedThisMonth)}
-                </strong>
+                </Strong>
                 .
               </>
             )}

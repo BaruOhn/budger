@@ -108,7 +108,7 @@ function CsvRow({
 
       <td className="px-4 py-3">
         {required ? (
-          <span className="font-bold text-primary">Ano</span>
+          <span className={cn(TEXT.strong, "text-primary")}>Ano</span>
         ) : (
           <span className="text-foreground-muted">Ne</span>
         )}

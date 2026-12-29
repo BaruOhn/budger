@@ -100,7 +100,7 @@ interface TransactionsChartCardProps {
  * vedle sebe, aby nebyla delší než graf.
  */
 const LEGEND_COLUMN_MAX_ITEMS = 6;
-const LEGEND_TEXT_CLASS = cn(TEXT.caption, "font-bold text-foreground");
+const LEGEND_TEXT_CLASS = cn(TEXT.captionStrong, "text-foreground");
 
 const EMPTY_DESCRIPTION: Record<ChartType, string> = {
   expense: "V tomto výběru nejsou žádné výdaje.",

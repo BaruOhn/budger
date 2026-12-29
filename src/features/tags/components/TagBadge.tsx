@@ -23,8 +23,13 @@ const SIZES: Record<
   TagBadgeSize,
   { height: number; hole: number; text: string; padding: string }
 > = {
-  xs: { height: 20, hole: 2.25, text: TEXT.caption, padding: "pl-0.5 pr-2" },
-  sm: { height: 28, hole: 3, text: TEXT.caption, padding: "pl-1 pr-3" },
+  xs: {
+    height: 20,
+    hole: 2.25,
+    text: TEXT.captionStrong,
+    padding: "pl-0.5 pr-2",
+  },
+  sm: { height: 28, hole: 3, text: TEXT.captionStrong, padding: "pl-1 pr-3" },
   md: { height: 36, hole: 3.75, text: TEXT.strong, padding: "pl-1.5 pr-4" },
 };
 
@@ -126,7 +131,7 @@ export default function TagBadge({
       className={cn(
         "inline-flex max-w-full items-stretch",
         text,
-        "font-bold text-primary-foreground",
+        "text-primary-foreground",
         archived && "opacity-70",
         className,
       )}

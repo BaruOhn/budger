@@ -19,6 +19,7 @@ import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
 import IconTile from "@/components/ui/IconTile";
 import InlineAlert from "@/components/ui/InlineAlert";
+import Strong from "@/components/ui/Strong";
 import Switch from "@/components/ui/Switch";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
@@ -234,16 +235,16 @@ export default function BudgetModal({
                 {stats.overAllocated > 0 ? (
                   <>
                     Limity překračují rozpočet o{" "}
-                    <strong className="font-black">
+                    <Strong className="text-inherit">
                       {formatCurrency(stats.overAllocated)}
-                    </strong>
+                    </Strong>
                   </>
                 ) : (
                   <>
                     Zbývá rozdělit{" "}
-                    <strong className="font-black">
+                    <Strong className="text-inherit">
                       {formatCurrency(stats.remaining)}
-                    </strong>{" "}
+                    </Strong>{" "}
                     z {formatCurrency(stats.total)}
                   </>
                 )}

@@ -73,7 +73,7 @@ export default function ChartTooltip({ data }: { data: ChartTooltipData }) {
       {data.title.map((text) => (
         <p
           key={text}
-          className={cn(TEXT.caption, "mb-1.5 font-bold text-foreground")}
+          className={cn(TEXT.captionStrong, "mb-1.5 text-foreground")}
         >
           {text}
         </p>
@@ -97,7 +97,7 @@ export default function ChartTooltip({ data }: { data: ChartTooltipData }) {
       {data.footer.map((text) => (
         <p
           key={text}
-          className={cn(TEXT.caption, "mt-1.5 font-bold text-foreground")}
+          className={cn(TEXT.captionStrong, "mt-1.5 text-foreground")}
         >
           {text}
         </p>

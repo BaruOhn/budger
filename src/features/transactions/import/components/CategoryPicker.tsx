@@ -88,7 +88,7 @@ export default function CategoryPicker({
             "flex w-full min-w-0 items-center gap-2 rounded-full",
             prominent
               ? [TEXT.strong, "h-8 pl-1 pr-3"]
-              : [TEXT.caption, "h-8 rounded-full px-2.5 font-bold"],
+              : [TEXT.captionStrong, "h-8 rounded-full px-2.5"],
             "text-left",
             "transition-[background-color,border-color]",
             FOCUS_RING.line,

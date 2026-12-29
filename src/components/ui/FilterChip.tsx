@@ -32,8 +32,8 @@ export default function FilterChip({
       className={cn(
         "inline-flex h-9 items-center whitespace-nowrap rounded-full px-3",
         leading && "gap-1.5 pl-1.5",
-        TEXT.caption,
-        "font-bold transition-colors",
+        TEXT.captionStrong,
+        "transition-colors",
         active
           ? ["bg-primary text-primary-foreground", FOCUS_RING.lineOnPrimary]
           : FOCUS_RING.line,

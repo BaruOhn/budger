@@ -45,8 +45,8 @@ export default function Badge({
   return (
     <span
       className={cn(
-        TEXT.caption,
-        "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-bold transition-colors",
+        TEXT.captionStrong,
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 transition-colors",
         TONE_CLASSES[tone],
         insideHoverCard && CARD_HOVER_CLASSES[tone],
         className,

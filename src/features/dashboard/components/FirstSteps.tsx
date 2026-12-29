@@ -143,8 +143,8 @@ export default function FirstSteps({
                 {/* Neprůhledné kolečko linku pod sebou zakryje. */}
                 <span
                   className={cn(
-                    TEXT.caption,
-                    "relative z-10 font-bold col-start-1 row-start-1 flex size-8 items-center justify-center rounded-full",
+                    TEXT.captionStrong,
+                    "relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-full",
                     "@[40rem]/steps:col-start-2",
                     step.done
                       ? "bg-primary-subtle text-primary"
