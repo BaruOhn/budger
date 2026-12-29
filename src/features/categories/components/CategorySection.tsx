@@ -1,18 +1,17 @@
 import type { ReactNode } from "react";
 
+import ArchivableItemList from "@/components/ui/ArchivableItemList";
 import EmptyState from "@/components/ui/EmptyState";
-import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { cn } from "@/lib/utils";
 import type { ViewMode } from "@/lib/view-mode";
 
+import { describeCategoryUsage } from "../category-usage";
 import type { Category } from "../types";
-import CategoryCard from "./CategoryCard";
-import CategoryRow from "./CategoryRow";
+import CategoryIcon from "./CategoryIcon";
 
 /**
- * Vykreslí oddíl kategorií jako seznam, nebo mřížku karet.
+ * Vykreslí oddíl kategorií s nadpisem, prázdný s textem místo seznamu.
  */
 export default function CategorySection({
   label,
@@ -40,32 +39,21 @@ export default function CategorySection({
 
       {categories.length === 0 ? (
         <EmptyState variant="card" description={emptyMessage} />
-      ) : viewMode === "list" ? (
-        <div className={LIST_FRAME_CLASS}>
-          {categories.map((category) => (
-            <CategoryRow
-              key={category.id}
-              category={category}
-              onOpen={onOpen}
-            />
-          ))}
-        </div>
       ) : (
-        <div
-          className={cn(
-            // Sloupců je, kolik se jich vejde podle místa pro obsah, ne podle šířky okna.
-            "grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3",
-            PAGE_GUTTER_RIGHT,
-          )}
-        >
-          {categories.map((category) => (
-            <CategoryCard
-              key={category.id}
-              category={category}
-              onOpen={onOpen}
+        <ArchivableItemList
+          items={categories}
+          viewMode={viewMode}
+          onOpen={onOpen}
+          objectName="kategorii"
+          renderIcon={(category, props) => (
+            <CategoryIcon
+              icon={category.icon}
+              color={category.color}
+              {...props}
             />
-          ))}
-        </div>
+          )}
+          describe={(category) => describeCategoryUsage(category.usage)}
+        />
       )}
     </section>
   );

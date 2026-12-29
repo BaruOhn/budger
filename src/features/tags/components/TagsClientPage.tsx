@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 
+import ArchivableItemList from "@/components/ui/ArchivableItemList";
 import ArchiveSection from "@/components/ui/ArchiveSection";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
-import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
 import { PageActionButton } from "@/components/ui/PageActions";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -16,14 +16,13 @@ import { useViewMode } from "@/components/ui/use-view-mode";
 import ViewModeToggle from "@/components/ui/ViewModeToggle";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 import { formatCount } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 import type { ViewMode } from "@/lib/view-mode";
 
 import { deleteTag, restoreTag } from "../actions";
+import { describeTagUsage } from "../tag-usage";
 import type { Tag, TagsPageData } from "../types";
-import TagCard from "./TagCard";
+import TagIcon from "./TagIcon";
 import TagModal from "./TagModal";
-import TagRow from "./TagRow";
 
 const TAG_ACTIONS = [
   { id: "add-tag", label: "Nový štítek", icon: "plus" as const },
@@ -131,11 +130,7 @@ export default function TagsClientPage({
               className={PAGE_GUTTER_RIGHT}
             />
 
-            <TagCollection
-              tags={data.tags}
-              viewMode={viewMode}
-              onOpen={setEditing}
-            />
+            <TagList tags={data.tags} viewMode={viewMode} onOpen={setEditing} />
           </section>
         )}
 
@@ -149,7 +144,7 @@ export default function TagsClientPage({
               "štítků",
             )}
           >
-            <TagCollection
+            <TagList
               tags={data.archivedTags}
               viewMode={viewMode}
               onOpen={archive.restore}
@@ -184,37 +179,23 @@ export default function TagsClientPage({
   );
 }
 
-function TagCollection({
+function TagList({
   tags,
   viewMode,
   onOpen,
 }: {
   tags: Tag[];
   viewMode: ViewMode;
-  // Aktivní štítek otevře úpravu, archivovaný nabídku obnovení.
   onOpen: (tag: Tag) => void;
 }) {
-  if (viewMode === "list") {
-    return (
-      <div className={LIST_FRAME_CLASS}>
-        {tags.map((tag) => (
-          <TagRow key={tag.id} tag={tag} onOpen={onOpen} />
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div
-      className={cn(
-        // Sloupců je, kolik se jich vejde podle místa pro obsah, ne podle šířky okna.
-        "grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3",
-        PAGE_GUTTER_RIGHT,
-      )}
-    >
-      {tags.map((tag) => (
-        <TagCard key={tag.id} tag={tag} onOpen={onOpen} />
-      ))}
-    </div>
+    <ArchivableItemList
+      items={tags}
+      viewMode={viewMode}
+      onOpen={onOpen}
+      objectName="štítek"
+      renderIcon={(tag, props) => <TagIcon color={tag.color} {...props} />}
+      describe={(tag) => describeTagUsage(tag.usage)}
+    />
   );
 }
