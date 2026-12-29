@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import type { Prisma } from "@prisma/client";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -50,15 +51,9 @@ export async function getHistoryPageData(
     currentYear,
   );
 
-  /*
-   * První porovnání si zapamatujeme, tip na porovnání let se pak už
-   * neukáže. Podmínka na prázdné datum zajistí, že ho zapíšeme jen jednou.
-   */
+  // Zapíšeme až po odeslání stránky, aby na zápis nečekala a jeho chyba ji neshodila.
   if (compareYear !== null) {
-    await prisma.user.updateMany({
-      where: { id: userId, yearComparisonUsedAt: null },
-      data: { yearComparisonUsedAt: new Date() },
-    });
+    after(() => markYearComparisonUsed(userId));
   }
 
   const comparedMonthCount = comparableMonthCount(
@@ -90,6 +85,22 @@ export async function getHistoryPageData(
     yearTotals,
     categories,
   };
+}
+
+/**
+ * Zapamatuje si první porovnání dvou let, tip na něj se pak už neukáže.
+ * Podmínka na prázdné datum zajistí, že ho zapíšeme jen jednou.
+ */
+async function markYearComparisonUsed(userId: string): Promise<void> {
+  try {
+    await prisma.user.updateMany({
+      where: { id: userId, yearComparisonUsedAt: null },
+      data: { yearComparisonUsedAt: new Date() },
+    });
+  } catch (error) {
+    // Nic se neděje, zápis zkusíme znovu při dalším porovnání.
+    console.error("[YEAR_COMPARISON]", error);
+  }
 }
 
 /**
