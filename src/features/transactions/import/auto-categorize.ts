@@ -3,7 +3,7 @@ import type { Category } from "@prisma/client";
 import { normalizeSearchText } from "@/lib/search-text";
 import type { TransactionType } from "@/lib/transaction-type";
 
-import type { ParsedImportTransaction } from "../types";
+import type { ParsedImportTransaction } from "./types";
 
 // Kategorie v pravidlech určujeme názvem, ID se v každé peněžence liší.
 type CategoryKeywordRule = {

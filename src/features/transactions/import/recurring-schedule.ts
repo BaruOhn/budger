@@ -1,7 +1,7 @@
 import { getFirstOccurrenceAfter } from "@/features/recurring-transactions/recurrence";
 import { dateOnlyToUtcDate, type DateOnlyString } from "@/lib/date-only";
 
-import type { RepeatValue } from "../types";
+import type { RepeatValue } from "./types";
 
 export type ImportedRepeatValue = Exclude<RepeatValue, "none">;
 

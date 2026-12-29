@@ -6,7 +6,7 @@ import {
   parseCsvToObjects,
   parseCzechAmount,
   parseCzechDate,
-} from "../utils/csv";
+} from "./csv";
 
 export const airbankParser: BankParser = {
   bankId: "airbank",

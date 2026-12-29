@@ -3,8 +3,8 @@ import test from "node:test";
 
 import { utcDateToDateOnly } from "@/lib/date-only";
 
-import type { ConfirmCategorizedImportRowInput } from "../types";
 import { buildImportConfirmationBatch } from "./confirmation-batch";
+import type { ConfirmCategorizedImportRowInput } from "./types";
 
 function row(
   overrides: Partial<ConfirmCategorizedImportRowInput> & { id: string },

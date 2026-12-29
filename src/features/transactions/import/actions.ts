@@ -22,23 +22,20 @@ import {
   MAX_IMPORT_ROWS,
   NOTE_MAX_LENGTH,
 } from "../constants";
+import { suggestImportTags, suggestImportTarget } from "./auto-categorize";
+import {
+  buildImportTagHistory,
+  buildImportTargetHistory,
+} from "./category-history";
+import { buildImportConfirmationBatch } from "./confirmation-batch";
+import { splitByCurrency } from "./currency";
+import { decodeUploadedFile } from "./decode-file";
 import { getParser } from "./parsers";
 import type {
   ConfirmCategorizedImportRowInput,
   ConfirmTransactionImportRowInput,
   ImportDraftRowInput,
 } from "./types";
-import {
-  suggestImportTags,
-  suggestImportTarget,
-} from "./utils/auto-categorize";
-import {
-  buildImportTagHistory,
-  buildImportTargetHistory,
-} from "./utils/category-history";
-import { buildImportConfirmationBatch } from "./utils/confirmation-batch";
-import { splitByCurrency } from "./utils/currency";
-import { decodeUploadedFile } from "./utils/decode-file";
 import {
   canRepeatImportRow,
   isSavingsImportRow,

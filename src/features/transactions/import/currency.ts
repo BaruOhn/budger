@@ -1,4 +1,4 @@
-import type { ParsedImportTransaction } from "../types";
+import type { ParsedImportTransaction } from "./types";
 
 // Aplikace eviduje částky jen v korunách.
 const APP_CURRENCY = "CZK";

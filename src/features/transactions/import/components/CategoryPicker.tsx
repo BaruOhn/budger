@@ -10,12 +10,12 @@ import CategoryOptionList from "@/features/categories/components/CategoryOptionL
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import { cn } from "@/lib/utils";
 
+import { toSavingsGoalPickerValue } from "../import-review";
 import type {
   ImportReviewCategoryOption,
   ImportReviewSavingsGoalOption,
   TransactionType,
 } from "../types";
-import { toSavingsGoalPickerValue } from "../utils/import-review";
 
 interface CategoryPickerProps {
   value: string;

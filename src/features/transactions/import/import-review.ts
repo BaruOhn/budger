@@ -5,8 +5,8 @@ import type {
   EditableImportRow,
   ImportReviewRow,
   TransactionType,
-} from "../types";
-import { canRepeatImportRow, isRepeatValue } from "../validation";
+} from "./types";
+import { canRepeatImportRow, isRepeatValue } from "./validation";
 
 export function createEditableImportRow(
   row: ImportReviewRow,

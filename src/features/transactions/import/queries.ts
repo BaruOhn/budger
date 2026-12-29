@@ -14,8 +14,8 @@ import {
   parseTransactionType,
 } from "@/lib/transaction-type";
 
+import { findPossibleDuplicateRowIds } from "./duplicates";
 import type { ImportReviewData, PendingTransactionImport } from "./types";
-import { findPossibleDuplicateRowIds } from "./utils/duplicates";
 import {
   parseImportBankId,
   parseRepeatValue,

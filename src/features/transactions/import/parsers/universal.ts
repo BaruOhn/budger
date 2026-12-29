@@ -8,7 +8,7 @@ import {
   parseCsvToObjects,
   parseCzechAmount,
   parseCzechDate,
-} from "../utils/csv";
+} from "./csv";
 
 export const universalParser: BankParser = {
   bankId: "universal",

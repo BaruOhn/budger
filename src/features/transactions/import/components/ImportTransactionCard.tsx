@@ -8,6 +8,7 @@ import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
 import { cn } from "@/lib/utils";
 
 import { NOTE_MAX_LENGTH } from "../../constants";
+import { getRowPickerValue } from "../import-review";
 import type {
   EditableImportRow,
   ImportReviewCategoryOption,
@@ -16,7 +17,6 @@ import type {
   ImportReviewTagOption,
   UpdateEditableImportRow,
 } from "../types";
-import { getRowPickerValue } from "../utils/import-review";
 import { canRepeatImportRow } from "../validation";
 import { AmountField, EDITABLE_TEXT_CLASS, TypeSwitch } from "./AmountEditor";
 import CategoryPicker from "./CategoryPicker";

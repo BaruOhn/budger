@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { EditableImportRow } from "../types";
 import {
   buildConfirmRowPayload,
   createEditableImportRow,
@@ -9,6 +8,7 @@ import {
   parsePickerValue,
   toSavingsGoalPickerValue,
 } from "./import-review";
+import type { EditableImportRow } from "./types";
 
 const expenseRow: EditableImportRow = {
   id: "row-1",
