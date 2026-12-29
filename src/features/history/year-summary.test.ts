@@ -13,6 +13,7 @@ import {
   resolveYearSelection,
   summarizeYear,
   yearMonthKeys,
+  type CategoryInfo,
 } from "./year-summary";
 
 const ROWS = [
@@ -174,7 +175,7 @@ describe("buildYearTotals", () => {
 });
 
 describe("compareCategoryExpenses", () => {
-  const CATEGORIES = [
+  const CATEGORIES: CategoryInfo[] = [
     { id: "food", name: "Potraviny", icon: "groceries", color: "#000000" },
     { id: "rent", name: "Bydlení", icon: "housing", color: "#000000" },
     { id: "fun", name: "Zábava", icon: "entertainment", color: "#000000" },

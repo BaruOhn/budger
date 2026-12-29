@@ -30,7 +30,7 @@ function item(
     type: "expense",
     category: "Jídlo",
     categoryId: "food",
-    categoryColor: "#000000",
+    color: "#000000",
     icon: "other" as TransactionItem["icon"],
     note: "",
     date: "2026-11-01",

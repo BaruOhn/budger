@@ -7,7 +7,6 @@ import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryBarRow from "@/features/categories/components/CategoryBarRow";
 import { calculatePercentage, formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -50,10 +49,7 @@ export default function CategoryComparisonCard({
             {visible.map((item) => (
               <li key={item.id}>
                 <CategoryBarRow
-                  category={{
-                    icon: parseCategoryIconId(item.icon, "expense"),
-                    color: item.color,
-                  }}
+                  category={item}
                   name={item.name}
                   amount={item.amount}
                   percent={calculatePercentage(item.amount, maxAmount)}

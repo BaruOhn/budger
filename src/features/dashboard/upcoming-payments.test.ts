@@ -16,8 +16,8 @@ function plan(overrides: Partial<UpcomingPlan> & { id: string }): UpcomingPlan {
     anchorDate: dateOnlyToUtcDate("2026-11-10"),
     nextDate: dateOnlyToUtcDate("2026-12-10"),
     endsAt: null,
-    categoryIcon: "other" as UpcomingPlan["categoryIcon"],
-    categoryColor: "#000000",
+    icon: "other" as UpcomingPlan["icon"],
+    color: "#000000",
     ...overrides,
   };
 }

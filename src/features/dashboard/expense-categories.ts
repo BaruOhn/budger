@@ -1,3 +1,4 @@
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import { roundMoneyAmount } from "@/lib/amount";
 
 // Kolik největších kategorií má vlastní řádek, zbytek sečteme do „Ostatní“.
@@ -7,7 +8,7 @@ export interface ExpenseCategoryInfo {
   id: string;
   name: string;
   color: string;
-  icon: string;
+  icon: CategoryIconId;
 }
 
 export interface ExpenseCategoryShare {

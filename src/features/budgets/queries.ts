@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { getCategoryOptions } from "@/features/categories/queries";
+import { getTransactionDisplay } from "@/features/transactions/record-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { todayDateOnly, utcDateToDateOnly } from "@/lib/date-only";
@@ -220,15 +221,23 @@ export const getBudgetDetailData = cache(
 
     const toTransactionDetail = (
       transaction: (typeof trackedTransactions)[number],
-    ): BudgetTransactionDetail => ({
-      id: transaction.id,
-      title: transaction.note?.trim() || transaction.category.name,
-      amount: Math.abs(transaction.amount),
-      date: utcDateToDateOnly(transaction.date),
-      categoryName: transaction.category.name,
-      categoryIcon: parseCategoryIconId(transaction.category.icon, "expense"),
-      categoryColor: transaction.category.color,
-    });
+    ): BudgetTransactionDetail => {
+      const { title, subtitle, icon, color } = getTransactionDisplay({
+        ...transaction,
+        type: "expense",
+        savingsGoal: null,
+      });
+
+      return {
+        id: transaction.id,
+        title,
+        amount: Math.abs(transaction.amount),
+        date: utcDateToDateOnly(transaction.date),
+        categoryName: subtitle,
+        icon,
+        color,
+      };
+    };
 
     const monthKey = utcDateToMonthKey(budgetDb.startDate);
     const total = toNumber(budgetDb.totalAmount);

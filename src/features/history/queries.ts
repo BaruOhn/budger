@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import type { Prisma } from "@prisma/client";
 
+import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
 import { EARLIEST_HISTORY_YEAR, getCurrentMonthKey } from "@/lib/month-period";
@@ -171,5 +172,12 @@ async function getCategoryComparison(
     select: { id: true, name: true, icon: true, color: true },
   });
 
-  return compareCategoryExpenses(categories, current, compare);
+  return compareCategoryExpenses(
+    categories.map((category) => ({
+      ...category,
+      icon: parseCategoryIconId(category.icon, "expense"),
+    })),
+    current,
+    compare,
+  );
 }

@@ -5,6 +5,7 @@ import { parseCategoryIconId } from "@/features/categories/category-icon-preset"
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { parseGoalIconId } from "@/features/savings/savings-display";
 import { getDailyTips } from "@/features/tips/queries";
+import { getRecurringPlanDisplay } from "@/features/transactions/record-display";
 import { sumWalletBalance } from "@/features/wallets/balance";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
@@ -232,7 +233,7 @@ export async function getDashboardData({
       : null,
     upcomingPayments: showUpcoming
       ? buildUpcomingPayments(
-          upcomingPlans.flatMap(toUpcomingPlan),
+          upcomingPlans.map(toUpcomingPlan),
           dateOnlyToUtcDate(today),
         )
       : null,
@@ -285,7 +286,7 @@ async function getDashboardBudget(
           id: limit.categoryId,
           name: limit.category.name,
           color: limit.category.color,
-          icon: limit.category.icon,
+          icon: parseCategoryIconId(limit.category.icon, "expense"),
           spentAmount: spent,
           limitAmount,
           progressPercent: Math.min(rawProgress, 100),
@@ -297,51 +298,28 @@ async function getDashboardBudget(
 }
 
 /**
- * Převede pravidelný plán na termíny karty Nadcházející platby. Pravidelný
- * vklad dostane název, ikonu a barvu cíle.
+ * Převede pravidelný plán na termíny karty Nadcházející platby. U vkladu
+ * připíšeme před název cíle „Vklad do“, aby nevypadal jako platba.
  */
 function toUpcomingPlan(
   plan: Prisma.RecurringTransactionGetPayload<{
     select: typeof UPCOMING_PLAN_SELECT;
   }>,
-): UpcomingPlan[] {
-  const schedule = {
+): UpcomingPlan {
+  const { title, icon, color } = getRecurringPlanDisplay(plan);
+
+  return {
     id: plan.id,
+    name: plan.savingsGoal ? `Vklad do: ${title}` : title,
+    type: plan.savingsGoal ? "deposit" : parseTransactionType(plan.type),
     amount: toNumber(plan.amount),
     frequency: plan.frequency,
     anchorDate: plan.anchorDate,
     nextDate: plan.nextDate,
     endsAt: plan.endsAt,
+    icon,
+    color,
   };
-
-  if (plan.savingsGoal) {
-    return [
-      {
-        ...schedule,
-        name: `Vklad do: ${plan.savingsGoal.name}`,
-        type: "deposit",
-        categoryIcon: parseGoalIconId(plan.savingsGoal.icon),
-        categoryColor: plan.savingsGoal.color,
-      },
-    ];
-  }
-
-  // Příjem a výdaj mají kategorii vždy (CHECK v databázi), podmínka je pro TypeScript.
-  if (!plan.category) {
-    return [];
-  }
-
-  const type = parseTransactionType(plan.type);
-
-  return [
-    {
-      ...schedule,
-      name: plan.name,
-      type,
-      categoryIcon: parseCategoryIconId(plan.category.icon, type),
-      categoryColor: plan.category.color,
-    },
-  ];
 }
 
 // Zjistí, co už peněženka obsahuje; stačí najít jeden záznam od každého.
@@ -385,7 +363,10 @@ async function getExpenseCategoryShares(
 
   return buildExpenseCategoryShares(
     Array.from(totals, ([categoryId, amount]) => ({ categoryId, amount })),
-    categories,
+    categories.map((category) => ({
+      ...category,
+      icon: parseCategoryIconId(category.icon, "expense"),
+    })),
   );
 }
 

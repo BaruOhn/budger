@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { buildExpenseCategoryShares } from "./expense-categories";
+import {
+  buildExpenseCategoryShares,
+  type ExpenseCategoryInfo,
+} from "./expense-categories";
 
-const category = (id: string) => ({
+const category = (id: string): ExpenseCategoryInfo => ({
   id,
   name: id.toUpperCase(),
   color: "#6965A8",
-  icon: "food",
+  icon: "groceries",
 });
 
 test("největší kategorie jsou první, zbytek je souhrn Ostatní", () => {

@@ -1,12 +1,10 @@
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { RECURRENCE_FREQUENCY_ADVERBS } from "@/features/recurring-transactions/constants";
 import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
+import { parseGoalIconId } from "@/features/savings/savings-display";
 import {
-  parseGoalIconId,
-  SAVINGS_MOVEMENT_COLOR,
-  SAVINGS_MOVEMENT_ICON,
-  savingsMovementSubtitle,
-} from "@/features/savings/savings-display";
+  getRecurringPlanDisplay,
+  getTransactionDisplay,
+} from "@/features/transactions/record-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { formatDayMonth } from "@/lib/date-label";
 import { utcDateToDateOnly } from "@/lib/date-only";
@@ -146,39 +144,24 @@ export async function getWalletNews(
         ...change
       }): NewsRecord => {
         const kind = parseTransactionKind(type);
-        const isMovement = isSavingsMovementType(kind);
+        const { title, subtitle, icon, color } = getTransactionDisplay({
+          type: kind,
+          note,
+          category,
+          savingsGoal,
+        });
         const day = utcDateToDateOnly(date);
 
         return {
           ...change,
           // Autor plánu transakci nepřidal, bez autora se počítá jen její úprava.
           createdById: recurringOccurrence ? null : change.createdById,
-          kind: isMovement ? kind : "transaction",
+          kind: isSavingsMovementType(kind) ? kind : "transaction",
           link: {
             key: `transaction-${id}`,
-            label: note || category?.name || savingsGoal?.name || "Transakce",
-            subtitle: isMovement
-              ? savingsMovementSubtitle({
-                  type: kind,
-                  goalName: savingsGoal?.name ?? "",
-                  hasNote: Boolean(note),
-                  goalDeleted: Boolean(savingsGoal?.deletedAt),
-                })
-              : (category?.name ?? ""),
-            icon: isMovement
-              ? {
-                  kind: "category",
-                  id: SAVINGS_MOVEMENT_ICON,
-                  color: SAVINGS_MOVEMENT_COLOR,
-                }
-              : {
-                  kind: "category",
-                  id: parseCategoryIconId(
-                    category?.icon ?? "",
-                    kind === "income" ? "income" : "expense",
-                  ),
-                  color: category?.color ?? SAVINGS_MOVEMENT_COLOR,
-                },
+            label: title,
+            subtitle,
+            icon: { kind: "category", id: icon, color },
             amount: {
               value: signedForWallet(kind, toNumber(amount)),
               tone: walletAmountTone(kind),
@@ -233,30 +216,21 @@ export async function getWalletNews(
         ...change
       }): NewsRecord => {
         const value = toNumber(amount);
+        const { title, icon, color } = getRecurringPlanDisplay({
+          type,
+          name,
+          category,
+          savingsGoal,
+        });
 
         return {
           ...change,
           kind: savingsGoal ? "recurringDeposit" : "recurringPayment",
           link: {
             key: `plan-${id}`,
-
-            // Pravidelný vklad pojmenujeme podle současného názvu cíle.
-            label: savingsGoal?.name ?? name,
+            label: title,
             subtitle: savingsGoal ? "Pravidelný vklad" : "Pravidelná platba",
-            icon: savingsGoal
-              ? {
-                  kind: "category",
-                  id: parseGoalIconId(savingsGoal.icon),
-                  color: savingsGoal.color,
-                }
-              : {
-                  kind: "category",
-                  id: parseCategoryIconId(
-                    category?.icon ?? "",
-                    type === "income" ? "income" : "expense",
-                  ),
-                  color: category?.color ?? SAVINGS_MOVEMENT_COLOR,
-                },
+            icon: { kind: "category", id: icon, color },
             amount: {
               value: type === "income" ? value : -value,
               tone: savingsGoal

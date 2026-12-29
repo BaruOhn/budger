@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryBarRow from "@/features/categories/components/CategoryBarRow";
 import { TRANSACTIONS_CATEGORY_QUERY_PARAM } from "@/features/transactions/constants";
 import { formatCurrency } from "@/lib/formatters";
@@ -44,12 +43,7 @@ export default function ExpenseCategoriesCard({
             const { category } = share;
             const row = (
               <CategoryBarRow
-                category={
-                  category && {
-                    icon: parseCategoryIconId(category.icon, "expense"),
-                    color: category.color,
-                  }
-                }
+                category={category}
                 name={category?.name ?? "Ostatní"}
                 amount={share.amount}
                 amountNote={

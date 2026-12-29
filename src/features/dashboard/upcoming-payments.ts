@@ -29,8 +29,8 @@ export interface UpcomingPlan {
   anchorDate: Date;
   nextDate: Date;
   endsAt: Date | null;
-  categoryIcon: CategoryIconId;
-  categoryColor: string;
+  icon: CategoryIconId;
+  color: string;
 }
 
 export interface UpcomingPayment {
@@ -95,8 +95,8 @@ export function buildUpcomingPayments(
         date: dateOnly,
         amount: plan.amount,
         type: plan.type,
-        icon: plan.categoryIcon,
-        color: plan.categoryColor,
+        icon: plan.icon,
+        color: plan.color,
       });
     }
   }

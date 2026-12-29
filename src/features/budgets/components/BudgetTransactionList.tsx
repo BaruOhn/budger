@@ -121,8 +121,8 @@ export default function BudgetTransactionList({
               >
                 <div className={cn("row-span-2", fadeClass)}>
                   <CategoryIcon
-                    icon={transaction.categoryIcon}
-                    color={transaction.categoryColor}
+                    icon={transaction.icon}
+                    color={transaction.color}
                     size={40}
                   />
                 </div>

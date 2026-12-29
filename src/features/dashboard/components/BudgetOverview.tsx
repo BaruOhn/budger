@@ -1,7 +1,6 @@
 import ProgressBar from "@/components/ui/ProgressBar";
 import { TEXT } from "@/components/ui/typography";
 import { getBudgetRemainingLabel } from "@/features/budgets/budget-remaining-label";
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryBarRow from "@/features/categories/components/CategoryBarRow";
 import {
   calculatePercentage,
@@ -85,10 +84,7 @@ export default function BudgetOverview({
           {budget.categories.map((category) => (
             <li key={category.id}>
               <CategoryBarRow
-                category={{
-                  icon: parseCategoryIconId(category.icon, "expense"),
-                  color: category.color,
-                }}
+                category={category}
                 name={category.name}
                 amount={category.spentAmount}
                 amountNote={

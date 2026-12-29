@@ -32,8 +32,8 @@ interface TransactionItemBase {
 
   // Název kategorie, u spoření popis pohybu („Vklad do spoření“).
   category: string;
-  categoryColor: string;
   icon: CategoryIconId;
+  color: string;
 
   note: string;
   date: DateOnlyString;

@@ -33,7 +33,7 @@ export interface DashboardBudgetCategory {
   id: string;
   name: string;
   color: string;
-  icon: string;
+  icon: CategoryIconId;
   spentAmount: number;
   limitAmount: number;
   progressPercent: number;

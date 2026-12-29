@@ -43,9 +43,8 @@ export interface RecurringTransaction extends RecurringPlan {
   label: string;
   type: TransactionType;
   categoryId: string;
-  categoryName: string;
-  categoryIcon: CategoryIconId;
-  categoryColor: string;
+  icon: CategoryIconId;
+  color: string;
 
   // Štítky, které dostane každá vytvořená transakce.
   tagIds: string[];
@@ -55,8 +54,8 @@ export interface RecurringTransaction extends RecurringPlan {
 export interface RecurringDeposit extends RecurringPlan {
   goalId: string;
   goalName: string;
-  goalIcon: CategoryIconId;
-  goalColor: string;
+  icon: CategoryIconId;
+  color: string;
 }
 
 export interface RecurringPageData {

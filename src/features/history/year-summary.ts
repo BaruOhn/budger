@@ -1,3 +1,4 @@
+import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import { roundMoneyAmount } from "@/lib/amount";
 import { compareCzech } from "@/lib/czech-sort";
 import { getTrailingMonthKeys, type MonthKey } from "@/lib/month-period";
@@ -39,7 +40,7 @@ export interface YearTotals {
 export interface CategoryInfo {
   id: string;
   name: string;
-  icon: string;
+  icon: CategoryIconId;
   color: string;
 }
 

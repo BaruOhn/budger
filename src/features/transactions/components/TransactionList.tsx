@@ -47,7 +47,7 @@ export default function TransactionList({
             <MovementRow
               key={transaction.id}
               icon={transaction.icon}
-              color={transaction.categoryColor}
+              color={transaction.color}
               author={transaction.author}
               title={transaction.title}
               subtitle={transaction.category}

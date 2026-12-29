@@ -97,8 +97,8 @@ export default function RecurringClientPage({
                 item={{
                   ...item,
                   tone: item.type,
-                  icon: item.categoryIcon,
-                  color: item.categoryColor,
+                  icon: item.icon,
+                  color: item.color,
                 }}
                 editLabel={`Upravit platbu ${item.label}`}
                 onEdit={() => plans.openEdit(item)}

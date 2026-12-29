@@ -1,12 +1,7 @@
 import { Prisma } from "@prisma/client";
 
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { getCategoryOptions } from "@/features/categories/queries";
-import {
-  SAVINGS_MOVEMENT_COLOR,
-  SAVINGS_MOVEMENT_ICON,
-  savingsMovementSubtitle,
-} from "@/features/savings/savings-display";
+import { SAVINGS_MOVEMENT_COLOR } from "@/features/savings/savings-display";
 import { getTagOptions, toTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
@@ -39,6 +34,7 @@ import {
   type CategoryTrend,
   type CategoryTrendInput,
 } from "./category-trend";
+import { getTransactionDisplay } from "./record-display";
 import type {
   AddTransactionFormOptions,
   TransactionItem,
@@ -83,8 +79,13 @@ export async function getTransactionsPageData({
     const type = parseTransactionKind(transaction.type);
     const rawAmount = toNumber(transaction.amount);
 
+    const display = getTransactionDisplay({ ...transaction, type });
     const common = {
       id: transaction.id,
+      title: display.title,
+      category: display.subtitle,
+      icon: display.icon,
+      color: display.color,
       amount: signedForWallet(type, rawAmount),
       rawAmount,
       note: transaction.note || "",
@@ -100,28 +101,14 @@ export async function getTransactionsPageData({
     };
 
     if (type === "deposit" || type === "withdrawal") {
-      // Vklad a výběr nemají kategorii, jmenují se podle cíle spoření.
-      const goalName = transaction.savingsGoal?.name ?? "";
-      const goalDeleted = Boolean(transaction.savingsGoal?.deletedAt);
-
       return [
         {
           ...common,
           type,
-          title: transaction.note || goalName,
-          // Cíl je pod nadpisem vždy, i když nadpisem je poznámka.
-          category: savingsMovementSubtitle({
-            type,
-            goalName,
-            hasNote: Boolean(transaction.note),
-            goalDeleted,
-          }),
           categoryId: null,
-          categoryColor: SAVINGS_MOVEMENT_COLOR,
-          icon: SAVINGS_MOVEMENT_ICON,
 
-          savingsGoalName: goalName,
-          savingsGoalDeleted: goalDeleted,
+          savingsGoalName: transaction.savingsGoal?.name ?? "",
+          savingsGoalDeleted: Boolean(transaction.savingsGoal?.deletedAt),
           savingsGoalId: transaction.savingsGoalId ?? "",
           savingsGoalColor:
             transaction.savingsGoal?.color ?? SAVINGS_MOVEMENT_COLOR,
@@ -138,12 +125,7 @@ export async function getTransactionsPageData({
       {
         ...common,
         type,
-        title: transaction.note || transaction.category.name,
-        category: transaction.category.name,
         categoryId: transaction.categoryId,
-        categoryColor: transaction.category.color,
-        icon: parseCategoryIconId(transaction.category.icon, type),
-
         savingsGoalName: null,
       },
     ];

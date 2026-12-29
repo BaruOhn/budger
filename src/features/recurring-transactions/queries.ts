@@ -1,10 +1,9 @@
 import type { Prisma } from "@prisma/client";
 
-import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { getCategoryOptions } from "@/features/categories/queries";
 import { getSavingsGoalOptions } from "@/features/savings/queries";
-import { parseGoalIconId } from "@/features/savings/savings-display";
 import { getTagOptions } from "@/features/tags/queries";
+import { getRecurringPlanDisplay } from "@/features/transactions/record-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { utcDateToDateOnly } from "@/lib/date-only";
 import { toNumber } from "@/lib/decimal";
@@ -28,6 +27,8 @@ import type {
 
 const PLAN_SELECT = {
   id: true,
+  name: true,
+  type: true,
   amount: true,
   frequency: true,
   status: true,
@@ -87,10 +88,8 @@ export async function getRecurringPageData(
       orderBy: PLAN_ORDER,
       select: {
         ...PLAN_SELECT,
-        name: true,
-        type: true,
         categoryId: true,
-        category: { select: { name: true, icon: true, color: true } },
+        category: { select: { icon: true, color: true } },
         tags: { select: { id: true } },
       },
     }),
@@ -102,16 +101,18 @@ export async function getRecurringPageData(
   const items: RecurringTransaction[] = itemsDb
     .filter(hasCategory)
     .map((item) => {
-      const type = parseTransactionType(item.type);
+      const { title, icon, color } = getRecurringPlanDisplay({
+        ...item,
+        savingsGoal: null,
+      });
 
       return {
         ...toRecurringPlan(item, isShared),
-        label: item.name,
-        type,
+        label: title,
+        type: parseTransactionType(item.type),
         categoryId: item.categoryId,
-        categoryName: item.category.name,
-        categoryIcon: parseCategoryIconId(item.category.icon, type),
-        categoryColor: item.category.color,
+        icon,
+        color,
         tagIds: item.tags.map((tag) => tag.id),
       };
     });
@@ -154,13 +155,18 @@ export async function getRecurringDepositsPageData(
       return [];
     }
 
+    const { title, icon, color } = getRecurringPlanDisplay({
+      ...plan,
+      category: null,
+    });
+
     return [
       {
         ...toRecurringPlan(plan, isShared),
         goalId: plan.savingsGoal.id,
-        goalName: plan.savingsGoal.name,
-        goalIcon: parseGoalIconId(plan.savingsGoal.icon),
-        goalColor: plan.savingsGoal.color,
+        goalName: title,
+        icon,
+        color,
       },
     ];
   });

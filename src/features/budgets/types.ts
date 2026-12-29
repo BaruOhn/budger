@@ -35,8 +35,8 @@ export interface BudgetTransactionDetail {
   amount: number;
   date: DateOnlyString;
   categoryName: string;
-  categoryIcon: CategoryIconId;
-  categoryColor: string;
+  icon: CategoryIconId;
+  color: string;
 }
 
 export interface BudgetsPageData {

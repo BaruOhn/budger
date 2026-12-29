@@ -1,4 +1,3 @@
-import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import { signedForGoal } from "@/lib/transaction-type";
 
 import type {
@@ -99,8 +98,7 @@ export function filterTransactionGroups(
 export interface CategoryTotal {
   categoryId: string;
   categoryName: string;
-  categoryColor: string;
-  categoryIcon: CategoryIconId;
+  color: string;
   amount: number;
 }
 
@@ -127,8 +125,7 @@ export function totalsByCategory(
       totals.set(item.categoryId, {
         categoryId: item.categoryId,
         categoryName: item.category,
-        categoryColor: item.categoryColor,
-        categoryIcon: item.icon,
+        color: item.color,
         amount,
       });
     }
@@ -140,7 +137,7 @@ export function totalsByCategory(
 export interface GoalTotal {
   goalId: string;
   goalName: string;
-  goalColor: string;
+  color: string;
 
   // Vloženo minus vybráno (záporné, když uživatel víc vybral).
   net: number;
@@ -168,7 +165,7 @@ export function totalsByGoal(items: TransactionItem[]): GoalTotal[] {
       totals.set(item.savingsGoalId, {
         goalId: item.savingsGoalId,
         goalName: item.savingsGoalName,
-        goalColor: item.savingsGoalColor,
+        color: item.savingsGoalColor,
         net: amount,
       });
     }

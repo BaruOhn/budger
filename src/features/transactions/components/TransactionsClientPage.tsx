@@ -342,7 +342,7 @@ function buildChart(
         label: goal.goalName,
         value: Math.abs(goal.net),
         amountLabel: formatSignedCurrency(goal.net),
-        color: goal.goalColor,
+        color: goal.color,
         selected: filters.goalIds.includes(goal.goalId),
       })),
     };
@@ -369,7 +369,7 @@ function buildChart(
       label: category.categoryName,
       value: category.amount,
       amountLabel: formatCurrency(category.amount),
-      color: category.categoryColor,
+      color: category.color,
       selected: filters.categoryIds.includes(category.categoryId),
     })),
   };
