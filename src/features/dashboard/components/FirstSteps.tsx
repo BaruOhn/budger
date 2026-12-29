@@ -50,11 +50,16 @@ export default function FirstSteps({
   const steps = getFirstSteps(walletId, state);
   const doneCount = steps.filter((step) => step.done).length;
 
-  // Strom skryjeme hned a uložíme na pozadí. Když uložení selže, vrátí se.
+  // Strom skryjeme hned a uložíme na pozadí. Když uložení selže, ohlásíme to a strom vrátíme.
   const hide = async () => {
     setIsHidden(true);
 
-    if (!(await run(() => hideDashboardCard(walletId, "first-steps")))) {
+    const isSaved = await run(
+      () => hideDashboardCard(walletId, "first-steps"),
+      { errorTitle: "První kroky se nepodařilo skrýt" },
+    );
+
+    if (!isSaved) {
       setIsHidden(false);
     }
   };

@@ -58,11 +58,16 @@ export default function WalletNewsCard({
     return null;
   }
 
-  // Kartu skryjeme hned a uložíme na pozadí. Když uložení selže, vrátí se.
+  // Kartu skryjeme hned a uložíme na pozadí. Když uložení selže, ohlásíme to a kartu vrátíme.
   const close = async () => {
     setIsHidden(true);
 
-    if (!(await run(() => markWalletNewsSeen(walletId, news.loadedAt)))) {
+    const isSaved = await run(
+      () => markWalletNewsSeen(walletId, news.loadedAt),
+      { errorTitle: "Novinky se nepodařilo zavřít" },
+    );
+
+    if (!isSaved) {
       setIsHidden(false);
     }
   };
