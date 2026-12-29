@@ -167,7 +167,7 @@ export default function DoughnutChart({
               filter: () => total > 0,
               callbacks: {
                 label: (context) => {
-                  const label = context.label ?? "";
+                  const { label } = context;
                   const value = Number(context.raw ?? 0);
 
                   return tooltipValueFormatter

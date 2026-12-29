@@ -10,6 +10,7 @@ import IconTile from "@/components/ui/IconTile";
 import { TEXT } from "@/components/ui/typography";
 import SavingsGoalModal from "@/features/savings/components/SavingsGoalModal";
 import SavingsMovementModal from "@/features/savings/components/SavingsMovementModal";
+import { RESERVE_GOAL_NAME } from "@/features/savings/constants";
 import type { DailyTips } from "@/features/tips/daily-tip";
 import { cn } from "@/lib/utils";
 
@@ -120,7 +121,7 @@ export default function TipCard({
             onClose={() => setSavingsModal(null)}
             walletId={walletId}
             initialValues={{
-              name: "Finanční rezerva",
+              name: RESERVE_GOAL_NAME,
               targetAmount: tips.savings.suggestedReserveTarget,
               depositAmount: saveAction.amount,
             }}

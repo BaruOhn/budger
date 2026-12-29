@@ -73,7 +73,7 @@ export function clearFormErrors<TErrors extends object>(
   return {
     ...errors,
     ...Object.fromEntries(fields.map((field) => [field, undefined])),
-  } as TErrors;
+  };
 }
 
 /**

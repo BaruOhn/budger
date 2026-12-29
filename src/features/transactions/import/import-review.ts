@@ -23,7 +23,7 @@ export function createEditableImportRow(
      */
     categoryId: row.savingsGoalId ? "" : (row.categoryId ?? ""),
     savingsGoalId: row.savingsGoalId ?? "",
-    tagIds: row.savingsGoalId ? [] : (row.tagIds ?? []),
+    tagIds: row.savingsGoalId ? [] : row.tagIds,
     repeat:
       canRepeatImportRow(row) && isRepeatValue(row.repeat)
         ? row.repeat

@@ -1,3 +1,4 @@
+import { RESERVE_GOAL_NAME } from "@/features/savings/constants";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
 import { monthKeyToUtcStart, shiftMonthKey } from "@/lib/month-period";
@@ -218,7 +219,7 @@ export function buildPersonalTips(
     const savingsSentence =
       facts.savingsTotal > 0
         ? `Ve spoření teď máš ${formatCurrency(facts.savingsTotal)}.`
-        : "Zatím nemáš nic ve spoření – začni třeba cílem Finanční rezerva.";
+        : `Zatím nemáš nic ve spoření – začni třeba cílem ${RESERVE_GOAL_NAME}.`;
 
     tips.push({
       id: "personal-reserve",

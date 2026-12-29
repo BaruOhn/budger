@@ -147,7 +147,7 @@ function WalletModalContent({
       {
         onSuccess: ({ id }) => {
           onClose();
-          onCreated?.(id);
+          onCreated(id);
         },
       },
     );

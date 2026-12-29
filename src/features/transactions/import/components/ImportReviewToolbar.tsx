@@ -92,15 +92,10 @@ export default function ImportReviewToolbar(props: ImportReviewToolbarProps) {
   return (
     <>
       <section
-        className="
-          @container/toolbar
-          z-30
-          flex flex-col gap-3
-          rounded-bleed
-          bg-surface
-          px-4 py-3
-          md:sticky md:-top-6 md:shadow-floating
-        "
+        className={cn(
+          "@container/toolbar z-30 flex flex-col gap-3 rounded-bleed bg-surface px-4 py-3",
+          "md:sticky md:-top-6 md:shadow-floating",
+        )}
       >
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 @2xl/toolbar:grid-cols-[minmax(0,1fr)_auto_auto]">
           <div className="flex min-w-0 items-center gap-3">
@@ -184,12 +179,10 @@ export default function ImportReviewToolbar(props: ImportReviewToolbarProps) {
 
       {selectedCount > 0 && (
         <div
-          className="
-            @container/toolbar
-            fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40
-            rounded-surface bg-surface px-4 py-3 shadow-floating
-            md:hidden
-          "
+          className={cn(
+            "@container/toolbar fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40",
+            "rounded-surface bg-surface px-4 py-3 shadow-floating md:hidden",
+          )}
         >
           <SelectionBar {...props} />
         </div>

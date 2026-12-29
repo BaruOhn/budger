@@ -53,17 +53,7 @@ export default function BudgerEmptyState({
       >
         <div
           aria-hidden="true"
-          className="
-            pointer-events-none
-            absolute
-            left-1/2 top-1/2
-            h-[88%] w-[96%]
-            -translate-x-1/2
-            -translate-y-1/2
-            rotate-[-4deg]
-            rounded-blob
-            bg-secondary-subtle
-          "
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[88%] w-[96%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-blob bg-secondary-subtle"
         />
 
         {/* Stín obrázku (filtr podle tvaru) je výjimka z tokenů stínů. */}
@@ -73,12 +63,7 @@ export default function BudgerEmptyState({
           width={600}
           height={600}
           priority
-          className="
-            relative z-10
-            h-auto w-[78%]
-            object-contain
-            drop-shadow-xl
-          "
+          className="relative z-10 h-auto w-[78%] object-contain drop-shadow-xl"
         />
       </div>
 

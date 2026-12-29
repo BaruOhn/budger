@@ -9,6 +9,7 @@ import SelectField from "@/components/ui/form/SelectField";
 import InlineAlert from "@/components/ui/InlineAlert";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { useServerAction } from "@/components/ui/use-server-action";
+import { cn } from "@/lib/utils";
 
 import {
   MAX_IMPORT_FILE_MB,
@@ -83,7 +84,7 @@ export default function ImportClientPage({ walletId }: { walletId: string }) {
         </InlineAlert>
       </div>
 
-      <div className={`space-y-8 ${PAGE_GUTTER_RIGHT}`}>
+      <div className={cn("space-y-8", PAGE_GUTTER_RIGHT)}>
         <section className="space-y-6">
           <Field label="Banka nebo formát" htmlFor="bank-select">
             <SelectField

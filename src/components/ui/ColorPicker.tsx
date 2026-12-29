@@ -41,14 +41,7 @@ export default function ColorPicker({
         {label}
       </legend>
 
-      <div
-        className="
-          grid min-w-0
-          grid-cols-[repeat(auto-fit,minmax(2.75rem,2.75rem))]
-          justify-center
-          gap-2
-        "
-      >
+      <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(2.75rem,2.75rem))] justify-center gap-2">
         {options.map((option) => {
           const isSelected = value.toLowerCase() === option.value.toLowerCase();
 

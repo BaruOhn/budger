@@ -47,6 +47,9 @@ export default function YearsTrendCard({
     [compareYear, router, walletId, yearTotals],
   );
 
+  const first = yearTotals.at(0);
+  const last = yearTotals.at(-1);
+
   return (
     <Card className="flex flex-col">
       <h2 className={TEXT.label}>Napříč lety</h2>
@@ -56,8 +59,8 @@ export default function YearsTrendCard({
         selectedIndex={yearTotals.findIndex((totals) => totals.year === year)}
         onSelect={openYear}
         ariaLabel={
-          yearTotals.length > 0
-            ? `Příjmy, výdaje a bilance po letech ${yearTotals[0].year}–${yearTotals.at(-1)!.year}. Kliknutím na rok ho vybereš.`
+          first && last
+            ? `Příjmy, výdaje a bilance po letech ${first.year}–${last.year}. Kliknutím na rok ho vybereš.`
             : "Příjmy, výdaje a bilance po letech"
         }
         maxBarThickness={36}

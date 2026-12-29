@@ -31,13 +31,10 @@ export default function SuggestionButton({
         <ArrowUpRight
           size={18}
           aria-hidden="true"
-          className={`
-          text-foreground-disabled
-          transition-[transform,color]
-          group-hover:translate-x-0.5
-          group-hover:-translate-y-0.5
-          group-hover:text-primary
-        `}
+          className={cn(
+            "text-foreground-disabled transition-[transform,color]",
+            "group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary",
+          )}
         />
       </div>
     </button>

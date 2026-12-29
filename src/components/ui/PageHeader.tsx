@@ -12,29 +12,29 @@ import { PAGE_GUTTER_RIGHT } from "./page-gutter";
 interface PageHeaderProps {
   title: string;
 
-  /** Doplněk za nadpisem (název konverzace v Asistentovi). */
+  // Doplněk za nadpisem (název konverzace v Asistentovi).
   titleAddon?: ReactNode;
 
-  /** Nadpis jako výběr měsíce („Přehled za prosinec“), má přednost před `title`. */
+  // Nadpis jako výběr měsíce („Přehled za prosinec“), má přednost před `title`.
   titleMonth?: ReactNode;
 
-  /** Akce stránky v pravé části hlavičky. */
+  // Akce stránky v pravé části hlavičky.
   rightContent?: ReactNode;
 
-  /** Záložky stránky. Leží pod rámem na plátně a posouvají se s obsahem. */
+  // Záložky stránky. Leží pod rámem na plátně a posouvají se s obsahem.
   children?: ReactNode;
   className?: string;
 
-  /** Tlačítko zpět. Má jen ikonu, `label` proto slouží čtečkám a jako popisek. */
+  // Tlačítko zpět. Má jen ikonu, `label` proto slouží čtečkám a jako popisek.
   back?: { href: string; label: string };
 
-  /**
+  /*
    * `false` pro stránku, která se celá neposouvá (Asistent); hlavička tam
    * kreslí rohy plátna sama.
    */
   coverOnScroll?: boolean;
 
-  /**
+  /*
    * `false` na stránce bez sidebaru (Profil bez peněženky): jen řádek
    * s nadpisem, bez rámu a tlačítka menu.
    */

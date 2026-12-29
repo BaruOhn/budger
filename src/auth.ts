@@ -46,8 +46,8 @@ export const { handlers, auth } = NextAuth({
       // Všechny důvody neúspěchu vrací stejné `null`, aby nešlo zjistit,
       // které e-maily jsou registrované.
       async authorize(credentials, request) {
-        const email = credentials?.email;
-        const password = credentials?.password;
+        const email = credentials.email;
+        const password = credentials.password;
 
         if (typeof email !== "string" || typeof password !== "string") {
           return null;

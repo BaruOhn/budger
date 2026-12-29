@@ -5,9 +5,8 @@ import { useState } from "react";
 import GuideButton from "@/features/tips/components/GuideButton";
 import { SAVINGS_GUIDE } from "@/features/tips/guides";
 
+import { RESERVE_GOAL_NAME } from "../constants";
 import SavingsGoalModal from "./SavingsGoalModal";
-
-const RESERVE_GOAL_NAME = "Finanční rezerva";
 
 /**
  * Vykreslí žárovku průvodce Jak spořit. Na konci průvodce nabídne

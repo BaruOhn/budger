@@ -270,7 +270,7 @@ function SavingsMovementForm({
             <MoneyInput value={amount} onValueChange={setAmount} required />
           </Field>
 
-          {showsBalanceWarning && availableBalance !== null && (
+          {showsBalanceWarning && (
             <InlineAlert tone="info" title="Vklad je vyšší než volné peníze">
               {availableBalance > 0
                 ? `V peněžence máš volných ${formatCurrency(availableBalance)}.`

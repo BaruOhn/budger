@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
 import MascotScene from "./MascotScene";
 
@@ -87,7 +88,10 @@ export default function HeroCopy({
                      */}
                     <span className="-mx-[0.08em] mb-[-0.14em] inline-block overflow-hidden px-[0.08em] pb-[0.14em] align-bottom">
                       <span
-                        className={`budger-unmask inline-block${accent ? " text-primary" : ""}`}
+                        className={cn(
+                          "budger-unmask inline-block",
+                          accent && "text-primary",
+                        )}
                         style={style}
                       >
                         {text}

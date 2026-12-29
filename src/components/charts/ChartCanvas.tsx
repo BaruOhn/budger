@@ -101,7 +101,7 @@ interface ChartCanvasProps<TType extends ChartType> {
   ariaLabel: string;
   className?: string;
 
-  /**
+  /*
    * Sestaví konfiguraci grafu z aktuálních barev motivu. Volající ji
    * obalí `useCallback`, protože nová funkce znamená aktualizaci grafu.
    */
@@ -200,7 +200,7 @@ export default function ChartCanvas<TType extends ChartType>({
      */
     let isMounted = true;
 
-    void document.fonts?.ready.then(() => {
+    void document.fonts.ready.then(() => {
       if (isMounted) {
         chartRef.current?.update("none");
       }
