@@ -25,11 +25,7 @@ import { setSavingsGoalPinned } from "@/features/savings/actions";
 import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 
-interface PinOption {
-  id: string;
-  name: string;
-  pinned: boolean;
-}
+import type { DashboardPinOption } from "../types";
 
 // Volba „Automaticky“ znamená, že nic připnuté není.
 const AUTOMATIC = "";
@@ -49,8 +45,8 @@ export default function DashboardPinSettings({
 
   // Rozpočty jsou měsíční, tady vybíráme pro aktuální měsíc.
   monthLabel: string;
-  budgets: PinOption[];
-  goals: PinOption[];
+  budgets: DashboardPinOption[];
+  goals: DashboardPinOption[];
 }) {
   const { run, isPending, error } = useServerAction();
   const [isSaved, setIsSaved] = useState(false);

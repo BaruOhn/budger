@@ -3,13 +3,12 @@ import type { Metadata } from "next";
 import DashboardCardsSettings from "@/features/dashboard/components/DashboardCardsSettings";
 import DashboardPinSettings from "@/features/dashboard/components/DashboardPinSettings";
 import { isDashboardCardId } from "@/features/dashboard/dashboard-cards";
+import { getDashboardPinOptions } from "@/features/dashboard/queries";
 import WalletGeneralSettings from "@/features/wallets/components/WalletGeneralSettings";
 import WalletSettingsHeader from "@/features/wallets/components/WalletSettingsHeader";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { sortByCzechName } from "@/lib/czech-sort";
 import { toNumber } from "@/lib/decimal";
 import { resolveHistoryPeriod } from "@/lib/month-period";
-import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Nastavení peněženky" };
 
@@ -29,22 +28,10 @@ export default async function WalletGeneralSettingsPage({
 
   const currentMonth = resolveHistoryPeriod(undefined);
 
-  const [budgets, goals] = await Promise.all([
-    prisma.budget.findMany({
-      where: {
-        walletId,
-        startDate: currentMonth.start,
-        endDate: currentMonth.endExclusive,
-      },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, pinned: true },
-    }),
-
-    prisma.savingsGoal.findMany({
-      where: { walletId, deletedAt: null },
-      select: { id: true, name: true, pinned: true },
-    }),
-  ]);
+  const { budgets, goals } = await getDashboardPinOptions(
+    walletId,
+    currentMonth,
+  );
 
   /*
    * Neznámé ID v databázi (např. po odebrání karty) by server při uložení
@@ -72,7 +59,7 @@ export default async function WalletGeneralSettingsPage({
           walletId={walletId}
           monthLabel={currentMonth.label}
           budgets={budgets}
-          goals={sortByCzechName(goals, (goal) => goal.name)}
+          goals={goals}
         />
 
         <DashboardCardsSettings

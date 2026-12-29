@@ -9,6 +9,7 @@ import { sumWalletBalance } from "@/features/wallets/balance";
 import { roundMoneyAmount } from "@/lib/amount";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
+import { sortByCzechName } from "@/lib/czech-sort";
 import { formatDateOnlyShort } from "@/lib/date-label";
 import {
   dateOnlyToUtcDate,
@@ -30,7 +31,11 @@ import {
   type ExpenseCategoryShare,
 } from "./expense-categories";
 import { areFirstStepsDone, type FirstStepsState } from "./first-steps";
-import type { DashboardBudget, DashboardData } from "./types";
+import type {
+  DashboardBudget,
+  DashboardData,
+  DashboardPinOptions,
+} from "./types";
 import { buildUpcomingPayments, type UpcomingPlan } from "./upcoming-payments";
 
 // Karta rozpočtu ukáže jen kategorie s nejvyšší útratou, celý rozpočet je v detailu.
@@ -382,4 +387,34 @@ async function getExpenseCategoryShares(
     Array.from(totals, ([categoryId, amount]) => ({ categoryId, amount })),
     categories,
   );
+}
+
+/**
+ * Vrátí rozpočty měsíce a cíle spoření, které jde v Nastavení připnout
+ * na Přehled.
+ */
+export async function getDashboardPinOptions(
+  walletId: string,
+  period: Pick<HistoryPeriod, "start" | "endExclusive">,
+): Promise<DashboardPinOptions> {
+  await requireWalletAccess(walletId);
+
+  const [budgets, goals] = await Promise.all([
+    prisma.budget.findMany({
+      where: {
+        walletId,
+        startDate: period.start,
+        endDate: period.endExclusive,
+      },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, pinned: true },
+    }),
+
+    prisma.savingsGoal.findMany({
+      where: { walletId, deletedAt: null },
+      select: { id: true, name: true, pinned: true },
+    }),
+  ]);
+
+  return { budgets, goals: sortByCzechName(goals, (goal) => goal.name) };
 }

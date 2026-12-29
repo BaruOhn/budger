@@ -2,16 +2,12 @@ import type { Prisma } from "@prisma/client";
 
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { toNumber } from "@/lib/decimal";
-import {
-  EARLIEST_HISTORY_YEAR,
-  getCurrentMonthKey,
-  type MonthKey,
-} from "@/lib/month-period";
-import type { MonthTotals } from "@/lib/month-totals";
+import { EARLIEST_HISTORY_YEAR, getCurrentMonthKey } from "@/lib/month-period";
 import { getMonthTotals } from "@/lib/month-totals-query";
 import { prisma } from "@/lib/prisma";
 import { sumByCategory } from "@/lib/transaction-totals-query";
 
+import type { HistoryPageData } from "./types";
 import {
   yearMonthKeys,
   buildYearTotals,
@@ -20,28 +16,8 @@ import {
   resolveYearSelection,
   summarizeYear,
   type CategoryComparison,
-  type YearSummary,
   type YearTotals,
 } from "./year-summary";
-
-export interface HistoryPageData {
-  // Roky s daty peněženky a vždy aktuální rok, od nejnovějšího.
-  years: number[];
-  year: number;
-  compareYear: number | null;
-
-  // Budoucí měsíce aktuálního roku graf vynechá.
-  currentMonth: MonthKey;
-
-  // Kolik měsíců od ledna sčítáme, u obou let stejně.
-  comparedMonthCount: number;
-  months: MonthTotals[];
-  summary: YearSummary;
-  compareMonths: MonthTotals[] | null;
-  compareSummary: YearSummary | null;
-  yearTotals: YearTotals[];
-  categories: CategoryComparison[];
-}
 
 /**
  * Vrátí data stránky Historie: součty vybraného a porovnávaného roku po

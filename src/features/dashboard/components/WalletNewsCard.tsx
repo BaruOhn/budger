@@ -19,11 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { markWalletNewsSeen } from "../actions";
-import type {
-  WalletNews,
-  WalletNewsChange,
-  WalletNewsMember,
-} from "../wallet-news-queries";
+import type { WalletNews, WalletNewsChange, WalletNewsMember } from "../types";
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
 const BUDGET_COLOR = getDefaultColor("violet");

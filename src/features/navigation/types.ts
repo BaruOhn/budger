@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
+import type { AvatarColors } from "@/lib/avatar-colors";
+
 export interface NavItem {
   name: string;
   icon: LucideIcon;
@@ -13,4 +15,10 @@ export interface NavItem {
    * položka aktivní, např. Přehled na Historii.
    */
   activeAlsoOn?: string[];
+}
+
+export interface UserMenuUser {
+  name: string | null;
+  email: string | null;
+  avatarColors: AvatarColors | null;
 }

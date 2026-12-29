@@ -22,7 +22,7 @@ import type { MonthTotals } from "@/lib/month-totals";
 import { cn } from "@/lib/utils";
 import type { ChartThemeColors } from "@/styles/chart-theme";
 
-import type { HistoryPageData } from "../queries";
+import type { HistoryPageData } from "../types";
 
 registerTrendChart();
 

@@ -15,9 +15,10 @@ import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
 import { SETTINGS_NAV_ITEM } from "../constants";
+import type { UserMenuUser } from "../types";
 import { useShowAbout, useThemeCycle } from "../use-account-actions";
 import { useWalletNav } from "../use-wallet-nav";
-import { getUserDisplayName, type UserMenuUser } from "./UserMenu";
+import { getUserDisplayName } from "./UserMenu";
 import WalletSwitcher from "./WalletSwitcher";
 
 /**

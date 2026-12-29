@@ -15,11 +15,11 @@ import { cn } from "@/lib/utils";
 
 import { PRIMARY_NAV, SETTINGS_NAV_ITEM } from "../constants";
 import { saveSidebarCollapsed } from "../sidebar-state";
-import type { NavItem } from "../types";
+import type { NavItem, UserMenuUser } from "../types";
 import { useIsDesktop } from "../use-is-desktop";
 import { useWalletNav } from "../use-wallet-nav";
 import MobileMenuPanel from "./MobileMenuPanel";
-import { UserMenu, type UserMenuUser } from "./UserMenu";
+import { UserMenu } from "./UserMenu";
 import WalletSwitcher from "./WalletSwitcher";
 
 type SidebarProps = {

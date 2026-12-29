@@ -2,11 +2,13 @@ import type { CategoryIconId } from "@/features/categories/category-icon-preset"
 import type { DailyTips } from "@/features/tips/daily-tip";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { MonthTotals } from "@/lib/month-totals";
+import type { RecordAuthor } from "@/lib/record-author";
 
 import type { DashboardCardId } from "./dashboard-cards";
 import type { ExpenseCategoryShare } from "./expense-categories";
 import type { FirstStepsState } from "./first-steps";
 import type { UpcomingPayments } from "./upcoming-payments";
+import type { NewsChange } from "./wallet-news";
 
 // Příjmy a výdaje vybraného měsíce jsou kladné částky.
 export interface DashboardSummary {
@@ -78,4 +80,39 @@ export interface DashboardData {
 
   // `null` i tehdy, když jsou všechny kroky hotové a karta se nemá ukázat.
   firstSteps: FirstStepsState | null;
+}
+
+export interface DashboardPinOption {
+  id: string;
+  name: string;
+  pinned: boolean;
+}
+
+export interface DashboardPinOptions {
+  budgets: DashboardPinOption[];
+  goals: DashboardPinOption[];
+}
+
+export interface WalletNews {
+  /*
+   * „Zavřít“ posune `seenUntil` na čas načtení, ne na okamžik kliknutí.
+   * Co ostatní přidali mezitím, tak karta ukáže příště.
+   */
+  loadedAt: string;
+  members: WalletNewsMember[];
+}
+
+// Čas změny do prohlížeče neposíláme, pořadí už je dané.
+export type WalletNewsChange = Omit<NewsChange, "at">;
+
+export interface WalletNewsMember {
+  userId: string;
+  author: RecordAuthor;
+
+  // Např. „Přidáno: 3 transakce. Upraveno: 1 rozpočet.“
+  text: string;
+
+  // Nejnovější změny s odkazy a kolik dalších se nevešlo.
+  changes: WalletNewsChange[];
+  moreCount: number;
 }

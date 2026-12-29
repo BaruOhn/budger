@@ -12,7 +12,7 @@ import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
 import { formatMonthName } from "@/lib/month-format";
 import { cn } from "@/lib/utils";
 
-import type { HistoryPageData } from "../queries";
+import type { HistoryPageData } from "../types";
 import { percentChange, type YearSummary } from "../year-summary";
 import CategoryComparisonCard from "./CategoryComparisonCard";
 import CompareYearPicker from "./CompareYearPicker";

@@ -1,4 +1,4 @@
-import type { UserMenuUser } from "@/features/navigation/components/UserMenu";
+import type { UserMenuUser } from "@/features/navigation/types";
 import { requireUserId } from "@/lib/auth-utils";
 import { toAvatarColors } from "@/lib/avatar-colors";
 import { prisma } from "@/lib/prisma";

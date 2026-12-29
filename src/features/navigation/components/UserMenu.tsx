@@ -9,16 +9,10 @@ import { FOCUS_RING } from "@/components/ui/focus-ring";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { TEXT } from "@/components/ui/typography";
 import { useDismiss } from "@/components/ui/use-dismiss";
-import type { AvatarColors } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
 
+import type { UserMenuUser } from "../types";
 import { useShowAbout, useThemeCycle } from "../use-account-actions";
-
-export interface UserMenuUser {
-  name: string | null;
-  email: string | null;
-  avatarColors: AvatarColors | null;
-}
 
 interface UserMenuProps {
   user: UserMenuUser;

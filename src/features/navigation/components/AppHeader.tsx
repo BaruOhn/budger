@@ -4,7 +4,8 @@ import Brand from "@/components/ui/Brand";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 
-import { UserMenu, type UserMenuUser } from "./UserMenu";
+import type { UserMenuUser } from "../types";
+import { UserMenu } from "./UserMenu";
 
 /**
  * Vykreslí horní lištu stránek mimo peněženku (úvod bez peněženky,

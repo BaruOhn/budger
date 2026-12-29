@@ -5,9 +5,9 @@ import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import type { WalletData } from "@/features/wallets/types";
 import { cn } from "@/lib/utils";
 
+import type { UserMenuUser } from "../types";
 import MobileBottomNav from "./MobileBottomNav";
 import Sidebar from "./Sidebar";
-import type { UserMenuUser } from "./UserMenu";
 
 /**
  * Vykreslí rozvržení aplikace: postranní panel s navigací peněženky

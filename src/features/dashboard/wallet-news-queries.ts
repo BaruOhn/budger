@@ -18,7 +18,6 @@ import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
-  type RecordAuthor,
 } from "@/lib/record-author";
 import {
   isSavingsMovementType,
@@ -26,36 +25,13 @@ import {
   signedForWallet,
 } from "@/lib/transaction-type";
 
+import type { WalletNews, WalletNewsChange } from "./types";
 import {
   describeMemberNews,
   summarizeWalletNews,
   type NewsChange,
   type NewsRecord,
 } from "./wallet-news";
-
-export interface WalletNews {
-  /*
-   * „Zavřít“ posune `seenUntil` na čas načtení, ne na okamžik kliknutí.
-   * Co ostatní přidali mezitím, tak karta ukáže příště.
-   */
-  loadedAt: string;
-  members: WalletNewsMember[];
-}
-
-// Čas změny do prohlížeče neposíláme, pořadí už je dané.
-export type WalletNewsChange = Omit<NewsChange, "at">;
-
-export interface WalletNewsMember {
-  userId: string;
-  author: RecordAuthor;
-
-  // Např. „Přidáno: 3 transakce. Upraveno: 1 rozpočet.“
-  text: string;
-
-  // Nejnovější změny s odkazy a kolik dalších se nevešlo.
-  changes: WalletNewsChange[];
-  moreCount: number;
-}
 
 // Po delší nepřítomnosti by karta bez limitu byla obří.
 const MAX_CHANGES_PER_MEMBER = 10;
