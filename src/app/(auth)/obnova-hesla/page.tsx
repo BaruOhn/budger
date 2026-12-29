@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import Card from "@/components/ui/Card";
 import InlineAlert from "@/components/ui/InlineAlert";
-import StandalonePage from "@/components/ui/StandalonePage";
-import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
+import { TEXT_LINK_CLASS } from "@/components/ui/typography";
+import AuthCard from "@/features/auth/components/AuthCard";
 import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
 import { findValidPasswordResetToken } from "@/features/auth/password-reset";
-import { cn } from "@/lib/utils";
+import type { SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Nové heslo" };
 
@@ -19,34 +18,41 @@ export const metadata: Metadata = { title: "Nové heslo" };
 export default async function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; key?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
   const { id, key } = await searchParams;
 
   const token = await findValidPasswordResetToken(id, key);
 
-  if (!token || !id || !key) {
+  // Klíč platného odkazu je vždy text, podmínka je pro TypeScript.
+  if (!token || typeof key !== "string") {
     return (
-      <StandalonePage>
-        <Card
-          as="div"
-          padding="spacious"
-          className="w-full max-w-md text-center"
-        >
-          <InlineAlert tone="danger" className="text-left">
-            Odkaz pro obnovu hesla je neplatný nebo vypršel.
-          </InlineAlert>
-
-          <Link
-            href="/zapomenute-heslo"
-            className={cn(TEXT.strong, TEXT_LINK_CLASS, "mt-6 inline-block")}
-          >
+      <AuthCard
+        title="Odkaz nefunguje"
+        footer={
+          <Link href="/zapomenute-heslo" className={TEXT_LINK_CLASS}>
             Požádat o nový odkaz
           </Link>
-        </Card>
-      </StandalonePage>
+        }
+      >
+        <InlineAlert tone="danger">
+          Odkaz pro obnovu hesla je neplatný nebo vypršel.
+        </InlineAlert>
+      </AuthCard>
     );
   }
 
-  return <ResetPasswordForm id={id} linkKey={key} />;
+  return (
+    <AuthCard
+      title="Nové heslo"
+      description="Zadej své nové silné heslo."
+      footer={
+        <Link href="/prihlaseni" className={TEXT_LINK_CLASS}>
+          Zpět na přihlášení
+        </Link>
+      }
+    >
+      <ResetPasswordForm id={token.id} linkKey={key} />
+    </AuthCard>
+  );
 }

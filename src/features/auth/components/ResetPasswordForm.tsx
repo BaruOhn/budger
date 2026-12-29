@@ -1,24 +1,24 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
-import Link from "next/link";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
 import InlineAlert from "@/components/ui/InlineAlert";
-import StandalonePage from "@/components/ui/StandalonePage";
-import { TEXT, TEXT_LINK_CLASS } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
-import { resetPassword } from "@/features/auth/actions";
-import { PASSWORD_MIN_LENGTH } from "@/features/auth/validation";
-import { cn } from "@/lib/utils";
+
+import { resetPassword } from "../actions";
+import { PASSWORD_MIN_LENGTH } from "../validation";
 
 // Po úspěchu necháme hlášku chvíli přečíst, než přejdeme na přihlášení.
 const REDIRECT_DELAY_MS = 3000;
 
+/**
+ * Vykreslí formulář nového hesla k platnému odkazu z e-mailu a po změně
+ * hesla přejde na přihlášení.
+ */
 export default function ResetPasswordForm({
   id,
   linkKey,
@@ -29,67 +29,55 @@ export default function ResetPasswordForm({
   const { run, isPending, error } = useServerAction();
   const [success, setSuccess] = useState<string | null>(null);
   const router = useRouter();
+  const isDone = success !== null;
+
+  // Odchod ze stránky odpočet zruší, jinak by uživatele vrátil na přihlášení.
+  useEffect(() => {
+    if (!isDone) {
+      return;
+    }
+
+    const timer = setTimeout(
+      () => router.push("/prihlaseni"),
+      REDIRECT_DELAY_MS,
+    );
+
+    return () => clearTimeout(timer);
+  }, [isDone, router]);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
 
-    void run(() => resetPassword(formData), {
-      onSuccess: (message) => {
-        setSuccess(message);
-        setTimeout(() => router.push("/prihlaseni"), REDIRECT_DELAY_MS);
-      },
-    });
+    void run(() => resetPassword(formData), { onSuccess: setSuccess });
   };
 
   return (
-    <StandalonePage>
-      <Card padding="spacious" className="w-full max-w-md space-y-10">
-        <div className="text-center">
-          <h1 className={cn(TEXT.title, "text-foreground")}>Nové heslo</h1>
+    <form className="space-y-6" onSubmit={handleSubmit}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="key" value={linkKey} />
 
-          <p className={cn(TEXT.text, "mt-2 text-foreground-muted")}>
-            Zadej své nové silné heslo.
-          </p>
-        </div>
+      {error && <InlineAlert tone="danger">{error}</InlineAlert>}
+      {success && <InlineAlert tone="success">{success}</InlineAlert>}
 
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <input type="hidden" name="id" value={id} />
-          <input type="hidden" name="key" value={linkKey} />
+      <Field label="Nové heslo" htmlFor="password">
+        <TextInput
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={PASSWORD_MIN_LENGTH}
+        />
+      </Field>
 
-          {error && <InlineAlert tone="danger">{error}</InlineAlert>}
-          {success && <InlineAlert tone="success">{success}</InlineAlert>}
-
-          <Field label="Nové heslo" htmlFor="password">
-            <TextInput
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={PASSWORD_MIN_LENGTH}
-            />
-          </Field>
-
-          <Button
-            variant="primary"
-            size="xl"
-            type="submit"
-            disabled={isPending || success !== null}
-          >
-            {isPending
-              ? "Ukládám…"
-              : success !== null
-                ? "Heslo změněno"
-                : "Změnit heslo"}
-          </Button>
-        </form>
-
-        <p className={cn(TEXT.text, "text-center text-foreground-muted")}>
-          <Link href="/prihlaseni" className={TEXT_LINK_CLASS}>
-            Zpět na přihlášení
-          </Link>
-        </p>
-      </Card>
-    </StandalonePage>
+      <Button
+        variant="primary"
+        size="xl"
+        type="submit"
+        disabled={isPending || isDone}
+      >
+        {isPending ? "Ukládám…" : isDone ? "Heslo změněno" : "Změnit heslo"}
+      </Button>
+    </form>
   );
 }
