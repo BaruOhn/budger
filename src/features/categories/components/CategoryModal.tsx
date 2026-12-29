@@ -7,8 +7,8 @@ import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import NameField from "@/components/ui/form/NameField";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { TEXT } from "@/components/ui/typography";
@@ -64,13 +64,14 @@ export default function CategoryModal({
     category?.icon ?? getDefaultCategoryIconId("expense"),
   );
   const [color, setColor] = useState(category?.color || DEFAULT_COLOR);
-  const [nameError, setNameError] = useState<string | null>(null);
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<"name">(() =>
+    setError(null),
+  );
 
   const handleNameChange = (value: string) => {
     setName(value);
-    setNameError(null);
-    setError(null);
+    clearErrors(["name"]);
   };
 
   const handleColorChange = (nextColor: string) => {
@@ -80,13 +81,7 @@ export default function CategoryModal({
   };
 
   const handleSubmit = () => {
-    const nextNameError = recordNameError(name, "kategorie");
-
-    setNameError(nextNameError);
-
-    if (nextNameError) {
-      focusFieldAfterRender("cat-name");
-
+    if (showErrors({ name: recordNameError(name, "kategorie") })) {
       return;
     }
 
@@ -170,11 +165,10 @@ export default function CategoryModal({
       )}
 
       <NameField
-        id="cat-name"
         label="Název kategorie"
         value={name}
         onChange={handleNameChange}
-        error={nameError}
+        error={errors.name}
         placeholder="Např. Fitness, Mazlíčci…"
         autoFocus
       />

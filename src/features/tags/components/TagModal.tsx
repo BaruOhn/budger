@@ -7,8 +7,8 @@ import FormModal from "@/components/modals/FormModal";
 import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
-import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import NameField from "@/components/ui/form/NameField";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
   AppearanceTiles,
@@ -45,14 +45,15 @@ export default function TagModal({
   const isEditing = Boolean(tag);
   const [name, setName] = useState(() => tag?.name ?? "");
   const [color, setColor] = useState(() => tag?.color || DEFAULT_COLOR);
-  const [nameError, setNameError] = useState<string | null>(null);
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<"name">(() =>
+    setError(null),
+  );
   const subView = useSubView<"color">();
 
   const handleNameChange = (value: string) => {
     setName(value);
-    setNameError(null);
-    setError(null);
+    clearErrors(["name"]);
   };
 
   const handleColorChange = (nextColor: string) => {
@@ -62,13 +63,7 @@ export default function TagModal({
   };
 
   const handleSubmit = () => {
-    const nextNameError = recordNameError(name, "štítku");
-
-    setNameError(nextNameError);
-
-    if (nextNameError) {
-      focusFieldAfterRender("tag-name");
-
+    if (showErrors({ name: recordNameError(name, "štítku") })) {
       return;
     }
 
@@ -109,11 +104,10 @@ export default function TagModal({
       subViews={{ color: getColorSubView(color, handleColorChange) }}
     >
       <NameField
-        id="tag-name"
         label="Název štítku"
         value={name}
         onChange={handleNameChange}
-        error={nameError}
+        error={errors.name}
         placeholder="Např. Dovolená, Vedlejšák…"
         autoFocus
       />

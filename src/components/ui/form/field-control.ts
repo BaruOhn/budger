@@ -39,13 +39,15 @@ export function useFieldControlProps(own: {
 }
 
 /**
- * Zaměří pole s chybou. Počkáme na vykreslení hlášky, aby ji čtečka
- * přečetla spolu s polem.
+ * Zaměří první pole s chybou v daném prvku. Volat až po vykreslení chyb,
+ * aby čtečka přečetla hlášku spolu s polem.
  */
-export function focusFieldAfterRender(id: string): void {
-  window.requestAnimationFrame(() => {
-    document.getElementById(id)?.focus();
-  });
+export function focusFirstInvalidField(
+  container: Element | null | undefined,
+): void {
+  container
+    ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')
+    ?.focus();
 }
 
 /** Vrátí id popisku pole pro prvky pojmenované přes `aria-labelledby`. */

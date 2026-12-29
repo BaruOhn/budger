@@ -12,6 +12,7 @@ import {
 import Modal from "@/components/modals/Modal";
 import type { SubView } from "@/components/modals/use-sub-view";
 import { Button } from "@/components/ui/Button";
+import { focusFirstInvalidField } from "@/components/ui/form/field-control";
 import InlineAlert from "@/components/ui/InlineAlert";
 
 // Dílčí pohled, který v okně dočasně nahradí formulář (výběr data, barvy…).
@@ -36,8 +37,9 @@ interface FormModalProps<View extends string> extends Pick<
   isPending?: boolean;
   isDirty: boolean;
 
-  error: string | null;
-  errorTitle: string;
+  // Chyba uložení nad formulářem. Chyby polí ukazují pole sama.
+  error?: string | null;
+  errorTitle?: string;
 
   // Průběžný stav nad tlačítkem, viditelný i v dlouhém formuláři.
   footerNote?: ReactNode;
@@ -48,7 +50,7 @@ interface FormModalProps<View extends string> extends Pick<
 
 /**
  * Vykreslí okno s formulářem: hlášku chyby, pole, tlačítko odeslání
- * a dílčí pohledy z `useSubView`.
+ * a dílčí pohledy z `useSubView`. Po odeslání zaměří první pole s chybou.
  *
  * `header` a `subtitle` ukáže jen u formuláře, v dílčím pohledu je skryje.
  */
@@ -69,17 +71,15 @@ export default function FormModal<View extends string>({
   ...modalProps
 }: FormModalProps<View>) {
   const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const openView =
     subView && subView.view !== "form" ? subViews?.[subView.view] : undefined;
 
   // Tlačítko je dole, u posunutého formuláře by hláška nahoře nebyla vidět.
-  const scrollToAlert = () =>
-    alertRef.current?.scrollIntoView({ block: "nearest" });
-
   useEffect(() => {
     if (error) {
-      scrollToAlert();
+      alertRef.current?.scrollIntoView({ block: "nearest" });
     }
   }, [error]);
 
@@ -90,12 +90,12 @@ export default function FormModal<View extends string>({
       return;
     }
 
-    /*
-     * Stejná chyba po dalším odeslání `error` nezmění, efekt by se nespustil.
-     * Plánujeme před `onSubmit`, aby zaměření chybného pole přišlo až potom.
-     */
-    window.requestAnimationFrame(scrollToAlert);
     onSubmit();
+
+    // Datum v hlavičce je mimo formulář, proto hledáme v celém okně.
+    window.requestAnimationFrame(() =>
+      focusFirstInvalidField(formRef.current?.closest('[role="dialog"]')),
+    );
   };
 
   /*
@@ -146,7 +146,7 @@ export default function FormModal<View extends string>({
       {openView ? (
         openView.content
       ) : (
-        <form id={formId} noValidate onSubmit={handleSubmit}>
+        <form ref={formRef} id={formId} noValidate onSubmit={handleSubmit}>
           {/* `fieldset` zamyká všechna pole najednou, skupinu čtečce nehlásí. */}
           <fieldset
             role="presentation"

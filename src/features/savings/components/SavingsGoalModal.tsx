@@ -9,10 +9,10 @@ import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import Calendar from "@/components/ui/Calendar";
 import Field from "@/components/ui/Field";
-import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import { useServerAction } from "@/components/ui/use-server-action";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import {
@@ -23,6 +23,7 @@ import {
 } from "@/features/categories/components/AppearancePicker";
 import {
   formatAmountInput,
+  INVALID_AMOUNT_MESSAGE,
   parseAmountInput,
   positiveAmountError,
 } from "@/lib/amount";
@@ -66,7 +67,6 @@ export default function SavingsGoalModal({
   const [name, setName] = useState(
     () => goalToEdit?.name ?? initialValues?.name ?? "",
   );
-  const [nameError, setNameError] = useState<string | null>(null);
   const [icon, setIcon] = useState<CategoryIconId>(
     () => goalToEdit?.icon ?? "savings",
   );
@@ -87,41 +87,31 @@ export default function SavingsGoalModal({
     todayDateOnly(),
   );
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<
+    "name" | "target" | "initialDeposit" | "depositDate"
+  >(() => setError(null));
   const dateBounds = useMemo(() => getTransactionDateBounds(), []);
 
   const handleSubmit = () => {
-    setError(null);
-    const nextNameError = recordNameError(name, "cíle");
     const numericTarget = parseAmountInput(targetAmount);
-    const targetError = positiveAmountError(numericTarget);
     // Prázdné pole znamená cíl bez počátečního vkladu.
     const numericInitialDeposit = initialDeposit.trim()
       ? parseAmountInput(initialDeposit)
       : 0;
 
-    setNameError(nextNameError);
+    const hasErrors = showErrors({
+      name: recordNameError(name, "cíle"),
+      target: positiveAmountError(numericTarget),
+      initialDeposit:
+        numericInitialDeposit === null ? INVALID_AMOUNT_MESSAGE : null,
+      depositDate:
+        numericInitialDeposit && !isDateOnlyString(initialDepositDate)
+          ? "Vyber platné datum počátečního vkladu."
+          : null,
+    });
 
-    if (nextNameError) {
-      focusFieldAfterRender("goal-name");
-
-      return;
-    }
-
-    if (targetError || numericTarget === null) {
-      setError(targetError);
-
-      return;
-    }
-
-    if (numericInitialDeposit === null) {
-      setError("Zadej platnou částku počátečního vkladu.");
-
-      return;
-    }
-
-    if (numericInitialDeposit > 0 && !isDateOnlyString(initialDepositDate)) {
-      setError("Vyber platné datum počátečního vkladu.");
-
+    // Neplatné částky mají vždy chybu, podmínka je i pro TypeScript.
+    if (hasErrors || numericTarget === null || numericInitialDeposit === null) {
       return;
     }
 
@@ -193,6 +183,7 @@ export default function SavingsGoalModal({
               max={dateBounds.max}
               onSelect={(value) => {
                 setInitialDepositDate(value);
+                clearErrors(["depositDate"]);
                 subView.back();
               }}
             />
@@ -201,21 +192,28 @@ export default function SavingsGoalModal({
       }}
     >
       <NameField
-        id="goal-name"
         label="Název cíle"
         value={name}
         onChange={(value) => {
           setName(value);
-          setNameError(null);
+          clearErrors(["name"]);
         }}
-        error={nameError}
+        error={errors.name}
         placeholder="Např. Dovolená, auto…"
       />
 
-      <Field label="Cílová částka" htmlFor="target-amount">
+      <Field
+        label="Cílová částka"
+        htmlFor="target-amount"
+        required
+        error={errors.target}
+      >
         <MoneyInput
           value={targetAmount}
-          onValueChange={setTargetAmount}
+          onValueChange={(value) => {
+            setTargetAmount(value);
+            clearErrors(["target"]);
+          }}
           required
         />
       </Field>
@@ -229,10 +227,17 @@ export default function SavingsGoalModal({
 
       {!goalToEdit && (
         <>
-          <Field label="Počáteční vklad (volitelné)" htmlFor="initial-deposit">
+          <Field
+            label="Počáteční vklad (volitelné)"
+            htmlFor="initial-deposit"
+            error={errors.initialDeposit}
+          >
             <MoneyInput
               value={initialDeposit}
-              onValueChange={setInitialDeposit}
+              onValueChange={(value) => {
+                setInitialDeposit(value);
+                clearErrors(["initialDeposit"]);
+              }}
             />
           </Field>
 
@@ -240,6 +245,7 @@ export default function SavingsGoalModal({
             <Field
               label="Datum počátečního vkladu"
               htmlFor="initial-deposit-date"
+              error={errors.depositDate}
             >
               <PickerTile
                 onOpen={() => subView.open("depositDate")}

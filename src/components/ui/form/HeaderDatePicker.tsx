@@ -14,20 +14,17 @@ import { TEXT } from "@/components/ui/typography";
  * dílčí pohled s kalendářem.
  */
 export default function HeaderDatePicker({
-  id,
   value,
   onOpen,
   label = "Datum",
   disabled = false,
   error,
 }: {
-  // Na tlačítko přesuneme fokus při chybě formuláře.
-  id?: string;
   value: string;
   onOpen: () => void;
   label?: string;
   disabled?: boolean;
-  error?: string;
+  error?: string | null;
 }) {
   const errorId = useId();
   const text = formatDateOnlyLabel(value, todayDateOnly());
@@ -35,12 +32,12 @@ export default function HeaderDatePicker({
   return (
     <div className="flex flex-col items-center">
       <button
-        id={id}
         type="button"
         onClick={onOpen}
         disabled={disabled}
         aria-label={`${label}: ${text}. Změnit`}
         aria-describedby={error ? errorId : undefined}
+        data-invalid={error ? "true" : undefined}
         className={cn(
           "inline-flex items-center gap-2 rounded-full px-3 py-1.5",
           TEXT.strong,

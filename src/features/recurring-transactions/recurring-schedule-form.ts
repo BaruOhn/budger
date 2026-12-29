@@ -1,3 +1,4 @@
+import type { FieldErrors } from "@/components/ui/form/form-errors";
 import { isDateOnlyString, type DateOnlyString } from "@/lib/date-only";
 
 import type {
@@ -35,10 +36,7 @@ export interface RecurringScheduleValues {
   endsAt: string;
 }
 
-export interface RecurringScheduleErrors {
-  nextDate?: string;
-  endsAt?: string;
-}
+export type RecurringScheduleErrors = FieldErrors<"nextDate" | "endsAt">;
 
 export type SavedRecurringSchedule = Pick<
   RecurringPlan,
@@ -48,24 +46,6 @@ export type SavedRecurringSchedule = Pick<
 export type RecurringScheduleValidation =
   | { ok: true; nextDate: DateOnlyString; endsAt: DateOnlyString | null }
   | { ok: false; errors: RecurringScheduleErrors };
-
-/**
- * Vrátí chyby formuláře bez chyb vyjmenovaných polí. Když není co mazat,
- * vrátí stejný objekt, aby React okno zbytečně nevykresloval.
- */
-export function clearFormErrors<TErrors extends object>(
-  errors: TErrors,
-  fields: readonly (keyof TErrors)[],
-): TErrors {
-  if (fields.every((field) => !errors[field])) {
-    return errors;
-  }
-
-  return {
-    ...errors,
-    ...Object.fromEntries(fields.map((field) => [field, undefined])),
-  };
-}
 
 /**
  * Zjistí, jestli uživatel u uloženého plánu změnil opakování nebo další

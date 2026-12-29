@@ -12,14 +12,16 @@ import Field from "@/components/ui/Field";
 import {
   FIELD_HINT_CLASS,
   FIELD_VALUE_CLASS,
-  focusFieldAfterRender,
 } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
+import type { FieldErrors } from "@/components/ui/form/form-errors";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import IconTile from "@/components/ui/IconTile";
 import InlineAlert from "@/components/ui/InlineAlert";
 import Strong from "@/components/ui/Strong";
 import Switch from "@/components/ui/Switch";
+import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import {
   AppearanceTiles,
@@ -31,6 +33,7 @@ import {
   formatAmountInput,
   INVALID_AMOUNT_MESSAGE,
   parseAmountInput,
+  positiveAmountError,
   roundMoneyAmount,
 } from "@/lib/amount";
 import { DEFAULT_COLOR } from "@/lib/default-colors";
@@ -41,6 +44,12 @@ import { cn } from "@/lib/utils";
 
 import { createBudget, updateBudget } from "../actions";
 import type { BudgetEditData } from "../types";
+
+type LimitField = `limit-${string}`;
+
+function limitField(categoryId: string): LimitField {
+  return `limit-${categoryId}`;
+}
 
 /**
  * Vykreslí okno nového nebo upravovaného rozpočtu. Průběžný stav
@@ -68,7 +77,6 @@ export default function BudgetModal({
 }) {
   const subView = useSubView<"color">();
   const [name, setName] = useState(() => budgetToEdit?.name ?? "");
-  const [nameError, setNameError] = useState<string | null>(null);
   const [color, setColor] = useState(
     () => budgetToEdit?.color ?? DEFAULT_COLOR,
   );
@@ -88,6 +96,9 @@ export default function BudgetModal({
     ),
   );
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<
+    "name" | "total" | LimitField
+  >(() => setError(null));
 
   // Archivovanou kategorii ukážeme jen u rozpočtu, který ji už má.
   const visibleCategories = useMemo(() => {
@@ -120,31 +131,9 @@ export default function BudgetModal({
   }, [totalAmount, categoryAmounts, useCategories]);
 
   const handleSubmit = () => {
-    setError(null);
-
-    const nextNameError = recordNameError(name, "rozpočtu");
-
-    setNameError(nextNameError);
-
-    if (nextNameError) {
-      focusFieldAfterRender("budget-name");
-
-      return;
-    }
-
-    if (stats.total <= 0) {
-      setError("Zadej platnou celkovou částku rozpočtu.");
-
-      return;
-    }
-
-    if (stats.overAllocated > 0) {
-      setError("Součet limitů kategorií nesmí překročit celkový rozpočet.");
-
-      return;
-    }
-
-    const finalCategoryLimits: Record<string, number> = {};
+    const numericTotal = parseAmountInput(totalAmount);
+    const categoryLimits: Record<string, number> = {};
+    const limitErrors: FieldErrors<LimitField> = {};
 
     if (useCategories) {
       for (const [id, value] of Object.entries(categoryAmounts)) {
@@ -156,21 +145,32 @@ export default function BudgetModal({
         const amount = parseAmountInput(value);
 
         if (amount === null) {
-          setError(INVALID_AMOUNT_MESSAGE);
-
-          return;
-        }
-
-        if (amount > 0) {
-          finalCategoryLimits[id] = amount;
+          limitErrors[limitField(id)] = INVALID_AMOUNT_MESSAGE;
+        } else if (amount > 0) {
+          categoryLimits[id] = amount;
         }
       }
     }
 
+    const hasErrors = showErrors({
+      name: recordNameError(name, "rozpočtu"),
+      total:
+        positiveAmountError(numericTotal) ??
+        (stats.overAllocated > 0
+          ? "Součet limitů kategorií nesmí překročit celkový rozpočet."
+          : null),
+      ...limitErrors,
+    });
+
+    // Neplatná částka má vždy chybu, podmínka je i pro TypeScript.
+    if (hasErrors || numericTotal === null) {
+      return;
+    }
+
     const payload = {
       name: name.trim(),
-      totalAmount: stats.total,
-      categoryLimits: finalCategoryLimits,
+      totalAmount: numericTotal,
+      categoryLimits,
       color,
     };
 
@@ -247,23 +247,30 @@ export default function BudgetModal({
       }}
     >
       <NameField
-        id="budget-name"
         label="Název rozpočtu"
         value={name}
         onChange={(value) => {
           setName(value);
-          setNameError(null);
+          clearErrors(["name"]);
         }}
-        error={nameError}
+        error={errors.name}
         placeholder="Např. Rodinný rozpočet"
       />
 
       <AppearanceTiles idPrefix="budget" color={color} onOpen={subView.open} />
 
-      <Field label={`Celkový rozpočet (${monthLabel})`} htmlFor="budget-total">
+      <Field
+        label={`Celkový rozpočet (${monthLabel})`}
+        htmlFor="budget-total"
+        required
+        error={errors.total}
+      >
         <MoneyInput
           value={totalAmount}
-          onValueChange={setTotalAmount}
+          onValueChange={(value) => {
+            setTotalAmount(value);
+            clearErrors(["total"]);
+          }}
           required
         />
       </Field>
@@ -295,7 +302,10 @@ export default function BudgetModal({
         {/* Přepínač nemá vlastní text, jméno a popis bere z textů vlevo. */}
         <Switch
           checked={useCategories}
-          onChange={setUseCategories}
+          onChange={(checked) => {
+            setUseCategories(checked);
+            clearErrors(["total"]);
+          }}
           ariaLabelledBy="budget-categories-label"
           ariaDescribedBy="budget-categories-description"
         />
@@ -307,41 +317,60 @@ export default function BudgetModal({
        */}
       {useCategories && (
         <div className="flex flex-col divide-y divide-border">
-          {visibleCategories.map((category) => (
-            <div
-              key={category.id}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
-            >
-              <CategoryIcon
-                icon={category.icon}
-                color={category.color}
-                size={32}
-              />
+          {visibleCategories.map((category) => {
+            const field = limitField(category.id);
+            const limitError = errors[field];
 
-              <div className="min-w-0">
-                <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
-                  {category.name}
-                </p>
+            return (
+              <div
+                key={category.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2"
+              >
+                <CategoryIcon
+                  icon={category.icon}
+                  color={category.color}
+                  size={32}
+                />
 
-                {category.archived && (
-                  <Badge className="mt-1">Archivováno</Badge>
-                )}
+                <div className="min-w-0">
+                  <p className={cn(FIELD_VALUE_CLASS, "truncate")}>
+                    {category.name}
+                  </p>
+
+                  {category.archived && (
+                    <Badge className="mt-1">Archivováno</Badge>
+                  )}
+
+                  {limitError && (
+                    <p
+                      id={`${field}-error`}
+                      role="alert"
+                      className={cn(TEXT.caption, "text-danger")}
+                    >
+                      {limitError}
+                    </p>
+                  )}
+                </div>
+
+                <MoneyInput
+                  compact
+                  className="w-32 md:w-48"
+                  aria-label={`Limit kategorie ${category.name}`}
+                  aria-invalid={limitError ? true : undefined}
+                  aria-describedby={limitError ? `${field}-error` : undefined}
+                  value={categoryAmounts[category.id] ?? ""}
+                  onValueChange={(value) => {
+                    setCategoryAmounts((current) => ({
+                      ...current,
+                      [category.id]: value,
+                    }));
+                    // Změna limitu může opravit i součet nad celkovým rozpočtem.
+                    clearErrors([field, "total"]);
+                  }}
+                />
               </div>
-
-              <MoneyInput
-                compact
-                className="w-32 md:w-48"
-                aria-label={`Limit kategorie ${category.name}`}
-                value={categoryAmounts[category.id] ?? ""}
-                onValueChange={(value) =>
-                  setCategoryAmounts((current) => ({
-                    ...current,
-                    [category.id]: value,
-                  }))
-                }
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </FormModal>

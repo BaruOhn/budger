@@ -6,10 +6,10 @@ import FormModal from "@/components/modals/FormModal";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import Field from "@/components/ui/Field";
-import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
 import { useServerAction } from "@/components/ui/use-server-action";
@@ -31,7 +31,6 @@ import {
   updateRecurringTransaction,
 } from "../actions";
 import {
-  clearFormErrors,
   validateRecurringSchedule,
   type RecurringScheduleErrors,
   type RecurringScheduleView,
@@ -49,22 +48,8 @@ import {
 import { getRecurringScheduleSubViews } from "./recurring-schedule-sub-views";
 import RecurringScheduleFields from "./RecurringScheduleFields";
 
-interface RecurringFormErrors extends RecurringScheduleErrors {
-  name?: string;
-  amount?: string;
-  category?: string;
-}
-
-type RecurringField = keyof RecurringFormErrors;
-
-// Pořadí odpovídá polím ve formuláři, zaměříme první pole s chybou.
-const FIELD_IDS: [RecurringField, string][] = [
-  ["name", "r-label"],
-  ["amount", "r-amount"],
-  ["category", "r-category"],
-  ["nextDate", "r-date"],
-  ["endsAt", "r-ends-at"],
-];
+type RecurringField =
+  "name" | "amount" | "category" | keyof RecurringScheduleErrors;
 
 /**
  * Vykreslí okno nové nebo upravované pravidelné platby. Kategorii,
@@ -103,7 +88,9 @@ export default function RecurringModal({
     item?.tagIds ?? [],
   );
   const { run, isPending, error, setError } = useServerAction();
-  const [errors, setErrors] = useState<RecurringFormErrors>({});
+  const { errors, showErrors, clearErrors } = useFormErrors<RecurringField>(
+    () => setError(null),
+  );
 
   // Archivovaný štítek ukážeme jen u plánu, který ho už má.
   const visibleTags = tags.filter(
@@ -119,19 +106,13 @@ export default function RecurringModal({
     (category) => category.id === categoryId,
   );
 
-  const clearErrors = (fields: RecurringField[]) => {
-    setErrors((current) => clearFormErrors(current, fields));
-    setError(null);
-  };
-
   // Kategorie jednoho typu u druhého neplatí, proto vybereme první platnou.
   const changeType = (nextType: TransactionType) => {
     if (nextType === type) {
       return;
     }
 
-    setErrors({});
-    setError(null);
+    clearErrors(["category"]);
     setType(nextType);
     setCategoryId(
       categories.find((category) => category.type === nextType)?.id ?? "",
@@ -152,44 +133,17 @@ export default function RecurringModal({
       kind: "payment",
       today: schedule.today,
     });
-    const nextErrors: RecurringFormErrors = scheduleResult.ok
-      ? {}
-      : { ...scheduleResult.errors };
-
-    const nameError = recordNameError(label, "pravidelné platby");
-
-    if (nameError) {
-      nextErrors.name = nameError;
-    }
-
-    const amountError = positiveAmountError(numericAmount);
-
-    if (amountError) {
-      nextErrors.amount = amountError;
-    }
-
-    if (!categoryId) {
-      nextErrors.category = "Vyber kategorii pravidelné platby.";
-    }
+    const hasErrors = showErrors({
+      name: recordNameError(label, "pravidelné platby"),
+      amount: positiveAmountError(numericAmount),
+      category: categoryId ? null : "Vyber kategorii pravidelné platby.",
+      ...(scheduleResult.ok ? {} : scheduleResult.errors),
+    });
 
     // Neplatný harmonogram i částka mají vždy chybu, podmínka je i pro TypeScript.
-    if (
-      !scheduleResult.ok ||
-      numericAmount === null ||
-      Object.keys(nextErrors).length > 0
-    ) {
-      const firstInvalid = FIELD_IDS.find(([field]) => nextErrors[field]);
-
-      setErrors(nextErrors);
-
-      if (firstInvalid) {
-        focusFieldAfterRender(firstInvalid[1]);
-      }
-
+    if (hasErrors || !scheduleResult.ok || numericAmount === null) {
       return;
     }
-
-    setErrors({});
 
     const payload: SaveRecurringTransactionInput = {
       name: label.trim(),
@@ -283,7 +237,6 @@ export default function RecurringModal({
       }}
     >
       <NameField
-        id="r-label"
         label="Název"
         value={label}
         onChange={(value) => {
@@ -345,7 +298,6 @@ export default function RecurringModal({
         schedule={schedule}
         kind="payment"
         errors={errors}
-        idPrefix="r"
         onOpenView={subView.open}
       />
     </FormModal>

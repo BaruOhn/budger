@@ -8,6 +8,7 @@ import { useSubView } from "@/components/modals/use-sub-view";
 import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import OptionList from "@/components/ui/OptionList";
 import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -22,7 +23,6 @@ import {
 import RecurringScheduleFields from "@/features/recurring-transactions/components/RecurringScheduleFields";
 import { getRecurringScheduleSubViews } from "@/features/recurring-transactions/components/recurring-schedule-sub-views";
 import {
-  clearFormErrors,
   validateRecurringSchedule,
   type RecurringScheduleErrors,
   type RecurringScheduleView,
@@ -40,12 +40,7 @@ import {
 
 import type { SavingsGoalOption } from "../types";
 
-interface FormErrors extends RecurringScheduleErrors {
-  amount?: string;
-  goal?: string;
-}
-
-type FormField = keyof FormErrors;
+type FormField = "amount" | "goal" | keyof RecurringScheduleErrors;
 
 /**
  * Vykreslí okno nového nebo upravovaného pravidelného vkladu do cíle
@@ -71,13 +66,10 @@ export default function RecurringDepositModal({
     item ? formatAmountInput(item.amount) : "",
   );
   const { run, isPending, error, setError } = useServerAction();
-  const [errors, setErrors] = useState<FormErrors>({});
+  const { errors, showErrors, clearErrors } = useFormErrors<FormField>(() =>
+    setError(null),
+  );
   const selectedGoal = goals.find((goal) => goal.id === goalId);
-
-  const clearErrors = (fields: FormField[]) => {
-    setErrors((current) => clearFormErrors(current, fields));
-    setError(null);
-  };
 
   const handleSubmit = () => {
     const numericAmount = parseAmountInput(amount);
@@ -85,32 +77,16 @@ export default function RecurringDepositModal({
       kind: "deposit",
       today: schedule.today,
     });
-    const nextErrors: FormErrors = scheduleResult.ok
-      ? {}
-      : { ...scheduleResult.errors };
-
-    const amountError = positiveAmountError(numericAmount);
-
-    if (amountError) {
-      nextErrors.amount = amountError;
-    }
-
-    if (!goalId) {
-      nextErrors.goal = "Vyber cíl, do kterého se bude vkládat.";
-    }
+    const hasErrors = showErrors({
+      amount: positiveAmountError(numericAmount),
+      goal: goalId ? null : "Vyber cíl, do kterého se bude vkládat.",
+      ...(scheduleResult.ok ? {} : scheduleResult.errors),
+    });
 
     // Neplatný harmonogram i částka mají vždy chybu, podmínka je i pro TypeScript.
-    if (
-      !scheduleResult.ok ||
-      numericAmount === null ||
-      Object.keys(nextErrors).length > 0
-    ) {
-      setErrors(nextErrors);
-
+    if (hasErrors || !scheduleResult.ok || numericAmount === null) {
       return;
     }
-
-    setErrors({});
 
     const payload: SaveRecurringDepositInput = {
       goalId,
@@ -207,7 +183,6 @@ export default function RecurringDepositModal({
         schedule={schedule}
         kind="deposit"
         errors={errors}
-        idPrefix="rd"
         onOpenView={subView.open}
       />
     </FormModal>

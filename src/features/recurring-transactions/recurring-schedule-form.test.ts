@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  clearFormErrors,
   getMinimumEndDate,
   isScheduleChanged,
   validateRecurringSchedule,
@@ -119,23 +118,6 @@ test("ukončení před prvním nebo dalším výskytem je chyba", () => {
       errors: { endsAt: "Datum ukončení nesmí být před další platbou." },
     },
   );
-});
-
-test("vybraná pole přijdou o chybu, ostatní ji ponechají", () => {
-  const errors = { amount: "Chyba částky", endsAt: "Chyba data" };
-
-  assert.deepEqual(clearFormErrors(errors, ["endsAt"]), {
-    amount: "Chyba částky",
-    endsAt: undefined,
-  });
-});
-
-test("bez chyb k smazání zůstane stejný objekt", () => {
-  const errors: { amount?: string; endsAt?: string } = {
-    amount: "Chyba částky",
-  };
-
-  assert.equal(clearFormErrors(errors, ["endsAt"]), errors);
 });
 
 test("neplatná data mají vlastní hlášky", () => {

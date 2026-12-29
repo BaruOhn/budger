@@ -7,6 +7,7 @@ import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import { useServerAction } from "@/components/ui/use-server-action";
 
 import { renameAssistantConversation } from "../actions";
@@ -34,6 +35,9 @@ export default function AssistantConversationModal({
 }) {
   const [value, setValue] = useState(title);
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<"title">(() =>
+    setError(null),
+  );
 
   // Rozepsaný název okno bez dotazu nezavře.
   const isDirty = useIsDirty({ value });
@@ -41,9 +45,7 @@ export default function AssistantConversationModal({
   const handleSubmit = () => {
     const normalized = value.trim().replace(/\s+/g, " ");
 
-    if (!normalized) {
-      setError("Zadej název konverzace.");
-
+    if (showErrors({ title: normalized ? null : "Zadej název konverzace." })) {
       return;
     }
 
@@ -81,11 +83,16 @@ export default function AssistantConversationModal({
       <Field
         label="Název konverzace"
         htmlFor="conversation-title"
+        required
+        error={errors.title}
         description={`${value.length}/${MAX_CONVERSATION_TITLE_LENGTH} znaků`}
       >
         <TextInput
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => {
+            setValue(event.target.value);
+            clearErrors(["title"]);
+          }}
           maxLength={MAX_CONVERSATION_TITLE_LENGTH}
           data-autofocus
           required

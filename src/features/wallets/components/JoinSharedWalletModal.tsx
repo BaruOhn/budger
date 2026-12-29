@@ -7,6 +7,7 @@ import { Link2, QrCode } from "lucide-react";
 import FormModal from "@/components/modals/FormModal";
 import Field from "@/components/ui/Field";
 import TextInput from "@/components/ui/form/TextInput";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import IconTile from "@/components/ui/IconTile";
 import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
@@ -24,15 +25,16 @@ export default function JoinSharedWalletModal({
 }) {
   const router = useRouter();
   const [link, setLink] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const { errors, showErrors, clearErrors } = useFormErrors<"link">();
 
   const handleSubmit = () => {
     const path = parseInviteLink(link);
 
     if (!path) {
-      setError(
-        "Tohle není odkaz pozvánky. Zkopíruj celý odkaz, který ti poslal vlastník peněženky.",
-      );
+      showErrors({
+        link: "Tohle není odkaz pozvánky. Zkopíruj celý odkaz, který ti poslal vlastník peněženky.",
+      });
+
       return;
     }
 
@@ -45,8 +47,6 @@ export default function JoinSharedWalletModal({
       title="Připojit se ke sdílené peněžence"
       submitLabel="Pokračovat na pozvánku"
       size="sm"
-      error={error}
-      errorTitle="Odkaz nefunguje"
       isDirty={link.trim() !== ""}
       onSubmit={handleSubmit}
       onClose={onClose}
@@ -75,7 +75,12 @@ export default function JoinSharedWalletModal({
         </li>
       </ol>
 
-      <Field label="Odkaz pozvánky" htmlFor="invite-link">
+      <Field
+        label="Odkaz pozvánky"
+        htmlFor="invite-link"
+        required
+        error={errors.link}
+      >
         <TextInput
           type="text"
           inputMode="url"
@@ -83,7 +88,7 @@ export default function JoinSharedWalletModal({
           value={link}
           onChange={(event) => {
             setLink(event.target.value);
-            setError(null);
+            clearErrors(["link"]);
           }}
           placeholder="https://…/pozvanka/…"
         />

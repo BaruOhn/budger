@@ -11,12 +11,17 @@ import Field from "@/components/ui/Field";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
 import { useServerAction } from "@/components/ui/use-server-action";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { useWalletBalance } from "@/features/wallets/components/WalletBalanceProvider";
-import { formatAmountInput, parseAmountInput } from "@/lib/amount";
+import {
+  formatAmountInput,
+  parseAmountInput,
+  positiveAmountError,
+} from "@/lib/amount";
 import { isDateOnlyString, todayDateOnly } from "@/lib/date-only";
 import { formatCurrency } from "@/lib/formatters";
 import { getTransactionDateBounds } from "@/lib/transaction-date";
@@ -55,7 +60,6 @@ const TEXTS: Record<
     editTitle: string;
     dateLabel: string;
     submit: string;
-    invalidAmount: string;
     invalidDate: string;
     missingGoal: string;
   }
@@ -65,7 +69,6 @@ const TEXTS: Record<
     editTitle: "Upravit vklad",
     dateLabel: "Datum vkladu",
     submit: "Přidat peníze",
-    invalidAmount: "Zadej platnou částku vkladu.",
     invalidDate: "Vyber platné datum vkladu.",
     missingGoal: "Vyber cíl, na který vklad patří.",
   },
@@ -74,7 +77,6 @@ const TEXTS: Record<
     editTitle: "Upravit výběr",
     dateLabel: "Datum výběru",
     submit: "Vybrat peníze",
-    invalidAmount: "Zadej platnou částku výběru.",
     invalidDate: "Vyber platné datum výběru.",
     missingGoal: "Vyber cíl, ze kterého peníze vybíráš.",
   },
@@ -107,6 +109,9 @@ export default function SavingsMovementModal({
     () => goalId ?? (goals?.length === 1 ? goals[0].id : ""),
   );
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<
+    "date" | "goal" | "amount"
+  >(() => setError(null));
   const selectedGoal = goals?.find((goal) => goal.id === selectedGoalId);
   const dateBounds = useMemo(() => getTransactionDateBounds(), []);
 
@@ -129,24 +134,19 @@ export default function SavingsMovementModal({
     depositExceedsAvailable(parseAmountInput(amount), availableBalance);
 
   const handleSubmit = () => {
-    setError(null);
     const numericAmount = parseAmountInput(amount);
+    const hasErrors = showErrors({
+      date: isDateOnlyString(movementDate) ? null : texts.invalidDate,
+      goal: movementToEdit || selectedGoalId ? null : texts.missingGoal,
+      amount: positiveAmountError(numericAmount),
+    });
 
-    if (numericAmount === null || numericAmount <= 0) {
-      setError(texts.invalidAmount);
-
-      return;
-    }
-
-    if (!movementToEdit && !selectedGoalId) {
-      setError(texts.missingGoal);
-
-      return;
-    }
-
-    if (!isDateOnlyString(movementDate)) {
-      setError(texts.invalidDate);
-
+    // Neplatná částka i datum mají vždy chybu, podmínka je i pro TypeScript.
+    if (
+      hasErrors ||
+      numericAmount === null ||
+      !isDateOnlyString(movementDate)
+    ) {
       return;
     }
 
@@ -189,6 +189,7 @@ export default function SavingsMovementModal({
           value={movementDate}
           onOpen={() => subView.open("date")}
           disabled={isPending}
+          error={errors.date}
         />
       }
       subView={subView}
@@ -207,6 +208,7 @@ export default function SavingsMovementModal({
               value={selectedGoalId}
               onChange={(value) => {
                 setSelectedGoalId(value);
+                clearErrors(["goal"]);
                 subView.back();
               }}
             />
@@ -221,6 +223,7 @@ export default function SavingsMovementModal({
               max={dateBounds.max}
               onSelect={(value) => {
                 setMovementDate(value);
+                clearErrors(["date"]);
                 subView.back();
               }}
             />
@@ -229,7 +232,7 @@ export default function SavingsMovementModal({
       }}
     >
       {goals && (
-        <Field label="Cíl" htmlFor="movement-goal">
+        <Field label="Cíl" htmlFor="movement-goal" required error={errors.goal}>
           <PickerTile
             onOpen={() => subView.open("goal")}
             leading={
@@ -247,8 +250,21 @@ export default function SavingsMovementModal({
         </Field>
       )}
 
-      <Field label="Částka" htmlFor="movement-amount">
-        <MoneyInput value={amount} onValueChange={setAmount} required />
+      <Field
+        label="Částka"
+        htmlFor="movement-amount"
+        required
+        error={errors.amount}
+      >
+        <MoneyInput
+          data-autofocus
+          value={amount}
+          onValueChange={(value) => {
+            setAmount(value);
+            clearErrors(["amount"]);
+          }}
+          required
+        />
       </Field>
 
       {showsBalanceWarning && (

@@ -12,12 +12,12 @@ import {
   FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
   FIELD_VALUE_CLASS,
-  focusFieldAfterRender,
 } from "@/components/ui/form/field-control";
 import HeaderDatePicker from "@/components/ui/form/HeaderDatePicker";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import PickerTile from "@/components/ui/form/PickerTile";
 import TextArea from "@/components/ui/form/TextArea";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import Switch from "@/components/ui/Switch";
 import { TRANSACTION_TYPE_OPTIONS } from "@/components/ui/transaction-type-options";
@@ -48,14 +48,6 @@ import type {
   CategorizedTransactionItem,
   TransactionType,
 } from "../types";
-
-interface TransactionFormErrors {
-  amount?: string;
-  category?: string;
-  date?: string;
-}
-
-type TransactionField = keyof TransactionFormErrors;
 
 interface AddTransactionModalProps {
   onClose: () => void;
@@ -102,14 +94,9 @@ export default function AddTransactionModal({
     ...(transactionToEdit?.excludedBudgetIds ?? []),
   ]);
   const { run, isPending, error, setError } = useServerAction();
-  const [errors, setErrors] = useState<TransactionFormErrors>({});
-
-  const clearFieldError = (field: TransactionField) => {
-    setErrors((current) =>
-      current[field] ? { ...current, [field]: undefined } : current,
-    );
-    setError(null);
-  };
+  const { errors, showErrors, clearErrors } = useFormErrors<
+    "amount" | "category" | "date"
+  >(() => setError(null));
 
   /*
    * Archivovanou kategorii ukážeme, jen dokud ji upravovaná transakce má.
@@ -167,8 +154,7 @@ export default function AddTransactionModal({
       return;
     }
 
-    setErrors({});
-    setError(null);
+    clearErrors(["category"]);
     setTransactionType(type);
     // Kategorie a výjimky z rozpočtů patří k předchozímu typu.
     setCategoryId("");
@@ -176,14 +162,14 @@ export default function AddTransactionModal({
   };
 
   const pickDate = (value: string) => {
-    clearFieldError("date");
+    clearErrors(["date"]);
     setTransactionDate(value);
     keepValidExclusions({ date: value, categoryId });
     subView.back();
   };
 
   const pickCategory = (value: string) => {
-    clearFieldError("category");
+    clearErrors(["category"]);
     setCategoryId(value);
     keepValidExclusions({ date: transactionDate, categoryId: value });
     subView.back();
@@ -207,39 +193,17 @@ export default function AddTransactionModal({
 
   const handleSubmit = () => {
     const numericAmount = parseAmountInput(amount);
-    const nextErrors: TransactionFormErrors = {};
+    const hasErrors = showErrors({
+      amount: positiveAmountError(numericAmount),
+      category: categoryId ? null : "Vyber kategorii transakce.",
+      date: transactionDateError(transactionDate),
+    });
 
-    const amountError = positiveAmountError(numericAmount);
-
-    if (amountError) {
-      nextErrors.amount = amountError;
-    }
-
-    if (!categoryId) {
-      nextErrors.category = "Vyber kategorii transakce.";
-    }
-
-    if (!isDateOnlyString(transactionDate)) {
-      nextErrors.date = "Vyber platné datum.";
-    } else if (!isTransactionDateInRange(transactionDate)) {
-      nextErrors.date = TRANSACTION_DATE_RANGE_MESSAGE;
-    }
-
-    if (numericAmount === null || Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-
-      const firstInvalidField = nextErrors.amount
-        ? "amount"
-        : nextErrors.date
-          ? "transaction-date"
-          : "transaction-category";
-
-      focusFieldAfterRender(firstInvalidField);
-
+    // Neplatná částka má vždy chybu, podmínka je i pro TypeScript.
+    if (hasErrors || numericAmount === null) {
       return;
     }
 
-    setErrors({});
     const eligibleIds = new Set(eligibleBudgets.map((budget) => budget.id));
 
     const payload = {
@@ -288,7 +252,6 @@ export default function AddTransactionModal({
       // Datum těsně pod nadpisem šetří místo samostatného pole.
       subtitle={
         <HeaderDatePicker
-          id="transaction-date"
           value={transactionDate}
           onOpen={() => subView.open("date")}
           disabled={isPending}
@@ -350,7 +313,7 @@ export default function AddTransactionModal({
           value={amount}
           onValueChange={(value) => {
             setAmount(value);
-            clearFieldError("amount");
+            clearErrors(["amount"]);
           }}
           required
         />
@@ -445,4 +408,12 @@ export default function AddTransactionModal({
       </Field>
     </FormModal>
   );
+}
+
+function transactionDateError(date: string): string | null {
+  if (!isDateOnlyString(date)) {
+    return "Vyber platné datum.";
+  }
+
+  return isTransactionDateInRange(date) ? null : TRANSACTION_DATE_RANGE_MESSAGE;
 }

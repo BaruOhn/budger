@@ -9,11 +9,9 @@ import { MAX_NAME_LENGTH } from "@/lib/record-name";
  * pravidelná platba, peněženka) s počítadlem znaků. Chybu z `recordNameError`
  * ukáže pod polem místo počítadla.
  *
- * @param id podle něj formulář pole zaměří, když název chybí.
  * @param autoFocus Zaměří pole po otevření okna.
  */
 export default function NameField({
-  id,
   label,
   value,
   onChange,
@@ -21,7 +19,6 @@ export default function NameField({
   placeholder,
   autoFocus = false,
 }: {
-  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -32,7 +29,6 @@ export default function NameField({
   return (
     <Field
       label={label}
-      htmlFor={id}
       required
       error={error}
       description={`${value.length}/${MAX_NAME_LENGTH} znaků`}

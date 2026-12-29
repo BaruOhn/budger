@@ -10,10 +10,10 @@ import { modalItemActions } from "@/components/modals/modal-actions";
 import { useIsDirty } from "@/components/modals/use-is-dirty";
 import { useSubView } from "@/components/modals/use-sub-view";
 import Field from "@/components/ui/Field";
-import { focusFieldAfterRender } from "@/components/ui/form/field-control";
 import MoneyInput from "@/components/ui/form/MoneyInput";
 import NameField from "@/components/ui/form/NameField";
 import PickerTile from "@/components/ui/form/PickerTile";
+import { useFormErrors } from "@/components/ui/form/use-form-errors";
 import InlineAlert from "@/components/ui/InlineAlert";
 import OptionList from "@/components/ui/OptionList";
 import Strong from "@/components/ui/Strong";
@@ -71,7 +71,6 @@ export default function WalletModal({
   const dialog = useDialog();
   const isEditing = wallet !== undefined;
   const [name, setName] = useState(wallet?.name ?? "");
-  const [nameError, setNameError] = useState<string | null>(null);
   const [color, setColor] = useState(wallet?.color ?? DEFAULT_COLOR);
 
   // Nulu ukážeme jako prázdné pole se zástupným „0“.
@@ -87,6 +86,9 @@ export default function WalletModal({
    */
   const [setupValue, setSetupValue] = useState<SetupValue>("defaults");
   const { run, isPending, error, setError } = useServerAction();
+  const { errors, showErrors, clearErrors } = useFormErrors<
+    "name" | "openingBalance"
+  >(() => setError(null));
   const subView = useSubView<"color" | "setup">();
   const isDirty = useIsDirty({ name, color, openingBalance, setupValue });
 
@@ -96,23 +98,18 @@ export default function WalletModal({
     setupOptions[0];
 
   const handleSubmit = () => {
-    setError(null);
-    const nextNameError = recordNameError(name, "peněženky");
-
-    setNameError(nextNameError);
-
-    if (nextNameError) {
-      focusFieldAfterRender("wallet-name");
-
-      return;
-    }
-
     const parsedOpeningBalance = openingBalance.trim()
       ? parseSignedAmountInput(openingBalance)
       : 0;
 
-    if (parsedOpeningBalance === null) {
-      setError(INVALID_OPENING_BALANCE_MESSAGE);
+    const hasErrors = showErrors({
+      name: recordNameError(name, "peněženky"),
+      openingBalance:
+        parsedOpeningBalance === null ? INVALID_OPENING_BALANCE_MESSAGE : null,
+    });
+
+    // Neplatný zůstatek má vždy chybu, podmínka je i pro TypeScript.
+    if (hasErrors || parsedOpeningBalance === null) {
       return;
     }
 
@@ -209,15 +206,13 @@ export default function WalletModal({
       }}
     >
       <NameField
-        id="wallet-name"
         label="Název"
         value={name}
         onChange={(value) => {
           setName(value);
-          setNameError(null);
-          setError(null);
+          clearErrors(["name"]);
         }}
-        error={nameError}
+        error={errors.name}
         placeholder="Např. Osobní finance"
       />
 
@@ -228,13 +223,14 @@ export default function WalletModal({
           isEditing ? "Počáteční zůstatek" : "Počáteční zůstatek (volitelné)"
         }
         description={OPENING_BALANCE_DESCRIPTION}
+        error={errors.openingBalance}
       >
         <MoneyInput
           allowNegative
           value={openingBalance}
           onValueChange={(value) => {
             setOpeningBalance(value);
-            setError(null);
+            clearErrors(["openingBalance"]);
           }}
         />
       </Field>

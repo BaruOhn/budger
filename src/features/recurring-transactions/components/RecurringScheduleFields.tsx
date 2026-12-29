@@ -22,15 +22,11 @@ export default function RecurringScheduleFields({
   schedule,
   kind,
   errors,
-  idPrefix,
   onOpenView,
 }: {
   schedule: RecurringScheduleState;
   kind: RecurringPlanKind;
   errors: RecurringScheduleErrors;
-
-  // Okno podle ID zaměří první pole s chybou.
-  idPrefix: string;
   onOpenView: (view: RecurringScheduleView) => void;
 }) {
   const { saved, today, values } = schedule;
@@ -43,7 +39,7 @@ export default function RecurringScheduleFields({
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Opakování" htmlFor={`${idPrefix}-freq`}>
+        <Field label="Opakování">
           <PickerTile
             onOpen={() => onOpenView("frequency")}
             leading={<Repeat size={22} aria-hidden="true" />}
@@ -54,7 +50,6 @@ export default function RecurringScheduleFields({
 
         <Field
           label={saved ? words.next : words.first}
-          htmlFor={`${idPrefix}-date`}
           required
           error={errors.nextDate}
         >
@@ -67,11 +62,7 @@ export default function RecurringScheduleFields({
         </Field>
       </div>
 
-      <Field
-        label="Datum ukončení (volitelné)"
-        htmlFor={`${idPrefix}-ends-at`}
-        error={errors.endsAt}
-      >
+      <Field label="Datum ukončení (volitelné)" error={errors.endsAt}>
         <PickerTile
           onOpen={() => onOpenView("endsAt")}
           leading={<CalendarDays size={22} aria-hidden="true" />}
