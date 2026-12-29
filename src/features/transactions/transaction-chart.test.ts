@@ -163,6 +163,27 @@ describe("buildTransactionChart", () => {
       caption: `z ${formatSignedCurrency(-300)}`,
     });
   });
+
+  it("vybraná kategorie nebo cíl bez pohybu v měsíci má součet nula", () => {
+    const selection = { categoryIds: ["doprava"], goalIds: ["kolo"] };
+
+    assert.deepEqual(
+      buildTransactionChart(items, "expense", selection).center,
+      {
+        label: "Vybráno",
+        value: formatCurrency(0),
+        caption: `z ${formatCurrency(1500)}`,
+      },
+    );
+    assert.deepEqual(
+      buildTransactionChart(items, "savings", selection).center,
+      {
+        label: "Vybráno",
+        value: formatSignedCurrency(0),
+        caption: `z ${formatSignedCurrency(-300)}`,
+      },
+    );
+  });
 });
 
 describe("filtr členů", () => {

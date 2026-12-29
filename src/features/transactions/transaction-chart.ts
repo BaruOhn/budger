@@ -59,19 +59,17 @@ export function buildTransactionChart(
   if (chartType === "savings") {
     const goals = totalsByGoal(items);
     const net = goals.reduce((sum, goal) => sum + goal.net, 0);
-    const selected = goals.filter((goal) =>
-      filters.goalIds.includes(goal.goalId),
-    );
+    const selectedNet = goals
+      .filter((goal) => filters.goalIds.includes(goal.goalId))
+      .reduce((sum, goal) => sum + goal.net, 0);
 
     return {
       title: "Podle cílů",
       center:
-        selected.length > 0
+        filters.goalIds.length > 0
           ? {
               label: "Vybráno",
-              value: formatSignedCurrency(
-                selected.reduce((sum, goal) => sum + goal.net, 0),
-              ),
+              value: formatSignedCurrency(selectedNet),
               caption: `z ${formatSignedCurrency(net)}`,
             }
           : { label: "Odloženo", value: formatSignedCurrency(net) },
