@@ -107,7 +107,6 @@ export default function BudgetDetailHeader({
 
       {isEditOpen && (
         <BudgetModal
-          isOpen
           onClose={() => setIsEditOpen(false)}
           categories={data.categoryOptions}
           walletId={walletId}

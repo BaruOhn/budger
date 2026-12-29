@@ -38,12 +38,13 @@ export default function WalletsClientPage() {
         </Button>
       </BudgerEmptyState>
 
-      <WalletModal
-        isOpen={isWalletModalOpen}
-        onClose={() => setIsWalletModalOpen(false)}
-        onCreated={(walletId) => router.push(`/${walletId}`)}
-        sourceWallets={[]}
-      />
+      {isWalletModalOpen && (
+        <WalletModal
+          onClose={() => setIsWalletModalOpen(false)}
+          onCreated={(walletId) => router.push(`/${walletId}`)}
+          sourceWallets={[]}
+        />
+      )}
     </div>
   );
 }

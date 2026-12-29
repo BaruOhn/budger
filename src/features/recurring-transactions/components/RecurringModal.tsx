@@ -74,7 +74,6 @@ const FIELD_IDS: [RecurringField, string][] = [
  * štítky, opakování a data vybírá uživatel v dílčích pohledech okna.
  */
 export default function RecurringModal({
-  isOpen,
   onClose,
   item,
   walletId,
@@ -133,17 +132,6 @@ export default function RecurringModal({
     if (!isPending) {
       subView.open(view);
     }
-  };
-
-  const handleClose = () => {
-    if (isPending) {
-      return;
-    }
-
-    setErrors({});
-    setError(null);
-    subView.reset();
-    onClose();
   };
 
   // Kategorie jednoho typu u druhého neplatí, proto vybereme první platnou.
@@ -257,8 +245,7 @@ export default function RecurringModal({
         onDelete,
         disabled: isPending || actionPending,
       })}
-      isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       size="md"
       busy={isPending}
       title={

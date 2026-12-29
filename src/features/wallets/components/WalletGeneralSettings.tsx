@@ -119,11 +119,9 @@ export default function WalletGeneralSettings({
 
       {children}
 
-      <WalletModal
-        isOpen={canEdit && isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        wallet={wallet}
-      />
+      {canEdit && isEditOpen && (
+        <WalletModal onClose={() => setIsEditOpen(false)} wallet={wallet} />
+      )}
     </div>
   );
 }

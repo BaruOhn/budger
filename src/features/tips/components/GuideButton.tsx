@@ -180,7 +180,6 @@ function GuideModal({
 
   return (
     <Modal
-      isOpen
       onClose={onClose}
       title={guide.title}
       size="md"

@@ -7,13 +7,11 @@ import AssistantConversationList from "./AssistantConversationList";
 
 /** Vykreslí okno s historií konverzací. */
 export default function AssistantHistoryModal({
-  isOpen,
   conversations,
   activeConversationId,
   onClose,
   onSelectConversation,
 }: {
-  isOpen: boolean;
   conversations: AssistantConversationListItem[];
   activeConversationId: string | null;
   onClose: () => void;
@@ -21,7 +19,6 @@ export default function AssistantHistoryModal({
 }) {
   return (
     <Modal
-      isOpen={isOpen}
       onClose={onClose}
       title="Předchozí konverzace"
       size="lg"

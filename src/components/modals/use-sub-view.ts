@@ -47,8 +47,5 @@ export function useSubView<View extends string>() {
     );
   }, []);
 
-  // Při zavření okna fokus nepřesouváme.
-  const reset = useCallback(() => setView("form"), []);
-
-  return { view, isForm: view === "form", open, back, reset, backButtonRef };
+  return { view, isForm: view === "form", open, back, backButtonRef };
 }

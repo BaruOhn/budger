@@ -39,7 +39,6 @@ export default function AuthModal({
 
   return (
     <Modal
-      isOpen
       onClose={onClose}
       size="md"
       fitContent

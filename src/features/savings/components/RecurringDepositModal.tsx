@@ -55,7 +55,6 @@ type FormField = keyof FormErrors;
  * spoření. Vklad nemá název ani štítky, jmenuje se podle cíle.
  */
 export default function RecurringDepositModal({
-  isOpen,
   onClose,
   item,
   walletId,
@@ -88,17 +87,6 @@ export default function RecurringDepositModal({
     if (!isPending) {
       subView.open(view);
     }
-  };
-
-  const handleClose = () => {
-    if (isPending) {
-      return;
-    }
-
-    setErrors({});
-    setError(null);
-    subView.reset();
-    onClose();
   };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -168,8 +156,7 @@ export default function RecurringDepositModal({
         onDelete,
         disabled: isPending || actionPending,
       })}
-      isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       size="md"
       busy={isPending}
       title={

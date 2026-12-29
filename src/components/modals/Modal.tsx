@@ -47,7 +47,6 @@ const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
 interface ModalProps {
-  isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
 
@@ -83,8 +82,14 @@ interface ModalProps {
   closeButtonLabel?: string;
 }
 
+/**
+ * Vykreslí okno nad stránkou, na mobilu jako spodní list. Hlídá fokus,
+ * Escape a zavření s rozpracovanými změnami.
+ *
+ * Okno vykreslujeme jen otevřené, takže při každém otevření začne
+ * s aktuálními údaji.
+ */
 export default function Modal({
-  isOpen,
   onClose,
   children,
 
@@ -157,10 +162,6 @@ export default function Modal({
   const backdropCloses = !busy && isDirty === undefined;
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
     registerModal(modalId);
     const unlockBodyScroll = lockBodyScroll();
 
@@ -219,7 +220,7 @@ export default function Modal({
         previouslyFocusedElement.focus();
       }
     };
-  }, [isOpen, modalId]);
+  }, [modalId]);
 
   /*
    * Dílčí pohled kreslíme do stejné posouvané plochy místo formuláře,
@@ -228,12 +229,6 @@ export default function Modal({
   const isSubView = onBack !== undefined;
   const contentRef = useRef<HTMLDivElement>(null);
   const formScrollTopRef = useRef(0);
-
-  useLayoutEffect(() => {
-    if (isOpen) {
-      formScrollTopRef.current = 0;
-    }
-  }, [isOpen]);
 
   useLayoutEffect(() => {
     if (contentRef.current) {
@@ -267,7 +262,7 @@ export default function Modal({
 
   const dragHandleProps = busy ? {} : { onPointerDown: handleDragStart };
 
-  if (!isClient || !isOpen) {
+  if (!isClient) {
     return null;
   }
 

@@ -51,7 +51,6 @@ import type { BudgetEditData } from "../types";
  * seznamu kategorií.
  */
 export default function BudgetModal({
-  isOpen,
   onClose,
   categories,
   walletId,
@@ -60,7 +59,6 @@ export default function BudgetModal({
   budgetToEdit,
   onDelete,
 }: {
-  isOpen: boolean;
   onClose: () => void;
   categories: CategoryOption[];
   walletId: string;
@@ -205,7 +203,6 @@ export default function BudgetModal({
         onDelete: budgetToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      isOpen={isOpen}
       onClose={onClose}
       size="lg"
       busy={isPending}

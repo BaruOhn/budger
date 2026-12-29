@@ -73,7 +73,6 @@ export default function AssistantConversationModal({
     <Modal
       isDirty={isDirty}
       headerActions={modalItemActions({ onDelete, disabled: isPending })}
-      isOpen
       onClose={onClose}
       size="sm"
       fitContent

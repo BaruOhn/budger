@@ -61,7 +61,6 @@ export default function AvatarColorsModal({
 
   return (
     <Modal
-      isOpen
       onClose={onClose}
       title="Barvy avatara"
       size="md"

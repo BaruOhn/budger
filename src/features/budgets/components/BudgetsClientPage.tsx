@@ -134,7 +134,6 @@ export default function BudgetsClientPage({
       {isModalOpen && (
         <BudgetModal
           key={monthKey}
-          isOpen
           onClose={() => setIsModalOpen(false)}
           categories={data.categories}
           walletId={walletId}

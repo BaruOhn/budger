@@ -142,20 +142,22 @@ export default function SavingsClientPage({
         }
       />
 
-      <SavingsGoalModal
-        isOpen={isGoalModalOpen}
-        onClose={() => setIsGoalModalOpen(false)}
-        walletId={walletId}
-        goalToEdit={null}
-      />
+      {isGoalModalOpen && (
+        <SavingsGoalModal
+          onClose={() => setIsGoalModalOpen(false)}
+          walletId={walletId}
+          goalToEdit={null}
+        />
+      )}
 
-      <SavingsMovementModal
-        isOpen={isDepositModalOpen}
-        onClose={() => setIsDepositModalOpen(false)}
-        walletId={walletId}
-        goals={goalList}
-        movementType="deposit"
-      />
+      {isDepositModalOpen && (
+        <SavingsMovementModal
+          onClose={() => setIsDepositModalOpen(false)}
+          walletId={walletId}
+          goals={goalList}
+          movementType="deposit"
+        />
+      )}
     </>
   );
 }

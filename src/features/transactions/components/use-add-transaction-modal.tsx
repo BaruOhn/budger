@@ -45,7 +45,6 @@ export function useAddTransactionModal(
     isModalOpen && options ? (
       <AddTransactionModal
         key="new-transaction"
-        isOpen
         onClose={() => setIsModalOpen(false)}
         options={options}
         walletId={walletId}

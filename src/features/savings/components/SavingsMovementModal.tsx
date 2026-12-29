@@ -31,7 +31,6 @@ import {
 import type { SavingsGoal, SavingsMovement } from "../types";
 
 interface SavingsMovementModalProps {
-  isOpen: boolean;
   onClose: () => void;
   walletId: string;
 
@@ -82,24 +81,8 @@ const TEXTS: Record<
   },
 };
 
-/**
- * Vykreslí okno nového nebo upravovaného vkladu či výběru z cíle.
- *
- * Při každém otevření vytvoříme novou instanci formuláře, takže se stav
- * nastaví z aktuálních vlastností bez synchronizace v `useEffect`.
- */
-export default function SavingsMovementModal(props: SavingsMovementModalProps) {
-  const formKey = [
-    props.isOpen ? "open" : "closed",
-    props.movementToEdit?.id ?? `new-${props.movementType}`,
-    props.goalId,
-  ].join(":");
-
-  return <SavingsMovementForm key={formKey} {...props} />;
-}
-
-function SavingsMovementForm({
-  isOpen,
+/** Vykreslí okno nového nebo upravovaného vkladu či výběru z cíle. */
+export default function SavingsMovementModal({
   onClose,
   walletId,
   goalId,
@@ -194,7 +177,6 @@ function SavingsMovementForm({
         onDelete: movementToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      isOpen={isOpen}
       onClose={onClose}
       size="sm"
       fitContent

@@ -6,7 +6,6 @@ import type { RecurringPlan } from "../types";
 
 // Vlastnosti okna, které okno platby i vkladu dostane z `useRecurringPlans`.
 export interface RecurringPlanModalProps<TItem extends RecurringPlan> {
-  isOpen: boolean;
   onClose: () => void;
   item: TItem | null;
   walletId: string;

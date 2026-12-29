@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
  * a potvrzení (`SystemDialog`, `ConfirmationModal`).
  */
 export default function DialogModal({
-  isOpen,
   onClose,
   title,
   description,
@@ -23,7 +22,6 @@ export default function DialogModal({
   role = "dialog",
   busy = false,
 }: {
-  isOpen: boolean;
   onClose: () => void;
   title: ReactNode;
   description?: ReactNode;
@@ -44,7 +42,6 @@ export default function DialogModal({
 
   return (
     <Modal
-      isOpen={isOpen}
       onClose={onClose}
       size="sm"
       role={role}

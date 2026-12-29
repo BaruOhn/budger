@@ -152,7 +152,6 @@ export default function TagsClientPage({
         {archive.editing !== undefined && (
           <TagModal
             key={archive.editing?.id ?? "new-tag"}
-            isOpen
             tag={archive.editing}
             onClose={archive.closeEditor}
             onSaved={archive.closeEditor}

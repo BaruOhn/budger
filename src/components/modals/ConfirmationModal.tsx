@@ -16,7 +16,6 @@ import type { ActionResult } from "@/lib/action-result";
  * rozpracované akce.
  */
 export default function ConfirmationModal({
-  isOpen,
   onClose,
   onConfirm,
   title,
@@ -27,7 +26,6 @@ export default function ConfirmationModal({
   pendingLabel = "Zpracovávám…",
   cancelLabel = "Zrušit",
 }: {
-  isOpen: boolean;
   onClose: () => void;
   onConfirm: () => Promise<ActionResult<unknown>>;
   title: string;
@@ -39,16 +37,7 @@ export default function ConfirmationModal({
   pendingLabel?: string;
   cancelLabel?: string;
 }) {
-  const { run, isPending, error, setError } = useServerAction();
-
-  const handleClose = () => {
-    if (isPending) {
-      return;
-    }
-
-    setError(null);
-    onClose();
-  };
+  const { run, isPending, error } = useServerAction();
 
   const handleConfirm = () => {
     if (!isPending) {
@@ -58,8 +47,7 @@ export default function ConfirmationModal({
 
   return (
     <DialogModal
-      isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       role="alertdialog"
       title={title}
       description={description}
@@ -92,7 +80,7 @@ export default function ConfirmationModal({
             variant="secondary"
             disabled={isPending}
             data-autofocus
-            onClick={handleClose}
+            onClick={onClose}
           >
             {cancelLabel}
           </Button>

@@ -78,7 +78,6 @@ export default function WalletInviteModal({
 
   return (
     <Modal
-      isOpen
       onClose={onClose}
       title="Pozvat do peněženky"
       size="sm"

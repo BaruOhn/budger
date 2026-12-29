@@ -171,12 +171,13 @@ export default function WalletSwitcher({
         )}
       </InlinePicker>
 
-      <WalletModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreated={(walletId) => router.push(`/${walletId}`)}
-        sourceWallets={wallets}
-      />
+      {isCreateOpen && (
+        <WalletModal
+          onClose={() => setIsCreateOpen(false)}
+          onCreated={(walletId) => router.push(`/${walletId}`)}
+          sourceWallets={wallets}
+        />
+      )}
 
       {isJoinOpen && (
         <JoinSharedWalletModal onClose={() => setIsJoinOpen(false)} />

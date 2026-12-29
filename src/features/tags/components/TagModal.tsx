@@ -25,7 +25,6 @@ import { createTag, updateTag } from "../actions";
 import type { Tag } from "../types";
 
 interface TagModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSaved: () => void;
   // Bez štítku okno štítek vytváří.
@@ -40,7 +39,6 @@ interface TagModalProps {
  * Vykreslí okno nového štítku, nebo úpravy existujícího.
  */
 export default function TagModal({
-  isOpen,
   onClose,
   onSaved,
   tag,
@@ -55,17 +53,6 @@ export default function TagModal({
   const [nameError, setNameError] = useState<string | null>(null);
   const { run, isPending, error, setError } = useServerAction();
   const subView = useSubView<AppearanceView>();
-
-  const handleClose = () => {
-    if (isPending) {
-      return;
-    }
-
-    setNameError(null);
-    setError(null);
-    subView.reset();
-    onClose();
-  };
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -120,8 +107,7 @@ export default function TagModal({
         onDelete: isEditing ? onDelete : undefined,
         disabled: isPending,
       })}
-      isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       size="sm"
       busy={isPending}
       fitContent

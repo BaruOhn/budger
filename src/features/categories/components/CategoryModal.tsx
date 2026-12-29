@@ -33,7 +33,6 @@ import {
 } from "./AppearancePicker";
 
 interface CategoryModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSaved: () => void;
   // Bez kategorie okno kategorii vytváří.
@@ -48,7 +47,6 @@ interface CategoryModalProps {
  * Vykreslí okno nové kategorie, nebo úpravy existující.
  */
 export default function CategoryModal({
-  isOpen,
   onClose,
   onSaved,
   category,
@@ -71,17 +69,6 @@ export default function CategoryModal({
   const [color, setColor] = useState(category?.color || DEFAULT_COLOR);
   const [nameError, setNameError] = useState<string | null>(null);
   const { run, isPending, error, setError } = useServerAction();
-
-  const handleClose = () => {
-    if (isPending) {
-      return;
-    }
-
-    setNameError(null);
-    setError(null);
-    subView.reset();
-    onClose();
-  };
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -156,8 +143,7 @@ export default function CategoryModal({
         onDelete: isEditing ? onDelete : undefined,
         disabled: isPending,
       })}
-      isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       size="md"
       busy={isPending}
       title={

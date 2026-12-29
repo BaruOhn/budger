@@ -38,7 +38,6 @@ import { createSavingsGoal, updateSavingsGoal } from "../actions";
 import type { SavingsGoal } from "../types";
 
 interface SavingsGoalModalProps {
-  isOpen: boolean;
   onClose: () => void;
   walletId: string;
   goalToEdit?: SavingsGoal | null;
@@ -57,22 +56,8 @@ interface SavingsGoalModalProps {
 /**
  * Vykreslí okno nového nebo upravovaného cíle spoření. Nový cíl může mít
  * rovnou počáteční vklad.
- *
- * Při každém otevření vytvoříme novou instanci formuláře, takže se stav
- * nastaví z aktuálních vlastností bez synchronizace v `useEffect`.
  */
-export default function SavingsGoalModal(props: SavingsGoalModalProps) {
-  const formKey = [
-    props.isOpen ? "open" : "closed",
-    props.goalToEdit?.id ?? "new",
-    props.walletId,
-  ].join(":");
-
-  return <SavingsGoalForm key={formKey} {...props} />;
-}
-
-function SavingsGoalForm({
-  isOpen,
+export default function SavingsGoalModal({
   onClose,
   walletId,
   goalToEdit,
@@ -182,7 +167,6 @@ function SavingsGoalForm({
         onDelete: goalToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      isOpen={isOpen}
       onClose={onClose}
       busy={isPending}
       title={

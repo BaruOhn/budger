@@ -20,7 +20,6 @@ export default function SystemDialog({
 
     return (
       <DialogModal
-        isOpen
         onClose={onAlertClose}
         role="alertdialog"
         title={title}
@@ -50,7 +49,6 @@ export default function SystemDialog({
   // Fokus dáváme na Zrušit (`data-autofocus`), aby Enter omylem nic nesmazal.
   return (
     <DialogModal
-      isOpen
       onClose={() => onConfirmResolve(false)}
       role="alertdialog"
       title={title}

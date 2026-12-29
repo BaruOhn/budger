@@ -40,16 +40,17 @@ export default function SavingsGuideButton({
         }}
       />
 
-      <SavingsGoalModal
-        isOpen={isGoalModalOpen}
-        onClose={() => setIsGoalModalOpen(false)}
-        walletId={walletId}
-        initialValues={
-          hasReserveGoal
-            ? undefined
-            : { name: RESERVE_GOAL_NAME, targetAmount: null }
-        }
-      />
+      {isGoalModalOpen && (
+        <SavingsGoalModal
+          onClose={() => setIsGoalModalOpen(false)}
+          walletId={walletId}
+          initialValues={
+            hasReserveGoal
+              ? undefined
+              : { name: RESERVE_GOAL_NAME, targetAmount: null }
+          }
+        />
+      )}
     </>
   );
 }

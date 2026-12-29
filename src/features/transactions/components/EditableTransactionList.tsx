@@ -101,7 +101,6 @@ export default function EditableTransactionList({
       {transactionToEdit && (
         <AddTransactionModal
           key={transactionToEdit.id}
-          isOpen
           onClose={() => setTransactionToEdit(null)}
           options={formOptions}
           walletId={walletId}
@@ -117,7 +116,6 @@ export default function EditableTransactionList({
       {movementToEdit && (
         <SavingsMovementModal
           key={movementToEdit.id}
-          isOpen
           onClose={() => setMovementToEdit(null)}
           walletId={walletId}
           movementType={movementToEdit.type}

@@ -90,7 +90,6 @@ export function useRecurringPlans<TItem extends { id: string }>({
     openAdd,
     openEdit,
     modalProps: {
-      isOpen: true,
       item: modalItem,
       onClose: closeModal,
       onPause: () => runAction("pause"),

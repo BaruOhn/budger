@@ -36,7 +36,7 @@ import {
   OPENING_BALANCE_DESCRIPTION,
 } from "../validation";
 
-type WalletModalProps = { isOpen: boolean; onClose: () => void } & (
+type WalletModalProps = { onClose: () => void } & (
   | {
       // Bez peněženky okno peněženku vytváří.
       wallet?: undefined;
@@ -64,16 +64,7 @@ interface SetupOption {
  * Nová peněženka navíc vybírá sadu kategorií a štítků, úprava má
  * v hlavičce smazání.
  */
-export default function WalletModal(props: WalletModalProps) {
-  if (!props.isOpen) {
-    return null;
-  }
-
-  // Obsah se připojí při každém otevření, takže začne s aktuálními údaji.
-  return <WalletModalContent {...props} />;
-}
-
-function WalletModalContent({
+export default function WalletModal({
   onClose,
   wallet,
   sourceWallets,
@@ -186,7 +177,6 @@ function WalletModalContent({
   return (
     <Modal
       isDirty={isDirty}
-      isOpen
       onClose={onClose}
       headerActions={
         isEditing

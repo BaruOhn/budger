@@ -46,7 +46,6 @@ export default function JoinSharedWalletModal({
 
   return (
     <Modal
-      isOpen
       onClose={onClose}
       title="Připojit se ke sdílené peněžence"
       size="sm"

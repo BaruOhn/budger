@@ -490,13 +490,14 @@ export default function AssistantClientPage({
         />
       </div>
 
-      <AssistantHistoryModal
-        isOpen={isHistoryOpen}
-        conversations={conversations}
-        activeConversationId={activeConversationId}
-        onClose={() => setIsHistoryOpen(false)}
-        onSelectConversation={handleSelectConversation}
-      />
+      {isHistoryOpen && (
+        <AssistantHistoryModal
+          conversations={conversations}
+          activeConversationId={activeConversationId}
+          onClose={() => setIsHistoryOpen(false)}
+          onSelectConversation={handleSelectConversation}
+        />
+      )}
 
       {isEditOpen && activeConversationId && activeConversationTitle && (
         <AssistantConversationModal

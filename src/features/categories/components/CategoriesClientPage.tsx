@@ -199,7 +199,6 @@ export default function CategoriesClientPage({
         {archive.editing !== undefined && (
           <CategoryModal
             key={archive.editing?.id ?? "new-category"}
-            isOpen
             category={archive.editing}
             onClose={archive.closeEditor}
             onSaved={archive.closeEditor}

@@ -60,7 +60,6 @@ interface TransactionFormErrors {
 type TransactionField = keyof TransactionFormErrors;
 
 interface AddTransactionModalProps {
-  isOpen: boolean;
   onClose: () => void;
   options: AddTransactionFormOptions;
   walletId: string;
@@ -76,7 +75,6 @@ interface AddTransactionModalProps {
  * navíc ukáže rozpočty, do kterých se započítá, s vypínačem pro výjimku.
  */
 export default function AddTransactionModal({
-  isOpen,
   onClose,
   options,
   walletId,
@@ -278,15 +276,6 @@ export default function AddTransactionModal({
     );
   };
 
-  const handleClose = () => {
-    if (isPending) {
-      return;
-    }
-
-    subView.reset();
-    onClose();
-  };
-
   const isDirty = useIsDirty({
     transactionType,
     amount,
@@ -304,8 +293,7 @@ export default function AddTransactionModal({
         onDelete: transactionToEdit ? onDelete : undefined,
         disabled: isPending,
       })}
-      isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       size="md"
       busy={isPending}
       title={

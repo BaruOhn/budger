@@ -166,44 +166,45 @@ export default function ProfileClientPage({
         </Card>
       </section>
 
-      <ConfirmationModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => {
-          setIsDeleteModalOpen(false);
-          setDeletePassword("");
-        }}
-        onConfirm={handleDeleteAccount}
-        title="Smazat uživatelský účet?"
-        confirmVariant="danger"
-        confirmLabel="Ano, trvale smazat účet"
-        pendingLabel="Mažu účet…"
-        description={
-          <>
-            Smaže se účet i všechny tvoje peněženky, transakce, rozpočty a další
-            data.{" "}
-            {sharedWalletNames.length > 0 && (
-              <>
-                Výjimkou{" "}
-                {sharedWalletNames.length === 1
-                  ? "je sdílená peněženka"
-                  : "jsou sdílené peněženky"}{" "}
-                <Strong>{sharedWalletNames.join(", ")}</Strong>: přejde na
-                člena, který je v ní nejdéle, a ostatním členům zůstane.{" "}
-              </>
-            )}
-            <Strong>Po smazání už je nepůjde obnovit.</Strong>
-          </>
-        }
-      >
-        <Field label="Pro potvrzení zadej heslo" htmlFor="deletePassword">
-          <TextInput
-            type="password"
-            value={deletePassword}
-            onChange={(event) => setDeletePassword(event.target.value)}
-            autoComplete="current-password"
-          />
-        </Field>
-      </ConfirmationModal>
+      {isDeleteModalOpen && (
+        <ConfirmationModal
+          onClose={() => {
+            setIsDeleteModalOpen(false);
+            setDeletePassword("");
+          }}
+          onConfirm={handleDeleteAccount}
+          title="Smazat uživatelský účet?"
+          confirmVariant="danger"
+          confirmLabel="Ano, trvale smazat účet"
+          pendingLabel="Mažu účet…"
+          description={
+            <>
+              Smaže se účet i všechny tvoje peněženky, transakce, rozpočty a
+              další data.{" "}
+              {sharedWalletNames.length > 0 && (
+                <>
+                  Výjimkou{" "}
+                  {sharedWalletNames.length === 1
+                    ? "je sdílená peněženka"
+                    : "jsou sdílené peněženky"}{" "}
+                  <Strong>{sharedWalletNames.join(", ")}</Strong>: přejde na
+                  člena, který je v ní nejdéle, a ostatním členům zůstane.{" "}
+                </>
+              )}
+              <Strong>Po smazání už je nepůjde obnovit.</Strong>
+            </>
+          }
+        >
+          <Field label="Pro potvrzení zadej heslo" htmlFor="deletePassword">
+            <TextInput
+              type="password"
+              value={deletePassword}
+              onChange={(event) => setDeletePassword(event.target.value)}
+              autoComplete="current-password"
+            />
+          </Field>
+        </ConfirmationModal>
+      )}
     </div>
   );
 }

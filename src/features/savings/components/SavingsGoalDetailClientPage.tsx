@@ -244,32 +244,34 @@ export default function SavingsGoalDetailClientPage({
         }
       />
 
-      <SavingsGoalModal
-        isOpen={isGoalModalOpen}
-        onClose={() => setIsGoalModalOpen(false)}
-        walletId={walletId}
-        goalToEdit={goal}
-        onDelete={handleDeleteGoal}
-      />
+      {isGoalModalOpen && (
+        <SavingsGoalModal
+          onClose={() => setIsGoalModalOpen(false)}
+          walletId={walletId}
+          goalToEdit={goal}
+          onDelete={handleDeleteGoal}
+        />
+      )}
 
-      <SavingsMovementModal
-        isOpen={isMovementModalOpen}
-        onClose={closeMovementModal}
-        walletId={walletId}
-        goalId={goal.id}
-        movementType={newMovementType}
-        initialAmount={movementToEdit ? undefined : newMovementAmount}
-        movementToEdit={movementToEdit}
-        onDelete={
-          movementToEdit
-            ? async () => {
-                if (await handleDeleteMovement(movementToEdit.id)) {
-                  closeMovementModal();
+      {isMovementModalOpen && (
+        <SavingsMovementModal
+          onClose={closeMovementModal}
+          walletId={walletId}
+          goalId={goal.id}
+          movementType={newMovementType}
+          initialAmount={movementToEdit ? undefined : newMovementAmount}
+          movementToEdit={movementToEdit}
+          onDelete={
+            movementToEdit
+              ? async () => {
+                  if (await handleDeleteMovement(movementToEdit.id)) {
+                    closeMovementModal();
+                  }
                 }
-              }
-            : undefined
-        }
-      />
+              : undefined
+          }
+        />
+      )}
     </>
   );
 }

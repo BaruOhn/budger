@@ -107,25 +107,27 @@ export default function TipCard({
 
       {saveAction && tips.savings && (
         <>
-          <SavingsMovementModal
-            isOpen={savingsModal === "deposit"}
-            onClose={() => setSavingsModal(null)}
-            walletId={walletId}
-            goals={tips.savings.goals}
-            movementType="deposit"
-            initialAmount={saveAction.amount}
-          />
+          {savingsModal === "deposit" && (
+            <SavingsMovementModal
+              onClose={() => setSavingsModal(null)}
+              walletId={walletId}
+              goals={tips.savings.goals}
+              movementType="deposit"
+              initialAmount={saveAction.amount}
+            />
+          )}
 
-          <SavingsGoalModal
-            isOpen={savingsModal === "goal"}
-            onClose={() => setSavingsModal(null)}
-            walletId={walletId}
-            initialValues={{
-              name: RESERVE_GOAL_NAME,
-              targetAmount: tips.savings.suggestedReserveTarget,
-              depositAmount: saveAction.amount,
-            }}
-          />
+          {savingsModal === "goal" && (
+            <SavingsGoalModal
+              onClose={() => setSavingsModal(null)}
+              walletId={walletId}
+              initialValues={{
+                name: RESERVE_GOAL_NAME,
+                targetAmount: tips.savings.suggestedReserveTarget,
+                depositAmount: saveAction.amount,
+              }}
+            />
+          )}
         </>
       )}
     </Card>

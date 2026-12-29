@@ -63,9 +63,12 @@ export default function OpeningBalancePrompt({
     });
   };
 
+  if (!isOpen) {
+    return null;
+  }
+
   return (
     <Modal
-      isOpen={isOpen}
       onClose={close}
       title="Sedí zůstatek s bankou?"
       busy={isPending}
