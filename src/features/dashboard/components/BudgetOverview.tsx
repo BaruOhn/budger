@@ -1,7 +1,3 @@
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-
-import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { TEXT } from "@/components/ui/typography";
 import { getBudgetRemainingLabel } from "@/features/budgets/budget-remaining-label";
@@ -15,11 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import type { DashboardBudget } from "../types";
-import {
-  DASHBOARD_CARD_LINK_CLASS,
-  DASHBOARD_LINKED_CARD_CLASS,
-  DashboardCardDetailLink,
-} from "./card-link";
+import DashboardEmptyCard from "./DashboardEmptyCard";
+import DashboardLinkedCard from "./DashboardLinkedCard";
 
 /**
  * Vykreslí kartu Rozpočet: utracenou částku, lištu čerpání a pod čarou
@@ -34,21 +27,12 @@ export default function BudgetOverview({
 }) {
   if (!budget) {
     return (
-      <Card>
-        <h2 className={TEXT.heading}>Rozpočet</h2>
-
-        <p className={cn(TEXT.text, "mt-2 text-foreground-muted")}>
-          Pro tento měsíc nemáš nastavený rozpočet.
-        </p>
-
-        <Link
-          href={`/${walletId}/rozpocty`}
-          className={cn("mt-4", DASHBOARD_CARD_LINK_CLASS)}
-        >
-          Vytvořit rozpočet
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
-      </Card>
+      <DashboardEmptyCard
+        title="Rozpočet"
+        description="Pro tento měsíc nemáš nastavený rozpočet."
+        href={`/${walletId}/rozpocty`}
+        linkLabel="Vytvořit rozpočet"
+      />
     );
   }
 
@@ -63,22 +47,12 @@ export default function BudgetOverview({
   const isOverspent = remainingLabel.isOver;
 
   return (
-    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className={TEXT.label}>Rozpočet</p>
-
-          <h2 className={cn(TEXT.heading, "mt-1 wrap-break-word")}>
-            {budget.name}
-          </h2>
-        </div>
-
-        <DashboardCardDetailLink
-          href={`/${walletId}/rozpocty/${budget.id}`}
-          label={`Detail rozpočtu ${budget.name}`}
-        />
-      </div>
-
+    <DashboardLinkedCard
+      label="Rozpočet"
+      name={budget.name}
+      href={`/${walletId}/rozpocty/${budget.id}`}
+      linkLabel={`Detail rozpočtu ${budget.name}`}
+    >
       {/* Velké číslo je utracená částka, kolik zbývá, řekne věta pod lištou. */}
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
         <p className={TEXT.title}>{formatCurrency(budget.spentAmount)}</p>
@@ -131,6 +105,6 @@ export default function BudgetOverview({
           ))}
         </ul>
       )}
-    </Card>
+    </DashboardLinkedCard>
   );
 }

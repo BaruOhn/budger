@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import Card from "@/components/ui/Card";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
@@ -11,10 +10,7 @@ import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
 import type { ExpenseCategoryShare } from "../expense-categories";
-import {
-  DASHBOARD_LINKED_CARD_CLASS,
-  DashboardCardDetailLink,
-} from "./card-link";
+import DashboardLinkedCard from "./DashboardLinkedCard";
 
 /**
  * Vykreslí kartu Výdaje podle kategorií: největší kategorie měsíce jako
@@ -33,16 +29,11 @@ export default function ExpenseCategoriesCard({
   const transactionsHref = `/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${monthKey}`;
 
   return (
-    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
-      <div className="flex items-start justify-between gap-4">
-        <h2 className={TEXT.label}>Výdaje podle kategorií</h2>
-
-        <DashboardCardDetailLink
-          href={transactionsHref}
-          label="Zobrazit transakce měsíce"
-        />
-      </div>
-
+    <DashboardLinkedCard
+      label="Výdaje podle kategorií"
+      href={transactionsHref}
+      linkLabel="Zobrazit transakce měsíce"
+    >
       {shares.length === 0 ? (
         <p className={cn(TEXT.text, "mt-4 text-foreground-muted")}>
           V tomto měsíci zatím nejsou žádné výdaje.
@@ -92,6 +83,6 @@ export default function ExpenseCategoriesCard({
           })}
         </ul>
       )}
-    </Card>
+    </DashboardLinkedCard>
   );
 }

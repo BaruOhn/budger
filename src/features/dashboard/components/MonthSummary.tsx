@@ -5,7 +5,6 @@ import {
   WalletIcon,
 } from "lucide-react";
 
-import Card from "@/components/ui/Card";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { TEXT } from "@/components/ui/typography";
 import TermHelp from "@/features/glossary/components/TermHelp";
@@ -18,10 +17,7 @@ import { HISTORY_MONTH_QUERY_PARAM, type MonthKey } from "@/lib/month-period";
 import { cn } from "@/lib/utils";
 
 import type { DashboardSummary } from "../types";
-import {
-  DASHBOARD_LINKED_CARD_CLASS,
-  DashboardCardDetailLink,
-} from "./card-link";
+import DashboardLinkedCard from "./DashboardLinkedCard";
 
 // Záporný stav ukážeme s pravým minus, kladný bez znaménka.
 function formatBalance(value: number): string {
@@ -84,30 +80,22 @@ export default function MonthSummary({
      * přichytíme ke spodnímu okraji (`mt-auto`), aby pod ním nezůstalo
      * prázdné místo.
      */
-    <Card
-      interactive
-      className={cn(DASHBOARD_LINKED_CARD_CLASS, "flex flex-col")}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-1.5">
-          <h2 className={TEXT.label}>Bilance měsíce</h2>
-
-          <TermHelp
-            term="balance"
-            calculation={[
-              { label: "Příjmy", value: formatCurrency(data.income) },
-              { label: "Výdaje", value: formatSignedCurrency(-data.expenses) },
-              { label: "Bilance", value: formatSignedCurrency(data.balance) },
-            ]}
-          />
-        </div>
-
-        <DashboardCardDetailLink
-          href={`/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${monthKey}`}
-          label="Zobrazit transakce měsíce"
+    <DashboardLinkedCard
+      label="Bilance měsíce"
+      labelAddon={
+        <TermHelp
+          term="balance"
+          calculation={[
+            { label: "Příjmy", value: formatCurrency(data.income) },
+            { label: "Výdaje", value: formatSignedCurrency(-data.expenses) },
+            { label: "Bilance", value: formatSignedCurrency(data.balance) },
+          ]}
         />
-      </div>
-
+      }
+      href={`/${walletId}/transakce?${HISTORY_MONTH_QUERY_PARAM}=${monthKey}`}
+      linkLabel="Zobrazit transakce měsíce"
+      className="flex flex-col"
+    >
       <p
         className={cn(
           TEXT.display,
@@ -239,6 +227,6 @@ export default function MonthSummary({
           </p>
         )}
       </div>
-    </Card>
+    </DashboardLinkedCard>
   );
 }

@@ -1,8 +1,4 @@
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-
 import { AMOUNT_TONE_CLASS } from "@/components/ui/amount-tone";
-import Card from "@/components/ui/Card";
 import { TEXT } from "@/components/ui/typography";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import { formatDateOnlyLabel } from "@/lib/date-label";
@@ -16,11 +12,8 @@ import { signedForWallet, walletAmountTone } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
 import { UPCOMING_DAYS, type UpcomingPayments } from "../upcoming-payments";
-import {
-  DASHBOARD_CARD_LINK_CLASS,
-  DASHBOARD_LINKED_CARD_CLASS,
-  DashboardCardDetailLink,
-} from "./card-link";
+import DashboardEmptyCard from "./DashboardEmptyCard";
+import DashboardLinkedCard from "./DashboardLinkedCard";
 
 /**
  * Vykreslí kartu Nadcházející platby: nejbližší termíny pravidelných
@@ -43,33 +36,23 @@ export default function UpcomingPaymentsCard({
 
   if (upcoming.totalCount === 0) {
     return (
-      <Card>
-        <h2 className={TEXT.heading}>Nadcházející platby</h2>
-
-        <p className={cn(TEXT.text, "mt-2 text-foreground-muted")}>
-          V příštích {UPCOMING_DAYS} dnech tě nečeká žádná pravidelná platba.
-        </p>
-
-        <Link href={href} className={cn("mt-4", DASHBOARD_CARD_LINK_CLASS)}>
-          Pravidelné platby
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
-      </Card>
+      <DashboardEmptyCard
+        title="Nadcházející platby"
+        description={`V příštích ${UPCOMING_DAYS} dnech tě nečeká žádná pravidelná platba.`}
+        href={href}
+        linkLabel="Pravidelné platby"
+      />
     );
   }
 
   const hiddenCount = upcoming.totalCount - upcoming.items.length;
 
   return (
-    <Card interactive className={DASHBOARD_LINKED_CARD_CLASS}>
-      <div className="flex items-start justify-between gap-4">
-        <h2 className={TEXT.label}>
-          Nadcházející platby · {UPCOMING_DAYS} dní
-        </h2>
-
-        <DashboardCardDetailLink href={href} label="Pravidelné platby" />
-      </div>
-
+    <DashboardLinkedCard
+      label={`Nadcházející platby · ${UPCOMING_DAYS} dní`}
+      href={href}
+      linkLabel="Pravidelné platby"
+    >
       <ul className="mt-5 flex flex-col gap-4">
         {upcoming.items.map((payment) => (
           <li key={payment.key} className="flex items-center gap-3">
@@ -145,6 +128,6 @@ export default function UpcomingPaymentsCard({
           </span>
         )}
       </div>
-    </Card>
+    </DashboardLinkedCard>
   );
 }
