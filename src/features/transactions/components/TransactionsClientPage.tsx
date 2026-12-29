@@ -67,7 +67,10 @@ export default function TransactionsClientPage({
   availableMonths,
   searchParams,
 }: TransactionsClientPageProps) {
-  // Kategorie z adresy platí, jen když v peněžence existuje; graf přepne na její typ.
+  /*
+   * Kategorie z adresy platí, jen když v peněžence existuje, třeba
+   * i archivovaná. Graf přepne na její typ.
+   */
   const initialCategory = formOptions.categories.find(
     (category) => category.id === initialCategoryId,
   );

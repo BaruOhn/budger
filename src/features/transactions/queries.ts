@@ -228,8 +228,10 @@ export async function getCategoryTrend(
 }
 
 /**
- * Načte aktivní kategorie, štítky a rozpočty peněženky pro okno
- * transakce, seřazené podle české abecedy.
+ * Načte kategorie, štítky a rozpočty peněženky pro okno transakce.
+ *
+ * Archivované kategorie potřebuje i odkaz z Přehledu, který podle nich
+ * filtruje stránku Transakce.
  */
 export async function getAddTransactionFormOptions(
   walletId: string,
@@ -250,7 +252,7 @@ export async function getAddTransactionFormOptions(
   ]);
 
   return {
-    categories: categories.filter((category) => !category.archived),
+    categories,
     tags,
     budgets: budgets.map((budget) => ({
       id: budget.id,
