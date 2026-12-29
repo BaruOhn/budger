@@ -13,8 +13,8 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Ověří, zda je obrazovka široká aspoň 1024 px.
- * Jen pro chování, které CSS neumí.
+ * Ověří, zda je obrazovka široká aspoň 1024 px. Jen pro chování, které
+ * CSS neumí.
  */
 export function useIsDesktop(): boolean {
   return useSyncExternalStore(

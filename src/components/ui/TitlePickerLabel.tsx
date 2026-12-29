@@ -3,7 +3,6 @@ import { ChevronDown } from "lucide-react";
 /**
  * Vykreslí obsah tlačítka, kterým je celý nadpis stránky („Rozpočty na
  * prosinec 2025“).
- *
  */
 export default function TitlePickerLabel({
   lead,

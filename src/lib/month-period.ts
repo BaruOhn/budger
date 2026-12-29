@@ -5,11 +5,9 @@ import { formatMonthYear } from "@/lib/month-format";
 import { firstParam, type SearchParams } from "@/lib/search-params";
 
 /*
- * Nabídka výběru měsíce má jen posledních 12 měsíců.
- * Starší měsíc jde otevřít z Historie a do nabídky se přidá, jen když je
- * vybraný.
+ * Nabídka výběru měsíce má jen posledních 12 měsíců. Starší měsíc jde
+ * otevřít z Historie a do nabídky se přidá, jen když je vybraný.
  */
-
 const HISTORY_MONTH_COUNT = 12;
 
 /*

@@ -130,7 +130,7 @@ export async function getSavingsGoals(
 
 /**
  * Vrátí totéž co `getSavingsGoals`, ale bez kontroly přístupu. Tu musí
- * udělat volající, např. kontext asistenta v API.
+ * udělat volající (kontext asistenta, tipy na Přehledu).
  */
 export async function loadSavingsGoals(
   walletId: string,

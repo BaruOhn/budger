@@ -11,7 +11,6 @@ import { TEXT } from "@/components/ui/typography";
 /**
  * Vykreslí sbalitelnou sekci archivovaných položek pod seznamem (kategorie,
  * štítky).
- *
  */
 export default function ArchiveSection({
   title,

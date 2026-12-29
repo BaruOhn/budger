@@ -10,10 +10,7 @@ import { cn } from "@/lib/utils";
 import { PRIMARY_NAV } from "../constants";
 import { useWalletNav } from "../use-wallet-nav";
 
-/**
- * Vykreslí spodní lištu na mobilu se stránkami pro práci s penězi.
- *
- */
+/** Vykreslí spodní lištu na mobilu se stránkami pro práci s penězi. */
 export default function MobileBottomNav({
   walletId,
   assistantEnabled,

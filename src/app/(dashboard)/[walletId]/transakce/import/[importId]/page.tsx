@@ -21,8 +21,8 @@ export default async function ImportReviewPage({
   }
 
   /*
-   * Potvrzený import už nemá řádky ke kontrole
-   * (např. návrat tlačítkem Zpět po potvrzení).
+   * Potvrzený import už nemá řádky ke kontrole (např. návrat tlačítkem
+   * Zpět po potvrzení).
    */
   if (data.importBatch.status !== "pending") {
     redirect(`/${walletId}/transakce`);

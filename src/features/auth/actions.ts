@@ -31,8 +31,8 @@ const INVALID_RESET_LINK_MESSAGE =
 
 /*
  * Tyto akce volá nepřihlášený návštěvník, proto pokusy počítáme podle
- * IP adresy. Voláme ji až po kontrole vstupu, aby se překlep ve
- * formuláři do limitu nepočítal.
+ * IP adresy. Limit ověřujeme až po kontrole vstupu, aby se do něj
+ * překlep ve formuláři nepočítal.
  */
 async function enforceIpRateLimit(name: RateLimitName): Promise<void> {
   enforceRateLimit(name, getClientIp(await headers()));

@@ -46,9 +46,9 @@ export function assertTagsUsable(
 }
 
 /**
- * Ověří, že štítky lze přiřadit, a do konce databázové transakce
- * je zamkne sdíleným zámkem, aby mezitím
- * neproběhla archivace ani smazání štítku.
+ * Ověří, že štítky lze přiřadit, a do konce databázové transakce je
+ * zamkne sdíleným zámkem, aby mezitím neproběhla archivace ani smazání
+ * štítku.
  *
  * @throws {ActionError} stejně jako `assertTagsUsable`.
  */

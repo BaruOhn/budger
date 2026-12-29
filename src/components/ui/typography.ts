@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 import { FOCUS_RING } from "./focus-ring";
 
 /*
- * Styly písma pro texty v aplikaci.
- * Tloušťky mají pevný význam: 900 nadpisy a velká čísla, 700 názvy
- * a částky v řádcích, 600 souvislý text.
- * Výjimkou je nadpis úvodní stránky a iniciály
- * v avataru, jejichž velikost určuje okno, resp. průměr kolečka.
+ * Styly písma pro texty v aplikaci. Tloušťky mají pevný význam: 900
+ * nadpisy a velká čísla, 700 názvy a částky v řádcích, 600 souvislý text.
+ *
+ * Výjimkou je nadpis úvodní stránky a iniciály v avataru, jejichž
+ * velikost určuje okno, resp. průměr kolečka.
  */
 export const TEXT = {
   // Nejdůležitější číslo stránky (Bilance měsíce)

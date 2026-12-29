@@ -37,6 +37,7 @@ interface TriggerProps {
 /**
  * Vykreslí vyskakovací nabídku u tlačítka (výběr měsíce, výběr v poli, kategorie
  * v řádku importu).
+ *
  * Posun stránky ji zavře, protože by se od tlačítka odtrhla.
  */
 export default function InlinePicker({

@@ -14,8 +14,8 @@ export interface CategoryTrendInput {
   // Prázdný seznam znamená bez filtru štítků.
   tagIds: string[];
   /*
-   * Měsíc zobrazený na stránce. U měsíce staršího než 12
-   * měsíců graf končí jím, jinak aktuálním měsícem. Ověří server.
+   * Měsíc zobrazený na stránce. U měsíce staršího než 12 měsíců graf
+   * končí jím, jinak aktuálním měsícem. Ověří server.
    */
   endMonth?: string;
 }
@@ -38,7 +38,7 @@ export interface CategoryTrendSeries extends CategoryTrendCategory {
 }
 
 export interface CategoryTrend {
-  // Od nejstaršího měsíce, poslední je aktuální měsíc.
+  // Od nejstaršího; poslední je aktuální měsíc, nebo starší z `endMonth`.
   months: MonthKey[];
   series: CategoryTrendSeries[];
 }

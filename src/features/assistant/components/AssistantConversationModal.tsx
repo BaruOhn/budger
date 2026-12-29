@@ -16,8 +16,8 @@ import { MAX_CONVERSATION_TITLE_LENGTH } from "../constants";
 import type { AssistantConversationListItem } from "../types";
 
 /**
- * Vykreslí okno úpravy otevřené konverzace s názvem a v patičce akcemi
- * Smazat a Uložit změny, stejně jako úprava ostatních položek.
+ * Vykreslí okno úpravy otevřené konverzace: pole s názvem a v hlavičce
+ * okna Smazat, stejně jako úprava ostatních položek.
  */
 export default function AssistantConversationModal({
   walletId,

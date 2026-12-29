@@ -5,7 +5,7 @@ import Attribution, { AttributionLink } from "@/components/ui/Attribution";
  *
  * Licence CC BY 4.0 chce uvést autora, licenci i provedené změny.
  *
- * @param compact Zkrácený text pro patičku sidebaru.
+ * @param compact Zkrácený text pro sidebar a menu na mobilu.
  */
 export default function SolarIconsAttribution({
   compact = false,

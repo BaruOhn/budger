@@ -54,7 +54,7 @@ export default function WalletSwitcher({
         matchTriggerWidth
         /*
          * Nabídka se otevírá nad sidebarem se stejným podkladem, proto ji
-         * odlišíme vyvýšenou plochou (obrysy aplikace nepoužívá).
+         * odlišíme vyvýšenou plochou (nabídky obrys nemají).
          */
         panelClassName="bg-surface-raised"
         renderTrigger={(triggerProps) => (

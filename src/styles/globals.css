@@ -233,7 +233,7 @@
   /* Doplňková fialová */
   --secondary-subtle: #f1f0ff;
 
-  /* Skvrna za logem; se `secondary-subtle` */
+  /* Skvrna za logem; se `secondary-subtle` by logo na světlém menu splývalo. */
   --brand-backdrop: #d6d3ef;
 
   /* Síla textury z ikonek financí (FinanceTexture). */
@@ -287,7 +287,7 @@
 
   /*
    * Pole v řádku importu: v tmavém motivu světlejší než řádek, tmavší
-   * pole tam působila jako propadlé díry.
+   * by tam působila jako propadlé díry.
    */
   --row-field: var(--surface-subtle);
   --row-field-hover: #e2e1f3;
@@ -393,9 +393,9 @@
   --warning: #ffd07f;
   --warning-subtle: #493821;
 
-  /* Oranžovohnědá `warning-subtle` byla pro řádek čekající na doplnění moc výrazná. */
+  /* Oranžovohnědá `warning-subtle` je pro řádek čekající na doplnění moc výrazná. */
   --attention-subtle: #3a3529;
-  /* Tmavé pole se sytou žlutou na sebe stahovalo moc pozornosti. */
+  /* Tlumený odstín, sytá žlutá by na tmavém poli poutala moc pozornosti. */
   --attention-field: #4d4637;
   --attention-field-hover: #575040;
 
@@ -412,7 +412,7 @@
   --danger: #ff8588;
   --danger-subtle: #4b292c;
 
-  /* Barevné podklady karet v tmavém motivu nepůsobily dobře, barvu nesou jen texty. */
+  /* V tmavém motivu mají karty neutrální podklad, barvu nesou jen texty. */
   --card-primary: var(--surface);
   --card-success: var(--surface);
   --card-danger: var(--surface);
@@ -486,9 +486,9 @@
 }
 
 /*
- * Jezevce na úvodní stránce vysuneme až po textu. Každý
- * pohyb dáváme na vlastní prvek, protože animace `transform` na jednom
- * prvku by se navzájem přepisovaly.
+ * Jezevce na úvodní stránce vysuneme až po textu. Každý pohyb dáváme na
+ * vlastní prvek, protože animace `transform` na jednom prvku by se
+ * navzájem přepisovaly.
  */
 @keyframes budger-mascot-peek {
   from {

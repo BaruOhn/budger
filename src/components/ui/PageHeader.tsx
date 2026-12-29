@@ -42,8 +42,8 @@ interface PageHeaderProps {
 }
 
 /*
- * Stránky mají mezi bloky `gap-6`. Na stránce bez
- * této mezery si hlavička 24 px doplní sama.
+ * Stránky mají mezi bloky `gap-6`. Na stránce bez této mezery si hlavička
+ * 24 px doplní sama.
  */
 const GAP_BELOW = "mb-6 [.gap-6>&]:mb-0";
 

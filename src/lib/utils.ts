@@ -18,8 +18,7 @@ const mergeClasses = extendTailwindMerge({
  * Spojí třídy Tailwindu do jednoho řetězce; z tříd pro stejnou vlastnost
  * nechá tu pozdější (`px-4 px-2` → `px-2`).
  *
- * Prázdné hodnoty přeskočí, takže můžeme psát
- * `cn("p-2", isActive && "bg-primary")`.
+ * Prázdné hodnoty přeskočí: `cn("p-2", isActive && "bg-primary")`.
  */
 export function cn(...inputs: ClassNameValue[]): string {
   return mergeClasses(...inputs);

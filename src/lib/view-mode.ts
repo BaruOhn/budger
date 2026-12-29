@@ -1,6 +1,6 @@
 /*
- * Volbu Seznam / Mřížka ukládáme do cookie,
- * aby se zachovala při přechodu mezi stránkami.
+ * Volbu Seznam / Mřížka ukládáme do cookie, aby se zachovala při
+ * přechodu mezi stránkami.
  */
 
 export type ViewMode = "list" | "grid";

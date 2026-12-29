@@ -5,8 +5,8 @@ import { contrastRatio, mixColors } from "@/lib/display-color";
 import { THEME_COLORS } from "@/styles/theme-colors";
 
 /*
- * Uživatel vybírá z hotových kombinací pozadí a písma,
- * aby se barvy hodily k paletě a byly čitelné.
+ * Uživatel vybírá z hotových kombinací pozadí a písma, aby se barvy
+ * hodily k paletě a byly čitelné.
  */
 export interface AvatarColors {
   background: string;

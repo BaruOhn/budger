@@ -69,7 +69,10 @@ export function sanitizeAmountInput(value: string): string {
   return value.replace(/[^\d.,\s]/g, "");
 }
 
-// Největší hodnota, která se vejde do sloupce `Decimal(12,2)`.
+/*
+ * Nejvyšší částka, kterou aplikace přijme. Sloupec `Decimal(12,2)` pojme
+ * i desetkrát vyšší, pro osobní finance ale miliarda stačí.
+ */
 export const MAX_MONEY_AMOUNT = 999_999_999.99;
 
 /** Zaokrouhlí částku na haléře. */
