@@ -7,8 +7,18 @@ import { ActionError } from "@/lib/action-result";
 
 import { askAssistantModel } from "./ai-client";
 
-// Místo modelu odpovídá místní server, `respond` určí jak.
-async function askFakeModel(t: TestContext, respond: RequestListener) {
+// Limit pro testy, které na vypršení času čekají.
+const SHORT_TIMEOUT_SECONDS = 0.3;
+
+/*
+ * Místo modelu odpovídá místní server, `respond` určí jak. Výchozí limit
+ * je delší, aby odpověď stihl i vytížený počítač.
+ */
+async function askFakeModel(
+  t: TestContext,
+  respond: RequestListener,
+  timeoutSeconds = 30,
+) {
   const server = createServer(respond);
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -19,7 +29,7 @@ async function askFakeModel(t: TestContext, respond: RequestListener) {
   process.env.AI_BASE_URL = `http://127.0.0.1:${port}`;
   process.env.AI_MODEL = "test";
   process.env.AI_API_KEY = "";
-  process.env.AI_TIMEOUT_SECONDS = "0.3";
+  process.env.AI_TIMEOUT_SECONDS = String(timeoutSeconds);
 
   t.after(() => {
     process.env = originalEnv;
@@ -48,16 +58,20 @@ test("vrátí text odpovědi modelu", async (t) => {
 
 test("model neodpoví vůbec: ohlásí vypršení času", async (t) => {
   await assert.rejects(
-    askFakeModel(t, () => {}),
+    askFakeModel(t, () => {}, SHORT_TIMEOUT_SECONDS),
     actionError(/neodpověděl včas/),
   );
 });
 
 test("model se zasekne uprostřed odpovědi: ohlásí vypršení času", async (t) => {
   await assert.rejects(
-    askFakeModel(t, (_request, response) => {
-      response.write('{"choices":');
-    }),
+    askFakeModel(
+      t,
+      (_request, response) => {
+        response.write('{"choices":');
+      },
+      SHORT_TIMEOUT_SECONDS,
+    ),
     actionError(/neodpověděl včas/),
   );
 });
