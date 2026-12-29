@@ -1,3 +1,6 @@
+// Mezera mezi kartami pod sebou v px, stejná jako `gap-x-6` mezi sloupci.
+export const CARD_GAP = 24;
+
 /*
  * Skutečnou výšku karet server nezná, změří ji až `DashboardMasonry`
  * v prohlížeči. Odhad v pixelech podle počtu řádků potřebujeme jen pro
@@ -11,7 +14,9 @@ const CARD_FRAME = 48 + 40;
 const LIST_ROW = 56;
 
 export const CARD_HEIGHT = {
-  monthSummary: CARD_FRAME + 262,
+  // Řádek „Ve spoření“ karta má, jen když peněženka něco spoří.
+  monthSummary: (hasSavings: boolean) =>
+    CARD_FRAME + 232 + (hasSavings ? 30 : 0),
 
   // Legenda a graf v nejmenší výšce (`min-h-58.5`).
   trend: CARD_FRAME + 30 + 234,

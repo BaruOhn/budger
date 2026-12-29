@@ -1,11 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
-// Mezera mezi kartami pod sebou v px, stejná jako `gap-x-6` mezi sloupci.
-const GAP = 24;
+import { CARD_GAP } from "../dashboard-layout";
 
 /*
  * Řádky mřížky mají 1 px, aby mezery mezi kartami vyšly přesně 24 px.
@@ -13,7 +18,7 @@ const GAP = 24;
  * karet by „skákaly“.
  */
 function rowSpan(height: number) {
-  return Math.max(1, Math.ceil(height + GAP));
+  return Math.max(1, Math.ceil(height + CARD_GAP));
 }
 
 export interface DashboardMasonryItem {
@@ -22,6 +27,9 @@ export interface DashboardMasonryItem {
 
   // Odhad výšky ze serveru, platí do prvního změření v prohlížeči.
   estimatedHeight: number;
+
+  // Odhad v jednom sloupci, když jsou v položce dvě karty pod sebou.
+  estimatedStackedHeight?: number;
 
   // Karta přes dva sloupce, jakmile jsou aspoň dva.
   wide?: boolean;
@@ -48,6 +56,7 @@ export default function DashboardMasonry({
         <MasonryItem
           key={item.key}
           estimatedHeight={item.estimatedHeight}
+          estimatedStackedHeight={item.estimatedStackedHeight}
           wide={item.wide ?? false}
         >
           {item.card}
@@ -59,15 +68,17 @@ export default function DashboardMasonry({
 
 function MasonryItem({
   estimatedHeight,
+  estimatedStackedHeight = estimatedHeight,
   wide,
   children,
 }: {
   estimatedHeight: number;
+  estimatedStackedHeight?: number;
   wide: boolean;
   children: ReactNode;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const [span, setSpan] = useState(() => rowSpan(estimatedHeight));
+  const [measuredSpan, setMeasuredSpan] = useState<number | null>(null);
 
   // Výšku měříme před vykreslením, aby karta neproblikla, a znovu při každé změně.
   useLayoutEffect(() => {
@@ -78,7 +89,7 @@ function MasonryItem({
     }
 
     const measure = () =>
-      setSpan(rowSpan(content.getBoundingClientRect().height));
+      setMeasuredSpan(rowSpan(content.getBoundingClientRect().height));
 
     measure();
 
@@ -91,8 +102,17 @@ function MasonryItem({
 
   return (
     <div
-      style={{ gridRowEnd: `span ${span}` }}
-      className={cn("min-w-0", wide && "@[49.5rem]/dashboard:col-span-2")}
+      style={
+        {
+          "--rows": measuredSpan ?? rowSpan(estimatedHeight),
+          "--rows-stacked": measuredSpan ?? rowSpan(estimatedStackedHeight),
+        } as CSSProperties
+      }
+      className={cn(
+        "min-w-0 row-end-[span_var(--rows-stacked)]",
+        "@[49.5rem]/dashboard:row-end-[span_var(--rows)]",
+        wide && "@[49.5rem]/dashboard:col-span-2",
+      )}
     >
       {/* Měříme obal obsahu, položka mřížky se roztáhne na celou plochu svých řádků. */}
       <div ref={contentRef}>{children}</div>

@@ -10,6 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
 import BudgetOverview from "@/features/dashboard/components/BudgetOverview";
+import DashboardCardPair from "@/features/dashboard/components/DashboardCardPair";
 import DashboardMasonry, {
   type DashboardMasonryItem,
 } from "@/features/dashboard/components/DashboardMasonry";
@@ -22,7 +23,7 @@ import TipCard from "@/features/dashboard/components/TipCard";
 import UpcomingPaymentsCard from "@/features/dashboard/components/UpcomingPaymentsCard";
 import WalletNewsCard from "@/features/dashboard/components/WalletNewsCard";
 import type { DashboardCardId } from "@/features/dashboard/dashboard-cards";
-import { CARD_HEIGHT } from "@/features/dashboard/dashboard-layout";
+import { CARD_GAP, CARD_HEIGHT } from "@/features/dashboard/dashboard-layout";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { getWalletNews } from "@/features/dashboard/wallet-news-queries";
 import AddTransactionAction from "@/features/transactions/components/AddTransactionAction";
@@ -78,8 +79,13 @@ export default async function DashboardPage({
       monthKey={period.key}
     />
   );
-  const trendCard = data.trend && !(hideEmpty && isEmptyTrend) && (
+  const showsTrend = data.trend !== null && !(hideEmpty && isEmptyTrend);
+
+  // Bilance a graf stojí nahoře vedle sebe a tip pod nimi přes dva sloupce.
+  const hasTopRow = Boolean(summaryCard) && showsTrend;
+  const trendCard = data.trend && showsTrend && (
     <IncomeExpenseTrendCard
+      isPaired={hasTopRow}
       walletId={walletId}
       months={data.trend}
       selectedMonth={period.key}
@@ -100,12 +106,6 @@ export default async function DashboardPage({
     }
   };
 
-  /*
-   * Bilance a graf stojí nahoře vedle sebe a tip pod nimi přes dva sloupce.
-   * Když je vidět jen jedna z nich, zůstala by vedle ní díra, tip proto
-   * zařadíme za výdaje jako běžnou kartu.
-   */
-  const hasTopRow = Boolean(summaryCard && trendCard);
   const dailyTip = hideEmpty ? undefined : data.tips?.items[0];
   const addTip = (wide: boolean) => {
     if (data.tips && dailyTip) {
@@ -118,11 +118,29 @@ export default async function DashboardPage({
     }
   };
 
-  addCard(summaryCard, "month-summary", CARD_HEIGHT.monthSummary);
-  addCard(trendCard, "trend", CARD_HEIGHT.trend);
+  const summaryHeight = CARD_HEIGHT.monthSummary(
+    (data.summary?.savingsTotal ?? 0) > 0,
+  );
 
   if (hasTopRow) {
+    cards.push({
+      key: "top-row",
+      card: (
+        <DashboardCardPair>
+          {summaryCard}
+          {trendCard}
+        </DashboardCardPair>
+      ),
+
+      // Výšku dvojice vedle sebe určuje Bilance, graf se jí přizpůsobí.
+      estimatedHeight: summaryHeight,
+      estimatedStackedHeight: summaryHeight + CARD_GAP + CARD_HEIGHT.trend,
+      wide: true,
+    });
     addTip(true);
+  } else {
+    addCard(summaryCard, "month-summary", summaryHeight);
+    addCard(trendCard, "trend", CARD_HEIGHT.trend);
   }
 
   if (
@@ -140,6 +158,7 @@ export default async function DashboardPage({
     );
   }
 
+  // Vedle samotné Bilance nebo grafu by široký tip nechal díru.
   if (!hasTopRow) {
     addTip(false);
   }

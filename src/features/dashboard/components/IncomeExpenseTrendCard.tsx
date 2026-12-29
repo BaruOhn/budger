@@ -21,6 +21,7 @@ import { formatMonthName, formatMonthYear } from "@/lib/month-format";
 import { EARLIEST_HISTORY_MONTH, type MonthKey } from "@/lib/month-period";
 import type { MonthTotals } from "@/lib/month-totals";
 import type { SearchParams } from "@/lib/search-params";
+import { cn } from "@/lib/utils";
 
 import { DASHBOARD_SMALL_LINK_CLASS } from "./card-link";
 
@@ -33,6 +34,7 @@ export default function IncomeExpenseTrendCard({
   months,
   selectedMonth,
   searchParams,
+  isPaired,
 }: {
   walletId: string;
 
@@ -40,6 +42,9 @@ export default function IncomeExpenseTrendCard({
   months: MonthTotals[];
   selectedMonth: MonthKey;
   searchParams: SearchParams;
+
+  // Karta stojí ve dvojici s Bilancí měsíce a řídí se její výškou.
+  isPaired: boolean;
 }) {
   // Volbu uživatele po prvním vykreslení už neměníme.
   const [monthCount, setMonthCount] = useState<TrendMonthCount>(() =>
@@ -76,7 +81,6 @@ export default function IncomeExpenseTrendCard({
   );
 
   return (
-    // Karta je stejně vysoká jako Bilance měsíce vedle ní, graf vyplní zbytek.
     <Card className="@container flex flex-col">
       {/*
        * Přepínač je vyšší než řádek nadpisu, `-mt-3` ho srovná s nadpisem
@@ -104,12 +108,15 @@ export default function IncomeExpenseTrendCard({
         ariaLabel={`Příjmy, výdaje a bilance za posledních ${monthCount} měsíců. Kliknutím na sloupec zobrazíš daný měsíc.`}
         maxBarThickness={28}
         /*
-         * Od 21 rem je hlavička na jednom řádku a karta by byla nižší než
-         * Bilance měsíce, vyšší graf ji dorovná. Plátno vyjmeme z toku
-         * (`absolute`), jinak by jeho stará výška držela kartu roztaženou
-         * i po zúžení okna.
+         * Vedle Bilance má graf jen nejmenší výšku a vyplní zbytek karty.
+         * Bilance je nižší, když v ní chybí spoření nebo příjmy. Plátno
+         * vyjmeme z toku (`absolute`), jinak by jeho stará výška držela
+         * kartu roztaženou i po zúžení okna.
          */
-        canvasClassName="min-h-44 @[21rem]:min-h-58.5 [&>canvas]:absolute"
+        canvasClassName={cn(
+          "min-h-44 [&>canvas]:absolute @[21rem]:min-h-58.5",
+          isPaired && "@[49.5rem]/dashboard:min-h-44",
+        )}
         // Graf ukazuje nejvýš 12 měsíců, starší data a porovnání let jsou v Historii.
         legendAddon={
           <Link
