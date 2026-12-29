@@ -1,28 +1,10 @@
-import { RECURRENCE_FREQUENCY_ADVERBS } from "@/features/recurring-transactions/constants";
-import { parseRecurrenceFrequency } from "@/features/recurring-transactions/recurrence";
-import { parseGoalIconId } from "@/features/savings/savings-display";
-import {
-  getRecurringPlanDisplay,
-  getTransactionDisplay,
-} from "@/features/transactions/record-display";
 import { requireWalletAccess } from "@/lib/auth-utils";
-import { formatDayMonth } from "@/lib/date-label";
-import { utcDateToDateOnly } from "@/lib/date-only";
-import { toNumber } from "@/lib/decimal";
-import { editHref } from "@/lib/edit-link";
-import { HISTORY_MONTH_QUERY_PARAM } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
 import {
   isWalletShared,
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
 } from "@/lib/record-author";
-import {
-  isSavingsMovementType,
-  parseTransactionKind,
-  signedForWallet,
-  walletAmountTone,
-} from "@/lib/transaction-type";
 
 import type { WalletNews, WalletNewsChange } from "./types";
 import {
@@ -31,6 +13,12 @@ import {
   type NewsChange,
   type NewsRecord,
 } from "./wallet-news";
+import {
+  budgetToNews,
+  goalToNews,
+  recurringPlanToNews,
+  transactionToNews,
+} from "./wallet-news-records";
 
 // Po delší nepřítomnosti by karta bez limitu byla obří.
 const MAX_CHANGES_PER_MEMBER = 10;
@@ -129,129 +117,11 @@ export async function getWalletNews(
     }),
   ]);
 
-  const base = `/${walletId}`;
   const records: NewsRecord[] = [
-    ...transactions.map(
-      ({
-        id,
-        type,
-        amount,
-        date,
-        note,
-        category,
-        savingsGoal,
-        recurringOccurrence,
-        ...change
-      }): NewsRecord => {
-        const kind = parseTransactionKind(type);
-        const { title, subtitle, icon, color } = getTransactionDisplay({
-          type: kind,
-          note,
-          category,
-          savingsGoal,
-        });
-        const day = utcDateToDateOnly(date);
-
-        return {
-          ...change,
-          // Autor plánu transakci nepřidal, bez autora se počítá jen její úprava.
-          createdById: recurringOccurrence ? null : change.createdById,
-          kind: isSavingsMovementType(kind) ? kind : "transaction",
-          link: {
-            key: `transaction-${id}`,
-            label: title,
-            subtitle,
-            icon: { kind: "category", id: icon, color },
-            amount: {
-              value: signedForWallet(kind, toNumber(amount)),
-              tone: walletAmountTone(kind),
-            },
-            note: formatDayMonth(day),
-
-            // Odkaz otevře transakci v jejím měsíci rovnou v okně úpravy.
-            href: editHref(`${base}/transakce`, id, {
-              [HISTORY_MONTH_QUERY_PARAM]: day.slice(0, 7),
-            }),
-          },
-        };
-      },
-    ),
-    ...budgets.map(({ id, name, totalAmount, ...change }): NewsRecord => ({
-      ...change,
-      kind: "budget",
-      link: {
-        key: `budget-${id}`,
-        label: name,
-        subtitle: "Rozpočet",
-        icon: { kind: "budget" },
-        amount: { value: toNumber(totalAmount), tone: "neutral" },
-        note: null,
-        href: `${base}/rozpocty/${id}`,
-      },
-    })),
-    ...goals.map(
-      ({ id, name, icon, color, targetAmount, ...change }): NewsRecord => ({
-        ...change,
-        kind: "goal",
-        link: {
-          key: `goal-${id}`,
-          label: name,
-          subtitle: "Cíl spoření",
-          icon: { kind: "category", id: parseGoalIconId(icon), color },
-          amount: { value: toNumber(targetAmount), tone: "neutral" },
-          note: null,
-          href: `${base}/sporeni/${id}`,
-        },
-      }),
-    ),
-    ...plans.map(
-      ({
-        id,
-        name,
-        type,
-        amount,
-        frequency,
-        category,
-        savingsGoal,
-        ...change
-      }): NewsRecord => {
-        const value = toNumber(amount);
-        const { title, icon, color } = getRecurringPlanDisplay({
-          type,
-          name,
-          category,
-          savingsGoal,
-        });
-
-        return {
-          ...change,
-          kind: savingsGoal ? "recurringDeposit" : "recurringPayment",
-          link: {
-            key: `plan-${id}`,
-            label: title,
-            subtitle: savingsGoal ? "Pravidelný vklad" : "Pravidelná platba",
-            icon: { kind: "category", id: icon, color },
-            amount: {
-              value: type === "income" ? value : -value,
-              tone: savingsGoal
-                ? "savings"
-                : type === "income"
-                  ? "income"
-                  : "expense",
-            },
-            note: RECURRENCE_FREQUENCY_ADVERBS[
-              parseRecurrenceFrequency(frequency)
-            ],
-            href: editHref(
-              savingsGoal
-                ? `${base}/sporeni/pravidelne`
-                : `${base}/transakce/pravidelne`,
-              id,
-            ),
-          },
-        };
-      },
-    ),
+    ...transactions.map((row) => transactionToNews(walletId, row)),
+    ...budgets.map((row) => budgetToNews(walletId, row)),
+    ...goals.map((row) => goalToNews(walletId, row)),
+    ...plans.map((row) => recurringPlanToNews(walletId, row)),
   ];
 
   const news = summarizeWalletNews(records, userId, since);
