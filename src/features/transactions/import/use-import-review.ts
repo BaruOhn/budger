@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 
 import { useDialog } from "@/components/modals/DialogProvider";
 import { useServerAction } from "@/components/ui/use-server-action";
-import { parseAmountInput } from "@/lib/amount";
-import { matchesSearchText } from "@/lib/search-text";
 
 import { PAGE_SIZE } from "../constants";
 import {
@@ -15,23 +13,25 @@ import {
   saveTransactionImportDraft,
 } from "./actions";
 import {
+  applyPickerValue,
   buildConfirmRowPayload,
+  buildDraftRowPayload,
   createEditableImportRow,
+  filterImportRows,
+  getCommonRowType,
   parsePickerValue,
+  summarizeImportRows,
+  toggleRowTag,
 } from "./import-review";
 import type {
   EditableImportRow,
   ImportReviewData,
-  ImportReviewSummary,
   TransactionType,
   ReviewStatusFilter,
   ReviewTypeFilter,
   UpdateEditableImportRow,
 } from "./types";
-import {
-  canRepeatImportRow,
-  validateConfirmTransactionImportRows,
-} from "./validation";
+import { validateConfirmTransactionImportRows } from "./validation";
 
 interface UseImportReviewParams {
   walletId: string;
@@ -60,10 +60,6 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
-  /*
-   * Filtr běží při každém znaku v hledání nad tisíci řádků, proto kategorie
-   * a cíle hledáme v mapě, ne procházením pole.
-   */
   const categoryById = useMemo(
     () =>
       new Map(
@@ -82,65 +78,17 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     [rows],
   );
 
-  const summary = useMemo<ImportReviewSummary>(
-    () => ({
-      includedRows: includedRows.length,
-      skippedRows: rows.length - includedRows.length,
-      // Vklad ani výběr kategorii nepotřebuje.
-      missingCategories: includedRows.filter(
-        (row) => !row.savingsGoalId && !row.categoryId,
-      ).length,
-      // I vyřazené, aby počet seděl s filtrem Možné duplicity, který je ukazuje taky.
-      possibleDuplicates: rows.filter((row) => row.possibleDuplicate).length,
-    }),
-    [rows, includedRows],
+  const summary = useMemo(() => summarizeImportRows(rows), [rows]);
+
+  const filteredRows = useMemo(
+    () =>
+      filterImportRows(
+        rows,
+        { type: typeFilter, status: statusFilter, search },
+        { categoryById, savingsGoalById },
+      ),
+    [rows, typeFilter, statusFilter, search, categoryById, savingsGoalById],
   );
-
-  const filteredRows = useMemo(() => {
-    return rows.filter((row) => {
-      const category = categoryById.get(row.categoryId);
-      const savingsGoal = savingsGoalById.get(row.savingsGoalId);
-
-      // Stejné hledání jako v Transakcích (bez diakritiky, víc slov).
-      const searchableText = [
-        row.note,
-        category?.name ?? "",
-        savingsGoal?.name ?? "",
-        row.amount,
-      ].join(" ");
-
-      const isSavingsRow = Boolean(row.savingsGoalId);
-
-      // Vklad a výběr mají ve filtru vlastní typ, i když je výpis vede jako výdaj nebo příjem.
-      const rowType: ReviewTypeFilter = isSavingsRow ? "savings" : row.type;
-
-      if (typeFilter !== "all" && rowType !== typeFilter) {
-        return false;
-      }
-
-      // Vyřazený řádek neukládáme, takže mu kategorie nechybí.
-      if (
-        statusFilter === "missing-category" &&
-        (!row.included || row.categoryId || isSavingsRow)
-      ) {
-        return false;
-      }
-
-      if (statusFilter === "possible-duplicate" && !row.possibleDuplicate) {
-        return false;
-      }
-
-      if (statusFilter === "excluded" && row.included) {
-        return false;
-      }
-
-      if (!matchesSearchText(searchableText, search)) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [rows, typeFilter, statusFilter, search, categoryById, savingsGoalById]);
 
   // Vykreslit tisíce řádků najednou by stránku zpomalilo, ukazujeme je po stránkách.
   const visibleRows = useMemo(
@@ -159,17 +107,10 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
    * Kategorie patří jen výdajům, nebo jen příjmům. U smíšeného výběru typ
    * chybí a panel místo hromadné kategorie nabídne výběr zúžit podle počtů.
    */
-  const selectedType = useMemo<TransactionType | null>(() => {
-    const selectedTypes = Array.from(
-      new Set(selectedRows.map((row) => row.type)),
-    );
-
-    if (selectedTypes.length !== 1) {
-      return null;
-    }
-
-    return selectedTypes[0] ?? null;
-  }, [selectedRows]);
+  const selectedType = useMemo(
+    () => getCommonRowType(selectedRows),
+    [selectedRows],
+  );
 
   const selectedTypeCounts = useMemo(
     () => ({
@@ -189,58 +130,25 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     );
   }, [data.options.categories, selectedType]);
 
-  const updateRow: UpdateEditableImportRow = (rowId, key, value) => {
+  const changeRow = (
+    rowId: string,
+    change: (row: EditableImportRow) => EditableImportRow,
+  ) => {
     setRows((currentRows) =>
-      currentRows.map((row) =>
-        row.id === rowId ? { ...row, [key]: value } : row,
-      ),
+      currentRows.map((row) => (row.id === rowId ? change(row) : row)),
     );
   };
 
-  /*
-   * Vklad a výběr nemají štítky, proto je při volbě cíle zrušíme.
-   * Opakování zůstane jen vkladu.
-   */
-  const withPickerValue = (
-    row: EditableImportRow,
-    value: string,
-  ): EditableImportRow => {
-    const target = parsePickerValue(value);
-
-    if (target.savingsGoalId) {
-      return {
-        ...row,
-        ...target,
-        tagIds: [],
-        repeat: canRepeatImportRow({ ...row, ...target }) ? row.repeat : "none",
-      };
-    }
-
-    return { ...row, ...target };
+  const updateRow: UpdateEditableImportRow = (rowId, key, value) => {
+    changeRow(rowId, (row) => ({ ...row, [key]: value }));
   };
 
   const changeRowTarget = (rowId: string, value: string) => {
-    setRows((currentRows) =>
-      currentRows.map((row) =>
-        row.id === rowId ? withPickerValue(row, value) : row,
-      ),
-    );
+    changeRow(rowId, (row) => applyPickerValue(row, value));
   };
 
   const toggleTag = (rowId: string, tagId: string) => {
-    setRows((currentRows) =>
-      currentRows.map((row) => {
-        if (row.id !== rowId) {
-          return row;
-        }
-
-        const tagIds = row.tagIds.includes(tagId)
-          ? row.tagIds.filter((currentTagId) => currentTagId !== tagId)
-          : [...row.tagIds, tagId];
-
-        return { ...row, tagIds };
-      }),
-    );
+    changeRow(rowId, (row) => toggleRowTag(row, tagId));
   };
 
   const toggleRowSelection = (rowId: string) => {
@@ -298,11 +206,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   };
 
   const toggleIncluded = (rowId: string) => {
-    setRows((currentRows) =>
-      currentRows.map((row) =>
-        row.id === rowId ? { ...row, included: !row.included } : row,
-      ),
-    );
+    changeRow(rowId, (row) => ({ ...row, included: !row.included }));
 
     // Počet vybraných má odpovídat řádkům, které hromadná úprava opravdu změní.
     setSelectedRowIds((currentIds) =>
@@ -333,7 +237,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
           row.included &&
           row.type === selectedType;
 
-        return shouldUpdate ? withPickerValue(row, value) : row;
+        return shouldUpdate ? applyPickerValue(row, value) : row;
       }),
     );
 
@@ -419,22 +323,7 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
   };
 
   const saveForLater = () => {
-    /*
-     * Posíláme i vyřazené a nedokončené řádky, aby se kontrola otevřela
-     * ve stejném stavu; neplatné hodnoty server jen neuloží.
-     */
-    const payload = rows.map((row) => ({
-      id: row.id,
-      date: row.date,
-      amount: parseAmountInput(row.amount),
-      type: row.type,
-      note: row.note,
-      categoryId: row.categoryId || null,
-      savingsGoalId: row.savingsGoalId || null,
-      tagIds: row.tagIds,
-      repeat: row.repeat,
-      excluded: !row.included,
-    }));
+    const payload = rows.map(buildDraftRowPayload);
 
     void run(
       () => saveTransactionImportDraft(walletId, data.importBatch.id, payload),

@@ -1,9 +1,14 @@
 import { formatAmountInput, parseAmountInput } from "@/lib/amount";
+import { matchesSearchText } from "@/lib/search-text";
 import type { SavingsMovementType } from "@/lib/transaction-type";
 
 import type {
   EditableImportRow,
+  ImportDraftRowInput,
   ImportReviewRow,
+  ImportReviewSummary,
+  ReviewStatusFilter,
+  ReviewTypeFilter,
   TransactionType,
 } from "./types";
 import { canRepeatImportRow, isRepeatValue } from "./validation";
@@ -76,6 +81,138 @@ export function parsePickerValue(
 }
 
 /**
+ * Zařadí řádek do kategorie nebo cíle spoření podle hodnoty seznamu.
+ *
+ * Vklad a výběr nemají štítky, proto je při volbě cíle zrušíme.
+ * Opakování zůstane jen vkladu.
+ */
+export function applyPickerValue(
+  row: EditableImportRow,
+  value: string,
+): EditableImportRow {
+  const changed = { ...row, ...parsePickerValue(value) };
+
+  if (!changed.savingsGoalId) {
+    return changed;
+  }
+
+  return {
+    ...changed,
+    tagIds: [],
+    repeat: canRepeatImportRow(changed) ? row.repeat : "none",
+  };
+}
+
+/** Přidá řádku štítek, nebo ho odebere, když ho řádek už má. */
+export function toggleRowTag(
+  row: EditableImportRow,
+  tagId: string,
+): EditableImportRow {
+  return {
+    ...row,
+    tagIds: row.tagIds.includes(tagId)
+      ? row.tagIds.filter((id) => id !== tagId)
+      : [...row.tagIds, tagId],
+  };
+}
+
+/*
+ * Vklad ani výběr kategorii nepotřebuje. Vyřazený řádek neukládáme,
+ * takže mu nechybí.
+ */
+function isMissingCategory(row: EditableImportRow): boolean {
+  return row.included && !row.savingsGoalId && !row.categoryId;
+}
+
+/** Spočítá řádky pro souhrn a filtry v panelu kontroly. */
+export function summarizeImportRows(
+  rows: readonly EditableImportRow[],
+): ImportReviewSummary {
+  const includedCount = rows.filter((row) => row.included).length;
+
+  return {
+    includedRows: includedCount,
+    skippedRows: rows.length - includedCount,
+    missingCategories: rows.filter(isMissingCategory).length,
+
+    // I vyřazené, filtr Možné duplicity je ukazuje taky.
+    possibleDuplicates: rows.filter((row) => row.possibleDuplicate).length,
+  };
+}
+
+function matchesStatus(
+  row: EditableImportRow,
+  status: ReviewStatusFilter,
+): boolean {
+  switch (status) {
+    case "all":
+      return true;
+    case "missing-category":
+      return isMissingCategory(row);
+    case "possible-duplicate":
+      return row.possibleDuplicate;
+    case "excluded":
+      return !row.included;
+  }
+}
+
+/**
+ * Vyfiltruje řádky podle typu, stavu a hledání v poznámce, názvu kategorie
+ * nebo cíle a částce.
+ *
+ * Filtr běží při každém znaku v hledání nad tisíci řádků, proto kategorie
+ * a cíle hledáme v mapě, ne procházením pole.
+ */
+export function filterImportRows(
+  rows: readonly EditableImportRow[],
+  filters: {
+    type: ReviewTypeFilter;
+    status: ReviewStatusFilter;
+    search: string;
+  },
+  targets: {
+    categoryById: ReadonlyMap<string, { name: string }>;
+    savingsGoalById: ReadonlyMap<string, { name: string }>;
+  },
+): EditableImportRow[] {
+  return rows.filter((row) => {
+    // Vklad a výběr mají ve filtru vlastní typ, i když je výpis vede jako výdaj nebo příjem.
+    const type = row.savingsGoalId ? "savings" : row.type;
+
+    if (filters.type !== "all" && type !== filters.type) {
+      return false;
+    }
+
+    if (!matchesStatus(row, filters.status)) {
+      return false;
+    }
+
+    // Stejné hledání jako v Transakcích (bez diakritiky, víc slov).
+    const searchableText = [
+      row.note,
+      targets.categoryById.get(row.categoryId)?.name ?? "",
+      targets.savingsGoalById.get(row.savingsGoalId)?.name ?? "",
+      row.amount,
+    ].join(" ");
+
+    return matchesSearchText(searchableText, filters.search);
+  });
+}
+
+/**
+ * Vrátí společný typ řádků.
+ *
+ * @returns `null` u smíšeného nebo prázdného výběru.
+ */
+export function getCommonRowType(
+  rows: readonly EditableImportRow[],
+): TransactionType | null {
+  const types = new Set(rows.map((row) => row.type));
+
+  return types.size === 1 ? rows[0].type : null;
+}
+
+/**
  * Vrátí typ pohybu spoření: odchozí platba zařazená do cíle je vklad,
  * příchozí výběr.
  */
@@ -114,5 +251,28 @@ export function buildConfirmRowPayload(row: EditableImportRow) {
     categoryId: row.categoryId,
     tagIds: row.tagIds,
     repeat: row.repeat,
+  };
+}
+
+/**
+ * Sestaví data řádku pro „Dokončit později“.
+ *
+ * Posíláme i vyřazené a nedokončené řádky, aby se kontrola otevřela
+ * ve stejném stavu. Neplatné hodnoty server jen neuloží.
+ */
+export function buildDraftRowPayload(
+  row: EditableImportRow,
+): ImportDraftRowInput {
+  return {
+    id: row.id,
+    date: row.date,
+    amount: parseAmountInput(row.amount),
+    type: row.type,
+    note: row.note,
+    categoryId: row.categoryId || null,
+    savingsGoalId: row.savingsGoalId || null,
+    tagIds: row.tagIds,
+    repeat: row.repeat,
+    excluded: !row.included,
   };
 }
