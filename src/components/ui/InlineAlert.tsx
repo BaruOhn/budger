@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
-export type InlineAlertTone = "info" | "success" | "warning" | "danger";
+type InlineAlertTone = "info" | "success" | "warning" | "danger";
 
 interface InlineAlertProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

@@ -30,7 +30,7 @@ export const BUDGET_CONGRATS_LAST_DAY = 10;
 export const RESERVE_SALARIES = 6;
 
 // Průměrný příjem počítáme z nejvýš šesti posledních ukončených měsíců.
-export const INCOME_AVERAGE_MONTHS = 6;
+const INCOME_AVERAGE_MONTHS = 6;
 
 export interface TipMonthRanges {
   // Začátky měsíců jako půlnoc UTC, stejně jako u rozpočtů.

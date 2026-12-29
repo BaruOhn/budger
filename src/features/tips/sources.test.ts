@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { TIPS } from "./catalog";
-import { GUIDES } from "./guides";
+import { BUDGET_GUIDE, SAVINGS_GUIDE } from "./guides";
 import { TIP_SOURCES } from "./sources";
 
 describe("TIP_SOURCES", () => {
@@ -11,7 +11,9 @@ describe("TIP_SOURCES", () => {
 
     const used = [
       ...TIPS.flatMap((tip) => (tip.kind === "finance" ? [tip.source] : [])),
-      ...GUIDES.flatMap((guide) => guide.slides.map((slide) => slide.source)),
+      ...[BUDGET_GUIDE, SAVINGS_GUIDE].flatMap((guide) =>
+        guide.slides.map((slide) => slide.source),
+      ),
     ];
 
     for (const source of used) {

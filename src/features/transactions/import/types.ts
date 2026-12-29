@@ -181,18 +181,11 @@ export type ConfirmTransactionImportRowInput =
   ConfirmCategorizedImportRowInput | ConfirmSavingsImportRowInput;
 
 export interface ImportReviewSummary {
-  totalRows: number;
   includedRows: number;
   skippedRows: number;
-  income: number;
-  expenses: number;
   missingCategories: number;
-
   // Řádky označené jako možná duplicita (zahrnuté i vyřazené).
   possibleDuplicates: number;
-  expenseRows: number;
-  incomeRows: number;
-  savingsRows: number;
 }
 
 export interface ImportReviewClientPageProps {

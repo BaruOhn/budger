@@ -30,7 +30,7 @@ import { startSheetSwipe } from "./sheet-swipe";
  * Výšku omezujeme na 85 % obrazovky, posouvá se jen obsah mezi hlavičkou
  * a patičkou.
  */
-export type ModalSize = "sm" | "md" | "lg";
+type ModalSize = "sm" | "md" | "lg";
 
 const MODAL_SIZE_CLASS_NAMES: Record<ModalSize, string> = {
   sm: "w-[min(440px,calc(100vw-2rem))]",

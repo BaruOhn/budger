@@ -39,7 +39,7 @@ export function isForeignKeyConstraintError(error: unknown): boolean {
   return hasPrismaErrorCode(error, "P2003");
 }
 
-export const MAX_WRITE_CONFLICT_ATTEMPTS = 3;
+const MAX_WRITE_CONFLICT_ATTEMPTS = 3;
 
 /**
  * Spustí operaci a při konfliktu zápisu (P2034) ji zopakuje, nejvýše

@@ -18,7 +18,7 @@ export type UpcomingPaymentType = TransactionType | "deposit";
 export const UPCOMING_DAYS = 30;
 
 // Na kartě ukážeme jen pár nejbližších termínů, součty jsou za celé období.
-export const UPCOMING_VISIBLE_COUNT = 5;
+const UPCOMING_VISIBLE_COUNT = 5;
 
 export interface UpcomingPlan {
   id: string;
@@ -35,7 +35,6 @@ export interface UpcomingPlan {
 
 export interface UpcomingPayment {
   key: string;
-  planId: string;
   name: string;
   date: DateOnlyString;
   amount: number;
@@ -92,7 +91,6 @@ export function buildUpcomingPayments(
 
       all.push({
         key: `${plan.id}-${dateOnly}`,
-        planId: plan.id,
         name: plan.name,
         date: dateOnly,
         amount: plan.amount,

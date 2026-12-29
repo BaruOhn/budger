@@ -79,7 +79,7 @@ export function parsePickerValue(
  * Vrátí typ pohybu spoření: odchozí platba zařazená do cíle je vklad,
  * příchozí výběr.
  */
-export function getSavingsMovementType(
+function getSavingsMovementType(
   direction: TransactionType,
 ): SavingsMovementType {
   return direction === "expense" ? "deposit" : "withdrawal";

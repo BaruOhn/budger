@@ -32,7 +32,7 @@ interface MoneyChartSettings<TType extends ChartType> {
 /**
  * Vrátí řádek bubliny „Série: částka“, např. „Výdaje: 1 250 Kč“.
  */
-export function moneyTooltipLabel(item: TooltipItem<ChartType>): string {
+function moneyTooltipLabel(item: TooltipItem<ChartType>): string {
   return `${item.dataset.label}: ${formatCurrency(Number(item.raw))}`;
 }
 

@@ -34,7 +34,7 @@ test("termíny od zítřka na 30 dní, seřazené podle data", () => {
   );
 
   assert.deepEqual(
-    result.items.map((item) => [item.planId, item.date]),
+    result.items.map((item) => [item.name, item.date]),
     [
       ["netflix", "2026-12-08"],
       ["najem", "2026-12-20"],
@@ -80,7 +80,7 @@ test("dnešní termín se nepočítá a datum ukončení se respektuje", () => {
   );
 
   assert.deepEqual(
-    result.items.map((item) => [item.planId, item.date]),
+    result.items.map((item) => [item.name, item.date]),
     [
       ["konci", "2026-12-07"],
       ["konci", "2026-12-14"],
@@ -98,7 +98,7 @@ test("pravidelný vklad je v seznamu, ale má vlastní součet – není to výd
   );
 
   assert.deepEqual(
-    result.items.map((item) => [item.planId, item.type]),
+    result.items.map((item) => [item.name, item.type]),
     [
       ["najem", "expense"],
       ["rezerva", "deposit"],

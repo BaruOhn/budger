@@ -204,5 +204,3 @@ export const SAVINGS_GUIDE: Guide = {
     },
   ],
 };
-
-export const GUIDES: readonly Guide[] = [BUDGET_GUIDE, SAVINGS_GUIDE];

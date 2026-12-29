@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
  */
 
 /** Vrátí ID přihlášeného uživatele, nebo `null`. */
-export const getCurrentUserId = cache(async (): Promise<string | null> => {
+const getCurrentUserId = cache(async (): Promise<string | null> => {
   const session = await auth();
 
   return session?.user?.id ?? null;

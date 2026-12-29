@@ -9,8 +9,6 @@ export type WalletSetup =
   | { mode: "copy"; sourceWalletId: string }
   | { mode: "empty" };
 
-export type WalletSetupMode = WalletSetup["mode"];
-
 export interface CreateWalletInput {
   name: string;
   color: string;

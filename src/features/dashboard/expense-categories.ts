@@ -1,7 +1,7 @@
 import { roundMoneyAmount } from "@/lib/amount";
 
 // Kolik největších kategorií má vlastní řádek, zbytek sečteme do „Ostatní“.
-export const EXPENSE_CATEGORY_LIMIT = 5;
+const EXPENSE_CATEGORY_LIMIT = 5;
 
 export interface ExpenseCategoryInfo {
   id: string;

@@ -6,7 +6,7 @@
 
 export const SIDEBAR_COOKIE_NAME = "budger-sidebar";
 
-export const SIDEBAR_COLLAPSED_VALUE = "collapsed";
+const SIDEBAR_COLLAPSED_VALUE = "collapsed";
 
 // Rok, volba tak v praxi platí, dokud ji uživatel nezmění.
 const SIDEBAR_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;

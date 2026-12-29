@@ -9,8 +9,7 @@ import { netSavedAmount } from "./goal-balance";
 import { withSavingsGoalBalanceCheck } from "./goal-movements";
 
 /**
- * Vybere naspořené peníze zpět a cíl skryje. Vrátí vybranou částku,
- * u prázdného cíle 0.
+ * Vybere naspořené peníze zpět a cíl skryje.
  *
  * Vklady a výběry v historii zůstanou. Kdybychom je smazali, zmizely by
  * zpětně z odloženého v minulých měsících a volné peníze peněženky by
@@ -28,7 +27,7 @@ export async function withdrawAndDeleteSavingsGoal(
   withdrawSaved: boolean,
   // Výběr zapíšeme za toho, kdo cíl maže.
   createdById: string,
-): Promise<number> {
+): Promise<void> {
   const goal = await tx.savingsGoal.findFirst({
     where: { id: goalId, walletId, deletedAt: null },
     select: { id: true },
@@ -39,7 +38,7 @@ export async function withdrawAndDeleteSavingsGoal(
   }
 
   // Kontrola cíl zamkne, souběžný vklad proto počká a výběr vezme i jeho částku.
-  return withSavingsGoalBalanceCheck(tx, walletId, goal.id, async () => {
+  await withSavingsGoalBalanceCheck(tx, walletId, goal.id, async () => {
     const movements = await tx.transaction.findMany({
       where: { savingsGoalId: goal.id },
       select: { type: true, amount: true, date: true },
@@ -93,7 +92,5 @@ export async function withdrawAndDeleteSavingsGoal(
       where: { savingsGoalId: goal.id },
       data: { savingsGoalId: null },
     });
-
-    return saved;
   });
 }

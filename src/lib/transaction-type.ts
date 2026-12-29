@@ -29,7 +29,7 @@ export function parseTransactionType(value: unknown): TransactionType {
  * Vklad a výběr ze spoření nejsou příjmy ani výdaje (peníze jen přesouvají
  * mezi peněženkou a cílem), proto nemají kategorii.
  */
-export const SAVINGS_MOVEMENT_TYPES = ["deposit", "withdrawal"] as const;
+const SAVINGS_MOVEMENT_TYPES = ["deposit", "withdrawal"] as const;
 
 export type SavingsMovementType = (typeof SAVINGS_MOVEMENT_TYPES)[number];
 

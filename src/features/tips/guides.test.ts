@@ -3,9 +3,11 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { GUIDES } from "./guides";
+import { BUDGET_GUIDE, SAVINGS_GUIDE } from "./guides";
 
-describe("GUIDES", () => {
+const GUIDES = [BUDGET_GUIDE, SAVINGS_GUIDE];
+
+describe("průvodci", () => {
   it("okna mají jedinečná ID napříč průvodci", () => {
     const ids = GUIDES.flatMap((guide) => guide.slides.map((s) => s.id));
 

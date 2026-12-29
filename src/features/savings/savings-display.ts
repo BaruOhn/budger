@@ -18,7 +18,7 @@ export const SAVINGS_MOVEMENT_ICON: CategoryIconId = "savings";
 
 export const SAVINGS_MOVEMENT_COLOR = getDefaultColor("sky");
 
-export const SAVINGS_MOVEMENT_LABELS: Record<SavingsMovementType, string> = {
+const SAVINGS_MOVEMENT_LABELS: Record<SavingsMovementType, string> = {
   deposit: "Vklad do spoření",
   withdrawal: "Výběr ze spoření",
 };

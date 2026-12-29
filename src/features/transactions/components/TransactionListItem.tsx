@@ -3,13 +3,13 @@
 import AuthorBadge from "@/components/ui/AuthorBadge";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
 import { TEXT } from "@/components/ui/typography";
+import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import TagBadge from "@/features/tags/components/TagBadge";
 import { formatSignedCurrency } from "@/lib/formatters";
 import { addsToWallet, isSavingsMovementType } from "@/lib/transaction-type";
 import { cn } from "@/lib/utils";
 
 import type { TransactionItem } from "../types";
-import TransactionIcon from "./TransactionIcon";
 
 /**
  * Vykreslí řádek transakce; klik kamkoli otevře úpravu.
@@ -36,7 +36,7 @@ export default function TransactionListItem({
     <li className="group relative bg-surface transition-colors hover:bg-surface-hover">
       <div className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 md:px-6">
         <AuthorBadge author={transaction.author}>
-          <TransactionIcon
+          <CategoryIcon
             icon={transaction.icon}
             color={transaction.categoryColor}
             size={40}

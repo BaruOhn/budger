@@ -581,7 +581,7 @@ function findCategoryByRule(
  * Převede text na malá písmena bez diakritiky a interpunkce, aby
  * nezáleželo na tom, jak ho banka zapsala. Slova oddělí jednou mezerou.
  */
-export function normalizeText(value: string): string {
+function normalizeText(value: string): string {
   return normalizeSearchText(value)
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")

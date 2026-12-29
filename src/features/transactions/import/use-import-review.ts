@@ -83,50 +83,19 @@ export function useImportReview({ walletId, data }: UseImportReviewParams) {
     [rows],
   );
 
-  const summary = useMemo<ImportReviewSummary>(() => {
-    let income = 0;
-    let expenses = 0;
-    let missingCategories = 0;
-    let incomeRows = 0;
-    let expenseRows = 0;
-    let savingsRows = 0;
-
-    for (const row of includedRows) {
-      const amount = parseAmountInput(row.amount) ?? 0;
-
-      // Vklad ani výběr není příjem ani výdaj a kategorii nepotřebuje.
-      if (row.savingsGoalId) {
-        savingsRows += 1;
-        continue;
-      }
-
-      if (row.type === "income") {
-        income += amount;
-        incomeRows += 1;
-      } else {
-        expenses += amount;
-        expenseRows += 1;
-      }
-
-      if (!row.categoryId) {
-        missingCategories += 1;
-      }
-    }
-
-    return {
-      totalRows: rows.length,
+  const summary = useMemo<ImportReviewSummary>(
+    () => ({
       includedRows: includedRows.length,
       skippedRows: rows.length - includedRows.length,
-      income,
-      expenses,
-      missingCategories,
+      // Vklad ani výběr kategorii nepotřebuje.
+      missingCategories: includedRows.filter(
+        (row) => !row.savingsGoalId && !row.categoryId,
+      ).length,
       // I vyřazené, aby počet seděl s filtrem Možné duplicity, který je ukazuje taky.
       possibleDuplicates: rows.filter((row) => row.possibleDuplicate).length,
-      incomeRows,
-      expenseRows,
-      savingsRows,
-    };
-  }, [rows, includedRows]);
+    }),
+    [rows, includedRows],
+  );
 
   const filteredRows = useMemo(() => {
     return rows.filter((row) => {
