@@ -3,15 +3,15 @@ import test from "node:test";
 
 import { filterTagOptions } from "./filter-tag-options";
 
-const tags = ["Zábava", "čtení", "Cestování", "Děti", "Šperky"].map(
-  (label) => ({ label }),
-);
+const tags = ["Zábava", "čtení", "Cestování", "Děti", "Šperky"].map((name) => ({
+  name,
+}));
 
-const labels = (query: string) =>
-  filterTagOptions(tags, query).map((tag) => tag.label);
+const names = (query: string) =>
+  filterTagOptions(tags, query).map((tag) => tag.name);
 
 test("bez hledání jsou všechny štítky podle české abecedy", () => {
-  assert.deepEqual(labels(""), [
+  assert.deepEqual(names(""), [
     "Cestování",
     "čtení",
     "Děti",
@@ -21,16 +21,16 @@ test("bez hledání jsou všechny štítky podle české abecedy", () => {
 });
 
 test("hledání nerozlišuje diakritiku ani velikost písmen", () => {
-  assert.deepEqual(labels("CTENI"), ["čtení"]);
-  assert.deepEqual(labels("šper"), ["Šperky"]);
+  assert.deepEqual(names("CTENI"), ["čtení"]);
+  assert.deepEqual(names("šper"), ["Šperky"]);
 });
 
 test("nic neodpovídá", () => {
-  assert.deepEqual(labels("auto"), []);
+  assert.deepEqual(names("auto"), []);
 });
 
 test("původní seznam zůstane beze změny", () => {
-  labels("");
+  names("");
 
-  assert.equal(tags[0].label, "Zábava");
+  assert.equal(tags[0].name, "Zábava");
 });

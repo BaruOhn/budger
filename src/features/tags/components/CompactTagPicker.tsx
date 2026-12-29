@@ -7,13 +7,14 @@ import InlinePicker from "@/components/ui/InlinePicker";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
+import type { TagOption } from "../types";
 import TagBadge, { TAG_FOCUS_CLASS } from "./TagBadge";
-import TagOptionList, { type TagOption } from "./TagOptionList";
+import TagOptionList from "./TagOptionList";
 
 interface CompactTagPickerProps {
   selectedTagIds: string[];
   // Jen aktivní štítky, archivovaný nejde nově přiřadit.
-  tags: Omit<TagOption, "archived">[];
+  tags: TagOption[];
   disabled: boolean;
   onToggle: (tagId: string) => void;
 }
@@ -42,8 +43,8 @@ export default function CompactTagPicker({
           type="button"
           disabled={disabled}
           onClick={() => onToggle(tag.id)}
-          title={`Odebrat štítek ${tag.label}`}
-          aria-label={`Odebrat štítek ${tag.label}`}
+          title={`Odebrat štítek ${tag.name}`}
+          aria-label={`Odebrat štítek ${tag.name}`}
           className={cn(
             "group relative inline-flex max-w-full p-0.5",
             "transition-[opacity,filter] hover:opacity-80",
@@ -52,7 +53,7 @@ export default function CompactTagPicker({
             "disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
-          <TagBadge label={tag.label} color={tag.color} size="xs" />
+          <TagBadge label={tag.name} color={tag.color} size="xs" />
 
           <span
             aria-hidden="true"
@@ -88,7 +89,7 @@ export default function CompactTagPicker({
           <div>
             <TagOptionList
               compact
-              tags={tags.map((tag) => ({ ...tag, archived: false }))}
+              tags={tags}
               selectedIds={selectedTagIds}
               onToggle={onToggle}
             />

@@ -10,14 +10,8 @@ import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import { filterTagOptions, TAG_SEARCH_MIN_COUNT } from "../filter-tag-options";
+import type { TagOption } from "../types";
 import TagBadge from "./TagBadge";
-
-export interface TagOption {
-  id: string;
-  label: string;
-  color: string;
-  archived: boolean;
-}
 
 /**
  * Vykreslí výběr štítků jako řádky podle abecedy, u delšího seznamu
@@ -97,7 +91,7 @@ export default function TagOptionList({
             >
               <span className="flex min-w-0 flex-1">
                 <TagBadge
-                  label={tag.label}
+                  label={tag.name}
                   color={tag.color}
                   archived={tag.archived}
                 />

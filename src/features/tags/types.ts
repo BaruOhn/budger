@@ -8,11 +8,16 @@ export interface TagUsageSummary {
   total: number;
 }
 
-export interface Tag {
+// Štítek k zobrazení a výběru. Archivovaný zůstává u záznamů, které ho už mají.
+export interface TagOption {
   id: string;
   name: string;
   color: string;
   archived: boolean;
+}
+
+// Štítek v Nastavení s počty použití.
+export interface Tag extends TagOption {
   usage: TagUsageSummary;
 }
 

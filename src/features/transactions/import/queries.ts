@@ -1,4 +1,5 @@
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
+import { getTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { utcDateToDateOnly } from "@/lib/date-only";
@@ -72,10 +73,7 @@ export async function getTransactionImportReviewData(
       where: { walletId, deletedAt: null },
       select: { id: true, name: true, icon: true, color: true },
     }),
-    prisma.tag.findMany({
-      where: { walletId, archivedAt: null },
-      select: { id: true, name: true, color: true },
-    }),
+    getTagOptions(walletId),
   ]);
 
   if (!importBatch) {
@@ -139,10 +137,8 @@ export async function getTransactionImportReviewData(
         })),
         (goal) => goal.label,
       ),
-      tags: sortByCzechName(
-        tags.map((tag) => ({ id: tag.id, label: tag.name, color: tag.color })),
-        (tag) => tag.label,
-      ),
+      // Archivovaný štítek nejde k nové transakci přiřadit.
+      tags: tags.filter((tag) => !tag.archived),
       repeats: [...REPEAT_OPTIONS],
     },
   };

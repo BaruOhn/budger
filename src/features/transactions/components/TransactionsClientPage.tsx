@@ -31,7 +31,6 @@ import TransactionsChartCard, {
   type ChartCenter,
   type ChartLegendItem,
   type MemberFilterOption,
-  type TagFilterOption,
 } from "./TransactionsChartCard";
 import { useTransactionSearch } from "./TransactionSearch";
 
@@ -93,7 +92,7 @@ export default function TransactionsClientPage({
    * Nabízíme štítky, které se v měsíci u typu v grafu vyskytují, a k nim
    * vždy i vybrané, aby šly odebrat i v měsíci bez takových transakcí.
    */
-  const tagOptions = useMemo<TagFilterOption[]>(() => {
+  const tagOptions = useMemo(() => {
     const usedTagIds = new Set(
       allItems
         .filter((item) => matchesType(item, chartType))
@@ -101,11 +100,9 @@ export default function TransactionsClientPage({
     );
 
     // Štítky z `formOptions` už jsou seřazené podle abecedy.
-    return formOptions.tags
-      .filter(
-        (tag) => usedTagIds.has(tag.id) || filters.tagIds.includes(tag.id),
-      )
-      .map((tag) => ({ id: tag.id, label: tag.label, color: tag.color }));
+    return formOptions.tags.filter(
+      (tag) => usedTagIds.has(tag.id) || filters.tagIds.includes(tag.id),
+    );
   }, [allItems, chartType, filters.tagIds, formOptions.tags]);
 
   /*

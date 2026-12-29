@@ -470,8 +470,8 @@ export default function AddTransactionModal({
                 {selectedTagOptions.length === 0
                   ? "Bez štítků"
                   : selectedTagOptions.length === 1
-                    ? selectedTagOptions[0].label
-                    : `${selectedTagOptions[0].label} +${selectedTagOptions.length - 1}`}
+                    ? selectedTagOptions[0].name
+                    : `${selectedTagOptions[0].name} +${selectedTagOptions.length - 1}`}
               </PickerTile>
             </Field>
           </div>

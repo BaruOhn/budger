@@ -2,6 +2,7 @@ import type { RecordAuthor } from "@/lib/record-author";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
 import type { CategoryPickerOption } from "@/features/categories/types";
+import type { TagOption } from "@/features/tags/types";
 import type { MonthKey } from "@/lib/month-period";
 import type {
   SavingsMovementType,
@@ -39,7 +40,7 @@ interface TransactionItemBase {
   tagIds: string[];
 
   // Štítky k zobrazení v řádku (i archivované – jsou na transakci dál).
-  tags: { id: string; label: string; color: string }[];
+  tags: TagOption[];
 
   excludedBudgetIds: string[];
 
@@ -81,13 +82,6 @@ export interface TransactionCategoryOption extends CategoryPickerOption {
   type: TransactionType;
 }
 
-export interface TransactionTagOption {
-  id: string;
-  label: string;
-  color: string;
-  archived: boolean;
-}
-
 interface TransactionBudgetOption {
   id: string;
   label: string;
@@ -97,7 +91,7 @@ interface TransactionBudgetOption {
 
 export interface AddTransactionFormOptions {
   categories: TransactionCategoryOption[];
-  tags: TransactionTagOption[];
+  tags: TagOption[];
   budgets: TransactionBudgetOption[];
 }
 

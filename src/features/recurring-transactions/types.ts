@@ -1,5 +1,5 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
-import type { TransactionTagOption } from "@/features/transactions/types";
+import type { TagOption } from "@/features/tags/types";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { RecordAuthor } from "@/lib/record-author";
 import type { TransactionType } from "@/lib/transaction-type";
@@ -68,7 +68,7 @@ export interface CategorySelectOption {
 export interface RecurringPageData {
   items: RecurringTransaction[];
   categories: CategorySelectOption[];
-  tags: TransactionTagOption[];
+  tags: TagOption[];
 }
 
 export interface RecurringDepositGoalOption {

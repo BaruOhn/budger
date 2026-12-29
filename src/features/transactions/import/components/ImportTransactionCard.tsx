@@ -5,6 +5,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import CompactTagPicker from "@/features/tags/components/CompactTagPicker";
+import type { TagOption } from "@/features/tags/types";
 import { cn } from "@/lib/utils";
 
 import { NOTE_MAX_LENGTH } from "../../constants";
@@ -14,7 +15,6 @@ import type {
   ImportReviewCategoryOption,
   ImportReviewRepeatOption,
   ImportReviewSavingsGoalOption,
-  ImportReviewTagOption,
   UpdateEditableImportRow,
 } from "../types";
 import { canRepeatImportRow } from "../validation";
@@ -28,7 +28,7 @@ interface ImportTransactionCardProps {
   selected: boolean;
   categories: ImportReviewCategoryOption[];
   savingsGoals: ImportReviewSavingsGoalOption[];
-  tags: ImportReviewTagOption[];
+  tags: TagOption[];
   repeats: ImportReviewRepeatOption[];
   updateRow: UpdateEditableImportRow;
   // Hodnota ze seznamu: kategorie, nebo cíl spoření.

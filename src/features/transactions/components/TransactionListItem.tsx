@@ -71,7 +71,7 @@ export default function TransactionListItem({
               <ul aria-label="Štítky" className="flex flex-wrap gap-1.5">
                 {transaction.tags.map((tag) => (
                   <li key={tag.id} className="flex min-w-0">
-                    <TagBadge label={tag.label} color={tag.color} size="xs" />
+                    <TagBadge label={tag.name} color={tag.color} size="xs" />
                   </li>
                 ))}
               </ul>

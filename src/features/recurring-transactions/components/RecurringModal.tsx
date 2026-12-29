@@ -19,7 +19,7 @@ import CategoryIcon from "@/features/categories/components/CategoryIcon";
 import CategoryOptionList from "@/features/categories/components/CategoryOptionList";
 import { getNoCategoryMessage } from "@/features/categories/no-category-message";
 import TagOptionList from "@/features/tags/components/TagOptionList";
-import type { TransactionTagOption } from "@/features/transactions/types";
+import type { TagOption } from "@/features/tags/types";
 import {
   formatAmountInput,
   parseAmountInput,
@@ -88,7 +88,7 @@ export default function RecurringModal({
   categories: CategorySelectOption[];
 
   // Štítky peněženky, archivované jen ty, které plán už má.
-  tags: TransactionTagOption[];
+  tags: TagOption[];
 }) {
   const formId = useId();
   const subView = useSubView<"category" | "tags" | RecurringScheduleView>();
@@ -406,8 +406,8 @@ export default function RecurringModal({
                 {selectedTagOptions.length === 0
                   ? "Bez štítků"
                   : selectedTagOptions.length === 1
-                    ? selectedTagOptions[0].label
-                    : `${selectedTagOptions[0].label} +${selectedTagOptions.length - 1}`}
+                    ? selectedTagOptions[0].name
+                    : `${selectedTagOptions[0].name} +${selectedTagOptions.length - 1}`}
               </PickerTile>
             </Field>
           </div>

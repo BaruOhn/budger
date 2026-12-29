@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
+import type { TagOption } from "../types";
 import TagBadge, { TAG_FOCUS_CLASS } from "./TagBadge";
 
 /**
@@ -14,7 +15,7 @@ export default function TagFilterList({
   selectedIds,
   onToggle,
 }: {
-  tags: readonly { id: string; label: string; color: string }[];
+  tags: readonly TagOption[];
   selectedIds: readonly string[];
   onToggle: (tagId: string) => void;
 }) {
@@ -35,7 +36,7 @@ export default function TagFilterList({
               !isSelected && "opacity-50 hover:opacity-80",
             )}
           >
-            <TagBadge label={tag.label} color={tag.color} />
+            <TagBadge label={tag.name} color={tag.color} />
           </button>
         );
       })}

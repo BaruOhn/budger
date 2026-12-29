@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { parseGoalIconId } from "@/features/savings/savings-display";
+import { getTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
 import { utcDateToDateOnly } from "@/lib/date-only";
@@ -80,7 +81,7 @@ export async function getRecurringPageData(
 
   const isShared = await isWalletShared(walletId);
 
-  const [itemsDb, categoriesDb, tagsDb] = await Promise.all([
+  const [itemsDb, categoriesDb, tags] = await Promise.all([
     // Pravidelné vklady patří na stránku Spoření.
     prisma.recurringTransaction.findMany({
       where: { walletId, savingsGoalId: null },
@@ -98,11 +99,7 @@ export async function getRecurringPageData(
       where: { walletId, archivedAt: null },
       select: { id: true, name: true, type: true, icon: true, color: true },
     }),
-    // Archivovaný štítek ukážeme ve výběru jen u plánu, který ho už má.
-    prisma.tag.findMany({
-      where: { walletId },
-      select: { id: true, name: true, color: true, archivedAt: true },
-    }),
+    getTagOptions(walletId),
   ]);
 
   // Filtr jen potvrdí TypeScriptu kategorii, příjem a výdaj ji mají vždy.
@@ -137,13 +134,6 @@ export async function getRecurringPageData(
       color: category.color,
     };
   });
-
-  const tags = sortByCzechName(tagsDb, (tag) => tag.name).map((tag) => ({
-    id: tag.id,
-    label: tag.name,
-    color: tag.color,
-    archived: tag.archivedAt !== null,
-  }));
 
   return { items, categories, tags };
 }

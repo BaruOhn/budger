@@ -1,4 +1,5 @@
 import type { CategoryIconId } from "@/features/categories/category-icon-preset";
+import type { TagOption } from "@/features/tags/types";
 import type { DateOnlyString } from "@/lib/date-only";
 import type { RecordAuthor } from "@/lib/record-author";
 import type {
@@ -55,12 +56,6 @@ export interface ImportReviewSavingsGoalOption {
   color: string;
 }
 
-export interface ImportReviewTagOption {
-  id: string;
-  label: string;
-  color: string;
-}
-
 export interface ImportReviewRepeatOption {
   value: RepeatValue;
   label: string;
@@ -113,7 +108,7 @@ export interface ImportReviewData {
   options: {
     categories: ImportReviewCategoryOption[];
     savingsGoals: ImportReviewSavingsGoalOption[];
-    tags: ImportReviewTagOption[];
+    tags: TagOption[];
     repeats: ImportReviewRepeatOption[];
   };
 }

@@ -6,6 +6,7 @@ import {
   SAVINGS_MOVEMENT_ICON,
   savingsMovementSubtitle,
 } from "@/features/savings/savings-display";
+import { getTagOptions, toTagOptions } from "@/features/tags/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { getTrendEndMonth, TREND_MAX_MONTHS } from "@/lib/charts/trend-period";
 import { sortByCzechName } from "@/lib/czech-sort";
@@ -91,14 +92,7 @@ export async function getTransactionsPageData({
       date: utcDateToDateOnly(transaction.date),
       tagIds: transaction.tags.map((tag) => tag.id),
       // Stejné pořadí jako ve výběru štítků.
-      tags: sortByCzechName(
-        transaction.tags.map((tag) => ({
-          id: tag.id,
-          label: tag.name,
-          color: tag.color,
-        })),
-        (tag) => tag.label,
-      ),
+      tags: toTagOptions(transaction.tags),
       excludedBudgetIds: transaction.budgetExclusions.map(
         (exclusion) => exclusion.budgetId,
       ),
@@ -237,16 +231,13 @@ export async function getCategoryTrend(
 /**
  * Načte aktivní kategorie, štítky a rozpočty peněženky pro okno
  * transakce, seřazené podle české abecedy.
- *
- * Archivované štítky vracíme taky: okno je ukáže, jen když je už
- * upravovaná transakce má.
  */
 export async function getAddTransactionFormOptions(
   walletId: string,
 ): Promise<AddTransactionFormOptions> {
   const [categories, tags, budgets] = await Promise.all([
     prisma.category.findMany({ where: { walletId, archivedAt: null } }),
-    prisma.tag.findMany({ where: { walletId } }),
+    getTagOptions(walletId),
     prisma.budget.findMany({
       where: { walletId },
       orderBy: [{ startDate: "desc" }, { lastActivityAt: "desc" }],
@@ -274,15 +265,7 @@ export async function getAddTransactionFormOptions(
       }),
       (category) => category.label,
     ),
-    tags: sortByCzechName(
-      tags.map((tag) => ({
-        id: tag.id,
-        label: tag.name,
-        color: tag.color,
-        archived: tag.archivedAt !== null,
-      })),
-      (tag) => tag.label,
-    ),
+    tags,
     budgets: budgets.map((budget) => ({
       id: budget.id,
       label: budget.name,

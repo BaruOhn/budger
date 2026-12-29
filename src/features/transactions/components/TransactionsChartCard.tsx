@@ -14,6 +14,7 @@ import SegmentedControl, {
 import { TEXT } from "@/components/ui/typography";
 import UserAvatar from "@/components/ui/UserAvatar";
 import TagFilterList from "@/features/tags/components/TagFilterList";
+import type { TagOption } from "@/features/tags/types";
 import { displayColor } from "@/lib/display-color";
 import { calculatePercentage } from "@/lib/formatters";
 import type { MonthKey } from "@/lib/month-period";
@@ -23,12 +24,6 @@ import { cn } from "@/lib/utils";
 
 import type { ChartType, TransactionFilters } from "../filter-transactions";
 import CategoryTrendChart from "./CategoryTrendChart";
-
-export interface TagFilterOption {
-  id: string;
-  label: string;
-  color: string;
-}
 
 // Člen sdílené peněženky ve filtru a počet jeho transakcí v měsíci.
 export interface MemberFilterOption {
@@ -75,7 +70,7 @@ interface TransactionsChartCardProps {
   // Výběr v legendě (kategorie, cíle) – ostatní položky se ztlumí.
   hasSelection: boolean;
 
-  tags: TagFilterOption[];
+  tags: TagOption[];
   onToggleTag: (id: string) => void;
 
   // V nesdílené peněžence prázdné.

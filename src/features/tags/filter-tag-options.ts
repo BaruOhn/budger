@@ -7,12 +7,12 @@ export const TAG_SEARCH_MIN_COUNT = 9;
 /**
  * Vrátí štítky odpovídající hledání, seřazené podle české abecedy.
  */
-export function filterTagOptions<T extends { label: string }>(
+export function filterTagOptions<T extends { name: string }>(
   tags: readonly T[],
   query: string,
 ): T[] {
   return sortByCzechName(
-    tags.filter((tag) => matchesSearchText(tag.label, query)),
-    (tag) => tag.label,
+    tags.filter((tag) => matchesSearchText(tag.name, query)),
+    (tag) => tag.name,
   );
 }
