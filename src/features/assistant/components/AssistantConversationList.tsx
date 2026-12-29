@@ -3,6 +3,7 @@
 import { MessageSquare } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import IconTile from "@/components/ui/IconTile";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -50,7 +51,10 @@ export default function AssistantConversationList({
               type="button"
               onClick={() => onSelectConversation(conversation.id)}
               aria-current={isActive ? "true" : undefined}
-              className="w-full px-4 py-3 text-left"
+              className={cn(
+                "w-full rounded-surface px-4 py-3 text-left",
+                FOCUS_RING.line,
+              )}
             >
               <div className="flex items-start gap-3">
                 <IconTile

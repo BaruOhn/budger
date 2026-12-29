@@ -174,6 +174,7 @@ export default function CategoryPicker({
                 className={cn(
                   TEXT.strong,
                   "w-full rounded-full px-4 py-2 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground",
+                  FOCUS_RING.button,
                 )}
               >
                 Zrušit výběr

@@ -351,6 +351,7 @@ export default function TransactionsChartCard({
                 className={cn(
                   TEXT.strong,
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-primary transition-colors hover:bg-primary-subtle",
+                  FOCUS_RING.button,
                 )}
               >
                 <X size={15} aria-hidden="true" />

@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
@@ -124,6 +125,8 @@ export default function CategoryComparisonCard({
               className={cn(
                 TEXT.strong,
                 "mt-4 text-foreground-muted transition-colors hover:text-foreground",
+                "focus-visible:rounded-small",
+                FOCUS_RING.button,
               )}
             >
               {showAll

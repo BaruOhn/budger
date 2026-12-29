@@ -34,9 +34,9 @@ export default function FilterChip({
         leading && "gap-1.5 pl-1.5",
         TEXT.caption,
         "font-bold transition-colors",
-        FOCUS_RING.line,
-
-        active && "bg-primary text-primary-foreground",
+        active
+          ? ["bg-primary text-primary-foreground", FOCUS_RING.lineOnPrimary]
+          : FOCUS_RING.line,
 
         !active &&
           tone === "warning" &&

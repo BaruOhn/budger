@@ -1,3 +1,7 @@
+import { cn } from "@/lib/utils";
+
+import { FOCUS_RING } from "./focus-ring";
+
 /*
  * Styly písma pro texty v aplikaci.
  * Tloušťky mají pevný význam: 900 nadpisy a velká čísla, 700 názvy
@@ -35,5 +39,8 @@ export const TEXT = {
 } as const;
 
 // Odkaz ve větě nebo pod formulářem, velikost písma přebírá z okolí.
-export const TEXT_LINK_CLASS =
-  "text-primary transition-colors hover:text-primary-hover hover:underline";
+export const TEXT_LINK_CLASS = cn(
+  "text-primary transition-colors hover:text-primary-hover hover:underline",
+  "focus-visible:rounded-small",
+  FOCUS_RING.button,
+);

@@ -278,8 +278,11 @@ function SidebarLink({
         "transition-[background-color,color,transform] duration-200",
         "sidebar-compact:justify-center sidebar-compact:px-0",
         isActive
-          ? "bg-primary text-primary-foreground shadow-raised"
-          : "text-foreground hover:bg-surface-hover",
+          ? [
+              "bg-primary text-primary-foreground shadow-raised",
+              FOCUS_RING.lineOnPrimary,
+            ]
+          : ["text-foreground hover:bg-surface-hover", FOCUS_RING.line],
       )}
     >
       <Icon

@@ -13,6 +13,7 @@ import {
   LucideIcon,
 } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { useMobileMenu } from "@/components/ui/MobileMenuProvider";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
@@ -129,7 +130,11 @@ export default function FloatingActionButton({
         >
           <ul className="divide-y divide-border">
             {actions.map((action) => (
-              <li key={action.id}>
+              <li
+                key={action.id}
+                // Rohy podle nabídky, aby čáru zaměřené položky neuřízla.
+                className="first:*:rounded-t-surface last:*:rounded-b-surface"
+              >
                 <ActionItem
                   action={action}
                   onClick={() => {
@@ -205,6 +210,7 @@ function ActionItem({
     "text-foreground",
     "transition-colors",
     "hover:bg-surface-hover hover:text-primary",
+    FOCUS_RING.line,
   );
 
   if (action.href) {

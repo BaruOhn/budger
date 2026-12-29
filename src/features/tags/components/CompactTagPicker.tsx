@@ -101,6 +101,7 @@ export default function CompactTagPicker({
                 className={cn(
                   TEXT.strong,
                   "w-full rounded-full bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover",
+                  FOCUS_RING.button,
                 )}
               >
                 Hotovo

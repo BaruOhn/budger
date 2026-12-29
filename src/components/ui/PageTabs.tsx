@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { TEXT } from "@/components/ui/typography";
 
@@ -40,6 +41,7 @@ export default function PageTabs({
                 className={cn(
                   TEXT.strong,
                   "block whitespace-nowrap rounded-full px-4 py-1.5 transition-colors",
+                  FOCUS_RING.line,
                   isActive
                     ? "bg-surface text-foreground shadow-raised"
                     : "text-foreground-muted hover:text-foreground",

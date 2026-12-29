@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Info, LogOut, MoreHorizontal, User as UserIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { TEXT } from "@/components/ui/typography";
 import { useDismiss } from "@/components/ui/use-dismiss";
@@ -49,6 +50,7 @@ export function UserMenu({ user, variant }: UserMenuProps) {
     TEXT.strong,
     "text-foreground",
     "transition-colors hover:bg-surface-raised-hover",
+    FOCUS_RING.line,
   );
 
   return (
@@ -65,6 +67,7 @@ export function UserMenu({ user, variant }: UserMenuProps) {
           "flex items-center gap-3",
           "rounded-surface",
           "transition-[background-color,color]",
+          FOCUS_RING.line,
           isSidebar
             ? "w-full px-2 py-2 text-left sidebar-compact:w-auto sidebar-compact:justify-center sidebar-compact:p-1"
             : "justify-center p-1",

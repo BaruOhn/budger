@@ -9,12 +9,16 @@ import { cn } from "@/lib/utils";
 export const DASHBOARD_CARD_LINK_CLASS = cn(
   TEXT.strong,
   "inline-flex shrink-0 items-center gap-1 text-foreground-muted transition-colors hover:text-foreground",
+  "focus-visible:rounded-small",
+  FOCUS_RING.button,
 );
 
 // Drobný odkaz nebo tlačítko v kartě, např. „Další tip“ nebo „Zavřít“.
 export const DASHBOARD_SMALL_LINK_CLASS = cn(
   TEXT.caption,
   "inline-flex shrink-0 items-center gap-1 transition-colors hover:text-foreground",
+  "focus-visible:rounded-small",
+  FOCUS_RING.button,
 );
 
 /*

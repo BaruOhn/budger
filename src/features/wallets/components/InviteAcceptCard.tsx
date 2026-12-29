@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import InlineAlert from "@/components/ui/InlineAlert";
 import StandalonePage from "@/components/ui/StandalonePage";
 import Strong from "@/components/ui/Strong";
@@ -142,6 +143,8 @@ export default function InviteAcceptCard({
                   className={cn(
                     TEXT.strong,
                     "inline-block text-foreground-muted hover:text-foreground",
+                    "focus-visible:rounded-small",
+                    FOCUS_RING.button,
                   )}
                 >
                   Teď ne

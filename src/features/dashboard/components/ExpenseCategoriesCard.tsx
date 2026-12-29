@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import Card from "@/components/ui/Card";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import CategoryIcon from "@/features/categories/components/CategoryIcon";
@@ -104,7 +105,10 @@ export default function ExpenseCategoriesCard({
                   <Link
                     href={`${transactionsHref}&${TRANSACTIONS_CATEGORY_QUERY_PARAM}=${share.category.id}`}
                     aria-label={`${share.category.name}: ${formatCurrency(share.amount)}, ${share.percent} % výdajů. Zobrazit transakce kategorie`}
-                    className="relative z-10 -mx-2 flex items-center gap-3 rounded-inner px-2 py-2 transition-colors hover:bg-surface-active"
+                    className={cn(
+                      "relative z-10 -mx-2 flex items-center gap-3 rounded-inner px-2 py-2 transition-colors hover:bg-surface-active",
+                      FOCUS_RING.line,
+                    )}
                   >
                     {content}
                   </Link>

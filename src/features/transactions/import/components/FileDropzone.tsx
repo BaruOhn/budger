@@ -4,6 +4,7 @@ import React, { type ReactNode } from "react";
 import { FileText, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import IconTile from "@/components/ui/IconTile";
 import { cn } from "@/lib/utils";
 import Strong from "@/components/ui/Strong";
@@ -50,6 +51,8 @@ export default function FileDropzone({
         "bg-surface-subtle",
         "p-8 text-center",
         "transition-[background-color,border-color]",
+        // Fokus na průhledném poli ukážeme na celé ploše.
+        "has-[>input:focus-visible]:ring-4 has-[>input:focus-visible]:ring-focus-ring/20",
         disabled
           ? "cursor-not-allowed"
           : "hover:border-primary/30 hover:bg-primary-subtle",
@@ -138,6 +141,7 @@ export default function FileDropzone({
                   "transition-colors",
                   "hover:bg-danger-subtle",
                   "hover:text-danger",
+                  FOCUS_RING.button,
                 )}
                 aria-label="Odebrat vybraný soubor"
               >

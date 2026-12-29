@@ -219,10 +219,13 @@ export default function Calendar({
                           ? [TEXT.caption, "h-8 font-bold"]
                           : [TEXT.strong, "h-10"],
                         "tabular-nums transition-colors",
-                        FOCUS_RING.line,
                         isSelected
-                          ? "bg-primary text-primary-foreground"
+                          ? cn(
+                              "bg-primary text-primary-foreground",
+                              FOCUS_RING.lineOnPrimary,
+                            )
                           : cn(
+                              FOCUS_RING.line,
                               "hover:bg-surface-hover",
                               isToday &&
                                 "text-primary ring-1 ring-inset ring-primary",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight, LayoutGrid } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import MonthDropdown from "@/components/ui/MonthDropdown";
 import PageHeader from "@/components/ui/PageHeader";
 import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
@@ -245,6 +246,8 @@ export default async function DashboardPage({
               className={cn(
                 TEXT.strong,
                 "inline-flex items-center gap-1 text-primary transition-colors hover:text-primary-hover",
+                "focus-visible:rounded-small",
+                FOCUS_RING.button,
               )}
             >
               Vybrat karty

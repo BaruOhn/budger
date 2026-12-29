@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { FOCUS_RING } from "@/components/ui/focus-ring";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -15,16 +16,12 @@ export default function SuggestionButton({
     <button
       type="button"
       onClick={() => onClick(label)}
-      className={`
-        group
-        flex h-full min-h-12
-        flex-col justify-between
-        rounded-surface
-        bg-surface
-        p-5 text-left
-        hover:bg-primary-subtle
-        active:scale-[0.99]
-      `}
+      className={cn(
+        "group flex h-full min-h-12 flex-col justify-between",
+        "rounded-surface bg-surface p-5 text-left",
+        "hover:bg-primary-subtle active:scale-[0.99]",
+        FOCUS_RING.line,
+      )}
     >
       <div className="flex items-center justify-between gap-2">
         <span className={cn(TEXT.text, "leading-relaxed text-foreground")}>
