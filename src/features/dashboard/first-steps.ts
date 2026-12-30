@@ -7,7 +7,7 @@
 export type FirstStepId =
   "transaction" | "budget" | "savings-goal" | "recurring";
 
-// Co peněženka už obsahuje, zjistí to `getDashboardData`.
+// Co peněženka už obsahuje, zjistí to `loadFirstSteps`.
 export interface FirstStepsState {
   hasTransaction: boolean;
   hasBudget: boolean;
