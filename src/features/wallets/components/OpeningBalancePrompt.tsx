@@ -3,16 +3,13 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import Modal from "@/components/modals/Modal";
+import DialogModal from "@/components/modals/DialogModal";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import MoneyInput from "@/components/ui/form/MoneyInput";
-import InlineAlert from "@/components/ui/InlineAlert";
-import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import { IMPORT_CONFIRMED_QUERY_PARAM } from "@/features/transactions/constants";
 import { parseSignedAmountInput } from "@/lib/amount";
-import { cn } from "@/lib/utils";
 
 import { setOpeningBalanceFromBankBalance } from "../actions";
 
@@ -68,15 +65,16 @@ export default function OpeningBalancePrompt({
   }
 
   return (
-    <Modal
+    <DialogModal
       onClose={close}
       title="Sedí zůstatek s bankou?"
+      description="Výpis je naimportovaný. Peněženka ale neví, kolik peněz bylo na účtu před prvním zapsaným pohybem. Zadej, kolik máš teď na účtu, a zůstatek peněženky se podle toho srovná. Do příjmů se to nepočítá."
+      error={error}
       busy={isPending}
       footer={
-        <div className="flex w-full flex-col gap-3">
+        <>
           <Button
             variant="primary"
-            size="xl"
             type="submit"
             form={formId}
             disabled={isPending || !bankBalance.trim()}
@@ -85,23 +83,17 @@ export default function OpeningBalancePrompt({
           </Button>
 
           <Button
-            variant="ghost"
+            variant="secondary"
             type="button"
             onClick={close}
             disabled={isPending}
           >
             Teď ne
           </Button>
-        </div>
+        </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <p className={cn(TEXT.text, "text-foreground-muted")}>
-          Výpis je naimportovaný. Peněženka ale neví, kolik peněz bylo na účtu
-          před prvním zapsaným pohybem. Zadej, kolik máš teď na účtu, a zůstatek
-          peněženky se podle toho srovná. Do příjmů se to nepočítá.
-        </p>
-
+      <form id={formId} onSubmit={handleSubmit}>
         <Field
           label="Zůstatek na účtu teď"
           htmlFor="bank-balance"
@@ -117,13 +109,7 @@ export default function OpeningBalancePrompt({
             disabled={isPending}
           />
         </Field>
-
-        {error && (
-          <InlineAlert tone="danger" title="Zůstatek se nepodařilo nastavit">
-            {error}
-          </InlineAlert>
-        )}
       </form>
-    </Modal>
+    </DialogModal>
   );
 }

@@ -96,13 +96,8 @@ export default function MonthSummary({
       linkLabel="Zobrazit transakce měsíce"
       className="flex flex-col"
     >
-      <p
-        className={cn(
-          TEXT.display,
-          "mt-2",
-          data.balance < 0 ? "text-danger" : "text-foreground",
-        )}
-      >
+      {/* Překročení ukazuje červená lišta, částku necháme v běžné barvě jako u rozpočtu. */}
+      <p className={cn(TEXT.display, "mt-2 text-foreground")}>
         {formatSignedCurrency(data.balance)}
       </p>
 
