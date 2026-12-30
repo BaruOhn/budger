@@ -22,6 +22,7 @@ import {
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
 } from "@/lib/record-author";
+import { NEWEST_TRANSACTIONS_FIRST } from "@/lib/transaction-order";
 import {
   isSavingsMovementType,
   parseTransactionKind,
@@ -222,7 +223,7 @@ export const getSavingsGoalDetail = cache(
 
     const movementsDb = await prisma.transaction.findMany({
       where: { walletId, savingsGoalId: goalDb.id },
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      orderBy: NEWEST_TRANSACTIONS_FIRST,
       select: {
         id: true,
         type: true,

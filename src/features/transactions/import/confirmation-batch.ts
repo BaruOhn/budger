@@ -43,11 +43,13 @@ export function buildImportConfirmationBatch(
   {
     walletId,
     today,
+    importedAt,
     createId,
     savingsGoalNames,
   }: {
     walletId: string;
     today: DateOnlyString;
+    importedAt: Date;
     createId: () => string;
     savingsGoalNames: ReadonlyMap<string, string>;
   },
@@ -60,7 +62,7 @@ export function buildImportConfirmationBatch(
     recurringOccurrences: [],
   };
 
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     const transactionId = createId();
     const isSavingsRow = isSavingsImportRow(row);
 
@@ -77,6 +79,12 @@ export function buildImportConfirmationBatch(
       type: row.type,
       date: dateOnlyToUtcDate(row.date),
       note: row.note,
+
+      /*
+       * Seznamy řadí transakce dne od naposledy přidané. Každý další řádek
+       * je proto o milisekundu starší, aby pořadí odpovídalo výpisu.
+       */
+      createdAt: new Date(importedAt.getTime() - index),
       ...target,
     });
 

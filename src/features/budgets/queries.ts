@@ -15,6 +15,7 @@ import {
   type HistoryPeriod,
 } from "@/lib/month-period";
 import { prisma } from "@/lib/prisma";
+import { NEWEST_TRANSACTIONS_FIRST } from "@/lib/transaction-order";
 import { hasCategory } from "@/lib/transaction-type";
 
 import { buildBudgetCarryOver } from "./budget-carry-over";
@@ -193,7 +194,7 @@ export const getBudgetDetailData = cache(
           select: { budgetId: true },
         },
       },
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      orderBy: NEWEST_TRANSACTIONS_FIRST,
     });
 
     // Výdaje mají vždy kategorii, filtr to jen potvrdí TypeScriptu.

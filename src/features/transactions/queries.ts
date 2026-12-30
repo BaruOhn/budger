@@ -23,6 +23,7 @@ import {
   RECORD_AUTHOR_SELECT,
   toRecordAuthor,
 } from "@/lib/record-author";
+import { NEWEST_TRANSACTIONS_FIRST } from "@/lib/transaction-order";
 import {
   hasCategory,
   parseTransactionKind,
@@ -60,7 +61,7 @@ export async function getTransactionsPageData({
   const [transactionsDb, formOptions, isShared] = await Promise.all([
     prisma.transaction.findMany({
       where: { walletId, date: { gte: period.start, lt: period.endExclusive } },
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      orderBy: NEWEST_TRANSACTIONS_FIRST,
       include: {
         category: true,
         tags: true,

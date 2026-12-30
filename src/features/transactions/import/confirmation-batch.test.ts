@@ -30,6 +30,7 @@ function sequentialIds() {
 const OPTIONS = {
   walletId: "wallet-1",
   today: "2026-11-20",
+  importedAt: new Date("2026-11-20T12:00:00Z"),
   savingsGoalNames: new Map([["goal-1", "Dovolená"]]),
 };
 
@@ -77,6 +78,25 @@ test("každý řádek je jedna transakce s předem přiděleným ID", () => {
   assert.equal(batch.recurringTransactions.length, 0);
 
   assert.equal(batch.recurringOccurrences.length, 0);
+});
+
+test("řádky ze stejného dne zůstanou v pořadí z výpisu", () => {
+  const { transactions } = buildImportConfirmationBatch(
+    ["První", "Druhá", "Třetí"].map((note) => row({ id: note, note })),
+    { ...OPTIONS, createId: sequentialIds() },
+  );
+
+  // Seznamy řadí od naposledy přidané transakce.
+  const newestFirst = transactions.toSorted(
+    (a, b) => Number(b.createdAt) - Number(a.createdAt),
+  );
+
+  assert.deepEqual(
+    newestFirst.map((transaction) => transaction.note),
+    ["První", "Druhá", "Třetí"],
+  );
+  assert.deepEqual(newestFirst[0].createdAt, OPTIONS.importedAt);
+  assert.equal(new Set(transactions.map((t) => Number(t.createdAt))).size, 3);
 });
 
 test("transakce se seskupí podle štítků", () => {

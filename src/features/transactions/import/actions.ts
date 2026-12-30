@@ -260,6 +260,7 @@ export async function confirmTransactionImport(
         const batch = buildImportConfirmationBatch(validatedRows, {
           walletId,
           today,
+          importedAt: new Date(),
           createId: randomUUID,
           savingsGoalNames: await findRepeatedDepositGoalNames(
             tx,
