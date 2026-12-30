@@ -10,7 +10,6 @@ import { MAX_CONVERSATION_TITLE_LENGTH, MAX_MESSAGE_LENGTH } from "./constants";
 import { buildAssistantMessages } from "./prompts";
 import {
   getAssistantConversationDetail,
-  getAssistantWalletContext,
   ownConversationWhere,
 } from "./queries";
 import type { AssistantChatMessage } from "./types";
@@ -20,6 +19,7 @@ import {
   mapAssistantMessage,
   mapConversationListItem,
 } from "./utils";
+import { getAssistantWalletContext } from "./wallet-context-queries";
 
 // Kolik posledních zpráv včetně nové otázky model dostane jako historii.
 const MAX_PROMPT_MESSAGES = 8;
