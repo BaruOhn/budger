@@ -114,32 +114,12 @@ export default function Sidebar({
           )}
         >
           <header className="shrink-0 border-b border-border pb-5">
-            <div className="flex items-center sidebar-compact:justify-center">
-              <BrandLink walletId={walletId} onNavigate={closeOverlay} />
-            </div>
-
-            <div className="mt-4">
-              <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
-            </div>
-          </header>
-
-          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
-            <SidebarNav
-              walletId={walletId}
-              assistantEnabled={assistantEnabled}
-              onNavigate={closeOverlay}
-            />
-          </div>
-
-          <footer className="shrink-0 space-y-3 border-t border-border pt-4">
             {/*
-             * Sbalení menu je u uživatele, nahoře u loga by ikona visela
-             * uprostřed prázdného místa. Ve sbaleném menu je nad avatarem.
+             * Sbalení menu je nad šipkami přepínače peněženek. U uživatele
+             * by ubíralo místo jménu.
              */}
-            <div className="flex items-center gap-1 sidebar-compact:flex-col-reverse sidebar-compact:gap-3">
-              <div className="min-w-0 flex-1 sidebar-compact:flex-none">
-                <UserMenu user={user} variant="sidebar" />
-              </div>
+            <div className="flex items-center justify-between pr-0.5 sidebar-compact:flex-col sidebar-compact:gap-2 sidebar-compact:pr-0">
+              <BrandLink walletId={walletId} onNavigate={closeOverlay} />
 
               <button
                 type="button"
@@ -164,6 +144,24 @@ export default function Sidebar({
                   className="hidden sidebar-compact:block"
                 />
               </button>
+            </div>
+
+            <div className="mt-4">
+              <WalletSwitcher wallets={wallets} currentWalletId={walletId} />
+            </div>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4">
+            <SidebarNav
+              walletId={walletId}
+              assistantEnabled={assistantEnabled}
+              onNavigate={closeOverlay}
+            />
+          </div>
+
+          <footer className="shrink-0 space-y-3 border-t border-border pt-4">
+            <div className="sidebar-compact:flex sidebar-compact:justify-center">
+              <UserMenu user={user} variant="sidebar" />
             </div>
 
             {/*

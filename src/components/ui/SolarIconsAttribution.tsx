@@ -5,7 +5,8 @@ import Attribution, { AttributionLink } from "@/components/ui/Attribution";
  *
  * Licence CC BY 4.0 chce uvést autora, licenci i provedené změny.
  *
- * @param compact Zkrácený text pro sidebar a menu na mobilu.
+ * @param compact Zkrácený text pro sidebar a menu na mobilu, v sidebaru
+ *   se vejde na dva řádky.
  */
 export default function SolarIconsAttribution({
   compact = false,
@@ -20,14 +21,14 @@ export default function SolarIconsAttribution({
       <AttributionLink href="https://solar-icons.vercel.app/">
         Solar Icons
       </AttributionLink>{" "}
-      od 480 Design, licencované pod{" "}
+      od 480 Design, {!compact && "licencované pod "}
       <AttributionLink href="https://creativecommons.org/licenses/by/4.0/">
-        CC BY 4.0
+        {/* Pevné mezery, aby se název licence nezalomil. */}
+        CC{"\u00a0"}BY{"\u00a0"}4.0
       </AttributionLink>
-      .{" "}
       {compact
-        ? "Barvy upraveny."
-        : "Barvy ikon jsou upraveny podle palety aplikace."}
+        ? ", barvy upraveny."
+        : ". Barvy ikon jsou upraveny podle palety aplikace."}
     </Attribution>
   );
 }
