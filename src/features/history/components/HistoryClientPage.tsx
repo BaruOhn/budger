@@ -187,7 +187,6 @@ export default function HistoryClientPage({
             }
             tone="primary"
             value={formatSignedCurrency(summary.balance)}
-            valueClassName={summary.balance < 0 ? "text-danger" : undefined}
             change={changeFrom((compared, compareTo) =>
               describeAmountChange(
                 summary.balance - compared.balance,
