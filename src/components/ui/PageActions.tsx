@@ -19,12 +19,19 @@ interface PageActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> 
    * jako kulatá ikona.
    */
   iconOnlyOnMobile?: boolean;
+
+  /*
+   * Na tabletu na výšku schová text, aby vedle více akcí zbylo místo
+   * na nadpis.
+   */
+  iconOnlyOnTablet?: boolean;
 }
 
 export function PageActionButton({
   icon: Icon,
   variant = "primary",
   iconOnlyOnMobile = false,
+  iconOnlyOnTablet = false,
   className,
   children,
   ...props
@@ -34,11 +41,23 @@ export function PageActionButton({
       <Button
         type="button"
         variant={variant}
-        className={cn("hidden w-auto gap-2 px-5 md:inline-flex", className)}
+        title={
+          iconOnlyOnTablet && typeof children === "string"
+            ? children
+            : undefined
+        }
+        className={cn(
+          "hidden w-auto gap-2 px-5 md:inline-flex",
+          iconOnlyOnTablet && "md:max-lg:w-12 md:max-lg:px-0",
+          className,
+        )}
         {...props}
       >
         <Icon size={17} aria-hidden="true" />
-        {children}
+        {/* Čtečka text přečte, i když je vidět jen ikona. */}
+        <span className={cn(iconOnlyOnTablet && "md:max-lg:sr-only")}>
+          {children}
+        </span>
       </Button>
 
       {iconOnlyOnMobile && typeof children === "string" && (

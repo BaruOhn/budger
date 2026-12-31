@@ -157,6 +157,7 @@ export default function SavingsGoalDetailClientPage({
               icon={Edit2}
               variant="secondary"
               iconOnlyOnMobile
+              iconOnlyOnTablet
               onClick={() => setIsGoalModalOpen(true)}
             >
               Upravit
