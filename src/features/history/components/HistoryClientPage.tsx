@@ -5,7 +5,10 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import Card, { type CardTone } from "@/components/ui/Card";
 import PageHeader from "@/components/ui/PageHeader";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import {
+  CARD_EDGE_INDENT,
+  PAGE_GUTTER_RIGHT,
+} from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
 import TermHelp from "@/features/glossary/components/TermHelp";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
@@ -136,7 +139,13 @@ export default function HistoryClientPage({
 
         {/* U aktuálního roku sčítáme jen uplynulé měsíce, proto to řekneme nahlas. */}
         {isPartial && data.comparedMonthCount > 0 && (
-          <p className={cn(TEXT.text, "-mt-2 text-foreground-muted")}>
+          <p
+            className={cn(
+              TEXT.text,
+              "-mt-2 text-foreground-muted",
+              CARD_EDGE_INDENT,
+            )}
+          >
             {compareYear === null
               ? `Rok ${year} zatím za ${describeMonthRange(data.comparedMonthCount)}.`
               : `Porovnává se ${describeMonthRange(data.comparedMonthCount)} obou let – letošní rok ještě neskončil.`}

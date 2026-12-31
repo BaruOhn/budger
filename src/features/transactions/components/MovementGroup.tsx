@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { AMOUNT_TONE_CLASS } from "@/components/ui/amount-tone";
 import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
+import { CARD_EDGE_INDENT } from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
 import { formatSignedCurrency } from "@/lib/formatters";
@@ -28,7 +29,14 @@ export default function MovementGroup({
 
   return (
     <section>
-      <div className="mr-bleed flex items-center justify-between gap-4 px-4 py-3 md:px-6">
+      <div
+        className={cn(
+          "mr-bleed flex items-center justify-between gap-4 py-3",
+          // Součet vpravo stojí nad částkami v seznamu.
+          "pr-4 md:pr-6",
+          CARD_EDGE_INDENT,
+        )}
+      >
         <h2 className={cn(TEXT.strong, "text-foreground-muted")}>{title}</h2>
 
         {/* U jediného pohybu by součet jen opakoval jeho částku. */}

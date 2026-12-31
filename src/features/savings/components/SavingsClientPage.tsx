@@ -6,7 +6,10 @@ import { Plus, Target } from "lucide-react";
 import BudgerEmptyState from "@/components/ui/BudgerEmptyState";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { PageActionButton } from "@/components/ui/PageActions";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import {
+  CARD_EDGE_INDENT,
+  PAGE_GUTTER_RIGHT,
+} from "@/components/ui/page-gutter";
 import Strong from "@/components/ui/Strong";
 import { TEXT } from "@/components/ui/typography";
 import { roundMoneyAmount } from "@/lib/amount";
@@ -72,7 +75,9 @@ export default function SavingsClientPage({
       >
         {/* Počet cílů do souhrnu nedáváme, musel by se skloňovat. */}
         {hasGoals && (
-          <p className={cn(TEXT.text, "text-foreground-muted")}>
+          <p
+            className={cn(TEXT.text, "text-foreground-muted", CARD_EDGE_INDENT)}
+          >
             Ve všech cílech je naspořeno{" "}
             <Strong>{formatCurrency(totalSaved)}</Strong>.
             {/* Odložené peníze ukazujeme tady, do rozpočtů ani výdajů nepatří. */}

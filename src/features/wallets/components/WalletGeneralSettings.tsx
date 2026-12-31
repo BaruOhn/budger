@@ -6,7 +6,10 @@ import { ChevronRight, Wallet } from "lucide-react";
 import IconTile from "@/components/ui/IconTile";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ITEM_STRETCHED_CLASS } from "@/components/ui/item-classes";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import {
+  CARD_EDGE_INDENT,
+  PAGE_GUTTER_RIGHT,
+} from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
 import { displayColor, displayColorWithAlpha } from "@/lib/display-color";
 import { formatCurrency, formatSignedCurrency } from "@/lib/formatters";
@@ -108,6 +111,7 @@ export default function WalletGeneralSettings({
             className={cn(
               TEXT.text,
               "mt-3 text-foreground-muted",
+              CARD_EDGE_INDENT,
               PAGE_GUTTER_RIGHT,
             )}
           >

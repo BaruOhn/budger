@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { TEXT } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
+import { CARD_EDGE_INDENT } from "./page-gutter";
+
 /**
  * Vykreslí nadpis oddílu nad seznamem nebo kartou, případně s popisem
  * pod ním a akcí vpravo (přepínač zobrazení).
@@ -22,7 +24,7 @@ export default function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("min-h-15 py-4", className)}>
+    <div className={cn("min-h-15 py-4", CARD_EDGE_INDENT, className)}>
       <div className="flex items-center justify-between gap-4">
         <h2 className={TEXT.heading}>{title}</h2>
 

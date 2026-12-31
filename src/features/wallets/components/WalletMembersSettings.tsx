@@ -18,7 +18,10 @@ import { PageActionButton } from "@/components/ui/PageActions";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Strong from "@/components/ui/Strong";
 import UserAvatar from "@/components/ui/UserAvatar";
-import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
+import {
+  CARD_EDGE_INDENT,
+  PAGE_GUTTER_RIGHT,
+} from "@/components/ui/page-gutter";
 import { TEXT } from "@/components/ui/typography";
 import { useServerAction } from "@/components/ui/use-server-action";
 import { cn } from "@/lib/utils";
@@ -284,6 +287,7 @@ export default function WalletMembersSettings({
               className={cn(
                 TEXT.text,
                 "mt-3 text-foreground-muted",
+                CARD_EDGE_INDENT,
                 PAGE_GUTTER_RIGHT,
               )}
             >
