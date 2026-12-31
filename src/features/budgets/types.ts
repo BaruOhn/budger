@@ -11,7 +11,7 @@ export interface BudgetItem {
   name: string;
   color: string;
 
-  // Připnutý rozpočet se ukáže na Přehledu.
+  // Rozpočet, který má přihlášený uživatel připnutý na Přehledu.
   pinned: boolean;
   spentAmount: number;
   totalAmount: number;

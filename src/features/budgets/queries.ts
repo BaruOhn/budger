@@ -26,6 +26,7 @@ import {
   filterBudgetTransactions,
   sumSpentByCategory,
 } from "./budget-spending";
+import { isBudgetPinned, pinsOfUser } from "./shown-budget";
 import type {
   BudgetCategoryDetail,
   BudgetDetailData,
@@ -45,7 +46,7 @@ export async function getBudgetsPageData({
   walletId: string;
   period: Pick<HistoryPeriod, "start" | "endExclusive">;
 }): Promise<BudgetsPageData> {
-  await requireWalletAccess(walletId);
+  const { userId } = await requireWalletAccess(walletId);
 
   const monthKey = utcDateToMonthKey(period.start);
   const previousMonthKey = shiftMonthKey(monthKey, -1);
@@ -59,7 +60,7 @@ export async function getBudgetsPageData({
           startDate: period.start,
           endDate: period.endExclusive,
         },
-        include: { categoryLimits: true },
+        include: { categoryLimits: true, pins: pinsOfUser(userId) },
         orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
       }),
       // Výdaje měsíce načteme jednou a pro každý rozpočet je jen vyfiltrujeme.
@@ -86,7 +87,6 @@ export async function getBudgetsPageData({
           id: true,
           name: true,
           totalAmount: true,
-          pinned: true,
           categoryLimits: {
             select: {
               categoryId: true,
@@ -110,7 +110,7 @@ export async function getBudgetsPageData({
       id: budget.id,
       name: budget.name,
       color: budget.color,
-      pinned: budget.pinned,
+      pinned: isBudgetPinned(budget),
       totalAmount,
       spentAmount: calculateBudgetSpentAmount(budget, expenses),
       pace: buildBudgetPace({
@@ -132,7 +132,6 @@ export async function getBudgetsPageData({
       id: budget.id,
       name: budget.name,
       totalAmount: toNumber(budget.totalAmount),
-      pinned: budget.pinned,
       limits: budget.categoryLimits.map((limit) => ({
         categoryId: limit.categoryId,
         categoryName: limit.category.name,
@@ -166,12 +165,15 @@ export const getBudgetDetailData = cache(
     walletId: string,
     budgetId: string,
   ): Promise<BudgetDetailData | null> => {
-    await requireWalletAccess(walletId);
+    const { userId } = await requireWalletAccess(walletId);
 
     const [budgetDb, categoryOptions] = await Promise.all([
       prisma.budget.findFirst({
         where: { id: budgetId, walletId },
-        include: { categoryLimits: { include: { category: true } } },
+        include: {
+          categoryLimits: { include: { category: true } },
+          pins: pinsOfUser(userId),
+        },
       }),
       getCategoryOptions(walletId, "expense"),
     ]);
@@ -247,7 +249,7 @@ export const getBudgetDetailData = cache(
     return {
       id: budgetDb.id,
       name: budgetDb.name,
-      pinned: budgetDb.pinned,
+      pinned: isBudgetPinned(budgetDb),
       monthKey,
       monthLabel: formatMonthYear(monthKey),
       total,

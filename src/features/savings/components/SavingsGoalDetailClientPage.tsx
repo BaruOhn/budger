@@ -113,9 +113,9 @@ export default function SavingsGoalDetailClientPage({
     setMovementToEdit(null);
   };
 
-  // Připnutý může být jen jeden cíl, ostatní odepne server.
+  // Uživatel má připnutý jen jeden cíl, server proto předchozí nahradí.
   const togglePin = () => {
-    void pin.run(() => setSavingsGoalPinned(walletId, goal.id, !goal.pinned), {
+    void pin.run(() => setSavingsGoalPinned(walletId, goal.id, !data.pinned), {
       errorTitle: "Připnutí se nepodařilo změnit",
     });
   };
@@ -147,7 +147,7 @@ export default function SavingsGoalDetailClientPage({
         rightContent={
           <PageActions>
             <PinButton
-              pinned={goal.pinned}
+              pinned={data.pinned}
               itemName={`cíl ${goal.name}`}
               disabled={pin.isPending}
               onToggle={togglePin}

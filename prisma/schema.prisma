@@ -140,6 +140,11 @@ model WalletMember {
   // Ukládáme skryté karty, ne viditelné, aby nová karta byla u všech hned vidět.
   hiddenDashboardCards String[] @default([])
 
+  // Rozpočty a cíl, které si člen připnul na Přehled. Ostatní členové mají vlastní výběr.
+  pinnedBudgets PinnedBudget[]
+  pinnedGoalId  String?
+  pinnedGoal    SavingsGoal?   @relation(fields: [pinnedGoalId], references: [id], onDelete: SetNull)
+
   // Karta novinek ukáže změny ostatních po tomto čase, bez něj od připojení.
   seenUntil DateTime?
 
@@ -423,9 +428,6 @@ model Budget {
   // Barva lišty čerpání z palety.
   color String @default("#6965A8")
 
-  // Připnutý rozpočet ukážeme na Přehledu, v měsíci může být připnutý nejvýš jeden.
-  pinned Boolean @default(false)
-
   startDate DateTime
   endDate   DateTime
 
@@ -436,6 +438,9 @@ model Budget {
 
   transactionExclusions BudgetTransactionExclusion[]
 
+  // Členové, kteří mají rozpočet připnutý na Přehledu.
+  pins PinnedBudget[]
+
   lastActivityAt DateTime @default(now())
 
   createdAt DateTime @default(now())
@@ -443,6 +448,25 @@ model Budget {
 
   @@index([walletId, startDate, endDate])
   @@index([walletId, lastActivityAt])
+}
+
+/**
+ * Rozpočet, který si člen připnul na Přehled. Primární klíč dovolí členovi
+ * v měsíci jediný připnutý rozpočet.
+ */
+model PinnedBudget {
+  walletId String
+  userId   String
+  member   WalletMember @relation(fields: [walletId, userId], references: [walletId, userId], onDelete: Cascade)
+
+  // Začátek měsíce, stejný jako `Budget.startDate`.
+  monthStart DateTime
+
+  budgetId String
+  budget   Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+
+  @@id([walletId, userId, monthStart])
+  @@index([budgetId])
 }
 
 model BudgetCategoryLimit {
@@ -484,8 +508,8 @@ model SavingsGoal {
   icon  String @default("savings")
   color String
 
-  // Připnutý cíl ukážeme na Přehledu, v peněžence může být připnutý nejvýš jeden.
-  pinned Boolean @default(false)
+  // Členové, kteří mají cíl připnutý na Přehledu.
+  pinnedBy WalletMember[]
 
   /**
    * Cílová částka, ke které už uživatel dostal gratulaci. Po výběru

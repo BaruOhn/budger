@@ -1,5 +1,6 @@
 import { isAssistantConfigured } from "@/features/assistant/ai-client";
 import { budgetCountedExpensesWhere } from "@/features/budgets/budget-spending";
+import { findShownBudget, pinsOfUser } from "@/features/budgets/shown-budget";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { loadSavingsGoals } from "@/features/savings/queries";
 import { roundMoneyAmount } from "@/lib/amount";
@@ -39,7 +40,7 @@ async function getWalletTipFacts(
     recurringDeposit,
     otherMember,
     budgetThisMonth,
-    budgetPreviousMonth,
+    budgetsPreviousMonth,
     incomeInWindow,
     firstTransaction,
     savingsTotals,
@@ -81,11 +82,11 @@ async function getWalletTipFacts(
       ...exists,
     }),
 
-    // Připnutý rozpočet minulého měsíce, jinak ten nejdřív založený.
-    prisma.budget.findFirst({
+    prisma.budget.findMany({
       where: { walletId, startDate: ranges.previousStart },
-      orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
+      orderBy: { createdAt: "asc" },
       select: {
+        pins: pinsOfUser(userId),
         id: true,
         walletId: true,
         name: true,
@@ -130,6 +131,8 @@ async function getWalletTipFacts(
     }),
   ]);
 
+  // Gratulujeme k rozpočtu, který uživatel měl na Přehledu.
+  const budgetPreviousMonth = findShownBudget(budgetsPreviousMonth);
   const previousBudgetSpent = await getPreviousBudgetSpent(
     budgetPreviousMonth,
     today,

@@ -76,10 +76,15 @@ export async function withdrawAndDeleteSavingsGoal(
       });
     }
 
-    // Cíl zároveň odepneme, aby ho Přehled po smazání neukazoval.
     await tx.savingsGoal.update({
       where: { id: goal.id },
-      data: { deletedAt: new Date(), pinned: false },
+      data: { deletedAt: new Date() },
+    });
+
+    // Cíl odepneme všem členům, Přehled jim pak ukáže jiný.
+    await tx.walletMember.updateMany({
+      where: { walletId, pinnedGoalId: goal.id },
+      data: { pinnedGoalId: null },
     });
 
     // Pravidelné vklady ukončíme, už vytvořené vklady v historii zůstanou.

@@ -234,8 +234,10 @@ export async function deleteBudget(walletId: string, budgetId: string) {
 }
 
 /**
- * Připne rozpočet na Přehled, nebo ho odepne. V měsíci smí být připnutý
- * jen jeden rozpočet, připnutí proto ostatní rozpočty měsíce odepne.
+ * Připne rozpočet přihlášenému uživateli na Přehled, nebo ho odepne.
+ *
+ * V měsíci má každý člen nejvýš jeden připnutý rozpočet, připnutí proto
+ * nahradí jeho předchozí výběr. Ostatním členům se nic nezmění.
  */
 export async function setBudgetPinned(
   walletId: string,
@@ -243,46 +245,34 @@ export async function setBudgetPinned(
   pinned: boolean,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    const { userId } = await requireWalletAccess(walletId);
 
     if (typeof pinned !== "boolean") {
       throw new ActionError("Neplatná hodnota připnutí.");
     }
 
-    await runTransactionWithRetry(async (tx) => {
-      const budget = await tx.budget.findFirst({
-        where: { id: budgetId, walletId },
-        select: { startDate: true },
-      });
-
-      if (!budget) {
-        throw new ActionError("Rozpočet nebyl nalezen.");
-      }
-
-      // Zámek rozpočtů měsíce: dvě souběžná připnutí proběhnou po sobě.
-      await tx.$queryRaw`
-        SELECT "id" FROM "Budget"
-        WHERE "walletId" = ${walletId} AND "startDate" = ${budget.startDate}
-        FOR UPDATE
-      `;
-
-      /*
-       * Přímý SQL příkaz jako u cílů spoření: připnutí není úprava
-       * rozpočtu, proto nemění `updatedAt`.
-       */
-      if (pinned) {
-        await tx.$executeRaw`
-          UPDATE "Budget" SET "pinned" = false
-          WHERE "walletId" = ${walletId}
-            AND "startDate" = ${budget.startDate}
-            AND "pinned"
-        `;
-      }
-
-      await tx.$executeRaw`
-        UPDATE "Budget" SET "pinned" = ${pinned} WHERE "id" = ${budgetId}
-      `;
+    const budget = await prisma.budget.findFirst({
+      where: { id: budgetId, walletId },
+      select: { id: true, startDate: true },
     });
+
+    if (!budget) {
+      throw new ActionError("Rozpočet nebyl nalezen.");
+    }
+
+    if (pinned) {
+      const month = { walletId, userId, monthStart: budget.startDate };
+
+      await prisma.pinnedBudget.upsert({
+        where: { walletId_userId_monthStart: month },
+        create: { ...month, budgetId: budget.id },
+        update: { budgetId: budget.id },
+      });
+    } else {
+      await prisma.pinnedBudget.deleteMany({
+        where: { walletId, userId, budgetId: budget.id },
+      });
+    }
 
     revalidateWallet(walletId);
   });
@@ -292,6 +282,9 @@ export async function setBudgetPinned(
  * Převede rozpočet z minulého měsíce do vybraného měsíce s názvem,
  * částkou, barvou a limity aktivních kategorií zdroje. Čerpání začíná
  * od nuly.
+ *
+ * Členům, kteří měli připnutý zdroj, připneme i nový rozpočet, pokud si
+ * v měsíci už nepřipnuli jiný.
  *
  * @returns názvy vynechaných archivovaných kategorií, aby na ně stránka
  *   upozornila.
@@ -310,7 +303,7 @@ export async function carryOverBudget(
       shiftMonthKey(period.key, -1),
     );
 
-    const result = await runTransactionWithRetry(async (tx) => {
+    const skippedCategoryNames = await runTransactionWithRetry(async (tx) => {
       /*
        * Zámek zdroje: při dvojkliku nebo ze dvou oken druhý požadavek
        * počká a pak už uvidí převedený rozpočet se stejným názvem.
@@ -324,7 +317,7 @@ export async function carryOverBudget(
           name: true,
           color: true,
           totalAmount: true,
-          pinned: true,
+          pins: { select: { userId: true } },
           categoryLimits: {
             select: {
               categoryId: true,
@@ -339,14 +332,10 @@ export async function carryOverBudget(
         throw new ActionError("Rozpočet z minulého měsíce nebyl nalezen.");
       }
 
-      // Zámek rozpočtů cílového měsíce hlídá jediný připnutý jako `setBudgetPinned`.
-      const monthBudgets = await tx.$queryRaw<
-        { name: string; pinned: boolean }[]
-      >`
-        SELECT "name", "pinned" FROM "Budget"
-        WHERE "walletId" = ${walletId} AND "startDate" = ${period.start}
-        FOR UPDATE
-      `;
+      const monthBudgets = await tx.budget.findMany({
+        where: { walletId, startDate: period.start },
+        select: { name: true },
+      });
 
       const [item] = buildBudgetCarryOver(
         [
@@ -354,7 +343,6 @@ export async function carryOverBudget(
             id: source.id,
             name: source.name,
             totalAmount: toNumber(source.totalAmount),
-            pinned: source.pinned,
             limits: source.categoryLimits.map((limit) => ({
               categoryId: limit.categoryId,
               categoryName: limit.category.name,
@@ -398,17 +386,27 @@ export async function carryOverBudget(
           color: source.color,
           startDate: period.start,
           endDate: period.endExclusive,
-          pinned: item.pinned && !monthBudgets.some((budget) => budget.pinned),
           categoryLimits: { create: categoryLimits },
         },
-        select: { id: true, pinned: true },
+        select: { id: true },
       });
 
-      return { budget, skippedCategoryNames: item.skippedCategoryNames };
+      // Kdo už má v měsíci připnutý jiný rozpočet, toho `skipDuplicates` přeskočí.
+      await tx.pinnedBudget.createMany({
+        data: source.pins.map((pin) => ({
+          walletId,
+          userId: pin.userId,
+          monthStart: period.start,
+          budgetId: budget.id,
+        })),
+        skipDuplicates: true,
+      });
+
+      return item.skippedCategoryNames;
     });
 
     revalidateWallet(walletId);
 
-    return { skippedCategoryNames: result.skippedCategoryNames };
+    return { skippedCategoryNames };
   });
 }

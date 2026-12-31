@@ -20,15 +20,17 @@ import type { SavingsGoalListEntry } from "../types";
  */
 export default function SavingsGoalListItem({
   entry,
+  isPinned,
   walletId,
 }: {
   entry: SavingsGoalListEntry;
+  isPinned: boolean;
   walletId: string;
 }) {
   const { goal, forecast } = entry;
   const progress = calculatePercentage(goal.currentAmount, goal.targetAmount);
   const depositLabel = recurringDepositLabel(goal.recurringDeposits);
-  const hasBadges = goal.pinned || forecast.isReached || depositLabel !== null;
+  const hasBadges = isPinned || forecast.isReached || depositLabel !== null;
 
   return (
     <Card
@@ -96,7 +98,7 @@ export default function SavingsGoalListItem({
               </Badge>
             )}
 
-            {goal.pinned && (
+            {isPinned && (
               <Badge tone="primary" icon={Pin} insideHoverCard>
                 Na Přehledu
               </Badge>

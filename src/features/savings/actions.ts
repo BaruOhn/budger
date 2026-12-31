@@ -5,7 +5,6 @@ import { Prisma } from "@prisma/client";
 import { ActionError, runAction } from "@/lib/action-result";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
-import { runTransactionWithRetry } from "@/lib/prisma-transaction";
 import { lastEditedBy } from "@/lib/record-author";
 import { revalidateWallet } from "@/lib/revalidate";
 import type { SavingsMovementType } from "@/lib/transaction-type";
@@ -252,8 +251,10 @@ export async function deleteSavingsMovement(
 }
 
 /**
- * Připne cíl na Přehled, nebo ho odepne. V peněžence smí být připnutý
- * jen jeden cíl, připnutí proto ostatní cíle odepne.
+ * Připne cíl přihlášenému uživateli na Přehled, nebo ho odepne.
+ *
+ * Každý člen má připnutý nejvýš jeden cíl, připnutí proto nahradí jeho
+ * předchozí výběr. Ostatním členům se nic nezmění.
  */
 export async function setSavingsGoalPinned(
   walletId: string,
@@ -261,40 +262,25 @@ export async function setSavingsGoalPinned(
   pinned: boolean,
 ) {
   return runAction(async () => {
-    await requireWalletAccess(walletId);
+    const { userId } = await requireWalletAccess(walletId);
 
     if (typeof pinned !== "boolean") {
       throw new ActionError("Neplatná hodnota připnutí.");
     }
 
-    await runTransactionWithRetry(async (tx) => {
-      // Zamkneme všechny cíle peněženky, aby dvě souběžná připnutí nenechala připnuté dva cíle.
-      await tx.$queryRaw`
-        SELECT "id" FROM "SavingsGoal"
-        WHERE "walletId" = ${walletId}
-        FOR UPDATE
-      `;
+    const goal = await prisma.savingsGoal.findFirst({
+      where: { id: goalId, walletId, deletedAt: null },
+      select: { id: true },
+    });
 
-      /*
-       * Připnutí měníme přímým SQL příkazem, který neposune `updatedAt`.
-       * Odepnutý cíl by se jinak jako naposledy upravený hned vrátil na Přehled.
-       */
-      const count = await tx.$executeRaw`
-        UPDATE "SavingsGoal" SET "pinned" = ${pinned}
-        WHERE "id" = ${goalId} AND "walletId" = ${walletId}
-          AND "deletedAt" IS NULL
-      `;
+    if (!goal) {
+      throw new ActionError("Cíl spoření nebyl nalezen.");
+    }
 
-      if (count === 0) {
-        throw new ActionError("Cíl spoření nebyl nalezen.");
-      }
-
-      if (pinned) {
-        await tx.$executeRaw`
-          UPDATE "SavingsGoal" SET "pinned" = false
-          WHERE "walletId" = ${walletId} AND "pinned" AND "id" <> ${goalId}
-        `;
-      }
+    await prisma.walletMember.updateMany({
+      // Odepneme jen tento cíl, jiný si uživatel mohl mezitím připnout v dalším okně.
+      where: { walletId, userId, ...(!pinned && { pinnedGoalId: goal.id }) },
+      data: { pinnedGoalId: pinned ? goal.id : null },
     });
 
     revalidateWallet(walletId);
@@ -317,7 +303,10 @@ export async function markGoalsCelebrated(walletId: string, goalIds: string[]) {
       throw new ActionError("Neplatný seznam cílů.");
     }
 
-    // Přímý SQL příkaz použijeme ze stejného důvodu jako u připnutí.
+    /*
+     * Přímý SQL příkaz neposune `updatedAt`. Oslavený cíl by se jinak jako
+     * naposledy upravený ukázal na Přehledu.
+     */
     await prisma.$executeRaw`
       UPDATE "SavingsGoal" SET "celebratedTarget" = "targetAmount"
       WHERE "walletId" = ${walletId}

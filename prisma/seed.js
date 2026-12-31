@@ -788,12 +788,18 @@ async function main() {
       const activeBudget = await tx.budget.create({
         data: {
           name: "Rodinný rozpočet",
-          pinned: true,
           totalAmount: 28000,
           startDate: dateInMonth(0, 1),
           endDate: dateInMonth(1, 1),
           walletId: wallet.id,
           lastActivityAt: timestampDaysAgo(0),
+          pins: {
+            create: {
+              walletId: wallet.id,
+              userId: user.id,
+              monthStart: dateInMonth(0, 1),
+            },
+          },
         },
       });
 

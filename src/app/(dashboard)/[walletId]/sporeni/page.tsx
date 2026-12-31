@@ -12,15 +12,11 @@ interface SavingsPageProps {
 // Cíle jsou dlouhodobé, výběr měsíce proto stránce nedáváme.
 export default async function SavingsPage({ params }: SavingsPageProps) {
   const { walletId } = await params;
-  const { goals, savedThisMonth } = await getSavingsGoals(walletId);
+  const data = await getSavingsGoals(walletId);
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <SavingsClientPage
-        goals={goals}
-        savedThisMonth={savedThisMonth}
-        walletId={walletId}
-      />
+      <SavingsClientPage data={data} walletId={walletId} />
     </div>
   );
 }

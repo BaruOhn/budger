@@ -198,7 +198,6 @@ const goal = goalToContext({
     name: "Dovolená",
     icon: "gift",
     color: "#769EDB",
-    pinned: true,
     currentAmount: 4000,
     targetAmount: 10000,
     recurringDeposits: [

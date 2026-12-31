@@ -1,3 +1,4 @@
+import { isBudgetPinned, pinsOfUser } from "@/features/budgets/shown-budget";
 import { getDailyTips } from "@/features/tips/queries";
 import { requireWalletAccess } from "@/lib/auth-utils";
 import { sortByCzechName } from "@/lib/czech-sort";
@@ -60,8 +61,10 @@ export async function getDashboardData({
     loadCard("expense-categories", () =>
       loadExpenseCategories(walletId, period),
     ),
-    loadCard("budget", () => loadBudget(walletId, period)),
-    loadCard("savings-goal", () => loadSavingsGoal(walletId)),
+    loadCard("budget", () => loadBudget(walletId, userId, period)),
+    loadCard("savings-goal", () =>
+      loadSavingsGoal(walletId, member.pinnedGoalId),
+    ),
     loadCard("upcoming-payments", () => loadUpcomingPayments(walletId, today)),
     loadCard("tip", () => getDailyTips(walletId, today, userId)),
     loadCard("first-steps", () => loadFirstSteps(walletId)),
@@ -82,14 +85,14 @@ export async function getDashboardData({
 }
 
 /**
- * Vrátí rozpočty měsíce a cíle spoření, které jde v Nastavení připnout
- * na Přehled.
+ * Vrátí rozpočty měsíce a cíle spoření, které si uživatel může v Nastavení
+ * připnout na Přehled.
  */
 export async function getDashboardPinOptions(
   walletId: string,
   period: Pick<HistoryPeriod, "start" | "endExclusive">,
 ): Promise<DashboardPinOptions> {
-  await requireWalletAccess(walletId);
+  const { userId, member } = await requireWalletAccess(walletId);
 
   const [budgets, goals] = await Promise.all([
     prisma.budget.findMany({
@@ -99,14 +102,24 @@ export async function getDashboardPinOptions(
         endDate: period.endExclusive,
       },
       orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, pinned: true },
+      select: { id: true, name: true, pins: pinsOfUser(userId) },
     }),
 
     prisma.savingsGoal.findMany({
       where: { walletId, deletedAt: null },
-      select: { id: true, name: true, pinned: true },
+      select: { id: true, name: true },
     }),
   ]);
 
-  return { budgets, goals: sortByCzechName(goals, (goal) => goal.name) };
+  return {
+    budgets: budgets.map((budget) => ({
+      id: budget.id,
+      name: budget.name,
+      pinned: isBudgetPinned(budget),
+    })),
+    goals: sortByCzechName(goals, (goal) => goal.name).map((goal) => ({
+      ...goal,
+      pinned: goal.id === member.pinnedGoalId,
+    })),
+  };
 }

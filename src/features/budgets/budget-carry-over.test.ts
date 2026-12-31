@@ -7,7 +7,6 @@ const household = {
   id: "b-household",
   name: "Domácnost",
   totalAmount: 20000,
-  pinned: true,
   limits: [
     {
       categoryId: "c-housing",
@@ -28,7 +27,6 @@ const holiday = {
   id: "b-holiday",
   name: "Dovolená",
   totalAmount: 8000,
-  pinned: false,
   limits: [],
 };
 
@@ -38,7 +36,6 @@ test("archivovaná kategorie se nepřevede, ale zůstane v seznamu vynechaných"
       id: "b-household",
       name: "Domácnost",
       totalAmount: 20000,
-      pinned: true,
       hadCategories: true,
       categoryLimits: { "c-housing": 15000 },
       skippedCategoryNames: ["Staré"],

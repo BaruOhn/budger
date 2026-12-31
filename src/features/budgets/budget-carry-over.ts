@@ -4,7 +4,6 @@ export interface CarryOverSourceBudget {
   id: string;
   name: string;
   totalAmount: number;
-  pinned: boolean;
   limits: {
     categoryId: string;
     categoryName: string;
@@ -17,9 +16,6 @@ export interface BudgetCarryOverItem {
   id: string;
   name: string;
   totalAmount: number;
-
-  // Připnutý zdroj: nový rozpočet připneme, když v měsíci žádný připnutý není.
-  pinned: boolean;
 
   // Rozpočet měl limity kategorií, i když jsou teď všechny archivované.
   hadCategories: boolean;
@@ -54,7 +50,6 @@ export function buildBudgetCarryOver(
       id: budget.id,
       name: budget.name,
       totalAmount: budget.totalAmount,
-      pinned: budget.pinned,
       hadCategories: budget.limits.length > 0,
       categoryLimits: Object.fromEntries(
         budget.limits

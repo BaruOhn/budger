@@ -42,6 +42,7 @@ import type {
   SavingsGoalDetailData,
   SavingsGoalListEntry,
   SavingsGoalOption,
+  SavingsGoalsData,
   SavingsMovement,
   SavingsPageData,
 } from "./types";
@@ -58,7 +59,6 @@ const GOAL_SELECT = {
   icon: true,
   color: true,
   targetAmount: true,
-  pinned: true,
   createdAt: true,
   recurringDeposits: {
     select: { id: true, amount: true, frequency: true, status: true },
@@ -113,7 +113,6 @@ function summarizeGoal(
       name: goalDb.name,
       icon: parseGoalIconId(goalDb.icon),
       color: goalDb.color,
-      pinned: goalDb.pinned,
       currentAmount,
       targetAmount,
       recurringDeposits: goalDb.recurringDeposits.map((deposit) => ({
@@ -141,18 +140,21 @@ function summarizeGoal(
 export async function getSavingsGoals(
   walletId: string,
 ): Promise<SavingsPageData> {
-  await requireWalletAccess(walletId);
+  const { member } = await requireWalletAccess(walletId);
 
-  return loadSavingsGoals(walletId);
+  return {
+    ...(await loadSavingsGoals(walletId)),
+    pinnedGoalId: member.pinnedGoalId,
+  };
 }
 
 /**
- * Vrátí totéž co `getSavingsGoals`, ale bez kontroly přístupu. Tu musí
- * udělat volající (kontext asistenta, tipy na Přehledu).
+ * Vrátí cíle jako `getSavingsGoals`, ale bez připnutí a bez kontroly
+ * přístupu. Tu musí udělat volající (kontext asistenta, tipy na Přehledu).
  */
 export async function loadSavingsGoals(
   walletId: string,
-): Promise<SavingsPageData> {
+): Promise<SavingsGoalsData> {
   const goalsDb = await prisma.savingsGoal.findMany({
     where: { walletId, deletedAt: null },
     orderBy: { createdAt: "asc" },
@@ -210,7 +212,7 @@ export const getSavingsGoalDetail = cache(
     walletId: string,
     goalId: string,
   ): Promise<SavingsGoalDetailData | null> => {
-    await requireWalletAccess(walletId);
+    const { member } = await requireWalletAccess(walletId);
 
     const goalDb = await prisma.savingsGoal.findFirst({
       where: { id: goalId, walletId, deletedAt: null },
@@ -270,6 +272,7 @@ export const getSavingsGoalDetail = cache(
 
     return {
       ...summarizeGoal(goalDb, signedMovements, nowMonthKey),
+      pinned: member.pinnedGoalId === goalDb.id,
       groups: Array.from(movementsByMonth, ([monthKey, items]) => ({
         id: monthKey,
         monthLabel: capitalizeFirstLetter(formatMonthYear(monthKey)),

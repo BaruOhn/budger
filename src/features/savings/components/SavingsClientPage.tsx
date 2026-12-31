@@ -13,7 +13,7 @@ import { roundMoneyAmount } from "@/lib/amount";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-import type { SavingsGoalListEntry } from "../types";
+import type { SavingsPageData } from "../types";
 import SavingsGoalListItem from "./SavingsGoalListItem";
 import SavingsGoalModal from "./SavingsGoalModal";
 import SavingsMovementModal from "./SavingsMovementModal";
@@ -26,16 +26,13 @@ import SavingsPageHeader from "./SavingsPageHeader";
  * pohybů, graf i úprava a smazání cíle jsou v detailu cíle.
  */
 export default function SavingsClientPage({
-  goals,
-  savedThisMonth,
+  data,
   walletId,
 }: {
-  goals: SavingsGoalListEntry[];
-
-  // Vklady minus výběry v aktuálním měsíci.
-  savedThisMonth: number;
+  data: SavingsPageData;
   walletId: string;
 }) {
+  const { goals, savedThisMonth, pinnedGoalId } = data;
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const goalList = goals.map((entry) => entry.goal);
@@ -115,6 +112,7 @@ export default function SavingsClientPage({
             <SavingsGoalListItem
               key={entry.goal.id}
               entry={entry}
+              isPinned={entry.goal.id === pinnedGoalId}
               walletId={walletId}
             />
           ))}

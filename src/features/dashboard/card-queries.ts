@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { budgetCountedExpensesWhere } from "@/features/budgets/budget-spending";
+import { findShownBudget, pinsOfUser } from "@/features/budgets/shown-budget";
 import { parseCategoryIconId } from "@/features/categories/category-icon-preset";
 import { netSavedAmount } from "@/features/savings/goal-balance";
 import { parseGoalIconId } from "@/features/savings/savings-display";
@@ -168,19 +169,27 @@ export async function loadExpenseCategories(
 }
 
 /**
- * Načte připnutý rozpočet měsíce, jinak ten nejdřív založený.
+ * Načte rozpočet měsíce, který má uživatel připnutý, jinak ten nejdřív
+ * založený.
  *
  * @returns `null`, když měsíc rozpočet nemá.
  */
 export async function loadBudget(
   walletId: string,
+  userId: string,
   period: MonthRange,
 ): Promise<DashboardBudget | null> {
-  const budget = await prisma.budget.findFirst({
-    where: { walletId, startDate: period.start, endDate: period.endExclusive },
-    include: BUDGET_INCLUDE,
-    orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
-  });
+  const budget = findShownBudget(
+    await prisma.budget.findMany({
+      where: {
+        walletId,
+        startDate: period.start,
+        endDate: period.endExclusive,
+      },
+      include: { ...BUDGET_INCLUDE, pins: pinsOfUser(userId) },
+      orderBy: { createdAt: "asc" },
+    }),
+  );
 
   return budget && toDashboardBudget(budget);
 }
@@ -240,12 +249,14 @@ async function toDashboardBudget(
  * Načte připnutý cíl spoření, jinak naposledy upravený. Cíl není vázaný
  * na měsíc.
  *
+ * @param pinnedGoalId cíl, který má uživatel připnutý.
  * @returns `null`, když peněženka cíl nemá.
  */
 export async function loadSavingsGoal(
   walletId: string,
+  pinnedGoalId: string | null,
 ): Promise<DashboardSavingsGoal | null> {
-  const goal = await prisma.savingsGoal.findFirst({
+  const goals = await prisma.savingsGoal.findMany({
     where: { walletId, deletedAt: null },
     select: {
       id: true,
@@ -254,8 +265,9 @@ export async function loadSavingsGoal(
       color: true,
       targetAmount: true,
     },
-    orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
   });
+  const goal = goals.find(({ id }) => id === pinnedGoalId) ?? goals.at(0);
 
   if (!goal) {
     return null;

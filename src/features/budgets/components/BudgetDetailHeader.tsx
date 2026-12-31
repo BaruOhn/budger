@@ -70,7 +70,7 @@ export default function BudgetDetailHeader({
     });
   };
 
-  // Připnutím se jiný rozpočet měsíce odepne.
+  // Uživatel má v měsíci připnutý jen jeden rozpočet, server proto předchozí nahradí.
   const togglePin = () => {
     void pin.run(() => setBudgetPinned(walletId, data.id, !data.pinned), {
       errorTitle: "Připnutí se nepodařilo změnit",

@@ -19,8 +19,6 @@ export interface SavingsGoalOption {
 }
 
 export interface SavingsGoal extends SavingsGoalOption {
-  // Připnutý cíl se ukáže na Přehledu.
-  pinned: boolean;
   currentAmount: number;
   targetAmount: number;
   recurringDeposits: GoalRecurringDeposit[];
@@ -60,15 +58,22 @@ export interface SavingsGoalListEntry {
   forecast: GoalForecast;
 }
 
-export interface SavingsPageData {
+export interface SavingsGoalsData {
   goals: SavingsGoalListEntry[];
 
   // Vklady minus výběry v aktuálním měsíci, záporné znamená víc vybráno.
   savedThisMonth: number;
 }
 
+export interface SavingsPageData extends SavingsGoalsData {
+  // Cíl, který má přihlášený uživatel připnutý na Přehledu.
+  pinnedGoalId: string | null;
+}
+
 // Detail cíle má navíc pohyby po měsících a stav na konci měsíců pro graf.
 export interface SavingsGoalDetailData extends SavingsGoalListEntry {
+  // Cíl má přihlášený uživatel připnutý na Přehledu.
+  pinned: boolean;
   groups: SavingsMovementGroup[];
   history: GoalHistoryMonth[];
 }
