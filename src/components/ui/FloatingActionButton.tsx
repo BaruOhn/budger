@@ -113,8 +113,12 @@ export default function FloatingActionButton({
     <div
       ref={containerRef}
       className={cn(
-        // Jen na mobilu nad spodní lištou; jinde jsou akce u nadpisu.
-        "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50",
+        /*
+         * Jen na mobilu nad spodní lištou; jinde jsou akce u nadpisu.
+         * Vrstva je pod okny (`z-50`), protože okno otevřené hned při
+         * načtení stránky se vykreslí dřív než tlačítko.
+         */
+        "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40",
         "md:hidden",
         "flex flex-col items-end gap-3",
         className,
