@@ -51,7 +51,10 @@ export function useShowAbout() {
       title: "O aplikaci",
       description: (
         <div className="space-y-3">
-          <p>Budger – aplikace pro správu osobních financí.</p>
+          <p>
+            Budger je aplikace, která ti pomáhá mít přehled o osobních
+            financích.
+          </p>
 
           <TipSourcesAttribution className="text-foreground-muted" />
 

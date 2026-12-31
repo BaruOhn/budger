@@ -219,7 +219,7 @@ export function buildPersonalTips(
     const savingsSentence =
       facts.savingsTotal > 0
         ? `Ve spoření teď máš ${formatCurrency(facts.savingsTotal)}.`
-        : `Zatím nemáš nic ve spoření – začni třeba cílem ${RESERVE_GOAL_NAME}.`;
+        : `Ve spoření zatím nic nemáš, začít můžeš třeba cílem ${RESERVE_GOAL_NAME}.`;
 
     tips.push({
       id: "personal-reserve",

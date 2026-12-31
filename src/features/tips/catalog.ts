@@ -114,7 +114,7 @@ export const TIPS: readonly Tip[] = [
   {
     id: "feature-tags",
     kind: "feature",
-    text: "Štítky seskupí výdaje napříč kategoriemi. Se štítkem Dovolená uvidíš, kolik stála celá cesta – jídlo, doprava i ubytování.",
+    text: "Štítky seskupí výdaje napříč kategoriemi. Se štítkem Dovolená třeba uvidíš, kolik stála celá cesta včetně jídla, dopravy a ubytování.",
     link: { label: "Štítky", path: "nastaveni/stitky" },
     isRelevant: (facts) => !facts.hasTaggedTransaction,
   },
@@ -144,7 +144,7 @@ export const TIPS: readonly Tip[] = [
   {
     id: "loan-rpsn",
     kind: "finance",
-    text: "Půjčky porovnávej podle RPSN – zahrnuje všechny náklady úvěru. Čím je RPSN nižší, tím je půjčka levnější.",
+    text: "Půjčky porovnávej podle RPSN, protože zahrnuje všechny náklady úvěru. Čím je RPSN nižší, tím je půjčka levnější.",
     source: CNB_LOANS,
   },
   {
@@ -186,7 +186,7 @@ export const TIPS: readonly Tip[] = [
   {
     id: "feature-shared-wallet",
     kind: "feature",
-    text: "Peněženku můžeš sdílet s partnerem nebo spolubydlícím. Pozvánku pošleš odkazem nebo QR kódem – uvidíte stejné transakce i rozpočty a Přehled ukáže, co druhý změnil.",
+    text: "Peněženku můžeš sdílet s partnerem nebo spolubydlícím. Pozvánku pošleš odkazem nebo QR kódem. Pak uvidíte stejné transakce i rozpočty a Přehled ti ukáže, co druhý změnil.",
     link: { label: "Členové", path: "nastaveni/clenove" },
     isRelevant: (facts) => !facts.hasOtherMember,
   },

@@ -291,8 +291,8 @@ export default function WalletMembersSettings({
                 PAGE_GUTTER_RIGHT,
               )}
             >
-              Peněženku zatím s nikým nesdílíš. Pozvi další lidi QR kódem nebo
-              odkazem – nejvýš {data.maxMembers} včetně tebe.
+              Peněženku zatím s nikým nesdílíš. Další lidi do ní pozveš QR kódem
+              nebo odkazem a společně vás může být nejvýš {data.maxMembers}.
             </p>
           )}
         </section>

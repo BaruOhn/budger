@@ -48,7 +48,7 @@ export const DASHBOARD_CARDS = [
     id: "first-steps",
     name: "První kroky",
     description:
-      "Postup pro začátek v peněžence – zobrazí se, dokud nejsou kroky hotové.",
+      "Provede tě začátkem v peněžence a zmizí, až budou všechny kroky hotové.",
   },
 ] as const;
 

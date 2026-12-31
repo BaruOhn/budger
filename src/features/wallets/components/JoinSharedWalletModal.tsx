@@ -52,8 +52,8 @@ export default function JoinSharedWalletModal({
       onClose={onClose}
     >
       <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
-        Do sdílené peněženky tě pozve její vlastník – v Nastavení peněženky ›
-        Členové ti ukáže QR kód nebo pošle odkaz.
+        Do sdílené peněženky tě pozve její vlastník. Pozvánku najde v Nastavení
+        peněženky › Členové a ukáže ti QR kód, nebo ti pošle odkaz.
       </p>
 
       <ol className="flex flex-col gap-4">
@@ -61,7 +61,7 @@ export default function JoinSharedWalletModal({
           <IconTile icon={QrCode} />
 
           <p className={cn(TEXT.text, "leading-relaxed text-foreground-muted")}>
-            <Strong>QR kód</Strong> naskenuj fotoaparátem telefonu – pozvánka se
+            <Strong>QR kód</Strong> naskenuj fotoaparátem telefonu a pozvánka se
             otevře sama.
           </p>
         </li>

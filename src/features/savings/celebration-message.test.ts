@@ -41,7 +41,7 @@ test("víc cílů najednou: každý se svou částkou, pochvala za překonané",
   assert.equal(message.title, "Cíle jsou splněné!");
   assert.match(
     plain(message.description),
-    /„Rezerva“ \(70 000 Kč z 60 000 Kč\), „Kolo“ \(8 000 Kč z 8 000 Kč\)\. Skvělá práce – některé jsou dokonce překonané!/,
+    /„Rezerva“ \(70 000 Kč z 60 000 Kč\), „Kolo“ \(8 000 Kč z 8 000 Kč\)\. Skvělá práce, některé jsou dokonce překonané!/,
   );
 });
 

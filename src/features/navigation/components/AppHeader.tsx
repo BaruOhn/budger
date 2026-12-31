@@ -17,7 +17,7 @@ export default function AppHeader({ user }: { user: UserMenuUser }) {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 2xl:px-0">
         <Link
           href="/"
-          aria-label="Budger – přejít do aplikace"
+          aria-label="Budger, přejít do aplikace"
           className={cn("rounded-surface", FOCUS_RING.button)}
         >
           <Brand />

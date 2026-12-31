@@ -45,7 +45,7 @@ export const BUDGET_GUIDE: Guide = {
       title: "Proč mít rozpočet",
       paragraphs: [
         "Spořit jde jen tehdy, když jsou příjmy vyšší než výdaje. Rozpočet ukáže, kam tvoje peníze odcházejí a kde se dá ušetřit.",
-        "Na začátek ti stačí pár minut, tužka a papír – nebo tahle aplikace.",
+        "Na začátek ti stačí pár minut a tužka s papírem nebo tahle aplikace.",
       ],
       image: {
         src: guideImage("budget", 1),
@@ -58,7 +58,7 @@ export const BUDGET_GUIDE: Guide = {
       title: "Rozděl výdaje do pěti skupin",
       paragraphs: [
         "Pravidelné výdaje (nájem, energie, internet), proměnlivé výdaje (jídlo, benzín, restaurace), peníze na známé věci (dovolená, dárky), peníze na nečekané věci (rozbitá pračka) a rezerva.",
-        "Každá skupina potřebuje svou částku – i ty, které se platí jen občas.",
+        "Svou částku potřebuje každá skupina, i když některé výdaje platíš jen občas.",
       ],
       image: {
         src: guideImage("budget", 2),
@@ -129,7 +129,7 @@ export const SAVINGS_GUIDE: Guide = {
       title: "Nejdřív rozpočet, pak spoření",
       paragraphs: [
         "Spoří se z toho, co zbude. Když nezbývá nic, podrobný rozpočet ukáže, kde peníze utíkají.",
-        "Začni spořit, jakmile to jde – ztráta práce nebo narození dítěte můžou finance změnit velmi rychle.",
+        "Začni spořit, jakmile to jde, protože ztráta práce nebo narození dítěte můžou finance změnit velmi rychle.",
       ],
       image: {
         src: guideImage("savings", 1),

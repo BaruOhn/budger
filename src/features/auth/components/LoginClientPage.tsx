@@ -150,8 +150,8 @@ export default function LoginClientPage({
               "mx-auto mt-6 max-w-md rounded-surface bg-info-subtle px-5 py-3 text-center text-info",
             )}
           >
-            Máš pozvánku do sdílené peněženky. Přihlas se, nebo si vytvoř účet –
-            pak ji přijmeš.
+            Máš pozvánku do sdílené peněženky. Stačí se přihlásit nebo si
+            vytvořit účet a pak ji můžeš přijmout.
           </p>
         )}
 

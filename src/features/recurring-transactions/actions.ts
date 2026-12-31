@@ -178,7 +178,7 @@ async function resolveScheduleUpdate(
       validated.nextDate.getTime() <= latestOccurrence.scheduledDate.getTime()
     ) {
       throw new ActionError(
-        "Vyber pozdější datum – k tomuto dni už je záznam vytvořený.",
+        "K tomuto dni už je záznam vytvořený, vyber prosím pozdější datum.",
       );
     }
 

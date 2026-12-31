@@ -83,7 +83,7 @@ export default function BudgetDetailHeader({
         title={formatBudgetTitle(data.name, data.monthKey)}
         back={{
           href: `/${walletId}/rozpocty?month=${data.monthKey}`,
-          label: `Zpět na rozpočty – ${monthLabel}`,
+          label: `Zpět na rozpočty na ${data.monthLabel}`,
         }}
         rightContent={
           <PageActions>

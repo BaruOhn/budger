@@ -204,7 +204,7 @@ function BrandLink({
     <Link
       href={`/${walletId}`}
       onClick={onNavigate}
-      aria-label="Budger – Přehled"
+      aria-label="Budger, přejít na Přehled"
       className={cn("rounded-surface", FOCUS_RING.button)}
     >
       <Brand nameClassName="sidebar-compact:hidden" />

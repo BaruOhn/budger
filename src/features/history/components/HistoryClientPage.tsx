@@ -148,7 +148,7 @@ export default function HistoryClientPage({
           >
             {compareYear === null
               ? `Rok ${year} zatím za ${describeMonthRange(data.comparedMonthCount)}.`
-              : `Porovnává se ${describeMonthRange(data.comparedMonthCount)} obou let – letošní rok ještě neskončil.`}
+              : `Letošní rok ještě neskončil, proto se u obou let porovnává jen ${describeMonthRange(data.comparedMonthCount)}.`}
           </p>
         )}
 

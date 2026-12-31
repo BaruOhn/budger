@@ -55,7 +55,7 @@ export function celebrationMessage(goals: readonly PendingGoalCelebration[]): {
     title: "Cíle jsou splněné!",
     description: `Splněné cíle: ${list}. ${
       anyOver
-        ? "Skvělá práce – některé jsou dokonce překonané!"
+        ? "Skvělá práce, některé jsou dokonce překonané!"
         : "Skvělá práce!"
     } ${NEXT_STEPS_MANY}`,
   };

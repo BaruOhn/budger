@@ -74,7 +74,7 @@ function buildPasswordResetHtml(resetLink: string): string {
     <hr style="border: none; border-top: 1px solid ${colors.border}; margin: 30px 0;" />
 
     <p style="font-size: 12px; color: ${colors["foreground-muted"]};">
-      Odkaz platí ${PASSWORD_RESET_TOKEN_TTL_MINUTES} minut a jde použít jen jednou. Pokud žádost není od tebe, e-mail ignoruj – tvoje heslo zůstane stejné.
+      Odkaz platí ${PASSWORD_RESET_TOKEN_TTL_MINUTES} minut a jde použít jen jednou. Pokud žádost není od tebe, nemusíš nic dělat a tvoje heslo zůstane stejné.
     </p>
   </div>
   `;
