@@ -65,6 +65,18 @@ const CORNER_RIGHT = [
   "before:bg-[radial-gradient(circle_at_0_100%,transparent_1.5rem,var(--color-surface)_calc(1.5rem+0.5px))]",
 ];
 
+/*
+ * Rám sahá ke krajům `main`: záporné okraje vyrovnají jeho odsazení
+ * a šířku bereme z kontejneru `main` (`cqw`), protože obsah stránky může
+ * být užší. Od `lg` levý okraj přičte i místo vedle vycentrovaného obsahu.
+ * Na mobilu kontejner není.
+ */
+const FRAME_WIDTH = [
+  "-ml-4 w-[calc(100%+1rem)]",
+  "md:-ml-6 md:w-[calc(100cqw+1.5rem)]",
+  "lg:ml-[calc((100%-100cqw)/2-2rem)] lg:w-[calc(100cqw+2rem)]",
+];
+
 /**
  * Vykreslí hlavičku stránky. Se sidebarem tvoří rám ve tvaru „L“, obsah
  * stránky leží uvnitř rámu na plátně se zakulacenými rohy.
@@ -114,14 +126,8 @@ export default function PageHeader({
         className={cn(
           "sticky -top-5 bg-surface md:-top-8",
           coverOnScroll ? "z-0" : "z-20",
-          /*
-           * Rám sahá ke krajům `main`: záporné okraje vyrovnají jeho
-           * odsazení a šířku bereme z kontejneru `main` (`cqw`), protože
-           * obsah stránky může být užší. Na mobilu kontejner není.
-           */
-          "-ml-4 -mt-5 w-[calc(100%+1rem)]",
-          "md:-ml-6 md:-mt-8 md:w-[calc(100cqw+1.5rem)]",
-          "lg:-ml-8 lg:w-[calc(100cqw+2rem)]",
+          "-mt-5 md:-mt-8",
+          FRAME_WIDTH,
           /*
            * Pravý roh jen na mobilu; od tabletu je rám „L“ a plátno vpravo
            * navazuje na kraj okna.
@@ -140,8 +146,11 @@ export default function PageHeader({
             // Na telefonu přičteme výšku výřezu displeje.
             "pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-2.5",
             PAGE_GUTTER_RIGHT,
-            // Akce omezíme na šířku obsahu, aby nestály u kraje širokého okna.
-            "md:max-w-[calc(var(--content-max)+2rem)]",
+            /*
+             * Řádek má na velkém monitoru stejnou šířku a střed jako obsah
+             * (`AppShell`), jen o 32 px víc na levé odsazení.
+             */
+            "lg:mx-auto lg:max-w-368",
           )}
         >
           {back && <BackLink {...back} />}
@@ -190,9 +199,7 @@ export default function PageHeader({
           data-page-canvas
           className={cn(
             "pointer-events-none relative z-1 h-6 bg-surface",
-            "-ml-4 w-[calc(100%+1rem)]",
-            "md:-ml-6 md:w-[calc(100cqw+1.5rem)]",
-            "lg:-ml-8 lg:w-[calc(100cqw+2rem)]",
+            FRAME_WIDTH,
             "before:absolute before:inset-0 before:rounded-t-surface before:bg-background md:before:rounded-tr-none",
             "shadow-[0_calc(1000vh+1.5rem)_0_1000vh_var(--color-background)]",
             NO_GAP,

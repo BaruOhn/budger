@@ -91,7 +91,12 @@ export default function Sidebar({
         className={cn(
           // Vysunuté menu přes obsah zabírá vedle obsahu jen šířku sbaleného.
           "relative z-40 hidden shrink-0 md:block",
-          "w-68 sidebar-compact:w-20",
+          /*
+           * Na velkém monitoru je panel širší, aby vedle vycentrovaného
+           * obsahu nepůsobil úzce.
+           */
+          "[--sidebar-width:17rem] min-[120rem]:[--sidebar-width:20rem] min-[160rem]:[--sidebar-width:24rem]",
+          "w-(--sidebar-width) sidebar-compact:w-20",
           overlayOpen && "max-lg:w-20",
         )}
       >
@@ -109,7 +114,7 @@ export default function Sidebar({
             "absolute inset-y-0 left-0 z-10 flex min-h-0 flex-col bg-surface",
             "transition-[width] duration-200",
             // Shora jen 10 px, aby logo bylo ve výšce nadpisu stránky.
-            "w-68 px-4 pb-5 pt-2.5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:pb-5 sidebar-compact:pt-2.5",
+            "w-(--sidebar-width) px-4 pb-5 pt-2.5 sidebar-compact:w-20 sidebar-compact:px-3 sidebar-compact:pb-5 sidebar-compact:pt-2.5",
             overlayOpen && "max-lg:shadow-overlay",
           )}
         >

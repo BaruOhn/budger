@@ -55,16 +55,12 @@ export default async function DashboardPage({
       />
 
       {/*
-       * Karty Přehledu mají okraj i vpravo. Počet sloupců řídí šířka obsahu, kterou mění
-       * i postranní panel, proto kontejner. Kontejnerem není celá stránka,
-       * uvnitř by plovoucí „+“ (`fixed`) nebyl připnutý k obrazovce.
-       * `data-wide-content` dovolí Přehledu být na velkém monitoru širší,
-       * aby tři sloupce karet nebyly úzké.
+       * Karty Přehledu mají okraj i vpravo. Počet sloupců řídí šířka
+       * obsahu, kterou mění i postranní panel, proto kontejner.
+       * Kontejnerem není celá stránka, uvnitř by plovoucí „+“ (`fixed`)
+       * nebyl připnutý k obrazovce.
        */}
-      <div
-        data-wide-content
-        className={cn("@container/dashboard", PAGE_GUTTER_RIGHT)}
-      >
+      <div className={cn("@container/dashboard", PAGE_GUTTER_RIGHT)}>
         {/*
          * Novinky jsou po návratu první informace, proto stojí nad kartami.
          * Skrýt je nejde, ukážou se jen, když ostatní něco změnili. Nové

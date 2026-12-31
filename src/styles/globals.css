@@ -59,11 +59,32 @@
 }
 
 /*
- * Seznam sahající k pravému okraji je zaoblený jen vlevo. Na velkém
- * monitoru, kde obsah končí před okrajem, se zaoblí i vpravo. Na mobilu
- * je to běžná karta.
+ * Pravý okraj seznamu, který na tabletu a notebooku sahá až ke kraji
+ * stránky. Má ho i řádek nad seznamem, aby jeho částka stála nad částkami
+ * v seznamu.
+ */
+@utility mr-bleed {
+  --bleed-gap: 0rem;
+
+  margin-right: var(--bleed-gap);
+
+  @media (width < 48rem) {
+    --bleed-gap: 1rem;
+  }
+
+  @container main (width >= 90rem) {
+    --bleed-gap: 2rem;
+  }
+}
+
+/*
+ * Seznam sahající k pravému okraji je zaoblený jen vlevo. Na mobilu a na
+ * velkém monitoru, kde je obsah uprostřed, je to běžná karta: vpravo se
+ * zaoblí a dostane stejný okraj jako hlavička stránky.
  */
 @utility rounded-bleed {
+  @apply mr-bleed;
+
   --bleed-right: 0;
   --item-radius: var(--radius-surface) var(--bleed-right) var(--bleed-right)
     var(--radius-surface);
@@ -72,8 +93,6 @@
 
   @media (width < 48rem) {
     --bleed-right: var(--radius-surface);
-
-    margin-right: 1rem;
   }
 
   @container main (width >= 90rem) {

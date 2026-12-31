@@ -68,13 +68,12 @@ export default function AppShell({
           )}
         >
           {/*
-           * Na velkém monitoru omezíme šířku obsahu na 1280 px, aby název
-           * řádku nebyl daleko od částky, ale až od šířky `main` 1440 px,
-           * aby vpravo zbylo aspoň 160 px. Přehled (`data-wide-content`)
-           * má tři sloupce karet, smí proto mít 1408 px. Maximum je
-           * v proměnné, aby se jím řídila i hlavička stránky.
+           * Na velkém monitoru obsah vycentrujeme a omezíme na 1408 px, aby
+           * název řádku nebyl daleko od částky a na Přehled se vešly tři
+           * sloupce karet. S pravým okrajem 32 px je to 1440 px (`max-w-360`).
+           * Stejné maximum má i `PageHeader` a `rounded-bleed`.
            */}
-          <div className="w-full shrink-0 has-data-full-height:min-h-0 has-data-full-height:flex-1 max-w-(--content-max) [--content-max:100vw] @[90rem]/main:[--content-max:80rem] has-data-wide-content:[--content-max:100vw] @[100rem]/main:has-data-wide-content:[--content-max:88rem]">
+          <div className="mx-auto w-full max-w-360 shrink-0 has-data-full-height:min-h-0 has-data-full-height:flex-1">
             {children}
           </div>
         </main>

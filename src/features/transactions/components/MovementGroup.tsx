@@ -28,7 +28,7 @@ export default function MovementGroup({
 
   return (
     <section>
-      <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
+      <div className="mr-bleed flex items-center justify-between gap-4 px-4 py-3 md:px-6">
         <h2 className={cn(TEXT.strong, "text-foreground-muted")}>{title}</h2>
 
         {/* U jediného pohybu by součet jen opakoval jeho částku. */}

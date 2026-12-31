@@ -32,9 +32,9 @@ export default function ArchiveSection({
         onClick={() => setIsOpen((current) => !current)}
         aria-expanded={isOpen}
         className={cn(
-          "flex w-full items-center justify-between gap-4",
-          // Na mobilu má `rounded-bleed` vpravo okraj, šířka ho odečte.
-          "max-md:w-[calc(100%-1rem)]",
+          "flex items-center justify-between gap-4",
+          // Pravý okraj z `rounded-bleed` tlačítku odečteme ze šířky.
+          "w-[calc(100%-var(--bleed-gap))]",
           "rounded-bleed bg-surface-subtle px-4 py-4 text-left md:px-6",
           "transition-colors hover:bg-surface-hover",
           FOCUS_RING.line,

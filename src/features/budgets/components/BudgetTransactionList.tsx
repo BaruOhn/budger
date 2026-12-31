@@ -5,6 +5,7 @@ import { Receipt } from "lucide-react";
 
 import EmptyState from "@/components/ui/EmptyState";
 import { LIST_FRAME_CLASS } from "@/components/ui/item-classes";
+import { PAGE_GUTTER_RIGHT } from "@/components/ui/page-gutter";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Switch from "@/components/ui/Switch";
 import { TEXT } from "@/components/ui/typography";
@@ -82,6 +83,7 @@ export default function BudgetTransactionList({
       <SectionHeading
         title="Transakce"
         description="Vypínačem určíš, jestli se transakce počítá do čerpání tohoto rozpočtu. Samotnou transakci ani ostatní rozpočty to nezmění."
+        className={PAGE_GUTTER_RIGHT}
       />
 
       {allTransactions.length === 0 ? (
